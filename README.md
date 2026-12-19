@@ -150,9 +150,9 @@ supabase functions deploy admob-reward-ssv
 supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
 ```
 
-AdMob 대시보드에서 해당 보상형 광고 단위의 Server-side verification callback URL을 다음 주소로 설정해야 합니다.
+AdMob 대시보드에서 보상형 광고 단위를 다음과 같이 설정해야 합니다: 보상 금액 20, 보상 항목 LOVE_POINTS, Server-side verification callback URL은 아래 주소.
 `https://<SUPABASE_PROJECT_REF>.supabase.co/functions/v1/admob-reward-ssv`
 
 Android 앱에는 Google의 테스트 App ID와 테스트 보상형 광고 단위 ID가 들어 있습니다. 실제 출시 전 반드시 AdMob에서 LOVE MATCH AI 전용 App ID / Rewarded Ad Unit ID를 발급받아 교체하고, AdMob SSV 콜백 URL을 등록한 뒤 실기기 테스트를 해야 합니다. 테스트 광고는 실제 수익을 발생시키지 않습니다.
 
-현재 포인트 지갑과 광고 충전 UI는 앱 프로필 화면에 연결되어 있습니다. 실제 운영 포인트 충전은 위 SQL 및 Edge Function을 Supabase에 적용·배포하고 AdMob SSV를 설정한 이후 활성화됩니다. 쪽지함 화면과 쪽지 작성 화면의 포인트 부족 팝업 연결은 다음 개발 단계입니다.
+현재 포인트 지갑과 광고 충전 UI는 앱 프로필 화면에 연결되어 있습니다. 회원 탐색에서 쪽지 작성 창을 열 수 있으며, 포인트가 부족하면 작성 중인 내용을 보존한 채 광고 충전 UI를 표시합니다. 실제 운영 포인트 충전은 위 SQL 및 Edge Function을 Supabase에 적용·배포하고 AdMob SSV를 설정한 이후 활성화됩니다. 쪽지함에서 기존 대화 기록을 읽고 답장하는 화면은 다음 개발 단계입니다.
