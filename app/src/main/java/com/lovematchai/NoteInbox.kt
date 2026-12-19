@@ -241,6 +241,7 @@ private fun NoteThreadDialog(
     var loading by remember { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
     var insufficient by remember { mutableStateOf(false) }
+    var showWallet by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var showReportDialog by remember { mutableStateOf(false) }
     var reportReason by remember { mutableStateOf("harassment") }
@@ -325,12 +326,27 @@ private fun NoteThreadDialog(
                     onValueChange = { reply = it.take(1000) },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
-                    label = { Text("답장 작성") }
+                    maxLines = 6,
+                    label = { Text("답장 작성") },
+                    supportingText = { Text("${reply.length}/1000자") }
                 )
-                Text("기존 대화 답장: 하루 첫 3회 무료, 이후 1회당 10P입니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "답장 요금 · 하루 첫 3회 무료 · 이후 1회당 10P",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold
+                )
                 if (insufficient) {
-                    Text("작성한 답장은 그대로 보존됩니다. 광고를 보고 포인트를 충전한 뒤 다시 보내세요.", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    PointWalletCard(connection)
+                    Text(
+                        "답장 내용은 보존되어 있습니다. 포인트를 충전한 뒤 다시 보내세요.",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    OutlinedButton(
+                        onClick = { showWallet = !showWallet },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (showWallet) "포인트 충전 접기" else "광고 보고 포인트 충전하기") }
+                    if (showWallet) PointWalletCard(connection)
                 }
                 if (status.isNotBlank()) Text(status, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
             }
@@ -347,6 +363,7 @@ private fun NoteThreadDialog(
                             reply = ""
                             idempotencyKey = UUID.randomUUID().toString()
                             insufficient = false
+                            showWallet = false
                             refresh()
                             status = "답장을 보냈습니다."
                         } catch (error: Exception) {
