@@ -209,37 +209,106 @@ fun LoveMatchApp() {
 
 @Composable
 private fun HomeScreen(modifier: Modifier = Modifier, onStart: () -> Unit) {
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
         item {
-            Text("LOVE MATCH AI", color = Rose, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("마음을 이해하면\n관계가 달라져요 ✨", fontSize = 29.sp, lineHeight = 37.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-            Text("성격을 넘어, 사랑하는 방식까지 이해하는 시간", color = Color(0xFF807582))
-        }
-        item {
-            Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.fillMaxWidth().height(130.dp).background(Brush.linearGradient(listOf(Lavender, Color(0xFFFFE4EC))), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
-                        Text("💌  ♡  ✨  ♡  💗", fontSize = 34.sp)
-                    }
-                    Text("나를 알아가는 첫 번째 단계", fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Text("MBTI와 128가지 세부 성향으로 나만의 LOVE DNA를 발견해 보세요.", color = Color(0xFF756B78), lineHeight = 22.sp)
-                    Button(onClick = onStart, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("내 연애 성향 알아보기") }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(42.dp).background(
+                        Brush.linearGradient(listOf(Color(0xFFFFDCE7), Lavender)),
+                        RoundedCornerShape(15.dp)
+                    ),
+                    contentAlignment = Alignment.Center
+                ) { Text("♡", color = Rose, fontSize = 27.sp, fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.width(11.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text("LOVE MATCH AI", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                    Text("마음을 이해하는 관계의 시작", color = Color(0xFF8A7D88), fontSize = 11.sp)
                 }
             }
         }
-        item { FeatureCard("💞", "궁합 매칭", "서로의 가치관과 소통 방식까지 살펴보는 깊이 있는 궁합") }
-        item { FeatureCard("💬", "관계 개선 코치", "상대의 성향을 고려해 마음이 잘 전달되는 표현을 제안") }
-        item { FeatureCard("📊", "나만의 분석 리포트", "읽기 쉬운 그래프와 실천 팁으로 관계의 강점 발견") }
-        item { Text("우리는 누군가를 평가하기보다 서로를 이해하도록 돕습니다.", color = Color(0xFF8B7D89), fontSize = 12.sp) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("더 깊이 이해할수록,\n사랑은 더 다정해집니다.", color = Ink, fontSize = 29.sp, lineHeight = 37.sp, fontWeight = FontWeight.ExtraBold)
+                Text("나의 마음을 발견하고, 서로의 다름을 이해하는 특별한 여정.", color = Color(0xFF766D79), fontSize = 14.sp, lineHeight = 22.sp)
+            }
+        }
+        item {
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.linearGradient(listOf(Color(0xFFFFE7EE), Color(0xFFF0EAFE), Color(0xFFFFF0E9))),
+                        RoundedCornerShape(30.dp)
+                    )
+                    .padding(20.dp)
+            ) {
+                Text("✦", modifier = Modifier.align(Alignment.TopEnd), color = Color(0xFFB58DBB), fontSize = 25.sp)
+                Text("♡", modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp), color = Color(0xFFE7A2B8), fontSize = 54.sp)
+                Column(
+                    Modifier.fillMaxWidth(0.88f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(color = Color.White.copy(alpha = .78f), shape = RoundedCornerShape(50.dp)) {
+                        Text("MY LOVE DNA  ·  SELF DISCOVERY", modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = Rose, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
+                    }
+                    Text("내 안의 사랑을\n읽어보는 시간", color = Ink, fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("성격 유형을 넘어, 관계에서 드러나는 나만의 감정과 소통 방식을 발견해 보세요.", color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
+                    Button(
+                        onClick = onStart,
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(horizontal = 19.dp, vertical = 12.dp)
+                    ) {
+                        Text("나의 LOVE DNA 시작하기", fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(7.dp))
+                        Text("→", fontSize = 17.sp)
+                    }
+                }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("이 여정에서 발견할 세 가지", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                FeatureCard("✧", "나를 이해하는 통찰", "내가 사랑을 표현하고 받아들이는 고유한 방식을 살펴봅니다.", Color(0xFFFFF0F4))
+                FeatureCard("♡", "서로를 이해하는 궁합", "다름을 점수로 판단하지 않고, 대화와 배려의 실마리를 찾습니다.", Color(0xFFF1EDFA))
+                FeatureCard("✉", "관계를 성장시키는 코칭", "상대에게 마음이 잘 전달되는 표현과 작은 실천을 제안합니다.", Color(0xFFFFF3EA))
+            }
+        }
+        item {
+            Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🫶", fontSize = 22.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("우리는 사람을 등급 매기지 않습니다. 서로를 더 잘 이해하도록 돕습니다.", color = Color(0xFF766D79), fontSize = 12.sp, lineHeight = 18.sp)
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun FeatureCard(emoji: String, title: String, description: String) {
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(emoji, fontSize = 28.sp); Spacer(Modifier.width(14.dp))
-            Column { Text(title, fontWeight = FontWeight.Bold, fontSize = 17.sp); Text(description, color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp) }
+private fun FeatureCard(emoji: String, title: String, description: String, tint: Color) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(21.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(46.dp).background(tint, RoundedCornerShape(15.dp)),
+                contentAlignment = Alignment.Center
+            ) { Text(emoji, color = Rose, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(description, color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
+            }
         }
     }
 }
