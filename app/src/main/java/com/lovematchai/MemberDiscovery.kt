@@ -1,6 +1,11 @@
 package com.lovematchai
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,7 +27,7 @@ private data class DiscoverableMember(
     val interests: List<String>,
     val avatarGender: String,
     val avatarStyle: Int,
-    val hasPhoto: Boolean,
+    val photoPath: String?,
     val allowMessages: Boolean,
     val similarity: Int?
 )
@@ -66,7 +71,7 @@ private object MemberDiscoveryApi {
                             .filter { it.isNotBlank() }.take(8),
                         avatarGender = if (row.optString("avatar_gender") == "male") "male" else "female",
                         avatarStyle = row.optInt("avatar_style", 0).coerceIn(0, 7),
-                        hasPhoto = !row.optString("avatar_url").isNullOrBlank(),
+                        photoPath = row.optString("avatar_url").takeIf { it.isNotBlank() },
                         allowMessages = row.optBoolean("allow_messages", true),
                         similarity = score
                     )
@@ -75,6 +80,31 @@ private object MemberDiscoveryApi {
                 http.disconnect()
             }
         }
+}
+
+@Composable
+private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMember, fallback: String) {
+    var signedUrl by remember(member.id, member.photoPath) { mutableStateOf<String?>(null) }
+    LaunchedEffect(connection.accessToken, member.id, member.photoPath) {
+        signedUrl = if (member.photoPath == null) null else
+            runCatching { CloudProfileApi.signedPhotoUrl(connection, member.id) }.getOrNull()
+    }
+    Box(
+        Modifier.size(60.dp).clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        if (signedUrl != null) {
+            AsyncImage(
+                model = signedUrl,
+                contentDescription = "${member.nickname}님의 프로필 사진",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Text(fallback, style = MaterialTheme.typography.headlineMedium)
+        }
+    }
 }
 
 @Composable
@@ -157,15 +187,10 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             val faces = if (member.avatarGender == "male")
                                 listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
                             else listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
-                            Surface(color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(18.dp)) {
-                                Text(if (member.hasPhoto) "📷" else faces[member.avatarStyle],
-                                    modifier = Modifier.padding(10.dp),
-                                    style = MaterialTheme.typography.headlineMedium)
-                            }
+                            MemberAvatar(connection, member, faces[member.avatarStyle])
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium)
-                                Text(if (member.hasPhoto) "사진 프로필" else "나만의 캐릭터 프로필", style = MaterialTheme.typography.labelSmall,
+                                Text(if (member.photoPath != null) "사진 프로필" else "나만의 캐릭터 프로필", style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (member.similarity != null) {
