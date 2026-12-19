@@ -61,6 +61,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
     val rose = Color(0xFFCF7897)
     val ink = Color(0xFF514653)
     var tickets by remember { mutableStateOf(JSONArray()) }
+    var unreadTotal by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     var messages by remember { mutableStateOf(JSONArray()) }
     var category by remember { mutableStateOf("other") }
@@ -76,6 +77,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             busy = true
             try {
                 tickets = CustomerSupportApi.myTickets(connection)
+                unreadTotal = (0 until tickets.length()).sumOf { tickets.optJSONObject(it)?.optInt("unread_count", 0) ?: 0 }
                 selected?.let { ticket ->
                     val id = ticket.optString("id")
                     selected = (0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }.firstOrNull { it.optString("id") == id }
@@ -89,7 +91,11 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
         selected = ticket
         scope.launch {
             busy = true
-            try { messages = CustomerSupportApi.myMessages(connection, ticket.optString("id")) }
+            try {
+                messages = CustomerSupportApi.myMessages(connection, ticket.optString("id"))
+                tickets = CustomerSupportApi.myTickets(connection)
+                unreadTotal = (0 until tickets.length()).sumOf { tickets.optJSONObject(it)?.optInt("unread_count", 0) ?: 0 }
+            }
             catch (e: Exception) { notice = e.message ?: "대화를 불러오지 못했습니다." }
             finally { busy = false }
         }
@@ -106,6 +112,11 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             Text("LOVE MATCH AI", color = rose, fontWeight = FontWeight.ExtraBold)
             Text("고객센터", color = ink, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
             Text("작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.", color = ink.copy(alpha = .72f))
+            if (unreadTotal > 0) {
+                Surface(color = Color(0xFFFFEAF1), shape = RoundedCornerShape(14.dp)) {
+                    Text("💌 관리자 답변이 도착했어요 · 확인하지 않은 답변 ${unreadTotal}건", Modifier.fillMaxWidth().padding(12.dp), color = rose, fontWeight = FontWeight.Bold)
+                }
+            }
         }
         item {
             Surface(color = Color.White, shape = RoundedCornerShape(14.dp)) {
@@ -137,6 +148,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                                     CustomerSupportApi.create(connection, category, subject.trim(), body.trim())
                                     subject = ""; body = ""
                                     tickets = CustomerSupportApi.myTickets(connection)
+                                    unreadTotal = (0 until tickets.length()).sumOf { tickets.optJSONObject(it)?.optInt("unread_count", 0) ?: 0 }
                                     notice = "문의가 접수되었습니다. 답변이 등록되면 이곳에서 확인할 수 있어요."
                                 } catch (e: Exception) { notice = e.message ?: "문의를 접수하지 못했습니다." }
                                 finally { busy = false }
@@ -155,7 +167,10 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                             Text(ticket.optString("subject"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text(when(ticket.optString("status")) { "answered" -> "답변 완료"; "closed" -> "종료"; else -> "접수" }, color = rose, style = MaterialTheme.typography.labelSmall)
                         }
-                        Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = ink.copy(alpha=.55f), style = MaterialTheme.typography.labelSmall)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = ink.copy(alpha=.55f), style = MaterialTheme.typography.labelSmall)
+                            if (ticket.optInt("unread_count") > 0) Text("새 답변 ${ticket.optInt("unread_count")}", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 }
             }
@@ -187,6 +202,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                                 reply = ""
                                 messages = CustomerSupportApi.myMessages(connection, selected!!.optString("id"))
                                 tickets = CustomerSupportApi.myTickets(connection)
+                                unreadTotal = (0 until tickets.length()).sumOf { tickets.optJSONObject(it)?.optInt("unread_count", 0) ?: 0 }
                                 notice = "메시지를 보냈습니다."
                             } catch (e: Exception) { notice = e.message ?: "메시지를 보내지 못했습니다." }
                             finally { busy = false }
