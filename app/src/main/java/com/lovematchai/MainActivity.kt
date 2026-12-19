@@ -290,14 +290,14 @@ private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { LoveMatchApp() }
+        setContent { LoveMatchApp(initialTab = intent.getIntExtra("open_tab", 0)) }
     }
 }
 
 @Composable
-fun LoveMatchApp() {
+fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
-        var selectedTab by remember { mutableIntStateOf(0) }
+        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 6)) }
         var isAdmin by remember { mutableStateOf(false) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
