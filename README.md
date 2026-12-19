@@ -144,6 +144,7 @@ Supabase SQL Editor 적용 순서:
 4. `backend/supabase/migrations/20261220_discovery_thresholds.sql`
 5. `backend/supabase/migrations/20261220_points_and_notes.sql`
 6. `backend/supabase/migrations/20261220_rewarded_ads_10_optional.sql`
+7. `backend/supabase/migrations/20261220_note_safety_controls.sql`
 
 Edge Function 배포:
 ```bash
@@ -176,3 +177,15 @@ Android 앱에는 Google의 테스트 App ID와 테스트 보상형 광고 단�
 - 이 저장소에 있는 SQL과 Edge Function은 소스 코드입니다. 실제 Supabase 프로젝트에 적용·배포되었다고 간주하지 않습니다.
 
 유료 결제 기능을 켜려면 기능 플래그만 변경하는 것으로 끝내지 말고, Google Play Billing 연동, 서버 영수증 검증, 환불·취소 처리, 상품/가격 표시, 약관·개인정보·청약철회 안내까지 함께 검증해야 합니다.
+
+
+### 쪽지 차단·신고·대화 숨기기
+
+`backend/supabase/migrations/20261220_note_safety_controls.sql`를 적용하면 쪽지 대화창에서 다음 안전 기능을 사용할 수 있습니다.
+
+- **차단:** 서버의 `user_blocks`에 차단 관계를 기록합니다. 차단 관계가 생기면 양쪽 회원의 탐색 목록과 쪽지함에서 서로를 제외하고, 기존 대화 내용 조회와 읽음 처리도 제한합니다. 새 쪽지 발송은 기존 `send_note` RPC의 양방향 차단 검사에서 거절됩니다.
+- **신고:** 사유와 선택적 상세 내용을 `member_reports`에 비공개로 저장합니다. 회원 계정에는 신고 목록 조회 권한을 주지 않으며, 운영자 검토용 데이터로만 보관합니다. 같은 회원에 대한 10분 이내 반복 신고는 제한합니다.
+- **대화 숨기기:** 현재 로그인한 회원의 쪽지함에서만 해당 대화를 숨깁니다. 상대방의 기록은 삭제하지 않습니다.
+- 모든 변경은 인증된 사용자 ID를 기준으로 서버에서 검증하며, Android 앱에 관리자 키를 넣지 않습니다.
+
+기존 Supabase 프로젝트에 적용할 때는 위 순서의 7번 SQL을 마지막으로 실행해야 합니다. 현재 GitHub에 추가된 마이그레이션은 소스 코드이며, 연결된 Supabase 프로젝트가 확인되지 않아 원격 데이터베이스에 적용되었다고 간주하지 않습니다.
