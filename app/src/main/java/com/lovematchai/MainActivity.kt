@@ -612,13 +612,20 @@ private fun MemberProfileEditor(minimumMatch: Int) {
             Text("사진이나 캐릭터로 나를 표현하고, 나의 이야기를 소개해 보세요.", color = Color(0xFF807582), fontSize = 13.sp)
             Text("프로필 공개 범위", fontWeight = FontWeight.Bold)
             Text("공개 대상을 직접 선택하세요. 높은 궁합 회원만 선택하면 아래에서 설정한 최소 유사도 기준을 충족하는 회원에게만 프로필을 노출하는 방식입니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf("전체 공개", "매칭 회원만", "높은 궁합 회원만", "비공개").forEach { option ->
-                    FilterChip(
-                        selected = profileVisibility == option,
-                        onClick = { profileVisibility = option },
-                        label = { Text(option, fontSize = 10.sp) }
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(
+                    listOf("전체 공개", "매칭 회원만"),
+                    listOf("높은 궁합 회원만", "비공개")
+                ).forEach { options ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        options.forEach { option ->
+                            FilterChip(
+                                selected = profileVisibility == option,
+                                onClick = { profileVisibility = option },
+                                label = { Text(option, fontSize = 11.sp) }
+                            )
+                        }
+                    }
                 }
             }
             Text("현재 선택: $profileVisibility", color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
