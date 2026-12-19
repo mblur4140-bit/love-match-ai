@@ -58,6 +58,24 @@ internal object CloudProfileApi {
             ?: throw IllegalStateException("로그인 회원 정보를 확인할 수 없습니다.")
     }
 
+    suspend fun clearOwnPhoto(connection: SupabaseConnection) {
+        val id = currentUserId(connection)
+        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=avatar_url&id=eq.$id"))
+        if (rows.length() == 0) return
+        val objectPath = rows.getJSONObject(0).optString("avatar_url")
+        if (objectPath.isBlank()) return
+        require(objectPath.startsWith("$id/") && !objectPath.contains("..")) {
+            "내 계정에 속한 사진만 삭제할 수 있습니다."
+        }
+        request(connection, "DELETE", "/storage/v1/object/profile-photos/$objectPath")
+        request(
+            connection,
+            "PATCH",
+            "/rest/v1/profiles?id=eq.$id",
+            JSONObject().put("avatar_url", JSONObject.NULL)
+        )
+    }
+
     suspend fun signedPhotoUrl(connection: SupabaseConnection, profileId: String): String =
         withContext(Dispatchers.IO) {
             val http = (URL(connection.baseUrl.trimEnd('/') + "/functions/v1/profile-photo-url")
@@ -143,6 +161,10 @@ internal object CloudProfileApi {
                 if (code !in 200..299) {
                     throw IllegalStateException("사진 경로 저장 실패 ($code): " + response.take(180))
                 }
+            } catch (error: Exception) {
+                // Avoid leaving an unreferenced private object when profile metadata cannot be updated.
+                runCatching { request(connection, "DELETE", "/storage/v1/object/profile-photos/$objectPath") }
+                throw error
             } finally { http.disconnect() }
         }
         return objectPath
@@ -264,7 +286,11 @@ fun CloudProfileSyncCard(
                         scope.launch {
                             try {
                                 CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch, allowMessages, avatarGender, avatarStyle)
-                                message = "프로필을 서버에 저장했습니다."
+                                if (photoUri.isNullOrBlank()) {
+                                    CloudProfileApi.clearOwnPhoto(connection)
+                                    signedPhotoUrl = null
+                                }
+                                message = "프로필과 사진 공개 설정을 서버에 반영했습니다."
                             } catch (e: Exception) { message = e.message ?: "저장에 실패했습니다." }
                             finally { busy = false }
                         }
