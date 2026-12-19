@@ -15,12 +15,20 @@ data class MbtiAxisNuance(
     val explanation: String
 )
 
+data class MbtiInsightLens(
+    val field: String,
+    val title: String,
+    val explanation: String,
+    val practicalExperiment: String
+)
+
 data class MbtiNuanceReport(
     val suggestedType: String,
     val typeHeading: String,
     val axes: List<MbtiAxisNuance>,
     val overallExplanation: String,
-    val reflectionPrompt: String
+    val reflectionPrompt: String,
+    val insightLenses: List<MbtiInsightLens>
 )
 
 /**
@@ -87,12 +95,61 @@ object MbtiNuanceEngine {
             mixedCount >= 2 -> "여러 영역에서 균형 또는 상황에 따른 변화가 함께 보입니다. 한 가지 유형에 자신을 맞추기보다 상황에 맞춰 여러 방식을 활용하는 유연함에 주목해 보세요."
             else -> "이번 응답에서 상대적으로 자주 선택한 방향을 네 글자로 요약했어요. 이 코드는 당신의 정체성을 규정하지 않으며, 관계에서 자신을 이해하는 하나의 출발점입니다."
         }
+        val lenses = buildInsightLenses(axes)
         return MbtiNuanceReport(
             suggestedType = scored.type,
             typeHeading = "이번 응답에서 가까웠던 유형 · " + scored.type,
             axes = axes,
             overallExplanation = overall,
-            reflectionPrompt = "이 설명 중 실제 나와 잘 맞는 부분은 무엇인가요? 반대로 특정 사람이나 상황에서만 나타나는 모습은 무엇인가요?"
+            reflectionPrompt = "이 설명 중 실제 나와 잘 맞는 부분은 무엇인가요? 반대로 특정 사람이나 상황에서만 나타나는 모습은 무엇인가요?",
+            insightLenses = lenses
         )
     }
+
+    /** Selects complementary knowledge lenses from observed response patterns. */
+    private fun buildInsightLenses(axes: List<MbtiAxisNuance>): List<MbtiInsightLens> {
+        val selected = mutableListOf<MbtiInsightLens>()
+        val mixed = axes.any { it.pattern == "상황에 따라 달라짐" }
+        val balanced = axes.any { it.pattern == "균형에 가까움" }
+        val consistent = axes.count { it.pattern == "비교적 일관된 경향" }
+
+        if (mixed) selected += MbtiInsightLens(
+            "상황심리", "사람은 상황에 따라 다른 모습을 보일 수 있어요",
+            "성격을 설명할 때는 평소의 선호뿐 아니라 누구와 있는지, 무엇을 해야 하는지, 얼마나 안전하고 편안한지 같은 맥락도 함께 살펴야 합니다. 서로 다른 답변이 함께 나왔다고 해서 앞뒤가 맞지 않는 사람이라는 뜻은 아닙니다.",
+            "최근 서로 다른 방식으로 행동했던 두 장면을 떠올리고, 상대·목표·컨디션 중 무엇이 달랐는지 적어보세요."
+        )
+        if (balanced) selected += MbtiInsightLens(
+            "인지·의사결정", "중간의 선택은 망설임이 아니라 조절 능력일 수도 있어요",
+            "양쪽을 비슷하게 선택했다면 어느 한쪽을 못 고른다고 단정할 수 없습니다. 두 기준을 모두 고려하거나 상황에 맞춰 판단 기준을 바꾸는 사람일 수 있습니다.",
+            "결정을 앞두고 '이번에는 무엇이 더 중요한가?'를 먼저 정한 뒤 선택해 보세요."
+        )
+        if (consistent >= 2) selected += MbtiInsightLens(
+            "습관과 선호", "반복되는 선택은 익숙한 강점의 단서가 됩니다",
+            "여러 문항에서 비슷한 선택이 이어졌다면 그 방식이 평소 편안하거나 익숙할 가능성이 있습니다. 다만 익숙함이 언제나 최선이라는 뜻은 아니므로, 필요할 때 다른 방식을 연습할 여지도 남겨두세요.",
+            "평소 잘하는 방식 하나와 의식적으로 연습하고 싶은 반대 방식 하나를 정해 작은 상황에서 번갈아 써보세요."
+        )
+
+        val preferred = axes.filter { it.pattern != "응답 더 필요" }
+        if (preferred.any { it.preferredCode == 'F' || it.preferredCode == 'T' }) {
+            selected += MbtiInsightLens(
+                "대화와 갈등 조정", "공감과 해결은 순서가 중요할 수 있어요",
+                "갈등 대화에서는 문제를 해결하려는 마음과 감정을 이해받고 싶은 마음이 동시에 존재할 수 있습니다. 어느 한쪽이 옳다기보다 대화 초반에 상대가 원하는 것이 경청인지, 해결책인지 확인하면 오해를 줄이는 데 도움이 됩니다.",
+                "조언하기 전에 '지금은 내 이야기를 들어주는 게 좋을까, 같이 방법을 찾아볼까?'라고 물어보세요."
+            )
+        }
+        if (preferred.any { it.preferredCode == 'J' || it.preferredCode == 'P' }) {
+            selected += MbtiInsightLens(
+                "행동 설계", "계획과 유연성은 함께 사용할 수 있습니다",
+                "모든 일을 계획하거나 모두 즉흥적으로 처리할 필요는 없습니다. 약속과 안전처럼 예측 가능성이 중요한 부분은 정하고, 취향과 탐색이 중요한 부분은 여지를 두는 식으로 환경을 설계할 수 있습니다.",
+                "이번 주 일정에서 반드시 지킬 약속 한 가지와 즉흥적으로 남겨둘 시간 한 가지를 정해보세요."
+            )
+        }
+        if (selected.isEmpty()) selected += MbtiInsightLens(
+            "자기성찰", "한 번의 결과보다 반복되는 경험을 살펴보세요",
+            "짧은 검사 결과는 현재 답변의 요약입니다. 실제 생활에서 반복되는 선택과 주변 사람의 피드백, 상황별 차이를 함께 살펴볼 때 자신에 대한 이해가 더 구체적이 됩니다.",
+            "일주일 동안 마음이 편안했던 순간과 불편했던 순간을 각각 기록하고 공통점을 찾아보세요."
+        )
+        return selected.distinctBy { it.field }.take(4)
+    }
+
 }
