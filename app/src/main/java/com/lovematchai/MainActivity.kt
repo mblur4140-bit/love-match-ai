@@ -52,6 +52,38 @@ private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
 private val BlockedMembersKey = stringPreferencesKey("blocked_members")
 
+
+private const val MAX_PROFILE_PHOTO_BYTES = 2L * 1024L * 1024L
+
+private fun validateProfilePhoto(context: Context, uri: android.net.Uri): String? {
+    val mime = context.contentResolver.getType(uri)?.lowercase()
+    if (mime !in setOf("image/jpeg", "image/png", "image/webp")) {
+        return "JPG, PNG, WEBP 형식의 사진만 사용할 수 있어요."
+    }
+    return try {
+        val descriptor = context.contentResolver.openAssetFileDescriptor(uri, "r")
+        val knownLength = descriptor?.use { it.length } ?: -1L
+        if (knownLength > MAX_PROFILE_PHOTO_BYTES) {
+            return "사진은 2MB 이하만 등록할 수 있어요. 더 작은 사진을 선택해 주세요."
+        }
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(8192)
+            var total = 0L
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                if (total > MAX_PROFILE_PHOTO_BYTES) {
+                    return "사진은 2MB 이하만 등록할 수 있어요. 더 작은 사진을 선택해 주세요."
+                }
+            }
+        } ?: return "사진 파일을 읽을 수 없습니다. 다시 선택해 주세요."
+        null
+    } catch (_: Exception) {
+        "사진 크기를 확인하지 못했습니다. 다른 사진을 선택해 주세요."
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -607,12 +639,19 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
         }
     }
     val interests = listOf("산책", "음악", "여행", "영화", "요리", "운동", "독서", "카페")
+    var photoValidationMessage by remember { mutableStateOf("") }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            val validation = validateProfilePhoto(context, uri)
+            if (validation == null) {
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                photoUri = uri.toString()
+                photoValidationMessage = "사진이 등록되었습니다. 최대 2MB까지 사용할 수 있어요."
+            } else {
+                photoValidationMessage = validation
             }
-            photoUri = uri.toString()
         }
     }
     val avatarFaces = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰") else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱")
@@ -670,6 +709,10 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
                 FilterChip(selected = photoUri == null && avatarGender == "female", onClick = { photoUri = null; avatarGender = "female"; avatarStyle = 0 }, label = { Text("여성 캐릭터") })
                 FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text("남성 캐릭터") })
                 FilterChip(selected = photoUri != null, onClick = { photoPicker.launch(arrayOf("image/*")) }, label = { Text("실제 사진") })
+            }
+            Text("사진 용량 제한: 1장당 최대 2MB · JPG / PNG / WEBP", color = Color(0xFF807582), fontSize = 11.sp)
+            if (photoValidationMessage.isNotBlank()) {
+                Text(photoValidationMessage, color = Rose, fontSize = 12.sp)
             }
             if (photoUri != null) {
                 Image(
