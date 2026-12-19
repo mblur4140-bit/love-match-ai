@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 import android.content.Intent
@@ -39,7 +38,16 @@ import androidx.compose.ui.unit.sp
 private val Rose = Color(0xFFE8799B)
 private val Ink = Color(0xFF352B3A)
 private val Lavender = Color(0xFFF0EAFE)
-private val Cream = Color(0xFFFFF8F5)\n\nprivate val Context.profileDataStore by preferencesDataStore(name = "member_profile")\nprivate val ProfileNameKey = stringPreferencesKey("display_name")\nprivate val ProfileIntroKey = stringPreferencesKey("introduction")\nprivate val ProfileAvatarGenderKey = stringPreferencesKey("avatar_gender")\nprivate val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")\nprivate val ProfilePhotoUriKey = stringPreferencesKey("photo_uri")\nprivate val ProfileInterestsKey = stringPreferencesKey("interests")\nprivate val ProfileVisibilityKey = stringPreferencesKey("visibility")
+private val Cream = Color(0xFFFFF8F5)
+
+private val Context.profileDataStore by preferencesDataStore(name = "member_profile")
+private val ProfileNameKey = stringPreferencesKey("display_name")
+private val ProfileIntroKey = stringPreferencesKey("introduction")
+private val ProfileAvatarGenderKey = stringPreferencesKey("avatar_gender")
+private val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")
+private val ProfilePhotoUriKey = stringPreferencesKey("photo_uri")
+private val ProfileInterestsKey = stringPreferencesKey("interests")
+private val ProfileVisibilityKey = stringPreferencesKey("visibility")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,7 +88,8 @@ private fun HomeScreen(modifier: Modifier = Modifier, onStart: () -> Unit) {
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Text("LOVE MATCH AI", color = Rose, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("마음을 이해하면\n관계가 달라져요 ✨", fontSize = 29.sp, lineHeight = 37.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+            Text("마음을 이해하면
+관계가 달라져요 ✨", fontSize = 29.sp, lineHeight = 37.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
             Text("성격을 넘어, 사랑하는 방식까지 이해하는 시간", color = Color(0xFF807582))
         }
         item {
@@ -134,7 +143,8 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
     ) {
         item {
             Text("LOVE DNA 검사", color = Rose, fontWeight = FontWeight.Bold)
-            Text("나의 사랑 방식은\n어떤 모습일까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("나의 사랑 방식은
+어떤 모습일까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다.",
                 color = Color(0xFF807582), lineHeight = 21.sp)
         }
@@ -172,11 +182,13 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             (1..5).forEach { value ->
                                 val label = when (value) {
-                                    1 -> "매우\n왼쪽"
+                                    1 -> "매우
+왼쪽"
                                     2 -> "왼쪽"
                                     3 -> "중간"
                                     4 -> "오른쪽"
-                                    else -> "매우\n오른쪽"
+                                    else -> "매우
+오른쪽"
                                 }
                                 FilterChip(
                                     selected = selected == value,
@@ -304,7 +316,8 @@ private fun CompatibilityScreen(
     ) {
         item {
             Text("연애 MBTI & 128개 세부 궁합", color = Rose, fontWeight = FontWeight.Bold)
-            Text("우리는 어떻게 사랑을\n이해하고 표현할까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("우리는 어떻게 사랑을
+이해하고 표현할까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text("나의 연애 MBTI를 확인하고 상대방과 16개 관계 영역, 128개 세부 요소를 비교해 보세요.", color = Color(0xFF807582), lineHeight = 21.sp)
             Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 궁합 지표는 관계의 성공을 예측하거나 사람의 가치를 평가하지 않습니다.", color = Color(0xFF9A7183), fontSize = 12.sp, lineHeight = 18.sp)
         }
@@ -586,7 +599,11 @@ private fun MemberProfileEditor(minimumMatch: Int) {
                     )
                 }
             }
-            Text("현재 선택: $profileVisibility", color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)\n            if (profileVisibility == "높은 궁합 회원만") {\n                Text("프로필 노출 기준: 궁합 유사도 $minimumMatch% 이상", color = Color(0xFF8066B0), fontSize = 13.sp, fontWeight = FontWeight.Bold)\n                Text("매칭 기준을 변경하면 프로필을 볼 수 있는 회원 범위도 함께 달라집니다. 실제 적용 시 서버에서 양쪽의 공개 설정과 차단 여부를 모두 확인해야 합니다.", color = Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)\n            }
+            Text("현재 선택: $profileVisibility", color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            if (profileVisibility == "높은 궁합 회원만") {
+                Text("프로필 노출 기준: 궁합 유사도 $minimumMatch% 이상", color = Color(0xFF8066B0), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("매칭 기준을 변경하면 프로필을 볼 수 있는 회원 범위도 함께 달라집니다. 실제 적용 시 서버에서 양쪽의 공개 설정과 차단 여부를 모두 확인해야 합니다.", color = Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
+            }
             OutlinedTextField(
                 value = displayName,
                 onValueChange = { displayName = it.take(20) },
