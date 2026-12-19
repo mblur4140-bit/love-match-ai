@@ -16,6 +16,12 @@ data class MbtiAxisResult(
     val preference: Char
 )
 
+data class MbtiTypeMatch(
+    val type: String,
+    val similarityPercent: Int,
+    val description: String
+)
+
 data class MbtiResult(
     val type: String,
     val axes: List<MbtiAxisResult>,
@@ -75,6 +81,50 @@ object RomanticMbtiEngine {
             MbtiAxisResult(label,left,right,percent,preference)
         }
         return MbtiResult(axes.joinToString("") { it.preference.toString() },axes,answers.size)
+    }
+
+    /**
+     * Ranks all 16 MBTI letter combinations by how closely the four observed
+     * axis scores align with each type. Percentages are relative fit indicators,
+     * not probabilities, diagnostic accuracy, or population norms.
+     */
+    fun topThreeTypes(result: MbtiResult): List<MbtiTypeMatch> {
+        val codes = listOf('I','E').flatMap { e ->
+            listOf('S','N').flatMap { s ->
+                listOf('T','F').flatMap { t ->
+                    listOf('J','P').map { j -> "$e$s$t$j" }
+                }
+            }
+        }
+        val axisScores = result.axes
+        return codes.map { code ->
+            val fit = axisScores.mapIndexed { index, axis ->
+                val observed = if (axis.rightCode == code[index]) axis.rightPercent
+                    else 100 - axis.rightPercent
+                observed.toDouble()
+            }.average().toInt().coerceIn(0, 100)
+            MbtiTypeMatch(code, fit, typeDescription(code))
+        }.sortedWith(compareByDescending<MbtiTypeMatch> { it.similarityPercent }.thenBy { it.type })
+            .take(3)
+    }
+
+    private fun typeDescription(type: String): String = when (type) {
+        "ISTJ" -> "차분하게 책임을 지키는 현실적인 정리자"
+        "ISFJ" -> "세심하게 살피고 꾸준히 돌보는 배려자"
+        "INFJ" -> "깊은 의미와 사람의 마음을 함께 보는 통찰가"
+        "INTJ" -> "큰 그림을 그리고 체계적으로 실행하는 전략가"
+        "ISTP" -> "상황을 관찰하고 실용적으로 해결하는 탐구자"
+        "ISFP" -> "자신의 가치와 감각을 소중히 여기는 온화한 실천가"
+        "INFP" -> "진정성과 가능성을 소중히 여기는 이상주의자"
+        "INTP" -> "원리를 탐구하고 새로운 관점을 찾는 분석가"
+        "ESTP" -> "현장에서 빠르게 판단하고 움직이는 실행가"
+        "ESFP" -> "현재의 즐거움과 사람 사이의 활기를 만드는 표현가"
+        "ENFP" -> "가능성을 발견하고 사람을 연결하는 열정가"
+        "ENTP" -> "질문과 아이디어로 새로운 길을 여는 발상가"
+        "ESTJ" -> "목표와 기준을 분명히 세우는 조직가"
+        "ESFJ" -> "사람들과 협력하며 조화를 만드는 연결자"
+        "ENFJ" -> "사람의 성장을 격려하고 관계를 이끄는 조율자"
+        else -> "논리와 비전을 바탕으로 변화를 설계하는 주도자"
     }
 
     fun analyzeCompatibility(first: String, second: String): CompatibilityInsight {
