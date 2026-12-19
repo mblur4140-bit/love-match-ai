@@ -35,9 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Rose = Color(0xFFE8799B)
-private val Ink = Color(0xFF352B3A)
-private val Lavender = Color(0xFFF0EAFE)
+internal val Rose = Color(0xFFE8799B)
+internal val Ink = Color(0xFF352B3A)
+internal val Lavender = Color(0xFFF0EAFE)
 private val Cream = Color(0xFFFFF8F5)
 
 private val Context.profileDataStore by preferencesDataStore(name = "member_profile")
