@@ -48,16 +48,17 @@ Deno.serve(async (request: Request) => {
   const { data: userData, error: userError } = await authClient.auth.getUser(token);
   if (userError || !userData.user) return json({ error: "unauthorized" }, 401);
 
+  const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: authorization } },
+  });
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // The database function checks private/blocked/matched/high-compatibility rules.
-  const { data: allowed, error: permissionError } = await admin.rpc("can_view_profile", {
+  // Run the permission function with the caller's JWT so auth.uid() is the viewer.
+  const { data: allowed, error: permissionError } = await userClient.rpc("can_view_profile", {
     target_profile_id: profileId,
-  }, {
-    // can_view_profile reads auth.uid(); run it in the authenticated user's JWT context.
-    headers: { Authorization: authorization },
   });
 
   if (permissionError) return json({ error: "permission_check_failed" }, 500);
