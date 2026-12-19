@@ -235,7 +235,7 @@ object LoveDnaEngine {
         val differences = comparisons.sortedBy { it.similarityPercent }.take(8)
         val estimatedCount = comparisons.count { it.isEstimated }
         val summary = "128개 세부 요소를 비교한 대화 참고 지표는 $average%입니다. " +
-            "이 중 $estimatedCount개는 선택한 검사 깊이에서 직접 묻지 않은 요소라 상위 영역 점수를 바탕으로 추정했습니다. " +
+            "이 중 ${estimatedCount}개는 선택한 검사 깊이에서 직접 묻지 않은 요소라 상위 영역 점수를 바탕으로 추정했습니다. " +
             "높은 유사도는 관계의 성공을 보장하지 않으며, 차이가 큰 요소도 대화를 통해 조율할 수 있습니다."
         return LoveDnaCompatibilityReport(comparisons, average, strongest, differences, summary)
     }
