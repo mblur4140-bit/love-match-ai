@@ -50,6 +50,25 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun mbtiResultRanksThreeClosestTypesFromObservedAxisScores() {
+        val answers = RomanticMbtiEngine.questions.associate { it.id to 5 }
+        val result = RomanticMbtiEngine.score(answers)
+        val topThree = RomanticMbtiEngine.topThreeTypes(result)
+        assertEquals(3, topThree.size)
+        assertEquals("ENFP", topThree.first().type)
+        assertTrue(topThree.zipWithNext().all { (a, b) -> a.similarityPercent >= b.similarityPercent })
+        assertTrue(topThree.all { it.similarityPercent in 0..100 })
+    }
+
+    @Test
+    fun relationshipReportIncludesAnswerSpecificFacetClues() {
+        val questions = LoveDnaEngine.questionsForDepth(2)
+        val answers = questions.mapIndexed { index, question -> LoveAnswer(question.id, if (index % 3 == 0) 5 else 4) }
+        val report = LoveDnaEngine.buildReport(2, answers)
+        assertTrue(report.dimensions.any { it.insight.contains("이번 답변에서 특히") })
+        assertTrue(report.dimensions.all { it.facets.count { facet -> !facet.isEstimated } == 8 })
+    }
+    @Test
     fun compatibilityRejectsInvalidMbtiCodes() {
         val result = runCatching { RomanticMbtiEngine.analyzeCompatibility("XXXX", "ENFP") }
         assertTrue(result.isFailure)
