@@ -66,6 +66,7 @@ internal object CloudAdminApi {
         JSONArray(rpc(c, "admin_get_support_messages", JSONObject().put("p_ticket_id", id)))
     suspend fun supportReply(c: SupabaseConnection, id: String, body: String) {
         rpc(c, "admin_reply_support_ticket", JSONObject().put("p_ticket_id", id).put("p_body", body))
+        SupportPushDispatcher.notifyLatestMessage(c, id)
     }
     suspend fun supportStatus(c: SupabaseConnection, id: String, status: String) {
         rpc(c, "admin_update_support_ticket", JSONObject().put("p_ticket_id", id).put("p_status", status))
