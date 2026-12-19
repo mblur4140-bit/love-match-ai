@@ -147,7 +147,7 @@ Supabase SQL Editor 적용 순서:
 Edge Function 배포:
 ```bash
 supabase functions deploy admob-reward-ssv
-supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
+supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... ADMOB_REWARDED_AD_UNIT_ID=...
 ```
 
 AdMob 대시보드에서 보상형 광고 단위를 다음과 같이 설정해야 합니다: 보상 금액 20, 보상 항목 LOVE_POINTS, Server-side verification callback URL은 아래 주소.
