@@ -149,6 +149,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     fun storeSession(session: AuthSession) {
         scope.launch {
             context.authDataStore.edit {
+                it[AuthUrlKey] = baseUrl
+                it[AuthAnonKey] = anonKey
                 it[AuthAccessKey] = session.accessToken
                 it[AuthRefreshKey] = session.refreshToken
                 it[AuthEmailKey] = session.email
