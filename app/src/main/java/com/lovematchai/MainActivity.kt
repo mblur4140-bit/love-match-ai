@@ -60,13 +60,13 @@ private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
 private val BlockedMembersKey = stringPreferencesKey("blocked_members")
 
 
-private const val MAX_PROFILE_PHOTO_BYTES = 2L * 1024L * 1024L
-private const val TARGET_PROFILE_PHOTO_BYTES = 1940L * 1024L
-private const val MAX_PROFILE_PHOTO_SIDE = 1920
+private const val MAX_PROFILE_PHOTO_BYTES = 300L * 1024L
+private const val TARGET_PROFILE_PHOTO_BYTES = 280L * 1024L
+private const val MAX_PROFILE_PHOTO_SIDE = 720
 
 /**
  * Validate the source format, decode at a memory-conscious sample size,
- * respect EXIF orientation, resize to a maximum 1920px edge, and compress to a JPEG under 1.94MB.
+ * respect EXIF orientation, resize to a maximum 720px edge, and compress to a JPEG under 280KB (hard limit 300KB).
  * The original photo is never uploaded or retained by this operation.
  */
 private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
@@ -127,7 +127,7 @@ private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
 
         val directory = File(context.filesDir, "profile_photos").apply { mkdirs() }
         val output = File(directory, "profile_${System.currentTimeMillis()}.jpg")
-        var quality = 92
+        var quality = 86
         var bytes: ByteArray
         while (true) {
             val stream = java.io.ByteArrayOutputStream()
@@ -136,24 +136,24 @@ private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
             if (bytes.size <= TARGET_PROFILE_PHOTO_BYTES) break
 
             // Preserve facial detail by reducing quality in small steps first.
-            if (quality > 76) {
+            if (quality > 58) {
                 quality -= 4
             } else {
                 val smaller = Bitmap.createScaledBitmap(
                     bitmap,
-                    (bitmap.width * 0.90f).toInt().coerceAtLeast(1),
-                    (bitmap.height * 0.90f).toInt().coerceAtLeast(1),
+                    (bitmap.width * 0.88f).toInt().coerceAtLeast(1),
+                    (bitmap.height * 0.88f).toInt().coerceAtLeast(1),
                     true
                 )
                 if (smaller !== bitmap) bitmap.recycle()
                 bitmap = smaller
-                quality = 88
-                require(maxOf(bitmap.width, bitmap.height) >= 480) {
-                    "사진을 2MB 이하로 최적화하지 못했습니다. 해상도가 더 낮은 사진을 선택해 주세요."
+                quality = 82
+                require(maxOf(bitmap.width, bitmap.height) >= 320) {
+                    "사진을 300KB 이하로 최적화하지 못했습니다. 다른 사진을 선택해 주세요."
                 }
             }
         }
-        require(bytes.size <= MAX_PROFILE_PHOTO_BYTES) { "사진 용량을 줄이지 못했습니다." }
+        require(bytes.size <= MAX_PROFILE_PHOTO_BYTES) { "사진을 300KB 이하로 줄이지 못했습니다." }
         FileOutputStream(output).use { it.write(bytes) }
         return Uri.fromFile(output)
     } finally {
@@ -723,7 +723,7 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
                 .onSuccess { compressedUri ->
                     photoUri = compressedUri.toString()
                     val sizeKb = File(compressedUri.path!!).length() / 1024
-                    photoValidationMessage = "사진 최적화 완료 · ${sizeKb}KB · 긴 변 최대 1600px"
+                    photoValidationMessage = "사진 최적화 완료 · ${sizeKb}KB · 긴 변 최대 720px"
                 }
                 .onFailure { error ->
                     photoValidationMessage = error.message ?: "사진을 처리하지 못했습니다."
@@ -786,7 +786,7 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
                 FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text("남성 캐릭터") })
                 FilterChip(selected = photoUri != null, onClick = { photoPicker.launch(arrayOf("image/*")) }, label = { Text("실제 사진") })
             }
-            Text("얼굴 선명도 우선 최적화 · 최대 1920px · 최대 2MB · JPG / PNG / WEBP", color = Color(0xFF807582), fontSize = 11.sp)
+            Text("얼굴 식별을 고려한 최적화 · 최대 720px · 최대 300KB · JPG / PNG / WEBP", color = Color(0xFF807582), fontSize = 11.sp)
             if (photoValidationMessage.isNotBlank()) {
                 Text(photoValidationMessage, color = Rose, fontSize = 12.sp)
             }
