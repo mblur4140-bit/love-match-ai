@@ -155,7 +155,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             members = MemberDiscoveryApi.load(connection)
                             loaded = true
                             message = if (members.isEmpty())
-                                "아직 공개된 회원이 없어요. 새로운 인연이 등록되면 이곳에서 만날 수 있습니다."
+                                "현재 추천 가능한 회원이 없습니다. 공개 설정과 성향검사 결과의 서버 매칭 분석이 준비된 회원부터 이곳에 표시됩니다."
                             else "${members.size}명의 공개 프로필을 불러왔습니다."
                         } catch (e: Exception) {
                             message = e.message ?: "회원 목록을 불러오지 못했습니다."
