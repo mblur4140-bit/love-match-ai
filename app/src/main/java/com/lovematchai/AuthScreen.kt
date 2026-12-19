@@ -89,6 +89,26 @@ private object SupabaseAuth {
 
     suspend fun resetPassword(url: String, key: String, email: String): JSONObject =
         request(url, key, "recover", JSONObject().put("email", email.trim()))
+
+    suspend fun revokeSession(url: String, key: String, accessToken: String) =
+        withContext(Dispatchers.IO) {
+            val http = (URL(url.trimEnd('/') + "/auth/v1/logout").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 15000
+                setRequestProperty("apikey", key)
+                setRequestProperty("Authorization", "Bearer $accessToken")
+            }
+            try {
+                val code = http.responseCode
+                if (code !in 200..299) {
+                    val response = http.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    throw IllegalStateException("서버 세션 폐기에 실패했습니다. ($code) " + response.take(160))
+                }
+            } finally {
+                http.disconnect()
+            }
+        }
 }
 
 @Composable
@@ -163,13 +183,18 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     }
     fun signOut() {
         scope.launch {
+            val activeToken = accessToken
+            val revoked = if (!activeToken.isNullOrBlank()) {
+                runCatching { SupabaseAuth.revokeSession(baseUrl, anonKey, activeToken) }.isSuccess
+            } else true
             context.authDataStore.edit {
                 it.remove(AuthAccessKey)
                 it.remove(AuthRefreshKey)
                 it.remove(AuthEmailKey)
             }
             accessToken = null
-            message = "로그아웃했습니다."
+            message = if (revoked) "로그아웃했고 서버 세션도 폐기했습니다."
+                else "기기에서 로그아웃했습니다. 서버 연결이 되지 않아 원격 세션 폐기는 확인하지 못했습니다."
         }
     }
 
