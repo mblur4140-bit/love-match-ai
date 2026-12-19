@@ -120,7 +120,7 @@ object LoveDnaEngine {
             val round = index / coreQuestions.size
             base.copy(
                 id = "depth${depth}_q$index",
-                prompt = if (round == 0) base.prompt else base.prompt,
+                prompt = if (round == 0) base.prompt else base.prompt + " · " + scenarioFrames[(round - 1) % scenarioFrames.size],
                 context = scenarioFrames[(round - 1) % scenarioFrames.size]
             )
         }
@@ -133,7 +133,7 @@ object LoveDnaEngine {
             val values = related.mapNotNull { question ->
                 answers.firstOrNull { it.questionId == question.id }?.value
             }
-            val percent = if (values.isEmpty()) 50 else (values.average() * 25).toInt().coerceIn(0, 100)
+            val percent = if (values.isEmpty()) 50 else ((values.average() - 1.0) * 25).toInt().coerceIn(0, 100)
             val tendency = when {
                 percent < 40 -> dimension.leftPole
                 percent > 60 -> dimension.rightPole
