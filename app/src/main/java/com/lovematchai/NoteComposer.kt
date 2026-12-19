@@ -17,7 +17,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-private object NoteSendApi {
+internal object NoteSendApi {
     suspend fun send(
         connection: SupabaseConnection,
         recipientId: String,
