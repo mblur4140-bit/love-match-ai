@@ -884,7 +884,14 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                 }
         }
     }
-    val avatarFaces = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰") else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱")
+    // Keep the first four entries in their original order so existing saved selections remain valid.
+    val avatarOptions = if (avatarGender == "female") listOf(
+        "👩🏻" to "맑은 미소", "👩🏼" to "차분한 분위기", "👩🏽" to "따뜻한 미소", "👩🏻‍🦰" to "발랄한 매력",
+        "👩🏻‍🦱" to "자유로운 웨이브", "👩🏼‍🦰" to "햇살 같은 느낌", "👩🏾" to "당당한 매력", "👩🏿" to "우아한 분위기"
+    ) else listOf(
+        "👨🏻" to "부드러운 미소", "👨🏼" to "차분한 분위기", "👨🏽" to "따뜻한 미소", "👨🏻‍🦱" to "자유로운 매력",
+        "👨🏻‍🦰" to "활기찬 느낌", "👨🏼‍🦰" to "밝은 에너지", "👨🏾" to "든든한 분위기", "👨🏿" to "세련된 매력"
+    )
     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text("나의 회원 프로필", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
@@ -957,16 +964,48 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                 )
                 TextButton(onClick = { photoUri = null }) { Text("사진 제거하고 캐릭터 사용", color = Rose) }
             } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    avatarFaces.forEachIndexed { index, face ->
-                        FilterChip(
-                            selected = avatarStyle == index,
-                            onClick = { avatarStyle = index },
-                            label = { Text(face, fontSize = 27.sp) }
-                        )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Lavender)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(avatarOptions.getOrNull(avatarStyle)?.first ?: avatarOptions.first().first,
+                            fontSize = 54.sp)
+                        Text(avatarOptions.getOrNull(avatarStyle)?.second ?: avatarOptions.first().second,
+                            color = Ink, fontWeight = FontWeight.Bold)
+                        Text("선택한 캐릭터가 나의 기본 프로필로 표시됩니다.",
+                            color = Color(0xFF807582), fontSize = 11.sp)
                     }
                 }
-                Text(if (avatarGender == "female") "여성 캐릭터 아바타" else "남성 캐릭터 아바타", modifier = Modifier.align(Alignment.CenterHorizontally), color = Color(0xFF807582), fontSize = 12.sp)
+                Text("마음에 드는 캐릭터를 골라보세요", fontWeight = FontWeight.Bold, color = Ink)
+                avatarOptions.chunked(4).forEachIndexed { rowIndex, options ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        options.forEachIndexed { columnIndex, option ->
+                            val index = rowIndex * 4 + columnIndex
+                            FilterChip(
+                                selected = avatarStyle == index,
+                                onClick = { avatarStyle = index },
+                                modifier = Modifier.weight(1f),
+                                label = {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(option.first, fontSize = 25.sp)
+                                        Text(option.second, fontSize = 9.sp, maxLines = 1)
+                                    }
+                                }
+                            )
+                        }
+                        repeat(4 - options.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                Text("${avatarOptions.size}종의 ${if (avatarGender == "female") "여성" else "남성"} 캐릭터 중 선택",
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    color = Color(0xFF807582), fontSize = 12.sp)
             }
             Text("나의 자기소개", fontWeight = FontWeight.Bold)
             OutlinedTextField(
