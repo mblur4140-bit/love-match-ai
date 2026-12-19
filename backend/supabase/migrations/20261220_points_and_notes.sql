@@ -208,6 +208,19 @@ begin
 
   v_a := least(v_sender, p_recipient_id);
   v_b := greatest(v_sender, p_recipient_id);
+  -- Serialize simultaneous first messages between the same two members.
+  perform pg_advisory_xact_lock(hashtextextended(v_a::text || ':' || v_b::text, 1));
+  -- Apply the sender's own minimum compatibility threshold at send time as well.
+  if not exists (
+    select 1
+      from public.profiles viewer
+      join public.compatibility_scores score
+        on score.viewer_id = viewer.id and score.profile_id = p_recipient_id
+     where viewer.id = v_sender
+       and score.similarity_percent >= viewer.minimum_match_percent
+  ) then
+    raise exception 'below_match_threshold';
+  end if;
   select t.id into v_thread from public.note_threads t
     where t.member_one = v_a and t.member_two = v_b for update;
   v_existing := v_thread is not null;
