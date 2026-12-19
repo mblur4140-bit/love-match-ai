@@ -34,7 +34,9 @@ internal object CloudProfileApi {
                 setRequestProperty("apikey", connection.anonKey)
                 setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
                 setRequestProperty("Content-Type", "application/json")
-                if (method == "POST") setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal")
+                if (method == "POST" && !path.contains("/rpc/")) {
+                    setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal")
+                }
                 if (body != null) doOutput = true
             }
             try {
