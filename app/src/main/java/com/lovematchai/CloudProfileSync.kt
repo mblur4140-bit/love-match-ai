@@ -20,7 +20,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-private object CloudProfileApi {
+internal object CloudProfileApi {
     private suspend fun request(connection: SupabaseConnection, method: String, path: String, body: JSONObject? = null): String =
         withContext(Dispatchers.IO) {
             val http = (URL(connection.baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection).apply {
@@ -67,7 +67,7 @@ private object CloudProfileApi {
                 readTimeout = 15000
                 doOutput = true
                 setRequestProperty("apikey", connection.anonKey)
-                setRequestProperty("Authorization", "Bearer \${connection.accessToken}")
+                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
                 setRequestProperty("Content-Type", "application/json")
             }
             try {
