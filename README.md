@@ -61,3 +61,24 @@ supabase secrets set SUPABASE_URL=... SUPABASE_ANON_KEY=... SUPABASE_SERVICE_ROL
 ```
 
 이 함수는 서버 코드이며 Android 앱에서 service-role key를 사용하지 않습니다. Android 앱은 로그인 세션의 access token과 대상 회원의 UUID를 함수에 전달해야 합니다. 사진 업로드 시 객체 경로는 `<회원 UUID>/<파일명>` 형식으로 저장하고, `profiles.avatar_url`에는 전체 공개 URL이 아닌 객체 경로를 기록해야 합니다.
+
+
+### Android 이메일 계정 화면
+
+Android 앱 시작 시 계정 화면을 먼저 표시합니다.
+
+- Supabase Project URL과 공개 anon/publishable key를 앱 화면에서 입력하고 기기에 저장
+- 이메일·비밀번호 회원가입 (닉네임을 Auth user metadata로 전달)
+- 이메일·비밀번호 로그인
+- 비밀번호 재설정 메일 요청
+- 앱 실행 시 refresh token으로 세션 갱신
+- 로그인한 사용자 이메일 표시 및 로그아웃
+
+설정 방법:
+1. Supabase 대시보드에서 프로젝트를 생성합니다.
+2. Project Settings → API에서 Project URL과 anon/publishable key를 확인합니다.
+3. 앱의 로그인 화면에서 두 값을 입력해 저장합니다. service_role 키는 절대 사용하지 않습니다.
+4. Authentication → Providers → Email에서 이메일 가입을 활성화하고, 이메일 확인 설정 및 Site URL/Redirect URL을 실제 서비스 도메인에 맞게 설정합니다.
+5. 앞서 안내한 SQL 스키마와 마이그레이션을 SQL Editor에서 적용합니다.
+
+현재 계정 화면은 Supabase Auth REST API에 연결하는 단계입니다. 회원 프로필을 Auth 계정과 동기화하는 CRUD, 클라우드 프로필 사진 업로드/서명 URL 표시, 회원 탐색과 실제 매칭 화면은 별도 연결이 남아 있습니다. Supabase 프로젝트가 생성되지 않았거나 이메일 provider가 비활성화된 경우 로그인은 작동하지 않습니다.
