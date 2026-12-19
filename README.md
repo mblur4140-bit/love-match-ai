@@ -145,6 +145,7 @@ Supabase SQL Editor 적용 순서:
 5. `backend/supabase/migrations/20261220_points_and_notes.sql`
 6. `backend/supabase/migrations/20261220_rewarded_ads_10_optional.sql`
 7. `backend/supabase/migrations/20261220_note_safety_controls.sql`
+8. `backend/supabase/migrations/20261220_server_security_performance_tuning.sql`
 
 Edge Function 배포:
 ```bash
@@ -190,3 +191,13 @@ Android 앱에는 Google의 테스트 App ID와 테스트 보상형 광고 단�
 - 모든 변경은 인증된 사용자 ID를 기준으로 서버에서 검증하며, Android 앱에 관리자 키를 넣지 않습니다.
 
 기존 Supabase 프로젝트에 적용할 때는 위 순서의 7번 SQL을 마지막으로 실행해야 합니다. 현재 GitHub에 추가된 마이그레이션은 소스 코드이며, 연결된 Supabase 프로젝트가 확인되지 않아 원격 데이터베이스에 적용되었다고 간주하지 않습니다.
+
+
+### 연결된 Supabase 개발 프로젝트
+
+- 프로젝트명: `love-match-ai`
+- 리전: `ap-northeast-2` (Seoul)
+- Project URL: `https://isnltruaultbsvljhxsv.supabase.co`
+- Android 앱에는 공개 가능한 publishable key만 BuildConfig로 포함합니다. `service_role`/secret 키는 앱에 넣지 않습니다.
+- 기본 스키마와 7개 기능 마이그레이션, 보안·성능 튜닝 마이그레이션은 새 프로젝트에 적용하고 테이블/RPC/비공개 사진 버킷을 검증했습니다.
+- 새 Android 빌드는 이 설정을 자동 사용하므로 첫 실행 때 서버 URL과 키를 수동 입력하지 않아도 됩니다.
