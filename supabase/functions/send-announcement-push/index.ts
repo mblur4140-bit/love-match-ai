@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
     const batch=tokens.slice(i,i+20);
     const outcomes=await Promise.all(batch.map(async token=>{
       try {
-        const result=await fetch("https://fcm.googleapis.com/v1/projects/"+service.project_id+"/messages:send",{method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({message:{token,notification:{title:prepared.title,body:prepared.body},data:{type:"announcement",announcement_id:input.announcement_id},android:{priority:"HIGH",notification:{channel_id:"support_messages"}}}})});
+        const result=await fetch("https://fcm.googleapis.com/v1/projects/"+service.project_id+"/messages:send",{method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({message:{token,notification:{title:prepared.title,body:prepared.body},data:{type:"announcement",announcement_id:input.announcement_id},android:{priority:"HIGH",notification:{channel_id:"announcements"}}}})});
         return result.ok;
       } catch { return false; }
     }));
