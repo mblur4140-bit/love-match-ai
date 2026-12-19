@@ -58,6 +58,13 @@ internal object CloudProfileApi {
         return rows.getJSONObject(0)
     }
 
+    suspend fun updateMyLoveAssessmentLevel(connection: SupabaseConnection, level: Int) {
+        val id = currentUserId(connection)
+        val safeLevel = level.coerceIn(1, 3)
+        request(connection, "PATCH", "/rest/v1/profiles?id=eq.$id",
+            JSONObject().put("love_assessment_level", safeLevel))
+    }
+
     suspend fun getMyReferralCode(connection: SupabaseConnection): String {
         val raw = request(connection, "POST", "/rest/v1/rpc/get_my_referral_code", JSONObject())
         val code = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
