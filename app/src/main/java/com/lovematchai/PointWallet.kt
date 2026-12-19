@@ -213,7 +213,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         }
                     }
                 },
-                enabled = !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
+                enabled = AppFeatureFlags.rewardedAdsEnabled && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(15.dp)
             ) {
