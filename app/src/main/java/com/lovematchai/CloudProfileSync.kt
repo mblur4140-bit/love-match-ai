@@ -47,7 +47,7 @@ private object CloudProfileApi {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
         if (id.isBlank()) throw IllegalStateException("로그인 회원 정보를 확인할 수 없습니다.")
-        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages,avatar_url&id=eq.$id"))
+        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages,avatar_url,avatar_gender,avatar_style&id=eq.$id"))
         if (rows.length() == 0) throw IllegalStateException("회원 프로필이 아직 생성되지 않았습니다. Supabase SQL 마이그레이션 적용 여부를 확인해 주세요.")
         return rows.getJSONObject(0)
     }
@@ -155,7 +155,9 @@ private object CloudProfileApi {
         interests: Set<String>,
         visibility: String,
         minimumMatch: Int,
-        allowMessages: Boolean
+        allowMessages: Boolean,
+        avatarGender: String,
+        avatarStyle: Int
     ) {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
@@ -174,6 +176,8 @@ private object CloudProfileApi {
             .put("visibility", visibilityValue)
             .put("minimum_match_percent", minimumMatch.coerceIn(60, 100))
             .put("allow_messages", allowMessages)
+            .put("avatar_gender", if (avatarGender == "male") "male" else "female")
+            .put("avatar_style", avatarStyle.coerceIn(0, 7))
         request(connection, "POST", "/rest/v1/profiles?on_conflict=id", body)
     }
 }
@@ -188,8 +192,10 @@ fun CloudProfileSyncCard(
     minimumMatch: Int,
     allowMessages: Boolean,
     photoUri: String?,
+    avatarGender: String,
+    avatarStyle: Int,
     context: Context,
-    onLoaded: (String, String, Set<String>, String, Int, Boolean) -> Unit
+    onLoaded: (String, String, Set<String>, String, Int, Boolean, String, Int) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
@@ -241,7 +247,9 @@ fun CloudProfileSyncCard(
                                     loadedInterests,
                                     visibilityText,
                                     row.optInt("minimum_match_percent", 80).coerceIn(60, 100),
-                                    row.optBoolean("allow_messages", true)
+                                    row.optBoolean("allow_messages", true),
+                                    row.optString("avatar_gender", "female"),
+                                    row.optInt("avatar_style", 0).coerceIn(0, 7)
                                 )
                                 message = "서버 프로필을 불러왔습니다."
                             } catch (e: Exception) { message = e.message ?: "불러오기에 실패했습니다." }
@@ -255,7 +263,7 @@ fun CloudProfileSyncCard(
                         busy = true
                         scope.launch {
                             try {
-                                CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch, allowMessages)
+                                CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch, allowMessages, avatarGender, avatarStyle)
                                 message = "프로필을 서버에 저장했습니다."
                             } catch (e: Exception) { message = e.message ?: "저장에 실패했습니다." }
                             finally { busy = false }
