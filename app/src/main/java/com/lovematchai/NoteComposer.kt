@@ -71,6 +71,7 @@ fun NoteComposerDialog(
     var sending by remember { mutableStateOf(false) }
     var insufficient by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
+    var idempotencyKey by remember { mutableStateOf(UUID.randomUUID().toString()) }
 
     AlertDialog(
         onDismissRequest = { if (!sending) onDismiss() },
@@ -117,9 +118,10 @@ fun NoteComposerDialog(
                     scope.launch {
                         try {
                             val result = NoteSendApi.send(
-                                connection, recipientId, body.trim(), noteType, UUID.randomUUID().toString()
+                                connection, recipientId, body.trim(), noteType, idempotencyKey
                             )
                             insufficient = false
+                            idempotencyKey = UUID.randomUUID().toString()
                             status = "쪽지를 보냈습니다. 차감 포인트: ${result.first}P · 잔액: ${result.second}P"
                             onDismiss()
                         } catch (error: Exception) {
