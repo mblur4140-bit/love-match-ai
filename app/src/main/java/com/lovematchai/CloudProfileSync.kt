@@ -6,6 +6,8 @@ import java.io.File
 import java.util.UUID
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -45,10 +47,40 @@ private object CloudProfileApi {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
         if (id.isBlank()) throw IllegalStateException("로그인 회원 정보를 확인할 수 없습니다.")
-        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages&id=eq.$id"))
+        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages,avatar_url&id=eq.$id"))
         if (rows.length() == 0) throw IllegalStateException("회원 프로필이 아직 생성되지 않았습니다. Supabase SQL 마이그레이션 적용 여부를 확인해 주세요.")
         return rows.getJSONObject(0)
     }
+
+    suspend fun currentUserId(connection: SupabaseConnection): String {
+        val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
+        return user.optString("id").takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("로그인 회원 정보를 확인할 수 없습니다.")
+    }
+
+    suspend fun signedPhotoUrl(connection: SupabaseConnection, profileId: String): String =
+        withContext(Dispatchers.IO) {
+            val http = (URL(connection.baseUrl.trimEnd('/') + "/functions/v1/profile-photo-url")
+                .openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 15000
+                doOutput = true
+                setRequestProperty("apikey", connection.anonKey)
+                setRequestProperty("Authorization", "Bearer \${connection.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+            }
+            try {
+                val body = JSONObject().put("profile_id", profileId)
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("사진 열람 권한을 확인하지 못했습니다.")
+                JSONObject(response).optString("signed_url").takeIf { it.isNotBlank() }
+                    ?: throw IllegalStateException("사진 주소를 받지 못했습니다.")
+            } finally { http.disconnect() }
+        }
 
     suspend fun uploadPhoto(connection: SupabaseConnection, context: Context, photoUri: String): String {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
@@ -162,18 +194,23 @@ fun CloudProfileSyncCard(
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("프로필 정보를 이 계정의 Supabase 서버에 동기화할 수 있습니다.") }
+    var signedPhotoUrl by remember { mutableStateOf<String?>(null) }
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("☁️ 내 프로필 클라우드 동기화", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            Text("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드할 수 있습니다. 다른 회원 사진은 권한 확인 Edge Function 연결 후 표시됩니다.", color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+            Text("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드할 수 있습니다. 사진은 서버의 열람 권한 확인 후 표시됩니다.", color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+            signedPhotoUrl?.let { photoUrl ->
+                AsyncImage(model = photoUrl, contentDescription = "내 프로필 사진", modifier = Modifier.fillMaxWidth().height(170.dp), contentScale = ContentScale.Crop)
+            }
             OutlinedButton(
                 enabled = !busy && !photoUri.isNullOrBlank(),
                 onClick = {
                     busy = true
                     scope.launch {
                         try {
-                            val path = CloudProfileApi.uploadPhoto(connection, context, photoUri!!)
-                            message = "프로필 사진을 비공개 서버에 업로드했습니다. (경로 저장 완료)"
+                            CloudProfileApi.uploadPhoto(connection, context, photoUri!!)
+                            signedPhotoUrl = CloudProfileApi.signedPhotoUrl(connection, CloudProfileApi.currentUserId(connection))
+                            message = "프로필 사진을 비공개 서버에 저장하고 안전하게 불러왔습니다."
                         } catch (e: Exception) {
                             message = e.message ?: "사진 업로드에 실패했습니다."
                         } finally { busy = false }
@@ -190,6 +227,7 @@ fun CloudProfileSyncCard(
                             try {
                                 val row = CloudProfileApi.load(connection)
                                 val values = row.optJSONArray("interests") ?: JSONArray()
+                                signedPhotoUrl = if (row.optString("avatar_url").isNotBlank()) CloudProfileApi.signedPhotoUrl(connection, CloudProfileApi.currentUserId(connection)) else null
                                 val loadedInterests = (0 until values.length()).map { values.optString(it) }.filter { it.isNotBlank() }.toSet()
                                 val visibilityText = when (row.optString("visibility")) {
                                     "all_members" -> "전체 공개"
