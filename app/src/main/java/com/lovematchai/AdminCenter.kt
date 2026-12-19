@@ -144,7 +144,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         try {
             val loadedStats = CloudAdminApi.dashboard(connection)
             stats = loadedStats
-            supportUnread = CloudAdminApi.supportUnreadSummary(connection).optInt("unread_count")
+            CloudAdminApi.supportUnreadSummary(connection).let { summary ->
+                supportUnread = summary.optInt("unread_count")
+                supportPending = summary.optInt("pending_count")
+            }
             if (loadedStats.optString("admin_role") in listOf("super_admin", "operations_admin")) {
                 val policy = CloudAdminApi.pointPolicy(connection)
                 adPoints = policy.optString("ad_points", "20")
