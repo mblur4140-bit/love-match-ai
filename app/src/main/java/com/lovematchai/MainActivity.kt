@@ -45,14 +45,14 @@ fun LoveMatchApp() {
             NavigationBar(containerColor = Color.White) {
                 NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text("홈") })
                 NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("성향검사") })
-                NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("마음번역") })
+                NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("궁합 분석") })
                 NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") })
             }
         }) { padding ->
             when (selectedTab) {
                 0 -> HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
                 1 -> AssessmentScreen(Modifier.padding(padding))
-                2 -> FeatureScreen(Modifier.padding(padding), "마음 번역기", "내 표현과 상대가 받아들이는 의미의 차이를 이해해요.", "서운했던 대화나 상황을 입력하면 서로의 관점과 대화 방법을 정리해 드려요.")
+                2 -> CompatibilityScreen(Modifier.padding(padding))
                 else -> FeatureScreen(Modifier.padding(padding), "나의 LOVE DNA", "나만의 관계 성향을 차근차근 발견해 보세요.", "검사를 완료하면 세부 성향, 소통 방식, 관계에서 필요한 배려를 담은 리포트를 확인할 수 있어요.")
             }
         }
@@ -241,6 +241,122 @@ private fun AssessmentScreen(modifier: Modifier = Modifier) {
                 Button(onClick = { answers.clear(); started = false; showReport = false; depth = 0 },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                     Text("다시 검사하기")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompatibilityScreen(modifier: Modifier = Modifier) {
+    val answers = remember { mutableStateMapOf<String, Int>() }
+    var partnerType by remember { mutableStateOf("") }
+    var showResult by remember { mutableStateOf(false) }
+    val self = RomanticMbtiEngine.score(answers)
+    val partner = partnerType.trim().uppercase()
+    val validPartner = partner.matches(Regex("[EI][SN][TF][JP]"))
+    val analysis = if (validPartner) runCatching {
+        RomanticMbtiEngine.analyzeCompatibility(self.type, partner)
+    }.getOrNull() else null
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        item {
+            Text("연애 MBTI & 궁합 분석", color = Rose, fontWeight = FontWeight.Bold)
+            Text("우리는 어떻게 사랑을\n이해하고 표현할까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("20개의 관계 상황에 답하면 네 가지 선호 축을 바탕으로 나의 MBTI 성향을 추정합니다.", color = Color(0xFF807582), lineHeight = 21.sp)
+            Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 유형만으로 궁합이나 관계의 성공을 단정하지 않습니다.", color = Color(0xFF9A7183), fontSize = 12.sp, lineHeight = 18.sp)
+        }
+        item {
+            Text("나의 검사 진행률  ${answers.size} / ${RomanticMbtiEngine.questions.size}", color = Rose, fontWeight = FontWeight.Bold)
+            LinearProgressIndicator(
+                progress = { answers.size.toFloat() / RomanticMbtiEngine.questions.size.toFloat() },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        items(RomanticMbtiEngine.questions.size) { index ->
+            val q = RomanticMbtiEngine.questions[index]
+            val selected = answers[q.id] ?: 0
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("${index + 1}. ${q.prompt}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        (1..5).forEach { value ->
+                            FilterChip(
+                                selected = selected == value,
+                                onClick = { answers[q.id] = value; showResult = false },
+                                label = { Text(value.toString(), fontSize = 12.sp) }
+                            )
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(q.leftLabel, color = Color(0xFF756B78), fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text(q.rightLabel, color = Color(0xFF756B78), fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                    }
+                }
+            }
+        }
+        item {
+            Button(
+                onClick = { showResult = true },
+                enabled = answers.size == RomanticMbtiEngine.questions.size,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            ) { Text("나의 연애 MBTI 결과 확인") }
+        }
+        if (showResult) {
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("나의 선호 유형", color = Rose, fontWeight = FontWeight.Bold)
+                        Text(self.type, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("이 유형은 이번 응답에서 상대적으로 편안하다고 선택한 방향을 조합한 결과예요.", color = Ink, lineHeight = 21.sp)
+                        self.axes.forEach { axis ->
+                            Text("${axis.axis}: ${axis.preference}  ·  ${axis.rightPercent}%", color = Ink, fontSize = 13.sp)
+                            LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+            item {
+                Text("상대방의 MBTI를 입력하세요", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                OutlinedTextField(
+                    value = partnerType,
+                    onValueChange = { partnerType = it.uppercase().filter { ch -> ch.isLetter() }.take(4); },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("예: ENFP") },
+                    supportingText = { Text("상대방이 알려준 유형을 입력해 주세요. 아직 모른다면 나중에 입력해도 됩니다.") }
+                )
+                Button(
+                    onClick = { showResult = true },
+                    enabled = validPartner,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp)
+                ) { Text("두 사람의 관계 성향 살펴보기") }
+            }
+            if (analysis != null) {
+                item {
+                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("${self.type}  ×  ${partner}", color = Rose, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(analysis.summary, color = Ink, lineHeight = 22.sp)
+                            if (analysis.sharedStrengths.isNotEmpty()) {
+                                Text("서로에게 편안할 수 있는 점", fontWeight = FontWeight.Bold)
+                                analysis.sharedStrengths.forEach { Text("• $it", color = Ink, lineHeight = 21.sp) }
+                            }
+                            if (analysis.watchPoints.isNotEmpty()) {
+                                Text("미리 이해하면 좋은 차이", fontWeight = FontWeight.Bold)
+                                analysis.watchPoints.forEach { Text("• $it", color = Ink, lineHeight = 21.sp) }
+                            }
+                            Text("함께 시도해 볼 대화법", fontWeight = FontWeight.Bold)
+                            analysis.conversationGuide.forEach { Text("• $it", color = Color(0xFF756B78), lineHeight = 21.sp) }
+                            Text("실제 관계는 개인의 경험·가치관·상호 존중에 따라 달라집니다. 이 결과는 대화를 시작하기 위한 참고 자료입니다.", color = Color(0xFF8A7885), fontSize = 12.sp, lineHeight = 18.sp)
+                        }
+                    }
                 }
             }
         }
