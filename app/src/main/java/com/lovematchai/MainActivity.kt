@@ -685,6 +685,19 @@ private fun CompatibilityScreen(
                                 }
                             }
                         }
+                        Text("나에게 연결된 관계 지식", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        Text("답변 패턴과 연결되는 심리·대화·행동 지식을 골랐어요.", color = Color(0xFF807582), fontSize = 11.sp)
+                        nuance.knowledgeCards.forEach { knowledge ->
+                            Surface(color = Color(0xFFFFF8F4), shape = RoundedCornerShape(15.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(knowledge.domain, color = Color(0xFFB85F80), fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    Text(knowledge.title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                    Text(knowledge.explanation, color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 19.sp)
+                                    Text("오늘의 적용", color = Color(0xFF8066B0), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                    Text(knowledge.practice, color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                }
+                            }
+                        }
                     }
                 }
             }
