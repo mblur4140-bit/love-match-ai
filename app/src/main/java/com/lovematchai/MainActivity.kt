@@ -334,7 +334,7 @@ fun LoveMatchApp() {
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
-                        4 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
+                        4 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 })
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
                     }
                 }
