@@ -153,10 +153,10 @@ fun NoteInboxCard(connection: SupabaseConnection) {
         }
     }
 
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("💌 나의 쪽지함", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text("실시간 채팅이 아니라, 편지를 차곡차곡 주고받는 대화 기록입니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+            Text("실시간 채팅이 아니라, 편지를 차곡차곡 주고받는 대화 기록입니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             OutlinedButton(
                 enabled = !loading,
                 onClick = {
@@ -173,7 +173,7 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text(if (loading) "쪽지함 확인 중..." else if (loaded) "쪽지함 새로고침" else "쪽지함 열기") }
-            Text(message, color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
+            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             OutlinedButton(
                 onClick = {
                     showBlockedMembers = !showBlockedMembers
@@ -189,7 +189,7 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text(if (showBlockedMembers) "차단 목록 닫기" else "차단 회원 관리") }
             if (showBlockedMembers) {
-                Text(blockedStatus, color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                Text(blockedStatus, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 blockedMembers.forEach { blocked ->
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(blocked.nickname, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
@@ -203,7 +203,7 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                                     blockedStatus = error.message ?: "차단을 해제하지 못했습니다."
                                 }
                             }
-                        }) { Text("차단 해제", color = Rose) }
+                        }) { Text("차단 해제", color = MaterialTheme.colorScheme.primary) }
                     }
                 }
             }
@@ -213,9 +213,9 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Row {
                             Text(thread.partnerName, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
-                            if (thread.unread > 0) Text("${thread.unread}개 안 읽음", color = Rose, fontWeight = FontWeight.Bold)
+                            if (thread.unread > 0) Text("${thread.unread}개 안 읽음", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         }
-                        Text(thread.preview, color = Ink.copy(alpha = .65f), maxLines = 2)
+                        Text(thread.preview, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                     }
                 }
             }
@@ -311,11 +311,11 @@ private fun NoteThreadDialog(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = if (mine) Lavender else MaterialTheme.colorScheme.surfaceVariant),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
                         Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(if (mine) "나" else thread.partnerName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                            Text(note.body, color = Ink)
+                            Text(note.body, color = MaterialTheme.colorScheme.onSurface)
                             Text(note.createdAt.replace("T", " ").take(16), color = Ink.copy(alpha = .55f), style = MaterialTheme.typography.labelSmall)
                         }
                     }
@@ -327,12 +327,12 @@ private fun NoteThreadDialog(
                     minLines = 3,
                     label = { Text("답장 작성") }
                 )
-                Text("기존 대화 답장: 하루 첫 3회 무료, 이후 1회당 10P입니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                Text("기존 대화 답장: 하루 첫 3회 무료, 이후 1회당 10P입니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (insufficient) {
-                    Text("작성한 답장은 그대로 보존됩니다. 광고를 보고 포인트를 충전한 뒤 다시 보내세요.", color = Rose, fontWeight = FontWeight.Bold)
+                    Text("작성한 답장은 그대로 보존됩니다. 광고를 보고 포인트를 충전한 뒤 다시 보내세요.", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     PointWalletCard(connection)
                 }
-                if (status.isNotBlank()) Text(status, color = Rose, style = MaterialTheme.typography.bodySmall)
+                if (status.isNotBlank()) Text(status, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
