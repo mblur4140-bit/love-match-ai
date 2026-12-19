@@ -183,13 +183,43 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             Spacer(Modifier.height(16.dp))
-            Text("LOVE MATCH AI", color = Rose, fontWeight = FontWeight.Bold)
-            Text("마음을 연결하기 전에\n안전한 계정을 만들어요 💌", fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 35.sp)
-            Text("나에게 맞는 인연을 찾고 서로를 더 깊이 이해하는 공간입니다.", color = Ink.copy(alpha = .7f), fontSize = 13.sp)
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("서버 연결 준비 완료", fontWeight = FontWeight.Bold)
-                    Text("서울 리전의 LOVE MATCH AI 서버에 안전하게 연결됩니다.", color = Ink.copy(alpha = .75f), fontSize = 12.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text("♡", Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.headlineMedium)
+                }
+                Spacer(Modifier.width(11.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("LOVE MATCH AI", color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    Text("마음을 이해하는 관계의 시작",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            Text("당신의 마음을\n안전하게 연결해요.", style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground)
+            Text("나를 발견하고, 서로의 다름을 이해하는 따뜻한 공간입니다.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Card(shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                Row(Modifier.fillMaxWidth().padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("✦", color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.width(10.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("안전한 연결", fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text("회원 인증 후 나만의 공간이 열립니다.",
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -245,8 +275,11 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 else Text(when (mode) { "login" -> "로그인"; "signup" -> "회원가입"; else -> "재설정 메일 보내기" })
             }
-            if (message.isNotBlank()) Text(message, color = Rose, fontSize = 13.sp, lineHeight = 19.sp)
-            Text("회원가입은 Supabase Auth 이메일 설정을 따릅니다. 이메일 확인이 켜져 있으면 인증 완료 후 로그인할 수 있습니다.", color = Ink.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 17.sp)
+            if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodySmall)
+            Text("회원가입은 이메일 인증 설정을 따릅니다. 인증이 필요한 경우 받은편지함에서 확인을 마친 뒤 로그인해 주세요.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall)
         }
     }
 }
