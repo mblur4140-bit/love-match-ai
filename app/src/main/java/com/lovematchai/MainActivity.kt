@@ -100,11 +100,13 @@ private fun FeatureCard(emoji: String, title: String, description: String) {
 private fun AssessmentScreen(modifier: Modifier = Modifier) {
     var depth by remember { mutableIntStateOf(0) }
     var started by remember { mutableStateOf(false) }
+    var showReport by remember { mutableStateOf(false) }
     val answers = remember { mutableStateMapOf<String, Int>() }
     val questions = remember(depth, started) { LoveDnaEngine.questionsForDepth(depth) }
     val report = remember(answers.size, depth) {
         LoveDnaEngine.buildReport(depth, answers.map { LoveAnswer(it.key, it.value) })
     }
+    val standout = report.dimensions.maxByOrNull { kotlin.math.abs(it.rightPercent - 50) }
 
     LazyColumn(
         modifier.fillMaxSize(),
@@ -117,7 +119,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier) {
             Text("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다.",
                 color = Color(0xFF807582), lineHeight = 21.sp)
         }
-        if (!started) {
+        if (!started && !showReport) {
             item {
                 Text("검사 깊이를 선택하세요", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -127,10 +129,10 @@ private fun AssessmentScreen(modifier: Modifier = Modifier) {
                 }
                 Text("문항이 많을수록 상황별 반응을 더 세밀하게 비교합니다. 정답은 없으니 평소의 나와 가까운 답을 골라주세요.",
                     color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp)
-                Button(onClick = { answers.clear(); started = true }, modifier = Modifier.fillMaxWidth(),
+                Button(onClick = { answers.clear(); showReport = false; started = true }, modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)) { Text("검사 시작하기") }
             }
-        } else if (answers.size < questions.size) {
+        } else if (started && answers.size < questions.size) {
             item {
                 Text("진행률  ${answers.size} / ${questions.size}", color = Rose, fontWeight = FontWeight.Bold)
                 LinearProgressIndicator(
@@ -178,6 +180,17 @@ private fun AssessmentScreen(modifier: Modifier = Modifier) {
                 ) { Text("분석 결과 보기") }
                 Text("모든 문항에 답하면 결과를 확인할 수 있어요.", color = Color(0xFF807582), fontSize = 12.sp)
             }
+        } else if (started) {
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("🌷  잠시, 당신의 마음을 바라보세요", color = Rose, fontWeight = FontWeight.Bold)
+                        Text("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다.", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
+                        Text("검사 결과는 당신을 규정하는 이름표가 아니라, 스스로를 이해하기 위한 작은 거울입니다.", color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 20.sp)
+                        Button(onClick = { started = false; showReport = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("나의 이야기 만나기") }
+                    }
+                }
+            }
         } else {
             item {
                 Text("나의 LOVE DNA 리포트", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
@@ -185,6 +198,19 @@ private fun AssessmentScreen(modifier: Modifier = Modifier) {
                     color = Color(0xFF807582))
                 Text("이 결과는 자기이해를 돕는 참고 자료이며 심리 진단이나 고정된 성격 판정이 아닙니다.",
                     fontSize = 12.sp, color = Color(0xFF807582))
+            }
+            item {
+                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("💌  당신에게 보내는 발견의 편지", color = Color(0xFFB85F80), fontWeight = FontWeight.Bold)
+                        Text("당신은 어떤 한 가지 성향으로 설명될 수 있는 사람이 아니에요.", fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
+                        if (standout != null) {
+                            Text("이번 응답에서는 ‘${standout.dimension.title}’ 영역에서 ‘${standout.tendency}’ 경향이 비교적 두드러졌어요. 이것은 당신의 전부가 아니라, 관계에서 중요하게 여기는 한 가지 단서입니다.", color = Ink, lineHeight = 23.sp)
+                        }
+                        Text("때로는 나의 방식이 누군가에게 낯설 수 있고, 나 역시 상대의 방식을 이해하기 어려울 수 있어요. 그 차이는 누가 옳고 그른지 가르는 기준이 아니라, 서로에게 마음을 전하는 방법을 찾아가는 출발점입니다.", color = Ink, lineHeight = 23.sp)
+                        Text("당신은 고쳐야 할 사람이 아니라, 더 깊이 이해받고 이해할 가치가 있는 사람입니다. 오늘 발견한 작은 단서를 자신을 다정하게 대하는 시작으로 삼아보세요.", color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
+                    }
+                }
             }
             items(report.dimensions.size) { index ->
                 val result = report.dimensions[index]
@@ -206,7 +232,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier) {
                 }
             }
             item {
-                Button(onClick = { answers.clear(); started = false; depth = 0 },
+                Button(onClick = { answers.clear(); started = false; showReport = false; depth = 0 },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                     Text("다시 검사하기")
                 }
