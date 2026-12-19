@@ -385,11 +385,11 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             (1..5).forEach { value ->
                                 val label = when (value) {
-                                    1 -> "매우\\n왼쪽"
+                                    1 -> "매우\n왼쪽"
                                     2 -> "왼쪽"
                                     3 -> "중간"
                                     4 -> "오른쪽"
-                                    else -> "매우\\n오른쪽"
+                                    else -> "매우\n오른쪽"
                                 }
                                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
