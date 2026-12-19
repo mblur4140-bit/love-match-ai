@@ -1,5 +1,7 @@
 package com.lovematchai
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -204,26 +206,44 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("LOVE MATCH AI", color = Rose, fontWeight = FontWeight.ExtraBold)
-                Text("관리자 운영센터", color = Ink, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                Text("회원과 서비스를 세심하게 관리하는 공간입니다.", color = Ink.copy(alpha = .65f))
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
-                    FilterChip(selected = page == item, onClick = {
-                        page = item
-                        if (item == "회원" || item == "신고" || item == "활동 기록" || item == "고객센터" || item == "공지사항") { selectedSupportTicket = null; refresh() }
-                    }, label = { Text(if (item == "고객센터" && supportPending > 0) "고객센터 · $supportPending" else item) })
+            Surface(color = Color(0xFFFFF0F5), shape = RoundedCornerShape(24.dp)) {
+                Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.size(54.dp)) {
+                        Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("🌷", style = MaterialTheme.typography.headlineSmall) }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("LOVE MATCH AI  ·  CONTROL", color = Rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                        Text("운영 대시보드", color = Ink, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                        Text("회원의 안전과 서비스의 성장을 한눈에 관리하세요.", color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        Surface(color = Color(0xFFE7F5EC), shape = RoundedCornerShape(50.dp)) {
+                            Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = Color(0xFF28734B), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(14.dp)) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(message, color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                listOf("현황", "신고", "고객센터", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                    val selected = page == navItem
+                    Surface(onClick = {
+                        page = navItem
+                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항") { selectedSupportTicket = null; refresh() }
+                    }, color = if (selected) Ink else Color.White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Ink else Color(0xFFEDE5EC))) {
+                        Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
+                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
+                            color = if (selected) Color.White else Ink.copy(alpha = .78f), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
+        item {
+            Surface(color = Color.White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0E8EF))) {
+                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(color = if (busy) Color(0xFFFFF4DB) else Color(0xFFE8F6ED), shape = RoundedCornerShape(50.dp)) {
+                        Text(if (busy) "처리 중" else "정상", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (busy) Color(0xFF946200) else Color(0xFF28734B), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                    Text(message, color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 2)
                     TextButton(onClick = { refresh() }, enabled = !busy) { Text("새로고침") }
                 }
             }
