@@ -114,3 +114,45 @@ Android 앱 시작 시 계정 화면을 먼저 표시합니다.
 - 이메일·Auth 메타데이터 등 비공개 계정 정보는 반환하지 않음
 
 운영 전제: 위 RPC는 `20261220_auth_profile_hardening.sql` 및 `20261220_discovery_thresholds.sql` 적용 후 사용할 수 있습니다. 현재 GitHub에 SQL과 Android 코드는 저장되어 있지만, 실제 Supabase 프로젝트에 적용·배포되었다고 간주하지 않습니다.
+
+### 포인트 지갑과 쪽지 과금 정책
+
+`backend/supabase/migrations/20261220_points_and_notes.sql`를 앞선 마이그레이션 다음에 적용합니다.
+
+- 포인트 잔액과 거래 내역은 서버에서만 변경하며 앱에서 임의로 잔액을 올릴 수 없습니다.
+- 신규 대화 시작: 하루 첫 3회 무료, 이후 일반 50P / 호감 30P / 특별 인연 100P.
+- 기존 대화 답장: 하루 첫 3회 무료, 이후 답장 1회당 10P.
+- 쪽지 수신과 읽기는 무료입니다.
+- 쪽지 발송은 send_note RPC가 한 트랜잭션 안에서 차단, 프로필 공개 권한, 수신 허용, 궁합 기준, 무료 횟수와 잔액을 검사하고 기록합니다.
+- 중복 네트워크 요청은 idempotency key로 중복 발송과 이중 차감을 방지합니다.
+- 무료 횟수와 광고 적립 한도는 한국 시간(Asia/Seoul) 기준으로 계산합니다.
+
+### 보상형 광고 포인트 충전
+
+현재 Android에는 Google 테스트 광고 단위로 보상형 광고 충전 화면이 연결되어 있습니다.
+
+- 광고 1회 완료: 20P
+- 하루 최대 5회, 하루 최대 100P
+- 광고를 닫거나 완료하지 않으면 적립하지 않습니다.
+- 포인트 지급은 AdMob 서버 측 검증(SSV) 콜백이 Google 서명을 검증한 뒤 Supabase 서버 함수로 처리합니다.
+- 중복 transaction_id는 데이터베이스에서 중복 적립되지 않습니다.
+
+Supabase SQL Editor 적용 순서:
+1. `backend/supabase/schema.sql`
+2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`
+3. `backend/supabase/migrations/20261220_profile_photo_300kb.sql`
+4. `backend/supabase/migrations/20261220_discovery_thresholds.sql`
+5. `backend/supabase/migrations/20261220_points_and_notes.sql`
+
+Edge Function 배포:
+```bash
+supabase functions deploy admob-reward-ssv
+supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+AdMob 대시보드에서 해당 보상형 광고 단위의 Server-side verification callback URL을 다음 주소로 설정해야 합니다.
+`https://<SUPABASE_PROJECT_REF>.supabase.co/functions/v1/admob-reward-ssv`
+
+Android 앱에는 Google의 테스트 App ID와 테스트 보상형 광고 단위 ID가 들어 있습니다. 실제 출시 전 반드시 AdMob에서 LOVE MATCH AI 전용 App ID / Rewarded Ad Unit ID를 발급받아 교체하고, AdMob SSV 콜백 URL을 등록한 뒤 실기기 테스트를 해야 합니다. 테스트 광고는 실제 수익을 발생시키지 않습니다.
+
+현재 포인트 지갑과 광고 충전 UI는 앱 프로필 화면에 연결되어 있습니다. 실제 운영 포인트 충전은 위 SQL 및 Edge Function을 Supabase에 적용·배포하고 AdMob SSV를 설정한 이후 활성화됩니다. 쪽지함 화면과 쪽지 작성 화면의 포인트 부족 팝업 연결은 다음 개발 단계입니다.
