@@ -78,6 +78,13 @@ private object SupabaseAuth {
             JSONObject().put("email", email.trim()).put("password", password)
                 .put("data", JSONObject().put("nickname", nickname.trim())))
 
+    suspend fun refresh(url: String, key: String, refreshToken: String): AuthSession {
+        val json = request(url, key, "token?grant_type=refresh_token", JSONObject().put("refresh_token", refreshToken))
+        val access = json.optString("access_token")
+        if (access.isBlank()) throw IllegalStateException("세션을 갱신할 수 없습니다.")
+        return AuthSession(access, json.optString("refresh_token"), json.optJSONObject("user")?.optString("email").orEmpty())
+    }
+
     suspend fun resetPassword(url: String, key: String, email: String): JSONObject =
         request(url, key, "recover", JSONObject().put("email", email.trim()))
 }
@@ -102,8 +109,30 @@ fun AuthGate(content: @Composable (email: String, onSignOut: () -> Unit) -> Unit
         val saved = context.authDataStore.data.first()
         baseUrl = saved[AuthUrlKey].orEmpty()
         anonKey = saved[AuthAnonKey].orEmpty()
-        accessToken = saved[AuthAccessKey]
+        val savedAccess = saved[AuthAccessKey]
+        val savedRefresh = saved[AuthRefreshKey]
         email = saved[AuthEmailKey].orEmpty()
+        if (!savedAccess.isNullOrBlank() && !savedRefresh.isNullOrBlank() &&
+            baseUrl.startsWith("https://") && anonKey.isNotBlank()
+        ) {
+            try {
+                val refreshed = SupabaseAuth.refresh(baseUrl, anonKey, savedRefresh)
+                context.authDataStore.edit {
+                    it[AuthAccessKey] = refreshed.accessToken
+                    it[AuthRefreshKey] = refreshed.refreshToken
+                    if (refreshed.email.isNotBlank()) it[AuthEmailKey] = refreshed.email
+                }
+                accessToken = refreshed.accessToken
+                if (refreshed.email.isNotBlank()) email = refreshed.email
+            } catch (_: Exception) {
+                context.authDataStore.edit {
+                    it.remove(AuthAccessKey)
+                    it.remove(AuthRefreshKey)
+                    it.remove(AuthEmailKey)
+                }
+                accessToken = null
+            }
+        }
         configLoaded = true
         loading = false
     }
