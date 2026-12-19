@@ -71,14 +71,14 @@ language sql
 stable
 security definer
 set search_path = public, auth
-as $
+as $$
   select b.blocked_id, coalesce(p.nickname, '탈퇴한 회원'), b.created_at
     from public.user_blocks b
     left join public.profiles p on p.id = b.blocked_id
    where b.blocker_id = auth.uid()
    order by b.created_at desc
    limit 200;
-$;
+$$;
 
 create or replace function public.report_member(
   p_member_id uuid,
