@@ -1,5 +1,9 @@
 package com.lovematchai
 
+import android.content.Context
+import android.net.Uri
+import java.io.File
+import java.util.UUID
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -46,6 +50,72 @@ private object CloudProfileApi {
         return rows.getJSONObject(0)
     }
 
+    suspend fun uploadPhoto(connection: SupabaseConnection, context: Context, photoUri: String): String {
+        val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
+        val id = user.optString("id")
+        require(id.isNotBlank()) { "로그인 회원 정보를 확인할 수 없습니다." }
+
+        val uri = Uri.parse(photoUri)
+        val photoBytes = if (uri.scheme == "file") {
+            File(uri.path ?: throw IllegalStateException("사진 파일 경로가 없습니다.")).readBytes()
+        } else {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: throw IllegalStateException("사진 파일을 읽을 수 없습니다.")
+        }
+        require(photoBytes.isNotEmpty() && photoBytes.size <= 300 * 1024) {
+            "프로필 사진은 300KB 이하만 업로드할 수 있습니다."
+        }
+
+        val objectPath = "$id/${UUID.randomUUID()}.jpg"
+        withContext(Dispatchers.IO) {
+            val http = (URL(connection.baseUrl.trimEnd('/') +
+                "/storage/v1/object/profile-photos/$objectPath").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 20000
+                readTimeout = 20000
+                doOutput = true
+                setRequestProperty("apikey", connection.anonKey)
+                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+                setRequestProperty("Content-Type", "image/jpeg")
+                setRequestProperty("x-upsert", "false")
+            }
+            try {
+                http.outputStream.use { it.write(photoBytes) }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) {
+                    throw IllegalStateException("사진 업로드 실패 ($code): " + response.take(180))
+                }
+            } finally { http.disconnect() }
+        }
+
+        val patch = JSONObject().put("avatar_url", objectPath)
+        withContext(Dispatchers.IO) {
+            val http = (URL(connection.baseUrl.trimEnd('/') +
+                "/rest/v1/profiles?id=eq.$id").openConnection() as HttpURLConnection).apply {
+                requestMethod = "PATCH"
+                connectTimeout = 15000
+                readTimeout = 15000
+                doOutput = true
+                setRequestProperty("apikey", connection.anonKey)
+                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Prefer", "return=minimal")
+            }
+            try {
+                http.outputStream.use { it.write(patch.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) {
+                    throw IllegalStateException("사진 경로 저장 실패 ($code): " + response.take(180))
+                }
+            } finally { http.disconnect() }
+        }
+        return objectPath
+    }
+
     suspend fun save(
         connection: SupabaseConnection,
         nickname: String,
@@ -82,6 +152,8 @@ fun CloudProfileSyncCard(
     interests: Set<String>,
     visibility: String,
     minimumMatch: Int,
+    photoUri: String?,
+    context: Context,
     onLoaded: (String, String, Set<String>, String, Int) -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -90,7 +162,22 @@ fun CloudProfileSyncCard(
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("☁️ 내 프로필 클라우드 동기화", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            Text("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 사진 파일과 차단 목록은 아직 별도 연결 단계입니다.", color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+            Text("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드할 수 있습니다. 다른 회원 사진은 권한 확인 Edge Function 연결 후 표시됩니다.", color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(
+                enabled = !busy && !photoUri.isNullOrBlank(),
+                onClick = {
+                    busy = true
+                    scope.launch {
+                        try {
+                            val path = CloudProfileApi.uploadPhoto(connection, context, photoUri!!)
+                            message = "프로필 사진을 비공개 서버에 업로드했습니다. (경로 저장 완료)"
+                        } catch (e: Exception) {
+                            message = e.message ?: "사진 업로드에 실패했습니다."
+                        } finally { busy = false }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(if (photoUri.isNullOrBlank()) "사진을 선택하면 서버 업로드 가능" else "300KB 사진을 서버에 업로드") }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     enabled = !busy,
