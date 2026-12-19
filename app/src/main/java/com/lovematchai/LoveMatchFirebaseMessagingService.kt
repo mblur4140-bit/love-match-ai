@@ -8,8 +8,6 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.CoroutineScope
@@ -23,10 +21,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.coroutines.resume
 
-private val Context.pushAuthStore by preferencesDataStore(name = "love_match_auth")
-private val PushUrlKey = stringPreferencesKey("supabase_url")
-private val PushAnonKey = stringPreferencesKey("supabase_anon_key")
-private val PushAccessKey = stringPreferencesKey("access_token")
 
 internal object PushTokenManager {
     suspend fun sync(context: Context, connection: SupabaseConnection, token: String? = null) {
@@ -40,10 +34,10 @@ internal object PushTokenManager {
     }
 
     suspend fun registerFromSavedSession(context: Context, token: String) {
-        val saved = context.pushAuthStore.data.first()
-        val url = saved[PushUrlKey].orEmpty()
-        val key = saved[PushAnonKey].orEmpty()
-        val access = saved[PushAccessKey].orEmpty()
+        val saved = context.authDataStore.data.first()
+        val url = saved[AuthUrlKey].orEmpty()
+        val key = saved[AuthAnonKey].orEmpty()
+        val access = saved[AuthAccessKey].orEmpty()
         if (url.isNotBlank() && key.isNotBlank() && access.isNotBlank()) {
             runCatching { register(context, url, key, access, token) }
         }
