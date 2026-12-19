@@ -78,6 +78,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     var loading by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("서버가 공개 범위, 궁합 기준, 양방향 차단 여부를 확인한 회원만 표시합니다.") }
+    var selectedMember by remember { mutableStateOf<DiscoverableMember?>(null) }
 
     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(
@@ -134,6 +135,12 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         color = if (member.allowMessages) Rose else Ink.copy(alpha = .55f),
                         style = MaterialTheme.typography.labelSmall
                     )
+                    if (member.allowMessages) {
+                        OutlinedButton(
+                            onClick = { selectedMember = member },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("💌 쪽지 보내기") }
+                    }
                 }
             }
             Text(
@@ -142,5 +149,13 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 style = MaterialTheme.typography.labelSmall
             )
         }
+    }
+    selectedMember?.let { member ->
+        NoteComposerDialog(
+            connection = connection,
+            recipientId = member.id,
+            recipientNickname = member.nickname,
+            onDismiss = { selectedMember = null }
+        )
     }
 }
