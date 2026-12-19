@@ -75,10 +75,11 @@ private object SupabaseAuth {
         return AuthSession(access, json.optString("refresh_token"), json.optJSONObject("user")?.optString("email") ?: email)
     }
 
-    suspend fun signUp(url: String, key: String, email: String, password: String, nickname: String): JSONObject =
+    suspend fun signUp(url: String, key: String, email: String, password: String, nickname: String, referralCode: String): JSONObject =
         request(url, key, "signup",
             JSONObject().put("email", email.trim()).put("password", password)
-                .put("data", JSONObject().put("nickname", nickname.trim())))
+                .put("data", JSONObject().put("nickname", nickname.trim())
+                    .put("referral_code", referralCode.uppercase().takeIf { it.matches(Regex("[A-Z0-9]{8,16}")) } ?: "")))
 
     suspend fun refresh(url: String, key: String, refreshToken: String): AuthSession {
         val json = request(url, key, "token?grant_type=refresh_token", JSONObject().put("refresh_token", refreshToken))
@@ -120,6 +121,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var nickname by remember { mutableStateOf("") }
+    var referralCode by remember { mutableStateOf("") }
     var accessToken by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
@@ -127,6 +129,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var mode by remember { mutableStateOf("login") }
 
     LaunchedEffect(Unit) {
+        runCatching { ReferralInstallTracker.captureFromPlayInstall(context) }
+        referralCode = ReferralInstallTracker.pendingCode(context)
         val saved = context.authDataStore.data.first()
         val savedProjectUrl = saved[AuthUrlKey].orEmpty()
         val savedPublicKey = saved[AuthAnonKey].orEmpty()
@@ -253,6 +257,16 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text("비밀번호 재설정") })
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("닉네임 (최대 20자)") })
+            if (mode == "signup") {
+                OutlinedTextField(
+                    value = referralCode,
+                    onValueChange = { referralCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(16) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("초대 코드 (선택)") },
+                    supportingText = { Text(if (referralCode.isBlank()) "초대 링크로 설치했다면 자동으로 입력됩니다." else "초대 코드가 가입 정보에 함께 등록됩니다.") }
+                )
+            }
             OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("이메일") })
             if (mode != "reset") OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(), label = { Text("비밀번호 (8자 이상)") })
             Button(
@@ -271,7 +285,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                 when (mode) {
                                     "login" -> storeSession(SupabaseAuth.signIn(baseUrl, anonKey, email, password))
                                     "signup" -> {
-                                        val result = SupabaseAuth.signUp(baseUrl, anonKey, email, password, nickname)
+                                        val result = SupabaseAuth.signUp(baseUrl, anonKey, email, password, nickname, referralCode)
+                                        ReferralInstallTracker.clearPendingCode(context)
                                         val token = result.optString("access_token")
                                         if (token.isNotBlank()) {
                                             storeSession(AuthSession(token, result.optString("refresh_token"), email))
