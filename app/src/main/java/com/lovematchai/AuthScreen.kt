@@ -1,6 +1,12 @@
 package com.lovematchai
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -115,6 +121,7 @@ private object SupabaseAuth {
 @Composable
 fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val scope = rememberCoroutineScope()
     val baseUrl = BuildConfig.SUPABASE_URL
     val anonKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -185,9 +192,20 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             message = "로그인되었습니다."
         }
     }
+    LaunchedEffect(accessToken) {
+        val activeToken = accessToken
+        if (!activeToken.isNullOrBlank()) {
+            runCatching { PushTokenManager.sync(context, SupabaseConnection(baseUrl, anonKey, activeToken)) }
+            if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     fun signOut() {
         scope.launch {
             val activeToken = accessToken
+            if (!activeToken.isNullOrBlank()) runCatching { PushTokenManager.unregister(context, SupabaseConnection(baseUrl, anonKey, activeToken)) }
             val revoked = if (!activeToken.isNullOrBlank()) {
                 runCatching { SupabaseAuth.revokeSession(baseUrl, anonKey, activeToken) }.isSuccess
             } else true
