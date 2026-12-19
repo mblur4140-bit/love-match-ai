@@ -190,8 +190,14 @@ begin
   select n.id, n.thread_id into v_note_id, v_thread
     from public.notes n where n.sender_id = v_sender and n.idempotency_key = v_key;
   if v_note_id is not null then
+    -- A retry after a lost network response must report the original charge,
+    -- not a misleading zero-point send. The original transaction is never repeated.
     select balance into v_balance from public.point_wallets where user_id = v_sender;
-    return query select v_note_id, v_thread, 0, coalesce(v_balance, 0), false;
+    select coalesce(-delta, 0)::integer into v_charge
+      from public.point_transactions
+     where user_id = v_sender and idempotency_key = 'note:' || v_key;
+    return query select v_note_id, v_thread, greatest(0, coalesce(v_charge, 0)),
+                        coalesce(v_balance, 0), false;
     return;
   end if;
 
