@@ -28,6 +28,10 @@ import java.net.URL
 
 private const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
 
+private fun configuredRewardedAdUnitId(): String =
+    BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.takeIf { it.isNotBlank() }
+        ?: if (BuildConfig.DEBUG) TEST_REWARDED_AD_UNIT_ID else ""
+
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
@@ -97,10 +101,17 @@ fun PointWalletCard(connection: SupabaseConnection) {
     var message by remember { mutableStateOf("서버 포인트를 확인하고 있습니다.") }
 
     fun loadAd(userId: String) {
+        val adUnitId = configuredRewardedAdUnitId()
+        if (adUnitId.isBlank()) {
+            rewardedAd = null
+            adLoading = false
+            message = "광고 서비스가 아직 출시 설정되지 않았습니다."
+            return
+        }
         adLoading = true
         RewardedAd.load(
             context,
-            TEST_REWARDED_AD_UNIT_ID,
+            adUnitId,
             AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
@@ -213,7 +224,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         }
                     }
                 },
-                enabled = AppFeatureFlags.rewardedAdsEnabled && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
+                enabled = AppFeatureFlags.rewardedAdsEnabled && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(15.dp)
             ) {
