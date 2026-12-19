@@ -122,7 +122,8 @@ private object CloudProfileApi {
         introduction: String,
         interests: Set<String>,
         visibility: String,
-        minimumMatch: Int
+        minimumMatch: Int,
+        allowMessages: Boolean
     ) {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
@@ -140,6 +141,7 @@ private object CloudProfileApi {
             .put("interests", JSONArray(interests.toList()))
             .put("visibility", visibilityValue)
             .put("minimum_match_percent", minimumMatch.coerceIn(60, 100))
+            .put("allow_messages", allowMessages)
         request(connection, "POST", "/rest/v1/profiles?on_conflict=id", body)
     }
 }
@@ -152,9 +154,10 @@ fun CloudProfileSyncCard(
     interests: Set<String>,
     visibility: String,
     minimumMatch: Int,
+    allowMessages: Boolean,
     photoUri: String?,
     context: Context,
-    onLoaded: (String, String, Set<String>, String, Int) -> Unit
+    onLoaded: (String, String, Set<String>, String, Int, Boolean) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
@@ -199,7 +202,8 @@ fun CloudProfileSyncCard(
                                     row.optString("introduction"),
                                     loadedInterests,
                                     visibilityText,
-                                    row.optInt("minimum_match_percent", 80).coerceIn(60, 100)
+                                    row.optInt("minimum_match_percent", 80).coerceIn(60, 100),
+                                    row.optBoolean("allow_messages", true)
                                 )
                                 message = "서버 프로필을 불러왔습니다."
                             } catch (e: Exception) { message = e.message ?: "불러오기에 실패했습니다." }
@@ -213,7 +217,7 @@ fun CloudProfileSyncCard(
                         busy = true
                         scope.launch {
                             try {
-                                CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch)
+                                CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch, allowMessages)
                                 message = "프로필을 서버에 저장했습니다."
                             } catch (e: Exception) { message = e.message ?: "저장에 실패했습니다." }
                             finally { busy = false }
