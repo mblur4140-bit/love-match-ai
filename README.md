@@ -201,3 +201,11 @@ Android 앱에는 Google의 테스트 App ID와 테스트 보상형 광고 단�
 - Android 앱에는 공개 가능한 publishable key만 BuildConfig로 포함합니다. `service_role`/secret 키는 앱에 넣지 않습니다.
 - 기본 스키마와 7개 기능 마이그레이션, 보안·성능 튜닝 마이그레이션은 새 프로젝트에 적용하고 테이블/RPC/비공개 사진 버킷을 검증했습니다.
 - 새 Android 빌드는 이 설정을 자동 사용하므로 첫 실행 때 서버 URL과 키를 수동 입력하지 않아도 됩니다.
+
+### 배포된 Edge Functions
+
+- `profile-photo-url`: 로그인 토큰과 `can_view_profile` 권한을 확인한 뒤 비공개 프로필 사진의 60초 서명 URL을 반환합니다. JWT 검증 활성화.
+- `admob-reward-ssv`: AdMob SSV 서명을 검증하고 서버에서만 포인트를 적립합니다. SSV 콜백이므로 JWT 검증은 비활성화되어 있으며 Google 서명 검증을 자체 수행합니다.
+- 현재 Android 앱은 Google 테스트 보상형 광고 단위 ID를 사용합니다. 정식 출시 전에는 AdMob 실제 광고 단위 ID를 발급하고 Supabase Edge Function secret `ADMOB_REWARDED_AD_UNIT_ID`에 등록해야 합니다. 테스트 ID를 운영에 사용하지 않습니다.
+- 광고 보상은 Google SSV 콜백이 검증되어야만 지급됩니다. 앱에서 광고 완료 콜백만으로 포인트를 직접 올릴 수 없습니다.
+
