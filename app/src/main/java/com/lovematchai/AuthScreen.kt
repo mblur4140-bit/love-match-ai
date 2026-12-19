@@ -33,6 +33,8 @@ private val AuthEmailKey = stringPreferencesKey("email")
 
 private data class AuthSession(val accessToken: String, val refreshToken: String, val email: String)
 
+data class SupabaseConnection(val baseUrl: String, val anonKey: String, val accessToken: String)
+
 private object SupabaseAuth {
     suspend fun request(baseUrl: String, anonKey: String, path: String, body: JSONObject): JSONObject =
         withContext(Dispatchers.IO) {
@@ -90,7 +92,7 @@ private object SupabaseAuth {
 }
 
 @Composable
-fun AuthGate(content: @Composable (email: String, onSignOut: () -> Unit) -> Unit) {
+fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     var baseUrl by remember { mutableStateOf("") }
@@ -173,7 +175,7 @@ fun AuthGate(content: @Composable (email: String, onSignOut: () -> Unit) -> Unit
     if (loading) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     } else if (!accessToken.isNullOrBlank()) {
-        content(email, ::signOut)
+        content(email, SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty()), ::signOut)
     } else {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
