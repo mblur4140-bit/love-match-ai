@@ -38,7 +38,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("친구와 마음의 발견을 나눠보세요 💌", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-            Text("나만의 초대 링크로 친구가 가입하면 초대 성과가 이곳에 기록됩니다.", color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
+            Text("친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다.", color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             code?.let { inviteCode ->
                 Text("나의 초대 코드  $inviteCode", color = Rose, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
@@ -69,7 +69,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
                 ) { Text("내 초대 링크 공유하기") }
             }
             Text(message, color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
-            Text("초대 가입 수는 기록되지만, 검사 완료와 보상은 서버에서 별도의 기준을 통과한 경우에만 집계됩니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
+            Text("보상은 이메일 인증과 첫 검사 완료 후 서버에서 1회만 처리됩니다. 비정상 가입은 보류될 수 있습니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
