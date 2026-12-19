@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Insights
@@ -324,7 +323,7 @@ fun LoveMatchApp() {
                             NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("성향검사") })
                             NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("궁합 분석") })
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") })
-                            NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Icon(Icons.Rounded.Email, null) }, label = { Text("고객센터") })
+                            NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text("✉") }, label = { Text("고객센터") })
                             if (isAdmin) {
                                 NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text("⚙") }, label = { Text("관리자") })
                             }
