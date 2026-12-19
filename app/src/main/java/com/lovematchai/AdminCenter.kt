@@ -66,6 +66,9 @@ internal object CloudAdminApi {
             .put("p_key", "admin:${UUID.randomUUID()}"))
         return raw.trim().toIntOrNull() ?: throw IllegalStateException("포인트 잔액을 확인하지 못했습니다.")
     }
+    suspend fun setMemberStatus(c: SupabaseConnection, userId: String, status: String, reason: String) {
+        rpc(c, "admin_set_member_status", JSONObject().put("p_user_id", userId).put("p_status", status).put("p_reason", reason))
+    }
     suspend fun setRole(c: SupabaseConnection, email: String, role: String, remove: Boolean) {
         rpc(c, "admin_set_role", JSONObject().put("p_email", email).put("p_role", role).put("p_remove", remove))
     }
@@ -84,6 +87,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var auditLogs by remember { mutableStateOf<JSONArray?>(null) }
     var search by remember { mutableStateOf("") }
     var selectedMember by remember { mutableStateOf<JSONObject?>(null) }
+    var selectedModerationMember by remember { mutableStateOf<JSONObject?>(null) }
+    var moderationStatus by remember { mutableStateOf("warned") }
+    var moderationReason by remember { mutableStateOf("") }
     var delta by remember { mutableStateOf("100") }
     var reason by remember { mutableStateOf("") }
     var inviterPoints by remember { mutableStateOf("100") }
@@ -196,8 +202,13 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             Text(member.optString("nickname").ifBlank { "닉네임 없음" }, color = Ink, fontWeight = FontWeight.Bold)
                             Text(member.optString("email"), color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
                             Text("포인트 ${member.optInt("point_balance")}P · 이메일 인증 ${if (member.optBoolean("email_verified")) "완료" else "미완료"}", color = Rose, style = MaterialTheme.typography.bodySmall)
+                            val memberStatus = member.optString("moderation_status", "active")
+                            Text("회원 상태: " + when (memberStatus) { "warned" -> "주의 안내"; "suspended" -> "이용 제한"; else -> "정상" }, color = if (memberStatus == "suspended") Color(0xFFB3261E) else Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
                             Text("가입 ${member.optString("created_at").take(10)} · 최근 접속 ${member.optString("last_sign_in_at").take(10).ifBlank { "기록 없음" }}", color = Ink.copy(alpha = .55f), style = MaterialTheme.typography.labelSmall)
-                            TextButton(onClick = { selectedMember = member }) { Text("포인트 조정") }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = { selectedMember = member }) { Text("포인트 조정") }
+                                TextButton(onClick = { selectedModerationMember = member; moderationStatus = memberStatus; moderationReason = "" }) { Text("회원 상태 관리") }
+                            }
                         }
                     }
                 }
@@ -327,6 +338,40 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (reports?.length() == 0) item { Text("현재 미처리 신고가 없습니다.", color = Ink.copy(alpha = .6f)) }
             }
         }
+    }
+
+    selectedModerationMember?.let { member ->
+        AlertDialog(
+            onDismissRequest = { selectedModerationMember = null },
+            title = { Text("회원 상태 관리") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(member.optString("nickname").ifBlank { member.optString("email") })
+                    Text("정상: 제한 해제 · 주의 안내: 경고 이력 · 이용 제한: 프로필 비노출 및 쪽지 차단", color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf("active" to "정상", "warned" to "주의 안내", "suspended" to "이용 제한").forEach { (value,label) ->
+                            FilterChip(selected = moderationStatus == value, onClick = { moderationStatus = value }, label = { Text(label) })
+                        }
+                    }
+                    OutlinedTextField(value = moderationReason, onValueChange = { moderationReason = it.take(500) }, label = { Text("처리 사유 (3자 이상)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            CloudAdminApi.setMemberStatus(connection, member.optString("id"), moderationStatus, moderationReason)
+                            message = "회원 상태를 변경하고 관리자 기록에 저장했습니다."
+                            selectedModerationMember = null
+                            members = CloudAdminApi.searchMembers(connection, search)
+                        } catch (e: Exception) { message = e.message ?: "회원 상태 변경 실패" }
+                        finally { busy = false }
+                    }
+                }, enabled = !busy && moderationReason.trim().length >= 3) { Text("상태 적용") }
+            },
+            dismissButton = { TextButton(onClick = { selectedModerationMember = null }) { Text("취소") } }
+        )
     }
 
     selectedMember?.let { member ->
