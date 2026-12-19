@@ -192,7 +192,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("현황", "신고", "고객센터", "공지사항", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
+                listOf("현황", "신고", "고객센터", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
                     FilterChip(selected = page == item, onClick = {
                         page = item
                         if (item == "회원" || item == "신고" || item == "활동 기록" || item == "고객센터" || item == "공지사항") { selectedSupportTicket = null; refresh() }
