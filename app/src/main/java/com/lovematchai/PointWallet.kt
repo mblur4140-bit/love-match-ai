@@ -34,7 +34,7 @@ private object RewardedAdsSdk {
     @Synchronized
     fun initialize(context: Context) {
         if (!initialized) {
-            RewardedAdsSdk.initialize(context)
+            MobileAds.initialize(context.applicationContext)
             initialized = true
         }
     }
