@@ -159,6 +159,7 @@ private fun NoteThreadDialog(
     var sending by remember { mutableStateOf(false) }
     var insufficient by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
+    var idempotencyKey by remember { mutableStateOf(UUID.randomUUID().toString()) }
 
     suspend fun refresh() {
         NoteInboxApi.markRead(connection, thread.id)
@@ -217,8 +218,10 @@ private fun NoteThreadDialog(
                     status = ""
                     scope.launch {
                         try {
-                            NoteSendApi.send(connection, thread.partnerId, reply.trim(), "standard", UUID.randomUUID().toString())
+                            NoteSendApi.send(connection, thread.partnerId, reply.trim(), "standard", idempotencyKey)
                             reply = ""
+                            idempotencyKey = UUID.randomUUID().toString()
+                            insufficient = false
                             refresh()
                             status = "답장을 보냈습니다."
                         } catch (error: Exception) {
