@@ -60,9 +60,12 @@ internal object CloudProfileApi {
 
     suspend fun updateMyLoveAssessmentLevel(connection: SupabaseConnection, level: Int) {
         val id = currentUserId(connection)
-        val safeLevel = level.coerceIn(1, 3)
+        val rows = JSONArray(request(connection, "GET",
+            "/rest/v1/profiles?select=love_assessment_level&id=eq.$id"))
+        val previous = if (rows.length() > 0) rows.getJSONObject(0).optInt("love_assessment_level", 0) else 0
+        val highest = maxOf(previous, level.coerceIn(1, 3))
         request(connection, "PATCH", "/rest/v1/profiles?id=eq.$id",
-            JSONObject().put("love_assessment_level", safeLevel))
+            JSONObject().put("love_assessment_level", highest))
     }
 
     suspend fun getMyReferralCode(connection: SupabaseConnection): String {
