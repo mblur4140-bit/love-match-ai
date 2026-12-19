@@ -10,7 +10,7 @@ class RelationshipEngineTest {
     fun assessmentDepthsProvideExpectedQuestionCounts() {
         assertEquals(16, LoveDnaEngine.questionsForDepth(0).size)
         assertEquals(48, LoveDnaEngine.questionsForDepth(1).size)
-        assertEquals(96, LoveDnaEngine.questionsForDepth(2).size)
+        assertEquals(128, LoveDnaEngine.questionsForDepth(2).size)
     }
 
     @Test
