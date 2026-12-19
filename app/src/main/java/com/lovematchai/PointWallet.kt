@@ -167,7 +167,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         if (userId != null && !adLoading) loadAd(userId)
                         message = "광고를 준비하고 있어요. 잠시 후 다시 눌러 주세요."
                     } else if ((wallet?.adsRemainingToday ?: 0) <= 0) {
-                        message = "오늘의 광고 포인트 적립 한도 5회를 모두 사용했어요."
+                        message = "오늘의 광고 포인트 적립 한도 10회를 모두 사용했어요."
                     } else {
                         rewardPending = true
                         message = "광고 시청을 완료해 주세요. 보상은 구글 서버 검증 후 지급됩니다."
@@ -241,7 +241,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text("포인트 잔액 새로고침") }
             Text(message, color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall)
-            Text("광고 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고 보상은 구글의 서버 측 검증이 완료된 뒤 지급됩니다.", color = Ink.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall)
+            Text("포인트가 필요할 때 직접 선택해 광고를 시청할 수 있어요. 광고 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고를 보지 않아도 기본 기능은 이용할 수 있습니다.", color = Ink.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
