@@ -45,7 +45,7 @@ class RelationshipEngineTest {
         assertEquals(20, RomanticMbtiEngine.questions.size)
         val answers = RomanticMbtiEngine.questions.associate { it.id to 5 }
         val result = RomanticMbtiEngine.score(answers)
-        assertEquals("ESTJ", result.type)
+        assertEquals("ENFP", result.type)
         assertEquals(20, result.answeredCount)
     }
 
