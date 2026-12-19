@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
 fun LoveMatchApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
+    var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
     MaterialTheme(colorScheme = lightColorScheme(
         primary = Rose, secondary = Color(0xFF9A82C7),
         background = Cream, surface = Color.White, onBackground = Ink, onSurface = Ink
@@ -53,8 +54,8 @@ fun LoveMatchApp() {
             when (selectedTab) {
                 0 -> HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
                 1 -> AssessmentScreen(Modifier.padding(padding), onReportReady = { latestLoveReport = it })
-                2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport)
-                else -> FeatureScreen(Modifier.padding(padding), "나의 LOVE DNA", "나만의 관계 성향을 차근차근 발견해 보세요.", "검사를 완료하면 세부 성향, 소통 방식, 관계에서 필요한 배려를 담은 리포트를 확인할 수 있어요.")
+                2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
+                else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport)
             }
         }
     }
@@ -254,7 +255,8 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
 @Composable
 private fun CompatibilityScreen(
     modifier: Modifier = Modifier,
-    selfReport: LoveDnaReport? = null
+    selfReport: LoveDnaReport? = null,
+    onPartnerReportReady: (LoveDnaReport?) -> Unit = {}
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
@@ -273,6 +275,7 @@ private fun CompatibilityScreen(
             LoveDnaEngine.buildReport(partnerDepth, partnerAnswers.map { LoveAnswer(it.key, it.value) })
         } else null
     }
+    LaunchedEffect(partnerLoveReport) { onPartnerReportReady(partnerLoveReport) }
     val facetComparison = if (selfReport != null && partnerLoveReport != null) {
         LoveDnaEngine.compareReports(selfReport, partnerLoveReport)
     } else null
@@ -455,6 +458,48 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
     }
 }
 
+@Composable
+private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?) {
+    val coach = if (selfReport != null && partnerReport != null) RelationshipCoachEngine.create(selfReport, partnerReport) else null
+    val completed = selfReport?.answeredCount ?: 0
+    val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
+    val depthLabel = when { selfReport == null -> "아직 검사 전"; selfReport.totalCount >= 96 -> "딥 레벨"; selfReport.totalCount >= 48 -> "스탠더드 레벨"; else -> "라이트 레벨" }
+    val points = completed * 2 + if (partnerReport != null) 50 else 0
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text("MY LOVE JOURNEY", color = Rose, fontWeight = FontWeight.Bold); Text("나의 성장 공간 ✨", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text("나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다.", color = Color(0xFF807582)) }
+        item {
+            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
+                Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("나의 성장 레벨", color = Color(0xFF8066B0), fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Lv.$level", fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(depthLabel, color = Ink); Spacer(Modifier.weight(1f)); Text("$points P", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8066B0))
+                    }
+                    Text("검사 응답과 상대방 분석 완료를 기준으로 계산한 현재 시범 포인트입니다.", color = Color(0xFF756B78), fontSize = 12.sp)
+                    LinearProgressIndicator(progress = { (level / 3f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("나의 LOVE DNA", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    if (selfReport == null) Text("아직 나의 성향검사 결과가 없어요. 검사를 완료하면 이곳에서 나의 성향과 성장 레벨을 확인할 수 있습니다.", color = Color(0xFF807582), lineHeight = 21.sp)
+                    else {
+                        Text("$completed / ${selfReport.totalCount}문항 완료 · ${selfReport.completionPercent}%", color = Rose, fontWeight = FontWeight.Bold)
+                        LinearProgressIndicator(progress = { selfReport.completionPercent / 100f }, modifier = Modifier.fillMaxWidth())
+                        selfReport.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3).forEach { Text("• ${it.dimension.title}: ${it.tendency}", color = Ink, fontSize = 13.sp); Text(it.possibleNeed, color = Color(0xFF807582), fontSize = 12.sp) }
+                    }
+                }
+            }
+        }
+        item {
+            Text("나의 관계 개선 코칭", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+            if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("두 사람의 코칭 리포트를 준비해 보세요.", fontWeight = FontWeight.Bold); Text("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요.", color = Color(0xFF807582), lineHeight = 21.sp) } }
+            else RelationshipCoachCard(coach)
+        }
+        item { Text("성장 포인트 안내", fontWeight = FontWeight.Bold); Text("현재 포인트와 레벨은 앱 내부 시범 산정 방식입니다. 계정·서버 연동 전에는 기기 간 동기화나 영구 저장이 되지 않으며, 실제 보상이나 회원 등급으로 사용되지 않습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp) }
+    }
+}
 @Composable
 private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, detail: String) {
     Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
