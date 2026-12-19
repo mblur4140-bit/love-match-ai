@@ -194,7 +194,7 @@ object LoveDnaEngine {
         val results = dimensions.map { dimension ->
             val related = questions.filter { it.dimensionId == dimension.id }
             val values = related.mapNotNull { question ->
-                answers.firstOrNull { it.questionId == question.id }?.value
+                answers.firstOrNull { it.questionId == question.id }?.value?.coerceIn(1, 5)
             }
             val percent = if (values.isEmpty()) 50 else ((values.average() - 1.0) * 25).toInt().coerceIn(0, 100)
             val tendency = when {
@@ -202,11 +202,34 @@ object LoveDnaEngine {
                 percent > 60 -> dimension.rightPole
                 else -> "상황에 따라 균형 있게"
             }
-            val insight = when {
+            val facetScores = dimension.facets.mapIndexed { facetIndex, facetName ->
+                val directValue = values.getOrNull(facetIndex)
+                val facetPercent = if (directValue == null) percent
+                    else (((directValue - 1.0) * 25).toInt()).coerceIn(0, 100)
+                FacetResult(facetName, facetPercent, directValue == null)
+            }
+            val observedFacets = facetScores.filterNot { it.isEstimated }
+            val standoutFacets = when {
+                percent >= 60 -> observedFacets.sortedByDescending { it.rightPercent }.take(2)
+                percent <= 40 -> observedFacets.sortedBy { it.rightPercent }.take(2)
+                else -> observedFacets.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(2)
+            }
+            val hasOppositeChoices = values.count { it <= 2 } >= 2 && values.count { it >= 4 } >= 2
+            val enoughEvidence = values.size >= 3
+            val individualDetail = when {
+                !enoughEvidence -> "아직 이 영역의 답변이 많지 않아 현재 해석은 임시 참고로 보는 편이 좋아요."
+                hasOppositeChoices -> "특히 " + standoutFacets.joinToString("·") { it.name } +
+                    "에서는 서로 다른 방향의 선택이 함께 나타났어요. 한 가지 성향으로 고정하기보다 상황과 상대에 따라 달라지는 조건을 살펴볼 필요가 있습니다."
+                standoutFacets.isNotEmpty() -> "이번 답변에서 특히 " + standoutFacets.joinToString("·") { it.name } +
+                    "에 관한 선택이 눈에 띄었어요. 이 부분은 이 영역 안에서도 당신다운 특징을 이해하는 단서가 될 수 있습니다."
+                else -> ""
+            }
+            val baseInsight = when {
                 percent < 40 -> "당신은 ${dimension.leftPole} 쪽에서 편안함을 느끼는 경향이 있어요. 이 방식은 관계에서 자신만의 리듬과 기준을 지키는 데 도움을 줄 수 있습니다."
                 percent > 60 -> "당신은 ${dimension.rightPole} 쪽에서 편안함을 느끼는 경향이 있어요. 이 방식은 관계에서 원하는 것을 분명히 나누는 데 도움을 줄 수 있습니다."
                 else -> "당신은 한쪽으로 고정되기보다 상황과 상대에 따라 방식을 조절하는 경향을 보였어요. 유연함이 장점이지만, 때로는 자신의 진짜 선호를 확인하는 것도 중요합니다."
             }
+            val insight = listOf(baseInsight, individualDetail).filter { it.isNotBlank() }.joinToString(" ")
             val need = when {
                 percent < 40 -> "상대가 당신의 속도와 경계를 존중해 주면 더 편안하게 마음을 열 수 있어요."
                 percent > 60 -> "상대가 당신의 기대를 알아차릴 수 있도록 구체적으로 표현하고 반응해 주면 안정감을 느낄 수 있어요."
@@ -216,12 +239,6 @@ object LoveDnaEngine {
                 percent < 40 -> "“나는 ${dimension.leftPole} 쪽이 조금 더 편해. 그렇다고 마음이 적다는 뜻은 아니야. 내 방식도 존중해 주면 고마워.”"
                 percent > 60 -> "“나는 ${dimension.rightPole} 쪽에서 사랑을 더 잘 느껴. 가능할 때 이런 방식으로 마음을 나눠줄 수 있을까?”"
                 else -> "“상황에 따라 내가 원하는 방식이 달라질 수 있어. 먼저 서로 어떤 상태인지 물어봐 주면 좋겠어.”"
-            }
-            val facetScores = dimension.facets.mapIndexed { facetIndex, facetName ->
-                val directValue = values.getOrNull(facetIndex)
-                val facetPercent = if (directValue == null) percent
-                    else (((directValue - 1.0) * 25).toInt()).coerceIn(0, 100)
-                FacetResult(facetName, facetPercent, directValue == null)
             }
             DimensionResult(dimension, percent, tendency, insight, need, tip, facetScores)
         }
