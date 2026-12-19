@@ -905,11 +905,15 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                 minimumMatch = minimumMatch,
                 allowMessages = receiveMessages,
                 photoUri = photoUri,
+                avatarGender = avatarGender,
+                avatarStyle = avatarStyle,
                 context = context,
-                onLoaded = { name, intro, interests, visibility, threshold, allowMessages ->
+                onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedGender, savedStyle ->
                     displayName = name
                     introduction = intro
                     selectedInterests = interests
+                    avatarGender = if (savedGender == "male") "male" else "female"
+                    avatarStyle = savedStyle.coerceIn(0, 7)
                     profileVisibility = visibility
                     onMinimumMatchChange(threshold)
                     onReceiveMessagesChange(allowMessages)
