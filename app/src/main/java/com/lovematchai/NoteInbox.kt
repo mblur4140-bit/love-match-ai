@@ -103,6 +103,23 @@ fun NoteInboxCard(connection: SupabaseConnection) {
     var loaded by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("상대방과 주고받은 편지를 이곳에서 확인할 수 있습니다.") }
 
+    // Load the inbox as soon as the signed-in member opens the home screen.
+    // The explicit refresh button remains available for subsequent updates.
+    LaunchedEffect(connection.baseUrl, connection.accessToken) {
+        if (connection.accessToken.isNotBlank()) {
+            loading = true
+            try {
+                threads = NoteInboxApi.threads(connection)
+                loaded = true
+                message = if (threads.isEmpty()) "아직 주고받은 쪽지가 없습니다." else "${threads.size}개의 대화가 있습니다."
+            } catch (error: Exception) {
+                message = error.message ?: "쪽지함을 불러오지 못했습니다."
+            } finally {
+                loading = false
+            }
+        }
+    }
+
     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("💌 나의 쪽지함", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
