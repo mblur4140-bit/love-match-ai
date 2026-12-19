@@ -300,6 +300,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         "admin_role_assigned" -> "관리자 권한 부여"
                         "admin_role_removed" -> "관리자 권한 회수"
                         "report_resolved" -> "신고 처리"
+                        "member_status_changed" -> "회원 상태 변경"
                         else -> log.optString("action").ifBlank { "관리자 작업" }
                     }
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
