@@ -560,7 +560,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("두 사람의 코칭 리포트를 준비해 보세요.", fontWeight = FontWeight.Bold); Text("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요.", color = Color(0xFF807582), lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
-        item { MemberProfileEditor(minimumMatch, connection) }
+        item { MemberProfileEditor(minimumMatch, connection, onMinimumMatchChange = { minimumMatch = it }) }
         item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }, blockedInput, { blockedInput = it }, blockedMembers) }
         item { Text("성장 포인트 안내", fontWeight = FontWeight.Bold); Text("현재 포인트와 레벨은 앱 내부 시범 산정 방식입니다. 현재는 기기에 저장되며 계정 연결 전에는 다른 기기와 동기화되지 않습니다. 실제 보상이나 회원 등급으로 사용되지는 않습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp) }
     }
@@ -568,7 +568,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 
 
 @Composable
-private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnection) {
+private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnection, onMinimumMatchChange: (Int) -> Unit) {
     val context = LocalContext.current
     var displayName by rememberSaveable { mutableStateOf("") }
     var introduction by rememberSaveable { mutableStateOf("") }
@@ -620,6 +620,21 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text("나의 회원 프로필", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text("사진이나 캐릭터로 나를 표현하고, 나의 이야기를 소개해 보세요.", color = Color(0xFF807582), fontSize = 13.sp)
+            CloudProfileSyncCard(
+                connection = connection,
+                nickname = displayName,
+                introduction = introduction,
+                interests = selectedInterests,
+                visibility = profileVisibility,
+                minimumMatch = minimumMatch,
+                onLoaded = { name, intro, interests, visibility, threshold ->
+                    displayName = name
+                    introduction = intro
+                    selectedInterests = interests
+                    profileVisibility = visibility
+                    onMinimumMatchChange(threshold)
+                }
+            )
             Text("프로필 공개 범위", fontWeight = FontWeight.Bold)
             Text("공개 대상을 직접 선택하세요. 높은 궁합 회원만 선택하면 아래에서 설정한 최소 유사도 기준을 충족하는 회원에게만 프로필을 노출하는 방식입니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
