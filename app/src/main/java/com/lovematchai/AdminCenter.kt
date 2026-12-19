@@ -56,6 +56,8 @@ internal object CloudAdminApi {
         JSONArray(rpc(c, "admin_search_members", JSONObject().put("p_query", query).put("p_limit", 50)))
     suspend fun reports(c: SupabaseConnection): JSONArray =
         JSONArray(rpc(c, "admin_list_reports", JSONObject().put("p_status", "pending")))
+    suspend fun auditLogs(c: SupabaseConnection): JSONArray =
+        JSONArray(rpc(c, "admin_list_audit_logs", JSONObject().put("p_limit", 100)))
     suspend fun resolveReport(c: SupabaseConnection, id: String, status: String, note: String) =
         rpc(c, "admin_resolve_report", JSONObject().put("p_report_id", id).put("p_status", status).put("p_admin_note", note))
     suspend fun adjustPoints(c: SupabaseConnection, userId: String, delta: Int, reason: String): Int {
@@ -79,6 +81,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var stats by remember { mutableStateOf<JSONObject?>(null) }
     var members by remember { mutableStateOf<JSONArray?>(null) }
     var reports by remember { mutableStateOf<JSONArray?>(null) }
+    var auditLogs by remember { mutableStateOf<JSONArray?>(null) }
     var search by remember { mutableStateOf("") }
     var selectedMember by remember { mutableStateOf<JSONObject?>(null) }
     var delta by remember { mutableStateOf("100") }
@@ -101,6 +104,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 stats = CloudAdminApi.dashboard(connection)
                 if (page == "회원") members = CloudAdminApi.searchMembers(connection, search)
                 if (page == "신고") reports = CloudAdminApi.reports(connection)
+                if (page == "활동 기록") auditLogs = CloudAdminApi.auditLogs(connection)
                 message = "운영 데이터가 최신 상태입니다."
             } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
             finally { busy = false }
@@ -136,10 +140,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("현황", "신고").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
+                listOf("현황", "신고", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
                     FilterChip(selected = page == item, onClick = {
                         page = item
-                        if (item == "회원" || item == "신고") refresh()
+                        if (item == "회원" || item == "신고" || item == "활동 기록") refresh()
                     }, label = { Text(item) })
                 }
             }
@@ -273,6 +277,29 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         }
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy && adminEmail.contains("@")) { Text("관리자 권한 회수") }
                 }
+            }
+            "활동 기록" -> {
+                item {
+                    Text("관리자 활동 기록", fontWeight = FontWeight.Bold)
+                    Text("포인트 조정과 신고 처리, 권한 변경 등 관리자 작업을 최신순으로 확인합니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                }
+                items((0 until (auditLogs?.length() ?: 0)).mapNotNull { auditLogs?.optJSONObject(it) }) { log ->
+                    val action = when (log.optString("action")) {
+                        "point_adjustment" -> "포인트 조정"
+                        "role_changed" -> "관리자 권한 변경"
+                        "report_resolved" -> "신고 처리"
+                        else -> log.optString("action").ifBlank { "관리자 작업" }
+                    }
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(action, color = Rose, fontWeight = FontWeight.Bold)
+                            Text("작업자: ${log.optString("actor_label")} · 대상: ${log.optString("target_label").ifBlank { "전체" }}", color = Ink, style = MaterialTheme.typography.bodySmall)
+                            Text(log.optJSONObject("details")?.toString()?.take(220) ?: "상세 내용 없음", color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall)
+                            Text(log.optString("created_at").replace("T", " ").take(19), color = Ink.copy(alpha = .5f), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                if (auditLogs?.length() == 0) item { Text("기록된 관리자 활동이 없습니다.", color = Ink.copy(alpha = .6f)) }
             }
             "신고" -> {
                 item { Text("미처리 회원 신고", fontWeight = FontWeight.Bold) }
