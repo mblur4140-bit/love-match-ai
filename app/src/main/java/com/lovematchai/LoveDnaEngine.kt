@@ -152,13 +152,33 @@ object LoveDnaEngine {
         listOf("둘이 집에서 쉬는 날 어떤 즐거움이 가장 편안한가요?", "상대의 장난이 내 기분과 맞지 않을 때 어떻게 알리나요?", "새로운 활동을 제안받았을 때 나는 어떻게 반응하나요?", "함께 웃기 위해 서로 알아야 할 유머의 경계는 무엇인가요?", "바쁜 일상 속 즐거움을 유지하려면 어떤 시간이 필요할까요?")
     )
 
-    /** 16, 48, 96 questions use distinct, dimension-specific situations. */
+    // Two extra unique prompts per dimension extend each relationship area to seven follow-ups.
+    private val extendedScenarios = listOf(
+        listOf("내가 먼저 애정을 표현했는데 반응이 작으면 어떻게 느끼나요?", "말로 표현하기 어려운 마음을 상대에게 어떻게 전하고 싶나요?"),
+        listOf("갈등의 원인이 서로 다르게 기억될 때 어떻게 풀고 싶나요?", "중요한 대화를 미루고 싶을 때 상대에게 무엇을 알려주나요?"),
+        listOf("애정 표현의 양이 달라졌을 때 무엇을 확인하고 싶나요?", "상대가 사랑을 표현하는 새로운 방식을 시도하면 어떻게 받아들이나요?"),
+        listOf("함께하는 시간이 줄어드는 시기에 나에게 필요한 것은 무엇인가요?", "각자의 선택을 존중하면서 공동의 약속을 지키려면 어떻게 하나요?"),
+        listOf("대화 중 서로의 해석이 다를 때 어떻게 확인하나요?", "상대의 말에 동의하지 않아도 공감할 수 있는 방법은 무엇인가요?"),
+        listOf("신뢰를 확인하고 싶지만 부담을 주고 싶지 않을 때 어떻게 하나요?", "예상하지 못한 상황에서 상대의 판단을 믿는 기준은 무엇인가요?"),
+        listOf("기념일보다 평소의 마음이 중요하다고 느낄 때 어떻게 표현하나요?", "둘이 새로운 추억을 만들 때 내가 중요하게 여기는 것은 무엇인가요?"),
+        listOf("결정한 계획이 현실과 맞지 않을 때 어떻게 수정하나요?", "서로의 선택에 책임을 나누는 방식은 어떤 것이 편한가요?"),
+        listOf("미래에 대한 불안이 생길 때 연인과 어떻게 나누고 싶나요?", "장기 계획과 지금의 즐거움이 충돌하면 어떻게 균형을 찾나요?"),
+        listOf("연인과 사회적 활동을 함께할 때 나에게 필요한 배려는 무엇인가요?", "주변의 기대와 우리 관계의 선택이 다를 때 어떻게 대응하나요?"),
+        listOf("상대가 내 도움을 필요로 하는지 확신이 없을 때 어떻게 하나요?", "돌봄을 주고받는 과정에서 내 한계를 어떻게 알려주나요?"),
+        listOf("힘든 일이 지나간 뒤 회복을 확인하는 방식은 무엇인가요?", "상대와 회복 속도가 다를 때 어떤 배려가 필요할까요?"),
+        listOf("친밀함을 더 깊게 나누고 싶을 때 어떻게 신호를 보내나요?", "상대가 가까워지는 속도를 늦추고 싶어 하면 어떻게 조율하나요?"),
+        listOf("서로 중요하게 여기는 가치가 다를 때 어떤 대화를 나누나요?", "개인의 원칙과 커플의 약속이 충돌하면 어떻게 결정하나요?"),
+        listOf("상처를 준 뒤 말뿐 아니라 행동으로 회복을 보여주려면 무엇이 필요할까요?", "관계가 좋아진 뒤에도 문제를 점검하는 것이 나에게 편한가요?"),
+        listOf("함께 즐기는 방식이 다를 때 새로운 공통점을 어떻게 찾나요?", "장난과 진지함의 균형이 필요할 때 어떻게 표현하나요?")
+    )
+
+    /** Cumulative unique question counts: stage 1 = 16, stage 2 = 48, stage 3 = 128. */
     fun questionsForDepth(depth: Int): List<LoveQuestion> {
-        val followUpsPerDimension = when (depth) { 0 -> 0; 2 -> 5; else -> 2 }
+        val followUpsPerDimension = when (depth) { 0 -> 0; 1 -> 2; else -> 7 }
         return coreQuestions + dimensions.flatMapIndexed { index, dimension ->
-            scenarios[index].take(followUpsPerDimension).mapIndexed { scenarioIndex, prompt ->
+            (scenarios[index].take(5) + extendedScenarios[index]).take(followUpsPerDimension).mapIndexed { scenarioIndex, prompt ->
                 LoveQuestion(
-                    id = "depth${depth}_${dimension.id}_$scenarioIndex",
+                    id = "followup_${dimension.id}_${scenarioIndex}",
                     dimensionId = dimension.id,
                     prompt = prompt,
                     context = "구체적인 상황을 떠올리고, 실제 나의 반응에 가까운 쪽을 선택해 주세요.",
