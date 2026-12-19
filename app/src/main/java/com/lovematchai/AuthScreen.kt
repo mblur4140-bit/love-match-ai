@@ -30,10 +30,10 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-private val Context.authDataStore by preferencesDataStore(name = "love_match_auth")
-private val AuthUrlKey = stringPreferencesKey("supabase_url")
-private val AuthAnonKey = stringPreferencesKey("supabase_anon_key")
-private val AuthAccessKey = stringPreferencesKey("access_token")
+internal val Context.authDataStore by preferencesDataStore(name = "love_match_auth")
+internal val AuthUrlKey = stringPreferencesKey("supabase_url")
+internal val AuthAnonKey = stringPreferencesKey("supabase_anon_key")
+internal val AuthAccessKey = stringPreferencesKey("access_token")
 private val AuthRefreshKey = stringPreferencesKey("refresh_token")
 private val AuthEmailKey = stringPreferencesKey("email")
 
