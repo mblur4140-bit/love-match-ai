@@ -202,6 +202,10 @@ Android 앱에는 Google의 테스트 App ID와 테스트 보상형 광고 단�
 - 기본 스키마와 7개 기능 마이그레이션, 보안·성능 튜닝 마이그레이션은 새 프로젝트에 적용하고 테이블/RPC/비공개 사진 버킷을 검증했습니다.
 - 새 Android 빌드는 이 설정을 자동 사용하므로 첫 실행 때 서버 URL과 키를 수동 입력하지 않아도 됩니다.
 
+### 보안 마이그레이션
+
+- `20261219203105_move_security_definer_rpc_implementations_to_private_schema.sql` — moves privileged RPC implementations into the non-exposed `private` schema; public RPCs are `SECURITY INVOKER` wrappers with authenticated-only execution.
+
 ### 배포된 Edge Functions
 
 - `profile-photo-url`: 로그인 토큰과 `can_view_profile` 권한을 확인한 뒤 비공개 프로필 사진의 60초 서명 URL을 반환합니다. JWT 검증 활성화.
