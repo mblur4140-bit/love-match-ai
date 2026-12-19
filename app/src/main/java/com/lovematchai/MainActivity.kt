@@ -63,6 +63,17 @@ private const val MAX_PROFILE_PHOTO_BYTES = 300L * 1024L
 private const val TARGET_PROFILE_PHOTO_BYTES = 280L * 1024L
 private const val MAX_PROFILE_PHOTO_SIDE = 720
 
+private fun deleteGeneratedProfilePhoto(context: Context, photoUri: String?) {
+    if (photoUri.isNullOrBlank()) return
+    runCatching {
+        val uri = Uri.parse(photoUri)
+        if (uri.scheme != "file") return@runCatching
+        val photoFile = File(uri.path ?: return@runCatching).canonicalFile
+        val profileDirectory = File(context.filesDir, "profile_photos").canonicalFile
+        if (photoFile.parentFile == profileDirectory) photoFile.delete()
+    }
+}
+
 /**
  * Validate the source format, decode at a memory-conscious sample size,
  * respect EXIF orientation, resize to a maximum 720px edge, and compress to a JPEG under 280KB (hard limit 300KB).
@@ -869,7 +880,9 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
         if (uri != null) {
             runCatching { compressProfilePhoto(context, uri) }
                 .onSuccess { compressedUri ->
+                    val previousPhoto = photoUri
                     photoUri = compressedUri.toString()
+                    if (previousPhoto != photoUri) deleteGeneratedProfilePhoto(context, previousPhoto)
                     val sizeKb = File(compressedUri.path!!).length() / 1024
                     photoValidationMessage = "사진 최적화 완료 · ${sizeKb}KB · 긴 변 최대 720px"
                 }
@@ -945,8 +958,8 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
             )
             Text("프로필 이미지 선택", fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = photoUri == null && avatarGender == "female", onClick = { photoUri = null; avatarGender = "female"; avatarStyle = 0 }, label = { Text("여성 캐릭터") })
-                FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text("남성 캐릭터") })
+                FilterChip(selected = photoUri == null && avatarGender == "female", onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null; avatarGender = "female"; avatarStyle = 0 }, label = { Text("여성 캐릭터") })
+                FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text("남성 캐릭터") })
                 FilterChip(selected = photoUri != null, onClick = { photoPicker.launch(arrayOf("image/*")) }, label = { Text("실제 사진") })
             }
             Text("얼굴 식별을 고려한 최적화 · 최대 720px · 최대 300KB · JPG / PNG / WEBP", color = Color(0xFF807582), fontSize = 11.sp)
@@ -960,7 +973,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                     modifier = Modifier.size(116.dp).align(Alignment.CenterHorizontally),
                     contentScale = ContentScale.Crop
                 )
-                TextButton(onClick = { photoUri = null }) { Text("사진 제거하고 캐릭터 사용", color = Rose) }
+                TextButton(onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null }) { Text("사진 제거하고 캐릭터 사용", color = Rose) }
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -1035,23 +1048,24 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                 onClick = { showDeleteProfileDialog = true },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB85F80))
-            ) { Text("프로필 사진·소개글·관심사 삭제") }
+            ) { Text("이 기기의 프로필 입력 초기화") }
             if (showDeleteProfileDialog) {
                 AlertDialog(
                     onDismissRequest = { showDeleteProfileDialog = false },
                     title = { Text("프로필 정보를 삭제할까요?") },
-                    text = { Text("닉네임, 자기소개, 선택한 사진, 캐릭터 설정과 관심사를 이 기기 화면에서 초기화합니다. 이 작업은 되돌릴 수 없습니다.") },
+                    text = { Text("이 기기에 저장된 닉네임, 자기소개, 사진 선택, 캐릭터 설정과 관심사를 초기화합니다. 서버에 저장된 회원 프로필과 사진은 삭제되지 않습니다. 서버 정보까지 삭제하려면 별도의 계정 삭제 절차가 필요합니다.") },
                     confirmButton = {
                         TextButton(onClick = {
                             displayName = ""
                             introduction = ""
+                            deleteGeneratedProfilePhoto(context, photoUri)
                             photoUri = null
                             avatarGender = "female"
                             avatarStyle = 0
                             selectedInterests = emptySet()
                             profileVisibility = "매칭 회원만"
                             showDeleteProfileDialog = false
-                        }) { Text("삭제", color = Color(0xFFB85F80)) }
+                        }) { Text("기기 입력 초기화", color = Color(0xFFB85F80)) }
                     },
                     dismissButton = {
                         TextButton(onClick = { showDeleteProfileDialog = false }) { Text("취소") }
