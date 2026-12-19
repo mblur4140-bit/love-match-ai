@@ -203,10 +203,11 @@ fun PointWalletCard(connection: SupabaseConnection) {
 
                             override fun onAdDismissedFullScreenContent() {
                                 rewardedAd = null
-                                rewardPending = false
                                 if (!earnedReward) {
+                                    rewardPending = false
                                     message = "광고 시청이 완료되지 않아 포인트가 적립되지 않았습니다. 원하시면 다시 시도할 수 있어요."
                                 } else {
+                                    // Keep the send/reward button locked until the SSV credit is checked below.
                                     message = "광고 시청 완료를 확인했습니다. 서버 포인트를 확인하고 있어요."
                                 }
                                 loadAd(userId)
