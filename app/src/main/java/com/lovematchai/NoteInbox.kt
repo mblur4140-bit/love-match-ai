@@ -157,6 +157,7 @@ private fun NoteThreadDialog(
     var reply by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
+    var insufficient by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
 
     suspend fun refresh() {
@@ -201,6 +202,10 @@ private fun NoteThreadDialog(
                     label = { Text("답장 작성") }
                 )
                 Text("기존 대화 답장: 하루 첫 3회 무료, 이후 1회당 10P입니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                if (insufficient) {
+                    Text("작성한 답장은 그대로 보존됩니다. 광고를 보고 포인트를 충전한 뒤 다시 보내세요.", color = Rose, fontWeight = FontWeight.Bold)
+                    PointWalletCard(connection)
+                }
                 if (status.isNotBlank()) Text(status, color = Rose, style = MaterialTheme.typography.bodySmall)
             }
         },
@@ -219,7 +224,8 @@ private fun NoteThreadDialog(
                         } catch (error: Exception) {
                             val reason = error.message.orEmpty()
                             if (reason.contains("insufficient_points", ignoreCase = true)) {
-                                status = "포인트가 부족합니다. 쪽지 작성은 보존됩니다. 쪽지함을 닫고 포인트 지갑에서 광고 충전을 해주세요."
+                                insufficient = true
+                                status = "포인트가 부족합니다."
                             } else status = reason
                         } finally { sending = false }
                     }
