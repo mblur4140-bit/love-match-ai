@@ -103,7 +103,7 @@ begin
     from public.rewarded_ad_events
    where user_id = v_user and (created_at at time zone 'Asia/Seoul')::date = v_today;
   return query
-    select w.balance, v_ads, greatest(0, 5 - v_ads)
+    select w.balance, v_ads, greatest(0, 10 - v_ads)
       from public.point_wallets w where w.user_id = v_user;
 end;
 $$;
@@ -134,7 +134,7 @@ begin
 
   select count(*)::integer into v_count from public.rewarded_ad_events
    where user_id = p_user_id and (created_at at time zone 'Asia/Seoul')::date = v_today;
-  if v_count >= 5 then raise exception 'daily_ad_limit_reached'; end if;
+  if v_count >= 10 then raise exception 'daily_ad_limit_reached'; end if;
 
   insert into public.point_wallets(user_id, balance) values (p_user_id, 0)
     on conflict (user_id) do nothing;
