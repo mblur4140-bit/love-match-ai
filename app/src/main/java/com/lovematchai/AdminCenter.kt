@@ -45,6 +45,7 @@ internal object CloudAdminApi {
             } finally { http.disconnect() }
         }
 
+    suspend fun markAttendance(c: SupabaseConnection) = JSONObject(rpc(c, "mark_daily_attendance"))
     suspend fun dashboard(c: SupabaseConnection) = JSONObject(rpc(c, "admin_dashboard_stats"))
     suspend fun searchMembers(c: SupabaseConnection, query: String): JSONArray =
         JSONArray(rpc(c, "admin_search_members", JSONObject().put("p_query", query).put("p_limit", 50)))
