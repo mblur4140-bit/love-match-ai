@@ -2,6 +2,11 @@ package com.lovematchai
 
 import android.os.Bundle
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import java.io.File
+import java.io.FileOutputStream
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -54,33 +59,79 @@ private val BlockedMembersKey = stringPreferencesKey("blocked_members")
 
 
 private const val MAX_PROFILE_PHOTO_BYTES = 2L * 1024L * 1024L
+private const val TARGET_PROFILE_PHOTO_BYTES = 1800L * 1024L
+private const val MAX_PROFILE_PHOTO_SIDE = 1600
 
-private fun validateProfilePhoto(context: Context, uri: android.net.Uri): String? {
+/**
+ * Validate the source format, decode at a memory-conscious sample size,
+ * resize to a maximum 1600px edge, and compress to a JPEG under 1.8MB.
+ * The original photo is never uploaded or retained by this operation.
+ */
+private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
     val mime = context.contentResolver.getType(uri)?.lowercase()
-    if (mime !in setOf("image/jpeg", "image/png", "image/webp")) {
-        return "JPG, PNG, WEBP 형식의 사진만 사용할 수 있어요."
+    require(mime in setOf("image/jpeg", "image/png", "image/webp")) {
+        "JPG, PNG, WEBP 형식의 사진만 사용할 수 있어요."
     }
-    return try {
-        val descriptor = context.contentResolver.openAssetFileDescriptor(uri, "r")
-        val knownLength = descriptor?.use { it.length } ?: -1L
-        if (knownLength > MAX_PROFILE_PHOTO_BYTES) {
-            return "사진은 2MB 이하만 등록할 수 있어요. 더 작은 사진을 선택해 주세요."
+
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use {
+        BitmapFactory.decodeStream(it, null, bounds)
+    } ?: throw IllegalArgumentException("사진 파일을 읽을 수 없습니다.")
+
+    require(bounds.outWidth > 0 && bounds.outHeight > 0) { "올바른 이미지 파일이 아닙니다." }
+    var sample = 1
+    while (bounds.outWidth / sample > MAX_PROFILE_PHOTO_SIDE * 2 ||
+        bounds.outHeight / sample > MAX_PROFILE_PHOTO_SIDE * 2) sample *= 2
+
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    var bitmap = context.contentResolver.openInputStream(uri)?.use {
+        BitmapFactory.decodeStream(it, null, options)
+    } ?: throw IllegalArgumentException("사진을 불러오지 못했습니다.")
+
+    try {
+        while (maxOf(bitmap.width, bitmap.height) > MAX_PROFILE_PHOTO_SIDE) {
+            val scale = MAX_PROFILE_PHOTO_SIDE.toFloat() / maxOf(bitmap.width, bitmap.height)
+            val resized = Bitmap.createScaledBitmap(
+                bitmap,
+                (bitmap.width * scale).toInt().coerceAtLeast(1),
+                (bitmap.height * scale).toInt().coerceAtLeast(1),
+                true
+            )
+            if (resized !== bitmap) bitmap.recycle()
+            bitmap = resized
         }
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            val buffer = ByteArray(8192)
-            var total = 0L
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                total += count
-                if (total > MAX_PROFILE_PHOTO_BYTES) {
-                    return "사진은 2MB 이하만 등록할 수 있어요. 더 작은 사진을 선택해 주세요."
+
+        val directory = File(context.filesDir, "profile_photos").apply { mkdirs() }
+        val output = File(directory, "profile_${System.currentTimeMillis()}.jpg")
+        var quality = 88
+        var bytes: ByteArray
+        while (true) {
+            val stream = java.io.ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)
+            bytes = stream.toByteArray()
+            if (bytes.size <= TARGET_PROFILE_PHOTO_BYTES) break
+            if (quality > 48) {
+                quality -= 8
+            } else {
+                val smaller = Bitmap.createScaledBitmap(
+                    bitmap,
+                    (bitmap.width * 0.82f).toInt().coerceAtLeast(1),
+                    (bitmap.height * 0.82f).toInt().coerceAtLeast(1),
+                    true
+                )
+                if (smaller !== bitmap) bitmap.recycle()
+                bitmap = smaller
+                quality = 78
+                require(maxOf(bitmap.width, bitmap.height) >= 320) {
+                    "사진을 2MB 이하로 줄이지 못했습니다. 다른 사진을 선택해 주세요."
                 }
             }
-        } ?: return "사진 파일을 읽을 수 없습니다. 다시 선택해 주세요."
-        null
-    } catch (_: Exception) {
-        "사진 크기를 확인하지 못했습니다. 다른 사진을 선택해 주세요."
+        }
+        require(bytes.size <= MAX_PROFILE_PHOTO_BYTES) { "사진 용량을 줄이지 못했습니다." }
+        FileOutputStream(output).use { it.write(bytes) }
+        return Uri.fromFile(output)
+    } finally {
+        if (!bitmap.isRecycled) bitmap.recycle()
     }
 }
 
@@ -642,16 +693,15 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
     var photoValidationMessage by remember { mutableStateOf("") }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            val validation = validateProfilePhoto(context, uri)
-            if (validation == null) {
-                runCatching {
-                    context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            runCatching { compressProfilePhoto(context, uri) }
+                .onSuccess { compressedUri ->
+                    photoUri = compressedUri.toString()
+                    val sizeKb = File(compressedUri.path!!).length() / 1024
+                    photoValidationMessage = "사진 최적화 완료 · ${sizeKb}KB · 긴 변 최대 1600px"
                 }
-                photoUri = uri.toString()
-                photoValidationMessage = "사진이 등록되었습니다. 최대 2MB까지 사용할 수 있어요."
-            } else {
-                photoValidationMessage = validation
-            }
+                .onFailure { error ->
+                    photoValidationMessage = error.message ?: "사진을 처리하지 못했습니다."
+                }
         }
     }
     val avatarFaces = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰") else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱")
@@ -710,7 +760,7 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
                 FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text("남성 캐릭터") })
                 FilterChip(selected = photoUri != null, onClick = { photoPicker.launch(arrayOf("image/*")) }, label = { Text("실제 사진") })
             }
-            Text("사진 용량 제한: 1장당 최대 2MB · JPG / PNG / WEBP", color = Color(0xFF807582), fontSize = 11.sp)
+            Text("자동 사진 최적화 · 최대 1600px · 저장 용량 1.8MB 목표 (최대 2MB) · JPG / PNG / WEBP", color = Color(0xFF807582), fontSize = 11.sp)
             if (photoValidationMessage.isNotBlank()) {
                 Text(photoValidationMessage, color = Rose, fontSize = 12.sp)
             }
