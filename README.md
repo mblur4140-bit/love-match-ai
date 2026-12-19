@@ -29,3 +29,22 @@
 Supabase SQL Editor에서 스키마를 적용한 뒤, Android 앱에 Supabase Auth/Database/Storage 연결을 별도로 구현해야 합니다. 현재 앱에는 프로젝트 URL·공개 anon key 설정이나 로그인 화면이 없으므로 실제 계정/클라우드 데이터 연결은 아직 활성화되지 않았습니다.
 
 **보안 원칙:** 클라이언트가 궁합 점수나 매칭 확정 상태를 임의로 기록하지 못하도록 서버 측 Edge Function 또는 신뢰할 수 있는 백엔드에서 계산·기록해야 합니다. 서비스 역할 키(service role key)는 Android 앱에 절대 포함하지 않습니다. 프로필 사진 저장소도 인증된 사용자만 업로드·삭제하도록 별도 Storage 정책이 필요합니다.
+
+
+### 인증·사진 저장 보안 마이그레이션
+
+스키마를 적용한 뒤 다음 SQL을 Supabase SQL Editor에서 순서대로 실행합니다.
+
+1. `backend/supabase/schema.sql`
+2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`
+
+추가되는 기능:
+- Supabase Auth 회원 생성 시 프로필 행 자동 생성
+- 프로필 수정 시 `updated_at` 자동 갱신
+- 본인 프로필 삭제 정책
+- 비공개 `profile-photos` Storage 버킷 및 본인 폴더 업로드/수정/삭제 정책
+- 차단·공개 범위·최소 궁합 기준을 서버에서 재검사하는 프로필 탐색 RPC
+
+사진 버킷은 공개 버킷이 아닙니다. 다른 회원의 사진은 앱에서 영구 URL로 직접 열지 말고, 서버가 `can_view_profile` 권한을 확인한 뒤 짧은 만료시간의 서명 URL을 발급하는 흐름으로 연결해야 합니다.
+
+현재 이 저장소에는 Supabase 프로젝트 URL과 anon key가 설정되어 있지 않으며 Android 로그인 화면/클라이언트 연결도 아직 완료되지 않았습니다. 실제 운영 연결에는 Supabase 프로젝트 생성, 이메일 인증 설정, Android의 안전한 공개 anon key 설정, 로그인·회원가입 UI, 사진 서명 URL 발급 Edge Function이 추가로 필요합니다. service-role key는 절대 앱에 넣지 않습니다.
