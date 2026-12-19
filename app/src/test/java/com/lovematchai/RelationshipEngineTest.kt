@@ -54,4 +54,40 @@ class RelationshipEngineTest {
         val result = runCatching { RomanticMbtiEngine.analyzeCompatibility("XXXX", "ENFP") }
         assertTrue(result.isFailure)
     }
+
+    @Test
+    fun mbtiNuanceExplainsMixedAnswersWithoutFixingIdentity() {
+        val answers = RomanticMbtiEngine.questions.associate { it.id to 4 }.toMutableMap()
+        answers["ei1"] = 5
+        answers["ei2"] = 5
+        answers["ei3"] = 1
+        answers["ei4"] = 4
+        answers["ei5"] = 4
+
+        val report = MbtiNuanceEngine.analyze(answers)
+        val energyAxis = report.axes.first()
+
+        assertEquals("상황에 따라 달라짐", energyAxis.pattern)
+        assertTrue(energyAxis.explanation.contains("상황"))
+        assertTrue(report.typeHeading.contains("이번 응답"))
+        assertTrue(report.overallExplanation.contains("유연함") || report.overallExplanation.contains("출발점"))
+    }
+
+    @Test
+    fun mbtiNuanceSeparatesConsistentPreferenceFromIdentity() {
+        val answers = RomanticMbtiEngine.questions.associate { it.id to 4 }
+        val report = MbtiNuanceEngine.analyze(answers)
+
+        assertTrue(report.axes.all { it.pattern == "비교적 일관된 경향" })
+        assertTrue(report.axes.all { it.directionalConsistencyPercent == 100 })
+        assertTrue(report.reflectionPrompt.contains("실제 나"))
+    }
+
+    @Test
+    fun mbtiNuanceMarksInsufficientAnswersAsProvisional() {
+        val report = MbtiNuanceEngine.analyze(mapOf("ei1" to 5))
+        assertEquals("응답 더 필요", report.axes.first().pattern)
+        assertTrue(report.overallExplanation.contains("임시 참고값"))
+    }
+
 }
