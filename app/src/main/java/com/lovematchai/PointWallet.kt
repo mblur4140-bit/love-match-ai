@@ -78,7 +78,7 @@ private object PointWalletApi {
             PointWallet(
                 balance = row.optInt("balance", 0),
                 adsWatchedToday = row.optInt("ads_watched_today", 0),
-                adsRemainingToday = row.optInt("ads_remaining_today", 5)
+                adsRemainingToday = row.optInt("ads_remaining_today", AppFeatureFlags.maxRewardedAdsPerDay)
             )
         } finally { http.disconnect() }
     }
@@ -111,7 +111,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                     ad.setServerSideVerificationOptions(options)
                     rewardedAd = ad
                     adLoading = false
-                    if (message.startsWith("광고를 불러오지")) message = "광고를 시청하면 20P가 적립됩니다."
+                    if (message.startsWith("광고를 불러오지")) message = "광고를 시청하면 ${AppFeatureFlags.pointsPerRewardedAd}P가 적립됩니다."
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
@@ -132,7 +132,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
         try {
             memberId = PointWalletApi.memberId(connection)
             refreshWallet()
-            message = "광고를 완료하면 서버 검증 후 20P가 적립됩니다."
+            message = "광고를 완료하면 서버 검증 후 ${AppFeatureFlags.pointsPerRewardedAd}P가 적립됩니다."
             MobileAds.initialize(context as Context)
             loadAd(memberId!!)
         } catch (error: Exception) {
@@ -153,10 +153,10 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 Spacer(Modifier.width(5.dp))
                 Text("P", fontWeight = FontWeight.Bold, color = Ink)
                 Spacer(Modifier.weight(1f))
-                Text("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/5회", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.labelMedium)
+                Text("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.labelMedium)
             }
             LinearProgressIndicator(
-                progress = { ((wallet?.adsWatchedToday ?: 0) / 5f).coerceIn(0f, 1f) },
+                progress = { ((wallet?.adsWatchedToday ?: 0) / AppFeatureFlags.maxRewardedAdsPerDay.toFloat()).coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth()
             )
             Button(
@@ -224,7 +224,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         adLoading -> "광고 준비 중..."
                         (wallet?.adsRemainingToday ?: 0) <= 0 -> "오늘 광고 적립 완료"
                         rewardedAd == null -> "광고 준비하기"
-                        else -> "광고 보고 20P 충전하기"
+                        else -> "광고 보고 ${AppFeatureFlags.pointsPerRewardedAd}P 적립하기"
                     }
                 )
             }
@@ -241,7 +241,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text("포인트 잔액 새로고침") }
             Text(message, color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall)
-            Text("광고 1회 완료 시 20P · 하루 최대 5회 · 한국 시간 자정 초기화. 광고 보상은 구글의 서버 측 검증이 완료된 뒤 지급됩니다.", color = Ink.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall)
+            Text("광고 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고 보상은 구글의 서버 측 검증이 완료된 뒤 지급됩니다.", color = Ink.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
