@@ -121,7 +121,7 @@ object LoveDnaEngine {
             base.copy(
                 id = "depth${depth}_q$index",
                 prompt = if (round == 0) base.prompt else base.prompt + " · " + scenarioFrames[(round - 1) % scenarioFrames.size],
-                context = scenarioFrames[(round - 1) % scenarioFrames.size]
+                context = if (round == 0) base.context else scenarioFrames[(round - 1) % scenarioFrames.size]
             )
         }
     }
