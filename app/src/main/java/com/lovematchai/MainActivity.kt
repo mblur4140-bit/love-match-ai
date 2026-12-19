@@ -479,6 +479,63 @@ private fun FeatureCard(emoji: String, title: String, description: String, tint:
     }
 }
 
+
+@Composable
+private fun QuestionIllustration(index: Int) {
+    val scenes = listOf(
+        Triple("🗓️", "약속이 바뀐 순간", "🌷"),
+        Triple("📱", "기다림이 길어진 순간", "💬"),
+        Triple("☁️", "말없이 곁을 살피는 순간", "🫶"),
+        Triple("🏡", "함께와 혼자 사이의 균형", "🌙"),
+        Triple("💭", "오해를 풀어가는 순간", "🕊️"),
+        Triple("👥", "각자의 친구를 만나는 날", "🎈"),
+        Triple("🎁", "기대와 표현이 만나는 날", "✨"),
+        Triple("🧳", "예상 밖의 여행", "🗺️"),
+        Triple("🌅", "우리의 미래를 이야기할 때", "💗"),
+        Triple("☕", "서로의 세계를 소개하는 날", "🌼"),
+        Triple("🤲", "힘든 마음을 돌보는 순간", "💛"),
+        Triple("🛋️", "나도 위로가 필요한 날", "🕯️"),
+        Triple("💌", "서로의 속도를 맞추는 순간", "🌸"),
+        Triple("⚖️", "다른 생각을 마주한 순간", "🤝"),
+        Triple("🌦️", "사과 뒤에 남은 마음", "🩷"),
+        Triple("🌃", "평범한 저녁의 행복", "⭐")
+    )
+    val scene = scenes[index.mod(scenes.size)]
+    Box(
+        Modifier.fillMaxWidth().height(174.dp)
+            .background(
+                Brush.linearGradient(listOf(Color(0xFFFFE6EE), Color(0xFFF1EAFE), Color(0xFFFFF1E6))),
+                RoundedCornerShape(22.dp)
+            )
+    ) {
+        Text("✦", Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 15.dp),
+            color = Color(0xFFB99BC8), fontSize = 19.sp)
+        Text("✧", Modifier.align(Alignment.TopEnd).padding(end = 28.dp, top = 24.dp),
+            color = Color(0xFFE6A1B7), fontSize = 23.sp)
+        Row(
+            Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
+            Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
+                contentAlignment = Alignment.Center) { Text("🙂", fontSize = 39.sp) }
+            Column(horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(scene.first, fontSize = 42.sp)
+                Text("마음의 장면", color = Color(0xFF9B7894), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+            Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
+                contentAlignment = Alignment.Center) { Text("😊", fontSize = 39.sp) }
+        }
+        Text(scene.third, Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp), fontSize = 22.sp)
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 17.dp, bottom = 13.dp)) {
+            Text("SCENE " + (index.mod(scenes.size) + 1),
+                color = Color(0xFFB66F91), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+            Text(scene.second, color = Color(0xFF62546A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
 @Composable
 private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}) {
     var depth by rememberSaveable { mutableIntStateOf(0) }
@@ -592,8 +649,9 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     modifier = Modifier.fillMaxWidth()
                 )
                 Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("${index + 1}. ${question.prompt}", fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                        QuestionIllustration(index)
+                        Text("${index + 1}. ${question.prompt}", modifier = Modifier.padding(horizontal = 4.dp), fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
                         Text(question.context, color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp)
                         Text("평소의 나와 가까운 쪽을 선택해 주세요.", color = Color(0xFF756B78), fontSize = 12.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
