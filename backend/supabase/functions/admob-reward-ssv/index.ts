@@ -104,7 +104,7 @@ Deno.serve(async (request) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const expectedAdUnit = Deno.env.get("ADMOB_REWARDED_AD_UNIT_ID") ?? "ca-app-pub-3940256099942544/5224354917"; // Google test unit only; set the production unit as an Edge Function secret before release.
+    const expectedAdUnit = Deno.env.get("ADMOB_REWARDED_AD_UNIT_ID"); // Required: never accept rewards against a test/default ad unit in production.
     if (!supabaseUrl || !serviceKey || !expectedAdUnit) throw new Error("Missing Supabase or AdMob server secrets");
     if (params.get("ad_unit") !== expectedAdUnit) {
       return new Response("unexpected_ad_unit", { status: 403 });
