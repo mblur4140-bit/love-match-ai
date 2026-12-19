@@ -487,7 +487,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     var showReport by remember { mutableStateOf(false) }
     var currentQuestionIndex by rememberSaveable { mutableIntStateOf(0) }
     val answers = remember { mutableStateMapOf<String, Int>() }
-    val questions = remember(depth, started) { LoveDnaEngine.questionsForDepth(depth) }
+    val questions = remember(depth, started) { LoveDnaEngine.questionsForDepth(depth).drop(when (depth) { 0 -> 0; 1 -> 16; else -> 48 }) }
     val report = remember(answers.toMap(), depth) {
         LoveDnaEngine.buildReport(depth, answers.map { LoveAnswer(it.key, it.value) })
     }
@@ -525,10 +525,10 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
                 Text("첫 단계부터 완료하면 다음 단계가 차례로 열립니다. 각 단계에는 새로운 질문만 포함되며, 검사 중 광고는 표시하지 않습니다. 정답은 없으니 평소의 나와 가까운 답을 골라주세요.",
                     color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp)
-                Button(onClick = { answers.clear(); currentQuestionIndex = 0; showReport = false; started = true }, modifier = Modifier.fillMaxWidth(),
+                Button(onClick = { currentQuestionIndex = 0; showReport = false; started = true }, modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)) { Text("검사 시작하기") }
             }
-        } else if (started && answers.size < questions.size) {
+        } else if (started && questions.any { answers[it.id] == null }) {
             val index = currentQuestionIndex.coerceIn(0, questions.lastIndex)
             val question = questions[index]
             val selected = answers[question.id] ?: 0
