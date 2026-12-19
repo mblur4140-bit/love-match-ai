@@ -57,7 +57,6 @@ private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
 private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
-private val BlockedMembersKey = stringPreferencesKey("blocked_members")
 
 
 private const val MAX_PROFILE_PHOTO_BYTES = 300L * 1024L
@@ -764,24 +763,18 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
 private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection) {
     var minimumMatch by rememberSaveable { mutableIntStateOf(80) }
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
-    var blockedInput by rememberSaveable { mutableStateOf("") }
-    val blockedMembers = remember { mutableStateListOf<String>() }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         val saved = context.profileDataStore.data.first()
         minimumMatch = saved[MinimumMatchKey]?.toIntOrNull()?.coerceIn(60, 100) ?: 80
         receiveMessages = saved[ReceiveMessagesKey] != "false"
-        blockedMembers.clear()
-        blockedMembers.addAll(saved[BlockedMembersKey]?.split("|")?.filter { it.isNotBlank() } ?: emptyList())
         safetySettingsLoaded = true
     }
-    LaunchedEffect(safetySettingsLoaded, minimumMatch, receiveMessages, blockedMembers.toList()) {
         if (safetySettingsLoaded) {
             context.profileDataStore.edit { saved ->
                 saved[MinimumMatchKey] = minimumMatch.toString()
                 saved[ReceiveMessagesKey] = receiveMessages.toString()
-                saved[BlockedMembersKey] = blockedMembers.joinToString("|")
             }
         }
     }
@@ -825,7 +818,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         item { NoteInboxCard(connection) }
         item { MemberDiscoveryCard(connection) }
         item { MemberProfileEditor(minimumMatch, receiveMessages, connection, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }) }
-        item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }, blockedInput, { blockedInput = it }, blockedMembers) }
+        item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
     }
 }
 
@@ -1064,7 +1057,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                     }
                 )
             }
-            Text("현재는 이 기기에서 프로필을 편집하는 시제품입니다. 공개 범위 선택과 삭제 동작은 화면 내 상태에만 적용됩니다. 실제 회원 공개, 서버 계정 정보 및 사진 파일 삭제는 회원가입·서버·사진 저장소 연결 후 구현해야 합니다. 다른 회원 프로필에는 신고·차단 기능을 별도로 제공할 예정입니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
+            Text("프로필 변경 내용은 위의 서버에 저장하기를 눌러야 다른 회원에게도 반영됩니다. 사진 업로드와 캐릭터 선택은 별도로 저장 상태를 확인해 주세요. 아래 초기화는 이 기기의 입력 내용만 지우며, 서버에 저장된 프로필과 사진 파일을 삭제하지 않습니다.", color = Color(0xFF8066B0), fontSize = 11.sp, lineHeight = 17.sp)
         }
     }
 }
@@ -1074,10 +1067,7 @@ private fun MatchSafetySettingsCard(
     minimumMatch: Int,
     onMinimumMatchChange: (Int) -> Unit,
     receiveMessages: Boolean,
-    onReceiveMessagesChange: (Boolean) -> Unit,
-    blockedInput: String,
-    onBlockedInputChange: (String) -> Unit,
-    blockedMembers: MutableList<String>
+    onReceiveMessagesChange: (Boolean) -> Unit
 ) {
     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
@@ -1085,14 +1075,10 @@ private fun MatchSafetySettingsCard(
             Text("내가 원하는 관계의 기준과 연락받을 범위를 직접 정할 수 있어요.", color = Color(0xFF807582), fontSize = 13.sp)
             Divider(color = Color(0xFFEFE5EB))
             Text("최소 매칭 유사도", fontWeight = FontWeight.Bold)
-            Text("선택한 기준보다 낮은 회원은 추천 및 쪽지 대상에서 제외하는 정책입니다.", color = Color(0xFF807582), fontSize = 12.sp)
+            Text("선택한 기준보다 낮은 회원은 추천 및 쪽지 대상에서 제외하는 정책입니다. 변경 후에는 위 프로필의 서버에 저장하기를 눌러 실제 서비스에 반영해 주세요.", color = Color(0xFF807582), fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(60, 70, 80, 90, 100).forEach { value ->
-                    FilterChip(
-                        selected = minimumMatch == value,
-                        onClick = { onMinimumMatchChange(value) },
-                        label = { Text("$value%", fontSize = 11.sp) }
-                    )
+                    FilterChip(selected = minimumMatch == value, onClick = { onMinimumMatchChange(value) }, label = { Text("$value%", fontSize = 11.sp) })
                 }
             }
             Text("현재 기준: $minimumMatch% 이상", color = Rose, fontWeight = FontWeight.Bold)
@@ -1105,42 +1091,11 @@ private fun MatchSafetySettingsCard(
                 Switch(checked = receiveMessages, onCheckedChange = onReceiveMessagesChange)
             }
             Divider(color = Color(0xFFEFE5EB))
-            Text("차단 회원 관리", fontWeight = FontWeight.Bold)
-            Text("차단한 회원은 실제 서비스 연결 시 내게 쪽지를 보내거나 나를 추천받을 수 없도록 처리합니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = blockedInput,
-                    onValueChange = onBlockedInputChange,
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    label = { Text("회원 닉네임 또는 ID") }
-                )
-                Button(
-                    onClick = {
-                        val id = blockedInput.trim()
-                        if (id.isNotEmpty() && blockedMembers.none { it.equals(id, ignoreCase = true) }) {
-                            blockedMembers.add(id)
-                            onBlockedInputChange("")
-                        }
-                    },
-                    enabled = blockedInput.isNotBlank()
-                ) { Text("차단") }
-            }
-            if (blockedMembers.isEmpty()) {
-                Text("차단한 회원이 없습니다.", color = Color(0xFF807582), fontSize = 12.sp)
-            } else {
-                blockedMembers.toList().forEach { member ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(member, modifier = Modifier.weight(1f), color = Ink)
-                        TextButton(onClick = { blockedMembers.remove(member) }) { Text("차단 해제", color = Rose) }
-                    }
-                }
-            }
-            Text("현재 설정은 이 기기에서 확인하는 시제품입니다. 실제 회원 추천·쪽지 발송 차단과 계정 간 동기화는 서버 및 회원 시스템 연결 후 적용됩니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
+            Text("회원 차단 및 신고", fontWeight = FontWeight.Bold)
+            Text("차단은 쪽지함에서 해당 회원과의 대화를 열고 차단을 누르면 서버에 즉시 적용됩니다. 차단한 회원은 서로의 프로필 탐색과 쪽지 이용이 제한됩니다. 신고도 같은 대화 화면에서 접수할 수 있습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 19.sp)
         }
     }
 }
-
 @Composable
 private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, detail: String) {
     Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
