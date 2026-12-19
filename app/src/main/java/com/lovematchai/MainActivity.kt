@@ -413,11 +413,19 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
             }
         } else {
             item {
-                Text("나의 LOVE DNA 리포트", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                Text("응답 ${report.answeredCount}개를 바탕으로 정리한 관계 성향입니다.",
-                    color = Color(0xFF807582))
-                Text("이 결과는 자기이해를 돕는 참고 자료이며 심리 진단이나 고정된 성격 판정이 아닙니다.",
-                    fontSize = 12.sp, color = Color(0xFF807582))
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("나의 LOVE DNA 리포트", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                    Text("나를 이해하는 데서 시작해, 더 다정한 관계로 이어지는 기록", color = Color(0xFF766D79), fontSize = 13.sp, lineHeight = 19.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Surface(color = Color(0xFFFFEAF0), shape = RoundedCornerShape(50.dp)) {
+                            Text("${report.answeredCount}개 응답", modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = Color(0xFFB85F80), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Surface(color = Lavender, shape = RoundedCornerShape(50.dp)) {
+                            Text("${report.dimensions.size}개 관계 영역", modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Text("이 결과는 자기이해를 돕는 참고 자료이며 심리 진단이나 고정된 성격 판정이 아닙니다.", fontSize = 11.sp, color = Color(0xFF807582), lineHeight = 17.sp)
+                }
             }
             item {
                 Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
@@ -432,28 +440,75 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
                     }
                 }
             }
+            if (standout != null) {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("✦", color = Rose, fontSize = 19.sp)
+                                Spacer(Modifier.width(7.dp))
+                                Text("오늘의 핵심 발견", color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                            }
+                            Text(standout.dimension.title, color = Ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("${standout.tendency} 경향이 이번 응답에서 비교적 두드러졌어요.", color = Color(0xFF766D79), fontSize = 13.sp)
+                            Text(standout.insight, color = Ink, fontSize = 14.sp, lineHeight = 22.sp)
+                            Divider(color = Color(0xFFF1E8ED))
+                            Text("관계에서 기억할 한 가지", color = Color(0xFFB85F80), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(standout.conversationTip, color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 21.sp)
+                        }
+                    }
+                }
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("나의 관계 스펙트럼", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("각 축은 우열이 아닌 서로 다른 관계 선호를 나타냅니다.", color = Color(0xFF807582), fontSize = 12.sp)
+                }
+            }
             items(report.dimensions.size) { index ->
                 val result = report.dimensions[index]
-                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(result.dimension.title, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.weight(1f))
-                            Text(result.tendency, color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Box(Modifier.size(29.dp).background(Lavender, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                                Text("${index + 1}", color = Color(0xFF8066B0), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                            Spacer(Modifier.width(9.dp))
+                            Text(result.dimension.title, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            Surface(color = Color(0xFFFFEAF0), shape = RoundedCornerShape(50.dp)) {
+                                Text(result.tendency, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = Color(0xFFB85F80), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(result.dimension.leftPole, color = Color(0xFF807582), fontSize = 10.sp, modifier = Modifier.weight(1f))
+                            Text("${result.rightPercent}%", color = Rose, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(result.dimension.rightPole, color = Color(0xFF807582), fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                         }
                         LinearProgressIndicator(
                             progress = { result.rightPercent / 100f },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().height(8.dp),
+                            color = Rose,
+                            trackColor = Color(0xFFF5EAF0)
                         )
-                        Text("${result.dimension.leftPole}  ←  ${result.rightPercent}%  →  ${result.dimension.rightPole}",
-                            color = Color(0xFF807582), fontSize = 11.sp)
-                        Text(result.dimension.description, color = Color(0xFF756B78), fontSize = 12.sp)
-                        Text("나를 발견하다", color = Color(0xFFB85F80), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text(result.insight, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
-                        Text("내 마음에 숨어 있을 수 있는 필요", color = Color(0xFFB85F80), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text(result.possibleNeed, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
-                        Text("상대에게 이렇게 말해보세요", color = Color(0xFFB85F80), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text(result.conversationTip, color = Color(0xFF756B78), fontSize = 13.sp, lineHeight = 21.sp)
+                        Text(result.dimension.description, color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 18.sp)
+                        Surface(color = Color(0xFFFFF7F9), shape = RoundedCornerShape(14.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("나를 발견하다", color = Color(0xFFB85F80), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(result.insight, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                            }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("내 마음에 숨어 있을 수 있는 필요", color = Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(result.possibleNeed, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("상대에게 이렇게 말해보세요", color = Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(result.conversationTip, color = Color(0xFF756B78), fontSize = 13.sp, lineHeight = 21.sp)
+                        }
                     }
                 }
             }
