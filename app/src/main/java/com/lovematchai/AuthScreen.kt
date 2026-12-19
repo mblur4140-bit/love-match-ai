@@ -95,8 +95,8 @@ private object SupabaseAuth {
 fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var baseUrl by remember { mutableStateOf("") }
-    var anonKey by remember { mutableStateOf("") }
+    var baseUrl by remember { mutableStateOf(BuildConfig.SUPABASE_URL) }
+    var anonKey by remember { mutableStateOf(BuildConfig.SUPABASE_PUBLISHABLE_KEY) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var nickname by remember { mutableStateOf("") }
@@ -109,8 +109,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
 
     LaunchedEffect(Unit) {
         val saved = context.authDataStore.data.first()
-        baseUrl = saved[AuthUrlKey].orEmpty()
-        anonKey = saved[AuthAnonKey].orEmpty()
+        baseUrl = saved[AuthUrlKey] ?: BuildConfig.SUPABASE_URL
+        anonKey = saved[AuthAnonKey] ?: BuildConfig.SUPABASE_PUBLISHABLE_KEY
         val savedAccess = saved[AuthAccessKey]
         val savedRefresh = saved[AuthRefreshKey]
         email = saved[AuthEmailKey].orEmpty()
