@@ -481,7 +481,8 @@ private fun FeatureCard(emoji: String, title: String, description: String, tint:
 
 @Composable
 private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}) {
-    var depth by remember { mutableIntStateOf(0) }
+    var depth by rememberSaveable { mutableIntStateOf(0) }
+    var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
     var started by remember { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
     var currentQuestionIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -517,11 +518,12 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             item {
                 Text("검사 깊이를 선택하세요", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("라이트 16문항", "스탠더드 48문항", "딥 분석 96문항").forEachIndexed { i, label ->
-                        FilterChip(selected = depth == i, onClick = { depth = i; currentQuestionIndex = 0 }, label = { Text(label) })
+                    listOf("Lv.1 16문항", "Lv.2 48문항", "Lv.3 128문항").forEachIndexed { i, label ->
+                        FilterChip(selected = depth == i, enabled = i <= completedDepth + 1,
+                            onClick = { depth = i; currentQuestionIndex = 0 }, label = { Text(label) })
                     }
                 }
-                Text("문항이 많을수록 상황별 반응을 더 세밀하게 비교합니다. 정답은 없으니 평소의 나와 가까운 답을 골라주세요.",
+                Text("첫 단계부터 완료하면 다음 단계가 차례로 열립니다. 각 단계에는 새로운 질문만 포함되며, 검사 중 광고는 표시하지 않습니다. 정답은 없으니 평소의 나와 가까운 답을 골라주세요.",
                     color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp)
                 Button(onClick = { answers.clear(); currentQuestionIndex = 0; showReport = false; started = true }, modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)) { Text("검사 시작하기") }
@@ -589,7 +591,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             answers.remove(questions.last().id)
                             currentQuestionIndex = questions.lastIndex
                         }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("답변 다시 살펴보기") }
-                        Button(onClick = { started = false; showReport = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("나의 이야기 만나기") }
+                        Button(onClick = { completedDepth = maxOf(completedDepth, depth); started = false; showReport = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("나의 이야기 만나기") }
                     }
                 }
             }
