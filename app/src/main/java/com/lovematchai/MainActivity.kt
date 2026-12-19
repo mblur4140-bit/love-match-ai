@@ -742,6 +742,8 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
                 interests = selectedInterests,
                 visibility = profileVisibility,
                 minimumMatch = minimumMatch,
+                photoUri = photoUri,
+                context = context,
                 onLoaded = { name, intro, interests, visibility, threshold ->
                     displayName = name
                     introduction = intro
