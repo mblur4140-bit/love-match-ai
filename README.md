@@ -143,6 +143,7 @@ Supabase SQL Editor 적용 순서:
 3. `backend/supabase/migrations/20261220_profile_photo_300kb.sql`
 4. `backend/supabase/migrations/20261220_discovery_thresholds.sql`
 5. `backend/supabase/migrations/20261220_points_and_notes.sql`
+6. `backend/supabase/migrations/20261220_rewarded_ads_10_optional.sql`
 
 Edge Function 배포:
 ```bash
