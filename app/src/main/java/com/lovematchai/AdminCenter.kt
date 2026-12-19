@@ -286,7 +286,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 items((0 until (auditLogs?.length() ?: 0)).mapNotNull { auditLogs?.optJSONObject(it) }) { log ->
                     val action = when (log.optString("action")) {
                         "point_adjustment" -> "포인트 조정"
-                        "role_changed" -> "관리자 권한 변경"
+                        "admin_role_assigned" -> "관리자 권한 부여"
+                        "admin_role_removed" -> "관리자 권한 회수"
                         "report_resolved" -> "신고 처리"
                         else -> log.optString("action").ifBlank { "관리자 작업" }
                     }
