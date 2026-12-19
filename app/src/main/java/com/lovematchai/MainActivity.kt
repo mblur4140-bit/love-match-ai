@@ -228,6 +228,12 @@ private fun AssessmentScreen(modifier: Modifier = Modifier) {
                         Text("${result.dimension.leftPole}  ←  ${result.rightPercent}%  →  ${result.dimension.rightPole}",
                             color = Color(0xFF807582), fontSize = 11.sp)
                         Text(result.dimension.description, color = Color(0xFF756B78), fontSize = 12.sp)
+                        Text("나를 발견하다", color = Color(0xFFB85F80), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(result.insight, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                        Text("내 마음에 숨어 있을 수 있는 필요", color = Color(0xFFB85F80), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(result.possibleNeed, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                        Text("상대에게 이렇게 말해보세요", color = Color(0xFFB85F80), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(result.conversationTip, color = Color(0xFF756B78), fontSize = 13.sp, lineHeight = 21.sp)
                     }
                 }
             }
