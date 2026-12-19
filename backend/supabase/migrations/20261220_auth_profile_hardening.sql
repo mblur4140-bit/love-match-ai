@@ -54,7 +54,7 @@ using (id = auth.uid());
 
 -- 4) Private photo bucket. Objects are not publicly readable.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('profile-photos', 'profile-photos', false, 5242880,
+values ('profile-photos', 'profile-photos', false, 2097152,
         array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update
 set public = false,
