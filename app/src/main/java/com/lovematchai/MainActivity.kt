@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.FileOutputStream
 import androidx.datastore.preferences.core.edit
@@ -59,12 +61,12 @@ private val BlockedMembersKey = stringPreferencesKey("blocked_members")
 
 
 private const val MAX_PROFILE_PHOTO_BYTES = 2L * 1024L * 1024L
-private const val TARGET_PROFILE_PHOTO_BYTES = 1800L * 1024L
-private const val MAX_PROFILE_PHOTO_SIDE = 1600
+private const val TARGET_PROFILE_PHOTO_BYTES = 1940L * 1024L
+private const val MAX_PROFILE_PHOTO_SIDE = 1920
 
 /**
  * Validate the source format, decode at a memory-conscious sample size,
- * resize to a maximum 1600px edge, and compress to a JPEG under 1.8MB.
+ * respect EXIF orientation, resize to a maximum 1920px edge, and compress to a JPEG under 1.94MB.
  * The original photo is never uploaded or retained by this operation.
  */
 private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
@@ -77,19 +79,41 @@ private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
     context.contentResolver.openInputStream(uri)?.use {
         BitmapFactory.decodeStream(it, null, bounds)
     } ?: throw IllegalArgumentException("사진 파일을 읽을 수 없습니다.")
-
     require(bounds.outWidth > 0 && bounds.outHeight > 0) { "올바른 이미지 파일이 아닙니다." }
+
+    // Decode close to the target resolution to avoid loading huge camera images into memory.
     var sample = 1
     while (bounds.outWidth / sample > MAX_PROFILE_PHOTO_SIDE * 2 ||
         bounds.outHeight / sample > MAX_PROFILE_PHOTO_SIDE * 2) sample *= 2
-
-    val options = BitmapFactory.Options().apply { inSampleSize = sample }
     var bitmap = context.contentResolver.openInputStream(uri)?.use {
-        BitmapFactory.decodeStream(it, null, options)
+        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
     } ?: throw IllegalArgumentException("사진을 불러오지 못했습니다.")
 
     try {
-        while (maxOf(bitmap.width, bitmap.height) > MAX_PROFILE_PHOTO_SIDE) {
+        // Correct phone-camera orientation before resizing and encoding.
+        val orientation = context.contentResolver.openInputStream(uri)?.use {
+            ExifInterface(it).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+        } ?: ExifInterface.ORIENTATION_NORMAL
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.postScale(-1f, 1f); matrix.postRotate(90f) }
+            ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.postScale(-1f, 1f); matrix.postRotate(270f) }
+        }
+        if (!matrix.isIdentity) {
+            val oriented = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            if (oriented !== bitmap) bitmap.recycle()
+            bitmap = oriented
+        }
+
+        if (maxOf(bitmap.width, bitmap.height) > MAX_PROFILE_PHOTO_SIDE) {
             val scale = MAX_PROFILE_PHOTO_SIDE.toFloat() / maxOf(bitmap.width, bitmap.height)
             val resized = Bitmap.createScaledBitmap(
                 bitmap,
@@ -103,27 +127,29 @@ private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
 
         val directory = File(context.filesDir, "profile_photos").apply { mkdirs() }
         val output = File(directory, "profile_${System.currentTimeMillis()}.jpg")
-        var quality = 88
+        var quality = 92
         var bytes: ByteArray
         while (true) {
             val stream = java.io.ByteArrayOutputStream()
             bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)
             bytes = stream.toByteArray()
             if (bytes.size <= TARGET_PROFILE_PHOTO_BYTES) break
-            if (quality > 48) {
-                quality -= 8
+
+            // Preserve facial detail by reducing quality in small steps first.
+            if (quality > 76) {
+                quality -= 4
             } else {
                 val smaller = Bitmap.createScaledBitmap(
                     bitmap,
-                    (bitmap.width * 0.82f).toInt().coerceAtLeast(1),
-                    (bitmap.height * 0.82f).toInt().coerceAtLeast(1),
+                    (bitmap.width * 0.90f).toInt().coerceAtLeast(1),
+                    (bitmap.height * 0.90f).toInt().coerceAtLeast(1),
                     true
                 )
                 if (smaller !== bitmap) bitmap.recycle()
                 bitmap = smaller
-                quality = 78
-                require(maxOf(bitmap.width, bitmap.height) >= 320) {
-                    "사진을 2MB 이하로 줄이지 못했습니다. 다른 사진을 선택해 주세요."
+                quality = 88
+                require(maxOf(bitmap.width, bitmap.height) >= 480) {
+                    "사진을 2MB 이하로 최적화하지 못했습니다. 해상도가 더 낮은 사진을 선택해 주세요."
                 }
             }
         }
@@ -760,7 +786,7 @@ private fun MemberProfileEditor(minimumMatch: Int, connection: SupabaseConnectio
                 FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text("남성 캐릭터") })
                 FilterChip(selected = photoUri != null, onClick = { photoPicker.launch(arrayOf("image/*")) }, label = { Text("실제 사진") })
             }
-            Text("자동 사진 최적화 · 최대 1600px · 저장 용량 1.8MB 목표 (최대 2MB) · JPG / PNG / WEBP", color = Color(0xFF807582), fontSize = 11.sp)
+            Text("얼굴 선명도 우선 최적화 · 최대 1920px · 최대 2MB · JPG / PNG / WEBP", color = Color(0xFF807582), fontSize = 11.sp)
             if (photoValidationMessage.isNotBlank()) {
                 Text(photoValidationMessage, color = Rose, fontSize = 12.sp)
             }
