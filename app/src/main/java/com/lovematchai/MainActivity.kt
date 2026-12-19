@@ -947,6 +947,19 @@ private fun CompatibilityScreen(
                         Text(self.type, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Ink, letterSpacing = 2.sp)
                         Text("이번 응답에서 상대적으로 편안하다고 선택한 방향을 조합한 자기이해용 추정 유형입니다.", color = Color(0xFF766D79), lineHeight = 21.sp, fontSize = 13.sp)
                         Divider(color = Color(0xFFF1E8ED))
+                        Text("나와 가까운 MBTI 유형 TOP 3", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        Text("네 가지 선호 축의 응답 점수와 각 유형의 조합이 얼마나 가까운지 비교했어요. 확률이나 성격의 정확도를 뜻하지는 않습니다.", color = Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
+                        RomanticMbtiEngine.topThreeTypes(self).forEachIndexed { rank, match ->
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text((rank + 1).toString() + "위  " + match.type, modifier = Modifier.weight(1f), color = if (rank == 0) Rose else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                                    Text("근접도 " + match.similarityPercent + "%", color = Color(0xFFB85F80), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                }
+                                LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (rank == 0) Rose else Color(0xFFB99BC8), trackColor = Color(0xFFF5EAF0))
+                                Text(match.description, color = Color(0xFF756B78), fontSize = 11.sp)
+                            }
+                        }
+                        Divider(color = Color(0xFFF1E8ED))
                         Text("나의 관계 선호 네 가지 축", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         self.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
