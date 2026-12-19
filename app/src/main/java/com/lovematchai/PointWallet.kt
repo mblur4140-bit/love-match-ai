@@ -1,6 +1,8 @@
 package com.lovematchai
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.app.Activity
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -25,6 +27,12 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 private const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
 
 private data class PointWallet(
     val balance: Int,
@@ -163,11 +171,15 @@ fun PointWalletCard(connection: SupabaseConnection) {
                     } else {
                         rewardPending = true
                         message = "광고 시청을 완료해 주세요. 보상은 구글 서버 검증 후 지급됩니다."
+                        var earnedReward = false
                         ad.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
                             override fun onAdDismissedFullScreenContent() {
                                 rewardedAd = null
                                 loadAd(userId)
-                                if (!rewardPending) message = "광고 시청이 종료되었습니다."
+                                if (!earnedReward) {
+                                    rewardPending = false
+                                    message = "광고 시청이 완료되지 않아 포인트가 적립되지 않았습니다."
+                                }
                             }
                             override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
                                 rewardedAd = null
@@ -177,7 +189,12 @@ fun PointWalletCard(connection: SupabaseConnection) {
                             }
                         }
                         val adsBefore = wallet?.adsWatchedToday ?: 0
-                        ad.show(context as android.app.Activity) {
+                        val activity = context.findActivity()
+                        if (activity == null) {
+                            rewardPending = false
+                            message = "광고를 표시할 화면을 확인할 수 없습니다. 다시 시도해 주세요."
+                        } else ad.show(activity) {
+                            earnedReward = true
                             scope.launch {
                                 message = "광고 완료 확인 중... 포인트 지급을 서버에서 확인하고 있습니다."
                                 var confirmed = false
