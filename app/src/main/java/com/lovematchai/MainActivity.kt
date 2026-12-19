@@ -675,6 +675,16 @@ private fun CompatibilityScreen(
                         }
                         Divider(color = Color(0xFFF1E8ED))
                         Text(nuance.reflectionPrompt, color = Color(0xFF8E4F69), fontSize = 12.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+                        nuance.insightLenses.forEach { lens ->
+                            Surface(color = Color(0xFFF8F5FC), shape = RoundedCornerShape(15.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(lens.field + " · " + lens.title, color = Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                    Text(lens.explanation, color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                    Text("작은 실험", color = Color(0xFFB85F80), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                    Text(lens.practicalExperiment, color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 18.sp)
+                                }
+                            }
+                        }
                     }
                 }
             }
