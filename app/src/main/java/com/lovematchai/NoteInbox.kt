@@ -155,39 +155,48 @@ fun NoteInboxCard(connection: SupabaseConnection) {
 
     Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("💌 나의 쪽지함", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text("실시간 채팅이 아니라, 편지를 차곡차곡 주고받는 대화 기록입니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(
-                enabled = !loading,
-                onClick = {
-                    loading = true
-                    scope.launch {
-                        try {
-                            threads = NoteInboxApi.threads(connection)
-                            loaded = true
-                            message = if (threads.isEmpty()) "아직 주고받은 쪽지가 없습니다." else "${threads.size}개의 대화가 있습니다."
-                        } catch (error: Exception) {
-                            message = error.message ?: "쪽지함을 불러오지 못했습니다."
-                        } finally { loading = false }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(if (loading) "쪽지함 확인 중..." else if (loaded) "쪽지함 새로고침" else "쪽지함 열기") }
-            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(
-                onClick = {
-                    showBlockedMembers = !showBlockedMembers
-                    if (showBlockedMembers) scope.launch {
-                        try {
-                            blockedMembers = NoteInboxApi.blockedMembers(connection)
-                            blockedStatus = if (blockedMembers.isEmpty()) "차단한 회원이 없습니다." else "차단 회원 ${blockedMembers.size}명"
-                        } catch (error: Exception) {
-                            blockedStatus = error.message ?: "차단 목록을 불러오지 못했습니다."
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("나의 쪽지함", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("마음이 오간 대화를 한곳에서", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Text("${threads.size}개", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                OutlinedButton(
+                    enabled = !loading,
+                    onClick = {
+                        loading = true
+                        scope.launch {
+                            try {
+                                threads = NoteInboxApi.threads(connection)
+                                loaded = true
+                                message = if (threads.isEmpty()) "아직 주고받은 쪽지가 없습니다." else "${threads.size}개의 대화가 있습니다."
+                            } catch (error: Exception) {
+                                message = error.message ?: "쪽지함을 불러오지 못했습니다."
+                            } finally { loading = false }
                         }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(if (showBlockedMembers) "차단 목록 닫기" else "차단 회원 관리") }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { Text(if (loading) "확인 중..." else "새로고침") }
+                OutlinedButton(
+                    onClick = {
+                        showBlockedMembers = !showBlockedMembers
+                        if (showBlockedMembers) scope.launch {
+                            try {
+                                blockedMembers = NoteInboxApi.blockedMembers(connection)
+                                blockedStatus = if (blockedMembers.isEmpty()) "차단한 회원이 없습니다." else "차단 회원 ${blockedMembers.size}명"
+                            } catch (error: Exception) {
+                                blockedStatus = error.message ?: "차단 목록을 불러오지 못했습니다."
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { Text(if (showBlockedMembers) "차단 목록 닫기" else "차단 회원 관리") }
+            }
+            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             if (showBlockedMembers) {
                 Text(blockedStatus, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 blockedMembers.forEach { blocked ->
@@ -207,15 +216,42 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                     }
                 }
             }
-            threads.forEach { thread ->
-                HorizontalDivider(color = Lavender)
-                TextButton(onClick = { selected = thread }, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Row {
-                            Text(thread.partnerName, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
-                            if (thread.unread > 0) Text("${thread.unread}개 안 읽음", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            if (threads.isEmpty() && loaded && !loading) {
+                Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("✉️", style = MaterialTheme.typography.headlineMedium)
+                        Text("아직 도착한 편지가 없어요", fontWeight = FontWeight.Bold)
+                        Text("마음이 통하는 사람에게 먼저 인사를 건네보세요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(threads, key = { it.id }) { thread ->
+                        Card(
+                            onClick = { selected = thread },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(containerColor = if (thread.unread > 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)),
+                            border = if (thread.unread > 0) CardDefaults.outlinedCardBorder() else null
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                                Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(44.dp)) {
+                                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                        Text(thread.partnerName.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        Text(thread.partnerName, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                                        if (thread.unread > 0) Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
+                                            Text("안 읽음 ${thread.unread}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                    Text(thread.preview.ifBlank { "대화를 열어 편지를 확인해 보세요." }, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
+                                }
+                                Text("›", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
+                            }
                         }
-                        Text(thread.preview, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                     }
                 }
             }
