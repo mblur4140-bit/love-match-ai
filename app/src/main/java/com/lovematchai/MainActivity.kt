@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -460,6 +461,10 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
 
 @Composable
 private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?) {
+    var minimumMatch by rememberSaveable { mutableIntStateOf(80) }
+    var receiveMessages by rememberSaveable { mutableStateOf(true) }
+    var blockedInput by rememberSaveable { mutableStateOf("") }
+    val blockedMembers = remember { mutableStateListOf<String>() }
     val coach = if (selfReport != null && partnerReport != null) RelationshipCoachEngine.create(selfReport, partnerReport) else null
     val completed = selfReport?.answeredCount ?: 0
     val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
@@ -497,9 +502,83 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("두 사람의 코칭 리포트를 준비해 보세요.", fontWeight = FontWeight.Bold); Text("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요.", color = Color(0xFF807582), lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
+        item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }, blockedInput, { blockedInput = it }, blockedMembers) }
         item { Text("성장 포인트 안내", fontWeight = FontWeight.Bold); Text("현재 포인트와 레벨은 앱 내부 시범 산정 방식입니다. 계정·서버 연동 전에는 기기 간 동기화나 영구 저장이 되지 않으며, 실제 보상이나 회원 등급으로 사용되지 않습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp) }
     }
 }
+
+@Composable
+private fun MatchSafetySettingsCard(
+    minimumMatch: Int,
+    onMinimumMatchChange: (Int) -> Unit,
+    receiveMessages: Boolean,
+    onReceiveMessagesChange: (Boolean) -> Unit,
+    blockedInput: String,
+    onBlockedInputChange: (String) -> Unit,
+    blockedMembers: MutableList<String>
+) {
+    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            Text("🛡️ 매칭 및 쪽지 안전 설정", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text("내가 원하는 관계의 기준과 연락받을 범위를 직접 정할 수 있어요.", color = Color(0xFF807582), fontSize = 13.sp)
+            Divider(color = Color(0xFFEFE5EB))
+            Text("최소 매칭 유사도", fontWeight = FontWeight.Bold)
+            Text("선택한 기준보다 낮은 회원은 추천 및 쪽지 대상에서 제외하는 정책입니다.", color = Color(0xFF807582), fontSize = 12.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf(60, 70, 80, 90, 100).forEach { value ->
+                    FilterChip(
+                        selected = minimumMatch == value,
+                        onClick = { onMinimumMatchChange(value) },
+                        label = { Text("$value%", fontSize = 11.sp) }
+                    )
+                }
+            }
+            Text("현재 기준: $minimumMatch% 이상", color = Rose, fontWeight = FontWeight.Bold)
+            Divider(color = Color(0xFFEFE5EB))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("쪽지 수신 허용", fontWeight = FontWeight.Bold)
+                    Text(if (receiveMessages) "매칭 기준을 충족하는 회원의 쪽지를 허용합니다." else "새 쪽지를 받지 않습니다.", color = Color(0xFF807582), fontSize = 12.sp)
+                }
+                Switch(checked = receiveMessages, onCheckedChange = onReceiveMessagesChange)
+            }
+            Divider(color = Color(0xFFEFE5EB))
+            Text("차단 회원 관리", fontWeight = FontWeight.Bold)
+            Text("차단한 회원은 실제 서비스 연결 시 내게 쪽지를 보내거나 나를 추천받을 수 없도록 처리합니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = blockedInput,
+                    onValueChange = onBlockedInputChange,
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    label = { Text("회원 닉네임 또는 ID") }
+                )
+                Button(
+                    onClick = {
+                        val id = blockedInput.trim()
+                        if (id.isNotEmpty() && blockedMembers.none { it.equals(id, ignoreCase = true) }) {
+                            blockedMembers.add(id)
+                            onBlockedInputChange("")
+                        }
+                    },
+                    enabled = blockedInput.isNotBlank()
+                ) { Text("차단") }
+            }
+            if (blockedMembers.isEmpty()) {
+                Text("차단한 회원이 없습니다.", color = Color(0xFF807582), fontSize = 12.sp)
+            } else {
+                blockedMembers.toList().forEach { member ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(member, modifier = Modifier.weight(1f), color = Ink)
+                        TextButton(onClick = { blockedMembers.remove(member) }) { Text("차단 해제", color = Rose) }
+                    }
+                }
+            }
+            Text("현재 설정은 이 기기에서 확인하는 시제품입니다. 실제 회원 추천·쪽지 발송 차단과 계정 간 동기화는 서버 및 회원 시스템 연결 후 적용됩니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
+        }
+    }
+}
+
 @Composable
 private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, detail: String) {
     Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
