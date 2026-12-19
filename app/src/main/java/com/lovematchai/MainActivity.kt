@@ -174,10 +174,7 @@ fun LoveMatchApp() {
         var selectedTab by remember { mutableIntStateOf(0) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
-        MaterialTheme(colorScheme = lightColorScheme(
-            primary = Rose, secondary = Color(0xFF9A82C7),
-            background = Cream, surface = Color.White, onBackground = Ink, onSurface = Ink
-        )) {
+        LoveMatchTheme {
             Column(Modifier.fillMaxSize()) {
                 Row(
                     Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 16.dp, vertical = 7.dp),
