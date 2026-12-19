@@ -268,13 +268,16 @@ private fun CompatibilityScreen(
     val analysis = if (validPartner && answers.size == RomanticMbtiEngine.questions.size) runCatching {
         RomanticMbtiEngine.analyzeCompatibility(self.type, partner)
     }.getOrNull() else null
-    val partnerLoveReport = remember(partnerAnswers.toMap()) {
+    val partnerLoveReport = remember(partnerDepth, partnerAnswers.toMap()) {
         if (partnerAnswers.size == partnerQuestions.size) {
             LoveDnaEngine.buildReport(partnerDepth, partnerAnswers.map { LoveAnswer(it.key, it.value) })
         } else null
     }
     val facetComparison = if (selfReport != null && partnerLoveReport != null) {
         LoveDnaEngine.compareReports(selfReport, partnerLoveReport)
+    } else null
+    val coachPlan = if (selfReport != null && partnerLoveReport != null) {
+        RelationshipCoachEngine.create(selfReport, partnerLoveReport)
     } else null
 
     LazyColumn(
@@ -412,7 +415,42 @@ private fun CompatibilityScreen(
                         }
                     }
                 }
+                if (coachPlan != null) {
+                    item {
+                        RelationshipCoachCard(coachPlan)
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
+    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF1ECFF))) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            Text("🧭 두 사람의 관계 개선 코치", color = Color(0xFF8066B0), fontWeight = FontWeight.Bold)
+            Text("이번 대화의 핵심: ${plan.focusTitle}", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+            Text("먼저 이해할 마음", fontWeight = FontWeight.Bold)
+            Text(plan.sharedUnderstanding, color = Ink, lineHeight = 22.sp)
+            Divider(color = Color(0xFFDCD2EF))
+            Text("첫 번째 사람에게 도움이 될 표현", fontWeight = FontWeight.Bold)
+            Text(plan.firstRequest, color = Ink, lineHeight = 21.sp)
+            Text("두 번째 사람에게 도움이 될 표현", fontWeight = FontWeight.Bold)
+            Text(plan.secondRequest, color = Ink, lineHeight = 21.sp)
+            Text("다음 대화에서 이렇게 시작해 보세요", fontWeight = FontWeight.Bold)
+            Text(plan.nextConversation, color = Color(0xFF6F579D), fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
+            Divider(color = Color(0xFFDCD2EF))
+            Text("💗 이번 주 관계 실험", fontWeight = FontWeight.Bold)
+            plan.weeklyPractice.forEachIndexed { index, action ->
+                Text("${index + 1}. $action", color = Ink, lineHeight = 21.sp)
+            }
+            Divider(color = Color(0xFFDCD2EF))
+            Text("💌 첫 번째 사람에게 보내는 편지", fontWeight = FontWeight.Bold)
+            Text(plan.firstLetter, color = Ink, lineHeight = 22.sp)
+            Text("💌 두 번째 사람에게 보내는 편지", fontWeight = FontWeight.Bold)
+            Text(plan.secondLetter, color = Ink, lineHeight = 22.sp)
+            Text("이 코칭은 두 사람의 자기보고 응답을 바탕으로 만든 대화 참고 자료입니다. 심리 진단이나 전문 상담을 대신하지 않으며, 실제 상황과 안전을 우선해 조정해 주세요.", color = Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
         }
     }
 }
