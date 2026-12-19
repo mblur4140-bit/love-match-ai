@@ -748,7 +748,14 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             answers.remove(questions.last().id)
                             currentQuestionIndex = questions.lastIndex
                         }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("답변 다시 살펴보기") }
-                        Button(onClick = { completedDepth = maxOf(completedDepth, depth); started = false; showReport = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("나의 이야기 만나기") }
+                        Button(onClick = {
+                            completedDepth = maxOf(completedDepth, depth)
+                            started = false
+                            showReport = true
+                            shareScope.launch {
+                                runCatching { CloudProfileApi.updateMyLoveAssessmentLevel(connection, depth + 1) }
+                            }
+                        }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("나의 이야기 만나기") }
                     }
                 }
             }
