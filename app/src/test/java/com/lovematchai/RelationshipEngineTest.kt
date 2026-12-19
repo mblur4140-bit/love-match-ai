@@ -90,4 +90,17 @@ class RelationshipEngineTest {
         assertTrue(report.overallExplanation.contains("임시 참고값"))
     }
 
+    @Test
+    fun offlineKnowledgeCardsIncludeReferencesAndAreDeterministic() {
+        val answers = RomanticMbtiEngine.questions.associate { it.id to 4 }
+        val report = MbtiNuanceEngine.analyze(answers)
+        val cards = report.knowledgeCards
+
+        assertTrue(cards.isNotEmpty())
+        assertTrue(cards.size <= 8)
+        assertTrue(cards.all { it.title.isNotBlank() && it.explanation.isNotBlank() && it.practice.isNotBlank() })
+        assertTrue(cards.all { it.sourceNotes.isNotEmpty() })
+        assertEquals(cards.map { it.title }, RelationshipKnowledgeLibrary.select(report.axes).map { it.title })
+    }
+
 }
