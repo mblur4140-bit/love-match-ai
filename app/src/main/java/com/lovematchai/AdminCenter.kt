@@ -99,6 +99,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var auditLogs by remember { mutableStateOf<JSONArray?>(null) }
     var supportTickets by remember { mutableStateOf<JSONArray?>(null) }
     var supportUnread by remember { mutableIntStateOf(0) }
+    var supportPending by remember { mutableIntStateOf(0) }
     var selectedSupportTicket by remember { mutableStateOf<JSONObject?>(null) }
     var supportMessages by remember { mutableStateOf<JSONArray?>(null) }
     var supportReply by remember { mutableStateOf("") }
@@ -125,7 +126,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             busy = true
             try {
                 stats = CloudAdminApi.dashboard(connection)
-                supportUnread = CloudAdminApi.supportUnreadSummary(connection).optInt("unread_count")
+                CloudAdminApi.supportUnreadSummary(connection).let { summary ->
+                    supportUnread = summary.optInt("unread_count")
+                    supportPending = summary.optInt("pending_count")
+                }
                 if (page == "회원") members = CloudAdminApi.searchMembers(connection, search)
                 if (page == "신고") reports = CloudAdminApi.reports(connection)
                 if (page == "활동 기록") auditLogs = CloudAdminApi.auditLogs(connection)
@@ -170,7 +174,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     FilterChip(selected = page == item, onClick = {
                         page = item
                         if (item == "회원" || item == "신고" || item == "활동 기록" || item == "고객센터") { selectedSupportTicket = null; refresh() }
-                    }, label = { Text(if (item == "고객센터" && supportUnread > 0) "고객센터 · $supportUnread" else item) })
+                    }, label = { Text(if (item == "고객센터" && supportPending > 0) "고객센터 · $supportPending" else item) })
                 }
             }
         }
@@ -314,6 +318,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     item {
                         Text("회원 고객센터 문의", fontWeight = FontWeight.Bold)
                         Text("회원이 고객센터에 접수한 문의만 표시됩니다. 회원 간 사적인 쪽지는 열람하지 않습니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                        Text("미답변 문의 ${supportPending}건 · 확인하지 않은 새 메시지 ${supportUnread}건", color = Rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                     }
                     items((0 until (supportTickets?.length() ?: 0)).mapNotNull { supportTickets?.optJSONObject(it) }) { ticket ->
                         Card(onClick = {
