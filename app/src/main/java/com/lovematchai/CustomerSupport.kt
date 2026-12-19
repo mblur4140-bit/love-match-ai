@@ -53,6 +53,7 @@ internal object CustomerSupportApi {
         JSONArray(rpc(c, "support_get_my_messages", JSONObject().put("p_ticket_id", id)))
     suspend fun send(c: SupabaseConnection, id: String, body: String) {
         rpc(c, "support_send_my_message", JSONObject().put("p_ticket_id", id).put("p_body", body))
+        SupportPushDispatcher.notifyLatestMessage(c, id)
     }
 }
 
