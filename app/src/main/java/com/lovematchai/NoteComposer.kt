@@ -1,0 +1,150 @@
+package com.lovematchai
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+
+private object NoteSendApi {
+    suspend fun send(
+        connection: SupabaseConnection,
+        recipientId: String,
+        body: String,
+        noteType: String,
+        idempotencyKey: String
+    ): Pair<Int, Int> = withContext(Dispatchers.IO) {
+        val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/send_note")
+            .openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15000
+            readTimeout = 15000
+            doOutput = true
+            setRequestProperty("apikey", connection.anonKey)
+            setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+            setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            val payload = JSONObject()
+                .put("p_recipient_id", recipientId)
+                .put("p_body", body)
+                .put("p_note_type", noteType)
+                .put("p_idempotency_key", idempotencyKey)
+            http.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+            val status = http.responseCode
+            val response = (if (status in 200..299) http.inputStream else http.errorStream)
+                ?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (status !in 200..299) {
+                val detail = runCatching { JSONObject(response).optString("message") }.getOrNull().orEmpty()
+                val reason = detail.ifBlank { "쪽지를 보내지 못했습니다. 서버 설정을 확인해 주세요." }
+                throw IllegalStateException(reason)
+            }
+            val row = JSONArray(response).optJSONObject(0) ?: JSONObject()
+            row.optInt("charged_points") to row.optInt("wallet_balance")
+        } finally {
+            http.disconnect()
+        }
+    }
+}
+
+@Composable
+fun NoteComposerDialog(
+    connection: SupabaseConnection,
+    recipientId: String,
+    recipientNickname: String,
+    onDismiss: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var body by remember { mutableStateOf("") }
+    var noteType by remember { mutableStateOf("standard") }
+    var sending by remember { mutableStateOf(false) }
+    var insufficient by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = { if (!sending) onDismiss() },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("💌 ${recipientNickname}님에게 쪽지")
+                Text("마음을 전하는 첫 문장을 작성해 보세요.", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .65f))
+            }
+        },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = noteType == "standard", onClick = { noteType = "standard" }, label = { Text("일반 50P") })
+                    FilterChip(selected = noteType == "heart", onClick = { noteType = "heart" }, label = { Text("호감 30P") })
+                    FilterChip(selected = noteType == "special", onClick = { noteType = "special" }, label = { Text("특별 100P") })
+                }
+                OutlinedTextField(
+                    value = body,
+                    onValueChange = { body = it.take(1000) },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 4,
+                    maxLines = 7,
+                    label = { Text("전하고 싶은 마음") },
+                    supportingText = { Text("${body.length}/1000자") }
+                )
+                Text("새로운 대화는 하루 첫 3회 무료이며, 이후 선택한 쪽지 유형에 따라 포인트가 차감됩니다.", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .62f))
+                if (insufficient) {
+                    HorizontalDivider(color = Lavender)
+                    Text("포인트가 부족해요. 작성한 쪽지는 그대로 보관되니 광고를 보고 충전한 뒤 다시 보내세요.", color = Rose, fontWeight = FontWeight.Bold)
+                    PointWalletCard(connection)
+                }
+                if (status.isNotBlank()) Text(status, color = Rose, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = !sending && body.isNotBlank(),
+                onClick = {
+                    sending = true
+                    status = ""
+                    scope.launch {
+                        try {
+                            val result = NoteSendApi.send(
+                                connection, recipientId, body.trim(), noteType, UUID.randomUUID().toString()
+                            )
+                            insufficient = false
+                            status = "쪽지를 보냈습니다. 차감 포인트: ${result.first}P · 잔액: ${result.second}P"
+                            onDismiss()
+                        } catch (error: Exception) {
+                            val reason = error.message.orEmpty()
+                            if (reason.contains("insufficient_points", ignoreCase = true)) {
+                                insufficient = true
+                                status = "포인트가 부족합니다."
+                            } else {
+                                status = when {
+                                    reason.contains("below_match_threshold") -> "설정한 최소 궁합 기준을 충족하지 않아 쪽지를 보낼 수 없습니다."
+                                    reason.contains("recipient_not_accepting_messages") -> "상대방이 쪽지 수신을 허용하지 않습니다."
+                                    reason.contains("profile_not_visible") -> "상대방의 프로필 공개 설정으로 쪽지를 보낼 수 없습니다."
+                                    reason.contains("member_blocked") -> "차단 관계에서는 쪽지를 보낼 수 없습니다."
+                                    else -> reason
+                                }
+                            }
+                        } finally {
+                            sending = false
+                        }
+                    }
+                }
+            ) { Text(if (sending) "전송 중..." else "쪽지 보내기") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !sending) { Text("닫기") }
+        }
+    )
+}
