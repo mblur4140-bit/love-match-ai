@@ -109,10 +109,12 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     LaunchedEffect(connection.accessToken) {
         refresh()
         runCatching {
-            val policy = CloudAdminApi.pointPolicy(connection)
-            adPoints = policy.optString("ad_points", "20")
-            adLimit = policy.optString("ad_daily_limit", "10")
-            attendancePoints = policy.optString("attendance_points", "10")
+            if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) {
+                val policy = CloudAdminApi.pointPolicy(connection)
+                adPoints = policy.optString("ad_points", "20")
+                adLimit = policy.optString("ad_daily_limit", "10")
+                attendancePoints = policy.optString("attendance_points", "10")
+            }
         }.onFailure { message = it.message ?: "포인트 정책을 불러오지 못했습니다." }
     }
 
@@ -130,7 +132,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("현황", "회원", "포인트", "신고").plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
+                listOf("현황", "신고").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
                     FilterChip(selected = page == item, onClick = {
                         page = item
                         if (item == "회원" || item == "신고") refresh()
