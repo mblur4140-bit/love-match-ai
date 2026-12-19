@@ -37,6 +37,8 @@ private data class NoteMessageItem(
     val readAt: String?
 )
 
+private data class BlockedMemberItem(val id: String, val nickname: String)
+
 private object NoteInboxApi {
     private suspend fun rpc(session: SupabaseConnection, name: String, payload: JSONObject): String =
         withContext(Dispatchers.IO) {
@@ -108,6 +110,18 @@ private object NoteInboxApi {
     suspend fun hide(session: SupabaseConnection, threadId: String) {
         rpc(session, "hide_note_thread", JSONObject().put("p_thread_id", threadId))
     }
+
+    suspend fun blockedMembers(session: SupabaseConnection): List<BlockedMemberItem> {
+        val rows = JSONArray(rpc(session, "get_my_blocked_members", JSONObject()))
+        return (0 until rows.length()).mapNotNull { index ->
+            val row = rows.optJSONObject(index) ?: return@mapNotNull null
+            BlockedMemberItem(row.optString("member_id"), row.optString("nickname"))
+        }
+    }
+
+    suspend fun unblock(session: SupabaseConnection, memberId: String) {
+        rpc(session, "unblock_member", JSONObject().put("p_member_id", memberId))
+    }
 }
 
 @Composable
@@ -118,6 +132,9 @@ fun NoteInboxCard(connection: SupabaseConnection) {
     var loading by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("상대방과 주고받은 편지를 이곳에서 확인할 수 있습니다.") }
+    var blockedMembers by remember { mutableStateOf<List<BlockedMemberItem>>(emptyList()) }
+    var showBlockedMembers by remember { mutableStateOf(false) }
+    var blockedStatus by remember { mutableStateOf("") }
 
     // Load the inbox as soon as the signed-in member opens the home screen.
     // The explicit refresh button remains available for subsequent updates.
@@ -157,6 +174,39 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text(if (loading) "쪽지함 확인 중..." else if (loaded) "쪽지함 새로고침" else "쪽지함 열기") }
             Text(message, color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(
+                onClick = {
+                    showBlockedMembers = !showBlockedMembers
+                    if (showBlockedMembers) scope.launch {
+                        try {
+                            blockedMembers = NoteInboxApi.blockedMembers(connection)
+                            blockedStatus = if (blockedMembers.isEmpty()) "차단한 회원이 없습니다." else "차단 회원 ${blockedMembers.size}명"
+                        } catch (error: Exception) {
+                            blockedStatus = error.message ?: "차단 목록을 불러오지 못했습니다."
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(if (showBlockedMembers) "차단 목록 닫기" else "차단 회원 관리") }
+            if (showBlockedMembers) {
+                Text(blockedStatus, color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                blockedMembers.forEach { blocked ->
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(blocked.nickname, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                        TextButton(onClick = {
+                            scope.launch {
+                                try {
+                                    NoteInboxApi.unblock(connection, blocked.id)
+                                    blockedMembers = NoteInboxApi.blockedMembers(connection)
+                                    blockedStatus = "차단을 해제했습니다."
+                                } catch (error: Exception) {
+                                    blockedStatus = error.message ?: "차단을 해제하지 못했습니다."
+                                }
+                            }
+                        }) { Text("차단 해제", color = Rose) }
+                    }
+                }
+            }
             threads.forEach { thread ->
                 HorizontalDivider(color = Lavender)
                 TextButton(onClick = { selected = thread }, modifier = Modifier.fillMaxWidth()) {
