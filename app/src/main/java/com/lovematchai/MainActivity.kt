@@ -636,7 +636,6 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val completed = selfReport?.answeredCount ?: 0
     val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
     val depthLabel = when { selfReport == null -> "아직 검사 전"; selfReport.totalCount >= 96 -> "딥 레벨"; selfReport.totalCount >= 48 -> "스탠더드 레벨"; else -> "라이트 레벨" }
-    val points = completed * 2 + if (partnerReport != null) 50 else 0
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text("MY LOVE JOURNEY", color = Rose, fontWeight = FontWeight.Bold); Text("나의 성장 공간 ✨", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text("나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다.", color = Color(0xFF807582)) }
         item {
@@ -644,13 +643,14 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("나의 성장 레벨", color = Color(0xFF8066B0), fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Lv.$level", fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(depthLabel, color = Ink); Spacer(Modifier.weight(1f)); Text("$points P", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8066B0))
+                        Text("Lv.$level", fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(depthLabel, color = Ink); Spacer(Modifier.weight(1f)); Text("성장 기록", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8066B0))
                     }
-                    Text("검사 응답과 상대방 분석 완료를 기준으로 계산한 현재 시범 포인트입니다.", color = Color(0xFF756B78), fontSize = 12.sp)
+                    Text("검사 깊이와 완료한 학습을 바탕으로 성장 단계를 보여줍니다. 포인트 잔액은 아래 서버 지갑에서 별도로 관리합니다.", color = Color(0xFF756B78), fontSize = 12.sp)
                     LinearProgressIndicator(progress = { (level / 3f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
+        item { PointWalletCard(connection) }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -672,7 +672,6 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         item { MemberDiscoveryCard(connection) }
         item { MemberProfileEditor(minimumMatch, receiveMessages, connection, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }) }
         item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }, blockedInput, { blockedInput = it }, blockedMembers) }
-        item { Text("성장 포인트 안내", fontWeight = FontWeight.Bold); Text("현재 포인트와 레벨은 앱 내부 시범 산정 방식입니다. 현재는 기기에 저장되며 계정 연결 전에는 다른 기기와 동기화되지 않습니다. 실제 보상이나 회원 등급으로 사용되지는 않습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp) }
     }
 }
 
