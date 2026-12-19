@@ -524,7 +524,9 @@ private fun MemberProfileEditor() {
     var avatarGender by rememberSaveable { mutableStateOf("female") }
     var avatarStyle by rememberSaveable { mutableIntStateOf(0) }
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
-    var selectedInterests by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var selectedInterests by remember { mutableStateOf(setOf<String>()) }
+    var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
+    var showDeleteProfileDialog by remember { mutableStateOf(false) }
     val interests = listOf("산책", "음악", "여행", "영화", "요리", "운동", "독서", "카페")
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -539,6 +541,18 @@ private fun MemberProfileEditor() {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text("나의 회원 프로필", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text("사진이나 캐릭터로 나를 표현하고, 나의 이야기를 소개해 보세요.", color = Color(0xFF807582), fontSize = 13.sp)
+            Text("프로필 공개 범위", fontWeight = FontWeight.Bold)
+            Text("처음에는 매칭 회원에게만 공개하도록 설정했어요. 실제 서비스에서는 선택한 범위를 서버에서도 강제해야 합니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf("전체 공개", "매칭 회원만", "비공개").forEach { option ->
+                    FilterChip(
+                        selected = profileVisibility == option,
+                        onClick = { profileVisibility = option },
+                        label = { Text(option, fontSize = 11.sp) }
+                    )
+                }
+            }
+            Text("현재 선택: $profileVisibility", color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = displayName,
                 onValueChange = { displayName = it.take(20) },
@@ -598,7 +612,34 @@ private fun MemberProfileEditor() {
                 }
             }
             Text("선택한 관심사: ${selectedInterests.joinToString().ifBlank { "없음" }}", color = Color(0xFF807582), fontSize = 12.sp)
-            Text("현재는 이 기기에서 프로필을 편집하는 시제품입니다. 사진과 소개글을 다른 회원에게 공개하고 계정에 저장하려면 회원가입·서버·사진 저장소 연결이 필요합니다. 실제 사진은 공개 범위와 신고·삭제 기능을 함께 제공해야 합니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
+            OutlinedButton(
+                onClick = { showDeleteProfileDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB85F80))
+            ) { Text("프로필 사진·소개글·관심사 삭제") }
+            if (showDeleteProfileDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteProfileDialog = false },
+                    title = { Text("프로필 정보를 삭제할까요?") },
+                    text = { Text("닉네임, 자기소개, 선택한 사진, 캐릭터 설정과 관심사를 이 기기 화면에서 초기화합니다. 이 작업은 되돌릴 수 없습니다.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            displayName = ""
+                            introduction = ""
+                            photoUri = null
+                            avatarGender = "female"
+                            avatarStyle = 0
+                            selectedInterests = emptySet()
+                            profileVisibility = "매칭 회원만"
+                            showDeleteProfileDialog = false
+                        }) { Text("삭제", color = Color(0xFFB85F80)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDeleteProfileDialog = false }) { Text("취소") }
+                    }
+                )
+            }
+            Text("현재는 이 기기에서 프로필을 편집하는 시제품입니다. 공개 범위 선택과 삭제 동작은 화면 내 상태에만 적용됩니다. 실제 회원 공개, 서버 계정 정보 및 사진 파일 삭제는 회원가입·서버·사진 저장소 연결 후 구현해야 합니다. 다른 회원 프로필에는 신고·차단 기능을 별도로 제공할 예정입니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
         }
     }
 }
