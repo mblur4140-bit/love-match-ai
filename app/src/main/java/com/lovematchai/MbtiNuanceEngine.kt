@@ -64,13 +64,13 @@ object MbtiNuanceEngine {
                     pattern = "응답 더 필요"
                     explanation = "이 영역은 아직 답변이 충분하지 않아 방향을 조심스럽게 살펴보는 단계예요."
                 }
-                distance <= 7 -> {
-                    pattern = "균형에 가까움"
-                    explanation = "두 방향 중 하나가 뚜렷하게 앞서지 않았어요. 상황과 상대에 따라 두 방식을 모두 활용할 수 있습니다."
-                }
                 hasBothDirections || consistency < 65 -> {
                     pattern = "상황에 따라 달라짐"
                     explanation = "답변에서 서로 다른 방향이 함께 나타났어요. 한 가지 성향으로 단정하기보다 관계의 상황, 상대, 당시의 여건에 따라 선택이 달라질 수 있다는 점을 살펴보면 좋아요."
+                }
+                distance <= 7 -> {
+                    pattern = "균형에 가까움"
+                    explanation = "두 방향 중 하나가 뚜렷하게 앞서지 않았어요. 상황과 상대에 따라 두 방식을 모두 활용할 수 있습니다."
                 }
                 distance < 20 -> {
                     pattern = "완만한 기울기"
