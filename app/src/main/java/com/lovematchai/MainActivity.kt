@@ -455,8 +455,11 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     val shareScope = rememberCoroutineScope()
     var shareBusy by remember { mutableStateOf(false) }
     var shareStatus by remember { mutableStateOf("") }
-    LaunchedEffect(showReport, report) {
-        if (showReport) onReportReady(report)
+    LaunchedEffect(showReport, report, connection.accessToken) {
+        if (showReport) {
+            onReportReady(report)
+            runCatching { CloudProfileApi.qualifyMyReferral(connection) }
+        }
     }
 
     LazyColumn(
