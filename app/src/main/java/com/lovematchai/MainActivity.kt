@@ -14,6 +14,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -59,13 +63,82 @@ private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
 
 
+private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri {
+    val width = 1080
+    val height = 1350
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val background = android.graphics.LinearGradient(
+        0f, 0f, width.toFloat(), height.toFloat(),
+        intArrayOf(android.graphics.Color.rgb(255, 239, 244), android.graphics.Color.rgb(242, 237, 255), android.graphics.Color.rgb(255, 248, 240)),
+        null, android.graphics.Shader.TileMode.CLAMP
+    )
+    paint.shader = background
+    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+    paint.shader = null
+    paint.color = android.graphics.Color.WHITE
+    canvas.drawRoundRect(RectF(58f, 58f, 1022f, 1292f), 54f, 54f, paint)
+
+    paint.color = android.graphics.Color.rgb(205, 112, 147)
+    paint.textSize = 36f
+    paint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+    canvas.drawText("LOVE MATCH AI", 112f, 150f, paint)
+    paint.color = android.graphics.Color.rgb(181, 139, 191)
+    paint.textSize = 30f
+    paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+    canvas.drawText("MY LOVE DNA  ·  SELF DISCOVERY", 112f, 205f, paint)
+
+    paint.color = android.graphics.Color.rgb(53, 43, 58)
+    paint.textSize = 66f
+    paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+    canvas.drawText("나의 관계 성향", 112f, 330f, paint)
+    paint.color = android.graphics.Color.rgb(119, 105, 124)
+    paint.textSize = 34f
+    paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+    canvas.drawText("나를 이해하는 작은 발견 세 가지", 112f, 395f, paint)
+
+    val highlights = report.dimensions
+        .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
+        .take(3)
+    var y = 535f
+    highlights.forEachIndexed { index, item ->
+        paint.color = android.graphics.Color.rgb(255, 244, 248)
+        canvas.drawRoundRect(RectF(100f, y - 75f, 980f, y + 125f), 28f, 28f, paint)
+        paint.color = android.graphics.Color.rgb(205, 112, 147)
+        paint.textSize = 28f
+        paint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+        canvas.drawText("0${index + 1}  ·  ${item.dimension.title}".take(34), 140f, y - 20f, paint)
+        paint.color = android.graphics.Color.rgb(53, 43, 58)
+        paint.textSize = 38f
+        paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        canvas.drawText(item.tendency.take(30), 140f, y + 48f, paint)
+        y += 225f
+    }
+
+    paint.color = android.graphics.Color.rgb(130, 108, 139)
+    paint.textSize = 28f
+    canvas.drawText("성향은 나를 가두는 이름이 아니라,", 112f, 1190f, paint)
+    canvas.drawText("서로를 이해하는 대화의 시작입니다.", 112f, 1235f, paint)
+    paint.color = android.graphics.Color.rgb(205, 112, 147)
+    paint.textSize = 25f
+    paint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+    canvas.drawText("당신의 LOVE DNA도 발견해 보세요", 112f, 1280f, paint)
+
+    val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+    val output = File(directory, "love_dna_${System.currentTimeMillis()}.png")
+    java.io.FileOutputStream(output).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    bitmap.recycle()
+    return androidx.core.content.FileProvider.getUriForFile(
+        context, "${context.packageName}.fileprovider", output
+    )
+}
+
 private fun shareLoveDnaResult(context: Context, report: LoveDnaReport) {
     val highlights = report.dimensions
         .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
         .take(3)
-        .joinToString("\n") { result ->
-            "• " + result.dimension.title + ": " + result.tendency
-        }
+        .joinToString("\n") { "• ${it.dimension.title}: ${it.tendency}" }
     val message = buildString {
         appendLine("🌷 나의 LOVE DNA 결과")
         appendLine("LOVE MATCH AI에서 나의 관계 성향을 발견했어요.")
@@ -79,10 +152,22 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport) {
         appendLine()
         append("— LOVE MATCH AI · 마음을 이해하는 관계의 시작")
     }
-    val sendIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "나의 LOVE DNA 결과")
-        putExtra(Intent.EXTRA_TEXT, message)
+    val sendIntent = runCatching {
+        val imageUri = createLoveDnaShareCard(context, report)
+        Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_SUBJECT, "나의 LOVE DNA 결과")
+            putExtra(Intent.EXTRA_TEXT, message)
+            putExtra(Intent.EXTRA_STREAM, imageUri)
+            clipData = android.content.ClipData.newUri(context.contentResolver, "LOVE DNA 결과 카드", imageUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }.getOrElse {
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "나의 LOVE DNA 결과")
+            putExtra(Intent.EXTRA_TEXT, message)
+        }
     }
     context.startActivity(Intent.createChooser(sendIntent, "LOVE DNA 결과 공유하기"))
 }
