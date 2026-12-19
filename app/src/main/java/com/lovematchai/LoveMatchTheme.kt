@@ -8,6 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -88,11 +89,11 @@ private val LoveMatchTypography = Typography().copy(
 )
 
 private val LoveMatchShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.sp),
-    small = RoundedCornerShape(14.sp),
-    medium = RoundedCornerShape(20.sp),
-    large = RoundedCornerShape(26.sp),
-    extraLarge = RoundedCornerShape(32.sp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 @Composable
