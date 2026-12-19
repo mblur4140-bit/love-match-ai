@@ -326,8 +326,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     bottomBar = {
                         NavigationBar(containerColor = Color.White) {
                             NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text("홈") })
-                            NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("성향검사") })
-                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("궁합 분석") })
+                            NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("나를 알기") })
+                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("연인 찾기") })
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") })
                             NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text("✉") }, label = { Text("고객센터") })
                             NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text("📢") }, label = { Text("공지") })
@@ -338,7 +338,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     }
                 ) { padding ->
                     when (selectedTab) {
-                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 })
+                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
@@ -354,7 +354,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit) {
+private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit) {
     var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
@@ -418,11 +418,36 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             }
         }
         item {
+            Box(
+                Modifier.fillMaxWidth().background(
+                    Brush.linearGradient(listOf(Color(0xFFECE8FA), Color(0xFFFFE9F0))),
+                    RoundedCornerShape(28.dp)
+                ).padding(20.dp)
+            ) {
+                Text("♡", Modifier.align(Alignment.TopEnd), color = Color(0xFFB69ACB), fontSize = 45.sp)
+                Column(Modifier.fillMaxWidth(.9f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(color = Color.White.copy(alpha = .82f), shape = RoundedCornerShape(50.dp)) {
+                        Text("MEET SOMEONE MEANINGFUL", Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                            color = Color(0xFF8066B0), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .5.sp)
+                    }
+                    Text("나를 이해한 다음,\n좋은 인연을 만나는 곳", color = Ink, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("나와 잘 맞는 사람을 발견하고, 성향과 가치관을 천천히 알아가 보세요.", color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
+                    Button(onClick = onFindPartner, shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8066B0)),
+                        contentPadding = PaddingValues(horizontal = 19.dp, vertical = 12.dp)) {
+                        Text("나와 잘 맞는 인연 찾기", fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(7.dp))
+                        Text("→", fontSize = 17.sp)
+                    }
+                }
+            }
+        }
+        item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("이 여정에서 발견할 세 가지", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                FeatureCard("✧", "나를 이해하는 통찰", "내가 사랑을 표현하고 받아들이는 고유한 방식을 살펴봅니다.", Color(0xFFFFF0F4))
-                FeatureCard("♡", "서로를 이해하는 궁합", "다름을 점수로 판단하지 않고, 대화와 배려의 실마리를 찾습니다.", Color(0xFFF1EDFA))
-                FeatureCard("✉", "관계를 성장시키는 코칭", "상대에게 마음이 잘 전달되는 표현과 작은 실천을 제안합니다.", Color(0xFFFFF3EA))
+                Text("LOVE MATCH AI의 두 가지 여정", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                FeatureCard("✧", "나를 알아가는 여정", "CORE DNA와 연인·친구·직장·가족 관계 속 나의 모습을 깊이 발견합니다.", Color(0xFFFFF0F4))
+                FeatureCard("♡", "좋은 인연을 만나는 여정", "프로필과 관계 성향을 살펴보고 서로를 존중하는 만남을 시작합니다.", Color(0xFFF1EDFA))
+                FeatureCard("✉", "만남을 이해로 이어가기", "궁합과 대화 코칭으로 서로 다른 두 사람이 함께 성장하도록 돕습니다.", Color(0xFFFFF3EA))
             }
         }
         item {
