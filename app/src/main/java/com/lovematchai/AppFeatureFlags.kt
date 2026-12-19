@@ -13,5 +13,5 @@ internal object AppFeatureFlags {
     const val rewardedAdsEnabled = true
 
     const val pointsPerRewardedAd = 20
-    const val maxRewardedAdsPerDay = 5
+    const val maxRewardedAdsPerDay = 10
 }
