@@ -56,6 +56,18 @@ internal object CloudProfileApi {
         return rows.getJSONObject(0)
     }
 
+    suspend fun getMyReferralCode(connection: SupabaseConnection): String {
+        val raw = request(connection, "POST", "/rest/v1/rpc/get_my_referral_code", JSONObject())
+        val code = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
+        return code.takeIf { it.matches(Regex("[A-Z0-9]{8,16}")) }
+            ?: throw IllegalStateException("초대 코드를 만들지 못했습니다.")
+    }
+
+    suspend fun getMyReferralSummary(connection: SupabaseConnection): JSONObject {
+        val raw = request(connection, "POST", "/rest/v1/rpc/get_my_referral_summary", JSONObject())
+        return JSONObject(raw)
+    }
+
     suspend fun currentUserId(connection: SupabaseConnection): String {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         return user.optString("id").takeIf { it.isNotBlank() }
