@@ -98,28 +98,120 @@ private fun FeatureCard(emoji: String, title: String, description: String) {
 
 @Composable
 private fun AssessmentScreen(modifier: Modifier = Modifier) {
-    var depth by remember { mutableIntStateOf(1) }
-    var choice by remember { mutableIntStateOf(-1) }
-    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("LOVE DNA 검사", color = Rose, fontWeight = FontWeight.Bold)
-        Text("나의 사랑 방식은\n어떤 모습일까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-        Text("검사 깊이를 선택하면 질문 수와 분석의 세밀함이 달라져요.")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("라이트", "스탠더드", "딥 분석").forEachIndexed { i, label ->
-                FilterChip(selected = depth == i, onClick = { depth = i }, label = { Text(label) })
-            }
+    var depth by remember { mutableIntStateOf(0) }
+    var started by remember { mutableStateOf(false) }
+    val answers = remember { mutableStateMapOf<String, Int>() }
+    val questions = remember(depth, started) { LoveDnaEngine.questionsForDepth(depth) }
+    val report = remember(answers.size, depth) {
+        LoveDnaEngine.buildReport(depth, answers.map { LoveAnswer(it.key, it.value) })
+    }
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Text("LOVE DNA 검사", color = Rose, fontWeight = FontWeight.Bold)
+            Text("나의 사랑 방식은\n어떤 모습일까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다.",
+                color = Color(0xFF807582), lineHeight = 21.sp)
         }
-        LinearProgressIndicator(progress = { 0f }, modifier = Modifier.fillMaxWidth())
-        Text("검사 시작 전 미리보기 · 질문 수: " + listOf(16, 48, 96)[depth], color = Rose, fontWeight = FontWeight.Bold)
-        Text("마음이 복잡할 때 나는 보통 어떻게 하나요?", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        listOf("혼자 생각을 정리한 뒤 이야기해요.", "믿을 만한 사람과 바로 나눠요.", "상황에 따라 다르게 행동해요.", "감정을 먼저 표현하고 나중에 정리해요.").forEachIndexed { i, label ->
-            Card(onClick = { choice = i }, colors = CardDefaults.cardColors(containerColor = if (choice == i) Lavender else Color.White)) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = choice == i, onClick = { choice = i }); Text(label)
+        if (!started) {
+            item {
+                Text("검사 깊이를 선택하세요", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("라이트 16문항", "스탠더드 48문항", "딥 분석 96문항").forEachIndexed { i, label ->
+                        FilterChip(selected = depth == i, onClick = { depth = i }, label = { Text(label) })
+                    }
+                }
+                Text("문항이 많을수록 상황별 반응을 더 세밀하게 비교합니다. 정답은 없으니 평소의 나와 가까운 답을 골라주세요.",
+                    color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp)
+                Button(onClick = { answers.clear(); started = true }, modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp)) { Text("검사 시작하기") }
+            }
+        } else if (answers.size < questions.size) {
+            item {
+                Text("진행률  ${answers.size} / ${questions.size}", color = Rose, fontWeight = FontWeight.Bold)
+                LinearProgressIndicator(
+                    progress = { answers.size.toFloat() / questions.size.toFloat() },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            items(questions.size) { index ->
+                val question = questions[index]
+                val selected = answers[question.id] ?: 0
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("${index + 1}. ${question.prompt}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(question.context, color = Color(0xFF807582), fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            (1..5).forEach { value ->
+                                val label = when (value) {
+                                    1 -> "매우\n왼쪽"
+                                    2 -> "왼쪽"
+                                    3 -> "중간"
+                                    4 -> "오른쪽"
+                                    else -> "매우\n오른쪽"
+                                }
+                                FilterChip(
+                                    selected = selected == value,
+                                    onClick = { answers[question.id] = value },
+                                    label = { Text(label, fontSize = 11.sp) }
+                                )
+                            }
+                        }
+                        Text("① ${question.leftChoice}", color = Color(0xFF756B78), fontSize = 12.sp)
+                        Text("⑤ ${question.rightChoice}", color = Color(0xFF756B78), fontSize = 12.sp)
+                    }
+                }
+            }
+            item {
+                Button(
+                    onClick = { if (answers.size == questions.size) started = false },
+                    enabled = answers.size == questions.size,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp)
+                ) { Text("분석 결과 보기") }
+                Text("모든 문항에 답하면 결과를 확인할 수 있어요.", color = Color(0xFF807582), fontSize = 12.sp)
+            }
+        } else {
+            item {
+                Text("나의 LOVE DNA 리포트", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                Text("응답 ${report.answeredCount}개를 바탕으로 정리한 관계 성향입니다.",
+                    color = Color(0xFF807582))
+                Text("이 결과는 자기이해를 돕는 참고 자료이며 심리 진단이나 고정된 성격 판정이 아닙니다.",
+                    fontSize = 12.sp, color = Color(0xFF807582))
+            }
+            items(report.dimensions.size) { index ->
+                val result = report.dimensions[index]
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(result.dimension.title, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.weight(1f))
+                            Text(result.tendency, color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                        LinearProgressIndicator(
+                            progress = { result.rightPercent / 100f },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text("${result.dimension.leftPole}  ←  ${result.rightPercent}%  →  ${result.dimension.rightPole}",
+                            color = Color(0xFF807582), fontSize = 11.sp)
+                        Text(result.dimension.description, color = Color(0xFF756B78), fontSize = 12.sp)
+                    }
+                }
+            }
+            item {
+                Button(onClick = { answers.clear(); started = false; depth = 0 },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+                    Text("다시 검사하기")
                 }
             }
         }
-        Text("실제 검사에서는 답변 패턴을 종합해 세부 성향과 관계 조언을 분석합니다.", color = Color(0xFF807582), fontSize = 12.sp)
     }
 }
 
