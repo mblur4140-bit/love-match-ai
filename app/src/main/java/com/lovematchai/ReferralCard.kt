@@ -69,7 +69,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
                 ) { Text("내 초대 링크 공유하기") }
             }
             Text(message, color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
-            Text("보상은 이메일 인증과 첫 검사 완료 후 서버에서 1회만 처리됩니다. 비정상 가입은 보류될 수 있습니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
+            Text("보상은 이메일 인증 후 첫 검사 완료 신호가 전달되면 서버에서 1회만 적립됩니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
