@@ -61,26 +61,41 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun LoveMatchApp() {
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
-    var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
-    MaterialTheme(colorScheme = lightColorScheme(
-        primary = Rose, secondary = Color(0xFF9A82C7),
-        background = Cream, surface = Color.White, onBackground = Ink, onSurface = Ink
-    )) {
-        Scaffold(containerColor = Cream, bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text("홈") })
-                NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("성향검사") })
-                NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("궁합 분석") })
-                NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") })
-            }
-        }) { padding ->
-            when (selectedTab) {
-                0 -> HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
-                1 -> AssessmentScreen(Modifier.padding(padding), onReportReady = { latestLoveReport = it })
-                2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
-                else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport)
+    AuthGate { signedInEmail, onSignOut ->
+        var selectedTab by remember { mutableIntStateOf(0) }
+        var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
+        var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
+        MaterialTheme(colorScheme = lightColorScheme(
+            primary = Rose, secondary = Color(0xFF9A82C7),
+            background = Cream, surface = Color.White, onBackground = Ink, onSurface = Ink
+        )) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 16.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(signedInEmail, modifier = Modifier.weight(1f), color = Color(0xFF807582), fontSize = 11.sp, maxLines = 1)
+                    TextButton(onClick = onSignOut) { Text("로그아웃", color = Rose) }
+                }
+                Scaffold(
+                    modifier = Modifier.weight(1f),
+                    containerColor = Cream,
+                    bottomBar = {
+                        NavigationBar(containerColor = Color.White) {
+                            NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text("홈") })
+                            NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("성향검사") })
+                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("궁합 분석") })
+                            NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") })
+                        }
+                    }
+                ) { padding ->
+                    when (selectedTab) {
+                        0 -> HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
+                        1 -> AssessmentScreen(Modifier.padding(padding), onReportReady = { latestLoveReport = it })
+                        2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
+                        else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport)
+                    }
+                }
             }
         }
     }
