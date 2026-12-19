@@ -554,6 +554,7 @@ private fun CompatibilityScreen(
     var partnerType by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
     val self = RomanticMbtiEngine.score(answers)
+    val nuance = remember(answers.toMap()) { MbtiNuanceEngine.analyze(answers) }
     val partner = partnerType.trim().uppercase()
     val validPartner = partner.matches(Regex("[EI][SN][TF][JP]"))
     val analysis = if (validPartner && answers.size == RomanticMbtiEngine.questions.size) runCatching {
@@ -639,7 +640,7 @@ private fun CompatibilityScreen(
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("나의 선호 유형", color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("이번 응답에서 가까웠던 유형", color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text(self.type, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Ink, letterSpacing = 2.sp)
                         Text("이번 응답에서 상대적으로 편안하다고 선택한 방향을 조합한 자기이해용 추정 유형입니다.", color = Color(0xFF766D79), lineHeight = 21.sp, fontSize = 13.sp)
                         Divider(color = Color(0xFFF1E8ED))
@@ -653,6 +654,27 @@ private fun CompatibilityScreen(
                                 LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
                             }
                         }
+                    }
+                }
+            }
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Text("답변의 결을 함께 살펴볼게요", color = Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text(nuance.overallExplanation, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                        nuance.axes.forEach { axis ->
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(axis.axisLabel, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Surface(color = Color(0xFFF1ECFF), shape = RoundedCornerShape(50.dp)) {
+                                        Text(axis.pattern, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = Color(0xFF8066B0), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                Text(axis.explanation, color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 19.sp)
+                            }
+                        }
+                        Divider(color = Color(0xFFF1E8ED))
+                        Text(nuance.reflectionPrompt, color = Color(0xFF8E4F69), fontSize = 12.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
