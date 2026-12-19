@@ -7,6 +7,8 @@ create table if not exists public.profiles (
     nickname text not null default '' check (char_length(nickname) <= 20),
     introduction text not null default '' check (char_length(introduction) <= 500),
     avatar_url text,
+    avatar_gender text not null default 'female' check (avatar_gender in ('female', 'male')),
+    avatar_style integer not null default 0 check (avatar_style between 0 and 7),
     interests text[] not null default '{}',
     visibility text not null default 'matched_only'
         check (visibility in ('all_members', 'matched_only', 'high_compatibility_only', 'private')),
