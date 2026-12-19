@@ -59,6 +59,35 @@ private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
 
 
+private fun shareLoveDnaResult(context: Context, report: LoveDnaReport) {
+    val highlights = report.dimensions
+        .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
+        .take(3)
+        .joinToString("\n") { result ->
+            "• " + result.dimension.title + ": " + result.tendency
+        }
+    val message = buildString {
+        appendLine("🌷 나의 LOVE DNA 결과")
+        appendLine("LOVE MATCH AI에서 나의 관계 성향을 발견했어요.")
+        appendLine()
+        appendLine(highlights)
+        appendLine()
+        appendLine("이 결과는 나를 규정하는 판정이 아니라, 나와 서로를 이해하기 위한 작은 단서예요.")
+        appendLine()
+        appendLine("당신의 LOVE DNA도 함께 발견해 보세요.")
+        appendLine("https://play.google.com/store/apps/details?id=com.lovematchai")
+        appendLine()
+        append("— LOVE MATCH AI · 마음을 이해하는 관계의 시작")
+    }
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, "나의 LOVE DNA 결과")
+        putExtra(Intent.EXTRA_TEXT, message)
+    }
+    context.startActivity(Intent.createChooser(sendIntent, "LOVE DNA 결과 공유하기"))
+}
+
+
 private const val MAX_PROFILE_PHOTO_BYTES = 300L * 1024L
 private const val TARGET_PROFILE_PHOTO_BYTES = 280L * 1024L
 private const val MAX_PROFILE_PHOTO_SIDE = 720
@@ -335,6 +364,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
         LoveDnaEngine.buildReport(depth, answers.map { LoveAnswer(it.key, it.value) })
     }
     val standout = report.dimensions.maxByOrNull { kotlin.math.abs(it.rightPercent - 50) }
+    val context = LocalContext.current
     LaunchedEffect(showReport, report) {
         if (showReport) onReportReady(report)
     }
@@ -532,7 +562,23 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
                 }
             }
             item {
-                Button(onClick = { answers.clear(); currentQuestionIndex = 0; started = false; showReport = false; depth = 0 },
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("이 발견을 소중한 사람과 나눠보세요", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("결과의 핵심 성향과 앱 초대 문구를 함께 전송할 수 있어요. 카카오톡, 문자, 이메일 또는 나에게 보내기를 선택하세요.",
+                            color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
+                        Button(
+                            onClick = { shareLoveDnaResult(context, report) },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text("✉  결과 공유하고 친구 초대하기", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+            item {
+                OutlinedButton(onClick = { answers.clear(); currentQuestionIndex = 0; started = false; showReport = false; depth = 0 },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                     Text("다시 검사하기")
                 }
