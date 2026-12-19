@@ -330,7 +330,7 @@ fun LoveMatchApp() {
                     }
                 ) { padding ->
                     when (selectedTab) {
-                        0 -> HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
+                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
@@ -344,7 +344,7 @@ fun LoveMatchApp() {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier, onStart: () -> Unit) {
+private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit) {\n    var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }\n    var attendanceBusy by remember { mutableStateOf(false) }\n    val attendanceScope = rememberCoroutineScope()
     LazyColumn(
         modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 28.dp),
@@ -410,6 +410,29 @@ private fun HomeScreen(modifier: Modifier = Modifier, onStart: () -> Unit) {
                 FeatureCard("✧", "나를 이해하는 통찰", "내가 사랑을 표현하고 받아들이는 고유한 방식을 살펴봅니다.", Color(0xFFFFF0F4))
                 FeatureCard("♡", "서로를 이해하는 궁합", "다름을 점수로 판단하지 않고, 대화와 배려의 실마리를 찾습니다.", Color(0xFFF1EDFA))
                 FeatureCard("✉", "관계를 성장시키는 코칭", "상대에게 마음이 잘 전달되는 표현과 작은 실천을 제안합니다.", Color(0xFFFFF3EA))
+            }
+        }
+        item {
+            Surface(color = Color.White, shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("오늘도 마음을 살펴보는 하루 💗", color = Ink, fontWeight = FontWeight.Bold)
+                    Text(attendanceMessage, color = Color(0xFF766D79), fontSize = 12.sp)
+                    Button(
+                        onClick = {
+                            attendanceScope.launch {
+                                attendanceBusy = true
+                                try {
+                                    val result = CloudAdminApi.markAttendance(connection)
+                                    attendanceMessage = if (result.optBoolean("checked_in")) "출석 완료! 오늘도 함께해 주셔서 고마워요." else "오늘 출석은 이미 완료했어요."
+                                } catch (e: Exception) { attendanceMessage = e.message ?: "출석 처리에 실패했습니다." }
+                                finally { attendanceBusy = false }
+                            }
+                        },
+                        enabled = !attendanceBusy,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp)
+                    ) { Text(if (attendanceBusy) "출석 확인 중…" else "오늘 출석하기") }
+                }
             }
         }
         item {
