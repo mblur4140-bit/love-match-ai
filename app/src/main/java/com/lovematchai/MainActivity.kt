@@ -771,6 +771,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         receiveMessages = saved[ReceiveMessagesKey] != "false"
         safetySettingsLoaded = true
     }
+    LaunchedEffect(safetySettingsLoaded, minimumMatch, receiveMessages) {
         if (safetySettingsLoaded) {
             context.profileDataStore.edit { saved ->
                 saved[MinimumMatchKey] = minimumMatch.toString()
