@@ -64,6 +64,9 @@ internal object CloudAdminApi {
             .put("p_key", "admin:${UUID.randomUUID()}"))
         return raw.trim().toIntOrNull() ?: throw IllegalStateException("포인트 잔액을 확인하지 못했습니다.")
     }
+    suspend fun setRole(c: SupabaseConnection, email: String, role: String, remove: Boolean) {
+        rpc(c, "admin_set_role", JSONObject().put("p_email", email).put("p_role", role).put("p_remove", remove))
+    }
     suspend fun updateReferralRewards(c: SupabaseConnection, inviter: Int, invitee: Int) {
         rpc(c, "admin_update_referral_rewards", JSONObject()
             .put("p_referrer", inviter).put("p_referred", invitee))
@@ -85,6 +88,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var adPoints by remember { mutableStateOf("20") }
     var adLimit by remember { mutableStateOf("10") }
     var attendancePoints by remember { mutableStateOf("10") }
+    var adminEmail by remember { mutableStateOf("") }
+    var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("운영 데이터를 불러오는 중입니다.") }
     val scope = rememberCoroutineScope()
@@ -125,7 +130,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("현황", "회원", "포인트", "신고").forEach { item ->
+                listOf("현황", "회원", "포인트", "신고").plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
                     FilterChip(selected = page == item, onClick = {
                         page = item
                         if (item == "회원" || item == "신고") refresh()
@@ -228,6 +233,40 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy && adPoints.isNotBlank() && adLimit.isNotBlank() && attendancePoints.isNotBlank()) { Text("광고·출석 정책 저장") }
                 }
                 item { Text("회원별 포인트 지급·회수는 회원 검색에서 해당 회원을 선택해 진행합니다. 모든 변경은 관리자 이력에 기록됩니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall) }
+            }
+            "권한" -> {
+                item {
+                    Text("관리자 권한 관리", fontWeight = FontWeight.Bold)
+                    Text("최고관리자만 권한을 부여하거나 회수할 수 있습니다. 이메일은 이미 가입된 계정과 정확히 일치해야 합니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                }
+                item { OutlinedTextField(value = adminEmail, onValueChange = { adminEmail = it.trim().take(254) }, label = { Text("가입된 회원 이메일") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("operations_admin" to "운영관리자", "moderator" to "신고담당자", "super_admin" to "최고관리자").forEach { (value,label) ->
+                            FilterChip(selected = adminRole == value, onClick = { adminRole = value }, label = { Text(label) })
+                        }
+                    }
+                }
+                item {
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            try { CloudAdminApi.setRole(connection, adminEmail, adminRole, false); message = "관리자 권한을 부여했습니다."; adminEmail = "" }
+                            catch (e: Exception) { message = e.message ?: "권한 부여 실패" }
+                            finally { busy = false }
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && adminEmail.contains("@")) { Text("권한 부여 / 변경") }
+                }
+                item {
+                    OutlinedButton(onClick = {
+                        scope.launch {
+                            busy = true
+                            try { CloudAdminApi.setRole(connection, adminEmail, "", true); message = "관리자 권한을 회수했습니다."; adminEmail = "" }
+                            catch (e: Exception) { message = e.message ?: "권한 회수 실패" }
+                            finally { busy = false }
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && adminEmail.contains("@")) { Text("관리자 권한 회수") }
+                }
             }
             "신고" -> {
                 item { Text("미처리 회원 신고", fontWeight = FontWeight.Bold) }
