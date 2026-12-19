@@ -48,3 +48,16 @@ Supabase SQL Editor에서 스키마를 적용한 뒤, Android 앱에 Supabase Au
 사진 버킷은 공개 버킷이 아닙니다. 다른 회원의 사진은 앱에서 영구 URL로 직접 열지 말고, 서버가 `can_view_profile` 권한을 확인한 뒤 짧은 만료시간의 서명 URL을 발급하는 흐름으로 연결해야 합니다.
 
 현재 이 저장소에는 Supabase 프로젝트 URL과 anon key가 설정되어 있지 않으며 Android 로그인 화면/클라이언트 연결도 아직 완료되지 않았습니다. 실제 운영 연결에는 Supabase 프로젝트 생성, 이메일 인증 설정, Android의 안전한 공개 anon key 설정, 로그인·회원가입 UI, 사진 서명 URL 발급 Edge Function이 추가로 필요합니다. service-role key는 절대 앱에 넣지 않습니다.
+
+
+### 프로필 사진 안전 전달 함수
+
+`backend/supabase/functions/profile-photo-url/index.ts`는 로그인된 요청자의 JWT로 `can_view_profile`을 먼저 호출합니다. 허용된 경우에만 비공개 Storage 객체의 60초 서명 URL을 반환합니다.
+
+배포 예시:
+```bash
+supabase functions deploy profile-photo-url
+supabase secrets set SUPABASE_URL=... SUPABASE_ANON_KEY=... SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+이 함수는 서버 코드이며 Android 앱에서 service-role key를 사용하지 않습니다. Android 앱은 로그인 세션의 access token과 대상 회원의 UUID를 함수에 전달해야 합니다. 사진 업로드 시 객체 경로는 `<회원 UUID>/<파일명>` 형식으로 저장하고, `profiles.avatar_url`에는 전체 공개 URL이 아닌 객체 경로를 기록해야 합니다.
