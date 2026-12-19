@@ -65,6 +65,11 @@ internal object CloudProfileApi {
             ?: throw IllegalStateException("초대 코드를 만들지 못했습니다.")
     }
 
+    suspend fun qualifyMyReferral(connection: SupabaseConnection): Boolean {
+        val raw = request(connection, "POST", "/rest/v1/rpc/qualify_my_referral", JSONObject())
+        return runCatching { org.json.JSONTokener(raw).nextValue() as? Boolean }.getOrNull() ?: false
+    }
+
     suspend fun getMyReferralSummary(connection: SupabaseConnection): JSONObject {
         val raw = request(connection, "POST", "/rest/v1/rpc/get_my_referral_summary", JSONObject())
         return JSONObject(raw)
