@@ -142,18 +142,18 @@ fun PointWalletCard(connection: SupabaseConnection) {
         }
     }
 
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(
             Modifier.fillMaxWidth().padding(17.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text("💎 LOVE 포인트 지갑", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
-                Text("${wallet?.balance ?: 0}", fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = Rose)
+                Text("${wallet?.balance ?: 0}", fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(5.dp))
-                Text("P", fontWeight = FontWeight.Bold, color = Ink)
+                Text("P", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.weight(1f))
-                Text("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.labelMedium)
+                Text("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
             LinearProgressIndicator(
                 progress = { ((wallet?.adsWatchedToday ?: 0) / AppFeatureFlags.maxRewardedAdsPerDay.toFloat()).coerceIn(0f, 1f) },
@@ -240,8 +240,8 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("포인트 잔액 새로고침") }
-            Text(message, color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall)
-            Text("포인트가 필요할 때 직접 선택해 광고를 시청할 수 있어요. 광고 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고를 보지 않아도 기본 기능은 이용할 수 있습니다.", color = Ink.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall)
+            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text("포인트가 필요할 때 직접 선택해 광고를 시청할 수 있어요. 광고 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고를 보지 않아도 기본 기능은 이용할 수 있습니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
