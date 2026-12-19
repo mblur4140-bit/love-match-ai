@@ -695,6 +695,12 @@ private fun CompatibilityScreen(
                                     Text(knowledge.explanation, color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 19.sp)
                                     Text("오늘의 적용", color = Color(0xFF8066B0), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                     Text(knowledge.practice, color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                    if (knowledge.sourceNotes.isNotEmpty()) {
+                                        Text("참고한 이론과 자료", color = Color(0xFF8066B0), fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                        knowledge.sourceNotes.forEach { source ->
+                                            Text(source, color = Color(0xFF8A808D), fontSize = 10.sp, lineHeight = 15.sp)
+                                        }
+                                    }
                                 }
                             }
                         }
