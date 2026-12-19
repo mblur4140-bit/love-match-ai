@@ -58,6 +58,8 @@ internal object CloudAdminApi {
         JSONArray(rpc(c, "admin_list_reports", JSONObject().put("p_status", "pending")))
     suspend fun auditLogs(c: SupabaseConnection): JSONArray =
         JSONArray(rpc(c, "admin_list_audit_logs", JSONObject().put("p_limit", 100)))
+    suspend fun supportUnreadSummary(c: SupabaseConnection): JSONObject =
+        JSONObject(rpc(c, "support_unread_summary"))
     suspend fun supportTickets(c: SupabaseConnection, status: String = "all"): JSONArray =
         JSONArray(rpc(c, "admin_list_support_tickets", JSONObject().put("p_status", status)))
     suspend fun supportMessages(c: SupabaseConnection, id: String): JSONArray =
@@ -96,6 +98,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var reports by remember { mutableStateOf<JSONArray?>(null) }
     var auditLogs by remember { mutableStateOf<JSONArray?>(null) }
     var supportTickets by remember { mutableStateOf<JSONArray?>(null) }
+    var supportUnread by remember { mutableIntStateOf(0) }
     var selectedSupportTicket by remember { mutableStateOf<JSONObject?>(null) }
     var supportMessages by remember { mutableStateOf<JSONArray?>(null) }
     var supportReply by remember { mutableStateOf("") }
@@ -122,6 +125,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             busy = true
             try {
                 stats = CloudAdminApi.dashboard(connection)
+                supportUnread = CloudAdminApi.supportUnreadSummary(connection).optInt("unread_count")
                 if (page == "회원") members = CloudAdminApi.searchMembers(connection, search)
                 if (page == "신고") reports = CloudAdminApi.reports(connection)
                 if (page == "활동 기록") auditLogs = CloudAdminApi.auditLogs(connection)
@@ -136,6 +140,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         try {
             val loadedStats = CloudAdminApi.dashboard(connection)
             stats = loadedStats
+            supportUnread = CloudAdminApi.supportUnreadSummary(connection).optInt("unread_count")
             if (loadedStats.optString("admin_role") in listOf("super_admin", "operations_admin")) {
                 val policy = CloudAdminApi.pointPolicy(connection)
                 adPoints = policy.optString("ad_points", "20")
@@ -165,7 +170,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     FilterChip(selected = page == item, onClick = {
                         page = item
                         if (item == "회원" || item == "신고" || item == "활동 기록" || item == "고객센터") { selectedSupportTicket = null; refresh() }
-                    }, label = { Text(item) })
+                    }, label = { Text(if (item == "고객센터" && supportUnread > 0) "고객센터 · $supportUnread" else item) })
                 }
             }
         }
@@ -315,7 +320,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             selectedSupportTicket = ticket
                             scope.launch {
                                 busy = true
-                                try { supportMessages = CloudAdminApi.supportMessages(connection, ticket.optString("id")) }
+                                try {
+                                    supportMessages = CloudAdminApi.supportMessages(connection, ticket.optString("id"))
+                                    supportTickets = CloudAdminApi.supportTickets(connection)
+                                    supportUnread = CloudAdminApi.supportUnreadSummary(connection).optInt("unread_count")
+                                }
                                 catch (e: Exception) { message = e.message ?: "문의 내용을 불러오지 못했습니다." }
                                 finally { busy = false }
                             }
@@ -327,7 +336,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                 }
                                 Text("${ticket.optString("nickname").ifBlank { "회원" }} · ${ticket.optString("email")}", color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
                                 Text("유형: " + when(ticket.optString("category")) { "account" -> "계정"; "points" -> "포인트"; "matching" -> "매칭"; "report" -> "신고"; "safety" -> "안전"; "payment" -> "결제"; else -> "일반" }, color = Ink.copy(alpha=.6f), style = MaterialTheme.typography.labelSmall)
-                                Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = Ink.copy(alpha=.5f), style = MaterialTheme.typography.labelSmall)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = Ink.copy(alpha=.5f), style = MaterialTheme.typography.labelSmall)
+                                    if (ticket.optInt("unread_count") > 0) Text("미확인 ${ticket.optInt("unread_count")}건", color = Rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                                }
                             }
                         }
                     }
@@ -359,6 +371,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                         supportReply = ""
                                         supportMessages = CloudAdminApi.supportMessages(connection, selectedSupportTicket!!.optString("id"))
                                         supportTickets = CloudAdminApi.supportTickets(connection)
+                                        supportUnread = CloudAdminApi.supportUnreadSummary(connection).optInt("unread_count")
                                         message = "답변을 전송했습니다."
                                     } catch (e: Exception) { message = e.message ?: "답변 전송 실패" }
                                     finally { busy = false }
