@@ -38,13 +38,14 @@ Supabase SQL Editor에서 스키마를 적용한 뒤, Android 앱에 Supabase Au
 1. `backend/supabase/schema.sql`
 2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`
 3. `backend/supabase/migrations/20261220_profile_photo_300kb.sql`
+4. `backend/supabase/migrations/20261220_discovery_thresholds.sql`
 
 추가되는 기능:
 - Supabase Auth 회원 생성 시 프로필 행 자동 생성
 - 프로필 수정 시 `updated_at` 자동 갱신
 - 본인 프로필 삭제 정책
 - 비공개 `profile-photos` Storage 버킷 및 본인 폴더 업로드/수정/삭제 정책
-- 차단·공개 범위·최소 궁합 기준을 서버에서 재검사하는 프로필 탐색 RPC
+- 차단·공개 범위·상대방의 최소 궁합 기준과 내 최소 궁합 기준을 모두 서버에서 재검사하는 프로필 탐색 RPC
 
 사진 버킷은 비공개이며 300KB 제한입니다. 다른 회원의 사진은 앱에서 영구 URL로 직접 열지 말고, 서버가 `can_view_profile` 권한을 확인한 뒤 짧은 만료시간의 서명 URL을 발급하는 흐름으로 연결해야 합니다.
 
@@ -82,16 +83,16 @@ Android 앱 시작 시 계정 화면을 먼저 표시합니다.
 4. Authentication → Providers → Email에서 이메일 가입을 활성화하고, 이메일 확인 설정 및 Site URL/Redirect URL을 실제 서비스 도메인에 맞게 설정합니다.
 5. 앞서 안내한 SQL 스키마와 마이그레이션을 SQL Editor에서 적용합니다.
 
-현재 계정 화면은 Supabase Auth REST API에 연결하는 단계입니다. 회원 프로필을 Auth 계정과 동기화하는 CRUD, 클라우드 프로필 사진 업로드/서명 URL 표시, 회원 탐색과 실제 매칭 화면은 별도 연결이 남아 있습니다. Supabase 프로젝트가 생성되지 않았거나 이메일 provider가 비활성화된 경우 로그인은 작동하지 않습니다.
+현재 계정 화면은 Supabase Auth REST API에 연결되어 있습니다. 닉네임·자기소개·관심사·공개 범위·최소 궁합 기준·쪽지 수신 설정의 클라우드 동기화와 비공개 사진 업로드, 회원 탐색 RPC 화면이 구현되어 있습니다. 실제 Supabase 프로젝트에서 SQL 마이그레이션을 적용하고 Edge Function을 배포해야 운영 데이터가 연결됩니다. Supabase 프로젝트가 생성되지 않았거나 이메일 provider가 비활성화된 경우 로그인은 작동하지 않습니다.
 
 
 ### 프로필 사진 자동 최적화
 
 - 사진 선택 즉시 앱 내부에서 이미지 형식을 확인합니다. JPG, PNG, WEBP만 허용합니다.
 - EXIF 회전 정보를 반영해 휴대폰 사진의 방향을 바로잡고, 긴 변을 최대 720px로 축소합니다. JPEG 품질 86부터 시작해 4단계씩 조정하고, 필요하면 해상도를 단계적으로 줄여 280KB 이하를 목표로 압축합니다. 얼굴 식별에 필요한 윤곽과 표정이 가능한 한 유지되도록 용량과 화질을 균형 있게 조정합니다.
-- 최종 파일은 2MB를 넘지 않도록 검사하며, 원본 파일 대신 최적화된 사본을 앱 내부 저장소에 보관합니다.
+- 최종 파일은 300KB를 넘지 않도록 검사하며, 원본 파일 대신 최적화된 사본을 앱 내부 저장소에 보관합니다.
 - Supabase Storage 비공개 버킷에도 300KB 업로드 제한이 설정됩니다. 기존 설치 DB에는 `20261220_profile_photo_300kb.sql` 마이그레이션을 추가 적용해야 합니다.
-- 현재 자동 최적화, 기기 저장, 로그인 사용자의 비공개 Supabase Storage 업로드, profiles.avatar_url 객체 경로 저장까지 앱 코드에 구현되어 있습니다. 다른 회원의 사진을 보여주는 서명 URL 요청은 Edge Function 배포와 앱 내 회원 탐색 화면 연결이 남아 있습니다.
+- 현재 자동 최적화, 기기 저장, 로그인 사용자의 비공개 Supabase Storage 업로드, profiles.avatar_url 객체 경로 저장까지 앱 코드에 구현되어 있습니다. 회원 탐색 화면은 서버 RPC를 호출하도록 연결되어 있으며, 타 회원 사진의 서명 URL 표시와 실제 쪽지 전송은 후속 연결이 필요합니다.
 
 
 ### 300KB 프로필 사진 클라우드 업로드
@@ -101,3 +102,15 @@ Android 앱 시작 시 계정 화면을 먼저 표시합니다.
 - 업로드 성공 후 profiles.avatar_url에는 공개 URL이 아니라 회원 UUID/파일명.jpg 객체 경로를 저장합니다.
 - 기존 Supabase 프로젝트에는 다음 SQL을 추가 실행해야 합니다: backend/supabase/migrations/20261220_profile_photo_300kb.sql.
 - 타 회원의 사진은 profile-photo-url Edge Function을 배포한 뒤 공개 범위·차단·궁합 권한 확인을 통과한 경우에만 서명 URL을 발급하는 방식으로 제공해야 합니다. 앱의 회원 탐색/사진 표시 화면은 후속 단계입니다.
+
+
+### 서버 기반 회원 탐색과 궁합 필터
+
+`MemberDiscovery.kt`는 로그인 세션으로 `get_discoverable_profiles` RPC를 호출합니다. 서버는 다음 조건을 확인한 프로필만 목록에 반환하도록 설계되어 있습니다.
+
+- 상대 회원의 공개 범위 설정과 양방향 차단 여부
+- 상대 회원이 '높은 궁합 회원만'을 선택한 경우 상대방이 설정한 기준
+- 내가 설정한 최소 궁합 기준 이상인지 여부 (궁합 점수가 아직 없으면 목록에서 제외)
+- 이메일·Auth 메타데이터 등 비공개 계정 정보는 반환하지 않음
+
+운영 전제: 위 RPC는 `20261220_auth_profile_hardening.sql` 및 `20261220_discovery_thresholds.sql` 적용 후 사용할 수 있습니다. 현재 GitHub에 SQL과 Android 코드는 저장되어 있지만, 실제 Supabase 프로젝트에 적용·배포되었다고 간주하지 않습니다.
