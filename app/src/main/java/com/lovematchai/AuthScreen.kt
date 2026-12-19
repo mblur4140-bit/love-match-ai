@@ -109,8 +109,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
 
     LaunchedEffect(Unit) {
         val saved = context.authDataStore.data.first()
-        baseUrl = saved[AuthUrlKey] ?: BuildConfig.SUPABASE_URL
-        anonKey = saved[AuthAnonKey] ?: BuildConfig.SUPABASE_PUBLISHABLE_KEY
+        baseUrl = saved[AuthUrlKey].orEmpty().ifBlank { BuildConfig.SUPABASE_URL }
+        anonKey = saved[AuthAnonKey].orEmpty().ifBlank { BuildConfig.SUPABASE_PUBLISHABLE_KEY }
         val savedAccess = saved[AuthAccessKey]
         val savedRefresh = saved[AuthRefreshKey]
         email = saved[AuthEmailKey].orEmpty()
