@@ -1,6 +1,12 @@
 package com.lovematchai
 
 import android.os.Bundle
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.first
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,7 +39,7 @@ import androidx.compose.ui.unit.sp
 private val Rose = Color(0xFFE8799B)
 private val Ink = Color(0xFF352B3A)
 private val Lavender = Color(0xFFF0EAFE)
-private val Cream = Color(0xFFFFF8F5)
+private val Cream = Color(0xFFFFF8F5)\n\nprivate val Context.profileDataStore by preferencesDataStore(name = "member_profile")\nprivate val ProfileNameKey = stringPreferencesKey("display_name")\nprivate val ProfileIntroKey = stringPreferencesKey("introduction")\nprivate val ProfileAvatarGenderKey = stringPreferencesKey("avatar_gender")\nprivate val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")\nprivate val ProfilePhotoUriKey = stringPreferencesKey("photo_uri")\nprivate val ProfileInterestsKey = stringPreferencesKey("interests")\nprivate val ProfileVisibilityKey = stringPreferencesKey("visibility")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -527,6 +533,34 @@ private fun MemberProfileEditor(minimumMatch: Int) {
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
+    var profileLoaded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        val saved = context.profileDataStore.data.first()
+        displayName = saved[ProfileNameKey].orEmpty()
+        introduction = saved[ProfileIntroKey].orEmpty()
+        avatarGender = saved[ProfileAvatarGenderKey] ?: "female"
+        avatarStyle = saved[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
+        photoUri = saved[ProfilePhotoUriKey]
+        selectedInterests = saved[ProfileInterestsKey]
+            ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
+        profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
+        profileLoaded = true
+    }
+
+    LaunchedEffect(profileLoaded, displayName, introduction, avatarGender, avatarStyle, photoUri, selectedInterests, profileVisibility) {
+        if (profileLoaded) {
+            context.profileDataStore.edit { saved ->
+                saved[ProfileNameKey] = displayName
+                saved[ProfileIntroKey] = introduction
+                saved[ProfileAvatarGenderKey] = avatarGender
+                saved[ProfileAvatarStyleKey] = avatarStyle.toString()
+                if (photoUri == null) saved.remove(ProfilePhotoUriKey) else saved[ProfilePhotoUriKey] = photoUri!!
+                saved[ProfileInterestsKey] = selectedInterests.joinToString("|")
+                saved[ProfileVisibilityKey] = profileVisibility
+            }
+        }
+    }
     val interests = listOf("산책", "음악", "여행", "영화", "요리", "운동", "독서", "카페")
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
