@@ -48,6 +48,9 @@ private val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")
 private val ProfilePhotoUriKey = stringPreferencesKey("photo_uri")
 private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
+private val MinimumMatchKey = stringPreferencesKey("minimum_match")
+private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
+private val BlockedMembersKey = stringPreferencesKey("blocked_members")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -491,6 +494,25 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var blockedInput by rememberSaveable { mutableStateOf("") }
     val blockedMembers = remember { mutableStateListOf<String>() }
+    var safetySettingsLoaded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        val saved = context.profileDataStore.data.first()
+        minimumMatch = saved[MinimumMatchKey]?.toIntOrNull()?.coerceIn(60, 100) ?: 80
+        receiveMessages = saved[ReceiveMessagesKey] != "false"
+        blockedMembers.clear()
+        blockedMembers.addAll(saved[BlockedMembersKey]?.split("|")?.filter { it.isNotBlank() } ?: emptyList())
+        safetySettingsLoaded = true
+    }
+    LaunchedEffect(safetySettingsLoaded, minimumMatch, receiveMessages, blockedMembers.toList()) {
+        if (safetySettingsLoaded) {
+            context.profileDataStore.edit { saved ->
+                saved[MinimumMatchKey] = minimumMatch.toString()
+                saved[ReceiveMessagesKey] = receiveMessages.toString()
+                saved[BlockedMembersKey] = blockedMembers.joinToString("|")
+            }
+        }
+    }
     val coach = if (selfReport != null && partnerReport != null) RelationshipCoachEngine.create(selfReport, partnerReport) else null
     val completed = selfReport?.answeredCount ?: 0
     val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
@@ -530,7 +552,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         }
         item { MemberProfileEditor(minimumMatch) }
         item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }, blockedInput, { blockedInput = it }, blockedMembers) }
-        item { Text("성장 포인트 안내", fontWeight = FontWeight.Bold); Text("현재 포인트와 레벨은 앱 내부 시범 산정 방식입니다. 계정·서버 연동 전에는 기기 간 동기화나 영구 저장이 되지 않으며, 실제 보상이나 회원 등급으로 사용되지 않습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp) }
+        item { Text("성장 포인트 안내", fontWeight = FontWeight.Bold); Text("현재 포인트와 레벨은 앱 내부 시범 산정 방식입니다. 현재는 기기에 저장되며 계정 연결 전에는 다른 기기와 동기화되지 않습니다. 실제 보상이나 회원 등급으로 사용되지는 않습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp) }
     }
 }
 
