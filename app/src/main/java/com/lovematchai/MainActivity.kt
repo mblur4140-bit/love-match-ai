@@ -323,7 +323,7 @@ private fun CompatibilityScreen(
                 Text("나의 연애 MBTI 결과 확인")
             }
         }
-        if (showResult && analysis != null) {
+        if (showResult) {
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
