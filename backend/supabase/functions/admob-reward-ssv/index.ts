@@ -104,7 +104,11 @@ Deno.serve(async (request) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !serviceKey) throw new Error("Missing Supabase server secrets");
+    const expectedAdUnit = Deno.env.get("ADMOB_REWARDED_AD_UNIT_ID");
+    if (!supabaseUrl || !serviceKey || !expectedAdUnit) throw new Error("Missing Supabase or AdMob server secrets");
+    if (params.get("ad_unit") !== expectedAdUnit) {
+      return new Response("unexpected_ad_unit", { status: 403 });
+    }
 
     const grant = await fetch(`${supabaseUrl}/rest/v1/rpc/grant_rewarded_ad_points`, {
       method: "POST",
