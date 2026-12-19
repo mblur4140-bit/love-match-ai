@@ -562,7 +562,22 @@ private fun CompatibilityScreen(
             Text("연애 MBTI & 128개 세부 궁합", color = Rose, fontWeight = FontWeight.Bold)
             Text("우리는 어떻게 사랑을\n이해하고 표현할까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text("나의 연애 MBTI를 확인하고 상대방과 16개 관계 영역, 128개 세부 요소를 비교해 보세요.", color = Color(0xFF807582), lineHeight = 21.sp)
-            Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 궁합 지표는 관계의 성공을 예측하거나 사람의 가치를 평가하지 않습니다.", color = Color(0xFF9A7183), fontSize = 12.sp, lineHeight = 18.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Surface(color = Color(0xFFFFEAF0), shape = RoundedCornerShape(50.dp)) {
+                    Text("LOVE STYLE", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = Color(0xFFB85F80), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Surface(color = Lavender, shape = RoundedCornerShape(50.dp)) {
+                    Text("128 FACETS", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = Color(0xFF8066B0), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                }
+            }
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🫶", fontSize = 23.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("궁합은 점수가 높을수록 좋은 관계라는 뜻이 아니에요. 서로의 편안한 방식과 조율이 필요한 지점을 발견하는 대화의 지도입니다.", color = Color(0xFF766D79), fontSize = 12.sp, lineHeight = 18.sp)
+                }
+            }
+            Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 궁합 지표는 관계의 성공을 예측하거나 사람의 가치를 평가하지 않습니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
         }
         if (selfReport == null) {
             item {
@@ -605,12 +620,19 @@ private fun CompatibilityScreen(
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("나의 선호 유형", color = Rose, fontWeight = FontWeight.Bold)
-                        Text(self.type, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("이번 응답에서 상대적으로 편안하다고 선택한 방향을 조합한 자기이해용 추정 유형입니다.", color = Ink, lineHeight = 21.sp)
+                        Text("나의 선호 유형", color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(self.type, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Ink, letterSpacing = 2.sp)
+                        Text("이번 응답에서 상대적으로 편안하다고 선택한 방향을 조합한 자기이해용 추정 유형입니다.", color = Color(0xFF766D79), lineHeight = 21.sp, fontSize = 13.sp)
+                        Divider(color = Color(0xFFF1E8ED))
+                        Text("나의 관계 선호 네 가지 축", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         self.axes.forEach { axis ->
-                            Text("${axis.axis}: ${axis.preference} · ${axis.rightPercent}%", color = Ink, fontSize = 13.sp)
-                            LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(axis.axis, modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text("${axis.preference} · ${axis.rightPercent}%", color = Color(0xFFB85F80), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
+                            }
                         }
                     }
                 }
@@ -673,14 +695,24 @@ private fun CompatibilityScreen(
                 item {
                     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Text("두 사람의 128개 LOVE DNA 비교", color = Rose, fontWeight = FontWeight.Bold)
-                            Text("${facetComparison.averageSimilarity}% 대화 참고 유사도", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(facetComparison.summary, color = Ink, lineHeight = 21.sp)
-                            Text("서로 비슷한 부분", fontWeight = FontWeight.Bold)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("♡", color = Rose, fontSize = 22.sp)
+                                Spacer(Modifier.width(7.dp))
+                                Text("두 사람의 LOVE DNA 비교", color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            }
+                            Text("${facetComparison.averageSimilarity}%", fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                            Text("대화 참고 유사도", color = Color(0xFF8066B0), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            LinearProgressIndicator(progress = { facetComparison.averageSimilarity / 100f }, modifier = Modifier.fillMaxWidth().height(9.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
+                            Text(facetComparison.summary, color = Ink, lineHeight = 22.sp, fontSize = 13.sp)
+                            Surface(color = Color(0xFFF7F3FC), shape = RoundedCornerShape(14.dp)) {
+                                Text("이 수치는 대화를 시작하기 위한 참고값이에요. 낮은 유사도는 갈등을 뜻하지 않으며, 서로 다른 강점을 가질 수도 있습니다.", modifier = Modifier.padding(12.dp), color = Color(0xFF6F627B), fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                            Divider(color = Color(0xFFF1E8ED))
+                            Text("서로 비슷한 부분", fontWeight = FontWeight.ExtraBold, color = Ink)
                             facetComparison.strongestHarmony.forEach { item ->
                                 Text("• ${item.dimensionTitle} · ${item.facetName}  (${item.similarityPercent}%)", color = Ink, fontSize = 13.sp)
                             }
-                            Text("서로 조율하면 좋은 부분", fontWeight = FontWeight.Bold)
+                            Text("서로 조율하면 좋은 부분", fontWeight = FontWeight.ExtraBold, color = Ink)
                             facetComparison.biggestDifferences.forEach { item ->
                                 Text("• ${item.dimensionTitle} · ${item.facetName}  (차이 ${100 - item.similarityPercent}%)", color = Ink, fontSize = 13.sp)
                             }
