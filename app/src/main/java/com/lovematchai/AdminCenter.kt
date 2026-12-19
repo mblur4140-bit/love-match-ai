@@ -47,6 +47,11 @@ internal object CloudAdminApi {
 
     suspend fun markAttendance(c: SupabaseConnection) = JSONObject(rpc(c, "mark_daily_attendance"))
     suspend fun dashboard(c: SupabaseConnection) = JSONObject(rpc(c, "admin_dashboard_stats"))
+    suspend fun pointPolicy(c: SupabaseConnection) = JSONObject(rpc(c, "admin_get_point_policy"))
+    suspend fun updatePointPolicy(c: SupabaseConnection, adPoints: Int, adLimit: Int, attendancePoints: Int) {
+        rpc(c, "admin_update_point_policy", JSONObject().put("p_ad_points", adPoints)
+            .put("p_ad_daily_limit", adLimit).put("p_attendance_points", attendancePoints))
+    }
     suspend fun searchMembers(c: SupabaseConnection, query: String): JSONArray =
         JSONArray(rpc(c, "admin_search_members", JSONObject().put("p_query", query).put("p_limit", 50)))
     suspend fun reports(c: SupabaseConnection): JSONArray =
@@ -77,6 +82,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var reason by remember { mutableStateOf("") }
     var inviterPoints by remember { mutableStateOf("100") }
     var inviteePoints by remember { mutableStateOf("30") }
+    var adPoints by remember { mutableStateOf("20") }
+    var adLimit by remember { mutableStateOf("10") }
+    var attendancePoints by remember { mutableStateOf("10") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("운영 데이터를 불러오는 중입니다.") }
     val scope = rememberCoroutineScope()
@@ -93,7 +101,15 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             finally { busy = false }
         }
     }
-    LaunchedEffect(connection.accessToken) { refresh() }
+    LaunchedEffect(connection.accessToken) {
+        refresh()
+        runCatching {
+            val policy = CloudAdminApi.pointPolicy(connection)
+            adPoints = policy.optString("ad_points", "20")
+            adLimit = policy.optString("ad_daily_limit", "10")
+            attendancePoints = policy.optString("attendance_points", "10")
+        }.onFailure { message = it.message ?: "포인트 정책을 불러오지 못했습니다." }
+    }
 
     LazyColumn(
         modifier.fillMaxSize(),
@@ -190,6 +206,26 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             finally { busy = false }
                         }
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inviterPoints.isNotBlank() && inviteePoints.isNotBlank()) { Text("추천 보상 설정 저장") }
+                }
+                item {
+                    Divider()
+                    Text("광고·출석 포인트 정책", fontWeight = FontWeight.Bold)
+                    Text("광고와 출석 보상은 저장 즉시 이후 적립부터 적용됩니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                }
+                item { OutlinedTextField(value = adPoints, onValueChange = { adPoints = it.filter(Char::isDigit).take(4) }, label = { Text("광고 1회 완료 보상") }, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(value = adLimit, onValueChange = { adLimit = it.filter(Char::isDigit).take(3) }, label = { Text("1일 광고 적립 횟수 제한") }, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(value = attendancePoints, onValueChange = { attendancePoints = it.filter(Char::isDigit).take(4) }, label = { Text("하루 출석 보상") }, modifier = Modifier.fillMaxWidth()) }
+                item {
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            try {
+                                CloudAdminApi.updatePointPolicy(connection, adPoints.toInt(), adLimit.toInt(), attendancePoints.toInt())
+                                message = "광고·출석 포인트 정책을 저장했습니다."
+                            } catch (e: Exception) { message = e.message ?: "정책 저장 실패" }
+                            finally { busy = false }
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && adPoints.isNotBlank() && adLimit.isNotBlank() && attendancePoints.isNotBlank()) { Text("광고·출석 정책 저장") }
                 }
                 item { Text("회원별 포인트 지급·회수는 회원 검색에서 해당 회원을 선택해 진행합니다. 모든 변경은 관리자 이력에 기록됩니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall) }
             }
