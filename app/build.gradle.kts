@@ -4,10 +4,19 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 val rewardedAdUnitId = providers.gradleProperty("ADMOB_REWARDED_AD_UNIT_ID").orElse("").get()
+val productionAdMobAppId = providers.gradleProperty("ADMOB_APP_ID").orElse("").get()
 android {
     namespace = "com.lovematchai"
     compileSdk = 35
     defaultConfig { applicationId = "com.lovematchai"; minSdk = 24; targetSdk = 35; versionCode = 1; versionName = "1.0.0"; buildConfigField("String", "SUPABASE_URL", "\"https://isnltruaultbsvljhxsv.supabase.co\""); buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_r43hC4e_kmpHO677EGdzfg_Onwpf_K1\""); buildConfigField("String", "ADMOB_REWARDED_AD_UNIT_ID", "\"${rewardedAdUnitId}\"") }
+    buildTypes {
+        debug {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+        }
+        release {
+            manifestPlaceholders["admobAppId"] = productionAdMobAppId
+        }
+    }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
@@ -27,4 +36,19 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:23.6.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+}
+
+tasks.register("verifyReleaseAdMobConfiguration") {
+    doLast {
+        check(productionAdMobAppId.matches(Regex("^ca-app-pub-[0-9]+~[0-9]+$"))) {
+            "Release build requires a valid ADMOB_APP_ID Gradle property."
+        }
+        check(rewardedAdUnitId.matches(Regex("^ca-app-pub-[0-9]+/[0-9]+$"))) {
+            "Release build requires a valid ADMOB_REWARDED_AD_UNIT_ID Gradle property."
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn("verifyReleaseAdMobConfiguration")
 }
