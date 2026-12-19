@@ -25,13 +25,37 @@ data class LoveQuestion(
 
 data class LoveAnswer(val questionId: String, val value: Int)
 
+data class FacetResult(
+    val name: String,
+    val rightPercent: Int,
+    val isEstimated: Boolean
+)
+
 data class DimensionResult(
     val dimension: LoveDimension,
     val rightPercent: Int,
     val tendency: String,
     val insight: String,
     val possibleNeed: String,
-    val conversationTip: String
+    val conversationTip: String,
+    val facets: List<FacetResult> = emptyList()
+)
+
+data class FacetCompatibilityResult(
+    val dimensionTitle: String,
+    val facetName: String,
+    val firstPercent: Int,
+    val secondPercent: Int,
+    val similarityPercent: Int,
+    val isEstimated: Boolean
+)
+
+data class LoveDnaCompatibilityReport(
+    val facets: List<FacetCompatibilityResult>,
+    val averageSimilarity: Int,
+    val strongestHarmony: List<FacetCompatibilityResult>,
+    val biggestDifferences: List<FacetCompatibilityResult>,
+    val summary: String
 )
 
 data class LoveDnaReport(
@@ -173,8 +197,46 @@ object LoveDnaEngine {
                 percent > 60 -> "“나는 ${dimension.rightPole} 쪽에서 사랑을 더 잘 느껴. 가능할 때 이런 방식으로 마음을 나눠줄 수 있을까?”"
                 else -> "“상황에 따라 내가 원하는 방식이 달라질 수 있어. 먼저 서로 어떤 상태인지 물어봐 주면 좋겠어.”"
             }
-            DimensionResult(dimension, percent, tendency, insight, need, tip)
+            val facetScores = dimension.facets.mapIndexed { facetIndex, facetName ->
+                val directValue = values.getOrNull(facetIndex)
+                val facetPercent = if (directValue == null) percent
+                    else (((directValue - 1.0) * 25).toInt()).coerceIn(0, 100)
+                FacetResult(facetName, facetPercent, directValue == null)
+            }
+            DimensionResult(dimension, percent, tendency, insight, need, tip, facetScores)
         }
         return LoveDnaReport(results, answers.size, questions.size)
+    }
+
+    /**
+     * Compares all 128 relationship facets. Facets with no dedicated answer at the
+     * selected depth inherit their parent dimension score and are explicitly marked estimated.
+     */
+    fun compareReports(first: LoveDnaReport, second: LoveDnaReport): LoveDnaCompatibilityReport {
+        val firstById = first.dimensions.associateBy { it.dimension.id }
+        val secondById = second.dimensions.associateBy { it.dimension.id }
+        val comparisons = dimensions.flatMap { dimension ->
+            val a = firstById[dimension.id]
+            val b = secondById[dimension.id]
+            dimension.facets.mapIndexed { index, name ->
+                val firstFacet = a?.facets?.getOrNull(index)
+                val secondFacet = b?.facets?.getOrNull(index)
+                val firstScore = firstFacet?.rightPercent ?: a?.rightPercent ?: 50
+                val secondScore = secondFacet?.rightPercent ?: b?.rightPercent ?: 50
+                FacetCompatibilityResult(
+                    dimension.title, name, firstScore, secondScore,
+                    (100 - kotlin.math.abs(firstScore - secondScore)).coerceIn(0, 100),
+                    firstFacet?.isEstimated != false || secondFacet?.isEstimated != false
+                )
+            }
+        }
+        val average = if (comparisons.isEmpty()) 0 else comparisons.map { it.similarityPercent }.average().toInt()
+        val strongest = comparisons.sortedByDescending { it.similarityPercent }.take(8)
+        val differences = comparisons.sortedBy { it.similarityPercent }.take(8)
+        val estimatedCount = comparisons.count { it.isEstimated }
+        val summary = "128개 세부 요소를 비교한 대화 참고 지표는 $average%입니다. " +
+            "이 중 $estimatedCount개는 선택한 검사 깊이에서 직접 묻지 않은 요소라 상위 영역 점수를 바탕으로 추정했습니다. " +
+            "높은 유사도는 관계의 성공을 보장하지 않으며, 차이가 큰 요소도 대화를 통해 조율할 수 있습니다."
+        return LoveDnaCompatibilityReport(comparisons, average, strongest, differences, summary)
     }
 }
