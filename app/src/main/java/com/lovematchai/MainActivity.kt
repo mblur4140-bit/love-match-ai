@@ -298,8 +298,13 @@ class MainActivity : ComponentActivity() {
 fun LoveMatchApp() {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by remember { mutableIntStateOf(0) }
+        var isAdmin by remember { mutableStateOf(false) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
+        LaunchedEffect(connection.accessToken) {
+            isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
+            if (!isAdmin && selectedTab == 4) selectedTab = 0
+        }
         LoveMatchTheme {
             Column(Modifier.fillMaxSize()) {
                 Row(
@@ -318,6 +323,9 @@ fun LoveMatchApp() {
                             NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("성향검사") })
                             NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("궁합 분석") })
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") })
+                            if (isAdmin) {
+                                NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text("⚙") }, label = { Text("관리자") })
+                            }
                         }
                     }
                 ) { padding ->
@@ -325,6 +333,8 @@ fun LoveMatchApp() {
                         0 -> HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
+                        3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
+                        4 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
                     }
                 }
