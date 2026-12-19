@@ -1,0 +1,199 @@
+package com.lovematchai
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+internal object CustomerSupportApi {
+    private suspend fun rpc(c: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
+        withContext(Dispatchers.IO) {
+            val http = (URL(c.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 15000
+                setRequestProperty("apikey", c.anonKey)
+                setRequestProperty("Authorization", "Bearer ${c.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+                doOutput = true
+            }
+            try {
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val stream = if (code in 200..299) http.inputStream else http.errorStream
+                val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException(
+                    when {
+                        response.contains("ticket_closed") -> "종료된 문의입니다. 새 문의를 등록해 주세요."
+                        response.contains("ticket_not_found") -> "문의를 찾을 수 없습니다."
+                        else -> "고객센터 서버 오류 ($code): " + response.take(180)
+                    }
+                )
+                response
+            } finally { http.disconnect() }
+        }
+
+    suspend fun create(c: SupabaseConnection, category: String, subject: String, body: String) =
+        JSONObject(rpc(c, "support_create_ticket", JSONObject().put("p_category", category).put("p_subject", subject).put("p_body", body)))
+    suspend fun myTickets(c: SupabaseConnection) = JSONArray(rpc(c, "support_list_my_tickets"))
+    suspend fun myMessages(c: SupabaseConnection, id: String) =
+        JSONArray(rpc(c, "support_get_my_messages", JSONObject().put("p_ticket_id", id)))
+    suspend fun send(c: SupabaseConnection, id: String, body: String) {
+        rpc(c, "support_send_my_message", JSONObject().put("p_ticket_id", id).put("p_body", body))
+    }
+}
+
+@Composable
+internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
+    val rose = Color(0xFFCF7897)
+    val ink = Color(0xFF514653)
+    var tickets by remember { mutableStateOf(JSONArray()) }
+    var selected by remember { mutableStateOf<JSONObject?>(null) }
+    var messages by remember { mutableStateOf(JSONArray()) }
+    var category by remember { mutableStateOf("other") }
+    var subject by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var reply by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf("문의 내용을 남겨주시면 운영팀이 확인 후 답변드릴게요.") }
+    val scope = rememberCoroutineScope()
+
+    fun loadTickets() {
+        scope.launch {
+            busy = true
+            try {
+                tickets = CustomerSupportApi.myTickets(connection)
+                selected?.let { ticket ->
+                    val id = ticket.optString("id")
+                    selected = (0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }.firstOrNull { it.optString("id") == id }
+                }
+                notice = "문의 내역을 불러왔습니다."
+            } catch (e: Exception) { notice = e.message ?: "문의 내역을 불러오지 못했습니다." }
+            finally { busy = false }
+        }
+    }
+    fun openTicket(ticket: JSONObject) {
+        selected = ticket
+        scope.launch {
+            busy = true
+            try { messages = CustomerSupportApi.myMessages(connection, ticket.optString("id")) }
+            catch (e: Exception) { notice = e.message ?: "대화를 불러오지 못했습니다." }
+            finally { busy = false }
+        }
+    }
+
+    LaunchedEffect(connection.accessToken) { loadTickets() }
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text("LOVE MATCH AI", color = rose, fontWeight = FontWeight.ExtraBold)
+            Text("고객센터", color = ink, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+            Text("작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.", color = ink.copy(alpha = .72f))
+        }
+        item {
+            Surface(color = Color.White, shape = RoundedCornerShape(14.dp)) {
+                Text(notice, Modifier.fillMaxWidth().padding(12.dp), color = ink, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (selected == null) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("새 문의 작성", color = ink, fontWeight = FontWeight.Bold)
+                        Text("문의 유형", color = ink.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("other" to "일반", "account" to "계정", "points" to "포인트", "matching" to "매칭", "report" to "신고", "safety" to "안전", "payment" to "결제").take(4).forEach { (value,label) ->
+                                FilterChip(selected = category == value, onClick = { category = value }, label = { Text(label) })
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("report" to "신고", "safety" to "안전", "payment" to "결제").forEach { (value,label) ->
+                                FilterChip(selected = category == value, onClick = { category = value }, label = { Text(label) })
+                            }
+                        }
+                        OutlinedTextField(value = subject, onValueChange = { subject = it.take(80) }, modifier = Modifier.fillMaxWidth(), label = { Text("제목") }, singleLine = true)
+                        OutlinedTextField(value = body, onValueChange = { body = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text("문의 내용") }, minLines = 4)
+                        Button(onClick = {
+                            scope.launch {
+                                busy = true
+                                try {
+                                    CustomerSupportApi.create(connection, category, subject.trim(), body.trim())
+                                    subject = ""; body = ""
+                                    tickets = CustomerSupportApi.myTickets(connection)
+                                    notice = "문의가 접수되었습니다. 답변이 등록되면 이곳에서 확인할 수 있어요."
+                                } catch (e: Exception) { notice = e.message ?: "문의를 접수하지 못했습니다." }
+                                finally { busy = false }
+                            }
+                        }, modifier = Modifier.fillMaxWidth(), enabled = !busy && subject.trim().length >= 2 && body.trim().length >= 5) {
+                            Text(if (busy) "접수 중..." else "문의 접수하기")
+                        }
+                    }
+                }
+            }
+            item { Text("내 문의 내역", color = ink, fontWeight = FontWeight.Bold) }
+            items((0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }) { ticket ->
+                Card(onClick = { openTicket(ticket) }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                            Text(ticket.optString("subject"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text(when(ticket.optString("status")) { "answered" -> "답변 완료"; "closed" -> "종료"; else -> "접수" }, color = rose, style = MaterialTheme.typography.labelSmall)
+                        }
+                        Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = ink.copy(alpha=.55f), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            if (tickets.length() == 0) item { Text("아직 접수한 문의가 없습니다.", color = ink.copy(alpha=.6f)) }
+        } else {
+            item {
+                TextButton(onClick = { selected = null; loadTickets() }) { Text("← 문의 목록으로", color = rose) }
+                Text(selected?.optString("subject").orEmpty(), color = ink, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                Text("답변은 고객센터에서만 확인되며, 회원 간 쪽지와 별도로 관리됩니다.", color = ink.copy(alpha=.65f), style = MaterialTheme.typography.bodySmall)
+            }
+            items((0 until messages.length()).mapNotNull { messages.optJSONObject(it) }) { msg ->
+                val isAdmin = msg.optString("sender_role") == "admin"
+                Card(colors = CardDefaults.cardColors(containerColor = if (isAdmin) Color(0xFFFFEAF1) else Color.White), shape = RoundedCornerShape(14.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(if (isAdmin) "LOVE MATCH AI 고객센터" else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                        Text(msg.optString("body"), color = ink)
+                        Text(msg.optString("created_at").replace("T"," ").take(16), color = ink.copy(alpha=.5f), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            if (selected?.optString("status") != "closed") {
+                item {
+                    OutlinedTextField(value = reply, onValueChange = { reply = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text("추가 메시지") }, minLines = 2)
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            try {
+                                CustomerSupportApi.send(connection, selected!!.optString("id"), reply.trim())
+                                reply = ""
+                                messages = CustomerSupportApi.myMessages(connection, selected!!.optString("id"))
+                                tickets = CustomerSupportApi.myTickets(connection)
+                                notice = "메시지를 보냈습니다."
+                            } catch (e: Exception) { notice = e.message ?: "메시지를 보내지 못했습니다." }
+                            finally { busy = false }
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && reply.trim().isNotEmpty()) { Text("메시지 보내기") }
+                }
+            } else item { Text("종료된 문의입니다. 새 문의를 작성해 주세요.", color = ink.copy(alpha=.6f)) }
+        }
+    }
+}
