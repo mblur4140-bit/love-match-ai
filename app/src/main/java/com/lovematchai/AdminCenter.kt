@@ -107,15 +107,19 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
     }
     LaunchedEffect(connection.accessToken) {
-        refresh()
-        runCatching {
-            if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) {
+        busy = true
+        try {
+            val loadedStats = CloudAdminApi.dashboard(connection)
+            stats = loadedStats
+            if (loadedStats.optString("admin_role") in listOf("super_admin", "operations_admin")) {
                 val policy = CloudAdminApi.pointPolicy(connection)
                 adPoints = policy.optString("ad_points", "20")
                 adLimit = policy.optString("ad_daily_limit", "10")
                 attendancePoints = policy.optString("attendance_points", "10")
             }
-        }.onFailure { message = it.message ?: "포인트 정책을 불러오지 못했습니다." }
+            message = "운영 데이터가 최신 상태입니다."
+        } catch (e: Exception) { message = e.message ?: "관리자 정보를 불러오지 못했습니다." }
+        finally { busy = false }
     }
 
     LazyColumn(
