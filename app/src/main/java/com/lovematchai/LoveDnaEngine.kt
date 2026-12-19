@@ -28,7 +28,10 @@ data class LoveAnswer(val questionId: String, val value: Int)
 data class DimensionResult(
     val dimension: LoveDimension,
     val rightPercent: Int,
-    val tendency: String
+    val tendency: String,
+    val insight: String,
+    val possibleNeed: String,
+    val conversationTip: String
 )
 
 data class LoveDnaReport(
@@ -104,25 +107,41 @@ object LoveDnaEngine {
         LoveQuestion("core_$index", dimension.id, prompts[index], "평소의 나를 떠올리고 가장 가까운 쪽을 골라주세요.", leftChoices[index], rightChoices[index])
     }
 
-    /** Each depth adds situational follow-ups while preserving the same 16 core dimensions. */
+    // Follow-up bank: each dimension has five distinct relationship situations.
+    // The same two poles are measured through different contexts, not repeated questions.
+    private val scenarios = listOf(
+        listOf("연인이 힘든 일을 털어놓았지만 내가 감정을 말로 표현하기 어려운 날, 나는 어떻게 할까요?", "기쁜 소식을 들었을 때 나는 어떤 방식으로 기쁨을 나누고 싶나요?", "서운함이 생겼지만 분위기를 망칠까 걱정될 때 나는 어떻게 표현하나요?", "상대가 내 마음을 알아차리지 못했을 때 나는 무엇을 선택하나요?", "사랑을 표현하는 방식이 서로 다르다는 걸 알게 되면 어떻게 맞춰가나요?"),
+        listOf("말다툼 직후 감정이 격해졌을 때 나에게 필요한 것은 무엇인가요?", "같은 문제가 반복될 때 나는 어떤 방식으로 해결을 시작하나요?", "상대가 지금 대화하기 어렵다고 하면 나는 어떻게 반응하나요?", "내가 잘못했음을 깨달았을 때 사과는 어떤 방식이 편한가요?", "갈등 후 평소처럼 지내기까지 나에게 필요한 과정은 무엇인가요?"),
+        listOf("연락이 평소보다 줄어든 날 나는 무엇에서 안정감을 얻나요?", "상대가 말보다 행동으로 애정을 보여줄 때 나는 어떻게 느끼나요?", "서로 바쁜 시기에도 애정을 확인하는 가장 좋은 방법은 무엇인가요?", "상대가 애정 표현을 자주 원할 때 나는 어떻게 조율하나요?", "내가 사랑받고 있다고 확신하게 되는 반복적인 신호는 무엇인가요?"),
+        listOf("연인이 주말 하루를 각자 보내고 싶다고 하면 나는 어떻게 느끼나요?", "연락 빈도에 대한 기대가 다를 때 어떤 합의가 편한가요?", "각자의 친구 모임과 커플 약속이 겹치면 무엇을 우선하나요?", "혼자만의 취미를 지키면서 친밀함을 유지하는 방법은 무엇인가요?", "상대가 나와 다른 독립성을 원할 때 어떻게 균형을 찾나요?"),
+        listOf("내가 속상한 이야기를 할 때 상대가 해결책부터 제시하면 어떤가요?", "중요한 오해가 생겼을 때 어떤 대화가 가장 도움이 되나요?", "상대가 돌려 말할 때 나는 어떻게 이해하려 하나요?", "서로 말수가 줄어든 상황에서 대화를 어떻게 다시 시작하나요?", "조언을 주고받을 때 내가 가장 편안하게 느끼는 방식은 무엇인가요?"),
+        listOf("작은 약속이 지켜지지 않았을 때 신뢰를 회복하려면 무엇이 필요할까요?", "상대가 사생활의 경계를 원할 때 나는 어떻게 받아들이나요?", "말과 행동이 다르게 느껴질 때 무엇을 확인하고 싶나요?", "오랜 시간 떨어져 지내야 할 때 신뢰를 유지하는 방법은 무엇인가요?", "실수 이후 상대가 다시 믿음을 얻으려면 어떤 행동이 중요할까요?"),
+        listOf("특별한 날을 잊고 지나갔을 때 나는 무엇을 더 중요하게 생각하나요?", "평범한 데이트가 반복될 때 새로운 즐거움을 어떻게 만들고 싶나요?", "상대가 이벤트보다 일상을 선호한다면 어떻게 조율하나요?", "작은 선물이나 상징적인 행동은 나에게 어떤 의미인가요?", "함께한 시간을 오래 기억하게 만드는 요소는 무엇인가요?"),
+        listOf("여행 계획을 갑자기 바꿔야 한다면 나는 어떻게 결정하나요?", "큰 지출을 앞두고 의견이 다를 때 어떤 절차가 편한가요?", "선택지가 너무 많을 때 나는 어떤 방식으로 결론을 내리나요?", "상대가 빠른 결정을 원하지만 나는 더 생각하고 싶다면 어떻게 하나요?", "결정 후 예상과 다른 결과가 생기면 어떻게 대응하나요?"),
+        listOf("미래 계획에 대한 생각이 달라졌음을 알게 되면 어떻게 대화하나요?", "결혼이나 동거 같은 주제를 언제부터 나누는 게 편한가요?", "커리어와 관계의 일정이 충돌할 때 무엇을 고려하나요?", "경제 계획을 함께 세울 때 어느 정도 구체성이 필요한가요?", "미래가 불확실한 시기에도 관계에서 지키고 싶은 것은 무엇인가요?"),
+        listOf("연인을 내 친구들에게 소개하는 상황에서 무엇이 편안한가요?", "가족 행사 참여에 대한 기대가 다르면 어떻게 조율하나요?", "함께하는 모임이 잦아질 때 나에게 필요한 균형은 무엇인가요?", "관계를 공개하는 범위에 대한 생각이 다르면 어떻게 하나요?", "둘만의 시간과 주변 사람들과의 시간을 어떻게 나누고 싶나요?"),
+        listOf("상대가 아플 때 내가 가장 먼저 하고 싶은 행동은 무엇인가요?", "상대가 위로를 원하지만 해결 방법도 필요한 상황이라면 어떻게 하나요?", "내가 도와준 일이 당연하게 여겨진다고 느끼면 어떻게 말하나요?", "상대가 도움을 거절할 때 나는 어떻게 배려하나요?", "서로 지치지 않고 돌봄을 주고받으려면 무엇이 필요할까요?"),
+        listOf("스트레스가 심한 날 상대가 말을 걸면 나는 어떻게 반응하나요?", "상대가 힘들어할 때 함께 이야기하는 것과 조용히 곁에 있는 것 중 무엇이 편한가요?", "혼자 회복하고 싶은 마음을 상대에게 어떻게 알리나요?", "위로보다 조언이 필요한 순간을 어떻게 표현하나요?", "서로의 회복 방식이 다를 때 어떤 약속이 도움이 될까요?"),
+        listOf("관계 초기에 개인적인 이야기를 나누는 속도는 어느 정도가 편한가요?", "상대가 빠르게 가까워지려 할 때 나는 어떻게 느끼나요?", "약한 모습이나 실수를 보여주는 것이 편해지려면 무엇이 필요한가요?", "신체적 친밀감에 대한 속도가 다를 때 어떻게 대화하나요?", "관계가 깊어졌다고 느끼게 하는 결정적인 경험은 무엇인가요?"),
+        listOf("중요한 가치가 서로 다를 때 무엇부터 확인하고 싶나요?", "정직함과 배려가 충돌하는 상황에서 무엇을 더 고려하나요?", "각자의 꿈을 지지하면서 공동 목표를 만드는 방법은 무엇인가요?", "돈이나 가족에 대한 가치관 차이를 어떻게 다루고 싶나요?", "오래 함께하기 위해 반드시 존중받아야 할 원칙은 무엇인가요?"),
+        listOf("상대가 사과했지만 마음이 아직 풀리지 않았다면 어떻게 하나요?", "같은 실수가 반복될 때 어떤 변화가 있어야 안심할 수 있나요?", "내가 상처를 줬다는 사실을 알게 되면 어떻게 회복을 시작하나요?", "갈등이 끝난 뒤 다시 편안해지기 위해 어떤 확인이 필요한가요?", "관계를 회복하는 과정에서 서로 책임져야 할 부분은 무엇인가요?"),
+        listOf("둘이 집에서 쉬는 날 어떤 즐거움이 가장 편안한가요?", "상대의 장난이 내 기분과 맞지 않을 때 어떻게 알리나요?", "새로운 활동을 제안받았을 때 나는 어떻게 반응하나요?", "함께 웃기 위해 서로 알아야 할 유머의 경계는 무엇인가요?", "바쁜 일상 속 즐거움을 유지하려면 어떤 시간이 필요할까요?")
+    )
+
+    /** 16, 48, 96 questions use distinct, dimension-specific situations. */
     fun questionsForDepth(depth: Int): List<LoveQuestion> {
-        val total = when (depth) { 0 -> 16; 2 -> 96; else -> 48 }
-        if (total == 16) return coreQuestions
-        val scenarioFrames = listOf(
-            "실제 연애 상황에서 비슷한 일이 생긴다면 어떻게 반응할까요?",
-            "상대가 나와 다른 방식으로 행동한다면 무엇이 더 편할까요?",
-            "오래 만난 관계에서도 나에게 중요한 선택은 무엇일까요?",
-            "내가 피곤하거나 예민한 날에는 어떤 쪽에 가까울까요?",
-            "서로의 기대가 다를 때 나는 무엇을 우선할까요?"
-        )
-        return (0 until total).map { index ->
-            val base = coreQuestions[index % coreQuestions.size]
-            val round = index / coreQuestions.size
-            base.copy(
-                id = "depth${depth}_q$index",
-                prompt = if (round == 0) base.prompt else base.prompt + " · " + scenarioFrames[(round - 1) % scenarioFrames.size],
-                context = if (round == 0) base.context else scenarioFrames[(round - 1) % scenarioFrames.size]
-            )
+        val followUpsPerDimension = when (depth) { 0 -> 0; 2 -> 5; else -> 2 }
+        return coreQuestions + dimensions.flatMapIndexed { index, dimension ->
+            scenarios[index].take(followUpsPerDimension).mapIndexed { scenarioIndex, prompt ->
+                LoveQuestion(
+                    id = "depth${depth}_${dimension.id}_$scenarioIndex",
+                    dimensionId = dimension.id,
+                    prompt = prompt,
+                    context = "구체적인 상황을 떠올리고, 실제 나의 반응에 가까운 쪽을 선택해 주세요.",
+                    leftChoice = coreQuestions[index].leftChoice,
+                    rightChoice = coreQuestions[index].rightChoice
+                )
+            }
         }
     }
 
@@ -139,7 +158,22 @@ object LoveDnaEngine {
                 percent > 60 -> dimension.rightPole
                 else -> "상황에 따라 균형 있게"
             }
-            DimensionResult(dimension, percent, tendency)
+            val insight = when {
+                percent < 40 -> "당신은 ${dimension.leftPole} 쪽에서 편안함을 느끼는 경향이 있어요. 이 방식은 관계에서 자신만의 리듬과 기준을 지키는 데 도움을 줄 수 있습니다."
+                percent > 60 -> "당신은 ${dimension.rightPole} 쪽에서 편안함을 느끼는 경향이 있어요. 이 방식은 관계에서 원하는 것을 분명히 나누는 데 도움을 줄 수 있습니다."
+                else -> "당신은 한쪽으로 고정되기보다 상황과 상대에 따라 방식을 조절하는 경향을 보였어요. 유연함이 장점이지만, 때로는 자신의 진짜 선호를 확인하는 것도 중요합니다."
+            }
+            val need = when {
+                percent < 40 -> "상대가 당신의 속도와 경계를 존중해 주면 더 편안하게 마음을 열 수 있어요."
+                percent > 60 -> "상대가 당신의 기대를 알아차릴 수 있도록 구체적으로 표현하고 반응해 주면 안정감을 느낄 수 있어요."
+                else -> "상황에 따라 무엇이 필요한지 먼저 확인하고, 그때그때 솔직하게 나누는 것이 도움이 됩니다."
+            }
+            val tip = when {
+                percent < 40 -> "“나는 ${dimension.leftPole} 쪽이 조금 더 편해. 그렇다고 마음이 적다는 뜻은 아니야. 내 방식도 존중해 주면 고마워.”"
+                percent > 60 -> "“나는 ${dimension.rightPole} 쪽에서 사랑을 더 잘 느껴. 가능할 때 이런 방식으로 마음을 나눠줄 수 있을까?”"
+                else -> "“상황에 따라 내가 원하는 방식이 달라질 수 있어. 먼저 서로 어떤 상태인지 물어봐 주면 좋겠어.”"
+            }
+            DimensionResult(dimension, percent, tendency, insight, need, tip)
         }
         return LoveDnaReport(results, answers.size, questions.size)
     }
