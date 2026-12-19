@@ -28,7 +28,8 @@ data class MbtiNuanceReport(
     val axes: List<MbtiAxisNuance>,
     val overallExplanation: String,
     val reflectionPrompt: String,
-    val insightLenses: List<MbtiInsightLens>
+    val insightLenses: List<MbtiInsightLens>,
+    val knowledgeCards: List<RelationshipKnowledgeCard>
 )
 
 /**
@@ -102,7 +103,8 @@ object MbtiNuanceEngine {
             axes = axes,
             overallExplanation = overall,
             reflectionPrompt = "이 설명 중 실제 나와 잘 맞는 부분은 무엇인가요? 반대로 특정 사람이나 상황에서만 나타나는 모습은 무엇인가요?",
-            insightLenses = lenses
+            insightLenses = lenses,
+            knowledgeCards = RelationshipKnowledgeLibrary.select(axes)
         )
     }
 
