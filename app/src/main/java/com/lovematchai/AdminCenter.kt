@@ -61,12 +61,32 @@ internal object CloudAdminApi {
     suspend fun supportUnreadSummary(c: SupabaseConnection): JSONObject =
         JSONObject(rpc(c, "support_unread_summary"))
     suspend fun announcements(c: SupabaseConnection): JSONArray = JSONArray(rpc(c, "admin_list_announcements"))
-    suspend fun saveAnnouncement(c: SupabaseConnection, id: String?, title: String, body: String, category: String, publish: Boolean, pin: Boolean) {
-        rpc(c, "admin_save_announcement", JSONObject()
+    suspend fun saveAnnouncement(c: SupabaseConnection, id: String?, title: String, body: String, category: String, publish: Boolean, pin: Boolean): String {
+        return rpc(c, "admin_save_announcement", JSONObject()
             .put("p_id", id ?: JSONObject.NULL)
             .put("p_title", title).put("p_body", body).put("p_category", category)
-            .put("p_publish", publish).put("p_pin", pin))
+            .put("p_publish", publish).put("p_pin", pin)).trim().trim('"')
     }
+    suspend fun sendAnnouncementPush(c: SupabaseConnection, announcementId: String): JSONObject =
+        withContext(Dispatchers.IO) {
+            val http = (URL(c.baseUrl.trimEnd('/') + "/functions/v1/send-announcement-push").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 20000
+                readTimeout = 60000
+                setRequestProperty("apikey", c.anonKey)
+                setRequestProperty("Authorization", "Bearer ${c.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+                doOutput = true
+            }
+            try {
+                http.outputStream.use { it.write(JSONObject().put("announcement_id", announcementId).toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val stream = if (code in 200..299) http.inputStream else http.errorStream
+                val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("푸시 발송 요청 실패 ($code): " + response.take(160))
+                JSONObject(response)
+            } finally { http.disconnect() }
+        }
     suspend fun deleteAnnouncement(c: SupabaseConnection, id: String) {
         rpc(c, "admin_delete_announcement", JSONObject().put("p_id", id))
     }
@@ -454,10 +474,24 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             scope.launch {
                                 busy = true
                                 try {
-                                    CloudAdminApi.saveAnnouncement(connection, announcementId, announcementTitle.trim(), announcementBody.trim(), announcementCategory, announcementPublish, announcementPin)
+                                    val savedId = CloudAdminApi.saveAnnouncement(connection, announcementId, announcementTitle.trim(), announcementBody.trim(), announcementCategory, announcementPublish, announcementPin)
+                                    var pushMessage = ""
+                                    if (announcementPublish) {
+                                        try {
+                                            val push = CloudAdminApi.sendAnnouncementPush(connection, savedId)
+                                            pushMessage = when {
+                                                push.optBoolean("already_dispatched") -> " 푸시 알림은 이미 발송 처리된 공지입니다."
+                                                push.optInt("sent") > 0 -> " 회원 기기 ${push.optInt("sent")}대에 푸시 알림을 보냈습니다."
+                                                push.optString("reason") == "no_registered_devices" -> " 등록된 알림 기기가 없어 앱 공지로 게시했습니다."
+                                                else -> " 푸시 발송 결과: 성공 ${push.optInt("sent")}대, 실패 ${push.optInt("failed")}대."
+                                            }
+                                        } catch (pushError: Exception) {
+                                            pushMessage = " 공지는 저장됐지만 푸시 발송은 실패했습니다. 다시 게시 저장하면 재시도할 수 있습니다."
+                                        }
+                                    }
                                     announcementId = null; announcementTitle = ""; announcementBody = ""; announcementCategory = "notice"; announcementPublish = false; announcementPin = false
                                     announcements = CloudAdminApi.announcements(connection)
-                                    message = "공지사항을 저장했습니다."
+                                    message = "공지사항을 저장했습니다." + pushMessage
                                 } catch (e: Exception) { message = e.message ?: "공지 저장 실패" }
                                 finally { busy = false }
                             }
