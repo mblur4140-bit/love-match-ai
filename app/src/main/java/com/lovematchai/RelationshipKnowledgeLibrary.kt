@@ -9,7 +9,8 @@ data class RelationshipKnowledgeCard(
     val title: String,
     val explanation: String,
     val practice: String,
-    val relevance: String
+    val relevance: String,
+    val sourceNotes: List<String>
 )
 
 object RelationshipKnowledgeLibrary {
@@ -72,6 +73,25 @@ object RelationshipKnowledgeLibrary {
             "서로 양보하기 어려운 기준 하나와 조정 가능한 기준 하나를 나눠 이야기해 보세요.", setOf("S", "N", "T", "F"))
     )
 
+    private val sourceCatalog = mapOf(
+        "상황심리" to listOf("Walter Mischel · Personality and Assessment (1968): 개인과 상황의 상호작용"),
+        "자기이해" to listOf("Carl Rogers · On Becoming a Person (1961): 자기이해와 경험"),
+        "인지심리" to listOf("Aaron T. Beck · Cognitive Therapy and the Emotional Disorders (1976): 자동적 사고"),
+        "감정 이해" to listOf("James J. Gross · The Emerging Field of Emotion Regulation (1998): 감정 조절 연구"),
+        "대화 기술" to listOf("Carl Rogers · On Becoming a Person (1961): 공감적 경청"),
+        "갈등 조정" to listOf("Marshall B. Rosenberg · Nonviolent Communication (2003): 관찰·감정·욕구·요청"),
+        "관계 경계" to listOf("Edward L. Deci & Richard M. Ryan · Self-Determination Theory (2000): 자율성과 관계성"),
+        "친밀감" to listOf("John M. Gottman & Nan Silver · The Seven Principles for Making Marriage Work (1999): 관계의 상호작용"),
+        "의사결정" to listOf("Daniel Kahneman · Thinking, Fast and Slow (2011): 판단과 의사결정"),
+        "행동 설계" to listOf("Peter M. Gollwitzer · Implementation Intentions (1999): 실행 의도"),
+        "관점 전환" to listOf("Ethan Kross · Chatter (2021): 관점 전환과 자기대화"),
+        "관계 회복" to listOf("John M. Gottman · The Relationship Cure (2001): 관계 회복"),
+        "자기돌봄" to listOf("James J. Gross · Handbook of Emotion Regulation (2007): 감정 조절 연구"),
+        "관계 성장" to listOf("Peter M. Gollwitzer · Implementation Intentions (1999): 작은 행동 계획"),
+        "대화 균형" to listOf("Carl Rogers · On Becoming a Person (1961): 공감적 이해"),
+        "가치관" to listOf("Edward L. Deci & Richard M. Ryan · Self-Determination Theory (2000): 자율성")
+    )
+
     fun select(axes: List<MbtiAxisNuance>, limit: Int = 5): List<RelationshipKnowledgeCard> {
         val signals = buildSet {
             axes.forEach { axis ->
@@ -83,15 +103,21 @@ object RelationshipKnowledgeLibrary {
                 }
             }
         }
+        // Stable for the same result, varied across different response patterns.
+        val seed = axes.joinToString("|") { it.axisLabel + ":" + it.preferredCode + ":" + it.pattern }.hashCode()
         return entries.map { entry ->
             val score = entry.tags.count { it in signals }
             entry to score
         }.filter { it.second > 0 }
-            .sortedWith(compareByDescending<Pair<Entry, Int>> { it.second }.thenBy { entries.indexOf(it.first) })
+            .sortedWith(compareByDescending<Pair<Entry, Int>> { it.second }
+                .thenBy { it.first.title.hashCode() xor seed })
             .take(limit.coerceIn(1, 8))
             .map { (entry, _) ->
-                RelationshipKnowledgeCard(entry.domain, entry.title, entry.explanation, entry.practice,
-                    "현재 응답에서 관찰된 선호와 답변 패턴을 바탕으로 골랐어요.")
+                RelationshipKnowledgeCard(
+                    entry.domain, entry.title, entry.explanation, entry.practice,
+                    "현재 응답에서 관찰된 선호와 답변 패턴을 바탕으로 골랐어요.",
+                    sourceCatalog[entry.domain].orEmpty()
+                )
             }
     }
 }
