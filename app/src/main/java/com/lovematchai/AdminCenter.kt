@@ -58,6 +58,16 @@ internal object CloudAdminApi {
         JSONArray(rpc(c, "admin_list_reports", JSONObject().put("p_status", "pending")))
     suspend fun auditLogs(c: SupabaseConnection): JSONArray =
         JSONArray(rpc(c, "admin_list_audit_logs", JSONObject().put("p_limit", 100)))
+    suspend fun supportTickets(c: SupabaseConnection, status: String = "all"): JSONArray =
+        JSONArray(rpc(c, "admin_list_support_tickets", JSONObject().put("p_status", status)))
+    suspend fun supportMessages(c: SupabaseConnection, id: String): JSONArray =
+        JSONArray(rpc(c, "admin_get_support_messages", JSONObject().put("p_ticket_id", id)))
+    suspend fun supportReply(c: SupabaseConnection, id: String, body: String) {
+        rpc(c, "admin_reply_support_ticket", JSONObject().put("p_ticket_id", id).put("p_body", body))
+    }
+    suspend fun supportStatus(c: SupabaseConnection, id: String, status: String) {
+        rpc(c, "admin_update_support_ticket", JSONObject().put("p_ticket_id", id).put("p_status", status))
+    }
     suspend fun resolveReport(c: SupabaseConnection, id: String, status: String, note: String) =
         rpc(c, "admin_resolve_report", JSONObject().put("p_report_id", id).put("p_status", status).put("p_admin_note", note))
     suspend fun adjustPoints(c: SupabaseConnection, userId: String, delta: Int, reason: String): Int {
@@ -85,6 +95,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var members by remember { mutableStateOf<JSONArray?>(null) }
     var reports by remember { mutableStateOf<JSONArray?>(null) }
     var auditLogs by remember { mutableStateOf<JSONArray?>(null) }
+    var supportTickets by remember { mutableStateOf<JSONArray?>(null) }
+    var selectedSupportTicket by remember { mutableStateOf<JSONObject?>(null) }
+    var supportMessages by remember { mutableStateOf<JSONArray?>(null) }
+    var supportReply by remember { mutableStateOf("") }
     var search by remember { mutableStateOf("") }
     var selectedMember by remember { mutableStateOf<JSONObject?>(null) }
     var selectedModerationMember by remember { mutableStateOf<JSONObject?>(null) }
@@ -111,6 +125,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "회원") members = CloudAdminApi.searchMembers(connection, search)
                 if (page == "신고") reports = CloudAdminApi.reports(connection)
                 if (page == "활동 기록") auditLogs = CloudAdminApi.auditLogs(connection)
+                if (page == "고객센터") supportTickets = CloudAdminApi.supportTickets(connection)
                 message = "운영 데이터가 최신 상태입니다."
             } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
             finally { busy = false }
@@ -146,10 +161,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("현황", "신고", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
+                listOf("현황", "신고", "고객센터", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
                     FilterChip(selected = page == item, onClick = {
                         page = item
-                        if (item == "회원" || item == "신고" || item == "활동 기록") refresh()
+                        if (item == "회원" || item == "신고" || item == "활동 기록" || item == "고객센터") { selectedSupportTicket = null; refresh() }
                     }, label = { Text(item) })
                 }
             }
@@ -287,6 +302,88 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             finally { busy = false }
                         }
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy && adminEmail.contains("@")) { Text("관리자 권한 회수") }
+                }
+            }
+            "고객센터" -> {
+                if (selectedSupportTicket == null) {
+                    item {
+                        Text("회원 고객센터 문의", fontWeight = FontWeight.Bold)
+                        Text("회원이 고객센터에 접수한 문의만 표시됩니다. 회원 간 사적인 쪽지는 열람하지 않습니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                    }
+                    items((0 until (supportTickets?.length() ?: 0)).mapNotNull { supportTickets?.optJSONObject(it) }) { ticket ->
+                        Card(onClick = {
+                            selectedSupportTicket = ticket
+                            scope.launch {
+                                busy = true
+                                try { supportMessages = CloudAdminApi.supportMessages(connection, ticket.optString("id")) }
+                                catch (e: Exception) { message = e.message ?: "문의 내용을 불러오지 못했습니다." }
+                                finally { busy = false }
+                            }
+                        }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                                    Text(ticket.optString("subject"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                    Text(when(ticket.optString("status")) { "answered" -> "답변 완료"; "closed" -> "종료"; else -> "접수" }, color = Rose, style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text("${ticket.optString("nickname").ifBlank { "회원" }} · ${ticket.optString("email")}", color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
+                                Text("유형: " + when(ticket.optString("category")) { "account" -> "계정"; "points" -> "포인트"; "matching" -> "매칭"; "report" -> "신고"; "safety" -> "안전"; "payment" -> "결제"; else -> "일반" }, color = Ink.copy(alpha=.6f), style = MaterialTheme.typography.labelSmall)
+                                Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = Ink.copy(alpha=.5f), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                    if (supportTickets?.length() == 0) item { Text("접수된 문의가 없습니다.", color = Ink.copy(alpha = .6f)) }
+                } else {
+                    item {
+                        TextButton(onClick = { selectedSupportTicket = null; refresh() }) { Text("← 문의 목록") }
+                        Text(selectedSupportTicket?.optString("subject").orEmpty(), color = Ink, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text("${selectedSupportTicket?.optString("nickname")} · ${selectedSupportTicket?.optString("email")}", color = Ink.copy(alpha=.65f), style = MaterialTheme.typography.bodySmall)
+                    }
+                    items((0 until (supportMessages?.length() ?: 0)).mapNotNull { supportMessages?.optJSONObject(it) }) { msg ->
+                        val fromAdmin = msg.optString("sender_role") == "admin"
+                        Card(colors = CardDefaults.cardColors(containerColor = if (fromAdmin) Color(0xFFFFEAF1) else Color.White), shape = RoundedCornerShape(14.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(if (fromAdmin) "관리자 답변" else "회원 문의", color = Rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                                Text(msg.optString("body"), color = Ink)
+                                Text(msg.optString("created_at").replace("T"," ").take(16), color = Ink.copy(alpha=.5f), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                    if (selectedSupportTicket?.optString("status") != "closed") {
+                        item {
+                            OutlinedTextField(value = supportReply, onValueChange = { supportReply = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text("회원에게 답변") }, minLines = 3)
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        CloudAdminApi.supportReply(connection, selectedSupportTicket!!.optString("id"), supportReply.trim())
+                                        supportReply = ""
+                                        supportMessages = CloudAdminApi.supportMessages(connection, selectedSupportTicket!!.optString("id"))
+                                        supportTickets = CloudAdminApi.supportTickets(connection)
+                                        message = "답변을 전송했습니다."
+                                    } catch (e: Exception) { message = e.message ?: "답변 전송 실패" }
+                                    finally { busy = false }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = !busy && supportReply.trim().isNotEmpty()) { Text("답변 보내기") }
+                        }
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        val next = if (selectedSupportTicket?.optString("status") == "closed") "open" else "closed"
+                                        CloudAdminApi.supportStatus(connection, selectedSupportTicket!!.optString("id"), next)
+                                        supportTickets = CloudAdminApi.supportTickets(connection)
+                                        selectedSupportTicket = supportTickets?.let { arr -> (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.firstOrNull { it.optString("id") == selectedSupportTicket?.optString("id") } }
+                                        message = if (next == "closed") "문의를 종료했습니다." else "문의를 다시 열었습니다."
+                                    } catch (e: Exception) { message = e.message ?: "상태 변경 실패" }
+                                    finally { busy = false }
+                                }
+                            }, enabled = !busy) { Text(if (selectedSupportTicket?.optString("status") == "closed") "문의 다시 열기" else "문의 종료") }
+                            TextButton(onClick = { selectedSupportTicket = null; refresh() }) { Text("목록으로") }
+                        }
+                    }
                 }
             }
             "활동 기록" -> {
