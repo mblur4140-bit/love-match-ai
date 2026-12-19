@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 internal val Rose = Color(0xFFE8799B)
 internal val Ink = Color(0xFF352B3A)
@@ -134,7 +135,7 @@ private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri
     )
 }
 
-private fun shareLoveDnaResult(context: Context, report: LoveDnaReport) {
+private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referralCode: String) {
     val highlights = report.dimensions
         .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
         .take(3)
@@ -148,7 +149,8 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport) {
         appendLine("이 결과는 나를 규정하는 판정이 아니라, 나와 서로를 이해하기 위한 작은 단서예요.")
         appendLine()
         appendLine("당신의 LOVE DNA도 함께 발견해 보세요.")
-        appendLine("https://play.google.com/store/apps/details?id=com.lovematchai")
+        appendLine("나의 초대 코드: $referralCode")
+        appendLine(ReferralInstallTracker.playStoreInviteUrl(referralCode))
         appendLine()
         append("— LOVE MATCH AI · 마음을 이해하는 관계의 시작")
     }
@@ -321,7 +323,7 @@ fun LoveMatchApp() {
                 ) { padding ->
                     when (selectedTab) {
                         0 -> HomeScreen(Modifier.padding(padding), onStart = { selectedTab = 1 })
-                        1 -> AssessmentScreen(Modifier.padding(padding), onReportReady = { latestLoveReport = it })
+                        1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
                     }
@@ -438,7 +440,7 @@ private fun FeatureCard(emoji: String, title: String, description: String, tint:
 }
 
 @Composable
-private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (LoveDnaReport) -> Unit = {}) {
+private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}) {
     var depth by remember { mutableIntStateOf(0) }
     var started by remember { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
@@ -450,6 +452,9 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
     }
     val standout = report.dimensions.maxByOrNull { kotlin.math.abs(it.rightPercent - 50) }
     val context = LocalContext.current
+    val shareScope = rememberCoroutineScope()
+    var shareBusy by remember { mutableStateOf(false) }
+    var shareStatus by remember { mutableStateOf("") }
     LaunchedEffect(showReport, report) {
         if (showReport) onReportReady(report)
     }
@@ -653,12 +658,27 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
                         Text("결과의 핵심 성향과 앱 초대 문구를 함께 전송할 수 있어요. 카카오톡, 문자, 이메일 또는 나에게 보내기를 선택하세요.",
                             color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
                         Button(
-                            onClick = { shareLoveDnaResult(context, report) },
+                            onClick = {
+                                shareScope.launch {
+                                    shareBusy = true
+                                    shareStatus = "초대 링크를 준비하고 있어요."
+                                    try {
+                                        val code = CloudProfileApi.getMyReferralCode(connection)
+                                        shareLoveDnaResult(context, report, code)
+                                        shareStatus = "공유할 앱을 선택해 주세요."
+                                    } catch (error: Exception) {
+                                        shareStatus = error.message ?: "초대 링크를 준비하지 못했습니다. 잠시 후 다시 시도해 주세요."
+                                    } finally { shareBusy = false }
+                                }
+                            },
+                            enabled = !shareBusy,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp)
                         ) {
-                            Text("✉  결과 공유하고 친구 초대하기", fontWeight = FontWeight.Bold)
+                            if (shareBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            else Text("✉  결과 공유하고 친구 초대하기", fontWeight = FontWeight.Bold)
                         }
+                        if (shareStatus.isNotBlank()) Text(shareStatus, color = Color(0xFF807582), fontSize = 11.sp)
                     }
                 }
             }
@@ -1117,6 +1137,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                     onReceiveMessagesChange(allowMessages)
                 }
             )
+            CloudReferralCard(connection)
             Text("프로필 공개 범위", fontWeight = FontWeight.Bold)
             Text("공개 대상을 직접 선택하세요. 높은 궁합 회원만 선택하면 아래에서 설정한 최소 유사도 기준을 충족하는 회원에게만 프로필을 노출하는 방식입니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
