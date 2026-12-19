@@ -225,7 +225,8 @@ object LoveDnaEngine {
             }
             DimensionResult(dimension, percent, tendency, insight, need, tip, facetScores)
         }
-        return LoveDnaReport(results, answers.size, questions.size)
+        val answeredCount = questions.count { question -> answers.any { it.questionId == question.id } }
+        return LoveDnaReport(results, answeredCount, questions.size)
     }
 
     /**
