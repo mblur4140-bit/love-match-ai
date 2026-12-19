@@ -1,0 +1,259 @@
+package com.lovematchai
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+
+internal object CloudAdminApi {
+    private suspend fun rpc(connection: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
+        withContext(Dispatchers.IO) {
+            val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 15000
+                setRequestProperty("apikey", connection.anonKey)
+                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+                doOutput = true
+            }
+            try {
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val stream = if (code in 200..299) http.inputStream else http.errorStream
+                val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException(
+                    if (response.contains("admin_permission_denied")) "관리자 권한이 없습니다."
+                    else "관리자 서버 응답 오류 ($code): " + response.take(180)
+                )
+                response
+            } finally { http.disconnect() }
+        }
+
+    suspend fun dashboard(c: SupabaseConnection) = JSONObject(rpc(c, "admin_dashboard_stats"))
+    suspend fun searchMembers(c: SupabaseConnection, query: String): JSONArray =
+        JSONArray(rpc(c, "admin_search_members", JSONObject().put("p_query", query).put("p_limit", 50)))
+    suspend fun reports(c: SupabaseConnection): JSONArray =
+        JSONArray(rpc(c, "admin_list_reports", JSONObject().put("p_status", "pending")))
+    suspend fun resolveReport(c: SupabaseConnection, id: String, status: String, note: String) =
+        rpc(c, "admin_resolve_report", JSONObject().put("p_report_id", id).put("p_status", status).put("p_admin_note", note))
+    suspend fun adjustPoints(c: SupabaseConnection, userId: String, delta: Int, reason: String): Int {
+        val raw = rpc(c, "admin_adjust_points", JSONObject()
+            .put("p_user_id", userId).put("p_delta", delta).put("p_reason", reason)
+            .put("p_key", "admin:${UUID.randomUUID()}"))
+        return raw.trim().toIntOrNull() ?: throw IllegalStateException("포인트 잔액을 확인하지 못했습니다.")
+    }
+    suspend fun updateReferralRewards(c: SupabaseConnection, inviter: Int, invitee: Int) {
+        rpc(c, "admin_update_referral_rewards", JSONObject()
+            .put("p_referrer", inviter).put("p_referred", invitee))
+    }
+}
+
+@Composable
+internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
+    var page by remember { mutableStateOf("현황") }
+    var stats by remember { mutableStateOf<JSONObject?>(null) }
+    var members by remember { mutableStateOf<JSONArray?>(null) }
+    var reports by remember { mutableStateOf<JSONArray?>(null) }
+    var search by remember { mutableStateOf("") }
+    var selectedMember by remember { mutableStateOf<JSONObject?>(null) }
+    var delta by remember { mutableStateOf("100") }
+    var reason by remember { mutableStateOf("") }
+    var inviterPoints by remember { mutableStateOf("100") }
+    var inviteePoints by remember { mutableStateOf("30") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("운영 데이터를 불러오는 중입니다.") }
+    val scope = rememberCoroutineScope()
+
+    fun refresh() {
+        scope.launch {
+            busy = true
+            try {
+                stats = CloudAdminApi.dashboard(connection)
+                if (page == "회원") members = CloudAdminApi.searchMembers(connection, search)
+                if (page == "신고") reports = CloudAdminApi.reports(connection)
+                message = "운영 데이터가 최신 상태입니다."
+            } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
+            finally { busy = false }
+        }
+    }
+    LaunchedEffect(connection.accessToken) { refresh() }
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("LOVE MATCH AI", color = Rose, fontWeight = FontWeight.ExtraBold)
+                Text("관리자 운영센터", color = Ink, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                Text("회원과 서비스를 세심하게 관리하는 공간입니다.", color = Ink.copy(alpha = .65f))
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("현황", "회원", "포인트", "신고").forEach { item ->
+                    FilterChip(selected = page == item, onClick = {
+                        page = item
+                        if (item == "회원" || item == "신고") refresh()
+                    }, label = { Text(item) })
+                }
+            }
+        }
+        item {
+            Surface(color = Color.White, shape = RoundedCornerShape(14.dp)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(message, color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { refresh() }, enabled = !busy) { Text("새로고침") }
+                }
+            }
+        }
+        if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+
+        when (page) {
+            "현황" -> {
+                val s = stats
+                item { Text("서비스 현황", fontWeight = FontWeight.Bold) }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AdminMetric("전체 가입", s?.optString("total_members", "—") ?: "—", Modifier.weight(1f))
+                            AdminMetric("오늘 가입", s?.optString("today_signups", "—") ?: "—", Modifier.weight(1f))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AdminMetric("최근 24시간 접속", s?.optString("active_24h", "—") ?: "—", Modifier.weight(1f))
+                            AdminMetric("오늘 출석", s?.optString("today_attendance", "—") ?: "—", Modifier.weight(1f))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AdminMetric("미처리 신고", s?.optString("pending_reports", "—") ?: "—", Modifier.weight(1f))
+                            AdminMetric("전체 포인트", s?.optString("total_points", "—") ?: "—", Modifier.weight(1f))
+                        }
+                    }
+                }
+                item {
+                    Text("권한: ${s?.optString("admin_role") ?: "확인 중"}", color = Rose, fontWeight = FontWeight.Bold)
+                    Text("접속 회원은 최근 24시간 로그인 기록 기준입니다. 출석 통계는 출석 체크 기능과 연결된 기록을 집계합니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            "회원" -> {
+                item { Text("회원 검색", fontWeight = FontWeight.Bold) }
+                item {
+                    OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
+                        label = { Text("닉네임 · 이메일 · 회원 UUID") }, singleLine = true)
+                    Button(onClick = { refresh() }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("회원 검색") }
+                }
+                items((0 until (members?.length() ?: 0)).mapNotNull { members?.optJSONObject(it) }) { member ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(member.optString("nickname").ifBlank { "닉네임 없음" }, color = Ink, fontWeight = FontWeight.Bold)
+                            Text(member.optString("email"), color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
+                            Text("포인트 ${member.optInt("point_balance")}P · 이메일 인증 ${if (member.optBoolean("email_verified")) "완료" else "미완료"}", color = Rose, style = MaterialTheme.typography.bodySmall)
+                            Text("가입 ${member.optString("created_at").take(10)} · 최근 접속 ${member.optString("last_sign_in_at").take(10).ifBlank { "기록 없음" }}", color = Ink.copy(alpha = .55f), style = MaterialTheme.typography.labelSmall)
+                            TextButton(onClick = { selectedMember = member }) { Text("포인트 조정") }
+                        }
+                    }
+                }
+                if (members?.length() == 0) item { Text("검색 결과가 없습니다.", color = Ink.copy(alpha = .6f)) }
+            }
+            "포인트" -> {
+                item {
+                    Text("추천 보상 정책", fontWeight = FontWeight.Bold)
+                    Text("변경한 값은 이후 보상부터 적용됩니다. 이미 지급된 포인트는 소급 변경되지 않습니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                }
+                item { OutlinedTextField(value = inviterPoints, onValueChange = { inviterPoints = it.filter(Char::isDigit).take(5) }, label = { Text("추천인 지급 포인트") }, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(value = inviteePoints, onValueChange = { inviteePoints = it.filter(Char::isDigit).take(5) }, label = { Text("신규 회원 지급 포인트") }, modifier = Modifier.fillMaxWidth()) }
+                item {
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            try {
+                                CloudAdminApi.updateReferralRewards(connection, inviterPoints.toInt(), inviteePoints.toInt())
+                                message = "추천 보상 설정을 저장했습니다."
+                            } catch (e: Exception) { message = e.message ?: "설정 저장 실패" }
+                            finally { busy = false }
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inviterPoints.isNotBlank() && inviteePoints.isNotBlank()) { Text("추천 보상 설정 저장") }
+                }
+                item { Text("회원별 포인트 지급·회수는 회원 검색에서 해당 회원을 선택해 진행합니다. 모든 변경은 관리자 이력에 기록됩니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall) }
+            }
+            "신고" -> {
+                item { Text("미처리 회원 신고", fontWeight = FontWeight.Bold) }
+                items((0 until (reports?.length() ?: 0)).mapNotNull { reports?.optJSONObject(it) }) { report ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("${report.optString("reason")} · ${report.optString("status")}", color = Rose, fontWeight = FontWeight.Bold)
+                            Text("신고자: ${report.optString("reporter_nickname")} / 대상: ${report.optString("reported_nickname")}", color = Ink, style = MaterialTheme.typography.bodySmall)
+                            Text(report.optString("details"), color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = {
+                                    scope.launch { runCatching { CloudAdminApi.resolveReport(connection, report.optString("id"), "reviewed", "검토 완료"); refresh() }.onFailure { message = it.message ?: "처리 실패" } }
+                                }) { Text("검토 완료") }
+                                TextButton(onClick = {
+                                    scope.launch { runCatching { CloudAdminApi.resolveReport(connection, report.optString("id"), "actioned", "운영 조치 완료"); refresh() }.onFailure { message = it.message ?: "처리 실패" } }
+                                }) { Text("조치 완료") }
+                                TextButton(onClick = {
+                                    scope.launch { runCatching { CloudAdminApi.resolveReport(connection, report.optString("id"), "dismissed", "신고 기각"); refresh() }.onFailure { message = it.message ?: "처리 실패" } }
+                                }) { Text("기각") }
+                            }
+                        }
+                    }
+                }
+                if (reports?.length() == 0) item { Text("현재 미처리 신고가 없습니다.", color = Ink.copy(alpha = .6f)) }
+            }
+        }
+    }
+
+    selectedMember?.let { member ->
+        AlertDialog(
+            onDismissRequest = { selectedMember = null },
+            title = { Text("회원 포인트 조정") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(member.optString("nickname").ifBlank { member.optString("email") })
+                    OutlinedTextField(value = delta, onValueChange = { delta = it.filter { c -> c.isDigit() || c == '-' }.take(7) }, label = { Text("변경량 (+지급 / -회수)") }, singleLine = true)
+                    OutlinedTextField(value = reason, onValueChange = { reason = it.take(300) }, label = { Text("사유") })
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            val newBalance = CloudAdminApi.adjustPoints(connection, member.optString("id"), delta.toInt(), reason)
+                            message = "포인트 조정 완료 · 새 잔액 ${newBalance}P"
+                            selectedMember = null
+                            members = CloudAdminApi.searchMembers(connection, search)
+                        } catch (e: Exception) { message = e.message ?: "포인트 조정 실패" }
+                        finally { busy = false }
+                    }
+                }, enabled = !busy && delta.toIntOrNull() != null && delta.toIntOrNull() != 0 && reason.trim().length >= 3) { Text("적용") }
+            },
+            dismissButton = { TextButton(onClick = { selectedMember = null }) { Text("취소") } }
+        )
+    }
+}
+
+@Composable
+private fun AdminMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(modifier, color = Color.White, shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(label, color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
+            Text(value, color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
