@@ -340,7 +340,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     when (selectedTab) {
                         0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
-                        2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
+                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
@@ -897,6 +897,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
 @Composable
 private fun CompatibilityScreen(
     modifier: Modifier = Modifier,
+    connection: SupabaseConnection,
     selfReport: LoveDnaReport? = null,
     onPartnerReportReady: (LoveDnaReport?) -> Unit = {}
 ) {
@@ -932,9 +933,9 @@ private fun CompatibilityScreen(
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         item {
-            Text("연애 MBTI & 128개 세부 궁합", color = Rose, fontWeight = FontWeight.Bold)
-            Text("우리는 어떻게 사랑을\n이해하고 표현할까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-            Text("나의 연애 MBTI를 확인하고 상대방과 16개 관계 영역, 128개 세부 요소를 비교해 보세요.", color = Color(0xFF807582), lineHeight = 21.sp)
+            Text("FIND YOUR PERSON", color = Rose, fontWeight = FontWeight.Bold)
+            Text("나와 잘 맞는 인연을\n천천히 만나보세요.", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("프로필을 둘러보고 마음이 가는 사람을 발견해 보세요. 서로를 알아갈 준비가 되면 성향 궁합과 대화 코칭도 이용할 수 있습니다.", color = Color(0xFF807582), lineHeight = 21.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Surface(color = Color(0xFFFFEAF0), shape = RoundedCornerShape(50.dp)) {
                     Text("LOVE STYLE", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = Color(0xFFB85F80), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
@@ -951,6 +952,13 @@ private fun CompatibilityScreen(
                 }
             }
             Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 궁합 지표는 관계의 성공을 예측하거나 사람의 가치를 평가하지 않습니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
+        }
+        item {
+            MemberDiscoveryCard(connection)
+        }
+        item {
+            Text("서로를 더 깊이 알아보기", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+            Text("두 사람의 관계 성향을 비교하고, 잘 맞는 점과 서로 조율하면 좋을 부분을 살펴보세요.", color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 20.sp)
         }
         if (selfReport == null) {
             item {
@@ -1254,7 +1262,6 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             else RelationshipCoachCard(coach)
         }
         item { NoteInboxCard(connection) }
-        item { MemberDiscoveryCard(connection) }
         item { MemberProfileEditor(minimumMatch, receiveMessages, connection, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }) }
         item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
     }
