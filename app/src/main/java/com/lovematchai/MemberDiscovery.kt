@@ -20,6 +20,9 @@ private data class DiscoverableMember(
     val nickname: String,
     val introduction: String,
     val interests: List<String>,
+    val avatarGender: String,
+    val avatarStyle: Int,
+    val hasPhoto: Boolean,
     val allowMessages: Boolean,
     val similarity: Int?
 )
@@ -61,6 +64,9 @@ private object MemberDiscoveryApi {
                         introduction = row.optString("introduction"),
                         interests = (0 until interests.length()).map { interests.optString(it) }
                             .filter { it.isNotBlank() }.take(8),
+                        avatarGender = if (row.optString("avatar_gender") == "male") "male" else "female",
+                        avatarStyle = row.optInt("avatar_style", 0).coerceIn(0, 7),
+                        hasPhoto = !row.optString("avatar_url").isNullOrBlank(),
                         allowMessages = row.optBoolean("allow_messages", true),
                         similarity = score
                     )
@@ -146,10 +152,20 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            val faces = if (member.avatarGender == "male")
+                                listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
+                            else listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
+                            Surface(color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = RoundedCornerShape(18.dp)) {
+                                Text(if (member.hasPhoto) "📷" else faces[member.avatarStyle],
+                                    modifier = Modifier.padding(10.dp),
+                                    style = MaterialTheme.typography.headlineMedium)
+                            }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium)
-                                Text("서로를 알아가는 첫걸음", style = MaterialTheme.typography.labelSmall,
+                                Text(if (member.hasPhoto) "사진 프로필" else "나만의 캐릭터 프로필", style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (member.similarity != null) {
