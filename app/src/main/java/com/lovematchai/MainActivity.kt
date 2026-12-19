@@ -509,7 +509,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("두 사람의 코칭 리포트를 준비해 보세요.", fontWeight = FontWeight.Bold); Text("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요.", color = Color(0xFF807582), lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
-        item { MemberProfileEditor() }
+        item { MemberProfileEditor(minimumMatch) }
         item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }, blockedInput, { blockedInput = it }, blockedMembers) }
         item { Text("성장 포인트 안내", fontWeight = FontWeight.Bold); Text("현재 포인트와 레벨은 앱 내부 시범 산정 방식입니다. 계정·서버 연동 전에는 기기 간 동기화나 영구 저장이 되지 않으며, 실제 보상이나 회원 등급으로 사용되지 않습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp) }
     }
@@ -517,7 +517,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 
 
 @Composable
-private fun MemberProfileEditor() {
+private fun MemberProfileEditor(minimumMatch: Int) {
     val context = LocalContext.current
     var displayName by rememberSaveable { mutableStateOf("") }
     var introduction by rememberSaveable { mutableStateOf("") }
@@ -542,17 +542,17 @@ private fun MemberProfileEditor() {
             Text("나의 회원 프로필", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text("사진이나 캐릭터로 나를 표현하고, 나의 이야기를 소개해 보세요.", color = Color(0xFF807582), fontSize = 13.sp)
             Text("프로필 공개 범위", fontWeight = FontWeight.Bold)
-            Text("처음에는 매칭 회원에게만 공개하도록 설정했어요. 실제 서비스에서는 선택한 범위를 서버에서도 강제해야 합니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
+            Text("공개 대상을 직접 선택하세요. 높은 궁합 회원만 선택하면 아래에서 설정한 최소 유사도 기준을 충족하는 회원에게만 프로필을 노출하는 방식입니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf("전체 공개", "매칭 회원만", "비공개").forEach { option ->
+                listOf("전체 공개", "매칭 회원만", "높은 궁합 회원만", "비공개").forEach { option ->
                     FilterChip(
                         selected = profileVisibility == option,
                         onClick = { profileVisibility = option },
-                        label = { Text(option, fontSize = 11.sp) }
+                        label = { Text(option, fontSize = 10.sp) }
                     )
                 }
             }
-            Text("현재 선택: $profileVisibility", color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("현재 선택: $profileVisibility", color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)\n            if (profileVisibility == "높은 궁합 회원만") {\n                Text("프로필 노출 기준: 궁합 유사도 $minimumMatch% 이상", color = Color(0xFF8066B0), fontSize = 13.sp, fontWeight = FontWeight.Bold)\n                Text("매칭 기준을 변경하면 프로필을 볼 수 있는 회원 범위도 함께 달라집니다. 실제 적용 시 서버에서 양쪽의 공개 설정과 차단 여부를 모두 확인해야 합니다.", color = Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)\n            }
             OutlinedTextField(
                 value = displayName,
                 onValueChange = { displayName = it.take(20) },
