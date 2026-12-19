@@ -104,6 +104,10 @@ internal object CloudProfileApi {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
         require(id.isNotBlank()) { "로그인 회원 정보를 확인할 수 없습니다." }
+        val previousRows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=avatar_url&id=eq.$id"))
+        val previousObjectPath = if (previousRows.length() > 0) {
+            previousRows.getJSONObject(0).optString("avatar_url").takeIf { it.startsWith("$id/") && !it.contains("..") }
+        } else null
 
         val uri = Uri.parse(photoUri)
         val photoBytes = if (uri.scheme == "file") {
@@ -166,6 +170,10 @@ internal object CloudProfileApi {
                 runCatching { request(connection, "DELETE", "/storage/v1/object/profile-photos/$objectPath") }
                 throw error
             } finally { http.disconnect() }
+        }
+        if (!previousObjectPath.isNullOrBlank() && previousObjectPath != objectPath) {
+            // The new photo is now referenced by the profile; remove the previous private object.
+            runCatching { request(connection, "DELETE", "/storage/v1/object/profile-photos/$previousObjectPath") }
         }
         return objectPath
     }
