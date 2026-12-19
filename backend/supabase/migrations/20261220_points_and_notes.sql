@@ -277,3 +277,102 @@ revoke all on function public.send_note(uuid, text, text, text) from public, ano
 grant execute on function public.send_note(uuid, text, text, text) to authenticated;
 
 -- Authenticated clients may read only their own balance and history; all writes remain server-side.
+
+ 
+-- Inbox reads are exposed through membership-checked RPCs; clients cannot update read_at directly.
+create or replace function public.get_my_note_threads()
+returns table(
+  thread_id uuid,
+  partner_id uuid,
+  partner_nickname text,
+  last_message_at timestamptz,
+  last_message_preview text,
+  unread_count bigint
+)
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  select
+    t.id,
+    case when t.member_one = auth.uid() then t.member_two else t.member_one end,
+    coalesce(p.nickname, 'LOVE MATCH 회원'),
+    latest.created_at,
+    left(latest.body, 120),
+    (select count(*) from public.notes unread
+      where unread.thread_id = t.id
+        and unread.sender_id <> auth.uid()
+        and unread.read_at is null)
+  from public.note_threads t
+  join public.profiles p
+    on p.id = case when t.member_one = auth.uid() then t.member_two else t.member_one end
+  join lateral (
+    select n.created_at, n.body
+      from public.notes n
+     where n.thread_id = t.id
+     order by n.created_at desc
+     limit 1
+  ) latest on true
+  where auth.uid() in (t.member_one, t.member_two)
+  order by latest.created_at desc
+  limit 100;
+$$;
+
+create or replace function public.get_note_messages(p_thread_id uuid)
+returns table(
+  note_id uuid,
+  sender_id uuid,
+  body text,
+  note_type text,
+  created_at timestamptz,
+  read_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  select n.id, n.sender_id, n.body, n.note_type, n.created_at, n.read_at
+    from public.notes n
+    join public.note_threads t on t.id = n.thread_id
+   where t.id = p_thread_id
+     and auth.uid() in (t.member_one, t.member_two)
+   order by n.created_at asc
+   limit 300;
+$$;
+
+create or replace function public.mark_notes_read(p_thread_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_updated integer;
+begin
+  if auth.uid() is null then raise exception 'authentication_required'; end if;
+  if not exists (
+    select 1 from public.note_threads t
+     where t.id = p_thread_id and auth.uid() in (t.member_one, t.member_two)
+  ) then raise exception 'thread_not_found'; end if;
+
+  update public.notes n
+     set read_at = now()
+    from public.note_threads t
+   where n.thread_id = t.id
+     and t.id = p_thread_id
+     and auth.uid() in (t.member_one, t.member_two)
+     and n.sender_id <> auth.uid()
+     and n.read_at is null;
+  get diagnostics v_updated = row_count;
+  return v_updated;
+end;
+$$;
+
+revoke all on function public.get_my_note_threads() from public, anon;
+revoke all on function public.get_note_messages(uuid) from public, anon;
+revoke all on function public.mark_notes_read(uuid) from public, anon;
+grant execute on function public.get_my_note_threads() to authenticated;
+grant execute on function public.get_note_messages(uuid) to authenticated;
+grant execute on function public.mark_notes_read(uuid) to authenticated;
