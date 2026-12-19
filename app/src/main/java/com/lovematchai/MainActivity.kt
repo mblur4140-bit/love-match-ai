@@ -344,7 +344,10 @@ fun LoveMatchApp() {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit) {\n    var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }\n    var attendanceBusy by remember { mutableStateOf(false) }\n    val attendanceScope = rememberCoroutineScope()
+private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit) {
+    var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
+    var attendanceBusy by remember { mutableStateOf(false) }
+    val attendanceScope = rememberCoroutineScope()
     LazyColumn(
         modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 28.dp),
