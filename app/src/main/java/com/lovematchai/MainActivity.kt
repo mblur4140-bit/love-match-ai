@@ -303,7 +303,7 @@ fun LoveMatchApp() {
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         LaunchedEffect(connection.accessToken) {
             isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
-            if (!isAdmin && selectedTab == 4) selectedTab = 0
+            if (!isAdmin && selectedTab == 5) selectedTab = 0
         }
         LoveMatchTheme {
             Column(Modifier.fillMaxSize()) {
@@ -323,8 +323,9 @@ fun LoveMatchApp() {
                             NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("성향검사") })
                             NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("궁합 분석") })
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") })
+                            NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Icon(Icons.Rounded.Email, null) }, label = { Text("고객센터") })
                             if (isAdmin) {
-                                NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text("⚙") }, label = { Text("관리자") })
+                                NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text("⚙") }, label = { Text("관리자") })
                             }
                         }
                     }
@@ -334,7 +335,8 @@ fun LoveMatchApp() {
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
-                        4 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 })
+                        4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
+                        5 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
                     }
                 }
