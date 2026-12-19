@@ -426,7 +426,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                                 attendanceBusy = true
                                 try {
                                     val result = CloudAdminApi.markAttendance(connection)
-                                    attendanceMessage = if (result.optBoolean("checked_in")) "출석 완료! 오늘도 함께해 주셔서 고마워요." else "오늘 출석은 이미 완료했어요."
+                                    attendanceMessage = if (result.optBoolean("checked_in")) "출석 완료! +${result.optInt("points_awarded")}P 적립했어요. 오늘도 함께해 주셔서 고마워요." else "오늘 출석은 이미 완료했어요."
                                 } catch (e: Exception) { attendanceMessage = e.message ?: "출석 처리에 실패했습니다." }
                                 finally { attendanceBusy = false }
                             }
