@@ -61,7 +61,7 @@ class RelationshipEngineTest {
         answers["ei1"] = 5
         answers["ei2"] = 5
         answers["ei3"] = 1
-        answers["ei4"] = 4
+        answers["ei4"] = 1
         answers["ei5"] = 4
 
         val report = MbtiNuanceEngine.analyze(answers)
