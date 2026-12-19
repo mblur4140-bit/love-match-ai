@@ -3,10 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+val rewardedAdUnitId = providers.gradleProperty("ADMOB_REWARDED_AD_UNIT_ID").orElse("").get()
 android {
     namespace = "com.lovematchai"
     compileSdk = 35
-    defaultConfig { applicationId = "com.lovematchai"; minSdk = 24; targetSdk = 35; versionCode = 1; versionName = "1.0.0"; buildConfigField("String", "SUPABASE_URL", "\"https://isnltruaultbsvljhxsv.supabase.co\""); buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_r43hC4e_kmpHO677EGdzfg_Onwpf_K1\"") }
+    defaultConfig { applicationId = "com.lovematchai"; minSdk = 24; targetSdk = 35; versionCode = 1; versionName = "1.0.0"; buildConfigField("String", "SUPABASE_URL", "\"https://isnltruaultbsvljhxsv.supabase.co\""); buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_r43hC4e_kmpHO677EGdzfg_Onwpf_K1\""); buildConfigField("String", "ADMOB_REWARDED_AD_UNIT_ID", "\"${rewardedAdUnitId}\"") }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
