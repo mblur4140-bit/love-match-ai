@@ -21,6 +21,12 @@ import android.graphics.Typeface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas as ComposeCanvas
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.rememberAsyncImagePainter
@@ -481,6 +487,25 @@ private fun FeatureCard(emoji: String, title: String, description: String, tint:
 
 
 @Composable
+private fun IllustratedCharacter(isSecond: Boolean) {
+    ComposeCanvas(Modifier.size(66.dp)) {
+        val cx = size.width / 2f
+        val faceY = size.height * .37f
+        val skin = if (isSecond) Color(0xFFFFD8C7) else Color(0xFFFFE0CF)
+        val hair = if (isSecond) Color(0xFF76566A) else Color(0xFF493D58)
+        val clothes = if (isSecond) Color(0xFF9B8ACB) else Color(0xFFE58DAA)
+        drawRoundRect(color = clothes, topLeft = Offset(cx - size.width * .31f, size.height * .57f), size = Size(size.width * .62f, size.height * .48f), cornerRadius = CornerRadius(size.width * .2f))
+        drawCircle(skin, radius = size.width * .27f, center = Offset(cx, faceY))
+        drawArc(color = hair, startAngle = 180f, sweepAngle = 180f, useCenter = true, topLeft = Offset(cx - size.width * .28f, faceY - size.width * .29f), size = Size(size.width * .56f, size.width * .56f))
+        drawCircle(Color(0xFF493D58), radius = size.width * .025f, center = Offset(cx - size.width * .09f, faceY + size.width * .025f))
+        drawCircle(Color(0xFF493D58), radius = size.width * .025f, center = Offset(cx + size.width * .09f, faceY + size.width * .025f))
+        drawCircle(Color(0xFFF1A0A5), radius = size.width * .035f, center = Offset(cx - size.width * .15f, faceY + size.width * .12f))
+        drawCircle(Color(0xFFF1A0A5), radius = size.width * .035f, center = Offset(cx + size.width * .15f, faceY + size.width * .12f))
+        val smile = Path().apply { moveTo(cx - size.width * .07f, faceY + size.width * .13f); quadraticTo(cx, faceY + size.width * .21f, cx + size.width * .07f, faceY + size.width * .13f) }
+        drawPath(smile, Color(0xFF9A5D68), style = Stroke(width = size.width * .025f))
+    }
+}
+@Composable
 private fun QuestionIllustration(index: Int) {
     val scenes = listOf(
         Triple("🗓️", "약속이 바뀐 순간", "🌷"),
@@ -518,14 +543,14 @@ private fun QuestionIllustration(index: Int) {
             horizontalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
-                contentAlignment = Alignment.Center) { Text("🙂", fontSize = 39.sp) }
+                contentAlignment = Alignment.Center) { IllustratedCharacter(false) }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(scene.first, fontSize = 42.sp)
                 Text("마음의 장면", color = Color(0xFF9B7894), fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
             Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
-                contentAlignment = Alignment.Center) { Text("😊", fontSize = 39.sp) }
+                contentAlignment = Alignment.Center) { IllustratedCharacter(true) }
         }
         Text(scene.third, Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp), fontSize = 22.sp)
         Column(Modifier.align(Alignment.BottomStart).padding(start = 17.dp, bottom = 13.dp)) {
