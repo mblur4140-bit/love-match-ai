@@ -65,6 +65,21 @@ begin
 end;
 $$;
 
+create or replace function public.get_my_blocked_members()
+returns table(member_id uuid, nickname text, blocked_at timestamptz)
+language sql
+stable
+security definer
+set search_path = public, auth
+as $
+  select b.blocked_id, coalesce(p.nickname, '탈퇴한 회원'), b.created_at
+    from public.user_blocks b
+    left join public.profiles p on p.id = b.blocked_id
+   where b.blocker_id = auth.uid()
+   order by b.created_at desc
+   limit 200;
+$;
+
 create or replace function public.report_member(
   p_member_id uuid,
   p_reason text,
@@ -200,6 +215,10 @@ as $$
         where (b.blocker_id = t.member_one and b.blocked_id = t.member_two)
            or (b.blocker_id = t.member_two and b.blocked_id = t.member_one)
      )
+     and not exists (
+       select 1 from public.note_thread_hides h
+        where h.user_id = auth.uid() and h.thread_id = t.id
+     )
    order by n.created_at asc
    limit 300;
 $$;
@@ -223,6 +242,10 @@ begin
           where (b.blocker_id = t.member_one and b.blocked_id = t.member_two)
              or (b.blocker_id = t.member_two and b.blocked_id = t.member_one)
        )
+       and not exists (
+         select 1 from public.note_thread_hides h
+          where h.user_id = auth.uid() and h.thread_id = t.id
+       )
   ) then raise exception 'thread_not_found'; end if;
 
   update public.notes n
@@ -240,10 +263,12 @@ $$;
 
 revoke all on function public.block_member(uuid) from public, anon;
 revoke all on function public.unblock_member(uuid) from public, anon;
+revoke all on function public.get_my_blocked_members() from public, anon;
 revoke all on function public.report_member(uuid, text, text, uuid) from public, anon;
 revoke all on function public.hide_note_thread(uuid) from public, anon;
 grant execute on function public.block_member(uuid) to authenticated;
 grant execute on function public.unblock_member(uuid) to authenticated;
+grant execute on function public.get_my_blocked_members() to authenticated;
 grant execute on function public.report_member(uuid, text, text, uuid) to authenticated;
 grant execute on function public.hide_note_thread(uuid) to authenticated;
 grant execute on function public.get_my_note_threads() to authenticated;
