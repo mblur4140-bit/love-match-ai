@@ -103,7 +103,7 @@ fun NoteComposerDialog(
                     label = { Text("전하고 싶은 마음") },
                     supportingText = { Text("${body.length}/1000자") }
                 )
-                Text("새로운 대화는 하루 첫 3회 무료이며, 이후 선택한 쪽지 유형에 따라 포인트가 차감됩니다.", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .62f))
+                Text("신규 대화는 하루 3회 무료이며, 이후 일반 50P · 호감 30P · 특별 100P가 적용됩니다. 기존 대화 답장도 하루 3회 무료이고, 이후에는 쪽지 종류와 관계없이 10P가 차감됩니다.", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .72f))
                 if (insufficient) {
                     HorizontalDivider(color = Lavender)
                     Text("포인트가 부족해요. 작성한 쪽지는 그대로 보관되니 광고를 보고 충전한 뒤 다시 보내세요.",
