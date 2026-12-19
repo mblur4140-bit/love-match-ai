@@ -328,6 +328,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
     var depth by remember { mutableIntStateOf(0) }
     var started by remember { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
+    var currentQuestionIndex by rememberSaveable { mutableIntStateOf(0) }
     val answers = remember { mutableStateMapOf<String, Int>() }
     val questions = remember(depth, started) { LoveDnaEngine.questionsForDepth(depth) }
     val report = remember(answers.toMap(), depth) {
@@ -354,61 +355,65 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
                 Text("검사 깊이를 선택하세요", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("라이트 16문항", "스탠더드 48문항", "딥 분석 96문항").forEachIndexed { i, label ->
-                        FilterChip(selected = depth == i, onClick = { depth = i }, label = { Text(label) })
+                        FilterChip(selected = depth == i, onClick = { depth = i; currentQuestionIndex = 0 }, label = { Text(label) })
                     }
                 }
                 Text("문항이 많을수록 상황별 반응을 더 세밀하게 비교합니다. 정답은 없으니 평소의 나와 가까운 답을 골라주세요.",
                     color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp)
-                Button(onClick = { answers.clear(); showReport = false; started = true }, modifier = Modifier.fillMaxWidth(),
+                Button(onClick = { answers.clear(); currentQuestionIndex = 0; showReport = false; started = true }, modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)) { Text("검사 시작하기") }
             }
         } else if (started && answers.size < questions.size) {
+            val index = currentQuestionIndex.coerceIn(0, questions.lastIndex)
+            val question = questions[index]
+            val selected = answers[question.id] ?: 0
             item {
-                Text("진행률  ${answers.size} / ${questions.size}", color = Rose, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("문항 ${index + 1} / ${questions.size}", color = Rose, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text("응답 ${answers.size}개 완료", color = Color(0xFF807582), fontSize = 12.sp)
+                }
                 LinearProgressIndicator(
-                    progress = { answers.size.toFloat() / questions.size.toFloat() },
+                    progress = { (index + if (selected > 0) 1 else 0).toFloat() / questions.size.toFloat() },
                     modifier = Modifier.fillMaxWidth()
                 )
-            }
-            items(questions.size) { index ->
-                val question = questions[index]
-                val selected = answers[question.id] ?: 0
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("${index + 1}. ${question.prompt}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text(question.context, color = Color(0xFF807582), fontSize = 12.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("${index + 1}. ${question.prompt}", fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
+                        Text(question.context, color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp)
+                        Text("평소의 나와 가까운 쪽을 선택해 주세요.", color = Color(0xFF756B78), fontSize = 12.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             (1..5).forEach { value ->
                                 val label = when (value) {
-                                    1 -> "매우\n왼쪽"
+                                    1 -> "매우\\n왼쪽"
                                     2 -> "왼쪽"
                                     3 -> "중간"
                                     4 -> "오른쪽"
-                                    else -> "매우\n오른쪽"
+                                    else -> "매우\\n오른쪽"
                                 }
-                                FilterChip(
-                                    selected = selected == value,
-                                    onClick = { answers[question.id] = value },
-                                    label = { Text(label, fontSize = 11.sp) }
-                                )
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    RadioButton(selected = selected == value, onClick = { answers[question.id] = value })
+                                    Text(label, fontSize = 10.sp, lineHeight = 12.sp,
+                                        color = if (selected == value) Rose else Color(0xFF756B78),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                }
                             }
                         }
-                        Text("① ${question.leftChoice}", color = Color(0xFF756B78), fontSize = 12.sp)
-                        Text("⑤ ${question.rightChoice}", color = Color(0xFF756B78), fontSize = 12.sp)
+                        HorizontalDivider(color = Color(0xFFF1E8ED))
+                        Text("① ${question.leftChoice}", color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 18.sp)
+                        Text("⑤ ${question.rightChoice}", color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 18.sp)
                     }
                 }
-            }
-            item {
-                Button(
-                    onClick = { if (answers.size == questions.size) started = false },
-                    enabled = answers.size == questions.size,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
-                ) { Text("분석 결과 보기") }
-                Text("모든 문항에 답하면 결과를 확인할 수 있어요.", color = Color(0xFF807582), fontSize = 12.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = { currentQuestionIndex = (index - 1).coerceAtLeast(0) },
+                        enabled = index > 0, modifier = Modifier.weight(1f), shape = RoundedCornerShape(15.dp)) { Text("이전") }
+                    Button(onClick = { if (selected > 0 && index < questions.lastIndex) currentQuestionIndex = index + 1 },
+                        enabled = selected > 0 && index < questions.lastIndex,
+                        modifier = Modifier.weight(1f), shape = RoundedCornerShape(15.dp)) { Text("다음 문항") }
+                }
+                Text("답변은 검사 중 자동으로 유지됩니다. 마지막 답변을 선택하면 분석 준비 화면으로 이동합니다.",
+                    color = Color(0xFF807582), fontSize = 11.sp, lineHeight = 16.sp)
             }
         } else if (started) {
             item {
@@ -417,6 +422,10 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
                         Text("🌷  잠시, 당신의 마음을 바라보세요", color = Rose, fontWeight = FontWeight.Bold)
                         Text("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다.", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
                         Text("검사 결과는 당신을 규정하는 이름표가 아니라, 스스로를 이해하기 위한 작은 거울입니다.", color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 20.sp)
+                        OutlinedButton(onClick = {
+                            answers.remove(questions.last().id)
+                            currentQuestionIndex = questions.lastIndex
+                        }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("답변 다시 살펴보기") }
                         Button(onClick = { started = false; showReport = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("나의 이야기 만나기") }
                     }
                 }
@@ -523,7 +532,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, onReportReady: (Love
                 }
             }
             item {
-                Button(onClick = { answers.clear(); started = false; showReport = false; depth = 0 },
+                Button(onClick = { answers.clear(); currentQuestionIndex = 0; started = false; showReport = false; depth = 0 },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                     Text("다시 검사하기")
                 }
