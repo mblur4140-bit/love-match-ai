@@ -3,6 +3,7 @@ package com.lovematchai
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,8 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
 private data class NoteThreadSummary(
     val id: String,
@@ -283,7 +286,10 @@ private fun NoteThreadDialog(
     var reportReason by remember { mutableStateOf("harassment") }
     var reportDetails by remember { mutableStateOf("") }
     var safetyBusy by remember { mutableStateOf(false) }
+    var showSafetyMenu by remember { mutableStateOf(false) }
+    var showBlockConfirm by remember { mutableStateOf(false) }
     var idempotencyKey by remember { mutableStateOf(UUID.randomUUID().toString()) }
+    val listState = rememberLazyListState()
 
     suspend fun refresh() {
         NoteInboxApi.markRead(connection, thread.id)
@@ -295,132 +301,215 @@ private fun NoteThreadDialog(
             .onFailure { status = it.message ?: "대화 내용을 불러오지 못했습니다." }
         loading = false
     }
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+    }
 
-    AlertDialog(
-        onDismissRequest = { if (!sending) onDismiss() },
-        title = { Text("💌 ${thread.partnerName}님과의 편지") },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                if (loading) CircularProgressIndicator()
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        enabled = !safetyBusy,
-                        onClick = {
-                            safetyBusy = true
-                            scope.launch {
-                                try {
-                                    NoteInboxApi.block(connection, thread.partnerId)
-                                    status = "회원을 차단했습니다. 서로의 프로필과 쪽지 접근이 제한됩니다."
-                                    onDismiss()
-                                } catch (error: Exception) {
-                                    status = error.message ?: "차단하지 못했습니다."
-                                } finally { safetyBusy = false }
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) { Text("차단") }
-                    OutlinedButton(
-                        enabled = !safetyBusy,
-                        onClick = { showReportDialog = true },
-                        modifier = Modifier.weight(1f)
-                    ) { Text("신고") }
+    Dialog(
+        onDismissRequest = { if (!sending && !safetyBusy) onDismiss() },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.94f).padding(horizontal = 10.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp
+        ) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.size(46.dp),
+                        shape = RoundedCornerShape(17.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                            Text(thread.partnerName.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                        }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(thread.partnerName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                        Text("서로의 마음을 존중하는 대화를 나눠보세요", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(onClick = onDismiss, enabled = !sending) { Text("닫기") }
                 }
-                OutlinedButton(
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Text("대화 안전 관리", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Box {
+                        TextButton(onClick = { showSafetyMenu = true }, enabled = !safetyBusy) {
+                            Text(if (safetyBusy) "처리 중..." else "관리 메뉴  ▾")
+                        }
+                        DropdownMenu(expanded = showSafetyMenu, onDismissRequest = { showSafetyMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text("회원 차단") },
+                                onClick = { showSafetyMenu = false; showBlockConfirm = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("회원 신고") },
+                                onClick = { showSafetyMenu = false; showReportDialog = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("대화 숨기기") },
+                                onClick = {
+                                    showSafetyMenu = false
+                                    safetyBusy = true
+                                    scope.launch {
+                                        try {
+                                            NoteInboxApi.hide(connection, thread.id)
+                                            onDismiss()
+                                        } catch (error: Exception) {
+                                            status = error.message ?: "대화를 숨기지 못했습니다."
+                                        } finally { safetyBusy = false }
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+                if (status.isNotBlank()) {
+                    Text(status, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                }
+                if (loading) {
+                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else if (messages.isEmpty()) {
+                    Box(Modifier.fillMaxWidth().weight(1f).padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        Text("첫 편지를 기다리고 있어요. 따뜻한 한마디로 대화를 이어가 보세요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    }
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(messages, key = { it.id }) { note ->
+                            val mine = note.senderId.isNotBlank() && note.senderId != thread.partnerId
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(0.86f),
+                                    horizontalAlignment = if (mine) androidx.compose.ui.Alignment.End else androidx.compose.ui.Alignment.Start,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(if (mine) "나" else thread.partnerName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Card(
+                                        shape = RoundedCornerShape(
+                                            topStart = 18.dp, topEnd = 18.dp,
+                                            bottomStart = if (mine) 18.dp else 5.dp,
+                                            bottomEnd = if (mine) 5.dp else 18.dp
+                                        ),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                                        )
+                                    ) {
+                                        Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Text(note.body, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                                            Text(note.createdAt.replace("T", " ").take(16), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    Modifier.fillMaxWidth().imePadding().padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    if (insufficient) {
+                        Text("답장 내용은 보존되어 있습니다. 포인트를 충전한 뒤 다시 보내세요.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                        OutlinedButton(onClick = { showWallet = !showWallet }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (showWallet) "포인트 충전 접기" else "광고 보고 포인트 충전하기")
+                        }
+                        if (showWallet) PointWalletCard(connection)
+                    }
+                    OutlinedTextField(
+                        value = reply,
+                        onValueChange = { reply = it.take(1000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2,
+                        maxLines = 5,
+                        label = { Text("마음을 담아 답장하기") },
+                        supportingText = { Text("${reply.length}/1000자") }
+                    )
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("하루 첫 3회 무료 · 이후 1회 10P", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("답장은 쪽지 종류와 관계없이 동일한 요금이 적용됩니다.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Button(
+                            enabled = !sending && reply.isNotBlank() && !loading,
+                            onClick = {
+                                sending = true
+                                status = ""
+                                scope.launch {
+                                    try {
+                                        NoteSendApi.send(connection, thread.partnerId, reply.trim(), "standard", idempotencyKey)
+                                        reply = ""
+                                        idempotencyKey = UUID.randomUUID().toString()
+                                        insufficient = false
+                                        showWallet = false
+                                        refresh()
+                                        status = "답장을 보냈습니다."
+                                    } catch (error: Exception) {
+                                        val reason = error.message.orEmpty()
+                                        if (reason.contains("insufficient_points", ignoreCase = true)) {
+                                            insufficient = true
+                                            status = "포인트가 부족합니다."
+                                        } else status = reason
+                                    } finally { sending = false }
+                                }
+                            }
+                        ) { Text(if (sending) "전송 중..." else "보내기") }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showBlockConfirm) {
+        AlertDialog(
+            onDismissRequest = { if (!safetyBusy) showBlockConfirm = false },
+            title = { Text("이 회원을 차단할까요?") },
+            text = { Text("차단하면 서로의 프로필과 쪽지 접근이 제한됩니다. 필요하면 차단 회원 관리에서 해제할 수 있습니다.") },
+            confirmButton = {
+                Button(
                     enabled = !safetyBusy,
                     onClick = {
                         safetyBusy = true
                         scope.launch {
                             try {
-                                NoteInboxApi.hide(connection, thread.id)
+                                NoteInboxApi.block(connection, thread.partnerId)
+                                showBlockConfirm = false
                                 onDismiss()
                             } catch (error: Exception) {
-                                status = error.message ?: "대화를 숨기지 못했습니다."
+                                status = error.message ?: "차단하지 못했습니다."
                             } finally { safetyBusy = false }
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("이 대화를 쪽지함에서 숨기기") }
-                messages.forEach { note ->
-                    val mine = note.senderId.isNotBlank() && note.senderId != thread.partnerId
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = if (mine) Lavender else MaterialTheme.colorScheme.surfaceVariant),
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(if (mine) "나" else thread.partnerName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                            Text(note.body, color = MaterialTheme.colorScheme.onSurface)
-                            Text(note.createdAt.replace("T", " ").take(16), color = Ink.copy(alpha = .55f), style = MaterialTheme.typography.labelSmall)
-                        }
                     }
-                }
-                OutlinedTextField(
-                    value = reply,
-                    onValueChange = { reply = it.take(1000) },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 3,
-                    maxLines = 6,
-                    label = { Text("답장 작성") },
-                    supportingText = { Text("${reply.length}/1000자") }
-                )
-                Text(
-                    "답장 요금 · 하루 첫 3회 무료 · 이후 1회당 10P",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                if (insufficient) {
-                    Text(
-                        "답장 내용은 보존되어 있습니다. 포인트를 충전한 뒤 다시 보내세요.",
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    OutlinedButton(
-                        onClick = { showWallet = !showWallet },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text(if (showWallet) "포인트 충전 접기" else "광고 보고 포인트 충전하기") }
-                    if (showWallet) PointWalletCard(connection)
-                }
-                if (status.isNotBlank()) Text(status, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-            }
-        },
-        confirmButton = {
-            Button(
-                enabled = !sending && reply.isNotBlank(),
-                onClick = {
-                    sending = true
-                    status = ""
-                    scope.launch {
-                        try {
-                            NoteSendApi.send(connection, thread.partnerId, reply.trim(), "standard", idempotencyKey)
-                            reply = ""
-                            idempotencyKey = UUID.randomUUID().toString()
-                            insufficient = false
-                            showWallet = false
-                            refresh()
-                            status = "답장을 보냈습니다."
-                        } catch (error: Exception) {
-                            val reason = error.message.orEmpty()
-                            if (reason.contains("insufficient_points", ignoreCase = true)) {
-                                insufficient = true
-                                status = "포인트가 부족합니다."
-                            } else status = reason
-                        } finally { sending = false }
-                    }
-                }
-            ) { Text(if (sending) "전송 중..." else "답장 보내기") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !sending) { Text("닫기") } }
-    )
+                ) { Text("차단하기") }
+            },
+            dismissButton = { TextButton(onClick = { showBlockConfirm = false }, enabled = !safetyBusy) { Text("취소") } }
+        )
+    }
     if (showReportDialog) {
         AlertDialog(
             onDismissRequest = { if (!safetyBusy) showReportDialog = false },
             title = { Text("회원 신고") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("신고 사유를 선택해 주세요. 신고 내용은 운영 검토를 위해 서버에 안전하게 기록됩니다.")
                     listOf(
                         "harassment" to "괴롭힘·불쾌한 연락",
@@ -460,9 +549,7 @@ private fun NoteThreadDialog(
                     }
                 ) { Text(if (safetyBusy) "접수 중..." else "신고 접수") }
             },
-            dismissButton = {
-                TextButton(onClick = { showReportDialog = false }, enabled = !safetyBusy) { Text("취소") }
-            }
+            dismissButton = { TextButton(onClick = { showReportDialog = false }, enabled = !safetyBusy) { Text("취소") } }
         )
     }
 }
