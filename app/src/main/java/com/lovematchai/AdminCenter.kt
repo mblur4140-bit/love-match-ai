@@ -63,7 +63,7 @@ internal object CloudAdminApi {
     suspend fun announcements(c: SupabaseConnection): JSONArray = JSONArray(rpc(c, "admin_list_announcements"))
     suspend fun saveAnnouncement(c: SupabaseConnection, id: String?, title: String, body: String, category: String, publish: Boolean, pin: Boolean) {
         rpc(c, "admin_save_announcement", JSONObject()
-            .put("p_id", id?.let { it })
+            .put("p_id", id ?: JSONObject.NULL)
             .put("p_title", title).put("p_body", body).put("p_category", category)
             .put("p_publish", publish).put("p_pin", pin))
     }
