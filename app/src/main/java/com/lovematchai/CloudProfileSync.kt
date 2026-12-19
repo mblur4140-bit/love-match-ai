@@ -1,8 +1,12 @@
 package com.lovematchai
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
-import java.io.File
+import androidx.exifinterface.media.ExifInterface
+import java.io.ByteArrayOutputStream
 import java.util.UUID
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -100,6 +104,47 @@ internal object CloudProfileApi {
             } finally { http.disconnect() }
         }
 
+    private fun compressProfilePhoto(context: Context, uri: Uri): ByteArray {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            ?: throw IllegalStateException("사진 파일을 읽을 수 없습니다.")
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "지원하는 이미지 파일을 선택해 주세요." }
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1600) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample; inPreferredConfig = Bitmap.Config.ARGB_8888 }
+        val decoded = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+            ?: throw IllegalStateException("사진을 이미지로 변환하지 못했습니다.")
+        val orientation = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                ExifInterface(stream).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            } ?: ExifInterface.ORIENTATION_NORMAL
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.setScale(-1f, 1f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.setRotate(180f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.setScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.setRotate(90f); matrix.postScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.setRotate(90f)
+            ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.setRotate(270f); matrix.postScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(270f)
+        }
+        var bitmap = if (orientation == ExifInterface.ORIENTATION_NORMAL || orientation == ExifInterface.ORIENTATION_UNDEFINED) decoded else Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true).also { if (it !== decoded) decoded.recycle() }
+        repeat(12) {
+            for (quality in listOf(88, 82, 76, 70, 64, 58, 52)) {
+                val output = ByteArrayOutputStream()
+                bitmap.compress(Bitmap.CompressFormat.JPEG, quality, output)
+                val bytes = output.toByteArray()
+                if (bytes.size <= 300 * 1024) { bitmap.recycle(); return bytes }
+            }
+            if (maxOf(bitmap.width, bitmap.height) <= 640) { bitmap.recycle(); throw IllegalStateException("사진을 300KB 이하로 줄이지 못했습니다. 다른 사진을 선택해 주세요.") }
+            val smaller = Bitmap.createScaledBitmap(bitmap, (bitmap.width * 0.82f).toInt().coerceAtLeast(1), (bitmap.height * 0.82f).toInt().coerceAtLeast(1), true)
+            bitmap.recycle()
+            bitmap = smaller
+        }
+        bitmap.recycle()
+        throw IllegalStateException("사진 용량을 줄이지 못했습니다. 다른 사진을 선택해 주세요.")
+    }
     suspend fun uploadPhoto(connection: SupabaseConnection, context: Context, photoUri: String): String {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
@@ -110,14 +155,9 @@ internal object CloudProfileApi {
         } else null
 
         val uri = Uri.parse(photoUri)
-        val photoBytes = if (uri.scheme == "file") {
-            File(uri.path ?: throw IllegalStateException("사진 파일 경로가 없습니다.")).readBytes()
-        } else {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: throw IllegalStateException("사진 파일을 읽을 수 없습니다.")
-        }
+        val photoBytes = withContext(Dispatchers.IO) { compressProfilePhoto(context, uri) }
         require(photoBytes.isNotEmpty() && photoBytes.size <= 300 * 1024) {
-            "프로필 사진은 300KB 이하만 업로드할 수 있습니다."
+            "프로필 사진을 300KB 이하로 변환하지 못했습니다."
         }
 
         val objectPath = "$id/${UUID.randomUUID()}.jpg"
