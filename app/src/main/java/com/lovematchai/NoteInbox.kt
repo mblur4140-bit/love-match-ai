@@ -92,6 +92,22 @@ private object NoteInboxApi {
     suspend fun markRead(session: SupabaseConnection, threadId: String) {
         rpc(session, "mark_notes_read", JSONObject().put("p_thread_id", threadId))
     }
+
+    suspend fun block(session: SupabaseConnection, memberId: String) {
+        rpc(session, "block_member", JSONObject().put("p_member_id", memberId))
+    }
+
+    suspend fun report(session: SupabaseConnection, memberId: String, threadId: String, reason: String, details: String) {
+        rpc(session, "report_member", JSONObject()
+            .put("p_member_id", memberId)
+            .put("p_thread_id", threadId)
+            .put("p_reason", reason)
+            .put("p_details", details))
+    }
+
+    suspend fun hide(session: SupabaseConnection, threadId: String) {
+        rpc(session, "hide_note_thread", JSONObject().put("p_thread_id", threadId))
+    }
 }
 
 @Composable
@@ -176,6 +192,10 @@ private fun NoteThreadDialog(
     var sending by remember { mutableStateOf(false) }
     var insufficient by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
+    var showReportDialog by remember { mutableStateOf(false) }
+    var reportReason by remember { mutableStateOf("harassment") }
+    var reportDetails by remember { mutableStateOf("") }
+    var safetyBusy by remember { mutableStateOf(false) }
     var idempotencyKey by remember { mutableStateOf(UUID.randomUUID().toString()) }
 
     suspend fun refresh() {
@@ -198,6 +218,44 @@ private fun NoteThreadDialog(
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 if (loading) CircularProgressIndicator()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(
+                        enabled = !safetyBusy,
+                        onClick = {
+                            safetyBusy = true
+                            scope.launch {
+                                try {
+                                    NoteInboxApi.block(connection, thread.partnerId)
+                                    status = "회원을 차단했습니다. 서로의 프로필과 쪽지 접근이 제한됩니다."
+                                    onDismiss()
+                                } catch (error: Exception) {
+                                    status = error.message ?: "차단하지 못했습니다."
+                                } finally { safetyBusy = false }
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("차단") }
+                    OutlinedButton(
+                        enabled = !safetyBusy,
+                        onClick = { showReportDialog = true },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("신고") }
+                    OutlinedButton(
+                        enabled = !safetyBusy,
+                        onClick = {
+                            safetyBusy = true
+                            scope.launch {
+                                try {
+                                    NoteInboxApi.hide(connection, thread.id)
+                                    onDismiss()
+                                } catch (error: Exception) {
+                                    status = error.message ?: "대화를 숨기지 못했습니다."
+                                } finally { safetyBusy = false }
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("대화 숨기기") }
+                }
                 messages.forEach { note ->
                     val mine = note.senderId.isNotBlank() && note.senderId != thread.partnerId
                     Card(
@@ -254,4 +312,54 @@ private fun NoteThreadDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !sending) { Text("닫기") } }
     )
+    if (showReportDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!safetyBusy) showReportDialog = false },
+            title = { Text("회원 신고") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("신고 사유를 선택해 주세요. 신고 내용은 운영 검토를 위해 서버에 안전하게 기록됩니다.")
+                    listOf(
+                        "harassment" to "괴롭힘·불쾌한 연락",
+                        "spam" to "광고·스팸",
+                        "fake_profile" to "허위 프로필",
+                        "inappropriate_content" to "부적절한 콘텐츠",
+                        "other" to "기타"
+                    ).forEach { (value, label) ->
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            RadioButton(selected = reportReason == value, onClick = { reportReason = value })
+                            Text(label)
+                        }
+                    }
+                    OutlinedTextField(
+                        value = reportDetails,
+                        onValueChange = { reportDetails = it.take(1000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2,
+                        label = { Text("상세 내용 (선택)") }
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = !safetyBusy,
+                    onClick = {
+                        safetyBusy = true
+                        scope.launch {
+                            try {
+                                NoteInboxApi.report(connection, thread.partnerId, thread.id, reportReason, reportDetails)
+                                showReportDialog = false
+                                status = "신고가 접수되었습니다. 검토하겠습니다."
+                            } catch (error: Exception) {
+                                status = error.message ?: "신고를 접수하지 못했습니다."
+                            } finally { safetyBusy = false }
+                        }
+                    }
+                ) { Text(if (safetyBusy) "접수 중..." else "신고 접수") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showReportDialog = false }, enabled = !safetyBusy) { Text("취소") }
+            }
+        )
+    }
 }
