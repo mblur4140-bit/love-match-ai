@@ -176,19 +176,17 @@ fun PointWalletCard(connection: SupabaseConnection) {
                                 loadAd(userId)
                             }
                         }
+                        val adsBefore = wallet?.adsWatchedToday ?: 0
                         ad.show(context as android.app.Activity) {
                             scope.launch {
                                 message = "광고 완료 확인 중... 포인트 지급을 서버에서 확인하고 있습니다."
                                 var confirmed = false
-                                repeat(8) {
+                                for (attempt in 1..8) {
                                     delay(1500)
                                     runCatching { refreshWallet() }
-                                    if ((wallet?.adsWatchedToday ?: 0) > (wallet?.adsWatchedToday ?: 0) - 1) {
-                                        // Balance is authoritative; the SSV callback may arrive shortly after the client reward callback.
-                                    }
-                                    if ((wallet?.adsRemainingToday ?: 5) < 5) {
+                                    if ((wallet?.adsWatchedToday ?: 0) > adsBefore) {
                                         confirmed = true
-                                        return@repeat
+                                        break
                                     }
                                 }
                                 rewardPending = false
