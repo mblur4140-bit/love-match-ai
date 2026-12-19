@@ -31,11 +31,12 @@ private data class DiscoverableMember(
     val photoPath: String?,
     val allowMessages: Boolean,
     val similarity: Int?,
-    val assessmentLevel: Int
+    val assessmentLevel: Int,
+    val selfKnowledgeLevel: Int
 )
 
 private object MemberDiscoveryApi {
-    suspend fun load(connection: SupabaseConnection, minimumLevel: Int): List<DiscoverableMember> =
+    suspend fun load(connection: SupabaseConnection, minimumCoreLevel: Int, minimumMatchScore: Int): List<DiscoverableMember> =
         withContext(Dispatchers.IO) {
             val http = (URL(connection.baseUrl.trimEnd('/') +
                 "/rest/v1/rpc/get_discoverable_profiles").openConnection() as HttpURLConnection).apply {
@@ -49,7 +50,7 @@ private object MemberDiscoveryApi {
             }
             try {
                 http.outputStream.use {
-                    it.write(JSONObject().put("result_limit", 30).put("minimum_partner_level", minimumLevel.coerceIn(1, 3)).toString().toByteArray(Charsets.UTF_8))
+                    it.write(JSONObject().put("result_limit", 30).put("minimum_core_level", minimumCoreLevel.coerceIn(1, 3)).put("minimum_match_score", minimumMatchScore.coerceIn(60, 100)).toString().toByteArray(Charsets.UTF_8))
                 }
                 val status = http.responseCode
                 val response = (if (status in 200..299) http.inputStream else http.errorStream)
@@ -76,7 +77,8 @@ private object MemberDiscoveryApi {
                         photoPath = row.optString("avatar_url").takeIf { it.isNotBlank() },
                         allowMessages = row.optBoolean("allow_messages", true),
                         similarity = score,
-                        assessmentLevel = row.optInt("love_assessment_level", 1).coerceIn(1, 3)
+                        assessmentLevel = row.optInt("love_assessment_level", 0).coerceIn(0, 3),
+                        selfKnowledgeLevel = row.optInt("core_assessment_level", 0).coerceIn(0, 3)
                     )
                 }
             } finally {
@@ -118,7 +120,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     var loaded by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("서버가 공개 범위, 궁합 기준, 양방향 차단 여부를 확인한 회원만 표시합니다.") }
     var selectedMember by remember { mutableStateOf<DiscoverableMember?>(null) }
-    var minimumPartnerLevel by rememberSaveable { mutableIntStateOf(1) }
+    var minimumCoreLevel by rememberSaveable { mutableIntStateOf(1) }
+    var minimumMatchScore by rememberSaveable { mutableIntStateOf(80) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -145,14 +148,22 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     Text("회원 둘러보기 · 서로의 선택을 존중해요", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Text("상대방의 최소 검사 레벨", style = MaterialTheme.typography.titleSmall)
-            Text("선택한 레벨 이상으로 연인 성향 검사를 완료한 회원을 찾아요. 레벨은 사람의 우열이 아니라 검사 깊이를 뜻합니다.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                (1..3).forEach { level ->
-                    FilterChip(selected = minimumPartnerLevel == level, onClick = { minimumPartnerLevel = level; loaded = false; members = emptyList() }, label = { Text("LEVEL $level") })
+            Text("내가 원하는 최소 궁합 점수", style = MaterialTheme.typography.titleSmall)
+            Text("선택한 점수 이상으로 분석된 회원을 우선해서 보여드려요.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(60, 70, 80, 90, 95).forEach { score ->
+                    FilterChip(selected = minimumMatchScore == score, onClick = { minimumMatchScore = score; loaded = false; members = emptyList() }, label = { Text("$score점") })
                 }
             }
-            Text("LEVEL 1 기본 · LEVEL 2 심화 · LEVEL 3 정밀", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Divider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text("상대방의 자기이해 레벨", style = MaterialTheme.typography.titleSmall)
+            Text("나를 알아가는 검사를 선택한 레벨 이상 완료한 회원을 찾아요. 레벨은 사람의 우열이 아니라 자기탐색의 깊이를 뜻합니다.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                (1..3).forEach { level ->
+                    FilterChip(selected = minimumCoreLevel == level, onClick = { minimumCoreLevel = level; loaded = false; members = emptyList() }, label = { Text("LEVEL $level") })
+                }
+            }
+            Text("LEVEL 1 기본 · LEVEL 2 심화 · LEVEL 3 깊이 있는 자기이해", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
             Text(
                 "공개 범위와 궁합 기준, 차단 설정을 서버에서 확인한 프로필만 안전하게 보여드립니다.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -164,7 +175,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     loading = true
                     scope.launch {
                         try {
-                            members = MemberDiscoveryApi.load(connection, minimumPartnerLevel)
+                            members = MemberDiscoveryApi.load(connection, minimumCoreLevel, minimumMatchScore)
                             loaded = true
                             message = if (members.isEmpty())
                                 "현재 추천 가능한 회원이 없습니다. 공개 설정과 성향검사 결과의 서버 매칭 분석이 준비된 회원부터 이곳에 표시됩니다."
@@ -202,7 +213,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             MemberAvatar(connection, member, faces[member.avatarStyle])
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium)
-                                Text("연인 검사 LEVEL ${member.assessmentLevel} 완료", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                Text("자기이해 LEVEL ${member.selfKnowledgeLevel} 완료", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                if (member.assessmentLevel > 0) Text("연인 성향 LEVEL ${member.assessmentLevel} 완료", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(if (member.photoPath != null) "사진 프로필" else "나만의 캐릭터 프로필", style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
