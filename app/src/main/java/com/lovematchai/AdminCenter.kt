@@ -60,6 +60,16 @@ internal object CloudAdminApi {
         JSONArray(rpc(c, "admin_list_audit_logs", JSONObject().put("p_limit", 100)))
     suspend fun supportUnreadSummary(c: SupabaseConnection): JSONObject =
         JSONObject(rpc(c, "support_unread_summary"))
+    suspend fun announcements(c: SupabaseConnection): JSONArray = JSONArray(rpc(c, "admin_list_announcements"))
+    suspend fun saveAnnouncement(c: SupabaseConnection, id: String?, title: String, body: String, category: String, publish: Boolean, pin: Boolean) {
+        rpc(c, "admin_save_announcement", JSONObject()
+            .put("p_id", id?.let { it })
+            .put("p_title", title).put("p_body", body).put("p_category", category)
+            .put("p_publish", publish).put("p_pin", pin))
+    }
+    suspend fun deleteAnnouncement(c: SupabaseConnection, id: String) {
+        rpc(c, "admin_delete_announcement", JSONObject().put("p_id", id))
+    }
     suspend fun supportTickets(c: SupabaseConnection, status: String = "all"): JSONArray =
         JSONArray(rpc(c, "admin_list_support_tickets", JSONObject().put("p_status", status)))
     suspend fun supportMessages(c: SupabaseConnection, id: String): JSONArray =
@@ -99,6 +109,13 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var reports by remember { mutableStateOf<JSONArray?>(null) }
     var auditLogs by remember { mutableStateOf<JSONArray?>(null) }
     var supportTickets by remember { mutableStateOf<JSONArray?>(null) }
+    var announcements by remember { mutableStateOf<JSONArray?>(null) }
+    var announcementId by remember { mutableStateOf<String?>(null) }
+    var announcementTitle by remember { mutableStateOf("") }
+    var announcementBody by remember { mutableStateOf("") }
+    var announcementCategory by remember { mutableStateOf("notice") }
+    var announcementPublish by remember { mutableStateOf(false) }
+    var announcementPin by remember { mutableStateOf(false) }
     var supportUnread by remember { mutableIntStateOf(0) }
     var supportPending by remember { mutableIntStateOf(0) }
     var selectedSupportTicket by remember { mutableStateOf<JSONObject?>(null) }
@@ -135,6 +152,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "신고") reports = CloudAdminApi.reports(connection)
                 if (page == "활동 기록") auditLogs = CloudAdminApi.auditLogs(connection)
                 if (page == "고객센터") supportTickets = CloudAdminApi.supportTickets(connection)
+                if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
                 message = "운영 데이터가 최신 상태입니다."
             } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
             finally { busy = false }
@@ -174,10 +192,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
+                listOf("현황", "신고", "고객센터", "공지사항", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { item ->
                     FilterChip(selected = page == item, onClick = {
                         page = item
-                        if (item == "회원" || item == "신고" || item == "활동 기록" || item == "고객센터") { selectedSupportTicket = null; refresh() }
+                        if (item == "회원" || item == "신고" || item == "활동 기록" || item == "고객센터" || item == "공지사항") { selectedSupportTicket = null; refresh() }
                     }, label = { Text(if (item == "고객센터" && supportPending > 0) "고객센터 · $supportPending" else item) })
                 }
             }
@@ -407,6 +425,78 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         }
                     }
                 }
+            }
+            "공지사항" -> {
+                item {
+                    Text("공지사항 관리", fontWeight = FontWeight.Bold)
+                    Text("회원에게 전달할 소식과 점검 안내를 작성하고 게시 상태를 관리합니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                }
+                item {
+                    OutlinedTextField(value = announcementTitle, onValueChange = { announcementTitle = it.take(100) }, label = { Text("공지 제목 (최대 100자)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                }
+                item {
+                    OutlinedTextField(value = announcementBody, onValueChange = { announcementBody = it.take(5000) }, label = { Text("공지 내용") }, modifier = Modifier.fillMaxWidth(), minLines = 4)
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf("notice" to "일반", "update" to "업데이트", "event" to "이벤트", "maintenance" to "점검").forEach { (v, label) ->
+                            FilterChip(selected = announcementCategory == v, onClick = { announcementCategory = v }, label = { Text(label) })
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Row { Checkbox(checked = announcementPublish, onCheckedChange = { announcementPublish = it }); Text("즉시 게시", modifier = Modifier.padding(top = 12.dp)) }
+                        Row { Checkbox(checked = announcementPin, onCheckedChange = { announcementPin = it }); Text("상단 고정", modifier = Modifier.padding(top = 12.dp)) }
+                    }
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            scope.launch {
+                                busy = true
+                                try {
+                                    CloudAdminApi.saveAnnouncement(connection, announcementId, announcementTitle.trim(), announcementBody.trim(), announcementCategory, announcementPublish, announcementPin)
+                                    announcementId = null; announcementTitle = ""; announcementBody = ""; announcementCategory = "notice"; announcementPublish = false; announcementPin = false
+                                    announcements = CloudAdminApi.announcements(connection)
+                                    message = "공지사항을 저장했습니다."
+                                } catch (e: Exception) { message = e.message ?: "공지 저장 실패" }
+                                finally { busy = false }
+                            }
+                        }, enabled = !busy && announcementTitle.trim().length >= 2 && announcementBody.trim().isNotEmpty()) { Text(if (announcementId == null) "공지 저장" else "공지 수정 저장") }
+                        if (announcementId != null) OutlinedButton(onClick = { announcementId = null; announcementTitle = ""; announcementBody = ""; announcementPublish = false; announcementPin = false }) { Text("작성 취소") }
+                    }
+                }
+                item { Text("등록된 공지", fontWeight = FontWeight.Bold) }
+                items((0 until (announcements?.length() ?: 0)).mapNotNull { announcements?.optJSONObject(it) }) { notice ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(notice.optString("title"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                Text(if (notice.optBoolean("is_published")) "게시 중" else "임시저장", color = Rose, style = MaterialTheme.typography.labelSmall)
+                            }
+                            Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "점검"; else -> "일반 공지" } + if (notice.optBoolean("is_pinned")) " · 상단 고정" else "", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.labelSmall)
+                            Text(notice.optString("body"), color = Ink.copy(alpha = .78f), maxLines = 3, style = MaterialTheme.typography.bodySmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = {
+                                    announcementId = notice.optString("id")
+                                    announcementTitle = notice.optString("title")
+                                    announcementBody = notice.optString("body")
+                                    announcementCategory = notice.optString("category", "notice")
+                                    announcementPublish = notice.optBoolean("is_published")
+                                    announcementPin = notice.optBoolean("is_pinned")
+                                }) { Text("수정") }
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        try { CloudAdminApi.deleteAnnouncement(connection, notice.optString("id")); announcements = CloudAdminApi.announcements(connection); message = "공지를 삭제했습니다." }
+                                        catch (e: Exception) { message = e.message ?: "공지 삭제 실패" }
+                                        finally { busy = false }
+                                    }
+                                }, enabled = !busy) { Text("삭제") }
+                            }
+                        }
+                    }
+                }
+                if (announcements?.length() == 0) item { Text("등록된 공지가 없습니다.", color = Ink.copy(alpha = .6f)) }
             }
             "활동 기록" -> {
                 item {
