@@ -80,16 +80,35 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     var message by remember { mutableStateOf("서버가 공개 범위, 궁합 기준, 양방향 차단 여부를 확인한 회원만 표시합니다.") }
     var selectedMember by remember { mutableStateOf<DiscoverableMember?>(null) }
 
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
         Column(
-            Modifier.fillMaxWidth().padding(17.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("💞 회원 둘러보기", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(15.dp)
+                ) {
+                    Text("♡", Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        style = MaterialTheme.typography.headlineSmall)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("마음이 닿을 수 있는 사람들", style = MaterialTheme.typography.titleLarge)
+                    Text("회원 둘러보기 · 서로의 선택을 존중해요", style = MaterialTheme.typography.bodySmall)
+                }
+            }
             Text(
-                "상대방의 공개 설정을 존중하는 안전한 회원 탐색입니다. 서버가 허용한 프로필 정보만 받아옵니다.",
-                style = MaterialTheme.typography.bodySmall,
-                color = Ink.copy(alpha = .72f)
+                "공개 범위와 궁합 기준, 차단 설정을 서버에서 확인한 프로필만 안전하게 보여드립니다.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Button(
                 enabled = !loading,
@@ -100,7 +119,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             members = MemberDiscoveryApi.load(connection)
                             loaded = true
                             message = if (members.isEmpty())
-                                "현재 공개된 회원이 없어요. 새로운 인연이 등록되면 이곳에서 만날 수 있습니다."
+                                "아직 공개된 회원이 없어요. 새로운 인연이 등록되면 이곳에서 만날 수 있습니다."
                             else "${members.size}명의 공개 프로필을 불러왔습니다."
                         } catch (e: Exception) {
                             message = e.message ?: "회원 목록을 불러오지 못했습니다."
@@ -109,43 +128,67 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         }
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(if (loading) "회원 확인 중..." else if (loaded) "회원 목록 새로고침" else "공개된 회원 찾아보기") }
-
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                contentPadding = PaddingValues(vertical = 13.dp)
+            ) {
+                Text(if (loading) "회원 확인 중..." else if (loaded) "새로고침" else "공개된 회원 만나보기")
+            }
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(message, color = Ink.copy(alpha = .78f), style = MaterialTheme.typography.bodySmall)
-
+            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall)
             members.forEach { member ->
-                HorizontalDivider(color = Lavender)
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(member.nickname, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        if (member.similarity != null) {
-                            Text("궁합 참고 ${member.similarity}%", color = Rose, fontWeight = FontWeight.Bold)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(member.nickname, style = MaterialTheme.typography.titleMedium)
+                                Text("서로를 알아가는 첫걸음", style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (member.similarity != null) {
+                                Surface(color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = RoundedCornerShape(50.dp)) {
+                                    Text("궁합 참고 ${member.similarity}%",
+                                        Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
                         }
-                    }
-                    if (member.introduction.isNotBlank()) {
-                        Text(member.introduction, color = Ink.copy(alpha = .82f), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    if (member.interests.isNotEmpty()) {
-                        Text(member.interests.joinToString(" · "), color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
-                    }
-                    Text(
-                        if (member.allowMessages) "쪽지 수신 허용 회원" else "쪽지 수신을 받지 않는 회원",
-                        color = if (member.allowMessages) Rose else Ink.copy(alpha = .55f),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                    if (member.allowMessages) {
-                        OutlinedButton(
-                            onClick = { selectedMember = member },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("💌 쪽지 보내기") }
+                        if (member.introduction.isNotBlank()) {
+                            Text(member.introduction, color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                        if (member.interests.isNotEmpty()) {
+                            Text(member.interests.joinToString("  ·  "),
+                                color = MaterialTheme.colorScheme.secondary,
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(if (member.allowMessages) "쪽지 수신 가능" else "쪽지 수신 설정 꺼짐",
+                                modifier = Modifier.weight(1f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall)
+                            if (member.allowMessages) {
+                                OutlinedButton(onClick = { selectedMember = member },
+                                    shape = MaterialTheme.shapes.small) {
+                                    Text("마음 전하기  →")
+                                }
+                            }
+                        }
                     }
                 }
             }
             Text(
-                "궁합 수치는 대화 참고 지표이며 관계의 성공 가능성을 뜻하지 않습니다. 사진 열람과 쪽지 전송은 별도의 권한 검증이 필요합니다.",
-                color = Ink.copy(alpha = .58f),
+                "궁합 수치는 대화의 참고 지표이며 관계의 성공 가능성을 뜻하지 않습니다. 사진과 쪽지는 별도의 권한 확인 후 제공됩니다.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
         }
