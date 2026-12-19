@@ -1,6 +1,13 @@
 package com.lovematchai
 
 import android.os.Bundle
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.rememberAsyncImagePainter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -502,8 +509,97 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("두 사람의 코칭 리포트를 준비해 보세요.", fontWeight = FontWeight.Bold); Text("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요.", color = Color(0xFF807582), lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
+        item { MemberProfileEditor() }
         item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }, blockedInput, { blockedInput = it }, blockedMembers) }
         item { Text("성장 포인트 안내", fontWeight = FontWeight.Bold); Text("현재 포인트와 레벨은 앱 내부 시범 산정 방식입니다. 계정·서버 연동 전에는 기기 간 동기화나 영구 저장이 되지 않으며, 실제 보상이나 회원 등급으로 사용되지 않습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp) }
+    }
+}
+
+
+@Composable
+private fun MemberProfileEditor() {
+    val context = LocalContext.current
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var introduction by rememberSaveable { mutableStateOf("") }
+    var avatarGender by rememberSaveable { mutableStateOf("female") }
+    var avatarStyle by rememberSaveable { mutableIntStateOf(0) }
+    var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedInterests by rememberSaveable { mutableStateOf(setOf<String>()) }
+    val interests = listOf("산책", "음악", "여행", "영화", "요리", "운동", "독서", "카페")
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            photoUri = uri.toString()
+        }
+    }
+    val avatarFaces = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰") else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱")
+    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            Text("나의 회원 프로필", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text("사진이나 캐릭터로 나를 표현하고, 나의 이야기를 소개해 보세요.", color = Color(0xFF807582), fontSize = 13.sp)
+            OutlinedTextField(
+                value = displayName,
+                onValueChange = { displayName = it.take(20) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("닉네임 (최대 20자)") }
+            )
+            Text("프로필 이미지 선택", fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = photoUri == null && avatarGender == "female", onClick = { photoUri = null; avatarGender = "female"; avatarStyle = 0 }, label = { Text("여성 캐릭터") })
+                FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text("남성 캐릭터") })
+                FilterChip(selected = photoUri != null, onClick = { photoPicker.launch(arrayOf("image/*")) }, label = { Text("실제 사진") })
+            }
+            if (photoUri != null) {
+                Image(
+                    painter = rememberAsyncImagePainter(photoUri),
+                    contentDescription = "선택한 프로필 사진",
+                    modifier = Modifier.size(116.dp).align(Alignment.CenterHorizontally),
+                    contentScale = ContentScale.Crop
+                )
+                TextButton(onClick = { photoUri = null }) { Text("사진 제거하고 캐릭터 사용", color = Rose) }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    avatarFaces.forEachIndexed { index, face ->
+                        FilterChip(
+                            selected = avatarStyle == index,
+                            onClick = { avatarStyle = index },
+                            label = { Text(face, fontSize = 27.sp) }
+                        )
+                    }
+                }
+                Text(if (avatarGender == "female") "여성 캐릭터 아바타" else "남성 캐릭터 아바타", modifier = Modifier.align(Alignment.CenterHorizontally), color = Color(0xFF807582), fontSize = 12.sp)
+            }
+            Text("나의 자기소개", fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = introduction,
+                onValueChange = { introduction = it.take(500) },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 4,
+                maxLines = 7,
+                label = { Text("나의 성격, 관계에서 소중한 것, 좋아하는 데이트 등을 소개해 주세요.") },
+                supportingText = { Text("${introduction.length}/500자") }
+            )
+            Text("나의 관심사", fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                interests.take(4).forEach { interest ->
+                    FilterChip(selected = interest in selectedInterests, onClick = {
+                        selectedInterests = if (interest in selectedInterests) selectedInterests - interest else selectedInterests + interest
+                    }, label = { Text(interest, fontSize = 11.sp) })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                interests.drop(4).forEach { interest ->
+                    FilterChip(selected = interest in selectedInterests, onClick = {
+                        selectedInterests = if (interest in selectedInterests) selectedInterests - interest else selectedInterests + interest
+                    }, label = { Text(interest, fontSize = 11.sp) })
+                }
+            }
+            Text("선택한 관심사: ${selectedInterests.joinToString().ifBlank { "없음" }}", color = Color(0xFF807582), fontSize = 12.sp)
+            Text("현재는 이 기기에서 프로필을 편집하는 시제품입니다. 사진과 소개글을 다른 회원에게 공개하고 계정에 저장하려면 회원가입·서버·사진 저장소 연결이 필요합니다. 실제 사진은 공개 범위와 신고·삭제 기능을 함께 제공해야 합니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
+        }
     }
 }
 
