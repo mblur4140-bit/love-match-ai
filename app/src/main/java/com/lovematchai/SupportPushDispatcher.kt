@@ -37,7 +37,7 @@ internal object SupportPushDispatcher {
             setRequestProperty("Content-Type", "application/json")
             doOutput = true
         }
-        try {
+        return try {
             http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = http.responseCode
             val stream = if (code in 200..299) http.inputStream else http.errorStream
