@@ -8,6 +8,12 @@ alter table public.profiles
 comment on column public.profiles.core_assessment_level is
     'Highest completed self-discovery (CORE DNA) level. 0 means not completed.';
 
+-- Backfill members whose existing LOVE DNA completion already represented the self-discovery flow.
+update public.profiles
+set core_assessment_level = love_assessment_level
+where core_assessment_level = 0
+  and coalesce(love_assessment_level, 0) between 1 and 3;
+
 drop function if exists public.get_discoverable_profiles(integer, integer);
 
 create function public.get_discoverable_profiles(
