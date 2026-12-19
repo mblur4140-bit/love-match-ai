@@ -98,9 +98,11 @@ fun PointWalletCard(connection: SupabaseConnection) {
     var loading by remember { mutableStateOf(true) }
     var adLoading by remember { mutableStateOf(false) }
     var rewardPending by remember { mutableStateOf(false) }
+    var showAdHelp by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("서버 포인트를 확인하고 있습니다.") }
 
     fun loadAd(userId: String) {
+        if (adLoading || rewardedAd != null) return
         val adUnitId = configuredRewardedAdUnitId()
         if (adUnitId.isBlank()) {
             rewardedAd = null
@@ -143,13 +145,24 @@ fun PointWalletCard(connection: SupabaseConnection) {
         try {
             memberId = PointWalletApi.memberId(connection)
             refreshWallet()
-            message = "광고를 완료하면 서버 검증 후 ${AppFeatureFlags.pointsPerRewardedAd}P가 적립됩니다."
-            MobileAds.initialize(context as Context)
+            message = "광고는 선택 사항입니다. 시청 완료 후 서버 검증을 거쳐 포인트가 적립됩니다."
+            MobileAds.initialize(context.applicationContext)
             loadAd(memberId!!)
         } catch (error: Exception) {
             message = error.message ?: "포인트 정보를 불러오지 못했습니다."
         } finally {
             loading = false
+        }
+    }
+
+    // A failed SDK callback must not leave the button permanently stuck in a loading state.
+    LaunchedEffect(adLoading) {
+        if (adLoading) {
+            delay(20_000)
+            if (adLoading) {
+                adLoading = false
+                message = "광고 준비가 지연되고 있어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요."
+            }
         }
     }
 
@@ -184,18 +197,24 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         message = "광고 시청을 완료해 주세요. 보상은 구글 서버 검증 후 지급됩니다."
                         var earnedReward = false
                         ad.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
+                            override fun onAdShowedFullScreenContent() {
+                                message = "광고가 재생 중입니다. 광고 화면의 닫기 버튼이 나타날 때까지 잠시 기다려 주세요."
+                            }
+
                             override fun onAdDismissedFullScreenContent() {
                                 rewardedAd = null
-                                loadAd(userId)
+                                rewardPending = false
                                 if (!earnedReward) {
-                                    rewardPending = false
-                                    message = "광고 시청이 완료되지 않아 포인트가 적립되지 않았습니다."
+                                    message = "광고 시청이 완료되지 않아 포인트가 적립되지 않았습니다. 원하시면 다시 시도할 수 있어요."
+                                } else {
+                                    message = "광고 시청 완료를 확인했습니다. 서버 포인트를 확인하고 있어요."
                                 }
+                                loadAd(userId)
                             }
                             override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
                                 rewardedAd = null
                                 rewardPending = false
-                                message = "광고를 재생하지 못했습니다. 다시 시도해 주세요."
+                                message = "광고 재생을 시작하지 못했습니다. 포인트는 차감되지 않았습니다. 다시 시도해 주세요."
                                 loadAd(userId)
                             }
                         }
@@ -251,8 +270,49 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("포인트 잔액 새로고침") }
+            if (rewardPending) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text("보상은 광고 시청 완료만으로 즉시 확정되지 않을 수 있습니다. 구글 서버 검증이 끝나면 잔액에 반영됩니다.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            }
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            Text("포인트가 필요할 때 직접 선택해 광고를 시청할 수 있어요. 광고 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고를 보지 않아도 기본 기능은 이용할 수 있습니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            TextButton(
+                onClick = { showAdHelp = true },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("광고가 닫히지 않거나 보상이 안 들어왔나요?") }
+            Text("광고는 회원이 원할 때만 시청합니다. 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고를 보지 않아도 기본 기능은 이용할 수 있습니다.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
         }
+    }
+
+    if (showAdHelp) {
+        AlertDialog(
+            onDismissRequest = { showAdHelp = false },
+            title = { Text("광고 화면·포인트 문제 해결") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("광고 화면이 닫히지 않을 때")
+                    Text("1. 광고에 표시되는 X 또는 닫기 버튼이 활성화될 때까지 기다려 주세요.")
+                    Text("2. 닫기 버튼이 없다면 휴대전화의 뒤로가기를 한 번 눌러 보세요.")
+                    Text("3. 화면이 멈춘 경우 앱을 다시 열어 주세요. 광고 자체의 닫기 기능은 Google 광고 화면이 제어하므로 앱이 강제로 닫을 수는 없습니다.")
+                    HorizontalDivider()
+                    Text("광고를 끝까지 봤는데 포인트가 안 들어왔을 때")
+                    Text("1. 잠시 기다린 뒤 포인트 잔액 새로고침을 눌러 주세요.")
+                    Text("2. 서버 검증이 늦어질 수 있으니 같은 광고를 연속으로 누르지 마세요.")
+                    Text("3. 시청 완료 전에 나간 광고는 보상이 지급되지 않을 수 있습니다.")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showAdHelp = false
+                    scope.launch {
+                        runCatching { refreshWallet() }
+                            .onSuccess { message = "서버 포인트 잔액을 다시 확인했습니다." }
+                            .onFailure { message = it.message ?: "포인트 확인에 실패했습니다." }
+                    }
+                }) { Text("확인하고 잔액 새로고침") }
+            },
+            dismissButton = { TextButton(onClick = { showAdHelp = false }) { Text("닫기") } }
+        )
     }
 }
