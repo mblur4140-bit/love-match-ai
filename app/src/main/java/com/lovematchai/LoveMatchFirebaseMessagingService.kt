@@ -87,15 +87,21 @@ class LoveMatchFirebaseMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(message)
         val title = message.notification?.title ?: message.data["title"] ?: "LOVE MATCH AI 고객센터"
         val body = message.notification?.body ?: message.data["body"] ?: "새로운 고객센터 메시지가 도착했습니다."
-        val channelId = "support_messages"
+        val isAnnouncement = message.data["type"] == "announcement"
+        val channelId = if (isAnnouncement) "announcements" else "support_messages"
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(NotificationChannel(channelId, "고객센터 알림", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "고객센터 문의와 답변 알림"
+            manager.createNotificationChannel(NotificationChannel(
+                channelId,
+                if (isAnnouncement) "공지사항 알림" else "고객센터 알림",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = if (isAnnouncement) "서비스 공지와 중요한 소식" else "고객센터 문의와 답변 알림"
             })
         }
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("open_tab", if (isAnnouncement) 5 else 0)
         }
         val pending = PendingIntent.getActivity(this, 4102, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(this, channelId)
