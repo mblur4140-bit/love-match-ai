@@ -268,7 +268,7 @@ private fun NoteThreadDialog(
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 if (loading) CircularProgressIndicator()
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         enabled = !safetyBusy,
                         onClick = {
@@ -290,22 +290,22 @@ private fun NoteThreadDialog(
                         onClick = { showReportDialog = true },
                         modifier = Modifier.weight(1f)
                     ) { Text("신고") }
-                    OutlinedButton(
-                        enabled = !safetyBusy,
-                        onClick = {
-                            safetyBusy = true
-                            scope.launch {
-                                try {
-                                    NoteInboxApi.hide(connection, thread.id)
-                                    onDismiss()
-                                } catch (error: Exception) {
-                                    status = error.message ?: "대화를 숨기지 못했습니다."
-                                } finally { safetyBusy = false }
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) { Text("대화 숨기기") }
                 }
+                OutlinedButton(
+                    enabled = !safetyBusy,
+                    onClick = {
+                        safetyBusy = true
+                        scope.launch {
+                            try {
+                                NoteInboxApi.hide(connection, thread.id)
+                                onDismiss()
+                            } catch (error: Exception) {
+                                status = error.message ?: "대화를 숨기지 못했습니다."
+                            } finally { safetyBusy = false }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("이 대화를 쪽지함에서 숨기기") }
                 messages.forEach { note ->
                     val mine = note.senderId.isNotBlank() && note.senderId != thread.partnerId
                     Card(
