@@ -258,6 +258,8 @@ private fun CompatibilityScreen(
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
+    var partnerDepth by remember { mutableIntStateOf(2) }
+    val partnerQuestions = remember(partnerDepth) { LoveDnaEngine.questionsForDepth(partnerDepth) }
     var partnerType by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
     val self = RomanticMbtiEngine.score(answers)
@@ -267,8 +269,8 @@ private fun CompatibilityScreen(
         RomanticMbtiEngine.analyzeCompatibility(self.type, partner)
     }.getOrNull() else null
     val partnerLoveReport = remember(partnerAnswers.toMap()) {
-        if (partnerAnswers.size == LoveDnaEngine.coreQuestions.size) {
-            LoveDnaEngine.buildReport(0, partnerAnswers.map { LoveAnswer(it.key, it.value) })
+        if (partnerAnswers.size == partnerQuestions.size) {
+            LoveDnaEngine.buildReport(partnerDepth, partnerAnswers.map { LoveAnswer(it.key, it.value) })
         } else null
     }
     val facetComparison = if (selfReport != null && partnerLoveReport != null) {
@@ -365,12 +367,17 @@ private fun CompatibilityScreen(
             item {
                 Divider(color = Color(0xFFEFE5EB))
                 Text("상대방 LOVE DNA 검사", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text("상대방도 아래 16개 질문에 직접 답하면 두 사람의 128개 세부 요소를 비교합니다.", color = Color(0xFF807582), lineHeight = 20.sp)
-                Text("상대방 진행률  ${partnerAnswers.size} / ${LoveDnaEngine.coreQuestions.size}", color = Rose, fontWeight = FontWeight.Bold)
-                LinearProgressIndicator(progress = { partnerAnswers.size.toFloat() / LoveDnaEngine.coreQuestions.size }, modifier = Modifier.fillMaxWidth())
+                Text("상대방도 같은 깊이의 검사를 진행하면 128개 세부 요소를 더 정밀하게 비교할 수 있습니다.", color = Color(0xFF807582), lineHeight = 20.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("라이트 16", "표준 48", "딥 96").forEachIndexed { index, label ->
+                        FilterChip(selected = partnerDepth == index, onClick = { partnerDepth = index; partnerAnswers.clear() }, label = { Text(label, fontSize = 11.sp) })
+                    }
+                }
+                Text("상대방 진행률  ${partnerAnswers.size} / ${partnerQuestions.size}", color = Rose, fontWeight = FontWeight.Bold)
+                LinearProgressIndicator(progress = { partnerAnswers.size.toFloat() / partnerQuestions.size }, modifier = Modifier.fillMaxWidth())
             }
-            items(LoveDnaEngine.coreQuestions.size) { index ->
-                val q = LoveDnaEngine.coreQuestions[index]
+            items(partnerQuestions.size) { index ->
+                val q = partnerQuestions[index]
                 val selected = partnerAnswers[q.id] ?: 0
                 Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -401,7 +408,7 @@ private fun CompatibilityScreen(
                             facetComparison.biggestDifferences.forEach { item ->
                                 Text("• ${item.dimensionTitle} · ${item.facetName}  (차이 ${100 - item.similarityPercent}%)", color = Ink, fontSize = 13.sp)
                             }
-                            Text("각 세부 요소의 수치는 답변이 있는 요소는 응답을, 아직 직접 측정하지 않은 요소는 해당 상위 영역의 점수를 사용합니다. 상대방 검사는 현재 16문항 기본형이며, 더 깊은 검사는 추후 연결합니다.", color = Color(0xFF8A7885), fontSize = 12.sp, lineHeight = 18.sp)
+                            Text("각 세부 요소의 수치는 실제로 측정된 답변을 우선 사용합니다. 선택한 깊이에서 직접 묻지 않은 요소는 상위 영역 점수로 추정하며, 결과에서 추정 여부를 구분합니다.", color = Color(0xFF8A7885), fontSize = 12.sp, lineHeight = 18.sp)
                         }
                     }
                 }
