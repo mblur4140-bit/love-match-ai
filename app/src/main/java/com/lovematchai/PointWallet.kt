@@ -28,6 +28,18 @@ import java.net.URL
 
 private const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
 
+private object RewardedAdsSdk {
+    @Volatile private var initialized = false
+
+    @Synchronized
+    fun initialize(context: Context) {
+        if (!initialized) {
+            RewardedAdsSdk.initialize(context)
+            initialized = true
+        }
+    }
+}
+
 private fun configuredRewardedAdUnitId(): String =
     BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.takeIf { it.isNotBlank() }
         ?: if (BuildConfig.DEBUG) TEST_REWARDED_AD_UNIT_ID else ""
@@ -221,25 +233,34 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         }
                         val adsBefore = wallet?.adsWatchedToday ?: 0
                         val activity = context.findActivity()
-                        if (activity == null) {
+                        if (activity == null || activity.isFinishing || activity.isDestroyed) {
                             rewardPending = false
-                            message = "광고를 표시할 화면을 확인할 수 없습니다. 다시 시도해 주세요."
-                        } else ad.show(activity) {
-                            earnedReward = true
-                            scope.launch {
-                                message = "광고 완료 확인 중... 포인트 지급을 서버에서 확인하고 있습니다."
-                                var confirmed = false
-                                for (attempt in 1..8) {
-                                    delay(1500)
-                                    runCatching { refreshWallet() }
-                                    if ((wallet?.adsWatchedToday ?: 0) > adsBefore) {
-                                        confirmed = true
-                                        break
+                            message = "광고를 표시할 화면을 확인할 수 없습니다. 화면으로 돌아온 뒤 다시 시도해 주세요."
+                        } else {
+                            runCatching {
+                                ad.show(activity) {
+                                    earnedReward = true
+                                    scope.launch {
+                                        message = "광고 완료 확인 중... 포인트 지급을 서버에서 확인하고 있습니다."
+                                        var confirmed = false
+                                        for (attempt in 1..8) {
+                                            delay(1500)
+                                            runCatching { refreshWallet() }
+                                            if ((wallet?.adsWatchedToday ?: 0) > adsBefore) {
+                                                confirmed = true
+                                                break
+                                            }
+                                        }
+                                        rewardPending = false
+                                        message = if (confirmed) "서버에서 광고 보상을 확인했습니다. 포인트를 갱신했어요."
+                                            else "광고 시청은 완료됐어요. 보상 검증이 진행 중입니다. 잠시 후 새로고침해 주세요."
                                     }
                                 }
+                            }.onFailure {
+                                rewardedAd = null
                                 rewardPending = false
-                                message = if (confirmed) "서버에서 광고 보상을 확인했습니다. 포인트를 갱신했어요."
-                                    else "광고 시청은 완료됐어요. 보상 검증이 진행 중입니다. 잠시 후 새로고침해 주세요."
+                                message = "광고를 열지 못했습니다. 앱을 다시 열거나 잠시 후 다시 시도해 주세요."
+                                loadAd(userId)
                             }
                         }
                     }
