@@ -95,8 +95,8 @@ private object SupabaseAuth {
 fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var baseUrl by remember { mutableStateOf(BuildConfig.SUPABASE_URL) }
-    var anonKey by remember { mutableStateOf(BuildConfig.SUPABASE_PUBLISHABLE_KEY) }
+    val baseUrl = BuildConfig.SUPABASE_URL
+    val anonKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var nickname by remember { mutableStateOf("") }
@@ -105,17 +105,25 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf("login") }
-    var configLoaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val saved = context.authDataStore.data.first()
-        baseUrl = saved[AuthUrlKey].orEmpty().ifBlank { BuildConfig.SUPABASE_URL }
-        anonKey = saved[AuthAnonKey].orEmpty().ifBlank { BuildConfig.SUPABASE_PUBLISHABLE_KEY }
+        val savedProjectUrl = saved[AuthUrlKey].orEmpty()
+        val savedPublicKey = saved[AuthAnonKey].orEmpty()
         val savedAccess = saved[AuthAccessKey]
         val savedRefresh = saved[AuthRefreshKey]
         email = saved[AuthEmailKey].orEmpty()
+        if (savedProjectUrl != BuildConfig.SUPABASE_URL || savedPublicKey != BuildConfig.SUPABASE_PUBLISHABLE_KEY) {
+            context.authDataStore.edit {
+                it[AuthUrlKey] = BuildConfig.SUPABASE_URL
+                it[AuthAnonKey] = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+                it.remove(AuthAccessKey)
+                it.remove(AuthRefreshKey)
+                it.remove(AuthEmailKey)
+            }
+        }
         if (!savedAccess.isNullOrBlank() && !savedRefresh.isNullOrBlank() &&
-            baseUrl.startsWith("https://") && anonKey.isNotBlank()
+            savedProjectUrl == BuildConfig.SUPABASE_URL && savedPublicKey == BuildConfig.SUPABASE_PUBLISHABLE_KEY
         ) {
             try {
                 val refreshed = SupabaseAuth.refresh(baseUrl, anonKey, savedRefresh)
@@ -135,18 +143,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 accessToken = null
             }
         }
-        configLoaded = true
         loading = false
     }
 
-    fun persistConfig() {
-        scope.launch {
-            context.authDataStore.edit {
-                it[AuthUrlKey] = baseUrl.trim().trimEnd('/')
-                it[AuthAnonKey] = anonKey.trim()
-            }
-        }
-    }
     fun storeSession(session: AuthSession) {
         scope.launch {
             context.authDataStore.edit {
@@ -184,22 +183,11 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             Spacer(Modifier.height(16.dp))
             Text("LOVE MATCH AI", color = Rose, fontWeight = FontWeight.Bold)
             Text("마음을 연결하기 전에\n안전한 계정을 만들어요 💌", fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 35.sp)
-            Text("실제 회원가입과 로그인은 Supabase 프로젝트 설정 후 사용할 수 있습니다.", color = Ink.copy(alpha = .7f), fontSize = 13.sp)
+            Text("나에게 맞는 인연을 찾고 서로를 더 깊이 이해하는 공간입니다.", color = Ink.copy(alpha = .7f), fontSize = 13.sp)
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("서버 연결 설정", fontWeight = FontWeight.Bold)
-                    OutlinedTextField(baseUrl, { baseUrl = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Supabase Project URL") }, placeholder = { Text("https://xxxx.supabase.co") })
-                    OutlinedTextField(anonKey, { anonKey = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Supabase anon / publishable key") })
-                    OutlinedButton(
-                        onClick = {
-                            if (baseUrl.startsWith("https://") && anonKey.isNotBlank()) {
-                                persistConfig()
-                                message = "서버 설정을 이 기기에 저장했습니다."
-                            } else message = "https://로 시작하는 프로젝트 URL과 공개 anon key를 입력해 주세요."
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("서버 설정 저장") }
-                    Text("anon 또는 publishable 공개 키만 입력하세요. service_role 비밀 키는 절대 입력하지 마세요.", color = Ink.copy(alpha = .75f), fontSize = 11.sp)
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("서버 연결 준비 완료", fontWeight = FontWeight.Bold)
+                    Text("서울 리전의 LOVE MATCH AI 서버에 안전하게 연결됩니다.", color = Ink.copy(alpha = .75f), fontSize = 12.sp)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,9 +200,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             if (mode != "reset") OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(), label = { Text("비밀번호 (8자 이상)") })
             Button(
                 onClick = {
-                    if (!baseUrl.startsWith("https://") || anonKey.isBlank()) {
-                        message = "먼저 Supabase 서버 URL과 공개 키를 저장해 주세요."
-                    } else if (!email.contains("@")) {
+                    if (!email.contains("@")) {
                         message = "올바른 이메일 주소를 입력해 주세요."
                     } else if (mode != "reset" && password.length < 8) {
                         message = "비밀번호는 8자 이상 입력해 주세요."
