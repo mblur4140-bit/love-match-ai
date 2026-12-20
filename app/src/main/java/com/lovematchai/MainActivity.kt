@@ -526,6 +526,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
         var selectedRelationshipContextName by rememberSaveable { mutableStateOf(RelationshipContext.ROMANTIC.name) }
+        var selectedRelationshipNbtiLevel by rememberSaveable { mutableIntStateOf(0) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         val processLifecycle = remember { ProcessLifecycleOwner.get().lifecycle }
@@ -669,8 +670,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
                             0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
-                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context -> playGameSound(); selectedRelationshipContextName = context.name; selectedTab = 2 })
-                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
+                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 })
+                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
@@ -682,8 +683,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             11 -> ReportInventoryScreen(
                                 Modifier.fillMaxSize(), connection,
                                 onOpenCore = { playGameSound(); selectedTab = 1 },
-                                onOpenRelationship = { relationship ->
-                                    playGameSound(); selectedRelationshipContextName = relationship.name; selectedTab = 2
+                                onOpenRelationship = { relationship, level ->
+                                    playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; selectedTab = 2
                                 }
                             )
                             else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
@@ -1154,7 +1155,7 @@ private fun QuestionIllustration(index: Int) {
 }
 
 @Composable
-private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext) -> Unit = {}) {
+private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext, Int) -> Unit = {}) {
     val context = LocalContext.current
     var depth by rememberSaveable { mutableIntStateOf(0) }
     var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
@@ -1577,7 +1578,8 @@ private fun CompatibilityScreen(
     onPartnerReportReady: (LoveDnaReport?) -> Unit = {},
     onGuessOther: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
-    initialContext: RelationshipContext = RelationshipContext.ROMANTIC
+    initialContext: RelationshipContext = RelationshipContext.ROMANTIC,
+    initialNbtiLevel: Int = 0
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
@@ -1586,7 +1588,7 @@ private fun CompatibilityScreen(
     var partnerType by remember { mutableStateOf("") }
     var relationshipContext by remember(initialContext) { mutableStateOf(initialContext) }
     var selectedNbtiQuestions by remember { mutableStateOf<List<MbtiQuestion>>(emptyList()) }
-    var nbtiLevel by remember { mutableIntStateOf(0) }
+    var nbtiLevel by remember(initialContext, initialNbtiLevel) { mutableIntStateOf(initialNbtiLevel.coerceIn(0, 2)) }
     var nbtiCompletedLevel by remember { mutableIntStateOf(0) }
     var nbtiPreparing by remember { mutableStateOf(false) }
     var nbtiQuestionError by remember { mutableStateOf("") }
@@ -2263,7 +2265,7 @@ private fun ReportInventoryScreen(
                 if (saved.showResult && saved.questionIds.size == expected && saved.questionIds.all { saved.answers[it] != null }) {
                     found += Triple("${relationship.label} NBTI · LEVEL ${level + 1}",
                         "${relationship.label} 관계에서 발견한 나의 성향 리포트",
-                        { onOpenRelationship(relationship) })
+                        { onOpenRelationship(relationship, level) })
                 }
             }
         }
