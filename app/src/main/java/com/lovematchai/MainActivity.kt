@@ -1297,10 +1297,18 @@ private fun CompatibilityScreen(
     var nbtiPreparing by remember { mutableStateOf(false) }
     var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
+    // Do not persist this screen's state for a new account until that account's checkpoint is loaded.
+    var nbtiRestoredAccountToken by remember { mutableStateOf("") }
     val context = LocalContext.current
     val nbtiScope = rememberCoroutineScope()
-    LaunchedEffect(relationshipContext, nbtiLevel) {
+    LaunchedEffect(accessToken, relationshipContext, nbtiLevel) {
+        nbtiRestoredAccountToken = ""
         answers.clear()
+        partnerAnswers.clear()
+        partnerDepth = 0
+        partnerType = ""
+        selectedNbtiQuestions = emptyList()
+        nbtiCompletedLevel = 0
         showResult = false
         nbtiPreparing = true
         nbtiQuestionError = ""
@@ -1334,10 +1342,14 @@ private fun CompatibilityScreen(
             nbtiQuestionError = error.message ?: "새 NBTI 질문을 준비하지 못했어요."
         } finally {
             nbtiPreparing = false
+            nbtiRestoredAccountToken = accessToken
         }
     }
-    LaunchedEffect(relationshipContext, nbtiLevel, answers.toMap(), selectedNbtiQuestions, nbtiCompletedLevel, showResult) {
-        if (!nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel)) {
+    LaunchedEffect(accessToken, nbtiRestoredAccountToken, relationshipContext, nbtiLevel, answers.toMap(), selectedNbtiQuestions, nbtiCompletedLevel, showResult) {
+        if (nbtiRestoredAccountToken == accessToken &&
+            !nbtiPreparing &&
+            selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel)
+        ) {
             RelationshipNbtiProgressStore.save(
                 context, accessToken, relationshipContext, nbtiLevel,
                 selectedNbtiQuestions.map { it.id }, answers.toMap(),
