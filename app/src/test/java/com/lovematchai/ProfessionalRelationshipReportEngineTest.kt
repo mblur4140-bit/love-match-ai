@@ -95,7 +95,8 @@ class ProfessionalRelationshipReportEngineTest {
             val professional = ProfessionalAssessmentReportEngine.createContext(insight, nuance)
             assertEquals(context.name.lowercase(), professional.unlockScope)
             assertTrue(professional.sections.isNotEmpty())
-            assertTrue(professional.sections.any { it.evidence.contains("응답") })
+            assertTrue(professional.sections.all { it.evidence.isNotBlank() })
+            assertTrue(professional.confidence.contains("응답"))
             assertTrue(professional.limitations.contains("진단"))
         }
     }
