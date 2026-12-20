@@ -29,6 +29,7 @@ private data class NetworkConnection(
     val requesterType: String, val recipientType: String,
     val status: String, val iAmRequester: Boolean
 )
+private data class MemberIdSearchResult(val userId: String, val nickname: String, val publicId: String)
 private data class NetworkShare(
     val id: String, val nickname: String, val context: String,
     val summary: JSONObject, val status: String, val iAmOwner: Boolean
@@ -68,6 +69,16 @@ private object RelationshipNetworkApi {
         runCatching { org.json.JSONTokener(raw).nextValue()?.toString().orEmpty() }.getOrDefault(raw.trim().trim('"'))
 
     suspend fun inviteCode(c: SupabaseConnection): String = scalar(rpc(c, "get_my_relationship_invite_code"))
+    suspend fun myMemberId(c: SupabaseConnection): String = scalar(rpc(c, "get_my_member_id"))
+    suspend fun searchMember(c: SupabaseConnection, publicId: String): MemberIdSearchResult? {
+        val rows = JSONArray(rpc(c, "search_member_by_public_id", JSONObject().put("p_public_id", publicId)))
+        val row = rows.optJSONObject(0) ?: return null
+        return MemberIdSearchResult(row.optString("user_id"), row.optString("nickname"), row.optString("public_id"))
+    }
+    suspend fun requestByMemberId(c: SupabaseConnection, publicId: String, type: String) {
+        rpc(c, "create_relationship_request_by_public_id",
+            JSONObject().put("p_public_id", publicId).put("p_relationship_type", type))
+    }
     suspend fun request(c: SupabaseConnection, code: String, type: String) {
         rpc(c, "create_relationship_request", JSONObject().put("p_invite_code", code).put("p_relationship_type", type))
     }
@@ -176,6 +187,10 @@ internal fun RelationshipNetworkPanel(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var inviteCode by remember { mutableStateOf("") }
+    var myMemberId by remember { mutableStateOf("") }
+    var memberIdQuery by remember { mutableStateOf("") }
+    var memberSearchResult by remember { mutableStateOf<MemberIdSearchResult?>(null) }
+    var showLegacyInvite by remember { mutableStateOf(false) }
     var inputCode by remember { mutableStateOf("") }
     var requestType by remember { mutableStateOf("friend") }
     var connections by remember { mutableStateOf<List<NetworkConnection>>(emptyList()) }
@@ -193,6 +208,7 @@ internal fun RelationshipNetworkPanel(
     var message by remember { mutableStateOf("소중한 사람과 연결하고, 서로 허락한 내용만 함께 살펴보세요.") }
 
     suspend fun refresh() {
+        myMemberId = RelationshipNetworkApi.myMemberId(connection)
         inviteCode = RelationshipNetworkApi.inviteCode(connection)
         connections = RelationshipNetworkApi.connections(connection)
         shares = RelationshipNetworkApi.shares(connection)
@@ -219,44 +235,118 @@ internal fun RelationshipNetworkPanel(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7F3FF))) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text(appText("나의 관계망"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                Text(appText("친구·가족·직장 동료와 연결하고, 서로 동의한 검사 결과와 성장 기록을 안전하게 나눠요."),
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(appText("친구 모험단"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text(appText("친구 아이디를 검색해 연결 신청을 보내 보세요. 상대방이 수락해야 친구가 됩니다."),
                     fontSize = 11.sp, lineHeight = 17.sp)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(appText("내 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Spacer(Modifier.width(9.dp))
-                    Text(appText(inviteCode.ifBlank { "불러오는 중" }), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
-                        color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
-                    Spacer(Modifier.weight(1f))
-                    TextButton(onClick = {
-                        if (inviteCode.isNotBlank()) {
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 초대 코드", inviteCode))
-                            message = "초대 코드를 복사했어요."
+                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(appText("나의 친구 아이디"), fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                            Text(myMemberId.ifBlank { appText("아이디를 불러오는 중…") }, fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color(0xFF8D62B2))
                         }
-                    }, enabled = inviteCode.isNotBlank()) { Text(appText("복사")) }
-                }
-                OutlinedTextField(value = inputCode, onValueChange = { inputCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(10) },
-                    modifier = Modifier.fillMaxWidth(), label = { Text(appText("상대방 초대 코드")) }, singleLine = true)
-                Text(appText("어떤 관계인가요?"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    listOf("friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "romantic" to "연인").forEach { (key,label) ->
-                        FilterChip(selected = requestType == key, onClick = { requestType = key }, label = { Text(appText(label), fontSize = 10.sp) })
+                        TextButton(onClick = {
+                            if (myMemberId.isNotBlank()) {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 친구 아이디", myMemberId))
+                                message = "친구 아이디를 복사했어요. 친구에게 알려주세요."
+                            }
+                        }, enabled = myMemberId.isNotBlank()) { Text(appText("복사")) }
                     }
                 }
+                OutlinedTextField(
+                    value = memberIdQuery,
+                    onValueChange = { memberIdQuery = it.uppercase().filter { ch -> ch.isLetterOrDigit() || ch == '-' }.take(13); memberSearchResult = null },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(appText("친구 아이디")) },
+                    placeholder = { Text("LOVE-A3F91C2D") },
+                    supportingText = { Text(appText("친구에게 받은 LOVE-로 시작하는 아이디를 입력하세요.")) },
+                    singleLine = true
+                )
                 Button(onClick = {
                     scope.launch {
                         busy = true
+                        memberSearchResult = null
                         try {
-                            RelationshipNetworkApi.request(connection, inputCode, requestType)
-                            inputCode = ""
-                            refresh()
-                            message = "연결 요청을 보냈어요. 상대방이 수락하면 관계망에 연결됩니다."
-                        } catch (e: Exception) { message = e.message ?: "연결 요청을 보내지 못했어요." }
+                            memberSearchResult = RelationshipNetworkApi.searchMember(connection, memberIdQuery)
+                            message = if (memberSearchResult == null) "해당 아이디의 회원을 찾지 못했어요. 아이디를 다시 확인해 주세요." else "친구를 찾았어요. 닉네임을 확인해 주세요."
+                        } catch (e: Exception) { message = e.message ?: "친구를 찾지 못했어요." }
                         finally { busy = false }
                     }
-                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inputCode.length >= 8) { Text(appText("관계 연결 요청 보내기")) }
+                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && memberIdQuery.matches(Regex("LOVE-[A-F0-9]{8}"))) {
+                    Text(appText(if (busy) "찾는 중…" else "친구 찾기"))
+                }
+                if (memberSearchResult != null) {
+                    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(appText("모험 동료를 찾았어요!"), fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF8D62B2))
+                            Text(memberSearchResult!!.nickname, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(memberSearchResult!!.publicId, fontSize = 11.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                            Text(appText("어떤 관계로 연결할까요?"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                listOf("friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "romantic" to "연인").forEach { (key,label) ->
+                                    FilterChip(selected = requestType == key, onClick = { requestType = key }, label = { Text(appText(label), fontSize = 10.sp) })
+                                }
+                            }
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        RelationshipNetworkApi.requestByMemberId(connection, memberSearchResult!!.publicId, requestType)
+                                        memberSearchResult = null
+                                        memberIdQuery = ""
+                                        refresh()
+                                        message = "친구 신청 편지를 보냈어요. 상대방이 수락하면 친구가 됩니다."
+                                    } catch (e: Exception) {
+                                        message = when {
+                                            e.message?.contains("guest_friend_only") == true -> "게스트 계정은 친구 연결부터 이용할 수 있어요. 다른 관계 연결은 정식 회원가입 후 이용해 주세요."
+                                            e.message?.contains("relationship_already_exists") == true -> "이미 연결 요청을 보냈거나 친구로 연결되어 있어요."
+                                            else -> e.message ?: "친구 신청을 보내지 못했어요."
+                                        }
+                                    } finally { busy = false }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
+                                Text(appText("친구 신청 보내기"))
+                            }
+                        }
+                    }
+                }
+                TextButton(onClick = { showLegacyInvite = !showLegacyInvite }) {
+                    Text(appText(if (showLegacyInvite) "기존 초대 코드 닫기" else "기존 초대 코드로 연결하기"))
+                }
+                if (showLegacyInvite) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(appText("내 기존 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(inviteCode.ifBlank { "불러오는 중" }, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                            color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = {
+                            if (inviteCode.isNotBlank()) {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 초대 코드", inviteCode))
+                                message = "초대 코드를 복사했어요."
+                            }
+                        }, enabled = inviteCode.isNotBlank()) { Text(appText("복사")) }
+                    }
+                    OutlinedTextField(value = inputCode, onValueChange = { inputCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(10) },
+                        modifier = Modifier.fillMaxWidth(), label = { Text(appText("상대방 초대 코드")) }, singleLine = true)
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            try {
+                                RelationshipNetworkApi.request(connection, inputCode, requestType)
+                                inputCode = ""
+                                refresh()
+                                message = "연결 요청을 보냈어요. 상대방이 수락하면 관계망에 연결됩니다."
+                            } catch (e: Exception) { message = e.message ?: "연결 요청을 보내지 못했어요." }
+                            finally { busy = false }
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inputCode.length >= 8) {
+                        Text(appText("초대 코드로 연결 신청"))
+                    }
+                }
             }
         }
 
