@@ -595,40 +595,53 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     var scenarioMode by rememberSaveable { mutableStateOf(false) }
     var currentQuestionIndex by rememberSaveable { mutableIntStateOf(0) }
     val answers = remember { mutableStateMapOf<String, Int>() }
-    val questions = remember(depth, started, scenarioMode) {
-        val stageQuestions = LoveDnaEngine.questionsForDepth(depth).drop(when (depth) { 0 -> 0; 1 -> 16; else -> 48 })
-        if (scenarioMode && depth == 0) {
-            val stories = listOf(
-                "기다리던 데이트 날, 상대가 갑자기 약속 시간을 바꿨어요. 나는 어떻게 반응할까요?",
-                "메시지를 보냈는데 평소보다 답장이 늦어요. 내 마음은 어떻게 움직일까요?",
-                "상대가 오늘따라 말수가 적고 표정도 어두워 보여요. 나는 어떻게 다가갈까요?",
-                "주말에 혼자 쉬고 싶은데 상대는 함께 있고 싶어 해요. 나는 어떻게 조율할까요?",
-                "서로의 말이 엇갈려 작은 오해가 생겼어요. 나는 무엇부터 하고 싶을까요?",
-                "상대가 친구들과의 약속을 먼저 잡았다는 걸 알게 됐어요. 나는 어떻게 이야기할까요?",
-                "기념일이 다가오는데 상대는 특별한 계획이 없어 보여요. 나는 무엇을 기대할까요?",
-                "여행 중 예상하지 못한 문제가 생겼어요. 나는 어떤 방식으로 해결할까요?",
-                "상대가 우리 관계의 미래에 대해 진지하게 물어봐요. 나는 어떻게 대화를 시작할까요?",
-                "친구 모임에 연인을 처음 소개하는 날이에요. 나는 어떤 분위기가 편할까요?",
-                "상대가 지쳐서 도움을 청했어요. 나는 어떤 방식으로 마음을 전할까요?",
-                "나 역시 힘든 하루를 보냈어요. 집에 돌아온 뒤 무엇이 가장 필요할까요?",
-                "상대가 생각보다 빠르게 가까워지려 해요. 나는 어떤 속도가 편할까요?",
-                "중요한 가치관에서 서로 다른 생각을 발견했어요. 나는 어떻게 대화할까요?",
-                "다툰 뒤 상대가 먼저 사과했지만 마음이 아직 복잡해요. 나는 무엇이 필요할까요?",
-                "아무 계획 없는 평범한 저녁, 둘이 함께 시간을 보내요. 나는 어떤 순간에 행복을 느낄까요?"
-            )
-            stageQuestions.mapIndexed { index, question ->
-                question.copy(
-                    prompt = stories.getOrElse(index) { question.prompt },
-                    context = "짧은 연애 장면을 떠올려 보세요. 정답은 없어요. 실제 내 반응과 가장 가까운 쪽을 골라주세요."
+    val context = LocalContext.current
+    val questionScope = rememberCoroutineScope()
+    var selectedQuestions by remember { mutableStateOf<List<LoveQuestion>>(emptyList()) }
+    var preparingQuestions by remember { mutableStateOf(false) }
+    var questionLoadError by remember { mutableStateOf("") }
+
+    fun startAssessment(targetDepth: Int, useScenario: Boolean) {
+        questionScope.launch {
+            preparingQuestions = true
+            questionLoadError = ""
+            try {
+                val seen = AssessmentQuestionHistory.loadSeen(
+                    context, connection, AssessmentQuestionRotation.ASSESSMENT_KEY
                 )
+                val freshQuestions = AssessmentQuestionRotation.select(targetDepth, seen)
+                // Record immediately when issued, not only after completion, so interrupted tests
+                // cannot show the same questions again on the next attempt.
+                AssessmentQuestionHistory.recordSeen(
+                    context, connection, AssessmentQuestionRotation.ASSESSMENT_KEY,
+                    freshQuestions.map { it.id }
+                )
+                depth = targetDepth
+                scenarioMode = useScenario
+                selectedQuestions = freshQuestions
+                answers.clear()
+                currentQuestionIndex = 0
+                showReport = false
+                started = true
+            } catch (error: Exception) {
+                questionLoadError = error.message ?: "새 질문을 준비하지 못했습니다. 잠시 후 다시 시도해 주세요."
+            } finally {
+                preparingQuestions = false
             }
-        } else stageQuestions
+        }
     }
-    val report = remember(answers.toMap(), depth) {
-        LoveDnaEngine.buildReport(depth, answers.map { LoveAnswer(it.key, it.value) })
+
+    val questions = remember(selectedQuestions, scenarioMode) {
+        if (scenarioMode) selectedQuestions.map {
+            it.copy(context = "짧은 관계 장면을 떠올려 보세요. 정답은 없어요. 실제 나의 반응과 가장 가까운 쪽을 골라주세요.")
+        } else selectedQuestions
+    }
+    val report = remember(answers.toMap(), depth, questions) {
+        LoveDnaEngine.buildReport(
+            depth, answers.map { LoveAnswer(it.key, it.value) }, questions
+        )
     }
     val standout = report.dimensions.maxByOrNull { kotlin.math.abs(it.rightPercent - 50) }
-    val context = LocalContext.current
     val shareScope = rememberCoroutineScope()
     var shareBusy by remember { mutableStateOf(false) }
     var shareStatus by remember { mutableStateOf("") }
@@ -660,16 +673,18 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         Text("💌  연애 장면 속 나를 발견하기", color = Color(0xFFB85F80), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                         Text("데이트, 연락, 서운함, 화해처럼 익숙한 순간을 따라가며 나의 관계 방식을 알아봐요.", color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
                         Button(
-                            onClick = {
-                                depth = 0
-                                scenarioMode = true
-                                currentQuestionIndex = 0
-                                showReport = false
-                                started = true
-                            },
+                            onClick = { startAssessment(0, true) },
+                            enabled = !preparingQuestions,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(15.dp)
                         ) { Text("상황극으로 가볍게 시작하기 · 16장면") }
+                    }
+                }
+                if (questionLoadError.isNotBlank()) Text(questionLoadError, color = Color(0xFFB85F80), fontSize = 12.sp)
+                if (preparingQuestions) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text("이전에 출제된 질문을 확인하고 새 문항을 준비하고 있어요.", color = Color(0xFF807582), fontSize = 12.sp)
                     }
                 }
                 Text("또는 검사 깊이를 선택하세요", fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -681,8 +696,11 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
                 Text("첫 단계부터 완료하면 다음 단계가 차례로 열립니다. 각 단계에는 새로운 질문만 포함되며, 검사 중 광고는 표시하지 않습니다. 정답은 없으니 평소의 나와 가까운 답을 골라주세요.",
                     color = Color(0xFF807582), fontSize = 13.sp, lineHeight = 19.sp)
-                Button(onClick = { scenarioMode = false; currentQuestionIndex = 0; showReport = false; started = true }, modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)) { Text("기본 검사 시작하기") }
+                Button(onClick = { startAssessment(depth, false) }, enabled = !preparingQuestions,
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+                    if (preparingQuestions) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text("기본 검사 시작하기")
+                }
             }
         } else if (started && questions.any { answers[it.id] == null }) {
             val index = currentQuestionIndex.coerceIn(0, questions.lastIndex)
