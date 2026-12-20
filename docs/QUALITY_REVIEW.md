@@ -350,3 +350,6 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Change: wallet state (member ID, balance, ad instance, ad-loading/reward-pending flags) is reset before loading the next authenticated account. Inbox threads, selected thread, blocked members, blocked-list visibility/status, and loaded state are cleared before fetching the next account's inbox.
 - Server ownership: wallet and inbox data continue to be retrieved through authenticated Supabase RPCs; this UI change does not replace or weaken server-side authorization.
 - Verification: source commits `085ad17` (wallet) and `de8fe84` (inbox). Latest CI and account-switch manual testing remain pending. Test plan: switch A→B and verify no A balance, ad state, thread, selected conversation, or blocked-member entry flashes or remains in B's UI; switch B→A and verify A's server data reloads.
+
+
+- CI correction: the first profile-key implementation attempted to call the file-private `SupabaseAuth` object from `MainActivity.kt`, and CI correctly rejected the visibility violation. Replaced that cross-file call with local JWT subject extraction using Android's URL-safe Base64 decoder and JSON parsing. The raw subject remains transient and only its SHA-256-derived prefix is used in preference keys. Corrective source commit: `972a1d3`. The corrected source still requires a fresh CI result.
