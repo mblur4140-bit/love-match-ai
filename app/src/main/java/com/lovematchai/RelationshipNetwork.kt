@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -503,8 +504,7 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
-        {
-            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
+        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("관계별 NBTI 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("공유하면 검사 유형뿐 아니라 내가 답한 문항과 선택한 답변(최대 20문항)이 상대에게 전달됩니다. 상대가 수락하기 전에는 공개되지 않으며, 나중에 공유를 철회할 수 있어요. 실제 답안 비교 공동 리포트를 위해 필요한 정보이니 확인 후 동의해 주세요."), fontSize = 11.sp, lineHeight = 17.sp)
