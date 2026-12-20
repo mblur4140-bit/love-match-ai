@@ -172,6 +172,51 @@ private object RelationshipNetworkApi {
     }
 }
 
+private fun buildJointNbtiReport(
+    context: RelationshipContext,
+    firstType: String,
+    secondType: String,
+    level: Int
+): ProfessionalRelationshipReport {
+    val insight = RomanticMbtiEngine.analyzeCompatibility(firstType, secondType)
+    val axes = listOf("에너지 충전 방식", "정보를 이해하는 관점", "결정 기준", "계획과 유연성")
+    val sections = axes.mapIndexed { index, title ->
+        val same = firstType[index] == secondType[index]
+        val left = firstType[index]
+        val right = secondType[index]
+        val finding = if (same) {
+            "두 사람 모두 ${left} 선호가 나타났어요. 비슷한 출발점이 편안함을 줄 수 있지만, 실제 필요와 표현 방식은 개인마다 다를 수 있어요."
+        } else {
+            "두 사람의 선호가 ${left}/${right}로 다르게 나타났어요. 어느 한쪽이 옳다는 뜻이 아니라 서로 편안한 방식이 다를 수 있다는 단서예요."
+        }
+        ProfessionalReportSection(
+            title = title,
+            finding = finding,
+            evidence = "근거: 두 사람이 각자 직접 완료하고 공유에 동의한 관계별 NBTI 유형 $firstType 및 $secondType의 해당 축을 비교했습니다. 개별 문항 답변은 포함하지 않았습니다.",
+            practicalGuidance = insight.conversationGuide.getOrElse(index) { "서로 편안한 방식을 구체적인 상황에서 확인해 보세요." }
+        )
+    }
+    val contextName = context.label
+    return ProfessionalRelationshipReport(
+        context = context,
+        headline = "두 사람의 ${contextName} 공동 궁합 리포트",
+        overview = "${insight.summary} 이번 리포트는 양쪽이 직접 응시하고 공유에 동의한 NBTI 결과를 바탕으로 공통점과 조율할 부분을 정리합니다. 유형은 대화를 돕는 참고 자료이며 관계의 성공이나 적합성을 확정하지 않습니다.",
+        confidence = "양쪽 직접 응답 · NBTI 4개 선호 축 비교 · LEVEL $level",
+        sections = sections,
+        sharedStrengths = insight.sharedStrengths,
+        adjustmentPoints = insight.watchPoints,
+        conversationPlan = insight.conversationGuide,
+        weeklyPractice = listOf(
+            "이번 주 서로 편안했던 대화 순간을 한 번씩 이야기하기",
+            "선호가 다른 상황에서 각자 원하는 도움을 먼저 질문하기",
+            "다음 주에 도움이 된 약속 한 가지와 바꾸고 싶은 점 한 가지 점검하기"
+        ),
+        limitations = "이 리포트는 두 사람의 자기보고 NBTI 선호 유형만 비교합니다. 개별 문항 답변, 실제 행동, 숨은 의도, 관계의 안전성 또는 미래를 판정하지 않습니다. 유형이 같거나 다르다는 사실만으로 관계의 질을 단정할 수 없습니다.",
+        unlockScope = "pair_${context.name.lowercase()}_level_$level",
+        isPairReport = true
+    )
+}
+
 private fun relationshipLabel(type: String): String = appText(when (type) {
     "romantic" -> "연인"
     "friend" -> "친구"
@@ -579,13 +624,22 @@ internal fun RelationshipNetworkPanel(
                                 }
                                 if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) &&
                                     item.context == snapshotContext && myShareAccepted) {
-                                    val match = runCatching { RomanticMbtiEngine.analyzeCompatibility(ownType, sharedType) }.getOrNull()
-                                    if (match != null) {
-                                        Text(appText("우리의 ${relationshipLabel(item.context)} 궁합"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                                        Text(appText("$ownType × $sharedType"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text(appText(match.summary), fontSize = 11.sp, lineHeight = 17.sp)
-                                        if (match.sharedStrengths.isNotEmpty()) Text(appText("공통점 · ") + match.sharedStrengths.joinToString(" "), fontSize = 10.sp, lineHeight = 16.sp)
-                                        if (match.watchPoints.isNotEmpty()) Text(appText("조율할 점 · ") + match.watchPoints.joinToString(" "), fontSize = 10.sp, lineHeight = 16.sp)
+                                    val jointReport = runCatching {
+                                        buildJointNbtiReport(
+                                            context = when (item.context) {
+                                                "romantic" -> RelationshipContext.ROMANTIC
+                                                "friend" -> RelationshipContext.FRIENDSHIP
+                                                "family" -> RelationshipContext.FAMILY
+                                                else -> RelationshipContext.WORKPLACE
+                                            },
+                                            firstType = ownType,
+                                            secondType = sharedType,
+                                            level = minOf(relationshipNbtiLevel, item.summary.optInt("level", 1)).coerceIn(1, 3)
+                                        )
+                                    }.getOrNull()
+                                    if (jointReport != null) {
+                                        Text(appText("우리의 공동 궁합 리포트 · $ownType × $sharedType"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                        ProfessionalReportOverviewCard(report = jointReport, connection = connection)
                                         Text(appText("두 사람 모두 직접 응시하고 각자 공유에 동의한 요약을 비교한 결과예요."), color = LoveUi.Muted, fontSize = 10.sp)
                                     }
                                 } else if (item.iAmOwner && item.status == "accepted") {
