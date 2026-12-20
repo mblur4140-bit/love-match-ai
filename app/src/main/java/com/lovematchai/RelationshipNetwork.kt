@@ -194,7 +194,7 @@ internal fun RelationshipNetworkPanel(
         shares = RelationshipNetworkApi.shares(connection)
         growthEntries = RelationshipNetworkApi.growth(connection)
         if (selectedConnection !in connections.filter { it.status == "accepted" }.map { it.id }) {
-            selectedConnection = connections.firstOrNull { it.status == "accepted" }?.id.orEmpty()
+            selectedConnection = ""
         }
     }
     val snapshotContext = when (relationshipContext) {
@@ -306,10 +306,18 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
-        if (compatibilityReport != null && selectedConnection.isNotBlank()) {
+        if (compatibilityReport != null) {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F7FF))) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("관계 변화 추적", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요.", fontSize = 11.sp)
+                    connections.filter { it.status == "accepted" }.forEach { item ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = selectedConnection == item.id, onClick = { selectedConnection = item.id })
+                            Text(item.nickname + " · " + relationshipLabel(if (item.iAmRequester) item.requesterType else item.recipientType), fontSize = 11.sp)
+                        }
+                    }
+                    if (connections.none { it.status == "accepted" }) Text("먼저 상대방과 관계 연결을 완료해 주세요.", fontSize = 11.sp)
                     Text("현재 ${relationshipContext.label}의 응답 유사도는 ${compatibilityReport.alignmentIndex}점이에요. 저장하면 다음 검사와 비교할 수 있어요.",
                         fontSize = 11.sp, lineHeight = 17.sp)
                     Text("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}",
@@ -324,7 +332,7 @@ internal fun RelationshipNetworkPanel(
                             } catch (e: Exception) { message = e.message ?: "관계 분석 기록을 저장하지 못했어요." }
                             finally { busy = false }
                         }
-                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("이번 분석을 비공개로 기록하기") }
+                    }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("이번 분석을 비공개로 기록하기") }
                     if (snapshots.isEmpty()) Text("첫 기록이에요. 다음 검사 결과가 쌓이면 변화 흐름을 비교해 드릴게요.", fontSize = 11.sp)
                     else {
                         snapshots.take(6).forEachIndexed { index, snap ->
