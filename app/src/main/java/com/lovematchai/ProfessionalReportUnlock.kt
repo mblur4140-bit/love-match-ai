@@ -31,7 +31,7 @@ private const val REPORT_UNLOCK_CUSTOM_PREFIX = "love-match-ai-report-v1"
 
 internal fun reportUnlockFingerprint(report: ProfessionalRelationshipReport): String {
     val canonical = buildString {
-        append(report.context.name).append('|').append(report.headline).append('|').append(report.overview).append('|').append(report.confidence)
+        append(report.unlockScope).append('|').append(report.headline).append('|').append(report.overview).append('|').append(report.confidence)
         report.sections.forEach { append('|').append(it.title).append('|').append(it.finding).append('|').append(it.evidence).append('|').append(it.practicalGuidance) }
         report.sharedStrengths.forEach { append('|').append(it) }
         report.adjustmentPoints.forEach { append('|').append(it) }
@@ -73,10 +73,10 @@ private object ProfessionalReportUnlockApi {
         } finally { http.disconnect() }
     }
 
-    suspend fun isUnlocked(session: SupabaseConnection, reportKey: String, relationshipContext: String): Boolean {
+    suspend fun isUnlocked(session: SupabaseConnection, reportKey: String, reportScope: String): Boolean {
         val encoded = URLEncoder.encode(reportKey, "UTF-8")
         val url = session.baseUrl.trimEnd('/') +
-            "/rest/v1/professional_report_unlocks?select=report_key&report_key=eq.$encoded&relationship_context=eq.$relationshipContext&report_version=eq.1&limit=1"
+            "/rest/v1/professional_report_unlocks?select=report_key&report_key=eq.$encoded&relationship_context=eq.$reportScope&report_version=eq.1&limit=1"
         val http = connection(url, "GET", session)
         try {
             val status = http.responseCode
@@ -96,7 +96,7 @@ fun ProfessionalReportOverviewCard(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val reportKey = remember(report) { reportUnlockFingerprint(report) }
-    val customData = "$REPORT_UNLOCK_CUSTOM_PREFIX:${report.context.name.lowercase()}:$reportKey"
+    val customData = "$REPORT_UNLOCK_CUSTOM_PREFIX:${report.unlockScope}:$reportKey"
     val adUnitId = BuildConfig.ADMOB_REPORT_REWARDED_AD_UNIT_ID.takeIf { it.isNotBlank() }
         ?: if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/5224354917" else ""
 
@@ -114,7 +114,7 @@ fun ProfessionalReportOverviewCard(
         accessChecked = false
         try {
             memberId = ProfessionalReportUnlockApi.memberId(connection)
-            unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.context.name.lowercase())
+            unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)
             accessChecked = true
             message = if (unlocked) "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
                 else "광고는 선택 사항이며, 해제 후에는 이 리포트를 계속 무료로 다시 볼 수 있어요."
@@ -167,7 +167,7 @@ fun ProfessionalReportOverviewCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFF0DDE7))
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Text("✦ PROFESSIONAL RELATIONSHIP REPORT", color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
+            Text("✦ PROFESSIONAL REPORT", color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
             Text(report.headline, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
             Text("분석 범위 · ${report.confidence}", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text("무료 핵심 리포트", color = Ink, fontWeight = FontWeight.ExtraBold)
@@ -181,7 +181,7 @@ fun ProfessionalReportOverviewCard(
                 report.adjustmentPoints.forEach { Text("• $it", color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
-            Text("심층 전문 리포트", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
+            Text(if (report.unlockScope == "core") "CORE DNA 전문 리포트" else "관계별 전문 리포트", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             if (unlocked) {
                 report.sections.forEach { section ->
                     Text(section.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
