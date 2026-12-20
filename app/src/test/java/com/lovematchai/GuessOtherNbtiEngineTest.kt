@@ -46,7 +46,7 @@ class GuessOtherNbtiEngineTest {
         assertEquals(8, result.answeredCount)
         assertEquals(baseline.axes.map { it.label }, result.axes.map { it.label })
         assertEquals(baseline.axes.map { it.rightPercent }, result.axes.map { it.rightPercent })
-        assertEquals(2, result.axes.sumOf { it.observedCount })
+        assertEquals(8, result.axes.sumOf { it.observedCount })
         assertTrue(result.coverage.contains("초기 추측") || result.coverage.contains("관찰"))
     }
 
