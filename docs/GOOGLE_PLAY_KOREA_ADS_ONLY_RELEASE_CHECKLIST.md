@@ -48,6 +48,7 @@ Audit date: 2026-12-20
 - [x] Korea launch romantic discovery is OFF in both the global feature switch and KR country switch.
 - [x] Added a private release-safety gate. The server rejects global or country-level ON requests until all six checks are explicitly completed: reliable adult age assurance, published community standards, operational reporting/moderation, named child-safety contact, Play Console minor-access safeguards, and legal review.
 - [x] Match-introduction creation and reading are additionally blocked until the release gate and both service switches are enabled.
+- [x] Direct RLS reads of match introductions, match preferences, matches, and matched chat threads follow the same server-side feature gate; hidden UI alone is not the only protection.
 - [ ] Current birth-date entry is self-declared, not identity-verified. Before enabling romantic discovery, integrate Play Age Signals with a server-verifiable trust path or an appropriate age-assurance provider; do not describe this as verified identity.
 - [ ] Decide whether dating is incidental or core. If core, enable Play Console Restrict Minor Access for the whole app. If incidental, maintain robust safeguards that prevent minors from accessing only the dating feature.
 - [ ] Publish community/child-safety standards that explicitly prohibit CSAE/CSAM.
