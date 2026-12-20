@@ -468,7 +468,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 shape = RoundedCornerShape(16.dp)
             ) {
                 if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                else Text(when (mode) { "login" -> "로그인"; "signup" -> "회원가입"; else -> "재설정 메일 보내기" })
+                else Text(appText(when (mode) { "login" -> "로그인"; "signup" -> "회원가입"; else -> "재설정 메일 보내기" }))
             }
             if (message.isNotBlank()) Text(appText(message), color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodySmall)
