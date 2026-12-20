@@ -111,6 +111,7 @@ class RelationshipEngineTest {
         val comparison = LoveDnaEngine.compareReports(empty, complete)
         assertTrue(comparison.facets.isEmpty())
         assertEquals(0, comparison.averageSimilarity)
+        assertTrue(comparison.summary.contains("아직 비교할 수 없어요"))
     }
 
     @Test
