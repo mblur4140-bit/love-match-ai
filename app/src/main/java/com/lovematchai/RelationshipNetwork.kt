@@ -507,7 +507,7 @@ internal fun RelationshipNetworkPanel(
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("관계별 NBTI 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text(appText("내가 직접 완료한 관계별 검사 결과 $relationshipNbtiType를 선택한 연결 상대에게 공유 요청합니다. 상대가 수락하기 전에는 결과가 공개되지 않으며, 상대도 자신의 결과를 별도로 공유하고 동의해야 두 사람의 비교가 완성됩니다."), fontSize = 11.sp, lineHeight = 17.sp)
+                    Text(appText("공유하면 검사 유형뿐 아니라 내가 답한 문항과 선택한 답변(최대 20문항)이 상대에게 전달됩니다. 상대가 수락하기 전에는 공개되지 않으며, 나중에 공유를 철회할 수 있어요. 실제 답안 비교 공동 리포트를 위해 필요한 정보이니 확인 후 동의해 주세요."), fontSize = 11.sp, lineHeight = 17.sp)
                     val shareTargets = connections.filter { it.status == "accepted" }
                     if (shareTargets.isEmpty()) {
                         Text(appText("먼저 상대방과 관계 연결을 완료해 주세요."), fontSize = 11.sp)
@@ -530,7 +530,7 @@ internal fun RelationshipNetworkPanel(
                             finally { busy = false }
                         }
                     }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-                        Text(appText("내 $relationshipNbtiType 결과 공유 요청"))
+                        Text(appText("내 문항·선택 답변 공유 요청"))
                     }
                 }
             }
