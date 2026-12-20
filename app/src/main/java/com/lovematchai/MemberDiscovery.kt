@@ -152,7 +152,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             Text("선택한 점수 이상으로 분석된 회원을 우선해서 보여드려요.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(60, 70, 80, 90, 95).forEach { score ->
-                    FilterChip(selected = minimumMatchScore == score, onClick = { minimumMatchScore = score; loaded = false; members = emptyList() }, label = { Text("$score점") })
+                    FilterChip(selected = minimumMatchScore == score, onClick = { minimumMatchScore = score; loaded = false; members = emptyList() }, label = { Text("${score}점") })
                 }
             }
             Divider(color = MaterialTheme.colorScheme.outlineVariant)
