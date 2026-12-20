@@ -30,6 +30,14 @@ internal object AppLanguage {
 }
 
 private val english = mapOf(
+    "불러오는 중" to "Loading…",
+    "연결 요청을 보냈어요" to "Connection request sent",
+    "상대방의 수락을 기다리고 있어요" to "Waiting for their approval",
+    "회원" to "Member",
+    "상대방의 공유 수락을 기다리는 중입니다." to "Waiting for the other person to approve sharing.",
+    "나만 보기" to "Private",
+    "공유 수락 대기" to "Awaiting sharing approval",
+    "함께 보는 기록" to "Shared record",
     "이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다." to "This report is an informational guide based on self-reported answers. It is not a diagnosis and cannot predict relationship success.",
     "마음을 이해하는 관계의 시작" to "Where understanding brings us closer",
     "당신의 마음을\\n안전하게 연결해요." to "Connect hearts,\\nwith care and confidence.",
@@ -544,6 +552,14 @@ private val english = mapOf(
 )
 
 private val japanese = mapOf(
+    "불러오는 중" to "読み込み中…",
+    "연결 요청을 보냈어요" to "つながりリクエストを送信しました",
+    "상대방의 수락을 기다리고 있어요" to "相手の承認を待っています",
+    "회원" to "メンバー",
+    "상대방의 공유 수락을 기다리는 중입니다." to "相手が共有を承認するのを待っています。",
+    "나만 보기" to "自分のみ",
+    "공유 수락 대기" to "共有の承認待ち",
+    "함께 보는 기록" to "共有記録",
     "이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다." to "このレポートは自己回答に基づく参考情報です。診断ではなく、関係の成功を予測するものでもありません。",
     "로그인" to "ログイン",
     "회원가입" to "新規登録",
@@ -608,6 +624,14 @@ private val japanese = mapOf(
 )
 
 private val traditionalChinese = mapOf(
+    "불러오는 중" to "載入中…",
+    "연결 요청을 보냈어요" to "已送出連結邀請",
+    "상대방의 수락을 기다리고 있어요" to "正在等待對方接受",
+    "회원" to "會員",
+    "상대방의 공유 수락을 기다리는 중입니다." to "正在等待對方同意分享。",
+    "나만 보기" to "僅自己可見",
+    "공유 수락 대기" to "等待同意分享",
+    "함께 보는 기록" to "共同查看的紀錄",
     "이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다." to "本報告是根據自我填答提供的參考資訊，並非診斷，也不能預測關係是否成功。",
     "로그인" to "登入",
     "회원가입" to "註冊帳戶",
