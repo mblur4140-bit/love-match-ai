@@ -18,7 +18,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
     var qualified by remember { mutableIntStateOf(0) }
     var rewarded by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(true) }
-    var message by remember { mutableStateOf("나만의 초대 코드를 준비하고 있어요.") }
+    var message by remember { mutableStateOf(appText("나만의 초대 코드를 준비하고 있어요.")) }
 
     LaunchedEffect(connection.accessToken) {
         loading = true
@@ -29,9 +29,9 @@ fun CloudReferralCard(connection: SupabaseConnection) {
             invited = summary.optInt("invited_count", 0)
             qualified = summary.optInt("qualified_count", 0)
             rewarded = summary.optInt("rewarded_count", 0)
-            message = "초대 링크를 공유하면 가입 시 초대 코드가 자동으로 전달됩니다."
+            message = appText("초대 링크를 공유하면 가입 시 초대 코드가 자동으로 전달됩니다.")
         } catch (error: Exception) {
-            message = error.message ?: "초대 정보를 불러오지 못했습니다."
+            message = appText(error.message ?: "초대 정보를 불러오지 못했습니다.")
         } finally { loading = false }
     }
 
@@ -47,7 +47,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
                         Surface(color = androidx.compose.ui.graphics.Color.White, shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) {
                             Column(Modifier.padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(value.toString(), color = Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                                Text(label, color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.labelSmall)
+                                Text(appText(label), color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -68,7 +68,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
                     shape = RoundedCornerShape(15.dp)
                 ) { Text(appText("내 초대 링크 공유하기")) }
             }
-            Text(message, color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
+            Text(appText(message), color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
             Text(appText("보상은 이메일 인증 후 첫 검사 완료 신호가 전달되면 서버에서 1회만 적립됩니다."), color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
         }
     }
