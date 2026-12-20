@@ -528,10 +528,20 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                     )
                     .padding(20.dp)
             ) {
-                Text(appText("✦"), modifier = Modifier.align(Alignment.TopEnd), color = LoveUi.LavenderAccent, fontSize = 25.sp)
-                Text(appText("♡"), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp), color = LoveUi.RoseAccent, fontSize = 54.sp)
+                Surface(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 2.dp).size(72.dp),
+                    shape = RoundedCornerShape(36.dp),
+                    color = Color.White.copy(alpha = .76f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .9f))
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(appText("♡"), color = LoveUi.RoseAccent, fontSize = 43.sp, fontWeight = FontWeight.Bold)
+                        Text(appText("✦"), modifier = Modifier.align(Alignment.TopEnd).padding(8.dp), color = LoveUi.LavenderAccent, fontSize = 15.sp)
+                        Text(appText("·"), modifier = Modifier.align(Alignment.BottomStart).padding(start = 13.dp, bottom = 7.dp), color = LoveUi.Rose, fontSize = 23.sp)
+                    }
+                }
                 Column(
-                    Modifier.fillMaxWidth(0.88f),
+                    Modifier.fillMaxWidth(0.84f),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Surface(color = Color.White.copy(alpha = .78f), shape = RoundedCornerShape(50.dp)) {
