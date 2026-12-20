@@ -328,7 +328,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             Text(member.optString("email"), color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
                             Text("포인트 ${member.optInt("point_balance")}P · 이메일 인증 ${if (member.optBoolean("email_verified")) "완료" else "미완료"}", color = Rose, style = MaterialTheme.typography.bodySmall)
                             val memberStatus = member.optString("moderation_status", "active")
-                            Text("회원 상태: " + when (memberStatus) { "warned" -> "주의 안내"; "suspended" -> "이용 제한"; else -> "정상" }, color = if (memberStatus == "suspended") Color(0xFFB3261E) else Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
+                            Text("회원 상태: " + when (memberStatus) { "warned" -> "주의 안내"; "suspended" -> "이용 제한"; else -> "정상" }, color = if (memberStatus == "suspended") LoveUi.Error else Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
                             Text("가입 ${member.optString("created_at").take(10)} · 최근 접속 ${member.optString("last_sign_in_at").take(10).ifBlank { "기록 없음" }}", color = Ink.copy(alpha = .55f), style = MaterialTheme.typography.labelSmall)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = { selectedMember = member }) { Text("포인트 조정") }
