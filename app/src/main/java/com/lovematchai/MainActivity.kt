@@ -2729,20 +2729,35 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                 val earned = keys.count { it in completedStages }
                 val questKey = when(name) { "근거 판단력" -> "evidence"; "패턴 감지력" -> "pattern"; "신뢰 판단력" -> "trust"; "공감 이해력" -> "empathy"; "경계 판단력" -> "boundaries"; else -> "insight" }
                 val questPoints = questProgress.attributePoints[questKey] ?: 0
-                val level = earned + questPoints + 1
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                val growthCount = earned + questPoints
+                val level = growthCount + 1
+                val masteryTier = when {
+                    level < 5 -> "새싹"
+                    level < 10 -> "탐험가"
+                    level < 20 -> "숙련가"
+                    level < 50 -> "전문가"
+                    level < 100 -> "달인"
+                    else -> "초월 ${((level - 1) / 100) + 1}단계"
+                }
+                val nextMilestone = ((growthCount / 5) + 1) * 5
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFF30485D)).padding(horizontal = 11.dp, vertical = 9.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        Text("Lv.$level  ·  성장 ${earned + questPoints}", color = Color(0xFFFFD99C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Lv.$level", color = Color(0xFFFFD99C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     }
-                    Text(description, color = Color(0xFFC6D4DF), fontSize = 10.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(description, color = Color(0xFFC6D4DF), fontSize = 9.sp, modifier = Modifier.weight(1f))
+                        Text("✦ $masteryTier", color = Color(0xFFFFD27D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        LinearProgressIndicator(progress = { ((earned + questPoints) % 5) / 5f },
+                        LinearProgressIndicator(progress = { (growthCount % 5) / 5f },
                             modifier = Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(5.dp)),
                             color = Color(0xFFB9D9B2), trackColor = Color(0xFF52677A))
                         Spacer(Modifier.width(8.dp))
-                        Text("다음 이정표까지 ${5 - ((earned + questPoints) % 5)}회",
+                        Text("다음 등급까지 ${nextMilestone - growthCount}회",
                             color = Color(0xFFBFCED9), fontSize = 9.sp)
                     }
                 }
