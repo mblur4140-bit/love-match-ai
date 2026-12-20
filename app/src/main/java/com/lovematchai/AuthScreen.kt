@@ -253,7 +253,11 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     LaunchedEffect(accessToken) {
         val activeToken = accessToken
         if (!activeToken.isNullOrBlank()) {
-            runCatching { PushTokenManager.sync(context, SupabaseConnection(baseUrl, anonKey, activeToken)) }
+            val connection = SupabaseConnection(baseUrl, anonKey, activeToken)
+            AppFeatureFlags.updateCountryAdsEnabled(
+                runCatching { CloudProfileApi.countryAdsEnabled(connection) }.getOrDefault(false)
+            )
+            runCatching { PushTokenManager.sync(context, connection) }
             if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
@@ -273,6 +277,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 it.remove(AuthEmailKey)
             }
             accessToken = null
+            AppFeatureFlags.updateCountryAdsEnabled(false)
             message = if (revoked) "로그아웃했고 서버 세션도 폐기했습니다."
                 else "기기에서 로그아웃했습니다. 서버 연결이 되지 않아 원격 세션 폐기는 확인하지 못했습니다."
         }
