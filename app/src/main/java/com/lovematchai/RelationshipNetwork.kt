@@ -120,6 +120,15 @@ private object RelationshipNetworkApi {
     suspend fun respondGrowth(c: SupabaseConnection, id: String, accept: Boolean) {
         rpc(c, "respond_relationship_growth_share", JSONObject().put("p_entry_id", id).put("p_accept", accept))
     }
+    suspend fun revokeConnection(c: SupabaseConnection, id: String) {
+        rpc(c, "revoke_my_relationship_connection", JSONObject().put("p_connection_id", id))
+    }
+    suspend fun revokeResultShare(c: SupabaseConnection, id: String) {
+        rpc(c, "revoke_my_relationship_result_share", JSONObject().put("p_share_id", id))
+    }
+    suspend fun revokeGrowthShare(c: SupabaseConnection, id: String) {
+        rpc(c, "revoke_my_relationship_growth_share", JSONObject().put("p_entry_id", id))
+    }
 }
 
 private fun relationshipLabel(type: String): String = when (type) {
@@ -241,7 +250,14 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
                                 }
                             }, enabled = !busy) { Text("거절") }
                         } else if (item.status == "accepted") {
-                            Text("연결됨", color = androidx.compose.ui.graphics.Color(0xFF548A73), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            TextButton(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try { RelationshipNetworkApi.revokeConnection(connection, item.id); refresh(); message = "관계 연결을 해제했어요." }
+                                    catch (e: Exception) { message = e.message ?: "연결을 해제하지 못했어요." }
+                                    finally { busy = false }
+                                }
+                            }, enabled = !busy) { Text("연결 해제", fontSize = 10.sp) }
                         }
                     }
                     HorizontalDivider()
@@ -335,6 +351,9 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
                         } else if (item.status == "accepted") {
                             Text("공유된 요약: " + item.summary.optJSONArray("dimensions")?.length().toString() + "개 분석 영역", fontSize = 10.sp)
                         }
+                        if (item.iAmOwner && item.status in listOf("pending", "accepted")) {
+                            TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.revokeResultShare(connection,item.id); refresh() }.onFailure { message = it.message ?: "공유 해제 실패" } } }) { Text("공유 철회", fontSize = 10.sp) }
+                        }
                         HorizontalDivider()
                     }
                 }
@@ -355,6 +374,8 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
                                 TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("공유 수락") }
                                 TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("거절") }
                             }
+                        } else if (item.iAmOwner && item.status in listOf("pending", "accepted")) {
+                            TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.revokeGrowthShare(connection,item.id); refresh() }.onFailure { message = it.message ?: "공유 철회 실패" } } }) { Text("공유 철회", fontSize = 10.sp) }
                         }
                         HorizontalDivider()
                     }
