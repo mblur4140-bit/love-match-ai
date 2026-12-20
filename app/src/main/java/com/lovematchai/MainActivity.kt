@@ -328,7 +328,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         NavigationBar(containerColor = Color.White) {
                             NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text("홈") })
                             NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("나를 알기") })
-                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("연인 찾기") })
+                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("관계 궁합") })
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") })
                             NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text("✉") }, label = { Text("고객센터") })
                             NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text("📢") }, label = { Text("공지") })
@@ -1034,31 +1034,75 @@ private fun CompatibilityScreen(
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         item {
-            Text("FIND YOUR PERSON", color = Rose, fontWeight = FontWeight.Bold)
-            Text("나와 잘 맞는 인연을\n천천히 만나보세요.", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-            Text("프로필을 둘러보고 마음이 가는 사람을 발견해 보세요. 서로를 알아갈 준비가 되면 성향 궁합과 대화 코칭도 이용할 수 있습니다.", color = Color(0xFF807582), lineHeight = 21.sp)
+            Text("RELATIONSHIP COMPATIBILITY", color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.1.sp)
+            Text("우리의 관계를\n더 깊이 이해하는 시간", fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+            Text("연인, 친구, 직장 동료, 가족. 관계에 따라 달라지는 서로의 모습을 살펴보고 더 편안한 관계의 방법을 찾아보세요.", color = Color(0xFF807582), lineHeight = 21.sp)
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Text("어떤 관계를 알아볼까요?", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    val relationshipOptions = listOf(
+                        Triple(RelationshipContext.ROMANTIC, "♡", "연인"),
+                        Triple(RelationshipContext.FRIENDSHIP, "✦", "친구"),
+                        Triple(RelationshipContext.WORKPLACE, "◇", "직장 동료"),
+                        Triple(RelationshipContext.FAMILY, "⌂", "가족")
+                    )
+                    relationshipOptions.chunked(2).forEach { rowOptions ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            rowOptions.forEach { option ->
+                                val selected = relationshipContext == option.first
+                                Card(
+                                    onClick = { relationshipContext = option.first; nbtiLevel = 0; nbtiCompletedLevel = 0 },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (selected) Color(0xFFFFEAF0) else Color(0xFFF8F5FA)
+                                    ),
+                                    border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, Rose) else null
+                                ) {
+                                    Column(
+                                        Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 12.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(option.second, color = if (selected) Rose else Color(0xFF8066B0), fontSize = 23.sp)
+                                        Text(option.third, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                        Text(if (selected) "선택됨" else "궁합 알아보기", color = Color(0xFF8A7D88), fontSize = 10.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        when (relationshipContext) {
+                            RelationshipContext.ROMANTIC -> "애정 표현, 신뢰, 갈등 해결과 미래 가치관을 중심으로 살펴봅니다."
+                            RelationshipContext.FRIENDSHIP -> "편안함, 소통, 신뢰와 함께하는 활동에서의 조화를 살펴봅니다."
+                            RelationshipContext.WORKPLACE -> "업무 소통, 의사결정, 협업과 피드백 방식을 중심으로 살펴봅니다."
+                            RelationshipContext.FAMILY -> "정서적 이해, 생활 속 배려, 역할과 서로의 경계를 살펴봅니다."
+                        },
+                        color = Color(0xFF766D79), fontSize = 12.sp, lineHeight = 18.sp
+                    )
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Surface(color = Color(0xFFFFEAF0), shape = RoundedCornerShape(50.dp)) {
-                    Text("LOVE STYLE", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = Color(0xFFB85F80), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(relationshipContext.label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = Color(0xFFB85F80), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Surface(color = Lavender, shape = RoundedCornerShape(50.dp)) {
-                    Text("128 FACETS", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = Color(0xFF8066B0), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("LEVEL 1–3", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = Color(0xFF8066B0), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("🫶", fontSize = 23.sp)
                     Spacer(Modifier.width(10.dp))
-                    Text("궁합은 점수가 높을수록 좋은 관계라는 뜻이 아니에요. 서로의 편안한 방식과 조율이 필요한 지점을 발견하는 대화의 지도입니다.", color = Color(0xFF766D79), fontSize = 12.sp, lineHeight = 18.sp)
+                    Text("궁합 점수는 관계의 우열이나 성공 가능성이 아니라, 두 사람의 응답에서 나타난 공통점과 조율할 부분을 이해하기 위한 참고 지표입니다.", color = Color(0xFF766D79), fontSize = 12.sp, lineHeight = 18.sp)
                 }
             }
-            Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 궁합 지표는 관계의 성공을 예측하거나 사람의 가치를 평가하지 않습니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
+            Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 상대방의 결과와 리포트는 본인의 동의가 있을 때만 확인하고 공유할 수 있습니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
         }
-        item {
-            MatchQueueCard(connection)
-        }
-        item {
-            MemberDiscoveryCard(connection)
+        if (relationshipContext == RelationshipContext.ROMANTIC) {
+            item { MatchQueueCard(connection) }
+            item { MemberDiscoveryCard(connection) }
         }
         item {
             Text("서로를 더 깊이 알아보기", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
