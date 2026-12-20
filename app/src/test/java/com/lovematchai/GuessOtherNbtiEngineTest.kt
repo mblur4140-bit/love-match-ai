@@ -74,7 +74,7 @@ class GuessOtherNbtiEngineTest {
         assertEquals(16, second.size)
         assertEquals(24, third.size)
         assertTrue(first.map { it.id }.toSet().intersect(second.map { it.id }.toSet()).isEmpty())
-        assertEquals(8, seenAfterTwo.intersect(third.map { it.id }.toSet()).size)
+        assertEquals(16, seenAfterTwo.intersect(third.map { it.id }.toSet()).size)
         assertEquals(32, (first + second + third).map { it.id }.distinct().size)
     }
 
