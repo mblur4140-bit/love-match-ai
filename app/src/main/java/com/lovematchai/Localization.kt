@@ -12,7 +12,7 @@ internal object AppLanguage {
     val language: String
         get() = localeTag.substringBefore('-').lowercase(Locale.ROOT)
 
-    fun setLocaleTag(tag: String?) {
+    fun updateLocaleTag(tag: String?) {
         if (!tag.isNullOrBlank()) localeTag = tag
     }
 
