@@ -18,7 +18,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-private object AnnouncementApi {
+internal object AnnouncementApi {
     private suspend fun rpc(c: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
         withContext(Dispatchers.IO) {
             val http = (URL(c.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
@@ -40,6 +40,10 @@ private object AnnouncementApi {
             } finally { http.disconnect() }
         }
 
+    suspend fun unreadCount(c: SupabaseConnection): Int {
+        val rows = list(c)
+        return (0 until rows.length()).count { rows.optJSONObject(it)?.isNull("read_at") != false }
+    }
     suspend fun list(c: SupabaseConnection) = JSONArray(rpc(c, "list_published_announcements"))
     suspend fun markRead(c: SupabaseConnection, id: String) {
         rpc(c, "mark_announcement_read", JSONObject().put("p_announcement_id", id))
