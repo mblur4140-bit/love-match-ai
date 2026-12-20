@@ -11,8 +11,8 @@ internal data class AdRuntimeConfig(
     val testMode: Boolean = true,
     val pointsEnabled: Boolean = true,
     val reportsEnabled: Boolean = true,
-    val pointsAdUnitId: String = "$testId",
-    val reportAdUnitId: String = "$testId"
+    val pointsAdUnitId: String = "ca-app-pub-3940256099942544/5224354917",
+    val reportAdUnitId: String = "ca-app-pub-3940256099942544/5224354917"
 )
 
 internal object AdRuntimeConfigApi {
@@ -39,8 +39,8 @@ internal object AdRuntimeConfigApi {
                 testMode = json.optBoolean("test_mode", true),
                 pointsEnabled = json.optBoolean("points_enabled", true),
                 reportsEnabled = json.optBoolean("reports_enabled", true),
-                pointsAdUnitId = json.optString("points_ad_unit_id", "$testId"),
-                reportAdUnitId = json.optString("report_ad_unit_id", "$testId")
+                pointsAdUnitId = json.optString("points_ad_unit_id", "ca-app-pub-3940256099942544/5224354917"),
+                reportAdUnitId = json.optString("report_ad_unit_id", "ca-app-pub-3940256099942544/5224354917")
             ).also { AppFeatureFlags.updateAdRuntimeConfig(it) }
         } finally { http.disconnect() }
     }
