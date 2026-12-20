@@ -329,3 +329,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Added unit tests for valid partial/full checkpoints, wrong question counts, duplicate IDs, invalid depth, unknown answer IDs, invalid answer scale, and unstarted state.
 - Account scoping remains based on JWT subject UUID, so same-user guest-to-member conversion retains the local namespace; switching to a different subject loads a different namespace. This is a source-level design check, not a live authentication integration test.
 - Latest CI and device validation are pending.
+
+
+## Local profile data isolation between accounts
+
+- Five-reviewer finding: the encrypted assessment checkpoints were account-scoped, but the local profile DataStore used fixed preference keys. On a shared device, a second signed-in account could therefore read the previous account's locally cached nickname, introduction, avatar selection, interests, visibility, and message/match preferences.
+- Change: derive a stable, non-reversible 128-bit SHA-256 prefix from the authenticated Supabase user UUID and include it in every local profile preference key. The raw UUID is not written into preference names. Guest-to-permanent conversion retains the same UUID and therefore the same local profile namespace; switching to another account resolves a different namespace.
+- Scope: local profile cache only. Server profile ownership and server-side profile synchronization remain governed by Supabase auth/RLS. No automatic migration of legacy unscoped preferences is performed because their original account owner cannot be proven safely.
+- Verification: source change committed; CI and shared-device manual checks are pending. Test scenarios: account A saves profile preferences, signs out, account B opens profile and sees only B's values/defaults; A signs back in and sees A's values; guest A links email and retains the same values.
+- Reviewer note: account isolation is improved in code, but this is not a claim that device-level QA or the entire account lifecycle has passed.
