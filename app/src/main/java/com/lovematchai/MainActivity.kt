@@ -485,7 +485,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
                         6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
-                        8 -> GuessOtherNbtiScreen(Modifier.padding(padding)) { selectedTab = 0 }
+                        8 -> GuessOtherNbtiScreen(connection, Modifier.padding(padding)) { selectedTab = 0 }
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                     }
                 }
