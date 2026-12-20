@@ -397,13 +397,20 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         ) {
             try {
                 val refreshed = SupabaseAuth.refresh(baseUrl, anonKey, savedRefresh)
+                val pendingUpgradeEmail = saved[AuthPendingUpgradeEmailKey].orEmpty()
+                val emailUpgradeStillPending = pendingUpgradeEmail.isNotBlank() &&
+                    refreshed.email.equals(pendingUpgradeEmail, ignoreCase = true)
                 context.authDataStore.edit {
                     it[AuthAccessKey] = refreshed.accessToken
                     it[AuthRefreshKey] = refreshed.refreshToken
-                    if (refreshed.email.isNotBlank()) it[AuthEmailKey] = refreshed.email
+                    // Keep the guest entry point visible until the password step is completed.
+                    // Otherwise a verified email could hide the upgrade flow after an app restart.
+                    if (refreshed.email.isNotBlank() && !emailUpgradeStillPending) {
+                        it[AuthEmailKey] = refreshed.email
+                    }
                 }
                 accessToken = refreshed.accessToken
-                if (refreshed.email.isNotBlank()) email = refreshed.email
+                if (refreshed.email.isNotBlank() && !emailUpgradeStillPending) email = refreshed.email
             } catch (_: Exception) {
                 context.authDataStore.edit {
                     it.remove(AuthAccessKey)
@@ -536,11 +543,17 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                     try {
                                         val active = accessToken ?: throw IllegalStateException("로그인 세션이 만료되었습니다.")
                                         if (!upgradeEmailConfirmed) {
-                                            SupabaseAuth.updateAnonymousEmail(baseUrl, anonKey, active, upgradeEmail)
+                                            // Persist the recovery marker first. If the app is closed while
+                                            // the network request is running, the guest can resume safely.
                                             context.authDataStore.edit { it[AuthPendingUpgradeEmailKey] = upgradeEmail.trim() }
+                                            SupabaseAuth.updateAnonymousEmail(baseUrl, anonKey, active, upgradeEmail)
                                             message = appText("인증 메일을 요청했습니다. 메일의 인증 링크를 누른 뒤 앱으로 돌아와 이메일 인증을 확인해 주세요.")
                                         } else {
                                             SupabaseAuth.setAnonymousPassword(baseUrl, anonKey, active, upgradePassword)
+                                            // Do not clear the recovery marker or relabel the account until
+                                            // the server confirms the verified email on the same session.
+                                            val confirmed = SupabaseAuth.isEmailConfirmed(baseUrl, anonKey, active, upgradeEmail)
+                                            if (!confirmed) throw IllegalStateException("비밀번호는 저장했지만 계정 인증 상태를 아직 확인하지 못했습니다. 다시 확인해 주세요.")
                                             context.authDataStore.edit {
                                                 it[AuthEmailKey] = upgradeEmail.trim()
                                                 it.remove(AuthPendingUpgradeEmailKey)
