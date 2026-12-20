@@ -82,13 +82,13 @@ language sql
 stable
 security definer
 set search_path = public, auth
-as $
+as $$
   select coalesce(mp.enabled,false), coalesce(mp.minimum_score,80),
     coalesce(mp.minimum_core_level,1), coalesce(mp.minimum_love_level,1)
   from (select auth.uid() user_id) me
   left join public.match_preferences mp on mp.user_id=me.user_id
   where me.user_id is not null;
-$;
+$$;
 
 revoke all on function public.get_my_match_preferences() from public,anon;
 grant execute on function public.get_my_match_preferences() to authenticated;
@@ -226,7 +226,7 @@ language sql
 stable
 security definer
 set search_path = public, auth
-as $
+as $$
   select i.id, p.id, p.nickname, i.compatibility_score, i.status,
     case when i.user_a=auth.uid() then i.user_a_accepted else i.user_b_accepted end,
     case when i.user_a=auth.uid() then i.user_b_accepted else i.user_a_accepted end,
@@ -236,7 +236,7 @@ as $
   where auth.uid() in (i.user_a,i.user_b)
   order by i.introduced_at desc
   limit 20;
-$;
+$$;
 
 revoke all on function public.get_my_match_introductions() from public,anon;
 grant execute on function public.get_my_match_introductions() to authenticated;
