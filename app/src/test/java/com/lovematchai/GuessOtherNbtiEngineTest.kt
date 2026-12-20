@@ -142,7 +142,7 @@ class GuessOtherNbtiEngineTest {
 
     @Test
     fun unknownAnswersAreExcludedFromScoringAndCoverage() {
-        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FRIEND, 0, emptySet(), Random(8))
+        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FRIEND, 1, emptySet(), Random(8))
         val observed = questions.associate { question ->
             question.id to when (question.axis) { 0 -> 0; 1 -> 1; 2 -> 2; else -> 3 }
         }
@@ -183,7 +183,7 @@ class GuessOtherNbtiEngineTest {
 
     @Test
     fun balancedObservationsAreReportedAsAmbiguous() {
-        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FAMILY, 0, emptySet(), Random(11))
+        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FAMILY, 1, emptySet(), Random(11))
         val answers = questions.groupBy { it.axis }.values.flatMap { axisQuestions ->
             axisQuestions.mapIndexed { index, question -> question.id to (index % 4) }
         }.toMap()
