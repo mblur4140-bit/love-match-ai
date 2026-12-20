@@ -361,8 +361,8 @@ fun CloudProfileSyncCard(
     var signedPhotoUrl by remember { mutableStateOf<String?>(null) }
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("☁️ 내 프로필 클라우드 동기화", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            Text("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드할 수 있습니다. 사진은 서버의 열람 권한 확인 후 표시됩니다.", color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+            Text(appText("☁️ 내 프로필 클라우드 동기화"), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(appText("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드할 수 있습니다. 사진은 서버의 열람 권한 확인 후 표시됩니다."), color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
             signedPhotoUrl?.let { photoUrl ->
                 AsyncImage(model = photoUrl, contentDescription = "내 프로필 사진", modifier = Modifier.fillMaxWidth().height(170.dp), contentScale = ContentScale.Crop)
             }
@@ -415,7 +415,7 @@ fun CloudProfileSyncCard(
                             finally { busy = false }
                         }
                     }
-                ) { Text("서버에서 불러오기") }
+                ) { Text(appText("서버에서 불러오기")) }
                 Button(
                     enabled = !busy,
                     onClick = {
@@ -432,7 +432,7 @@ fun CloudProfileSyncCard(
                             finally { busy = false }
                         }
                     }
-                ) { Text("서버에 저장하기") }
+                ) { Text(appText("서버에 저장하기")) }
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(message, color = Ink.copy(alpha = .8f), style = MaterialTheme.typography.bodySmall)
