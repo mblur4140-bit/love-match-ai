@@ -309,7 +309,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         LaunchedEffect(connection.accessToken) {
+            AppFeatureFlags.beginSession()
             isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
+            AppFeatureFlags.setAdminSession(isAdmin)
             if (!isAdmin && selectedTab == 6) selectedTab = 0
         }
         LoveMatchTheme {
