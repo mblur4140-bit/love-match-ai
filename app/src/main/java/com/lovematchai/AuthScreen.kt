@@ -234,7 +234,6 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             else supportedCountryOptions.firstOrNull { it.first in enabledCountries }?.first ?: "KR"
         AppLanguage.setCountry(countryCode)
     }
-    var countryMenuExpanded by remember { mutableStateOf(false) }
     var accessToken by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
