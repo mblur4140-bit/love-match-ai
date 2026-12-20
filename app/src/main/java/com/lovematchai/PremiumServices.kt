@@ -329,13 +329,13 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                                         fontWeight = FontWeight.ExtraBold
                                     )
                                     Text(
-                                        if (salesReady) spec.billingLabel else "현재 결제할 수 없으며, 출시 전 상세 조건을 안내합니다.",
+                                        "현재 앱 내 결제 기능은 연결 전입니다. 구매는 아직 진행할 수 없습니다.",
                                         color = LoveUi.Muted,
                                         fontSize = 10.sp,
                                         lineHeight = 15.sp
                                     )
                                 }
-                                Text(appText("상세 보기"), color = LoveUi.RoseDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(appText("결제 연결 전"), color = LoveUi.Warning, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
