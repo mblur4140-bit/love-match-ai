@@ -644,7 +644,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
                             0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
-                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 })
+                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
@@ -1129,7 +1129,7 @@ private fun QuestionIllustration(index: Int) {
 }
 
 @Composable
-private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext, Int) -> Unit = {}) {
+private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext, Int) -> Unit = { _, _ -> }) {
     val context = LocalContext.current
     var depth by rememberSaveable { mutableIntStateOf(0) }
     var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
@@ -1264,7 +1264,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         rowMenus.forEach { menu ->
                             Card(
-                                onClick = { if (menu.first == null) startAssessment(0, false) else menu.first?.let(onOpenRelationship) },
+                                onClick = { if (menu.first == null) startAssessment(0, false) else menu.first?.let { onOpenRelationship(it, 0) } },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(17.dp),
                                 colors = CardDefaults.cardColors(containerColor = if (menu.first == null) LoveUi.RoseTint else Color.White),
