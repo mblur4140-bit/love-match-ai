@@ -662,6 +662,8 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             Text("나의 사랑 방식은\n어떤 모습일까요?", fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다.",
                 color = Color(0xFF807582), lineHeight = 21.sp)
+            Text("총 384개 질문 풀에서 이전에 받은 문항은 제외하고, 영역별 균형을 맞춰 새 질문을 출제해요.",
+                color = Color(0xFF9A7892), fontSize = 12.sp, lineHeight = 18.sp)
         }
         if (!started && !showReport) {
             item {
