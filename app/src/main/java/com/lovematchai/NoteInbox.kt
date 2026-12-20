@@ -44,7 +44,7 @@ private data class NoteMessageItem(
 
 private data class BlockedMemberItem(val id: String, val nickname: String)
 
-private object NoteInboxApi {
+internal object NoteInboxApi {
     private suspend fun rpc(session: SupabaseConnection, name: String, payload: JSONObject): String =
         withContext(Dispatchers.IO) {
             val http = (URL(session.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name)
@@ -66,6 +66,8 @@ private object NoteInboxApi {
                 response
             } finally { http.disconnect() }
         }
+
+    suspend fun unreadCount(session: SupabaseConnection): Int = threads(session).sumOf { it.unread }
 
     suspend fun threads(session: SupabaseConnection): List<NoteThreadSummary> {
         val rows = JSONArray(rpc(session, "get_my_note_threads", JSONObject()))
