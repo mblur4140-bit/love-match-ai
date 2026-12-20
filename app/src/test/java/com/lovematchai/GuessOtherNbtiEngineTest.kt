@@ -95,7 +95,7 @@ class GuessOtherNbtiEngineTest {
             GuessRelationship.WORKPLACE to "workplace",
             GuessRelationship.FAMILY to "family"
         )
-        cases.forEach { (relationship, expectedScope) ->
+        val reports = cases.map { (relationship, expectedScope) ->
             val result = GuessOtherNbtiEngine.infer(answers, relationship)
             val report = ProfessionalAssessmentReportEngine.createObservedGuess(result)
             assertEquals(expectedScope, report.unlockScope)
@@ -104,7 +104,14 @@ class GuessOtherNbtiEngineTest {
             assertTrue(report.limitations.contains("관찰"))
             assertEquals(3, report.conversationPlan.size)
             assertTrue(report.sections.all { it.evidence.contains("관찰자가 답한 문항") })
+            report
         }
+        assertEquals(reports.size, reports.map(::reportUnlockFingerprint).distinct().size)
+        assertEquals(reportUnlockFingerprint(reports[0]), reportUnlockFingerprint(
+            ProfessionalAssessmentReportEngine.createObservedGuess(
+                GuessOtherNbtiEngine.infer(answers, GuessRelationship.CRUSH)
+            )
+        ))
         assertTrue(GuessOtherNbtiEngine.infer(answers, GuessRelationship.WORKPLACE)
             .conversationPrompts.first().contains("업무"))
         assertTrue(GuessOtherNbtiEngine.infer(answers, GuessRelationship.FAMILY)
