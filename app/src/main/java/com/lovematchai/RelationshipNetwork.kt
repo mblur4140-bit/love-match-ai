@@ -615,7 +615,7 @@ internal fun RelationshipNetworkPanel(
                                 }
                                 if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) &&
                                     relationshipNbtiAnswers.isNotEmpty() && item.context == snapshotContext && myShareAccepted &&
-                                    item.summary.optInt("level", 0) == relationshipNbtiLevel && sharedAnswers.length() > 0) {
+                                    sharedAnswers.length() > 0) {
                                     val jointReport = runCatching {
                                         buildJointNbtiReport(
                                             context = when (item.context) {
@@ -632,20 +632,12 @@ internal fun RelationshipNetworkPanel(
                                     if (jointReport != null) {
                                         Text(appText("두 사람의 실제 답안 공동 분석"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                                         ProfessionalReportOverviewCard(report = jointReport, connection = connection)
-                                        Text(appText("문항과 각자의 선택 응답을 바탕으로 분석했어요. 공유에 동의한 답안만 사용하며, 유형 코드는 보조 정보예요."), color = LoveUi.Muted, fontSize = 10.sp)
+                                        Text(appText("문항과 각자의 선택 응답을 바탕으로 분석했어요. 검사 레벨이 달라도 함께 분석하며, 분석 깊이는 두 사람 중 낮은 레벨을 기준으로 안내해요. 공유에 동의한 답안만 사용하고 유형 코드는 보조 정보예요."), color = LoveUi.Muted, fontSize = 10.sp)
                                     }
                                 } else if (item.iAmOwner && item.status == "accepted") {
                                     Text(appText("내 답안 공유는 수락됐어요. 상대방도 직접 답안 공유에 동의하면 공동 분석이 열립니다."), fontSize = 10.sp, color = LoveUi.Muted)
                                 } else if (!myShareAccepted) {
                                     Text(appText("공동 분석을 시작하려면 내 실제 답안도 별도로 공유하고 상대방의 동의를 받아야 해요."), fontSize = 10.sp, color = LoveUi.Muted)
-                                } else if (item.context == snapshotContext &&
-                                    relationshipNbtiAnswers.isNotEmpty() &&
-                                    item.summary.optInt("level", 0) != relationshipNbtiLevel) {
-                                    val otherLevel = item.summary.optInt("level", 0)
-                                    Text(
-                                        appText("검사 레벨이 서로 달라 공동 분석을 열 수 없어요. 내 검사 LEVEL $relationshipNbtiLevel · 상대 검사 LEVEL $otherLevel. 같은 관계 유형에서 두 사람 모두 같은 레벨의 검사를 완료하고 답안을 다시 공유해 주세요."),
-                                        fontSize = 11.sp, lineHeight = 17.sp, color = LoveUi.Rose
-                                    )
                                 } else if (item.context != snapshotContext) {
                                     Text(appText("검사 관계 유형이 서로 달라요. 같은 관계 유형(연인·친구·가족·직장 동료)의 답안을 공유해야 공동 분석할 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
                                 } else {
