@@ -439,7 +439,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
         }
         LaunchedEffect(connection.accessToken, selectedTab) {
             AppFeatureFlags.updateRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
-            premiumAvailable = runCatching { memberPremiumCatalogAvailable(connection) }.getOrDefault(false)
+            premiumAvailable = AppFeatureFlags.countryPaidServicesEnabled &&
+                runCatching { memberPremiumCatalogAvailable(connection) }.getOrDefault(false)
             if (!premiumAvailable && selectedTab == 6) selectedTab = 0
         }
         LaunchedEffect(connection.accessToken) {
@@ -569,7 +570,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 }
             }
         }
-        if (AppFeatureFlags.romanticDiscoveryEnabled && seekingRomantic) item {
+        if (AppFeatureFlags.romanticDiscoveryAvailable && seekingRomantic) item {
             Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5))) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("♡", fontSize = 25.sp, color = Rose)
@@ -1310,7 +1311,7 @@ private fun CompatibilityScreen(
             }
             Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 상대방의 결과와 리포트는 본인의 동의가 있을 때만 확인하고 공유할 수 있습니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
         }
-        if (relationshipContext == RelationshipContext.ROMANTIC && AppFeatureFlags.romanticDiscoveryEnabled) {
+        if (relationshipContext == RelationshipContext.ROMANTIC && AppFeatureFlags.romanticDiscoveryAvailable) {
             if (seekingRomantic) {
                 item { MatchQueueCard(connection) }
                 item { MemberDiscoveryCard(connection) }
@@ -1903,7 +1904,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 }
             )
             CloudReferralCard(connection)
-            if (AppFeatureFlags.romanticDiscoveryEnabled) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4F7))) {
+            if (AppFeatureFlags.romanticDiscoveryAvailable) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4F7))) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("연인 찾기", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
