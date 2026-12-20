@@ -185,3 +185,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Preserved the existing information architecture and feature visibility rules: relationship network remains the primary relationship entry, and romantic discovery remains conditional on its feature flag and user setting.
 - This is a consistency refinement, not a complete redesign or accessibility sign-off. Typography, contrast, font scaling, small-screen layout, and actual-device visual QA remain to be tested.
 - Verification: source updated; CI pending.
+
+
+## 2026-12-20 · Primary navigation simplification
+
+- Reviewer finding: the bottom navigation contained six always-visible destinations and could grow to eight when premium and admin entries were enabled. This is crowded on narrow phones and gives secondary destinations the same visual priority as the four main app areas.
+- Reduced the persistent bottom navigation to four primary destinations: Home, Self-discovery, Relationship network, and My profile.
+- Added a grouped “도움과 서비스” section inside My profile for Customer Support and Announcements, with Premium and Admin entries shown only when their existing availability/authorization flags are true.
+- Kept the underlying destination IDs and route handling intact; this is a navigation presentation change, not a permission change. Admin screen access remains guarded by `isAdmin` in the destination dispatcher.
+- Verification: source change committed; CI pending. Manual narrow-screen and premium/admin visibility checks remain required.
