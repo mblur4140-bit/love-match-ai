@@ -541,7 +541,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 Text(appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
             }
             Text(
-                appText("게스트 이용을 위해 생년월일을 확인합니다. 게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다. 계정 전환 기능은 아직 준비 중입니다."),
+                appText("게스트 이용을 위해 생년월일을 확인합니다. 검사 기록은 이 게스트 세션과 현재 기기에 저장됩니다. 로그아웃하거나 새 게스트로 다시 시작하면 이전 기록에 접근하지 못할 수 있으며, 앱 삭제·데이터 초기화·기기 변경 시에도 복구할 수 없습니다. 계정 전환 기능은 아직 준비 중입니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
