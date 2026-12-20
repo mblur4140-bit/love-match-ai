@@ -404,7 +404,7 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                     Spacer(Modifier.weight(1f))
                     Button(
                         onClick = {
-                            if (answers.values.count { it in 0..3 } >= 8 && coversAllAxes) {
+                            if (answers.size == questions.size && answers.values.count { it in 0..3 } >= 8 && coversAllAxes) {
                                 result = GuessOtherNbtiEngine.infer(answers.toMap(), selectedContext)
                                 val key = "seen_${GuessOtherNbtiEngine.historyScope(selectedContext)}"
                                 val presentedIds = questions.map { it.id }
@@ -412,10 +412,10 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                                 prefs.edit().putStringSet(key, merged).apply()
                             }
                         },
-                        enabled = answers.values.count { it in 0..3 } >= 8 && coversAllAxes
+                        enabled = answers.size == questions.size && answers.values.count { it in 0..3 } >= 8 && coversAllAxes
                     ) { Text(appText("결과 보기")) }
                 }
-                Text(appText("‘잘 모르겠어요’와 미응답은 성향 계산에서 제외돼요. 결과를 보려면 관찰 가능한 답변이 최소 8개이고 네 가지 축마다 하나 이상 있어야 해요."), color = Color(0xFF887D89), fontSize = 11.sp)
+                Text(appText("모든 문항에 답하거나 ‘잘 모르겠어요’를 선택해 주세요. 결과에는 관찰 가능한 답변이 최소 8개 필요하며, 네 가지 축마다 하나 이상 관찰되어야 해요. ‘잘 모르겠어요’는 점수에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp)
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
