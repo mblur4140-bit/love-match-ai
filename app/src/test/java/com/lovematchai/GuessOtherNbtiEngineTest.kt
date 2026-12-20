@@ -29,6 +29,34 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
+    fun unknownAnswersAreExcludedFromScoringAndCoverage() {
+        val questions = GuessOtherNbtiEngine.allQuestions
+            .filter { it.id.substringAfter('_').toInt() < 3 }
+        val observed = questions.associate { question ->
+            question.id to when (question.axis) { 0 -> 0; 1 -> 1; 2 -> 2; else -> 3 }
+        }
+        val withUnknowns = observed.toMutableMap().apply {
+            questions.filter { it.id.substringAfter('_').toInt() == 2 }
+                .forEach { put(it.id, GuessOtherNbtiEngine.UNKNOWN_ANSWER) }
+        }
+
+        val baseline = GuessOtherNbtiEngine.infer(observed)
+        val result = GuessOtherNbtiEngine.infer(withUnknowns)
+
+        assertEquals(8, result.answeredCount)
+        assertEquals(baseline.axes, result.axes)
+        assertTrue(result.coverage.contains("초기 추측") || result.coverage.contains("관찰"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun unknownAnswersDoNotCountTowardMinimumObservedAnswers() {
+        val answers = GuessOtherNbtiEngine.allQuestions
+            .take(12)
+            .associate { it.id to GuessOtherNbtiEngine.UNKNOWN_ANSWER }
+        GuessOtherNbtiEngine.infer(answers)
+    }
+
+    @Test
     fun inferenceReturnsFourAxesAndExplicitlyNonDefinitiveInterpretation() {
         val answers = GuessOtherNbtiEngine.allQuestions
             .filter { it.id.substringAfter('_').toInt() < 3 }
