@@ -2,6 +2,8 @@ package com.lovematchai
 
 import android.os.Bundle
 import android.content.Context
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -415,6 +417,13 @@ private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
     }
 }
 
+private object LoveGameAudio {
+    private val tone by lazy { ToneGenerator(AudioManager.STREAM_MUSIC, 35) }
+    fun play(enabled: Boolean, reward: Boolean = false) {
+        if (enabled) tone.startTone(if (reward) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_BEEP, if (reward) 180 else 70)
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -426,6 +435,8 @@ class MainActivity : ComponentActivity() {
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 8)) }
+        var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
+        val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
@@ -461,7 +472,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         Text("LOVE MATCH WORLD", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
                         Text(signedInEmail, color = Color(0xFFCFC4DE), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
-                    TextButton(onClick = onSignOut) { Text(appText("나가기"), color = Color(0xFFFFD6A5)) }
+                    TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) { Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 18.sp) }
+                    TextButton(onClick = { playGameSound(); onSignOut() }) { Text(appText("나가기"), color = Color(0xFFFFD6A5)) }
                 }
                 Scaffold(
                     modifier = Modifier.weight(1f),
@@ -475,23 +487,23 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 unselectedIconColor = Color(0xFFC9BEDA),
                                 unselectedTextColor = Color(0xFFC9BEDA)
                             )
-                            NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text(appText("홈")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text(appText("탐험")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계망")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("내 캐릭터")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text(appText("✉")) }, label = { Text(appText("도움말")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 0, { playGameSound(); selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text(appText("홈")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 1, { playGameSound(); selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text(appText("탐험")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 2, { playGameSound(); selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계망")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 3, { playGameSound(); selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("내 캐릭터")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 4, { playGameSound(); selectedTab = 4 }, icon = { Text(appText("✉")) }, label = { Text(appText("도움말")) }, colors = gameNavColors)
                             if (premiumAvailable) {
-                                NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text(appText("✧")) }, label = { Text(appText("프리미엄")) }, colors = gameNavColors)
+                                NavigationBarItem(selectedTab == 6, { playGameSound(); selectedTab = 6 }, icon = { Text(appText("✧")) }, label = { Text(appText("프리미엄")) }, colors = gameNavColors)
                             }
                             if (isAdmin) {
-                                NavigationBarItem(selectedTab == 7, { selectedTab = 7 }, icon = { Text(appText("⚙")) }, label = { Text(appText("관리자")) }, colors = gameNavColors)
+                                NavigationBarItem(selectedTab == 7, { playGameSound(); selectedTab = 7 }, icon = { Text(appText("⚙")) }, label = { Text(appText("관리자")) }, colors = gameNavColors)
                             }
                         }
                     }
                 ) { padding ->
                     when (selectedTab) {
-                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
-                        1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context -> selectedRelationshipContextName = context.name; selectedTab = 2 })
+                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
+                        1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context -> playGameSound(); selectedRelationshipContextName = context.name; selectedTab = 2 })
                         2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
