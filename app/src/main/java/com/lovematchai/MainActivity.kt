@@ -1797,7 +1797,9 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         }
         item { NoteInboxCard(connection) }
         item { MemberProfileEditor(minimumMatch, receiveMessages, seekingRomantic, connection, onAccountDeleted, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }, onSeekingRomanticChange = onSeekingRomanticChange) }
-        item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
+        if (AppFeatureFlags.romanticDiscoveryAvailable) {
+            item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
+        }
     }
 }
 
@@ -1942,6 +1944,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     fontSize = 11.sp, fontWeight = FontWeight.Bold
                 )
             }
+            if (AppFeatureFlags.romanticDiscoveryAvailable) {
             Text(appText("프로필 공개 범위"), fontWeight = FontWeight.Bold)
             Text(appText("공개 대상을 직접 선택하세요. 높은 궁합 회원만 선택하면 아래에서 설정한 최소 유사도 기준을 충족하는 회원에게만 프로필을 노출하는 방식입니다."), color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 18.sp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1964,6 +1967,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
             if (profileVisibility == "높은 궁합 회원만") {
                 Text(appText("프로필 노출 기준: 궁합 유사도 $minimumMatch% 이상"), color = LoveUi.LavenderAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text(appText("매칭 기준을 변경하면 프로필을 볼 수 있는 회원 범위도 함께 달라집니다. 실제 적용 시 서버에서 양쪽의 공개 설정과 차단 여부를 모두 확인해야 합니다."), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
+            }
             }
             OutlinedTextField(
                 value = displayName,
