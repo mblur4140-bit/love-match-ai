@@ -304,7 +304,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
-        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 7)) }
+        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 8)) }
         var isAdmin by remember { mutableStateOf(false) }
         var premiumAvailable by remember { mutableStateOf(false) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
@@ -349,14 +349,15 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     }
                 ) { padding ->
                     when (selectedTab) {
-                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable)
+                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onGuessOther = { selectedTab = 8 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
-                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
+                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
                         6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false)
                         7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
+                        8 -> GuessOtherNbtiScreen(Modifier.padding(padding)) { selectedTab = 0 }
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
                     }
                 }
@@ -366,7 +367,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean) {
+private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean, onGuessOther: () -> Unit) {
     var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
@@ -451,6 +452,27 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                         Spacer(Modifier.width(7.dp))
                         Text("→", fontSize = 17.sp)
                     }
+                }
+            }
+        }
+        item {
+            Card(
+                onClick = onGuessOther,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF3D5E1))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(54.dp).background(Color.White, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
+                        Text("🔎", fontSize = 27.sp)
+                    }
+                    Spacer(Modifier.width(13.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("상대방 NBTI 추측하기", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        Text("그 사람의 행동을 떠올리며 성향을 가볍게 알아봐요.", color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                    }
+                    Text("→", color = Rose, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -971,7 +993,8 @@ private fun CompatibilityScreen(
     connection: SupabaseConnection,
     accessToken: String,
     selfReport: LoveDnaReport? = null,
-    onPartnerReportReady: (LoveDnaReport?) -> Unit = {}
+    onPartnerReportReady: (LoveDnaReport?) -> Unit = {},
+    onGuessOther: () -> Unit = {}
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
