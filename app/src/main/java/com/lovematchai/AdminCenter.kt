@@ -131,6 +131,10 @@ internal object CloudAdminApi {
     suspend fun setAllMonetization(c: SupabaseConnection, enabled: Boolean) {
         rpc(c, "admin_set_all_monetization", JSONObject().put("p_enabled", enabled))
     }
+    suspend fun romanticDiscoveryEnabled(c: SupabaseConnection): Boolean =
+        rpc(c, "member_get_romantic_discovery_enabled").trim().trim('"').toBooleanStrictOrNull() ?: false
+    suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
+        rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
 }
 
 private data class MonetizationRow(
@@ -171,6 +175,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var adLimit by remember { mutableStateOf("10") }
     var attendancePoints by remember { mutableStateOf("10") }
     var monetizationRows by remember { mutableStateOf<List<MonetizationRow>>(emptyList()) }
+    var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
@@ -213,6 +218,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "고객센터") supportTickets = CloudAdminApi.supportTickets(connection)
                 if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
                 if (page == "유료서비스") loadMonetizationRows()
+                if (page == "서비스 설정") romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                 message = "운영 데이터가 최신 상태입니다."
             } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
             finally { busy = false }
@@ -233,6 +239,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 adLimit = policy.optString("ad_daily_limit", "10")
                 attendancePoints = policy.optString("attendance_points", "10")
                 loadMonetizationRows()
+                romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
             }
             message = "운영 데이터가 최신 상태입니다."
         } catch (e: Exception) { message = e.message ?: "관리자 정보를 불러오지 못했습니다." }
@@ -263,11 +270,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 테스트").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 테스트").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
-                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스") { selectedSupportTicket = null; refresh() }
+                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정") { selectedSupportTicket = null; refresh() }
                     }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
@@ -404,6 +411,44 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                 Text("주의: OFF 상태에서는 실제 광고 시청·보상 흐름을 테스트할 수 없습니다. 광고 보상 검증 테스트 전에는 ON으로 바꿔 주세요.", modifier = Modifier.padding(12.dp), color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall)
                             }
                             Text("현재 적용 범위: 관리자 계정의 포인트 광고 · 전문 리포트 해제 광고", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+            "서비스 설정" -> {
+                item {
+                    Text("서비스 노출 제어", fontWeight = FontWeight.Bold)
+                    Text("연인 찾기 기능의 전체 공개 여부를 관리합니다. OFF로 바꾸면 회원 화면과 프로필에서 관련 메뉴·설정·추천 영역을 모두 숨기고, 서버의 회원 탐색 및 자동 매칭도 차단합니다.", color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                }
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("연인 찾기", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                                    Text(if (romanticDiscoveryEnabled) "서비스 공개 중 · 회원별 동의가 있어야 검색 대상이 됩니다."
+                                        else "전체 비공개 · 사용자 화면에서 기능이 완전히 숨겨집니다.",
+                                        color = if (romanticDiscoveryEnabled) LoveUi.Success else LoveUi.MutedSoft,
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                                Switch(checked = romanticDiscoveryEnabled, enabled = !busy, onCheckedChange = { enabled ->
+                                    scope.launch {
+                                        busy = true
+                                        try {
+                                            CloudAdminApi.setRomanticDiscoveryEnabled(connection, enabled)
+                                            romanticDiscoveryEnabled = enabled
+                                            AppFeatureFlags.setRomanticDiscoveryEnabled(enabled)
+                                            message = if (enabled) "연인 찾기를 다시 공개했습니다. 기존 회원의 개별 동의 설정은 그대로 유지됩니다."
+                                                else "연인 찾기를 전체 비공개로 전환했습니다. 회원 화면과 서버 탐색·자동 매칭이 차단됩니다."
+                                        } catch (e: Exception) { message = e.message ?: "서비스 설정을 저장하지 못했습니다." }
+                                        finally { busy = false }
+                                    }
+                                })
+                            }
+                            Divider(color = LoveUi.Outline)
+                            Text("관리자 OFF는 회원 개인의 동의 기록을 삭제하지 않습니다. 다시 ON으로 바꾸면 이전에 직접 동의한 회원에게만 기능이 다시 표시되며, 동의하지 않은 회원은 계속 검색되지 않습니다.",
+                                color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                         }
                     }
                 }
