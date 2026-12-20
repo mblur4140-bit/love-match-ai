@@ -14,7 +14,7 @@ class GuessOtherNbtiEngineTest {
             assertEquals(96, questions.size)
             assertEquals(96, questions.map { it.id }.distinct().size)
             assertEquals(96, questions.map { it.prompt }.distinct().size)
-            assertTrue((0..3).all { axis -> questions.count { it.axis == axis } == 8 })
+            assertTrue((0..3).all { axis -> questions.count { it.axis == axis } == 24 })
             assertTrue(questions.all { it.options.size == 4 })
         }
     }
@@ -32,14 +32,14 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
-    fun observerQuestionsAreIndependentAndOptionsRepresentAxisPoles() {
+    fun observerQuestionsAreIndependentAndOptionsIdentifyObservedBehavior() {
         GuessRelationship.values().forEach { relationship ->
             GuessOtherNbtiEngine.questionsFor(relationship).forEach { question ->
                 assertTrue(question.id.startsWith("observer_"))
-                assertTrue(question.options[0].contains("매우 가까워요"))
-                assertTrue(question.options[1].contains("조금 가까워요"))
-                assertTrue(question.options[2].contains("조금 가까워요"))
-                assertTrue(question.options[3].contains("매우 가까워요"))
+                assertTrue(question.options[0].contains("첫 번째 행동") && question.options[0].contains("매우 가까워요"))
+                assertTrue(question.options[1].contains("첫 번째 행동") && question.options[1].contains("조금 가까워요"))
+                assertTrue(question.options[2].contains("두 번째 행동") && question.options[2].contains("조금 가까워요"))
+                assertTrue(question.options[3].contains("두 번째 행동") && question.options[3].contains("매우 가까워요"))
             }
         }
     }
