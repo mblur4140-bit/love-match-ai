@@ -19,16 +19,25 @@ internal object RelationshipNbtiProgressStore {
     private fun preferences(context: Context) =
         context.getSharedPreferences("relationship_nbti_progress", Context.MODE_PRIVATE)
 
-    // Hash the signed-in account identifier so raw email addresses are never stored in preference keys.
-    private fun key(accountScope: String, relationship: RelationshipContext, level: Int): String {
+    // Use Supabase's stable JWT subject (user UUID), never an email address, as the account namespace.
+    private fun key(accessToken: String, relationship: RelationshipContext, level: Int): String {
+        val subject = runCatching {
+            val payload = accessToken.split(".").getOrNull(1) ?: error("JWT payload missing")
+            val decoded = android.util.Base64.decode(
+                payload,
+                android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
+            )
+            JSONObject(String(decoded, Charsets.UTF_8)).optString("sub")
+        }.getOrDefault("")
+        val identity = subject.ifBlank { accessToken.trim() }
         val digest = java.security.MessageDigest.getInstance("SHA-256")
-            .digest(accountScope.trim().lowercase().toByteArray(Charsets.UTF_8))
+            .digest(identity.toByteArray(Charsets.UTF_8))
         val accountHash = digest.take(12).joinToString("") { "%02x".format(it) }
         return "progress_${accountHash}_${relationship.name.lowercase()}_$level"
     }
 
-    fun load(context: Context, accountScope: String, relationship: RelationshipContext, level: Int): Progress? {
-        val raw = preferences(context).getString(key(accountScope, relationship, level), null) ?: return null
+    fun load(context: Context, accessToken: String, relationship: RelationshipContext, level: Int): Progress? {
+        val raw = preferences(context).getString(key(accessToken, relationship, level), null) ?: return null
         return runCatching {
             val json = JSONObject(raw)
             val idsJson = json.optJSONArray("questionIds") ?: JSONArray()
