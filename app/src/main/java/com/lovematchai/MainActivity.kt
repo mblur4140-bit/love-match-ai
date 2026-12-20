@@ -123,6 +123,26 @@ private val CharacterLevelTitleRewards = listOf(
     750 to "운명의 설계자",
     1000 to "무한한 별의 전설"
 )
+private val CharacterAttributeTitleRewards = listOf(
+    Triple("evidence", 5, "진실의 감별사"),
+    Triple("evidence", 10, "근거의 수호자"),
+    Triple("evidence", 50, "진실을 밝히는 현자"),
+    Triple("pattern", 5, "흐름의 관찰자"),
+    Triple("pattern", 10, "패턴의 추적자"),
+    Triple("pattern", 50, "운명의 결을 읽는 자"),
+    Triple("trust", 5, "신뢰의 파수꾼"),
+    Triple("trust", 10, "약속의 감시자"),
+    Triple("trust", 50, "믿음의 현자"),
+    Triple("empathy", 5, "마음의 공감자"),
+    Triple("empathy", 10, "감정의 길잡이"),
+    Triple("empathy", 50, "마음을 비추는 별"),
+    Triple("boundaries", 5, "경계의 수호자"),
+    Triple("boundaries", 10, "존중의 수호자"),
+    Triple("boundaries", 50, "균형의 현자"),
+    Triple("insight", 5, "관계의 탐험가"),
+    Triple("insight", 10, "통찰의 안내자"),
+    Triple("insight", 50, "관계의 지혜로운 별")
+)
 private val CharacterAppearanceRewards = listOf(
     Triple(10, "별빛 머리장식", "✨"),
     Triple(25, "숲의 꽃관", "🌸"),
@@ -2062,6 +2082,7 @@ private fun ReportInventoryScreen(
     var completedStageCount by remember { mutableIntStateOf(0) }
     var playerLevel by remember { mutableIntStateOf(1) }
     var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var attributeGrowthCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
     var pendingAppearance by remember { mutableStateOf<Triple<Int, String, String>?>(null) }
     var celebrationAppearance by remember { mutableStateOf<String?>(null) }
@@ -2078,7 +2099,20 @@ private fun ReportInventoryScreen(
     LaunchedEffect(connection.accessToken) {
         selectedIndex = -1
         completedStageCount = loadCompletedCharacterStageCount(context, connection.accessToken)
+        val completedCharacterStages = loadCompletedCharacterStages(context, connection.accessToken)
         val questProgress = CharacterQuestProgressStore.load(context, connection.accessToken)
+        val attributeStageKeys = mapOf(
+            "evidence" to listOf("core_1", "core_2", "core_3", "romantic_1", "friendship_1"),
+            "pattern" to listOf("romantic_1", "romantic_2", "friendship_1", "friendship_2", "workplace_1", "family_1"),
+            "trust" to listOf("romantic_2", "friendship_2", "workplace_2", "family_2"),
+            "empathy" to listOf("romantic_1", "friendship_1", "family_1", "family_2", "core_2"),
+            "boundaries" to listOf("romantic_3", "friendship_3", "workplace_2", "family_3"),
+            "insight" to listOf("core_3", "romantic_3", "friendship_3", "workplace_3", "family_3")
+        )
+        attributeGrowthCounts = attributeStageKeys.mapValues { (key, stages) ->
+            stages.count { it in completedCharacterStages } +
+                (questProgress.attributePoints[key] ?: 0)
+        }
         val totalCharacterXp = completedStageCount * 100 + questProgress.totalXp
         playerLevel = totalCharacterXp / 300 + 1
         val titleKeys = characterTitleStorageKeys(connection.accessToken)
@@ -2310,6 +2344,41 @@ private fun ReportInventoryScreen(
                             modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(if (isClaimed) "도감 등록" else if (isUnlocked) "획득 ›" else "Lv.$requiredLevel",
                             color = if (isUnlocked && !isClaimed) Color(0xFF735039) else Color(0xFFCFC2D7), fontSize = 9.sp)
+                    }
+                }
+            }
+        }
+        Card(
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, Color(0xFFB9D9B2)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF35443F))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("✦  능력치 숙련 칭호", color = Color(0xFFDDF0C9), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("${claimedTitles.intersect(CharacterAttributeTitleRewards.map { it.third }.toSet()).size}/${CharacterAttributeTitleRewards.size} 수집",
+                        color = Color(0xFFD8E6D2), fontSize = 10.sp)
+                }
+                Text("각 능력치의 성장 기록이 이정표에 도달하면 특별 칭호가 해금됩니다.",
+                    color = Color(0xFFE0E9DD), fontSize = 10.sp)
+                CharacterAttributeTitleRewards.forEach { (attributeKey, requiredGrowth, title) ->
+                    val isClaimed = title in claimedTitles
+                    val growth = attributeGrowthCounts[attributeKey] ?: 0
+                    val isUnlocked = growth >= requiredGrowth
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .then(if (isUnlocked && !isClaimed) Modifier.clip(RoundedCornerShape(11.dp))
+                                .background(Color(0xFFE8F0D9)).clickable { pendingTitle = title }.padding(9.dp)
+                            else Modifier.padding(horizontal = 5.dp, vertical = 4.dp)),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(if (isClaimed) "🏅" else if (isUnlocked) "📜" else "🔒", fontSize = 17.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(title, color = if (isUnlocked && !isClaimed) Color(0xFF40503D) else Color(0xFFE1E9DC),
+                            modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(if (isClaimed) "도감 등록" else if (isUnlocked) "획득 ›" else "성장 $growth/$requiredGrowth",
+                            color = if (isUnlocked && !isClaimed) Color(0xFF526B45) else Color(0xFFBCCDB8), fontSize = 9.sp)
                     }
                 }
             }
