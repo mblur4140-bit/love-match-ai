@@ -54,17 +54,37 @@ Deno.serve(async (req: Request) => {
   // Capture this account's private photo paths before the Auth deletion cascades through
   // rows that reference auth.users. The bucket remains private throughout.
   const storageHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" };
-  const listResponse = await fetch(baseUrl + "/storage/v1/object/list/profile-photos", {
-    method: "POST",
-    headers: storageHeaders,
-    body: JSON.stringify({ prefix: userId + "/", limit: 1000, offset: 0, sortBy: { column: "name", order: "asc" } }),
-  });
-  if (!listResponse.ok) return reply({ error: "photo_cleanup_precheck_failed", account_deleted: false }, 502);
-  const listed = await listResponse.json();
-  const paths: string[] = Array.isArray(listed)
-    ? listed.filter((item: { name?: string }) => typeof item.name === "string" && !item.name.includes(".."))
-        .map((item: { name: string }) => userId + "/" + item.name)
-    : [];
+  const paths: string[] = [];
+  // Paginate instead of silently leaving objects behind when an account has
+  // accumulated more than one page of profile-photo objects.
+  const pageSize = 1000;
+  for (let offset = 0; ; offset += pageSize) {
+    if (offset >= 10000) {
+      return reply({ error: "photo_cleanup_limit_exceeded", account_deleted: false }, 413);
+    }
+    const listResponse = await fetch(baseUrl + "/storage/v1/object/list/profile-photos", {
+      method: "POST",
+      headers: storageHeaders,
+      body: JSON.stringify({
+        prefix: userId + "/",
+        limit: pageSize,
+        offset,
+        sortBy: { column: "name", order: "asc" },
+      }),
+    });
+    if (!listResponse.ok) {
+      return reply({ error: "photo_cleanup_precheck_failed", account_deleted: false }, 502);
+    }
+    const listed = await listResponse.json();
+    if (!Array.isArray(listed)) {
+      return reply({ error: "photo_cleanup_invalid_response", account_deleted: false }, 502);
+    }
+    const page = listed.filter((item: { name?: string }) =>
+      typeof item.name === "string" && !item.name.includes("..")
+    );
+    paths.push(...page.map((item: { name: string }) => userId + "/" + item.name));
+    if (listed.length < pageSize) break;
+  }
 
   // Supabase Auth admin deletion cascades through auth.users foreign keys. If any
   // application table has a restrictive FK, Auth returns an error and the account
