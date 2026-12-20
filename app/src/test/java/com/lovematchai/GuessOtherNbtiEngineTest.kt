@@ -71,6 +71,31 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
+    fun inferenceRejectsAnswersFromAnotherRelationshipQuestionPool() {
+        val friendQuestions = GuessOtherNbtiEngine.selectQuestions(
+            GuessRelationship.FRIEND, 0, emptySet(), Random(77)
+        )
+        val answers = friendQuestions.associate { it.id to 2 }
+        val result = runCatching {
+            GuessOtherNbtiEngine.infer(answers, GuessRelationship.FAMILY)
+        }
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun eachRelationshipQuestionHasFourNonblankAxisSpecificChoices() {
+        GuessRelationship.values().forEach { relationship ->
+            GuessOtherNbtiEngine.questionsFor(relationship).forEach { question ->
+                assertTrue(question.prompt.isNotBlank())
+                assertEquals(4, question.options.size)
+                assertTrue(question.options.all { it.isNotBlank() })
+                assertEquals(4, question.options.distinct().size)
+                assertTrue(question.axis in 0..3)
+            }
+        }
+    }
+
+    @Test
     fun unknownAnswersAreExcludedFromScoringAndCoverage() {
         val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FRIEND, 0, emptySet(), Random(8))
         val observed = questions.associate { question ->
