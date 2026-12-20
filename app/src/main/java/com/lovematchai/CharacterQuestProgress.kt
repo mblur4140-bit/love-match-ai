@@ -56,9 +56,9 @@ internal object CharacterQuestProgressStore {
         val realms=old.realmPoints.toMutableMap().apply { if(score)this[realm]=(this[realm]?:0)+1 }
         val answers=old.selectedAnswers.toMutableMap().apply { if(selectedAnswer>=0)this[quest]=selectedAnswer }; val hp=(old.hp-healthDamage.coerceAtLeast(0)).coerceIn(0,3)
         fun obj(m:Map<String,Int>)=JSONObject().apply { m.forEach{(x,v)->put(x,v)} }
-        val j=JSONObject().put("xp",old.totalXp+xp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms)).put("answers",obj(answers)).put("hp",hp).put(HP_RECOVERY_KEY,System.currentTimeMillis())
+        val now=System.currentTimeMillis(); val recoveryAt=if(hp>=3 || healthDamage>0)now else now-(HP_RECOVERY_INTERVAL_MS-old.hpRecoveryRemainingMs).coerceIn(0L,HP_RECOVERY_INTERVAL_MS); val j=JSONObject().put("xp",old.totalXp+xp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms)).put("answers",obj(answers)).put("hp",hp).put(HP_RECOVERY_KEY,recoveryAt)
         context.getSharedPreferences("love_match_rpg",Context.MODE_PRIVATE).edit().putString(k,j.toString()).apply()
-        return Progress(old.totalXp+xp,old.completedQuestIds+quest,attrs,realms,answers,hp,HP_RECOVERY_INTERVAL_MS)
+        return Progress(old.totalXp+xp,old.completedQuestIds+quest,attrs,realms,answers,hp,if(hp>=3)HP_RECOVERY_INTERVAL_MS else if(healthDamage>0)HP_RECOVERY_INTERVAL_MS else old.hpRecoveryRemainingMs)
     }
 }
 
