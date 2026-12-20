@@ -46,6 +46,16 @@ internal object AppLanguage {
 private val english = mapOf(
     "연결 요청을 보냈어요" to "Connection request sent",
     "회원" to "Member",
+    "내 성향과 관계별 궁합 리포트 보기" to "View a relationship report with my type",
+    "상대방 관찰 추측 유형" to "Observed estimate of the other person",
+    "관찰 기반 궁합 리포트" to "Observation-based relationship report",
+    "관찰 기반 NBTI 궁합" to "Observation-based NBTI comparison",
+    "같은 방향" to "Same direction",
+    "관찰 추측 연결 해제하고 직접 입력하기" to "Clear observed estimate and enter manually",
+    "상대방이 직접 응시한 결과가 아니라, 관찰 응답을 바탕으로 한 추측입니다." to "This is an estimate from your observations, not a test completed by the other person.",
+    "상대방은 직접 응시하지 않은 관찰 추측입니다. 실제 자기보고 결과와 구분해 해석해 주세요." to "This is an observation-based estimate, not the other person’s self-reported result.",
+    "다른 방향" to "Different direction",
+    "잘 모르겠어요 · 추측하지 않을게요" to "I don’t know · I won’t guess",
     "상대방의 공유 수락을 기다리는 중입니다." to "Waiting for the other person to approve sharing.",
     "나만 보기" to "Private",
     "공유 수락 대기" to "Awaiting sharing approval",
@@ -789,6 +799,16 @@ private val japanese = mapOf(
     "연결 요청을 보냈어요" to "つながりリクエストを送信しました",
     "상대방의 수락을 기다리고 있어요" to "相手の承認を待っています",
     "회원" to "メンバー",
+    "내 성향과 관계별 궁합 리포트 보기" to "自分のタイプとの関係レポートを見る",
+    "상대방 관찰 추측 유형" to "相手についての観察による推測",
+    "관찰 기반 궁합 리포트" to "観察に基づく関係レポート",
+    "관찰 기반 NBTI 궁합" to "観察に基づくNBTI比較",
+    "같은 방향" to "同じ傾向",
+    "관찰 추측 연결 해제하고 직접 입력하기" to "観察による推測を解除して手入力する",
+    "상대방이 직접 응시한 결과가 아니라, 관찰 응답을 바탕으로 한 추측입니다." to "相手本人の検査結果ではなく、観察に基づく推測です。",
+    "상대방은 직접 응시하지 않은 관찰 추측입니다. 실제 자기보고 결과와 구분해 해석해 주세요." to "相手本人の自己回答ではなく、観察に基づく推測として解釈してください。",
+    "다른 방향" to "異なる傾向",
+    "잘 모르겠어요 · 추측하지 않을게요" to "わかりません・推測しません",
     "상대방의 공유 수락을 기다리는 중입니다." to "相手が共有を承認するのを待っています。",
     "나만 보기" to "自分のみ",
     "공유 수락 대기" to "共有の承認待ち",
@@ -888,6 +908,16 @@ private val traditionalChinese = mapOf(
     "연결 요청을 보냈어요" to "已送出連結邀請",
     "상대방의 수락을 기다리고 있어요" to "正在等待對方接受",
     "회원" to "會員",
+    "내 성향과 관계별 궁합 리포트 보기" to "查看與我的類型之關係報告",
+    "상대방 관찰 추측 유형" to "對對方的觀察推測類型",
+    "관찰 기반 궁합 리포트" to "觀察式關係報告",
+    "관찰 기반 NBTI 궁합" to "觀察式 NBTI 比較",
+    "같은 방향" to "方向相同",
+    "관찰 추측 연결 해제하고 직접 입력하기" to "解除觀察推測並改為手動輸入",
+    "상대방이 직접 응시한 결과가 아니라, 관찰 응답을 바탕으로 한 추측입니다." to "這不是對方親自填答的結果，而是根據觀察所做的推測。",
+    "상대방은 직접 응시하지 않은 관찰 추측입니다. 실제 자기보고 결과와 구분해 해석해 주세요." to "這是觀察推測，並非對方親自填答的結果，請分開解讀。",
+    "다른 방향" to "方向不同",
+    "잘 모르겠어요 · 추측하지 않을게요" to "不確定・不猜測",
     "상대방의 공유 수락을 기다리는 중입니다." to "正在等待對方同意分享。",
     "나만 보기" to "僅自己可見",
     "공유 수락 대기" to "等待同意分享",
@@ -982,9 +1012,45 @@ private val traditionalChinese = mapOf(
 
 internal fun appText(source: String): String {
     val count = source.filter { it.isDigit() }
+    val unknownSummary = Regex("^답변 ([0-9]+)개 · 잘 모르겠어요 ([0-9]+)개 \\(점수 계산 제외\\)$").matchEntire(source)
+    val observedMeta = Regex("^관찰 답변 ([0-9]+)개 · 모름 ([0-9]+)개 제외 · (.+)$").matchEntire(source)
+    val guessProgress = Regex("^질문 ([0-9]+) / ([0-9]+) · 완료 ([0-9]+)개 · 유효 답변 ([0-9]+)개$").matchEntire(source)
     val progress = Regex("^질문 ([0-9]+) / ([0-9]+) · 답변 ([0-9]+)개$").matchEntire(source)
     val adCount = Regex("^오늘 광고 ([0-9]+)/([0-9]+)회$").matchEntire(source)
     val adEarn = Regex("^광고를 시청하면 ([0-9]+)P가 적립됩니다\\.$").matchEntire(source)
+    if (observedMeta != null) {
+        val answered = observedMeta.groupValues[1]
+        val unknown = observedMeta.groupValues[2]
+        val confidence = observedMeta.groupValues[3]
+        return when (AppLanguage.language) {
+            "en" -> "Observed answers: $answered · Unsure: $unknown excluded · $confidence"
+            "ja" -> "観察回答 $answered 件 · 不明 $unknown 件を除外 · $confidence"
+            "zh" -> "觀察回答 $answered 題 · 排除不確定 $unknown 題 · $confidence"
+            else -> source
+        }
+    }
+    if (guessProgress != null) {
+        val current = guessProgress.groupValues[1]
+        val total = guessProgress.groupValues[2]
+        val completed = guessProgress.groupValues[3]
+        val answered = guessProgress.groupValues[4]
+        return when (AppLanguage.language) {
+            "en" -> "Question $current of $total · $completed completed · $answered valid answers"
+            "ja" -> "質問 $current / $total · 完了 $completed 件 · 有効回答 $answered 件"
+            "zh" -> "問題 $current / $total · 已完成 $completed 題 · 有效回答 $answered 題"
+            else -> source
+        }
+    }
+    if (unknownSummary != null) {
+        val answered = unknownSummary.groupValues[1]
+        val unknown = unknownSummary.groupValues[2]
+        return when (AppLanguage.language) {
+            "en" -> "Answered: $answered · Unsure: $unknown (excluded from scoring)"
+            "ja" -> "回答 $answered 件 · わからない $unknown 件（採点対象外）"
+            "zh" -> "已回答 $answered 題 · 不確定 $unknown 題（不納入計分）"
+            else -> source
+        }
+    }
     if (adCount != null) {
         val watched = adCount.groupValues[1]
         val limit = adCount.groupValues[2]

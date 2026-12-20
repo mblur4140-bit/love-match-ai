@@ -43,6 +43,16 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
+    fun unknownObservationsAreRecordedSeparatelyFromScoredAnswers() {
+        val answers = GuessOtherNbtiEngine.allQuestions
+            .filter { it.id.substringAfter("_").toInt() < 2 }
+            .associate { it.id to 2 }
+        val result = GuessOtherNbtiEngine.infer(answers, unknownCount = 4)
+        assertEquals(8, result.answeredCount)
+        assertEquals(4, result.unknownCount)
+    }
+
+    @Test
     fun balancedObservationsAreReportedAsAmbiguous() {
         val answers = GuessOtherNbtiEngine.allQuestions
             .filter { it.id.substringAfter('_').toInt() < 3 }

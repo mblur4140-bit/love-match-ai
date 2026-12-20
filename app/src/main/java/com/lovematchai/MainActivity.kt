@@ -431,6 +431,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
+        var observedNbtiMatch by remember { mutableStateOf<ObservedNbtiMatch?>(null) }
         LaunchedEffect(connection.accessToken) {
             AppFeatureFlags.beginSession()
             isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
@@ -479,13 +480,17 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     when (selectedTab) {
                         0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
-                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
+                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, observedMatch = observedNbtiMatch, onClearObservedMatch = { observedNbtiMatch = null }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
                         6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
-                        8 -> GuessOtherNbtiScreen(Modifier.padding(padding)) { selectedTab = 0 }
+                        8 -> GuessOtherNbtiScreen(
+                            Modifier.padding(padding),
+                            onBack = { selectedTab = 0 },
+                            onViewCompatibility = { match -> observedNbtiMatch = match; selectedTab = 2 }
+                        )
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                     }
                 }
@@ -1122,6 +1127,8 @@ private fun CompatibilityScreen(
     accessToken: String,
     selfReport: LoveDnaReport? = null,
     seekingRomantic: Boolean = false,
+    observedMatch: ObservedNbtiMatch? = null,
+    onClearObservedMatch: () -> Unit = {},
     onPartnerReportReady: (LoveDnaReport?) -> Unit = {},
     onGuessOther: () -> Unit = {},
     onOpenProfile: () -> Unit = {}
@@ -1140,6 +1147,20 @@ private fun CompatibilityScreen(
     var showResult by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val nbtiScope = rememberCoroutineScope()
+    LaunchedEffect(observedMatch) {
+        if (observedMatch == null) {
+            partnerType = ""
+        } else observedMatch.let { match ->
+            relationshipContext = when (match.relationship) {
+                GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> RelationshipContext.ROMANTIC
+                GuessRelationship.FRIEND -> RelationshipContext.FRIENDSHIP
+                GuessRelationship.WORKPLACE -> RelationshipContext.WORKPLACE
+                GuessRelationship.FAMILY -> RelationshipContext.FAMILY
+            }
+            partnerType = match.result.likelyType
+            nbtiLevel = 0
+        }
+    }
     LaunchedEffect(relationshipContext, nbtiLevel) {
         answers.clear()
         showResult = false
@@ -1221,6 +1242,12 @@ private fun CompatibilityScreen(
             contextCompatibility, selfReport, partnerLoveReport, coachPlan
         )
     } else null
+    val observedCompatibility = if (observedMatch != null && showResult && answers.size == selectedNbtiQuestions.size) {
+        runCatching { ObservedNbtiCompatibilityEngine.analyze(self.type, observedMatch.result, relationshipContext) }.getOrNull()
+    } else null
+    val observedProfessionalReport = observedCompatibility?.let { report ->
+        runCatching { ObservedNbtiCompatibilityEngine.professionalReport(report, observedMatch!!.result) }.getOrNull()
+    }
 
     LazyColumn(
         modifier.fillMaxSize(),
@@ -1348,7 +1375,7 @@ private fun CompatibilityScreen(
                     FilterChip(
                         selected = relationshipContext == contextOption,
                         onClick = { relationshipContext = contextOption; nbtiLevel = 0; nbtiCompletedLevel = 0 },
-                        enabled = !nbtiPreparing,
+                        enabled = !nbtiPreparing && observedMatch == null,
                         label = { Text(appText(contextOption.label), fontSize = 11.sp) }
                     )
                 }
@@ -1578,11 +1605,22 @@ private fun CompatibilityScreen(
                 )
             }
             item {
-                Text(appText("상대방 MBTI"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                OutlinedTextField(value = partnerType, onValueChange = { partnerType = it.uppercase().filter { ch -> ch.isLetter() }.take(4) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("예: ENFP")) })
-                Text(appText("상대방의 유형을 알고 있다면 입력하세요. 아래 LOVE DNA 검사는 유형을 모르는 경우에도 진행할 수 있습니다."), color = LoveUi.MutedSoft, fontSize = 12.sp)
+                Text(appText(if (observedMatch != null) "상대방 관찰 추측 유형" else "상대방 MBTI"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                if (observedMatch != null) {
+                    Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(14.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(partnerType, color = Rose, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(appText("상대방이 직접 응시한 결과가 아니라, 관찰 응답을 바탕으로 한 추측입니다."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                            Text(appText("관찰 답변 ${observedMatch.result.answeredCount}개 · 모름 ${observedMatch.result.unknownCount}개 제외 · ${observedMatch.result.coverage}"), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                            TextButton(onClick = onClearObservedMatch) { Text(appText("관찰 추측 연결 해제하고 직접 입력하기"), color = Rose) }
+                        }
+                    }
+                } else {
+                    OutlinedTextField(value = partnerType, onValueChange = { partnerType = it.uppercase().filter { ch -> ch.isLetter() }.take(4) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("예: ENFP")) })
+                    Text(appText("상대방의 유형을 알고 있다면 입력하세요. 아래 LOVE DNA 검사는 유형을 모르는 경우에도 진행할 수 있습니다."), color = LoveUi.MutedSoft, fontSize = 12.sp)
+                }
             }
-            if (validPartner && analysis != null) {
+            if (observedMatch == null && validPartner && analysis != null) {
                 item {
                     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1600,6 +1638,41 @@ private fun CompatibilityScreen(
                             analysis.conversationGuide.forEach { Text(appText("• $it"), color = LoveUi.MutedStrong, lineHeight = 20.sp) }
                         }
                     }
+                }
+            }
+            if (observedMatch != null) {
+                item {
+                    if (observedCompatibility == null) {
+                        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(appText("관찰 기반 궁합 리포트"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                                Text(appText("나의 ${relationshipContext.label} NBTI 검사를 LEVEL 1 이상 완료하면, 내 자기 응답과 상대방 관찰 추측을 비교할 수 있어요."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
+                                Text(appText("상대방의 추측 유형을 실제 검사 결과처럼 취급하지 않으며, 지금은 비교 결과를 만들지 않습니다."), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
+                            }
+                        }
+                    } else {
+                        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                            Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(appText("${observedCompatibility.context.label} · 관찰 기반 NBTI 궁합"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                                Text(appText("${observedCompatibility.selfType} × ${observedCompatibility.observedType}"), color = Ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(appText(observedCompatibility.summary), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                                Text(appText(observedCompatibility.evidenceNote), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 18.sp)
+                                observedCompatibility.axes.forEach { axis ->
+                                    Divider(color = LoveUi.SurfaceTint)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(appText(axis.title), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Text(appText(if (axis.sameDirection) "같은 방향" else "다른 방향"), color = if (axis.sameDirection) LoveUi.LavenderAccent else Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Text(appText("나 ${axis.selfCode} · 상대방 관찰 추측 ${axis.observedCode}"), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                                    Text(appText(axis.interpretation), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                    Text(appText("대화 제안 · ${axis.conversationPrompt}"), color = Rose, fontSize = 12.sp, lineHeight = 19.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+                if (observedProfessionalReport != null) {
+                    item { ProfessionalReportOverviewCard(observedProfessionalReport, connection) }
                 }
             }
             item {

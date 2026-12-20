@@ -61,9 +61,15 @@ data class GuessNbtiResult(
     val alternatives: List<String>,
     val axes: List<GuessAxisResult>,
     val answeredCount: Int,
+    val unknownCount: Int,
     val coverage: String,
     val summary: String,
     val conversationPrompts: List<String>
+)
+
+data class ObservedNbtiMatch(
+    val relationship: GuessRelationship,
+    val result: GuessNbtiResult
 )
 
 object GuessOtherNbtiEngine {
@@ -134,7 +140,8 @@ object GuessOtherNbtiEngine {
         }.shuffled()
     }
 
-    fun infer(answers: Map<String, Int>): GuessNbtiResult {
+    fun infer(answers: Map<String, Int>, unknownCount: Int = 0): GuessNbtiResult {
+        require(unknownCount >= 0)
         require(answers.size >= 8) { "최소 8개 문항에 답해야 추측 결과를 볼 수 있어요." }
         require(answers.values.all { it in 0..3 }) { "응답 값이 올바르지 않습니다." }
         val byId = allQuestions.associateBy { it.id }
@@ -189,6 +196,7 @@ object GuessOtherNbtiEngine {
             alternatives = alternatives,
             axes = axisResults,
             answeredCount = answers.size,
+            unknownCount = unknownCount,
             coverage = confidence,
             summary = summary,
             conversationPrompts = listOf(
@@ -201,12 +209,17 @@ object GuessOtherNbtiEngine {
 }
 
 @Composable
-fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
+fun GuessOtherNbtiScreen(
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit,
+    onViewCompatibility: (ObservedNbtiMatch) -> Unit = {}
+) {
     val context = LocalContext.current
     var relationship by rememberSaveable { mutableStateOf(GuessRelationship.CRUSH.name) }
     val selectedContext = GuessRelationship.valueOf(relationship)
     var questions by remember { mutableStateOf(emptyList<GuessQuestion>()) }
     val answers = remember { mutableStateMapOf<String, Int>() }
+    val unknownAnswers = remember { mutableStateMapOf<String, Boolean>() }
     var current by rememberSaveable { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<GuessNbtiResult?>(null) }
     var started by rememberSaveable { mutableStateOf(false) }
@@ -217,6 +230,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
         val seen = prefs.getStringSet(key, emptySet()).orEmpty().toSet()
         questions = GuessOtherNbtiEngine.selectQuestions(selectedContext, seen)
         answers.clear()
+        unknownAnswers.clear()
         current = 0
         result = null
         sharedActualType = ""
@@ -254,12 +268,12 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
                 }
             }
-            Text(appText("질문은 상대의 행동을 실제로 본 경험을 기준으로 답해 주세요. 모르는 항목은 추측하지 말고 가장 가까운 모습만 선택해도 됩니다."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText("질문은 실제로 관찰한 행동을 기준으로 답해 주세요. 모르는 항목은 ‘잘 모르겠어요’를 선택해도 괜찮아요."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
-                LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
-                Text(appText("질문 ${current + 1} / ${questions.size} · 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                LinearProgressIndicator(progress = { (answers.size + unknownAnswers.size) / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
+                Text(appText("질문 ${current + 1} / ${questions.size} · 완료 ${answers.size + unknownAnswers.size}개 · 유효 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val question = questions[current]
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -271,11 +285,29 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth().clickable {
                                     answers[question.id] = index
+                                    unknownAnswers.remove(question.id)
                                     if (current < questions.lastIndex) current++
                                 }
                             ) {
                                 Text(option, Modifier.padding(13.dp), color = Color(0xFF574B5B), fontSize = 13.sp, lineHeight = 19.sp)
                             }
+                        }
+                        Surface(
+                            color = if (unknownAnswers[question.id] == true) Color(0xFFEFEAF7) else Color(0xFFF8F5F8),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                answers.remove(question.id)
+                                unknownAnswers[question.id] = true
+                                if (current < questions.lastIndex) current++
+                            }
+                        ) {
+                            Text(
+                                appText("잘 모르겠어요 · 추측하지 않을게요"),
+                                Modifier.padding(13.dp),
+                                color = Color(0xFF6F6280),
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp
+                            )
                         }
                     }
                 }
@@ -288,7 +320,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     Button(
                         onClick = {
                             if (answers.size >= 8) {
-                                result = GuessOtherNbtiEngine.infer(answers.toMap())
+                                result = GuessOtherNbtiEngine.infer(answers.toMap(), unknownAnswers.size)
                                 val key = "seen_${selectedContext.name}"
                                 val merged = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet().apply { addAll(questions.map { it.id }) }
                                 prefs.edit().putStringSet(key, merged).apply()
@@ -297,14 +329,15 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         enabled = answers.size >= 8 && coversAllAxes
                     ) { Text(appText("결과 보기")) }
                 }
-                Text(appText("최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요. 답하지 않은 질문은 결과 계산에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp)
+                Text(appText("잘 모르겠어요는 점수에서 제외됩니다. 최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요."), color = Color(0xFF887D89), fontSize = 11.sp)
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(appText("가장 가까운 관찰 추측"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
                         Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
                         Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
-                        Text(completed.coverage, color = Color(0xFF8A6A7D), fontSize = 12.sp)
+                        Text(appText("답변 ${completed.answeredCount}개 · 잘 모르겠어요 ${completed.unknownCount}개 (점수 계산 제외)"), color = Color(0xFF8A6A7D), fontSize = 12.sp)
+                        Text(appText(completed.coverage), color = Color(0xFF8A6A7D), fontSize = 12.sp)
                         completed.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(appText(axis.label), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -356,7 +389,8 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(appText("💌 상대에게 결과 공유하고 직접 검사 초대하기")) }
-                Button(onClick = { started = false; result = null; answers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text(appText("다른 사람 / 다른 관계로 다시 추측하기")) }
+                Button(onClick = { onViewCompatibility(ObservedNbtiMatch(selectedContext, completed)) }, modifier = Modifier.fillMaxWidth()) { Text(appText("내 성향과 관계별 궁합 리포트 보기")) }
+                OutlinedButton(onClick = { started = false; result = null; answers.clear(); unknownAnswers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text(appText("다른 사람 / 다른 관계로 다시 추측하기")) }
             }
         }
     }

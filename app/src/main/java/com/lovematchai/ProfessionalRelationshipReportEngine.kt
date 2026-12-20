@@ -25,7 +25,8 @@ data class ProfessionalRelationshipReport(
     val limitations: String,
     /** Unlock identity is independent for CORE DNA and each relationship context. */
     val unlockScope: String = context.name.lowercase(),
-    val isPairReport: Boolean = false
+    val isPairReport: Boolean = false,
+    val isObservationBased: Boolean = false
 )
 
 object ProfessionalRelationshipReportEngine {

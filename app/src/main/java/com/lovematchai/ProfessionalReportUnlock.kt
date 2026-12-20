@@ -171,17 +171,18 @@ fun ProfessionalReportOverviewCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFF0DDE7))
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Text(appText("✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
+            Text(appText(if (report.isObservationBased) "✦ OBSERVATION-BASED REPORT" else "✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
             Text(appText(report.headline), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
             Text(appText("분석 범위 · ${report.confidence}"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            if (report.isObservationBased) Text(appText("상대방은 직접 응시하지 않은 관찰 추측입니다. 실제 자기보고 결과와 구분해 해석해 주세요."), color = androidx.compose.ui.graphics.Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 17.sp)
             Text(appText("일반 리포트 · 무료"), color = Ink, fontWeight = FontWeight.ExtraBold)
             Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
             if (report.sharedStrengths.isNotEmpty()) {
-                Text(appText(if (report.isPairReport) "함께 살릴 강점" else "나의 강점으로 활용할 점"), color = Ink, fontWeight = FontWeight.Bold)
+                Text(appText(when { report.isObservationBased -> "관찰에서 함께 보인 방향"; report.isPairReport -> "함께 살릴 강점"; else -> "나의 강점으로 활용할 점" }), color = Ink, fontWeight = FontWeight.Bold)
                 report.sharedStrengths.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             if (report.adjustmentPoints.isNotEmpty()) {
-                Text(appText(if (report.isPairReport) "대화로 조율할 부분" else "내가 연습해 볼 부분"), color = Ink, fontWeight = FontWeight.Bold)
+                Text(appText(when { report.isObservationBased -> "직접 대화로 확인할 차이"; report.isPairReport -> "대화로 조율할 부분"; else -> "내가 연습해 볼 부분" }), color = Ink, fontWeight = FontWeight.Bold)
                 report.adjustmentPoints.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
