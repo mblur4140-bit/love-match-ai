@@ -221,14 +221,14 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun everyRelationshipNbtiHas80AuthoredUniqueBalancedQuestions() {
+    fun everyRelationshipNbtiHas96AuthoredUniqueBalancedQuestions() {
         val all = RelationshipNbtiQuestionBank.allQuestions.values.flatten()
         assertEquals(384, all.size)
         assertEquals(all.size, all.map { it.id }.distinct().size)
         assertEquals(all.size, all.map { it.prompt.trim() }.distinct().size)
         RelationshipContext.values().forEach { context ->
             val questions = RelationshipNbtiQuestionBank.questionsFor(context)
-            assertEquals(80, questions.size)
+            assertEquals(96, questions.size)
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
                 val axisQuestions = questions.filter { it.axis == axis }
                 assertEquals(24, axisQuestions.size)
@@ -280,8 +280,8 @@ class RelationshipEngineTest {
             val retake = RelationshipNbtiQuestionBank.selectFresh(
                 context, 2, seen, kotlin.random.Random(900)
             )
-            assertEquals(48, retake.size)
-            assertEquals(48, retake.map { it.id }.distinct().size)
+            assertEquals(32, retake.size)
+            assertEquals(32, retake.map { it.id }.distinct().size)
             assertTrue(retake.all { it.id in seen })
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
                 assertEquals(12, retake.count { it.axis == axis })
@@ -337,8 +337,7 @@ class RelationshipEngineTest {
     @Test
     fun balancedAxisScoresDoNotProduceArbitraryTopThreeTypesInAllFourRelationshipAssessments() {
         RelationshipContext.values().forEach { context ->
-            val questions = RelationshipNbtiQuestionBank.questionsFor(context)
-                .take(16)
+            val questions = RelationshipNbtiQuestionBank.selectFresh(context, 0, emptySet(), kotlin.random.Random(777))
             val balancedAnswers = questions.associate { it.id to 3 }
             val result = RomanticMbtiEngine.score(balancedAnswers, questions)
             assertTrue(result.axes.all { it.answeredCount == 4 && it.rightPercent == 50 })
