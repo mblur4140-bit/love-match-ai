@@ -2281,7 +2281,7 @@ private fun CharacterProfileOverviewCard(
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         (1..3).forEach { stage ->
-                            val isComplete = "$prefix_$stage" in completedStages
+                            val isComplete = "${prefix}_$stage" in completedStages
                             Row(
                                 Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
                                     .background(if (isComplete) Color(0xFF8D7447) else Color(0xFF344D60))
