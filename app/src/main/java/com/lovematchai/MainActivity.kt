@@ -317,6 +317,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
             if (!isAdmin && selectedTab == 7) selectedTab = 0
         }
         LaunchedEffect(connection.accessToken, selectedTab) {
+            AppFeatureFlags.setRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
             premiumAvailable = runCatching { memberPremiumCatalogAvailable(connection) }.getOrDefault(false)
             if (!premiumAvailable && selectedTab == 6) selectedTab = 0
         }
