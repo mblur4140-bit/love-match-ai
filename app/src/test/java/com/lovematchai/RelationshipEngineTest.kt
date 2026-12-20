@@ -96,7 +96,9 @@ class RelationshipEngineTest {
         val report = LoveDnaEngine.buildReport(0, emptyList())
 
         assertTrue(report.dimensions.all { it.tendency == "답변 부족 · 임시 참고" })
-        assertTrue(report.dimensions.all { it.insight.contains("답변이 충분하지 않아") })
+        assertTrue(report.dimensions.all { it.insight.contains("아직 답변이 없어 성향을 판단할 수 없어요") })
+        assertTrue(report.dimensions.all { it.possibleNeed.contains("아직 직접 응답이 없어") })
+        assertTrue(report.dimensions.all { it.conversationTip.contains("질문에 답한 뒤") })
         assertTrue(report.dimensions.all { it.facets.all { facet -> facet.isEstimated } })
     }
 
