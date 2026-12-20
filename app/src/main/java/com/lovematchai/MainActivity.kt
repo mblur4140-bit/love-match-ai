@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -562,10 +563,9 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                     )
                     .padding(20.dp)
             ) {
-                Text(appText("✦"), modifier = Modifier.align(Alignment.TopEnd), color = Color(0xFFB58DBB), fontSize = 25.sp)
-                Text(appText("♡"), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp), color = Color(0xFFE7A2B8), fontSize = 54.sp)
+                LoveLetterMascot(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 2.dp))
                 Column(
-                    Modifier.fillMaxWidth(0.88f),
+                    Modifier.fillMaxWidth(0.76f),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Surface(color = Color.White.copy(alpha = .78f), shape = RoundedCornerShape(50.dp)) {
@@ -587,8 +587,8 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         }
         item {
             Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF2EFFA)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE4DDF1))) {
+                colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("MY RELATIONSHIP NETWORK"), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
                     Text(appText("나의 관계망"), color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
@@ -615,12 +615,12 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 onClick = onGuessOther,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF3D5E1))
+                colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
             ) {
                 Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(54.dp).background(Color.White, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
-                        Text(appText("🔎"), fontSize = 27.sp)
+                        Icon(Icons.Rounded.Search, contentDescription = appText("상대방 성향 관찰"), tint = LoveUi.RoseDark, modifier = Modifier.size(27.dp))
                     }
                     Spacer(Modifier.width(13.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -788,6 +788,50 @@ private fun QuestionIllustration(index: Int) {
                 color = Color(0xFFB66F91), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
             Text(appText(scene.second), color = Color(0xFF62546A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
+    }
+}
+
+@Composable
+private fun LoveLetterMascot(modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(88.dp).background(
+            Brush.linearGradient(listOf(Color(0xFFFFE4ED), Color(0xFFECE6FA))),
+            RoundedCornerShape(50)
+        ),
+        contentAlignment = Alignment.Center
+    ) {
+        ComposeCanvas(Modifier.size(72.dp)) {
+            val w = size.width
+            val h = size.height
+            drawRoundRect(
+                color = Color.White,
+                topLeft = Offset(w * .12f, h * .25f),
+                size = Size(w * .76f, h * .60f),
+                cornerRadius = CornerRadius(w * .13f)
+            )
+            val flap = Path().apply {
+                moveTo(w * .14f, h * .29f)
+                lineTo(w * .50f, h * .57f)
+                lineTo(w * .86f, h * .29f)
+                close()
+            }
+            drawPath(flap, color = Color(0xFFFFD8E5))
+            drawCircle(Color(0xFF554452), radius = w * .026f, center = Offset(w * .39f, h * .64f))
+            drawCircle(Color(0xFF554452), radius = w * .026f, center = Offset(w * .61f, h * .64f))
+            drawArc(
+                color = Color(0xFF554452),
+                startAngle = 15f,
+                sweepAngle = 150f,
+                useCenter = false,
+                topLeft = Offset(w * .43f, h * .67f),
+                size = Size(w * .14f, h * .10f),
+                style = Stroke(width = w * .018f)
+            )
+            drawCircle(Color(0xFFF1A9BD), radius = w * .035f, center = Offset(w * .29f, h * .70f))
+            drawCircle(Color(0xFFF1A9BD), radius = w * .035f, center = Offset(w * .71f, h * .70f))
+        }
+        Text("✦", modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 3.dp),
+            color = LoveUi.RoseDark, fontSize = 15.sp)
     }
 }
 
