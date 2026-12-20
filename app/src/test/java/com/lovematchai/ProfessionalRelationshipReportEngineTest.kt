@@ -70,4 +70,14 @@ class ProfessionalRelationshipReportEngineTest {
         }
     }
 
+    @Test
+    fun reportUnlockFingerprintIsStableAndTracksConfidence() {
+        val report = fixture(RelationshipContext.ROMANTIC)
+        val first = reportUnlockFingerprint(report)
+        assertEquals(first, reportUnlockFingerprint(report))
+        assertEquals(64, first.length)
+        assertTrue(first.matches(Regex("[0-9a-f]{64}")))
+        assertFalse(first == reportUnlockFingerprint(report.copy(confidence = report.confidence + " 변경")))
+    }
+
 }
