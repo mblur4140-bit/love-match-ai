@@ -2233,6 +2233,14 @@ private fun ReportInventoryScreen(
     var completedStageCount by remember { mutableIntStateOf(0) }
     var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var pendingTitle by remember { mutableStateOf<String?>(null) }
+    var celebrationTitle by remember { mutableStateOf<String?>(null) }
+    val titleCelebration = rememberInfiniteTransition(label = "title_celebration")
+    val titleSparkle by titleCelebration.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(650), RepeatMode.Reverse),
+        label = "title_sparkle"
+    )
 
     LaunchedEffect(connection.accessToken) {
         selectedIndex = -1
@@ -2447,19 +2455,50 @@ private fun ReportInventoryScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         val title = pendingTitle ?: return@TextButton
-                        val updated = claimedTitles + title
-                        claimedTitles = updated
-                        pendingTitle = null
-                        titleScope.launch {
-                            context.profileDataStore.edit { prefs ->
-                                characterTitleStorageKeys(connection.accessToken)?.first?.let { key ->
-                                    prefs[key] = updated.joinToString("|")
+                        val titleKey = characterTitleStorageKeys(connection.accessToken)?.first
+                        if (titleKey != null) {
+                            val updated = claimedTitles + title
+                            titleScope.launch {
+                                runCatching {
+                                    context.profileDataStore.edit { prefs ->
+                                        prefs[titleKey] = updated.joinToString("|")
+                                    }
+                                }.onSuccess {
+                                    claimedTitles = updated
+                                    celebrationTitle = title
                                 }
                             }
                         }
+                        pendingTitle = null
                     }) { Text("칭호 획득", color = Color(0xFF76523A), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = { TextButton(onClick = { pendingTitle = null }) { Text("나중에") } }
+            )
+        }
+        if (celebrationTitle != null) {
+            AlertDialog(
+                onDismissRequest = { celebrationTitle = null },
+                containerColor = Color(0xFF302747),
+                title = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                        Text("✦  칭호 획득 성공  ✦", color = Color(0xFFFFE5B2), fontWeight = FontWeight.Black)
+                        Spacer(Modifier.height(8.dp))
+                        Text("🏅", fontSize = (42f + titleSparkle * 12f).sp)
+                    }
+                },
+                text = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(celebrationTitle.orEmpty(), color = Color(0xFFFFE6A8), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("새로운 모험의 기록이 칭호 도감에 등록되었어요.", color = Color(0xFFE5D9EA), fontSize = 12.sp)
+                        Text("프로필에서 이 칭호를 장착할 수 있습니다.", color = Color(0xFFD4C6DF), fontSize = 11.sp)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { celebrationTitle = null }) {
+                        Text("멋져요!", color = Color(0xFFFFE5B2), fontWeight = FontWeight.Bold)
+                    }
+                }
             )
         }
     }
