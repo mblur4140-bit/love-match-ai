@@ -41,10 +41,14 @@ object ProfessionalRelationshipReportEngine {
     ): ProfessionalRelationshipReport {
         val firstById = first.dimensions.associateBy { it.dimension.id }
         val secondById = second.dimensions.associateBy { it.dimension.id }
-        val sections = compatibility.dimensions
-            .sortedByDescending { it.alignmentPercent }
+        // A useful pair report must show both natural common ground and
+        // the areas that may need active coordination. Showing only the
+        // highest-alignment dimensions can hide the most meaningful differences.
+        val rankedFits = compatibility.dimensions.sortedByDescending { it.alignmentPercent }
+        val reportFits = (rankedFits.take(2) + rankedFits.asReversed().take(2))
+            .distinctBy { it.dimensionId }
             .take(4)
-            .mapNotNull { fit ->
+        val sections = reportFits.mapNotNull { fit ->
                 val a = firstById[fit.dimensionId] ?: return@mapNotNull null
                 val b = secondById[fit.dimensionId] ?: return@mapNotNull null
                 ProfessionalReportSection(
