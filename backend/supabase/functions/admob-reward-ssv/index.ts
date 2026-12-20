@@ -57,6 +57,7 @@ Deno.serve(async (request) => {
   const transactionId = params.get("transaction_id");
   const rewardAmount = params.get("reward_amount");
   const rewardItem = params.get("reward_item");
+  const customData = params.get("custom_data");
 
   if (!signature || !Number.isInteger(keyId) || !userId || !transactionId) {
     return new Response("missing_parameters", { status: 400 });
@@ -64,9 +65,10 @@ Deno.serve(async (request) => {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
     return new Response("invalid_user", { status: 400 });
   }
-  if (rewardAmount !== "20" || rewardItem !== "LOVE_POINTS") {
-    return new Response("unexpected_reward", { status: 400 });
-  }
+  const isPoints = rewardAmount === "20" && rewardItem === "LOVE_POINTS" && customData === "love-match-ai-points-v1";
+  const reportMatch = customData?.match(/^love-match-ai-report-v1:(romantic|friendship|workplace|family):([0-9a-f]{64})$/);
+  const isReport = rewardAmount === "1" && rewardItem === "LOVE_REPORT_UNLOCK" && reportMatch != null;
+  if (!isPoints && !isReport) return new Response("unexpected_reward", { status: 400 });
 
   try {
     const signatureMarker = rawQuery.lastIndexOf("&signature=");
@@ -118,10 +120,7 @@ Deno.serve(async (request) => {
         "Authorization": `Bearer ${serviceKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        p_user_id: userId,
-        p_ad_transaction_id: transactionId,
-      }),
+      body: JSON.stringify(payload),
     });
     if (!grant.ok) {
       const detail = await grant.text();
