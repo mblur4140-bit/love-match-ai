@@ -638,6 +638,16 @@ internal fun RelationshipNetworkPanel(
                                     Text(appText("내 답안 공유는 수락됐어요. 상대방도 직접 답안 공유에 동의하면 공동 분석이 열립니다."), fontSize = 10.sp, color = LoveUi.Muted)
                                 } else if (!myShareAccepted) {
                                     Text(appText("공동 분석을 시작하려면 내 실제 답안도 별도로 공유하고 상대방의 동의를 받아야 해요."), fontSize = 10.sp, color = LoveUi.Muted)
+                                } else if (item.context == snapshotContext &&
+                                    relationshipNbtiAnswers.isNotEmpty() &&
+                                    item.summary.optInt("level", 0) != relationshipNbtiLevel) {
+                                    val otherLevel = item.summary.optInt("level", 0)
+                                    Text(
+                                        appText("검사 레벨이 서로 달라 공동 분석을 열 수 없어요. 내 검사 LEVEL $relationshipNbtiLevel · 상대 검사 LEVEL $otherLevel. 같은 관계 유형에서 두 사람 모두 같은 레벨의 검사를 완료하고 답안을 다시 공유해 주세요."),
+                                        fontSize = 11.sp, lineHeight = 17.sp, color = LoveUi.Rose
+                                    )
+                                } else if (item.context != snapshotContext) {
+                                    Text(appText("검사 관계 유형이 서로 달라요. 같은 관계 유형(연인·친구·가족·직장 동료)의 답안을 공유해야 공동 분석할 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
                                 } else {
                                     Text(appText("같은 관계 유형의 검사를 완료하고 실제 답안을 공유하면 공동 분석을 볼 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
                                 }
