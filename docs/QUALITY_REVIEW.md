@@ -268,3 +268,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Preserved report content, report fingerprinting, server-side rewarded-ad verification, unlock persistence, and free core-report access behavior.
 - Source inspection confirms the unlock path continues polling the server for the server-verified entitlement before displaying paid-depth sections; a client reward callback alone does not unlock content.
 - CI for this change and device-level typography/contrast review remain pending.
+
+
+## 2026-12-20 · Individual report interpretation wording
+
+- Changed the individual CORE DNA summary heading from a month-priority claim to “더 살펴볼 응답 경향”. The ranking is based on distance from the midpoint, not a user-stated priority or objective importance.
+- Changed individual summary labels from “강점” and “연습할 부분” to “두드러진 응답 경향” and “더 살펴볼 필요”. This avoids presenting a strong preference as inherently good or a potential need as a proven weakness.
+- Clarified the evidence text: the selected items are candidates for reflection, not rankings of ability, worth, or importance. Practical guidance now invites checking both when a need matters and when it does not.
+- Pair-report labels remain unchanged because their strongest-alignment and discussion areas are derived from the pair comparison.
+- Report content semantics were reviewed by source inspection; automated CI for these commits is pending. No device usability study has been performed.
