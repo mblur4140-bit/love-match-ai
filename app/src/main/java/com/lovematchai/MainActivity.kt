@@ -2513,7 +2513,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                         Text("Lv.$level  +$questPoints", color = Color(0xFFFFD99C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     }
                     Text(description, color = Color(0xFFC6D4DF), fontSize = 10.sp)
-                    LinearProgressIndicator(progress = { (earned % 5) / 5f }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(5.dp)),
+                    LinearProgressIndicator(progress = { ((earned + questPoints) % 5) / 5f }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(5.dp)),
                         color = Color(0xFFB9D9B2), trackColor = Color(0xFF52677A))
                 }
             }
@@ -2523,7 +2523,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                 val count = (1..3).count { "${key}_${it}" in completedStages } + (questProgress.realmPoints[key] ?: 0)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(label, color = Color.White, fontSize = 12.sp, modifier = Modifier.width(45.dp))
-                    LinearProgressIndicator(progress = { count / 3f }, modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)),
+                    LinearProgressIndicator(progress = { (count / 3f).coerceIn(0f, 1f) }, modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)),
                         color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
                     Text("Lv.${count + 1}", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
                 }
