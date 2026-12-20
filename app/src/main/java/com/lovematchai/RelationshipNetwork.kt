@@ -220,11 +220,11 @@ internal fun RelationshipNetworkPanel(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7F3FF))) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("나의 관계망", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                Text("연인뿐 아니라 친구·가족·직장 동료와 연결하고, 서로 허락한 검사 결과와 성장 기록만 함께 나눠요.",
+                Text(appText("나의 관계망"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text(appText("연인뿐 아니라 친구·가족·직장 동료와 연결하고, 서로 허락한 검사 결과와 성장 기록만 함께 나눠요."),
                     fontSize = 11.sp, lineHeight = 17.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("내 초대 코드", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(appText("내 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Spacer(Modifier.width(9.dp))
                     Text(inviteCode.ifBlank { "불러오는 중" }, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
                         color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
@@ -235,11 +235,11 @@ internal fun RelationshipNetworkPanel(
                             clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 초대 코드", inviteCode))
                             message = "초대 코드를 복사했어요."
                         }
-                    }, enabled = inviteCode.isNotBlank()) { Text("복사") }
+                    }, enabled = inviteCode.isNotBlank()) { Text(appText("복사")) }
                 }
                 OutlinedTextField(value = inputCode, onValueChange = { inputCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(10) },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("상대방 초대 코드") }, singleLine = true)
-                Text("어떤 관계인가요?", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    modifier = Modifier.fillMaxWidth(), label = { Text(appText("상대방 초대 코드")) }, singleLine = true)
+                Text(appText("어떤 관계인가요?"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf("friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "romantic" to "연인").forEach { (key,label) ->
                         FilterChip(selected = requestType == key, onClick = { requestType = key }, label = { Text(label, fontSize = 10.sp) })
@@ -256,18 +256,18 @@ internal fun RelationshipNetworkPanel(
                         } catch (e: Exception) { message = e.message ?: "연결 요청을 보내지 못했어요." }
                         finally { busy = false }
                     }
-                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inputCode.length >= 8) { Text("관계 연결 요청 보내기") }
+                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inputCode.length >= 8) { Text(appText("관계 연결 요청 보내기")) }
             }
         }
 
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("연결된 사람", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text(appText("연결된 사람"), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { scope.launch { runCatching { refresh() }.onFailure { message = it.message ?: "새로고침 실패" } } }) { Text("새로고침") }
+                    TextButton(onClick = { scope.launch { runCatching { refresh() }.onFailure { message = it.message ?: "새로고침 실패" } } }) { Text(appText("새로고침")) }
                 }
-                if (connections.isEmpty()) Text("아직 연결된 사람이 없어요. 초대 코드를 나누어 첫 관계망을 만들어 보세요.", fontSize = 11.sp)
+                if (connections.isEmpty()) Text(appText("아직 연결된 사람이 없어요. 초대 코드를 나누어 첫 관계망을 만들어 보세요."), fontSize = 11.sp)
                 connections.forEach { item ->
                     val incoming = item.status == "pending" && !item.iAmRequester
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -285,7 +285,7 @@ internal fun RelationshipNetworkPanel(
                                     catch (e: Exception) { message = e.message ?: "요청을 수락하지 못했어요." }
                                     finally { busy = false }
                                 }
-                            }, enabled = !busy) { Text("수락") }
+                            }, enabled = !busy) { Text(appText("수락")) }
                             TextButton(onClick = {
                                 scope.launch {
                                     busy = true
@@ -293,7 +293,7 @@ internal fun RelationshipNetworkPanel(
                                     catch (e: Exception) { message = e.message ?: "요청을 처리하지 못했어요." }
                                     finally { busy = false }
                                 }
-                            }, enabled = !busy) { Text("거절") }
+                            }, enabled = !busy) { Text(appText("거절")) }
                         } else if (item.status == "accepted") {
                             TextButton(onClick = {
                                 scope.launch {
@@ -302,7 +302,7 @@ internal fun RelationshipNetworkPanel(
                                     catch (e: Exception) { message = e.message ?: "연결을 해제하지 못했어요." }
                                     finally { busy = false }
                                 }
-                            }, enabled = !busy) { Text("연결 해제", fontSize = 10.sp) }
+                            }, enabled = !busy) { Text(appText("연결 해제"), fontSize = 10.sp) }
                         }
                     }
                     HorizontalDivider()
@@ -313,34 +313,34 @@ internal fun RelationshipNetworkPanel(
         if (compatibilityReport != null) {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F7FF))) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("관계 변화 추적", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요.", fontSize = 11.sp)
+                    Text(appText("관계 변화 추적"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text(appText("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요."), fontSize = 11.sp)
                     connections.filter { it.status == "accepted" }.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = selectedConnection == item.id, onClick = { selectedConnection = item.id })
                             Text(item.nickname + " · " + relationshipLabel(if (item.iAmRequester) item.requesterType else item.recipientType), fontSize = 11.sp)
                         }
                     }
-                    if (connections.none { it.status == "accepted" }) Text("먼저 상대방과 관계 연결을 완료해 주세요.", fontSize = 11.sp)
-                    Text("현재 ${relationshipContext.label}의 응답 유사도는 ${compatibilityReport.alignmentIndex}점이에요. 저장하면 다음 검사와 비교할 수 있어요.",
+                    if (connections.none { it.status == "accepted" }) Text(appText("먼저 상대방과 관계 연결을 완료해 주세요."), fontSize = 11.sp)
+                    Text(appText("현재 ${relationshipContext.label}의 응답 유사도는 ${compatibilityReport.alignmentIndex}점이에요. 저장하면 다음 검사와 비교할 수 있어요."),
                         fontSize = 11.sp, lineHeight = 17.sp)
-                    Text("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}",
+                    Text(appText("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}"),
                         fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
                     Text(compatibilityReport.summary, fontSize = 10.sp, lineHeight = 15.sp)
                     compatibilityReport.strongestAlignment.firstOrNull()?.let { fit ->
-                        Text("자연스러운 공감대", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text("${fit.title} · ${fit.alignmentPercent}점", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(appText("자연스러운 공감대"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(appText("${fit.title} · ${fit.alignmentPercent}점"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Text(fit.explanation, fontSize = 10.sp, lineHeight = 15.sp)
                     }
                     compatibilityReport.areasToDiscuss.firstOrNull()?.let { fit ->
-                        Text("함께 이야기해 볼 주제", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(appText("함께 이야기해 볼 주제"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(fit.title + " · " + fit.conversationPrompt, fontSize = 10.sp, lineHeight = 15.sp)
                         TextButton(onClick = {
                             growthContext = snapshotContext
                             growthTitle = "${relationshipContext.label} · ${fit.title} 대화"
                             growthAction = fit.conversationPrompt
                             message = "대화 질문을 성장 기록에 담았어요. 서로 편안한 때에 나눠보세요."
-                        }) { Text("이 질문으로 성장 기록 시작", fontSize = 10.sp) }
+                        }) { Text(appText("이 질문으로 성장 기록 시작"), fontSize = 10.sp) }
                     }
                     Button(onClick = {
                         scope.launch {
@@ -352,8 +352,8 @@ internal fun RelationshipNetworkPanel(
                             } catch (e: Exception) { message = e.message ?: "관계 분석 기록을 저장하지 못했어요." }
                             finally { busy = false }
                         }
-                    }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("이번 분석을 비공개로 기록하기") }
-                    if (snapshots.isEmpty()) Text("첫 기록이에요. 다음 검사 결과가 쌓이면 변화 흐름을 비교해 드릴게요.", fontSize = 11.sp)
+                    }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(appText("이번 분석을 비공개로 기록하기")) }
+                    if (snapshots.isEmpty()) Text(appText("첫 기록이에요. 다음 검사 결과가 쌓이면 변화 흐름을 비교해 드릴게요."), fontSize = 11.sp)
                     else {
                         snapshots.take(6).forEachIndexed { index, snap ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -361,7 +361,7 @@ internal fun RelationshipNetworkPanel(
                                     Text(if (index == 0) "최근 기록" else "이전 기록 ${index}", fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
                                     Text(snap.createdAt.take(10) + " · ${snap.coverage}% 응답 범위", fontSize = 10.sp)
                                 }
-                                Text("${snap.score}점", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(appText("${snap.score}점"), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             }
                         }
                         if (snapshots.size >= 2) {
@@ -380,20 +380,20 @@ internal fun RelationshipNetworkPanel(
                                 }
                             }.sortedByDescending { kotlin.math.abs(it.second) }.take(3)
                             if (dimensionChanges.isNotEmpty()) {
-                                Text("변화가 큰 분석 영역", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(appText("변화가 큰 분석 영역"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 dimensionChanges.forEach { (name, delta, current) ->
                                     val direction = when { delta > 0 -> "유사도 상승"; delta < 0 -> "유사도 하락"; else -> "변화 없음" }
-                                    Text("$name · ${if (delta > 0) "+" else ""}${delta}점 · $direction · 현재 ${current}점", fontSize = 10.sp)
+                                    Text(appText("$name · ${if (delta > 0) ")+" else ""}${delta}점 · $direction · 현재 ${current}점", fontSize = 10.sp)
                                 }
                             }
                             val latestFocus = snapshots[0].dimensions.optJSONObject(
                                 (0 until snapshots[0].dimensions.length()).minByOrNull { snapshots[0].dimensions.optJSONObject(it)?.optInt("alignment") ?: 100 } ?: -1)
                             if (latestFocus != null) {
-                                Text("이번 기록에서 이어갈 대화", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(appText("이번 기록에서 이어갈 대화"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Text(latestFocus.optString("explanation"), fontSize = 10.sp, lineHeight = 15.sp)
-                                Text("함께 나눠볼 질문: " + latestFocus.optString("conversation_prompt"), fontSize = 10.sp, lineHeight = 15.sp)
+                                Text(appText("함께 나눠볼 질문: ") + latestFocus.optString("conversation_prompt"), fontSize = 10.sp, lineHeight = 15.sp)
                             }
-                            Text("점수 변화는 응답 경향의 차이일 뿐, 관계의 좋고 나쁨이나 성공 가능성을 뜻하지 않아요.",
+                            Text(appText("점수 변화는 응답 경향의 차이일 뿐, 관계의 좋고 나쁨이나 성공 가능성을 뜻하지 않아요."),
                                 fontSize = 10.sp, lineHeight = 15.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
                         }
                     }
@@ -404,11 +404,11 @@ internal fun RelationshipNetworkPanel(
         if (selfReport != null) {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF5F8))) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("검사 결과 함께 보기", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text("내 CORE DNA 요약을 선택한 상대에게 공유 요청할 수 있어요. 상대가 수락하기 전에는 결과 내용이 공개되지 않아요.",
+                    Text(appText("검사 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text(appText("내 CORE DNA 요약을 선택한 상대에게 공유 요청할 수 있어요. 상대가 수락하기 전에는 결과 내용이 공개되지 않아요."),
                         fontSize = 11.sp, lineHeight = 17.sp)
                     val accepted = connections.filter { it.status == "accepted" }
-                    if (accepted.isEmpty()) Text("먼저 서로 관계 연결을 완료해 주세요.", fontSize = 11.sp)
+                    if (accepted.isEmpty()) Text(appText("먼저 서로 관계 연결을 완료해 주세요."), fontSize = 11.sp)
                     else {
                         accepted.forEach { item ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -423,7 +423,7 @@ internal fun RelationshipNetworkPanel(
                                 catch (e: Exception) { message = e.message ?: "검사 결과를 공유하지 못했어요." }
                                 finally { busy = false }
                             }
-                        }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("CORE DNA 결과 공유 요청") }
+                        }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(appText("CORE DNA 결과 공유 요청")) }
                     }
                 }
             }
@@ -431,27 +431,27 @@ internal fun RelationshipNetworkPanel(
 
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("관계 성장 기록", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                Text("작은 변화와 대화의 순간을 기록해 보세요. 기본은 나만 볼 수 있는 비공개 기록입니다.",
+                Text(appText("관계 성장 기록"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                Text(appText("작은 변화와 대화의 순간을 기록해 보세요. 기본은 나만 볼 수 있는 비공개 기록입니다."),
                     fontSize = 11.sp, lineHeight = 17.sp)
                 OutlinedTextField(value = growthTitle, onValueChange = { growthTitle = it.take(80) },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("기록 제목") }, singleLine = true)
+                    modifier = Modifier.fillMaxWidth(), label = { Text(appText("기록 제목")) }, singleLine = true)
                 OutlinedTextField(value = growthInsight, onValueChange = { growthInsight = it.take(700) },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("오늘 새롭게 이해한 점") },
-                    placeholder = { Text("상대방의 방식과 내 방식에서 새롭게 알게 된 점은?") }, minLines = 2, maxLines = 4)
+                    modifier = Modifier.fillMaxWidth(), label = { Text(appText("오늘 새롭게 이해한 점")) },
+                    placeholder = { Text(appText("상대방의 방식과 내 방식에서 새롭게 알게 된 점은?")) }, minLines = 2, maxLines = 4)
                 OutlinedTextField(value = growthAction, onValueChange = { growthAction = it.take(700) },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("다음 대화에서 시도할 작은 행동") },
-                    placeholder = { Text("예: 바로 조언하기보다 먼저 마음을 물어보기") }, minLines = 2, maxLines = 4)
+                    modifier = Modifier.fillMaxWidth(), label = { Text(appText("다음 대화에서 시도할 작은 행동")) },
+                    placeholder = { Text(appText("예: 바로 조언하기보다 먼저 마음을 물어보기")) }, minLines = 2, maxLines = 4)
                 OutlinedTextField(value = growthBody, onValueChange = { growthBody = it.take(500) },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("추가 메모 (선택)") }, minLines = 2, maxLines = 3)
+                    modifier = Modifier.fillMaxWidth(), label = { Text(appText("추가 메모 (선택)")) }, minLines = 2, maxLines = 3)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = shareGrowth, onCheckedChange = { shareGrowth = it })
-                    Text("연결된 상대에게 공유 요청하기", fontSize = 11.sp)
+                    Text(appText("연결된 상대에게 공유 요청하기"), fontSize = 11.sp)
                 }
                 if (shareGrowth) {
-                    Text("공유 대상: " + (connections.firstOrNull { it.id == selectedConnection }?.nickname ?: "위에서 연결된 상대를 선택하세요."),
+                    Text(appText("공유 대상: ") + (connections.firstOrNull { it.id == selectedConnection }?.nickname ?: "위에서 연결된 상대를 선택하세요."),
                         fontSize = 10.sp)
-                    Text("공유는 상대방이 수락해야 공개됩니다.", fontSize = 10.sp)
+                    Text(appText("공유는 상대방이 수락해야 공개됩니다."), fontSize = 10.sp)
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf("romantic" to "연인", "friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "self" to "나 자신").forEach { (key, label) ->
@@ -484,7 +484,7 @@ internal fun RelationshipNetworkPanel(
         if (shares.isNotEmpty()) {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("검사 결과 공유 내역", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(appText("검사 결과 공유 내역"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     shares.forEach { item ->
                         Text(item.nickname + " · " + item.context.uppercase() + " · " + when(item.status) {
                             "pending" -> if (item.iAmOwner) "상대 수락 대기" else "공유 요청 도착"
@@ -493,12 +493,12 @@ internal fun RelationshipNetworkPanel(
                         }, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         if (!item.iAmOwner && item.status == "pending") {
                             Row {
-                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("결과 보기 동의") }
-                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("거절") }
+                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text(appText("결과 보기 동의")) }
+                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text(appText("거절")) }
                             }
                         } else if (item.status == "accepted") {
                             val dimensions = item.summary.optJSONArray("dimensions") ?: JSONArray()
-                            Text("공유된 요약 · " + dimensions.length() + "개 분석 영역", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(appText("공유된 요약 · ") + dimensions.length() + "개 분석 영역", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             for (index in 0 until dimensions.length()) {
                                 val dimension = dimensions.optJSONObject(index) ?: continue
                                 Text(dimension.optString("dimension") + " · " + dimension.optString("tendency") +
@@ -506,7 +506,7 @@ internal fun RelationshipNetworkPanel(
                             }
                         }
                         if (item.iAmOwner && item.status in listOf("pending", "accepted")) {
-                            TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.revokeResultShare(connection,item.id); refresh() }.onFailure { message = it.message ?: "공유 해제 실패" } } }) { Text("공유 철회", fontSize = 10.sp) }
+                            TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.revokeResultShare(connection,item.id); refresh() }.onFailure { message = it.message ?: "공유 해제 실패" } } }) { Text(appText("공유 철회"), fontSize = 10.sp) }
                         }
                         HorizontalDivider()
                     }
@@ -517,7 +517,7 @@ internal fun RelationshipNetworkPanel(
         if (growthEntries.isNotEmpty()) {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("성장 기록 타임라인", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(appText("성장 기록 타임라인"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     growthEntries.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(item.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -528,11 +528,11 @@ internal fun RelationshipNetworkPanel(
                             fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
                         if (!item.iAmOwner && item.status == "pending") {
                             Row {
-                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("공유 수락") }
-                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("거절") }
+                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text(appText("공유 수락")) }
+                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text(appText("거절")) }
                             }
                         } else if (item.iAmOwner && item.status in listOf("pending", "accepted")) {
-                            TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.revokeGrowthShare(connection,item.id); refresh() }.onFailure { message = it.message ?: "공유 철회 실패" } } }) { Text("공유 철회", fontSize = 10.sp) }
+                            TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.revokeGrowthShare(connection,item.id); refresh() }.onFailure { message = it.message ?: "공유 철회 실패" } } }) { Text(appText("공유 철회"), fontSize = 10.sp) }
                         }
                         HorizontalDivider()
                     }
