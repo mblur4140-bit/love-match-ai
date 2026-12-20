@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -108,6 +109,7 @@ fun ProfessionalReportOverviewCard(
     var adLoading by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
     var rewardPending by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
     var message by remember(reportKey, connection.accessToken) { mutableStateOf("리포트 이용 권한을 확인하고 있습니다.") }
+    var expandedSections by remember(reportKey, unlocked) { mutableStateOf(setOf(0)) }
 
     LaunchedEffect(reportKey, connection.accessToken) {
         loading = true
@@ -204,9 +206,13 @@ fun ProfessionalReportOverviewCard(
             Divider(color = LoveUi.Outline)
             Text(appText(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold)
             if (unlocked) {
+                Text(appText("관심 있는 항목을 눌러 자세히 읽어 보세요. 필요한 부분만 펼쳐 볼 수 있습니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
                 report.sections.forEachIndexed { index, section ->
+                    val expanded = index in expandedSections
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            expandedSections = if (expanded) expandedSections - index else expandedSections + index
+                        },
                         color = if (index % 2 == 0) LoveUi.Surface else LoveUi.Canvas,
                         shape = RoundedCornerShape(18.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
@@ -216,19 +222,22 @@ fun ProfessionalReportOverviewCard(
                                 Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(9.dp)) {
                                     Text((index + 1).toString().padStart(2, '0'), modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                                 }
-                                Text(appText(section.title), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                                Text(appText(section.title), modifier = Modifier.weight(1f), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                                Text(appText(if (expanded) "접기" else "자세히"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
-                            Text(appText(section.finding), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 21.sp)
-                            Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(13.dp)) {
-                                Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(appText("응답 근거"), color = LoveUi.Rose, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                                    Text(appText(section.evidence), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 22.sp)
+                            if (expanded) {
+                                Text(appText(section.finding), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                                Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(13.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(appText("응답 근거"), color = LoveUi.Rose, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                        Text(appText(section.evidence), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 22.sp)
+                                    }
                                 }
-                            }
-                            Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(13.dp)) {
-                                Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(appText("일상에서 시도해 볼 점"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                                    Text(appText(section.practicalGuidance), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 22.sp)
+                                Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(13.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(appText("일상에서 시도해 볼 점"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                        Text(appText(section.practicalGuidance), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 22.sp)
+                                    }
                                 }
                             }
                         }
