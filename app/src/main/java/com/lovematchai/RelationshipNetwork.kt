@@ -37,6 +37,10 @@ private data class NetworkGrowthEntry(
     val id: String, val title: String, val body: String,
     val context: String, val status: String, val iAmOwner: Boolean
 )
+private data class NetworkSnapshot(
+    val id: String, val score: Int, val coverage: Int,
+    val dimensions: JSONArray, val createdAt: String
+)
 
 private object RelationshipNetworkApi {
     private suspend fun rpc(c: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
@@ -129,6 +133,27 @@ private object RelationshipNetworkApi {
     suspend fun revokeGrowthShare(c: SupabaseConnection, id: String) {
         rpc(c, "revoke_my_relationship_growth_share", JSONObject().put("p_entry_id", id))
     }
+    suspend fun saveSnapshot(c: SupabaseConnection, connectionId: String, context: String, report: RelationshipCompatibilityReport) {
+        val dimensions = JSONArray()
+        report.dimensions.forEach { d ->
+            dimensions.put(JSONObject().put("dimension", d.title).put("alignment", d.alignmentPercent)
+                .put("observed", d.observedFacetCount).put("total", d.totalFacetCount))
+        }
+        rpc(c, "save_relationship_assessment_snapshot", JSONObject()
+            .put("p_connection_id", connectionId).put("p_relationship_context", context)
+            .put("p_alignment_index", report.alignmentIndex)
+            .put("p_observed_coverage_percent", report.observedCoveragePercent)
+            .put("p_dimension_summary", dimensions))
+    }
+    suspend fun snapshots(c: SupabaseConnection, connectionId: String, context: String): List<NetworkSnapshot> {
+        val rows = JSONArray(rpc(c, "list_my_relationship_assessment_snapshots",
+            JSONObject().put("p_connection_id", connectionId).put("p_relationship_context", context)))
+        return (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i)?.let { o ->
+            NetworkSnapshot(o.optString("snapshot_id"), o.optInt("alignment_index"),
+                o.optInt("observed_coverage_percent"), o.optJSONArray("dimension_summary") ?: JSONArray(),
+                o.optString("created_at"))
+        } }
+    }
 }
 
 private fun relationshipLabel(type: String): String = when (type) {
@@ -140,7 +165,12 @@ private fun relationshipLabel(type: String): String = when (type) {
 }
 
 @Composable
-internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport: LoveDnaReport?) {
+internal fun RelationshipNetworkPanel(
+    connection: SupabaseConnection,
+    selfReport: LoveDnaReport?,
+    compatibilityReport: RelationshipCompatibilityReport? = null,
+    relationshipContext: RelationshipContext = RelationshipContext.ROMANTIC
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var inviteCode by remember { mutableStateOf("") }
@@ -149,6 +179,7 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
     var connections by remember { mutableStateOf<List<NetworkConnection>>(emptyList()) }
     var shares by remember { mutableStateOf<List<NetworkShare>>(emptyList()) }
     var growthEntries by remember { mutableStateOf<List<NetworkGrowthEntry>>(emptyList()) }
+    var snapshots by remember { mutableStateOf<List<NetworkSnapshot>>(emptyList()) }
     var selectedConnection by remember { mutableStateOf("") }
     var growthContext by remember { mutableStateOf("friend") }
     var growthTitle by remember { mutableStateOf("") }
@@ -165,6 +196,16 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
         if (selectedConnection !in connections.filter { it.status == "accepted" }.map { it.id }) {
             selectedConnection = connections.firstOrNull { it.status == "accepted" }?.id.orEmpty()
         }
+    }
+    val snapshotContext = when (relationshipContext) {
+        RelationshipContext.ROMANTIC -> "romantic"
+        RelationshipContext.FRIENDSHIP -> "friend"
+        RelationshipContext.FAMILY -> "family"
+        RelationshipContext.WORKPLACE -> "coworker"
+    }
+    LaunchedEffect(selectedConnection, snapshotContext) {
+        snapshots = if (selectedConnection.isBlank()) emptyList() else
+            runCatching { RelationshipNetworkApi.snapshots(connection, selectedConnection, snapshotContext) }.getOrDefault(emptyList())
     }
     LaunchedEffect(connection.accessToken) {
         busy = true
@@ -261,6 +302,49 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
                         }
                     }
                     HorizontalDivider()
+                }
+            }
+        }
+
+        if (compatibilityReport != null && selectedConnection.isNotBlank()) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F7FF))) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("관계 변화 추적", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text("현재 ${relationshipContext.label}의 응답 유사도는 ${compatibilityReport.alignmentIndex}점이에요. 저장하면 다음 검사와 비교할 수 있어요.",
+                        fontSize = 11.sp, lineHeight = 17.sp)
+                    Text("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}",
+                        fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            try {
+                                RelationshipNetworkApi.saveSnapshot(connection, selectedConnection, snapshotContext, compatibilityReport)
+                                snapshots = RelationshipNetworkApi.snapshots(connection, selectedConnection, snapshotContext)
+                                message = "이번 관계 분석을 비공개 기록으로 저장했어요."
+                            } catch (e: Exception) { message = e.message ?: "관계 분석 기록을 저장하지 못했어요." }
+                            finally { busy = false }
+                        }
+                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("이번 분석을 비공개로 기록하기") }
+                    if (snapshots.isEmpty()) Text("첫 기록이에요. 다음 검사 결과가 쌓이면 변화 흐름을 비교해 드릴게요.", fontSize = 11.sp)
+                    else {
+                        snapshots.take(6).forEachIndexed { index, snap ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(if (index == 0) "최근 기록" else "이전 기록 ${index}", fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                                    Text(snap.createdAt.take(10) + " · ${snap.coverage}% 응답 범위", fontSize = 10.sp)
+                                }
+                                Text("${snap.score}점", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                        if (snapshots.size >= 2) {
+                            val change = snapshots[0].score - snapshots[1].score
+                            val changeText = when { change > 0 -> "이전 기록보다 ${change}점 높아졌어요."; change < 0 -> "이전 기록보다 ${-change}점 낮아졌어요."; else -> "이전 기록과 같은 점수예요." }
+                            Text(changeText, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                                color = androidx.compose.ui.graphics.Color(0xFF6C6590))
+                            Text("점수 변화는 응답 경향의 차이일 뿐, 관계의 좋고 나쁨이나 성공 가능성을 뜻하지 않아요.",
+                                fontSize = 10.sp, lineHeight = 15.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                        }
+                    }
                 }
             }
         }
