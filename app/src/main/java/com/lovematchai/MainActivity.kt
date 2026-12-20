@@ -1670,6 +1670,8 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var accountDeletionBusy by remember { mutableStateOf(false) }
     var accountDeletionMessage by remember { mutableStateOf("") }
     var accountDeletionPassword by remember { mutableStateOf("") }
+    var romanticPreferenceSaving by remember { mutableStateOf(false) }
+    var romanticPreferenceMessage by remember { mutableStateOf("연인 찾기 설정은 변경 즉시 서버에 저장됩니다.") }
     val accountDeletionScope = rememberCoroutineScope()
 
     var profileLoaded by remember { mutableStateOf(false) }
@@ -1765,12 +1767,32 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp
                         )
                     }
-                    Switch(checked = seekingRomantic, onCheckedChange = onSeekingRomanticChange)
+                    Switch(
+                        checked = seekingRomantic,
+                        enabled = !romanticPreferenceSaving,
+                        onCheckedChange = { requested ->
+                            romanticPreferenceSaving = true
+                            accountDeletionScope.launch {
+                                try {
+                                    CloudProfileApi.updateSeekingRomantic(connection, requested)
+                                    onSeekingRomanticChange(requested)
+                                    romanticPreferenceMessage = if (requested)
+                                        "연인 찾기가 켜졌어요. 연애 상대 탐색을 이용할 수 있습니다."
+                                    else "연인 찾기가 꺼졌어요. 신규 연애 추천과 자동 매칭에서 제외됩니다."
+                                } catch (error: Exception) {
+                                    romanticPreferenceMessage = error.message ?: "설정을 저장하지 못했습니다. 다시 시도해 주세요."
+                                } finally {
+                                    romanticPreferenceSaving = false
+                                }
+                            }
+                        }
+                    )
                 }
                 Text(
-                    "현재 상태: ${if (seekingRomantic) "연인 찾기 사용 중" else "연인 찾기 꺼짐"} · 변경 후 서버에 저장하기를 눌러 주세요.",
+                    if (romanticPreferenceSaving) "설정을 안전하게 저장하고 있어요..." else romanticPreferenceMessage,
                     modifier = Modifier.padding(start = 15.dp, end = 15.dp, bottom = 13.dp),
-                    color = Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold
+                    color = if (romanticPreferenceSaving) LoveUi.Muted else Rose,
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold
                 )
             }
             Text("프로필 공개 범위", fontWeight = FontWeight.Bold)
