@@ -48,6 +48,10 @@ class GuessOtherNbtiEngineTest {
                 assertFalse(question.prompt.contains("그 사람은 내가"))
                 assertFalse(question.prompt.contains("그 사람의 내"))
                 assertFalse(question.prompt.contains("그 사람은 나의"))
+                assertFalse(question.prompt.contains("내 이야기를"))
+                assertFalse(question.prompt.contains("내게 미친"))
+                assertFalse(question.prompt.contains("내 상황"))
+                assertFalse(question.prompt.contains("내 사정"))
             }
         }
     }
