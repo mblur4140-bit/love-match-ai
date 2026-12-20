@@ -312,7 +312,8 @@ object AssessmentQuestionRotation {
                     prompt = prompt,
                     context = "이번에는 구체적인 경험을 떠올려 보세요. 정답은 없으며 실제 나와 가까운 응답을 골라주세요.",
                     leftChoice = base.leftChoice,
-                    rightChoice = base.rightChoice
+                    rightChoice = base.rightChoice,
+                    facetIndex = index % 8
                 )
             }
         }
@@ -337,15 +338,22 @@ object AssessmentQuestionRotation {
             else -> throw IllegalArgumentException("검사 레벨은 1~3 중에서 선택해 주세요.")
         }
         val selected = LoveDnaEngine.dimensions.flatMap { dimension ->
-            val available = allQuestions.filter {
-                it.dimensionId == dimension.id && it.id !in seenQuestionIds
+            val availableByFacet = (0 until 8).associateWith { facet ->
+                allQuestions.filter {
+                    it.dimensionId == dimension.id && it.facetIndex == facet && it.id !in seenQuestionIds
+                }.shuffled(random)
             }
-            if (available.size < perDimension) {
+            val nonEmptyFacets = availableByFacet.filterValues { it.isNotEmpty() }
+            if (nonEmptyFacets.size < perDimension) {
                 throw IllegalStateException(
-                    "${dimension.title} 질문이 ${available.size}개 남아 있어 이번 레벨에 필요한 ${perDimension}개를 준비할 수 없습니다."
+                    "${dimension.title} 영역에서 새 질문을 충분히 확보하지 못했어요. 현재 남은 질문 묶음은 ${nonEmptyFacets.size}개이며, 이번 레벨에는 ${perDimension}개가 필요합니다. 새 질문이 보충될 때까지 잠시 기다려 주세요."
                 )
             }
-            available.shuffled(random).take(perDimension)
+            val chosenFacets = nonEmptyFacets.entries
+                .sortedWith(compareByDescending<Map.Entry<Int, List<LoveQuestion>>> { it.value.size }
+                    .thenBy { random.nextInt() })
+                .take(perDimension)
+            chosenFacets.map { it.value.first() }
         }
         return selected.shuffled(random)
     }
