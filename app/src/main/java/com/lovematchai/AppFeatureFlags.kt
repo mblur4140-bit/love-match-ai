@@ -38,7 +38,7 @@ internal object AppFeatureFlags {
         if (!isAdmin) adminAdsEnabled = true
     }
 
-    fun setAdminAdsEnabled(enabled: Boolean) {
+    fun updateAdminAdsEnabled(enabled: Boolean) {
         if (adminSessionActive) adminAdsEnabled = enabled
     }
 }
