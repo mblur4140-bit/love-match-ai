@@ -98,6 +98,21 @@ private object RelationshipNetworkApi {
         rpc(c, "create_relationship_result_share", JSONObject().put("p_connection_id", connectionId)
             .put("p_assessment_context", "core").put("p_result_summary", summary))
     }
+    suspend fun shareNbtiResult(c: SupabaseConnection, connectionId: String, context: String, type: String, level: Int) {
+        require(type.matches(Regex("[EI][SN][TF][JP]"))) { "유효한 NBTI 결과가 아니에요." }
+        require(context in listOf("romantic", "friend", "family", "coworker")) { "관계 유형을 확인해 주세요." }
+        val summary = JSONObject()
+            .put("result_kind", "relationship_nbti")
+            .put("report_title", "관계별 NBTI")
+            .put("nbti_type", type)
+            .put("level", level.coerceIn(1, 3))
+            .put("notice", "상대방이 직접 응시하고 공유에 동의한 관계별 NBTI 요약입니다. 진단이나 고정된 성격 판정이 아닙니다.")
+        rpc(c, "create_relationship_result_share", JSONObject()
+            .put("p_connection_id", connectionId)
+            .put("p_assessment_context", context)
+            .put("p_result_summary", summary))
+    }
+
     suspend fun shares(c: SupabaseConnection): List<NetworkShare> {
         val rows = JSONArray(rpc(c, "list_my_relationship_result_shares"))
         return (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i)?.let { o ->
@@ -171,7 +186,9 @@ internal fun RelationshipNetworkPanel(
     connection: SupabaseConnection,
     selfReport: LoveDnaReport?,
     compatibilityReport: RelationshipCompatibilityReport? = null,
-    relationshipContext: RelationshipContext = RelationshipContext.ROMANTIC
+    relationshipContext: RelationshipContext = RelationshipContext.ROMANTIC,
+    relationshipNbtiType: String? = null,
+    relationshipNbtiLevel: Int = 1
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -452,6 +469,28 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
+        if (!relationshipNbtiType.isNullOrBlank() && relationshipNbtiType.matches(Regex("[EI][SN][TF][JP]"))) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(appText("관계별 NBTI 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text(appText("내가 직접 완료한 관계별 검사 결과 $relationshipNbtiType를 선택한 연결 상대에게 공유 요청합니다. 상대가 수락하기 전에는 결과가 공개되지 않으며, 상대도 자신의 결과를 별도로 공유하고 동의해야 두 사람의 비교가 완성됩니다."), fontSize = 11.sp, lineHeight = 17.sp)
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            try {
+                                RelationshipNetworkApi.shareNbtiResult(connection, selectedConnection, snapshotContext, relationshipNbtiType, relationshipNbtiLevel)
+                                refresh()
+                                message = "관계별 NBTI 결과 공유 요청을 보냈어요. 상대방이 수락하면 요약이 공개됩니다."
+                            } catch (e: Exception) { message = e.message ?: "NBTI 결과를 공유하지 못했어요." }
+                            finally { busy = false }
+                        }
+                    }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                        Text(appText("내 $relationshipNbtiType 결과 공유 요청"))
+                    }
+                }
+            }
+        }
+
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(appText("관계 성장 기록"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
@@ -520,12 +559,31 @@ internal fun RelationshipNetworkPanel(
                                 TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text(appText("거절")) }
                             }
                         } else if (item.status == "accepted") {
-                            val dimensions = item.summary.optJSONArray("dimensions") ?: JSONArray()
-                            Text(appText("공유된 요약 · ") + dimensions.length() + "개 분석 영역", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            for (index in 0 until dimensions.length()) {
-                                val dimension = dimensions.optJSONObject(index) ?: continue
-                                Text(dimension.optString("dimension") + " · " + dimension.optString("tendency") +
-                                    " (" + dimension.optInt("percent") + "%)", fontSize = 10.sp)
+                            val sharedType = item.summary.optString("nbti_type")
+                            if (sharedType.matches(Regex("[EI][SN][TF][JP]"))) {
+                                Text(appText("상대방이 직접 공유한 유형 · $sharedType"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                val ownType = relationshipNbtiType.orEmpty()
+                                if (ownType.matches(Regex("[EI][SN][TF][JP]")) && item.context == snapshotContext) {
+                                    val match = runCatching { RomanticMbtiEngine.analyzeCompatibility(ownType, sharedType) }.getOrNull()
+                                    if (match != null) {
+                                        Text(appText("우리의 ${relationshipLabel(item.context)} 궁합"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                        Text(appText("$ownType × $sharedType"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(appText(match.summary), fontSize = 11.sp, lineHeight = 17.sp)
+                                        if (match.sharedStrengths.isNotEmpty()) Text(appText("공통점 · ") + match.sharedStrengths.joinToString(" "), fontSize = 10.sp, lineHeight = 16.sp)
+                                        if (match.watchPoints.isNotEmpty()) Text(appText("조율할 점 · ") + match.watchPoints.joinToString(" "), fontSize = 10.sp, lineHeight = 16.sp)
+                                        Text(appText("두 사람 모두 직접 응시하고 각자 공유에 동의한 요약을 비교한 결과예요."), color = LoveUi.Muted, fontSize = 10.sp)
+                                    }
+                                } else {
+                                    Text(appText("같은 관계 유형의 내 검사 결과를 완료하면 공동 비교를 볼 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
+                                }
+                            } else {
+                                val dimensions = item.summary.optJSONArray("dimensions") ?: JSONArray()
+                                Text(appText("공유된 요약 · ") + dimensions.length() + "개 분석 영역", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                for (index in 0 until dimensions.length()) {
+                                    val dimension = dimensions.optJSONObject(index) ?: continue
+                                    Text(dimension.optString("dimension") + " · " + dimension.optString("tendency") +
+                                        " (" + dimension.optInt("percent") + "%)", fontSize = 10.sp)
+                                }
                             }
                         }
                         if (item.iAmOwner && item.status in listOf("pending", "accepted")) {
