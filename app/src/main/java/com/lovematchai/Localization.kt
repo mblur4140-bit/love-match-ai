@@ -30,6 +30,7 @@ internal object AppLanguage {
 }
 
 private val english = mapOf(
+    "이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다." to "This report is an informational guide based on self-reported answers. It is not a diagnosis and cannot predict relationship success.",
     "마음을 이해하는 관계의 시작" to "Where understanding brings us closer",
     "당신의 마음을\\n안전하게 연결해요." to "Connect hearts,\\nwith care and confidence.",
     "나를 발견하고, 서로의 다름을 이해하는 따뜻한 공간입니다." to "A welcoming space to discover yourself and understand what makes each of us different.",
@@ -434,6 +435,7 @@ private val english = mapOf(
 )
 
 private val japanese = mapOf(
+    "이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다." to "このレポートは自己回答に基づく参考情報です。診断ではなく、関係の成功を予測するものでもありません。",
     "로그인" to "ログイン",
     "회원가입" to "新規登録",
     "비밀번호 재설정" to "パスワードを再設定",
@@ -497,6 +499,7 @@ private val japanese = mapOf(
 )
 
 private val traditionalChinese = mapOf(
+    "이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다." to "本報告是根據自我填答提供的參考資訊，並非診斷，也不能預測關係是否成功。",
     "로그인" to "登入",
     "회원가입" to "註冊帳戶",
     "비밀번호 재설정" to "重設密碼",
@@ -575,6 +578,7 @@ internal fun appText(source: String): String {
     }
     return when (AppLanguage.language) {
         "en" -> when {
+            source.startsWith("분석 범위 · ") -> "Analysis scope · " + source.substringAfter("분석 범위 · ")
             source.startsWith("응답 ") && source.endsWith("개 · 자기이해를 위한 참고 결과") ->
                 "$count responses · An insight for self-understanding"
             source.startsWith("읽지 않은 공지 ") && source.endsWith("개") ->
@@ -588,6 +592,7 @@ internal fun appText(source: String): String {
             else -> english[source] ?: source
         }
         "ja" -> when {
+            source.startsWith("분석 범위 · ") -> "分析範囲 · " + source.substringAfter("분석 범위 · ")
             source.startsWith("새 답변 ") -> "${count}件の新しい返信"
             source.startsWith("함께 고려할 유형: ") -> "あわせて考えたいタイプ：" + source.substringAfter("함께 고려할 유형: ")
             source.startsWith("읽지 않은 공지 ") -> "${count}件の未読のお知らせ"
@@ -597,6 +602,7 @@ internal fun appText(source: String): String {
             else -> japanese[source] ?: english[source] ?: source
         }
         "zh" -> when {
+            source.startsWith("분석 범위 · ") -> "分析範圍 · " + source.substringAfter("분석 범위 · ")
             source.startsWith("새 답변 ") -> "${count} 則新回覆"
             source.startsWith("함께 고려할 유형: ") -> "也可參考的類型：" + source.substringAfter("함께 고려할 유형: ")
             source.startsWith("읽지 않은 공지 ") -> "${count} 則未讀公告"
