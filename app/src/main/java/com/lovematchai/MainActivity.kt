@@ -155,26 +155,26 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referral
     val highlights = report.dimensions
         .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
         .take(3)
-        .joinToString("\n") { "• ${it.dimension.title}: ${it.tendency}" }
+        .joinToString("\n") { "• ${appText(it.dimension.title)}: ${appText(it.tendency)}" }
     val message = buildString {
-        appendLine("🌷 요즘의 나를 조금 더 알게 됐어요.")
-        appendLine("LOVE MATCH AI에서 발견한 나의 관계 성향이에요.")
+        appendLine(appText("🌷 요즘의 나를 조금 더 알게 됐어요."))
+        appendLine(appText("LOVE MATCH AI에서 발견한 나의 관계 성향이에요."))
         appendLine()
         appendLine(highlights)
         appendLine()
-        appendLine("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이라고 생각해요.")
+        appendLine(appText("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이라고 생각해요."))
         appendLine()
-        appendLine("궁금하다면 당신의 LOVE DNA도 발견해 봐요. 결과는 원하는 사람에게만 공유할 수 있어요.")
-        appendLine("나의 초대 코드: $referralCode")
+        appendLine(appText("궁금하다면 당신의 LOVE DNA도 발견해 봐요. 결과는 원하는 사람에게만 공유할 수 있어요."))
+        appendLine(if (AppLanguage.language == "ko") "나의 초대 코드: $referralCode" else "My invite code: $referralCode")
         appendLine(ReferralInstallTracker.playStoreInviteUrl(referralCode))
         appendLine()
-        append("— LOVE MATCH AI · 마음을 이해하는 관계의 시작")
+        append(appText("— LOVE MATCH AI · 마음을 이해하는 관계의 시작"))
     }
     val sendIntent = runCatching {
         val imageUri = createLoveDnaShareCard(context, report)
         Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
-            putExtra(Intent.EXTRA_SUBJECT, "나의 LOVE DNA 결과")
+            putExtra(Intent.EXTRA_SUBJECT, appText("나의 LOVE DNA 결과"))
             putExtra(Intent.EXTRA_TEXT, message)
             putExtra(Intent.EXTRA_STREAM, imageUri)
             clipData = android.content.ClipData.newUri(context.contentResolver, "LOVE DNA 결과 카드", imageUri)
@@ -187,7 +187,7 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referral
             putExtra(Intent.EXTRA_TEXT, message)
         }
     }
-    context.startActivity(Intent.createChooser(sendIntent, "LOVE DNA 결과 공유하기"))
+    context.startActivity(Intent.createChooser(sendIntent, appText("LOVE DNA 결과 공유하기")))
 }
 
 
@@ -272,9 +272,9 @@ private fun shareRelationshipSelfResult(
     referralCode: String
 ) {
     val message = buildString {
-        appendLine("🌷 이번에는 ${relationship.label} 관계 속 나의 모습을 살펴봤어요.")
-        appendLine("나의 자기이해용 NBTI 결과는 ${result.type}이에요.")
-        appendLine(insight.overview)
+        appendLine(if (AppLanguage.language == "ko") "🌷 이번에는 ${relationship.label} 관계 속 나의 모습을 살펴봤어요." else "🌷 I explored how I show up in my ${appText(relationship.label).lowercase()} relationship.")
+        appendLine(if (AppLanguage.language == "ko") "나의 자기이해용 NBTI 결과는 ${result.type}이에요." else "My NBTI reflection result is ${result.type}.")
+        appendLine(appText(insight.overview))
         appendLine()
         appendLine("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이라고 생각해요.")
         appendLine("나의 초대 코드: $referralCode")
@@ -286,7 +286,7 @@ private fun shareRelationshipSelfResult(
         val imageUri = createRelationshipSelfShareCard(context, relationship, result, insight, referralCode)
         Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
-            putExtra(Intent.EXTRA_SUBJECT, "나의 ${relationship.label} 관계 성향")
+            putExtra(Intent.EXTRA_SUBJECT, if (AppLanguage.language == "ko") "나의 ${relationship.label} 관계 성향" else "My ${appText(relationship.label).lowercase()} relationship style")
             putExtra(Intent.EXTRA_TEXT, message)
             putExtra(Intent.EXTRA_STREAM, imageUri)
             clipData = android.content.ClipData.newUri(context.contentResolver, "관계 성향 자기소개 카드", imageUri)
@@ -299,7 +299,7 @@ private fun shareRelationshipSelfResult(
             putExtra(Intent.EXTRA_TEXT, message)
         }
     }
-    context.startActivity(Intent.createChooser(sendIntent, "나의 관계 성향 공유하기"))
+    context.startActivity(Intent.createChooser(sendIntent, appText("나의 관계 성향 공유하기")))
 }
 
 
