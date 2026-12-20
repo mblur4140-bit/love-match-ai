@@ -141,16 +141,15 @@ private object SupabaseAuth {
         return AuthSession(access, json.optString("refresh_token"), json.optJSONObject("user")?.optString("email") ?: email)
     }
 
-    suspend fun signInAnonymously(url: String, key: String, birthDate: String): AuthSession {
-        // The account trigger requires a valid DOB and creates the private age record + profile.
-        // No email, phone, or password is collected. Enable Anonymous Sign-Ins in Supabase first.
+    suspend fun signInAnonymously(url: String, key: String): AuthSession {
+        // Guest accounts do not collect a date of birth. Age-restricted features remain locked
+        // until the guest voluntarily verifies age later. Enable Anonymous Sign-Ins in Supabase.
         val json = request(url, key, "signup", JSONObject()
             .put("data", JSONObject()
                 .put("nickname", "게스트")
                 .put("display_name", "게스트")
                 .put("country_code", "KR")
-                .put("locale_tag", "ko-KR")
-                .put("birth_date", birthDate)))
+                .put("locale_tag", "ko-KR")))
         val access = json.optString("access_token")
         if (access.isBlank()) {
             throw IllegalStateException("게스트로 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.")
@@ -274,8 +273,6 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var birthDateMillis by remember { mutableStateOf<Long?>(null) }
     var birthDatePickerOpen by remember { mutableStateOf(false) }
     val birthDatePickerState = rememberDatePickerState(yearRange = 1900..Calendar.getInstance().get(Calendar.YEAR))
-    var guestBirthDatePickerOpen by remember { mutableStateOf(false) }
-    val guestBirthDatePickerState = rememberDatePickerState(yearRange = 1900..Calendar.getInstance().get(Calendar.YEAR))
     var needsBirthDate by remember { mutableStateOf(false) }
     var ageGateDateMillis by remember { mutableStateOf<Long?>(null) }
     var ageGatePickerOpen by remember { mutableStateOf(false) }
@@ -375,7 +372,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             val connection = SupabaseConnection(baseUrl, anonKey, activeToken)
             val countrySettings = runCatching { CloudProfileApi.countryServiceSettings(connection) }.getOrNull()
             val ageStatus = runCatching { SupabaseAuth.ageStatus(connection) }.getOrNull()
-            needsBirthDate = ageStatus != null && !ageStatus.optBoolean("birth_date_set", false)
+            needsBirthDate = ageStatus != null && !ageStatus.optBoolean("birth_date_set", false) && email != "게스트"
             val romanticAgeEligible = ageStatus?.optBoolean("romantic_eligible", false) == true
             countryServiceAvailable = countrySettings?.let {
                 it.optBoolean("enabled", false) && !it.optBoolean("maintenance_mode", false)
@@ -526,9 +523,17 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             }
             Button(
                 onClick = {
-                    guestBirthDatePickerState.selectedDateMillis = null
-                    guestBirthDatePickerOpen = true
                     message = ""
+                    busy = true
+                    scope.launch {
+                        try {
+                            storeSession(SupabaseAuth.signInAnonymously(baseUrl, anonKey))
+                        } catch (error: Exception) {
+                            message = appText(error.message ?: "게스트로 시작하지 못했습니다.")
+                        } finally {
+                            busy = false
+                        }
+                    }
                 },
                 enabled = !busy && countryAvailabilityLoaded && "KR" in availableSignupCountryCodes,
                 modifier = Modifier.fillMaxWidth(),
@@ -538,42 +543,13 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             ) {
-                Text(appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
+                Text(if (busy) appText("시작하는 중…") else appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
             }
             Text(
-                appText("게스트 이용을 위해 생년월일을 확인합니다. 게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다. 계정 전환 기능은 아직 준비 중입니다."),
+                appText("생년월일 입력 없이 바로 이용할 수 있습니다. 연령 확인이 필요한 연인 찾기 기능은 생년월일 등록 후 이용할 수 있습니다. 게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
-            if (guestBirthDatePickerOpen) {
-                DatePickerDialog(
-                    onDismissRequest = { guestBirthDatePickerOpen = false },
-                    confirmButton = {
-                        TextButton(
-                            enabled = guestBirthDatePickerState.selectedDateMillis != null && !busy,
-                            onClick = {
-                                val selected = guestBirthDatePickerState.selectedDateMillis ?: return@TextButton
-                                guestBirthDatePickerOpen = false
-                                busy = true
-                                scope.launch {
-                                    try {
-                                        storeSession(SupabaseAuth.signInAnonymously(baseUrl, anonKey, birthDateIso(selected)))
-                                    } catch (error: Exception) {
-                                        message = appText(error.message ?: "게스트로 시작하지 못했습니다.")
-                                    } finally {
-                                        busy = false
-                                    }
-                                }
-                            }
-                        ) { Text(appText("확인하고 시작하기")) }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { guestBirthDatePickerOpen = false }) { Text(appText("취소")) }
-                    }
-                ) {
-                    DatePicker(state = guestBirthDatePickerState, showModeToggle = false)
-                }
-            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text(appText("로그인")) })
                 FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text(appText("회원가입")) })
