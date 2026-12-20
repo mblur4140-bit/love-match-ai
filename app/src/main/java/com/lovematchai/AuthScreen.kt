@@ -365,7 +365,6 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var upgradeDialogOpen by remember { mutableStateOf(false) }
     var upgradeEmail by remember { mutableStateOf("") }
     var upgradePassword by remember { mutableStateOf("") }
-    var upgradeNickname by remember { mutableStateOf("") }
     var pendingUpgradeEmail by remember { mutableStateOf("") }
     var guestUpgradeCompleted by remember { mutableStateOf(false) }
 
@@ -514,6 +513,10 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
+                        if (message.isNotBlank()) {
+                            Text(message, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = {
                                 if (showPasswordSetup) {
