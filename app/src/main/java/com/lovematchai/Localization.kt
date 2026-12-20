@@ -768,7 +768,6 @@ private val english = mapOf(
     "보상 완료" to "Rewards granted",
     "친구와 마음의 발견을 나눠보세요 💌" to "Share the joy of self-discovery with a friend 💌",
     "친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다." to "When a friend verifies their email and completes their first assessment, you receive 100P and your friend receives 30P.",
-    "나의 초대 코드  $inviteCode" to "My invite code  $inviteCode",
     "보상은 이메일 인증 후 첫 검사 완료 신호가 전달되면 서버에서 1회만 적립됩니다." to "Rewards are granted once by the server after email verification and confirmation of the first completed assessment.",
     "함께 살릴 강점" to "Strengths to build on together",
     "나의 강점으로 활용할 점" to "Strengths you can draw on",
@@ -777,6 +776,10 @@ private val english = mapOf(
     "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." to "The in-depth analysis includes evidence from both people's answers, interaction differences, practical conversation ideas, and weekly actions. Your free results and answers remain available even if an ad fails.",
     "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." to "The in-depth analysis includes evidence by area, strengths and watch-outs, tailored conversation examples, and weekly actions. Your free results and answers remain available even if an ad fails.",
 
+    "나의 초대 코드" to "My invite code",
+    "🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요." to "🌷 Discover your relationship style with me on LOVE MATCH AI.",
+    "나의 초대 코드:" to "My invite code:",
+    "성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요." to "A personality style is not a label that defines us; it is a starting point for understanding each other.",
 )
 
 private val japanese = mapOf(
@@ -855,7 +858,6 @@ private val japanese = mapOf(
     "보상 완료" to "報酬付与済み",
     "친구와 마음의 발견을 나눠보세요 💌" to "友だちと新しい自分の発見を分かち合いましょう 💌",
     "친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다." to "友だちがメール認証後に初めての性格診断を完了すると、紹介者に100P、友だちに30Pが付与されます。",
-    "나의 초대 코드  $inviteCode" to "あなたの招待コード  $inviteCode",
     "보상은 이메일 인증 후 첫 검사 완료 신호가 전달되면 서버에서 1회만 적립됩니다." to "報酬はメール認証後、初回診断の完了がサーバーで確認された時点で1回のみ付与されます。",
     "함께 살릴 강점" to "一緒に伸ばせる強み",
     "나의 강점으로 활용할 점" to "自分の強みとして活かせる点",
@@ -873,7 +875,10 @@ private val japanese = mapOf(
     "이용 권한 다시 확인" to "利用権限を再確認",
     "광고 설정 준비 중" to "広告設定を準備しています",
     "광고 다시 준비하기" to "広告を再準備する",
-    "🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요.\\n\\n나의 초대 코드: $inviteCode\\n$inviteUrl\\n\\n성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요." to "🌷 LOVE MATCH AIで一緒に関係の傾向を発見してみませんか。\\n\\n招待コード：$inviteCode\\n$inviteUrl\\n\\n性格傾向は自分を決めつけるラベルではなく、お互いを理解する対話のきっかけです。",
+    "나의 초대 코드" to "あなたの招待コード",
+    "🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요." to "🌷 LOVE MATCH AIで一緒に関係の傾向を発見してみませんか。",
+    "나의 초대 코드:" to "招待コード：",
+    "성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요." to "性格傾向は自分を決めつけるラベルではなく、お互いを理解する対話のきっかけです。",
 )
 
 private val traditionalChinese = mapOf(
@@ -952,7 +957,6 @@ private val traditionalChinese = mapOf(
     "보상 완료" to "獎勵已發放",
     "친구와 마음의 발견을 나눠보세요 💌" to "與朋友分享探索內心的美好時刻 💌",
     "친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다." to "朋友完成電子郵件驗證並首次完成性格測驗後，邀請人可獲得 100P，朋友可獲得 30P。",
-    "나의 초대 코드  $inviteCode" to "我的邀請碼  $inviteCode",
     "보상은 이메일 인증 후 첫 검사 완료 신호가 전달되면 서버에서 1회만 적립됩니다." to "電子郵件驗證及首次測驗完成訊號傳送至伺服器後，獎勵僅會發放一次。",
     "함께 살릴 강점" to "共同發揮的優勢",
     "나의 강점으로 활용할 점" to "可善用的個人優勢",
@@ -970,7 +974,10 @@ private val traditionalChinese = mapOf(
     "이용 권한 다시 확인" to "重新確認使用權限",
     "광고 설정 준비 중" to "廣告設定準備中",
     "광고 다시 준비하기" to "重新準備廣告",
-    "🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요.\\n\\n나의 초대 코드: $inviteCode\\n$inviteUrl\\n\\n성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요." to "🌷 邀請您一起透過 LOVE MATCH AI 探索人際關係中的性格傾向。\\n\\n我的邀請碼：$inviteCode\\n$inviteUrl\\n\\n性格傾向不是限制自己的標籤，而是彼此理解的對話起點。",
+    "나의 초대 코드" to "我的邀請碼",
+    "🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요." to "🌷 邀請您一起透過 LOVE MATCH AI 探索人際關係中的性格傾向。",
+    "나의 초대 코드:" to "我的邀請碼：",
+    "성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요." to "性格傾向不是限制自己的標籤，而是彼此理解的對話起點。",
 )
 
 internal fun appText(source: String): String {
