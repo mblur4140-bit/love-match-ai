@@ -788,12 +788,17 @@ private fun HomeScreen(
                 }
                 Text("✧  마음의 모험을 시작해 볼까요?  ✧", color=Color(0xFFFFE8B5), fontSize=11.sp, fontWeight=FontWeight.Bold)
             }
-            Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                    WorldAdventureMenu("🔮","마음의 연구소","CORE DNA · 나를 발견하기",Color(0xFF4D6952),onStart,Modifier.weight(1f))
-                    WorldAdventureMenu("💗","인연의 성","사랑 · 우정 · 일 · 가족",Color(0xFF77556C),onFindPartner,Modifier.weight(1f))
+            Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("✦  WORLD GATE", color = Color(0xFFFFE7B2), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("모험을 선택하세요", color = Color(0xFFDCE6D6), fontSize = 9.sp)
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    WorldAdventureMenu("🔮","마음의 연구소","CORE DNA · 나를 발견하기",Color(0xFF526B55),onStart,Modifier.weight(1f))
+                    WorldAdventureMenu("💗","인연의 성","사랑 · 우정 · 일 · 가족",Color(0xFF765568),onFindPartner,Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     WorldAdventureMenu("🧭","상대 마음 탐험","상대 성향을 조심스럽게 살펴봐요",Color(0xFF596783),onGuessOther,Modifier.weight(1f))
                     WorldAdventureMenu("🎒","모험가의 보물함","모은 검사 리포트 열기",Color(0xFF826744),onInventory,Modifier.weight(1f))
                 }
@@ -826,16 +831,23 @@ private fun HomeScreen(
 
 @Composable
 private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:Color,onClick:()->Unit,modifier:Modifier=Modifier) {
-    Surface(modifier=modifier.height(76.dp).clickable(onClick=onClick), color=tint.copy(alpha=.88f), shape=RoundedCornerShape(17.dp),
-        border=BorderStroke(1.dp,Color(0xFFFFE4A8).copy(alpha=.55f)), shadowElevation=5.dp) {
-        Row(Modifier.fillMaxSize().padding(horizontal=10.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text(symbol,fontSize=25.sp)
+    Surface(
+        modifier=modifier.height(62.dp).clickable(onClick=onClick),
+        color=Color(0xCC25283A),
+        shape=RoundedCornerShape(13.dp),
+        border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.72f)),
+        shadowElevation=4.dp
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal=9.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.width(3.dp).fillMaxHeight().background(tint, RoundedCornerShape(3.dp)))
             Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title,color=Color(0xFFFFF3D5),fontSize=12.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                Text(subtitle,color=Color(0xFFE2E9D8),fontSize=9.sp,lineHeight=12.sp,maxLines=2)
+            Text(symbol,fontSize=22.sp)
+            Spacer(Modifier.width(7.dp))
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                Text(title,color=Color(0xFFFFF0CF),fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                Text(subtitle,color=Color(0xFFD6D3D9),fontSize=8.sp,lineHeight=10.sp,maxLines=2)
             }
-            Text("›",color=Color(0xFFFFE4A8),fontSize=20.sp,fontWeight=FontWeight.Black)
+            Text("›",color=Color(0xFFFFD995),fontSize=18.sp,fontWeight=FontWeight.Black)
         }
     }
 }
