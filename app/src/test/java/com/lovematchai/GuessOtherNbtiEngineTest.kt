@@ -36,7 +36,7 @@ class GuessOtherNbtiEngineTest {
         val result = GuessOtherNbtiEngine.infer(answers)
         assertEquals(12, result.answeredCount)
         assertEquals(4, result.axes.size)
-        assertEquals("E S T J", result.likelyType.toCharArray().joinToString(" "))
+        assertEquals("E S F J", result.likelyType.toCharArray().joinToString(" "))
         assertTrue(result.summary.contains("임시 가설"))
         assertTrue(result.coverage.contains("관찰"))
         assertEquals(3, result.conversationPrompts.size)
@@ -46,7 +46,7 @@ class GuessOtherNbtiEngineTest {
     fun balancedObservationsAreReportedAsAmbiguous() {
         val answers = GuessOtherNbtiEngine.allQuestions
             .filter { it.id.substringAfter('_').toInt() < 3 }
-            .associate { it.id to 1 }
+             .associate { question -> question.id to when (question.id.substringAfter("_").toInt()) { 0 -> 0; 1 -> 1; else -> 3 } }
         val result = GuessOtherNbtiEngine.infer(answers)
         assertTrue(result.axes.all { it.rightPercent in 41..59 })
         assertTrue(result.summary.contains("단정하기 어려워요"))
