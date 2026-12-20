@@ -35,6 +35,35 @@ internal object RelationshipNbtiProgressStore {
         return "progress_${accountHash}_${relationship.name.lowercase()}_$level"
     }
 
+    private fun completionKey(accessToken: String, relationship: RelationshipContext): String? {
+        val subject = runCatching {
+            val payload = accessToken.split(".").getOrNull(1) ?: error("JWT payload missing")
+            val decoded = android.util.Base64.decode(
+                payload,
+                android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
+            )
+            JSONObject(String(decoded, Charsets.UTF_8)).optString("sub")
+        }.getOrDefault("").takeIf { it.isNotBlank() } ?: return null
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(subject.toByteArray(Charsets.UTF_8))
+        val accountHash = digest.take(12).joinToString("") { "%02x".format(it) }
+        return "completed_" + accountHash + "_" + relationship.name.lowercase()
+    }
+
+    fun loadCompletedLevel(context: Context, accessToken: String, relationship: RelationshipContext): Int {
+        val key = completionKey(accessToken, relationship) ?: return 0
+        return preferences(context).getInt(key, 0).coerceIn(0, 3)
+    }
+
+    fun saveCompletedLevel(
+        context: Context, accessToken: String, relationship: RelationshipContext, completedLevel: Int
+    ) {
+        val key = completionKey(accessToken, relationship) ?: return
+        preferences(context).edit()
+            .putInt(key, maxOf(loadCompletedLevel(context, accessToken, relationship), completedLevel.coerceIn(0, 3)))
+            .apply()
+    }
+
     fun load(context: Context, accessToken: String, relationship: RelationshipContext, level: Int): Progress? {
         val storageKey = key(accessToken, relationship, level) ?: return null
         val raw = preferences(context).getString(storageKey, null) ?: return null
