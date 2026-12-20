@@ -30,6 +30,7 @@ class ProfessionalRelationshipReportEngineTest {
         assertTrue(reports.all { it.sharedStrengths.isNotEmpty() })
         assertTrue(reports.all { it.adjustmentPoints.isNotEmpty() })
         assertTrue(reports.all { it.weeklyPractice.isNotEmpty() })
+        assertTrue(reports.all { it.isPairReport })
     }
 
     @Test
@@ -78,6 +79,7 @@ class ProfessionalRelationshipReportEngineTest {
         val report = LoveDnaEngine.buildReport(1, answers, questions)
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
         assertEquals("core", professional.unlockScope)
+        assertFalse(professional.isPairReport)
         assertTrue(professional.sections.size >= 12)
         assertTrue(professional.sections.any { it.evidence.contains("직접 측정된 세부 항목") })
         assertTrue(professional.limitations.contains("자기보고"))
@@ -94,6 +96,7 @@ class ProfessionalRelationshipReportEngineTest {
             val insight = RelationshipContextInsightEngine.analyze(context, nuance)
             val professional = ProfessionalAssessmentReportEngine.createContext(insight, nuance)
             assertEquals(context.name.lowercase(), professional.unlockScope)
+            assertFalse(professional.isPairReport)
             assertTrue(professional.sections.isNotEmpty())
             assertTrue(professional.sections.all { it.evidence.isNotBlank() })
             assertTrue(professional.confidence.contains("응답"))
