@@ -2674,7 +2674,12 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 
 @Composable
 private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Context, accessToken: String) {
-    val questProgress = remember(accessToken) { CharacterQuestProgressStore.load(context, accessToken) }
+    var questProgress by remember(accessToken) {
+        mutableStateOf(CharacterQuestProgressStore.load(context, accessToken))
+    }
+    LaunchedEffect(accessToken, completedStages) {
+        questProgress = CharacterQuestProgressStore.load(context, accessToken)
+    }
     val stageCount = completedStages.size.coerceIn(0, 15)
     // 검사 단계 보상과 최초 완료 퀘스트 XP를 합산해 캐릭터의 누적 경험치를 계산한다.
     val totalXp = stageCount * 100 + questProgress.totalXp
@@ -2684,7 +2689,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
     val currentLevelXp = totalXp % xpPerLevel
     val remainingXp = xpPerLevel - currentLevelXp
     val attributes = listOf(
-        Triple("성향 탐지력", listOf("core_1", "core_2", "core_3", "romantic_1", "friendship_1"), "관찰한 성향의 단서를 이해하는 힘"),
+        Triple("근거 판단력", listOf("core_1", "core_2", "core_3", "romantic_1", "friendship_1"), "관찰한 단서와 확인된 근거를 구분하는 힘"),
         Triple("패턴 감지력", listOf("romantic_1", "romantic_2", "friendship_1", "friendship_2", "workplace_1", "family_1"), "반복되는 행동 흐름을 찾는 힘"),
         Triple("신뢰 판단력", listOf("romantic_2", "friendship_2", "workplace_2", "family_2"), "말과 행동의 일관성을 살피는 힘"),
         Triple("공감 이해력", listOf("romantic_1", "friendship_1", "family_1", "family_2", "core_2"), "다른 관점과 감정을 이해하는 힘"),
@@ -2710,7 +2715,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
             Text("전문 능력치", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             attributes.forEach { (name, keys, description) ->
                 val earned = keys.count { it in completedStages }
-                val questKey = when(name) { "성향 탐지력" -> "evidence"; "패턴 감지력" -> "pattern"; "신뢰 판단력" -> "trust"; "공감 이해력" -> "empathy"; "경계 판단력" -> "boundaries"; else -> "insight" }
+                val questKey = when(name) { "근거 판단력" -> "evidence"; "패턴 감지력" -> "pattern"; "신뢰 판단력" -> "trust"; "공감 이해력" -> "empathy"; "경계 판단력" -> "boundaries"; else -> "insight" }
                 val questPoints = questProgress.attributePoints[questKey] ?: 0
                 val level = earned + questPoints + 1
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -2728,11 +2733,16 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
             Text("관계별 숙련도", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             mastery.forEach { (label, key) ->
                 val count = (1..3).count { "${key}_${it}" in completedStages } + (questProgress.realmPoints[key] ?: 0)
+                val realmLevel = count / 5 + 1
+                val realmProgress = (count % 5) / 5f
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(label, color = Color.White, fontSize = 12.sp, modifier = Modifier.width(45.dp))
-                    LinearProgressIndicator(progress = { (count / 3f).coerceIn(0f, 1f) }, modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)),
-                        color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
-                    Text("Lv.${count + 1}", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        LinearProgressIndicator(progress = { realmProgress }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
+                            color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
+                        Text("${count % 5}/5 · 다음 숙련 단계", color = Color(0xFFBFCED9), fontSize = 9.sp)
+                    }
+                    Text("Lv.$realmLevel", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
                 }
             }
             Text("검사 완료 단계와 실제 플레이한 시나리오 퀘스트가 성장 수치에 반영됩니다. 능력치는 사람을 평가하는 점수가 아니라 이해·관찰·소통을 연습한 기록입니다.",
