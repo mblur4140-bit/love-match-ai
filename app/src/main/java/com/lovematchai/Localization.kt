@@ -46,6 +46,8 @@ private val english = mapOf(
     "비밀번호 재설정" to "Reset password",
     "닉네임 (최대 20자)" to "Display name (up to 20 characters)",
     "서비스 이용 국가" to "Country or region",
+    "현재는 대한민국에서 회원가입할 수 있어요. 해외 국가는 준비가 끝나면 순차적으로 공개됩니다." to "Sign-ups are currently available in South Korea. Other countries will open as they are ready.",
+    "현재 회원가입이 가능한 국가만 표시됩니다. 실제 거주 국가를 확인해 주세요." to "Only countries currently accepting sign-ups are shown. Please select your country of residence.",
     "기기 언어를 기준으로 국가를 미리 선택했어요. 실제 거주 국가를 확인해 주세요." to "We suggested a country based on your device settings. Please confirm where you live.",
     "초대 코드 (선택)" to "Invite code (optional)",
     "초대 링크로 설치했다면 자동으로 입력됩니다." to "This is filled in automatically when you install from an invite link.",
@@ -752,6 +754,8 @@ private val english = mapOf(
 
 private val japanese = mapOf(
     "불러오는 중" to "読み込み中…",
+    "현재는 대한민국에서 회원가입할 수 있어요. 해외 국가는 준비가 끝나면 순차적으로 공개됩니다." to "現在、韓国で会員登録をご利用いただけます。海外の国・地域は準備が整い次第、順次公開します。",
+    "현재 회원가입이 가능한 국가만 표시됩니다. 실제 거주 국가를 확인해 주세요." to "現在、会員登録が可能な国・地域のみ表示されます。お住まいの国・地域を選択してください。",
     "연결 요청을 보냈어요" to "つながりリクエストを送信しました",
     "상대방의 수락을 기다리고 있어요" to "相手の承認を待っています",
     "회원" to "メンバー",
@@ -824,6 +828,8 @@ private val japanese = mapOf(
 
 private val traditionalChinese = mapOf(
     "불러오는 중" to "載入中…",
+    "현재는 대한민국에서 회원가입할 수 있어요. 해외 국가는 준비가 끝나면 순차적으로 공개됩니다." to "目前僅開放韓國會員註冊，其他國家與地區將於準備完成後陸續開放。",
+    "현재 회원가입이 가능한 국가만 표시됩니다. 실제 거주 국가를 확인해 주세요." to "僅顯示目前開放註冊的國家與地區，請選擇您的實際居住地。",
     "연결 요청을 보냈어요" to "已送出連結邀請",
     "상대방의 수락을 기다리고 있어요" to "正在等待對方接受",
     "회원" to "會員",
