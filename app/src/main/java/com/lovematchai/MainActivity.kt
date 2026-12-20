@@ -448,32 +448,70 @@ fun LoveMatchApp(initialTab: Int = 0) {
             AppFeatureFlags.updateRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
             seekingRomantic = runCatching { CloudProfileApi.load(connection).optBoolean("seeking_romantic", false) }.getOrDefault(false)
         }
+        var utilityMenuExpanded by remember { mutableStateOf(false) }
         LoveMatchTheme {
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 Row(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 20.dp, vertical = 9.dp),
+                    Modifier.fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(start = 20.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(signedInEmail, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                    TextButton(onClick = onSignOut) { Text(appText("로그아웃"), color = MaterialTheme.colorScheme.primary) }
+                    Box(
+                        Modifier.size(40.dp).background(
+                            Brush.linearGradient(listOf(LoveUi.RoseSoft, LoveUi.Lavender)),
+                            RoundedCornerShape(14.dp)
+                        ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("♡", color = LoveUi.RoseDark, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("LOVE MATCH AI", color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, letterSpacing = .9.sp)
+                        Text(appText("마음을 이해하는 관계의 시작"), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall)
+                    }
+                    Box {
+                        IconButton(onClick = { utilityMenuExpanded = true }) {
+                            Text("⋯", color = MaterialTheme.colorScheme.onSurface, fontSize = 28.sp,
+                                modifier = Modifier.padding(bottom = 8.dp))
+                        }
+                        DropdownMenu(expanded = utilityMenuExpanded, onDismissRequest = { utilityMenuExpanded = false }) {
+                            DropdownMenuItem(
+                                text = { Column { Text(appText("내 계정"), fontWeight = FontWeight.SemiBold); Text(signedInEmail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) } },
+                                onClick = { utilityMenuExpanded = false }
+                            )
+                            HorizontalDivider()
+                            DropdownMenuItem(text = { Text(appText("고객센터")) }, onClick = { utilityMenuExpanded = false; selectedTab = 4 })
+                            DropdownMenuItem(text = { Text(appText("공지사항")) }, onClick = { utilityMenuExpanded = false; selectedTab = 5 })
+                            if (premiumAvailable) DropdownMenuItem(text = { Text(appText("프리미엄")) }, onClick = { utilityMenuExpanded = false; selectedTab = 6 })
+                            if (isAdmin) DropdownMenuItem(text = { Text(appText("관리자")) }, onClick = { utilityMenuExpanded = false; selectedTab = 7 })
+                            HorizontalDivider()
+                            DropdownMenuItem(text = { Text(appText("로그아웃"), color = MaterialTheme.colorScheme.error) },
+                                onClick = { utilityMenuExpanded = false; onSignOut() })
+                        }
+                    }
                 }
                 Scaffold(
                     modifier = Modifier.weight(1f),
-                    containerColor = Cream,
+                    containerColor = MaterialTheme.colorScheme.background,
                     bottomBar = {
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 3.dp) {
-                            NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text(appText("홈")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text(appText("나를 알기")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계망")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("내 프로필")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text(appText("✉")) }, label = { Text(appText("고객센터")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text(appText("📢")) }, label = { Text(appText("공지")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            if (premiumAvailable) {
-                                NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text(appText("✧")) }, label = { Text(appText("프리미엄")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            }
-                            if (isAdmin) {
-                                NavigationBarItem(selectedTab == 7, { selectedTab = 7 }, icon = { Text(appText("⚙")) }, label = { Text(appText("관리자")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            }
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            tonalElevation = 0.dp
+                        ) {
+                            val activeNavTab = when (selectedTab) { 0 -> 0; 1 -> 1; 2 -> 2; else -> 3 }
+                            NavigationBarItem(activeNavTab == 0, { selectedTab = 0 },
+                                icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text(appText("홈")) })
+                            NavigationBarItem(activeNavTab == 1, { selectedTab = 1 },
+                                icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text(appText("검사")) })
+                            NavigationBarItem(activeNavTab == 2, { selectedTab = 2 },
+                                icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계")) })
+                            NavigationBarItem(activeNavTab == 3, { selectedTab = 3 },
+                                icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("마이")) })
                         }
                     }
                 ) { padding ->
@@ -509,22 +547,6 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         contentPadding = PaddingValues(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(42.dp).background(
-                        Brush.linearGradient(listOf(LoveUi.RoseSoft, Lavender)),
-                        RoundedCornerShape(15.dp)
-                    ),
-                    contentAlignment = Alignment.Center
-                ) { Text(appText("♡"), color = Rose, fontSize = 27.sp, fontWeight = FontWeight.Bold) }
-                Spacer(Modifier.width(11.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(appText("LOVE MATCH AI"), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                    Text(appText("마음을 이해하는 관계의 시작"), color = Color(0xFF8A7D88), fontSize = 11.sp)
-                }
-            }
-        }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(appText("나를 이해하고,\n서로를 더 깊이 이해하다."), color = Ink, style = MaterialTheme.typography.headlineLarge)
