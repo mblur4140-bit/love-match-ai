@@ -310,3 +310,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Added unit coverage for preferred unanswered position, answered saved position, all-answered state, empty question list, and out-of-range saved index.
 - CORE DNA answers remain encrypted local-only checkpoints; no cloud backup, account identity, assessment scoring, or question selection policy changed.
 - CI for the latest source/test commits is pending. This is code-level review; device interruption testing has not yet been performed.
+
+
+## 2026-12-20 · Relationship NBTI cumulative level recovery
+
+- Review found that NBTI completion state was loaded only from the currently selected level's checkpoint, while each level has a separate local storage key. As a result, switching/restarting at another level could lose the cumulative unlock state used to enable the next level.
+- Restoration now reads the three encrypted local level checkpoints and derives the consecutively completed level count. A level counts only when its question IDs are unique and match the expected count, every answer is present and within 1–5, and the result state was explicitly shown.
+- Added unit tests for consecutive completion, gaps, incomplete answers, unshown results, duplicate IDs, missing answers, and invalid answer values.
+- Checkpoints remain AES-GCM encrypted and local-only. No cloud backup or account entitlement behavior changed.
+- CI for the latest code/test commits is pending; device-level interruption and level-switch tests remain to be performed.
