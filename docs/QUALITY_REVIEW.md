@@ -194,3 +194,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Added a grouped “도움과 서비스” section inside My profile for Customer Support and Announcements, with Premium and Admin entries shown only when their existing availability/authorization flags are true.
 - Kept the underlying destination IDs and route handling intact; this is a navigation presentation change, not a permission change. Admin screen access remains guarded by `isAdmin` in the destination dispatcher.
 - Verification: source change committed; CI pending. Manual narrow-screen and premium/admin visibility checks remain required.
+
+
+## 2026-12-20 · Profile information hierarchy refinement
+
+- Standardized the profile page's opening heading with the shared `LoveScreenHeading` component so the eyebrow, title, and supporting description follow the same typographic hierarchy as other feature areas.
+- Moved the secondary “도움과 서비스” shortcuts below the personal content (growth level, wallet, LOVE DNA, coaching, inbox, and profile settings). This keeps the page's primary purpose—personal insight and account settings—above support and administrative destinations.
+- Preserved feature visibility and admin gating for Premium/Admin shortcuts.
+- Verification: source updated; CI pending. Visual review with large font settings and narrow devices remains required.
