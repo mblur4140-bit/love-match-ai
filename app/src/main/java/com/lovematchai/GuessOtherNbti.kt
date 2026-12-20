@@ -378,16 +378,22 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, accessToken: String, onB
                             FilterChip(selected = reportLevel == "PRO", onClick = { reportLevel = "PRO" }, label = { Text("전문 리포트") })
                         }
                         val activeRelation = RelationshipContext.valueOf(reportContext)
-                        val ownType = myTypes[activeRelation]
+                        val exactOwnType = myTypes[activeRelation]
+                        val fallbackEntry = myTypes.entries.firstOrNull()
+                        val ownType = exactOwnType ?: fallbackEntry?.value
                         when {
                             myTypeLoading -> Text(appText("내 관계별 NBTI 결과를 불러오고 있어요…"), color = Color(0xFF766B79), fontSize = 12.sp)
                             ownType == null -> {
-                                Text(appText("내 ${activeRelation.label} NBTI 레벨 1 결과가 아직 없습니다."), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
-                                Text(appText("정확한 비교를 위해 먼저 내 ${activeRelation.label} NBTI 검사를 완료해 주세요. 상대방의 추측 유형만으로 궁합 점수를 임의로 만들지는 않습니다."), color = Color(0xFF766B79), fontSize = 12.sp, lineHeight = 18.sp)
+                                Text(appText("나의 NBTI 결과가 아직 없습니다."), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
+                                Text(appText("나와의 네 가지 관계별 궁합을 보려면 먼저 내 NBTI 레벨 1 검사를 한 가지 이상 완료해 주세요. 상대방의 추측 유형만으로 내 성향을 임의로 만들지는 않습니다."), color = Color(0xFF766B79), fontSize = 12.sp, lineHeight = 18.sp)
                             }
                             else -> {
                                 val report = GuessCompatibilityReportEngine.create(activeRelation, ownType, completed)
-                                Text(appText("나 $ownType  ·  상대방 관찰 추측 ${completed.likelyType}"), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(
+                                    appText(if (exactOwnType != null) "나 $ownType  ·  상대방 관찰 추측 ${completed.likelyType}" else "나 $ownType (다른 관계 검사 결과 참고)  ·  상대방 관찰 추측 ${completed.likelyType}"),
+                                    color = Color(0xFF725D7B), fontWeight = FontWeight.Bold, fontSize = 13.sp
+                                )
+                                if (exactOwnType == null) Text(appText("내 ${fallbackEntry?.key?.label} 결과를 임시 기준으로 사용했어요. 해당 관계 검사를 완료하면 그 결과로 자동 전환됩니다."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 15.sp)
                                 if (reportLevel == "GENERAL") {
                                     Text(appText(report.generalTitle), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
                                     Text(appText(report.generalSummary), color = Color(0xFF625765), lineHeight = 21.sp)
