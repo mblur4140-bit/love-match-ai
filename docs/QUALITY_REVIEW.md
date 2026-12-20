@@ -338,3 +338,7 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Scope: local profile cache only. Server profile ownership and server-side profile synchronization remain governed by Supabase auth/RLS. No automatic migration of legacy unscoped preferences is performed because their original account owner cannot be proven safely.
 - Verification: source change committed; CI and shared-device manual checks are pending. Test scenarios: account A saves profile preferences, signs out, account B opens profile and sees only B's values/defaults; A signs back in and sees A's values; guest A links email and retains the same values.
 - Reviewer note: account isolation is improved in code, but this is not a claim that device-level QA or the entire account lifecycle has passed.
+
+
+- Follow-up safeguard: account deletion now removes only the active account's scoped local profile keys instead of clearing the entire shared profile DataStore, so deleting account B cannot erase locally cached preferences belonging to account A.
+- Follow-up source commits: account-key scoping `d17b34c`; explicit Preferences import `0439f28`; account-only cleanup `bc73e82` / `41dcf23`. CI is required to confirm the final source state.
