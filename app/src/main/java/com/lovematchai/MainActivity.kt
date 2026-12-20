@@ -1499,9 +1499,11 @@ private fun CompatibilityScreen(
     ) {
         item { RelationshipNetworkPanel(connection, selfReport, contextCompatibility, relationshipContext) }
         item {
-            Text(appText("MY RELATIONSHIP NETWORK"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.1.sp)
-            Text(appText("나와 주변 사람의 관계를\n더 깊이 이해하는 공간"), fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-            Text(appText("친구, 가족, 직장 동료 등 소중한 관계에서 서로의 모습을 이해하고 실제 생활에서 더 편안하게 소통하는 방법을 찾아보세요."), color = LoveUi.MutedSoft, lineHeight = 21.sp)
+            LoveScreenHeading(
+                "MY RELATIONSHIP NETWORK",
+                "나와 주변 사람의 관계를 더 깊이 이해하는 공간",
+                "친구, 가족, 직장 동료 등 소중한 관계에서 서로의 모습을 이해하고 실제 생활에서 더 편안하게 소통하는 방법을 찾아보세요."
+            )
             Card(
                 onClick = onGuessOther,
                 shape = RoundedCornerShape(20.dp),
@@ -2038,7 +2040,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
     val depthLabel = when { selfReport == null -> "아직 검사 전"; selfReport.totalCount >= 96 -> "딥 레벨"; selfReport.totalCount >= 48 -> "스탠더드 레벨"; else -> "라이트 레벨" }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Text(appText("MY LOVE JOURNEY"), color = Rose, fontWeight = FontWeight.Bold); Text(appText("나의 성장 공간 ✨"), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(appText("나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다."), color = LoveUi.MutedSoft) }
+        item { LoveScreenHeading("MY LOVE JOURNEY", "나의 성장 공간", "나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다.") }
         item {
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
