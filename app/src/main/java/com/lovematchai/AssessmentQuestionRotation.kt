@@ -338,21 +338,29 @@ object AssessmentQuestionRotation {
             else -> throw IllegalArgumentException("검사 레벨은 1~3 중에서 선택해 주세요.")
         }
         val selected = LoveDnaEngine.dimensions.flatMap { dimension ->
-            val availableByFacet = (0 until 8).associateWith { facet ->
-                allQuestions.filter {
-                    it.dimensionId == dimension.id && it.facetIndex == facet && it.id !in seenQuestionIds
-                }.shuffled(random)
+            val byFacet = (0 until 8).associateWith { facet ->
+                val facetPool = allQuestions.filter {
+                    it.dimensionId == dimension.id && it.facetIndex == facet
+                }
+                val unseen = facetPool.filterNot { it.id in seenQuestionIds }.shuffled(random)
+                val seen = facetPool.filter { it.id in seenQuestionIds }.shuffled(random)
+                unseen + seen
             }
-            val nonEmptyFacets = availableByFacet.filterValues { it.isNotEmpty() }
-            if (nonEmptyFacets.size < perDimension) {
+            val availableFacets = byFacet.filterValues { it.isNotEmpty() }
+            if (availableFacets.size < perDimension) {
                 throw IllegalStateException(
-                    "${dimension.title} 영역에서 새 질문을 충분히 확보하지 못했어요. 현재 남은 질문 묶음은 ${nonEmptyFacets.size}개이며, 이번 레벨에는 ${perDimension}개가 필요합니다. 새 질문이 보충될 때까지 잠시 기다려 주세요."
+                    "${dimension.title} 영역의 질문 풀이 부족해요. 검사에 필요한 서로 다른 문항을 확보할 수 없습니다."
                 )
             }
-            val chosenFacets = nonEmptyFacets.entries
-                .shuffled(random).sortedByDescending { it.value.size }
+            // Choose distinct facets, favoring facets with fresh questions.
+            // Within each facet, unseen questions are always consumed first.
+            availableFacets.entries
+                .shuffled(random)
+                .sortedByDescending { entry ->
+                    entry.value.count { it.id !in seenQuestionIds }
+                }
                 .take(perDimension)
-            chosenFacets.map { it.value.first() }
+                .map { it.value.first() }
         }
         return selected.shuffled(random)
     }
