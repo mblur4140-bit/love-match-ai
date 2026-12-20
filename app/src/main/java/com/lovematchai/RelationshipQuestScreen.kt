@@ -57,11 +57,11 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     val newAttributeLevel=(progress.attributePoints[q.attribute]?:0)+1
                     rewardNotice=buildString {
                         append("퀘스트 보상 +$gainedXp XP")
-                        if(newCharacterLevel>oldCharacterLevel) append("\\n✨ 모험가 레벨 업! Lv.$oldCharacterLevel → Lv.$newCharacterLevel")
+                        if(newCharacterLevel>oldCharacterLevel) append("\n✨ 모험가 레벨 업! Lv.$oldCharacterLevel → Lv.$newCharacterLevel")
                         if(answer!=3) {
-                            append("\\n⭐ ${q.attributeLabel} +1")
-                            if(newAttributeLevel>oldAttributeLevel) append("\\n능력치 레벨 업! Lv.$oldAttributeLevel → Lv.$newAttributeLevel")
-                        } else append("\\n‘잘 모르겠어요’ 응답은 성향 점수에 반영하지 않았어요.")
+                            append("\n⭐ ${q.attributeLabel} +1")
+                            if(newAttributeLevel>oldAttributeLevel) append("\n능력치 레벨 업! Lv.$oldAttributeLevel → Lv.$newAttributeLevel")
+                        } else append("\n‘잘 모르겠어요’ 응답은 성향 점수에 반영하지 않았어요.")
                     }
                 },modifier=Modifier.fillMaxWidth(),enabled=true){Text("선택 확정 · 모험 기록 저장")};Text("선택을 확정하기 전에는 경험치와 능력치가 변경되지 않아요.",color=Color(0xFFBFCFD8),fontSize=10.sp);Text(q.wisdom,color=Color(0xFFE0E9DE),fontSize=12.sp)}
                 Text("모든 상황에 정답 하나가 있는 것은 아니에요. 맥락·안전·동의가 중요합니다.",color=Color(0xFFBFCFD8),fontSize=10.sp)
