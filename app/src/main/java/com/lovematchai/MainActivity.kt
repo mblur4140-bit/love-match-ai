@@ -1525,9 +1525,31 @@ private fun CompatibilityScreen(
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("${index + 1}. ${q.prompt}"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         (1..5).forEach { value ->
-                            FilterChip(selected = selected == value, onClick = { answers[q.id] = value; showResult = false }, label = { Text(value.toString(), fontSize = 12.sp) })
+                            val isSelected = selected == value
+                            Surface(
+                                modifier = Modifier.weight(1f).height(48.dp).clickable {
+                                    answers[q.id] = value
+                                    showResult = false
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (isSelected) LoveUi.Rose else LoveUi.SurfaceSoft,
+                                border = androidx.compose.foundation.BorderStroke(
+                                    if (isSelected) 0.dp else 1.dp,
+                                    if (isSelected) LoveUi.Rose else LoveUi.Outline
+                                ),
+                                shadowElevation = if (isSelected) 2.dp else 0.dp
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        value.toString(),
+                                        color = if (isSelected) Color.White else LoveUi.Ink,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 15.sp
+                                    )
+                                }
+                            }
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
