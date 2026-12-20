@@ -2526,7 +2526,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             (0..2).forEach { levelIndex ->
                 val progress = RelationshipNbtiProgressStore.load(context, connection.accessToken, relationship, levelIndex)
                 val fullyAnswered = progress != null && progress.questionIds.isNotEmpty() &&
-                    progress.answers.size == progress.questionIds.size
+                    progress.questionIds.all { progress.answers[it] != null }
                 val isComplete = when (levelIndex) {
                     0 -> progress != null && (progress.completedLevel >= 1 || (progress.showResult && fullyAnswered))
                     1 -> progress != null && (progress.completedLevel >= 2 || (progress.showResult && fullyAnswered))
