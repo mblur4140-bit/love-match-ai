@@ -40,6 +40,9 @@ import coil.compose.rememberAsyncImagePainter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -440,6 +443,7 @@ class MainActivity : ComponentActivity() {
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 9)) }
+        var showWorldMenu by rememberSaveable { mutableStateOf(false) }
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
@@ -468,41 +472,93 @@ fun LoveMatchApp(initialTab: Int = 0) {
         LoveMatchTheme {
             Column(Modifier.fillMaxSize()) {
                 Row(
-                    Modifier.fillMaxWidth().background(Color(0xFF17152F)).padding(horizontal = 18.dp, vertical = 9.dp),
+                    Modifier.fillMaxWidth().background(
+                        Brush.horizontalGradient(listOf(Color(0xFF17152F), Color(0xFF302344), Color(0xFF17152F)))
+                    ).padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("✦", color = Color(0xFFFFD6A5), fontSize = 19.sp)
-                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier.size(38.dp).background(Color(0xFF51436D), RoundedCornerShape(13.dp)),
+                        contentAlignment = Alignment.Center
+                    ) { Text("✦", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
+                    Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text("LOVE MATCH WORLD", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
-                        Text(signedInEmail, color = Color(0xFFCFC4DE), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 10.sp, maxLines = 1)
                     }
-                    TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) { Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 18.sp) }
-                    TextButton(onClick = { playGameSound(); onSignOut() }) { Text(appText("나가기"), color = Color(0xFFFFD6A5)) }
+                    TextButton(onClick = { playGameSound(); selectedTab = 5 }) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                            Text("✉", color = Color(0xFFFFD6A5), fontSize = 19.sp)
+                            Text("소식", color = Color(0xFFE5D9EE), fontSize = 9.sp)
+                        }
+                    }
+                    TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
+                        Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 17.sp)
+                    }
+                    Box {
+                        TextButton(onClick = { showWorldMenu = true }) { Text("⋯", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
+                        DropdownMenu(expanded = showWorldMenu, onDismissRequest = { showWorldMenu = false }) {
+                            DropdownMenuItem(text = { Text(appText("고객 지원")) }, onClick = { showWorldMenu = false; selectedTab = 4 })
+                            if (premiumAvailable) DropdownMenuItem(text = { Text(appText("프리미엄 공간")) }, onClick = { showWorldMenu = false; selectedTab = 6 })
+                            if (isAdmin) DropdownMenuItem(text = { Text(appText("관리자 메뉴")) }, onClick = { showWorldMenu = false; selectedTab = 7 })
+                            DropdownMenuItem(text = { Text(appText("로그아웃")) }, onClick = { showWorldMenu = false; playGameSound(); onSignOut() })
+                        }
+                    }
                 }
                 Scaffold(
                     modifier = Modifier.weight(1f),
                     containerColor = Cream,
                     bottomBar = {
-                        NavigationBar(containerColor = Color(0xFF211B38), contentColor = Color.White, tonalElevation = 10.dp) {
-                            val gameNavColors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Color(0xFF302344),
-                                selectedTextColor = Color(0xFFFFD6A5),
-                                indicatorColor = Color(0xFFFFD6A5),
-                                unselectedIconColor = Color(0xFFC9BEDA),
-                                unselectedTextColor = Color(0xFFC9BEDA)
-                            )
-                            NavigationBarItem(selectedTab == 0, { playGameSound(); selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text(appText("홈")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 1, { playGameSound(); selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text(appText("탐험")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 2, { playGameSound(); selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계망")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 3, { playGameSound(); selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("내 캐릭터")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 4, { playGameSound(); selectedTab = 4 }, icon = { Text(appText("✉")) }, label = { Text(appText("도움말")) }, colors = gameNavColors)
-                            NavigationBarItem(selectedTab == 9, { playGameSound(); selectedTab = 9 }, icon = { Text("🎁") }, label = { Text(appText("출석")) }, colors = gameNavColors)
-                            if (premiumAvailable) {
-                                NavigationBarItem(selectedTab == 6, { playGameSound(); selectedTab = 6 }, icon = { Text(appText("✧")) }, label = { Text(appText("프리미엄")) }, colors = gameNavColors)
-                            }
-                            if (isAdmin) {
-                                NavigationBarItem(selectedTab == 7, { playGameSound(); selectedTab = 7 }, icon = { Text(appText("⚙")) }, label = { Text(appText("관리자")) }, colors = gameNavColors)
+                        Surface(
+                            color = Color(0xFF211B38),
+                            tonalElevation = 8.dp,
+                            shadowElevation = 12.dp
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 7.dp, vertical = 7.dp),
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val destinations = listOf(
+                                    Triple(0, "⌂", "홈"),
+                                    Triple(1, "✦", "탐험"),
+                                    Triple(2, "♡", "관계망"),
+                                    Triple(3, "♙", "내 캐릭터"),
+                                    Triple(4, "☏", "도움말"),
+                                    Triple(9, "🎁", "출석")
+                                )
+                                destinations.forEach { (tab, symbol, label) ->
+                                    val selected = selectedTab == tab
+                                    Column(
+                                        Modifier.width(62.dp)
+                                            .clip(RoundedCornerShape(15.dp))
+                                            .background(if (selected) Color(0xFF51436D) else Color.Transparent)
+                                            .clickable { playGameSound(); selectedTab = tab }
+                                            .padding(vertical = 5.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Box(
+                                            Modifier.size(30.dp)
+                                                .background(
+                                                    if (selected) Color(0xFFFFD6A5) else Color(0xFF39304F),
+                                                    RoundedCornerShape(11.dp)
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(symbol, color = if (selected) Color(0xFF302344) else Color(0xFFE5D9EE), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                        Text(
+                                            appText(label),
+                                            color = if (selected) Color(0xFFFFD6A5) else Color(0xFFC9BEDA),
+                                            fontSize = 9.sp,
+                                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
