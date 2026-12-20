@@ -1,6 +1,8 @@
 package com.lovematchai
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -193,21 +195,21 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                 Switch(checked = enabled, onCheckedChange = { enabled = it; loaded = false })
             }
             Text(appText("최소 궁합 점수"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(60, 70, 80, 90, 95).forEach { score ->
                     FilterChip(selected = minimumScore == score, onClick = { minimumScore = score; loaded = false },
                         label = { Text(appText("${score}점")) })
                 }
             }
             Text(appText("상대방의 자기이해 최소 레벨"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..3).forEach { level ->
                     FilterChip(selected = minimumCore == level, onClick = { minimumCore = level; loaded = false },
                         label = { Text(appText("CORE L$level")) })
                 }
             }
             Text(appText("상대방의 연인 성향 최소 레벨"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..3).forEach { level ->
                     FilterChip(selected = minimumLove == level, onClick = { minimumLove = level; loaded = false },
                         label = { Text(appText("LOVE L$level")) })
