@@ -160,11 +160,11 @@ fun NoteInboxCard(connection: SupabaseConnection) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("나의 쪽지함", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    Text("마음이 오간 대화를 한곳에서", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Text(appText("나의 쪽지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("마음이 오간 대화를 한곳에서"), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
-                    Text("${threads.size}개", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
+                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -215,16 +215,16 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                                     blockedStatus = error.message ?: "차단을 해제하지 못했습니다."
                                 }
                             }
-                        }) { Text("차단 해제", color = MaterialTheme.colorScheme.primary) }
+                        }) { Text(appText("차단 해제"), color = MaterialTheme.colorScheme.primary) }
                     }
                 }
             }
             if (threads.isEmpty() && loaded && !loading) {
                 Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("✉️", style = MaterialTheme.typography.headlineMedium)
-                        Text("아직 도착한 편지가 없어요", fontWeight = FontWeight.Bold)
-                        Text("마음이 통하는 사람에게 먼저 인사를 건네보세요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text(appText("✉️"), style = MaterialTheme.typography.headlineMedium)
+                        Text(appText("아직 도착한 편지가 없어요"), fontWeight = FontWeight.Bold)
+                        Text(appText("마음이 통하는 사람에게 먼저 인사를 건네보세요."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             } else {
@@ -247,12 +247,12 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                         Text(thread.partnerName, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                                         if (thread.unread > 0) Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
-                                            Text("안 읽음 ${thread.unread}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                            Text(appText("안 읽음 ${thread.unread}"), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                     Text(thread.preview.ifBlank { "대화를 열어 편지를 확인해 보세요." }, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
                                 }
-                                Text("›", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
+                                Text(appText("›"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
                             }
                         }
                     }
@@ -332,31 +332,31 @@ private fun NoteThreadDialog(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(thread.partnerName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                        Text("서로의 마음을 존중하는 대화를 나눠보세요", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(appText("서로의 마음을 존중하는 대화를 나눠보세요"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = onDismiss, enabled = !sending) { Text("닫기") }
+                    TextButton(onClick = onDismiss, enabled = !sending) { Text(appText("닫기")) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
-                    Text("대화 안전 관리", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(appText("대화 안전 관리"), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Box {
                         TextButton(onClick = { showSafetyMenu = true }, enabled = !safetyBusy) {
                             Text(if (safetyBusy) "처리 중..." else "관리 메뉴  ▾")
                         }
                         DropdownMenu(expanded = showSafetyMenu, onDismissRequest = { showSafetyMenu = false }) {
                             DropdownMenuItem(
-                                text = { Text("회원 차단") },
+                                text = { Text(appText("회원 차단")) },
                                 onClick = { showSafetyMenu = false; showBlockConfirm = true }
                             )
                             DropdownMenuItem(
-                                text = { Text("회원 신고") },
+                                text = { Text(appText("회원 신고")) },
                                 onClick = { showSafetyMenu = false; showReportDialog = true }
                             )
                             DropdownMenuItem(
-                                text = { Text("대화 숨기기") },
+                                text = { Text(appText("대화 숨기기")) },
                                 onClick = {
                                     showSafetyMenu = false
                                     safetyBusy = true
@@ -382,7 +382,7 @@ private fun NoteThreadDialog(
                     }
                 } else if (messages.isEmpty()) {
                     Box(Modifier.fillMaxWidth().weight(1f).padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                        Text("첫 편지를 기다리고 있어요. 따뜻한 한마디로 대화를 이어가 보세요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        Text(appText("첫 편지를 기다리고 있어요. 따뜻한 한마디로 대화를 이어가 보세요."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     }
                 } else {
                     LazyColumn(
@@ -429,7 +429,7 @@ private fun NoteThreadDialog(
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     if (insufficient) {
-                        Text("답장 내용은 보존되어 있습니다. 포인트를 충전한 뒤 다시 보내세요.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                        Text(appText("답장 내용은 보존되어 있습니다. 포인트를 충전한 뒤 다시 보내세요."), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                         OutlinedButton(onClick = { showWallet = !showWallet }, modifier = Modifier.fillMaxWidth()) {
                             Text(if (showWallet) "포인트 충전 접기" else "광고 보고 포인트 충전하기")
                         }
@@ -441,13 +441,13 @@ private fun NoteThreadDialog(
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 2,
                         maxLines = 5,
-                        label = { Text("마음을 담아 답장하기") },
-                        supportingText = { Text("${reply.length}/1000자") }
+                        label = { Text(appText("마음을 담아 답장하기")) },
+                        supportingText = { Text(appText("${reply.length}/1000자")) }
                     )
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("하루 첫 3회 무료 · 이후 1회 10P", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text("답장은 쪽지 종류와 관계없이 동일한 요금이 적용됩니다.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(appText("하루 첫 3회 무료 · 이후 1회 10P"), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(appText("답장은 쪽지 종류와 관계없이 동일한 요금이 적용됩니다."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Button(
                             enabled = !sending && reply.isNotBlank() && !loading,
@@ -482,8 +482,8 @@ private fun NoteThreadDialog(
     if (showBlockConfirm) {
         AlertDialog(
             onDismissRequest = { if (!safetyBusy) showBlockConfirm = false },
-            title = { Text("이 회원을 차단할까요?") },
-            text = { Text("차단하면 서로의 프로필과 쪽지 접근이 제한됩니다. 필요하면 차단 회원 관리에서 해제할 수 있습니다.") },
+            title = { Text(appText("이 회원을 차단할까요?")) },
+            text = { Text(appText("차단하면 서로의 프로필과 쪽지 접근이 제한됩니다. 필요하면 차단 회원 관리에서 해제할 수 있습니다.")) },
             confirmButton = {
                 Button(
                     enabled = !safetyBusy,
@@ -499,18 +499,18 @@ private fun NoteThreadDialog(
                             } finally { safetyBusy = false }
                         }
                     }
-                ) { Text("차단하기") }
+                ) { Text(appText("차단하기")) }
             },
-            dismissButton = { TextButton(onClick = { showBlockConfirm = false }, enabled = !safetyBusy) { Text("취소") } }
+            dismissButton = { TextButton(onClick = { showBlockConfirm = false }, enabled = !safetyBusy) { Text(appText("취소")) } }
         )
     }
     if (showReportDialog) {
         AlertDialog(
             onDismissRequest = { if (!safetyBusy) showReportDialog = false },
-            title = { Text("회원 신고") },
+            title = { Text(appText("회원 신고")) },
             text = {
                 Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("신고 사유를 선택해 주세요. 신고 내용은 운영 검토를 위해 서버에 안전하게 기록됩니다.")
+                    Text(appText("신고 사유를 선택해 주세요. 신고 내용은 운영 검토를 위해 서버에 안전하게 기록됩니다."))
                     listOf(
                         "harassment" to "괴롭힘·불쾌한 연락",
                         "spam" to "광고·스팸",
@@ -528,7 +528,7 @@ private fun NoteThreadDialog(
                         onValueChange = { reportDetails = it.take(1000) },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 2,
-                        label = { Text("상세 내용 (선택)") }
+                        label = { Text(appText("상세 내용 (선택)")) }
                     )
                 }
             },
@@ -549,7 +549,7 @@ private fun NoteThreadDialog(
                     }
                 ) { Text(if (safetyBusy) "접수 중..." else "신고 접수") }
             },
-            dismissButton = { TextButton(onClick = { showReportDialog = false }, enabled = !safetyBusy) { Text("취소") } }
+            dismissButton = { TextButton(onClick = { showReportDialog = false }, enabled = !safetyBusy) { Text(appText("취소")) } }
         )
     }
 }
