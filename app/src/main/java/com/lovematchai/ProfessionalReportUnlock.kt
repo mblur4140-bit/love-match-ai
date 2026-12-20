@@ -177,11 +177,11 @@ fun ProfessionalReportOverviewCard(
             Text(appText("일반 리포트 · 무료"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
             Text(appText(report.overview), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 21.sp)
             if (report.sharedStrengths.isNotEmpty()) {
-                Text(appText(if (report.isPairReport) "함께 살릴 강점" else "나의 강점으로 활용할 점"), color = LoveUi.Ink, fontWeight = FontWeight.Bold)
+                Text(appText(if (report.isPairReport) "함께 살릴 강점" else "두드러진 응답 경향"), color = LoveUi.Ink, fontWeight = FontWeight.Bold)
                 report.sharedStrengths.forEach { Text(appText("• $it"), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             if (report.adjustmentPoints.isNotEmpty()) {
-                Text(appText(if (report.isPairReport) "대화로 조율할 부분" else "내가 연습해 볼 부분"), color = LoveUi.Ink, fontWeight = FontWeight.Bold)
+                Text(appText(if (report.isPairReport) "대화로 조율할 부분" else "더 살펴볼 필요"), color = LoveUi.Ink, fontWeight = FontWeight.Bold)
                 report.adjustmentPoints.forEach { Text(appText("• $it"), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             Divider(color = LoveUi.Outline)
