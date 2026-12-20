@@ -1158,12 +1158,20 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             Text(appText("${result.rightPercent}%"), color = Rose, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                             Text(appText(result.dimension.rightPole), color = LoveUi.MutedSoft, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                         }
-                        LinearProgressIndicator(
-                            progress = { result.rightPercent / 100f },
-                            modifier = Modifier.fillMaxWidth().height(8.dp),
-                            color = Rose,
-                            trackColor = LoveUi.SurfaceSoft
-                        )
+                        BoxWithConstraints(
+                            Modifier.fillMaxWidth().height(12.dp)
+                                .background(
+                                    Brush.horizontalGradient(listOf(LoveUi.LavenderAccent, LoveUi.Rose)),
+                                    RoundedCornerShape(50.dp)
+                                )
+                        ) {
+                            val markerOffset = (maxWidth * (result.rightPercent.coerceIn(0, 100) / 100f) - 1.5.dp)
+                                .coerceIn(0.dp, maxWidth - 3.dp)
+                            Box(
+                                Modifier.offset(x = markerOffset).width(3.dp).fillMaxHeight()
+                                    .background(Color.White, RoundedCornerShape(50.dp))
+                            )
+                        }
                         Text(appText(result.dimension.description), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                         Surface(color = LoveUi.Canvas, shape = RoundedCornerShape(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
