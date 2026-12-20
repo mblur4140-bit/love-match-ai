@@ -174,43 +174,43 @@ fun MatchQueueCard(connection: SupabaseConnection) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(14.dp)) {
-                    Text("✦", Modifier.padding(horizontal = 13.dp, vertical = 9.dp), style = MaterialTheme.typography.titleLarge,
+                    Text(appText("✦"), Modifier.padding(horizontal = 13.dp, vertical = 9.dp), style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("나의 인연 대기실", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    Text("서로의 조건이 맞는 인연을 조심스럽게 찾아요.", style = MaterialTheme.typography.bodySmall,
+                    Text(appText("나의 인연 대기실"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("서로의 조건이 맞는 인연을 조심스럽게 찾아요."), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(if (enabled) "자동 매칭 켜짐" else "자동 매칭 꺼짐", fontWeight = FontWeight.Bold)
-                    Text("언제든지 중지하거나 다시 시작할 수 있어요.", style = MaterialTheme.typography.bodySmall,
+                    Text(appText("언제든지 중지하거나 다시 시작할 수 있어요."), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = enabled, onCheckedChange = { enabled = it; loaded = false })
             }
-            Text("최소 궁합 점수", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(appText("최소 궁합 점수"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(60, 70, 80, 90, 95).forEach { score ->
                     FilterChip(selected = minimumScore == score, onClick = { minimumScore = score; loaded = false },
-                        label = { Text("${score}점") })
+                        label = { Text(appText("${score}점")) })
                 }
             }
-            Text("상대방의 자기이해 최소 레벨", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(appText("상대방의 자기이해 최소 레벨"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..3).forEach { level ->
                     FilterChip(selected = minimumCore == level, onClick = { minimumCore = level; loaded = false },
-                        label = { Text("CORE L$level") })
+                        label = { Text(appText("CORE L$level")) })
                 }
             }
-            Text("상대방의 연인 성향 최소 레벨", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(appText("상대방의 연인 성향 최소 레벨"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..3).forEach { level ->
                     FilterChip(selected = minimumLove == level, onClick = { minimumLove = level; loaded = false },
-                        label = { Text("LOVE L$level") })
+                        label = { Text(appText("LOVE L$level")) })
                 }
             }
             Button(
@@ -235,22 +235,22 @@ fun MatchQueueCard(connection: SupabaseConnection) {
             ) { Text(if (loading) "저장 중..." else "매칭 조건 저장 및 확인") }
             if (introductions.isNotEmpty()) {
                 Divider(color = MaterialTheme.colorScheme.outlineVariant)
-                Text("나에게 도착한 인연 소개", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text(appText("나에게 도착한 인연 소개"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                 introductions.forEach { intro ->
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(intro.partnerName, fontWeight = FontWeight.Bold)
-                                    Text("서로의 궁합 참고 점수", style = MaterialTheme.typography.labelSmall,
+                                    Text(appText("서로의 궁합 참고 점수"), style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                Text("${intro.score}점", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+                                Text(appText("${intro.score}점"), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
                             }
                             when {
-                                intro.status == "confirmed" -> Text("서로 관심을 확인했어요. 쪽지함에서 대화를 시작할 수 있습니다.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-                                intro.status == "declined" -> Text("이번 인연 소개는 종료되었어요.", style = MaterialTheme.typography.bodySmall)
-                                intro.myResponse == true -> Text("관심을 전달했어요. 상대방의 답변을 기다리고 있습니다.", style = MaterialTheme.typography.bodySmall)
+                                intro.status == "confirmed" -> Text(appText("서로 관심을 확인했어요. 쪽지함에서 대화를 시작할 수 있습니다."), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                                intro.status == "declined" -> Text(appText("이번 인연 소개는 종료되었어요."), style = MaterialTheme.typography.bodySmall)
+                                intro.myResponse == true -> Text(appText("관심을 전달했어요. 상대방의 답변을 기다리고 있습니다."), style = MaterialTheme.typography.bodySmall)
                                 else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(modifier = Modifier.weight(1f), onClick = {
                                         loading = true
@@ -262,7 +262,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                                             } catch (error: Exception) { status = error.message ?: "응답을 저장하지 못했습니다." }
                                             finally { loading = false }
                                         }
-                                    }) { Text("이번에는 패스") }
+                                    }) { Text(appText("이번에는 패스")) }
                                     Button(modifier = Modifier.weight(1f), onClick = {
                                         loading = true
                                         scope.launch {
@@ -273,7 +273,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                                             } catch (error: Exception) { status = error.message ?: "응답을 저장하지 못했습니다." }
                                             finally { loading = false }
                                         }
-                                    }) { Text("관심 있어요") }
+                                    }) { Text(appText("관심 있어요")) }
                                 }
                             }
                         }
@@ -283,10 +283,10 @@ fun MatchQueueCard(connection: SupabaseConnection) {
             if (loaded && enabled) {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("내 조건에 맞는 후보", style = MaterialTheme.typography.labelLarge)
-                        Text("${eligibleCount}명", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold,
+                        Text(appText("내 조건에 맞는 후보"), style = MaterialTheme.typography.labelLarge)
+                        Text(appText("${eligibleCount}명"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Text("대기 인원은 현재 조건에 맞는 후보 수이며, 소개 순번이나 만남을 보장하지 않아요.",
+                        Text(appText("대기 인원은 현재 조건에 맞는 후보 수이며, 소개 순번이나 만남을 보장하지 않아요."),
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -294,22 +294,22 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(candidate.nickname, fontWeight = FontWeight.Bold)
-                            Text("CORE L${candidate.coreLevel} · LOVE L${candidate.loveLevel}",
+                            Text(appText("CORE L${candidate.coreLevel} · LOVE L${candidate.loveLevel}"),
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(50.dp)) {
-                            Text("${candidate.score}점", Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                            Text(appText("${candidate.score}점"), Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
                 if (eligibleCount == 0) {
-                    Text("아직 조건에 맞는 후보가 없어요. 조건을 낮추기보다는 검사를 완료하고 회원 풀이 늘어날 때까지 기다릴 수 있어요.",
+                    Text(appText("아직 조건에 맞는 후보가 없어요. 조건을 낮추기보다는 검사를 완료하고 회원 풀이 늘어날 때까지 기다릴 수 있어요."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("궁합 점수는 상호 검사 결과의 참고 지표이며, 상대방의 비공개 답변이나 정확한 대기 순번은 공개하지 않습니다.",
+            Text(appText("궁합 점수는 상호 검사 결과의 참고 지표이며, 상대방의 비공개 답변이나 정확한 대기 순번은 공개하지 않습니다."),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
