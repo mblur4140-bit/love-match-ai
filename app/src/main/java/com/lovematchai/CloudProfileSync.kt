@@ -58,6 +58,16 @@ internal object CloudProfileApi {
         return rows.getJSONObject(0)
     }
 
+    suspend fun updateSeekingRomantic(connection: SupabaseConnection, enabled: Boolean) {
+        val id = currentUserId(connection)
+        request(
+            connection,
+            "PATCH",
+            "/rest/v1/profiles?id=eq.$id",
+            JSONObject().put("seeking_romantic", enabled)
+        )
+    }
+
     suspend fun updateMyLoveAssessmentLevel(connection: SupabaseConnection, level: Int) {
         val id = currentUserId(connection)
         val rows = JSONArray(request(connection, "GET",
