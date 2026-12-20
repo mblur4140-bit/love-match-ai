@@ -166,7 +166,7 @@ fun ProfessionalReportOverviewCard(
     }
 
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = LoveUi.Canvas),
         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
     ) {
@@ -176,7 +176,7 @@ fun ProfessionalReportOverviewCard(
             Text(appText("분석 범위 · ${report.confidence}"), color = LoveUi.LavenderAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             if (report.isObservationBased) Text(appText("상대방은 직접 응시하지 않은 관찰 추측입니다. 실제 자기보고 결과와 구분해 해석해 주세요."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                 border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
             ) {
@@ -204,13 +204,13 @@ fun ProfessionalReportOverviewCard(
             if (unlocked) {
                 report.sections.forEachIndexed { index, section ->
                     Card(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Surface(shape = RoundedCornerShape(9.dp), color = LoveUi.RoseSoft) {
+                                Surface(shape = MaterialTheme.shapes.extraSmall, color = LoveUi.RoseSoft) {
                                     Text("${(index + 1).toString().padStart(2, '0')}", Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                                         color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                                 }
@@ -225,7 +225,7 @@ fun ProfessionalReportOverviewCard(
                         }
                     }
                 }
-                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
+                Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("대화 제안"), color = LoveUi.LavenderInk, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         report.conversationPlan.forEachIndexed { index, item ->
@@ -233,7 +233,7 @@ fun ProfessionalReportOverviewCard(
                         }
                     }
                 }
-                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft)) {
+                Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("이번 주 실천"), color = LoveUi.RoseDark, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         report.weeklyPractice.forEach { Text(appText("• $it"), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 20.sp) }
@@ -241,12 +241,12 @@ fun ProfessionalReportOverviewCard(
                 }
                 Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = LoveUi.MutedSoft, fontSize = 11.sp)
             } else {
-                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                     border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                         report.sections.forEachIndexed { index, section ->
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Surface(shape = RoundedCornerShape(8.dp), color = LoveUi.Lavender) {
+                                Surface(shape = MaterialTheme.shapes.extraSmall, color = LoveUi.Lavender) {
                                     Text("${(index + 1).toString().padStart(2, '0')}", Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                                         color = LoveUi.LavenderInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -340,7 +340,7 @@ fun ProfessionalReportOverviewCard(
                     },
                     enabled = AppFeatureFlags.adsEnabled && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(15.dp)
+                    shape = MaterialTheme.shapes.small
                 ) {
                     Text(appText(when {
                         !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
