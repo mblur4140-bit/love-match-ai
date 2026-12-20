@@ -1121,6 +1121,10 @@ private fun QuestionIllustration(index: Int) {
 private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext) -> Unit = {}) {
     var depth by rememberSaveable { mutableIntStateOf(0) }
     var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
+    LaunchedEffect(connection.accessToken) {
+        runCatching { CloudProfileApi.getMyLoveAssessmentLevel(connection) }
+            .onSuccess { serverLevel -> completedDepth = maxOf(completedDepth, serverLevel - 1) }
+    }
     var started by rememberSaveable { mutableStateOf(false) }
     var showReport by rememberSaveable { mutableStateOf(false) }
     var scenarioMode by rememberSaveable { mutableStateOf(false) }
