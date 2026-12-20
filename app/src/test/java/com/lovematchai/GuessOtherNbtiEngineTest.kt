@@ -49,6 +49,6 @@ class GuessOtherNbtiEngineTest {
              .associate { question -> question.id to when (question.id.substringAfter("_").toInt()) { 0 -> 0; 1 -> 1; else -> 3 } }
         val result = GuessOtherNbtiEngine.infer(answers)
         assertTrue(result.axes.all { it.rightPercent in 41..59 })
-        assertTrue(result.summary.contains("단정하기 어려워요"))
+        assertTrue(result.summary.contains("여러 성향이 함께 보여요"))
     }
 }
