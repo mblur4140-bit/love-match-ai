@@ -763,6 +763,30 @@ private val english = mapOf(
     "내 조건에 맞는 후보" to "Candidates matching your preferences",
     "대기 인원은 현재 조건에 맞는 후보 수이며, 소개 순번이나 만남을 보장하지 않아요." to "This is the number of candidates who currently match your preferences. It does not guarantee an introduction or meeting.",
     "궁합 점수는 상호 검사 결과의 참고 지표이며, 상대방의 비공개 답변이나 정확한 대기 순번은 공개하지 않습니다." to "Compatibility scores are reference indicators based on mutual assessments. Private answers and exact queue positions are never shown.",
+    "현재 국가에서는 광고 미제공" to "Ads are unavailable in your region",
+    "관리자 테스트 모드 · 광고 OFF" to "Admin test mode · Ads off",
+    "이용 권한 확인 중..." to "Checking access...",
+    "해제 확인 중..." to "Confirming unlock...",
+    "광고 준비 중..." to "Preparing ad...",
+    "이용 권한 다시 확인" to "Check access again",
+    "광고 설정 준비 중" to "Ad configuration is not ready",
+    "광고 다시 준비하기" to "Prepare ad again",
+    "나만의 초대 코드를 준비하고 있어요." to "Preparing your personal invite code.",
+    "초대 링크를 공유하면 가입 시 초대 코드가 자동으로 전달됩니다." to "Share your invite link and the invite code will be applied automatically during sign-up.",
+    "초대 정보를 불러오지 못했습니다." to "Couldn't load invitation details.",
+    "초대 가입" to "Invited sign-ups",
+    "검사 완료" to "Assessments completed",
+    "보상 완료" to "Rewards granted",
+    "친구와 마음의 발견을 나눠보세요 💌" to "Share the joy of self-discovery with a friend 💌",
+    "친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다." to "When a friend verifies their email and completes their first assessment, you receive 100P and your friend receives 30P.",
+    "나의 초대 코드  $inviteCode" to "My invite code  $inviteCode",
+    "보상은 이메일 인증 후 첫 검사 완료 신호가 전달되면 서버에서 1회만 적립됩니다." to "Rewards are granted once by the server after email verification and confirmation of the first completed assessment.",
+    "함께 살릴 강점" to "Strengths to build on together",
+    "나의 강점으로 활용할 점" to "Strengths you can draw on",
+    "대화로 조율할 부분" to "Topics to work through together",
+    "내가 연습해 볼 부분" to "Areas to practice",
+    "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." to "The in-depth analysis includes evidence from both people's answers, interaction differences, practical conversation ideas, and weekly actions. Your free results and answers remain available even if an ad fails.",
+    "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." to "The in-depth analysis includes evidence by area, strengths and watch-outs, tailored conversation examples, and weekly actions. Your free results and answers remain available even if an ad fails.",
 
 )
 
@@ -856,6 +880,15 @@ private val japanese = mapOf(
     "관계별 전문 리포트 · 선택형 광고 해제" to "関係別詳細レポート · 広告視聴で任意解除",
     "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." to "詳細分析には、お二人の回答根拠、相互作用の違い、具体的な会話の提案、1週間の実践方法が含まれます。広告の視聴に失敗しても、無料の結果と回答はそのまま保持されます。",
     "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." to "詳細分析には、各領域の回答根拠、性格傾向の強みと注意点、個人に合わせた会話例、1週間の実践方法が含まれます。広告の視聴に失敗しても、無料の結果と回答はそのまま保持されます。",
+    "현재 국가에서는 광고 미제공" to "現在の地域では広告を利用できません",
+    "관리자 테스트 모드 · 광고 OFF" to "管理者テストモード · 広告OFF",
+    "이용 권한 확인 중..." to "利用権限を確認しています…",
+    "해제 확인 중..." to "解除を確認しています…",
+    "광고 준비 중..." to "広告を準備しています…",
+    "이용 권한 다시 확인" to "利用権限を再確認",
+    "광고 설정 준비 중" to "広告設定を準備しています",
+    "광고 다시 준비하기" to "広告を再準備する",
+    "🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요.\\n\\n나의 초대 코드: $inviteCode\\n$inviteUrl\\n\\n성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요." to "🌷 LOVE MATCH AIで一緒に関係の傾向を発見してみませんか。\\n\\n招待コード：$inviteCode\\n$inviteUrl\\n\\n性格傾向は自分を決めつけるラベルではなく、お互いを理解する対話のきっかけです。",
 )
 
 private val traditionalChinese = mapOf(
@@ -948,6 +981,15 @@ private val traditionalChinese = mapOf(
     "관계별 전문 리포트 · 선택형 광고 해제" to "關係專屬深度報告 · 可選擇觀看廣告解鎖",
     "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." to "深度分析包含雙方的回答依據、互動差異、具體對話建議及每週實踐方法。即使廣告播放失敗，免費結果與答案仍會保留。",
     "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." to "深度分析包含各領域的回答依據、性格傾向的優勢與注意事項、個人化對話範例及每週實踐方法。即使廣告播放失敗，免費結果與答案仍會保留。",
+    "현재 국가에서는 광고 미제공" to "目前所在的地區不提供廣告服務",
+    "관리자 테스트 모드 · 광고 OFF" to "管理員測試模式 · 廣告關閉",
+    "이용 권한 확인 중..." to "正在確認使用權限…",
+    "해제 확인 중..." to "正在確認解鎖狀態…",
+    "광고 준비 중..." to "正在準備廣告…",
+    "이용 권한 다시 확인" to "重新確認使用權限",
+    "광고 설정 준비 중" to "廣告設定準備中",
+    "광고 다시 준비하기" to "重新準備廣告",
+    "🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요.\\n\\n나의 초대 코드: $inviteCode\\n$inviteUrl\\n\\n성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요." to "🌷 邀請您一起透過 LOVE MATCH AI 探索人際關係中的性格傾向。\\n\\n我的邀請碼：$inviteCode\\n$inviteUrl\\n\\n性格傾向不是限制自己的標籤，而是彼此理解的對話起點。",
 )
 
 internal fun appText(source: String): String {
