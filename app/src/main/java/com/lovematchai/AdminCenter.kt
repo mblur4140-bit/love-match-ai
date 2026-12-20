@@ -207,17 +207,17 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         item {
-            Surface(color = Color(0xFFFFF0F5), shape = RoundedCornerShape(24.dp)) {
+            Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(24.dp)) {
                 Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.size(54.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), modifier = Modifier.size(54.dp)) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("🌷", style = MaterialTheme.typography.headlineSmall) }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("LOVE MATCH AI  ·  CONTROL", color = Rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                         Text("운영 대시보드", color = Ink, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                         Text("회원의 안전과 서비스의 성장을 한눈에 관리하세요.", color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
-                        Surface(color = Color(0xFFE7F5EC), shape = RoundedCornerShape(50.dp)) {
-                            Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = Color(0xFF28734B), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Surface(color = LoveUi.SuccessSoft, shape = RoundedCornerShape(50.dp)) {
+                            Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -230,7 +230,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Surface(onClick = {
                         page = navItem
                         if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항") { selectedSupportTicket = null; refresh() }
-                    }, color = if (selected) Ink else Color.White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Ink else Color(0xFFEDE5EC))) {
+                    }, color = if (selected) Ink else Color.White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Ink else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
                             color = if (selected) Color.White else Ink.copy(alpha = .78f), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.labelLarge)
@@ -239,10 +239,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             }
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0E8EF))) {
+            Surface(color = Color.White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(color = if (busy) Color(0xFFFFF4DB) else Color(0xFFE8F6ED), shape = RoundedCornerShape(50.dp)) {
-                        Text(if (busy) "처리 중" else "정상", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (busy) Color(0xFF946200) else Color(0xFF28734B), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Surface(color = if (busy) LoveUi.WarningSoft else Color(0xFFE8F6ED), shape = RoundedCornerShape(50.dp)) {
+                        Text(if (busy) "처리 중" else "정상", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (busy) Color(0xFF946200) else LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                     Text(message, color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 2)
                     TextButton(onClick = { refresh() }, enabled = !busy) { Text("새로고침") }
@@ -347,14 +347,14 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Card(
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         shape = RoundedCornerShape(20.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0E8EF))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("광고 표시 테스트", color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
                             Text("관리자 본인의 현재 로그인 세션에서만 광고를 숨기거나 다시 표시합니다. 일반 회원과 실제 서비스의 광고 설정에는 영향을 주지 않습니다.", color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(if (AppFeatureFlags.adminAdsEnabled) "광고 표시 ON" else "광고 표시 OFF", color = if (AppFeatureFlags.adminAdsEnabled) Color(0xFF28734B) else Rose, fontWeight = FontWeight.Bold)
+                                    Text(if (AppFeatureFlags.adminAdsEnabled) "광고 표시 ON" else "광고 표시 OFF", color = if (AppFeatureFlags.adminAdsEnabled) LoveUi.Success else Rose, fontWeight = FontWeight.Bold)
                                     Text(if (AppFeatureFlags.adminAdsEnabled) "포인트 광고와 전문 리포트 광고를 표시합니다." else "광고 SDK 호출과 광고 노출을 중단합니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
                                 }
                                 Switch(
@@ -362,8 +362,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     onCheckedChange = { AppFeatureFlags.updateAdminAdsEnabled(it) }
                                 )
                             }
-                            Surface(color = Color(0xFFFFF4DB), shape = RoundedCornerShape(12.dp)) {
-                                Text("주의: OFF 상태에서는 실제 광고 시청·보상 흐름을 테스트할 수 없습니다. 광고 보상 검증 테스트 전에는 ON으로 바꿔 주세요.", modifier = Modifier.padding(12.dp), color = Color(0xFF795500), style = MaterialTheme.typography.bodySmall)
+                            Surface(color = LoveUi.WarningSoft, shape = RoundedCornerShape(12.dp)) {
+                                Text("주의: OFF 상태에서는 실제 광고 시청·보상 흐름을 테스트할 수 없습니다. 광고 보상 검증 테스트 전에는 ON으로 바꿔 주세요.", modifier = Modifier.padding(12.dp), color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall)
                             }
                             Text("현재 적용 범위: 관리자 계정의 포인트 광고 · 전문 리포트 해제 광고", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
                         }
@@ -448,7 +448,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     }
                     items((0 until (supportMessages?.length() ?: 0)).mapNotNull { supportMessages?.optJSONObject(it) }) { msg ->
                         val fromAdmin = msg.optString("sender_role") == "admin"
-                        Card(colors = CardDefaults.cardColors(containerColor = if (fromAdmin) Color(0xFFFFEAF1) else Color.White), shape = RoundedCornerShape(14.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = if (fromAdmin) LoveUi.RoseSoft else Color.White), shape = RoundedCornerShape(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(if (fromAdmin) "관리자 답변" else "회원 문의", color = Rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                                 Text(msg.optString("body"), color = Ink)
