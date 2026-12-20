@@ -355,7 +355,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 테스트").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정", "국가 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정", "국가 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
@@ -472,7 +472,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 item { Text("회원별 포인트 지급·회수는 회원 검색에서 해당 회원을 선택해 진행합니다. 모든 변경은 관리자 이력에 기록됩니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall) }
             }
-            "광고 테스트" -> {
+            "광고 설정" -> {
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = Color.White),
