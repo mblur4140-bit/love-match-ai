@@ -162,6 +162,7 @@ private fun relationshipLabel(type: String): String = when (type) {
     "friend" -> "친구"
     "family" -> "가족"
     "coworker" -> "직장 동료"
+    "self" -> "나 자신"
     else -> "관계"
 }
 
@@ -333,6 +334,12 @@ internal fun RelationshipNetworkPanel(
                     compatibilityReport.areasToDiscuss.firstOrNull()?.let { fit ->
                         Text("함께 이야기해 볼 주제", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(fit.title + " · " + fit.conversationPrompt, fontSize = 10.sp, lineHeight = 15.sp)
+                        TextButton(onClick = {
+                            growthContext = snapshotContext
+                            growthTitle = "${relationshipContext.label} · ${fit.title} 대화"
+                            growthAction = fit.conversationPrompt
+                            message = "대화 질문을 성장 기록에 담았어요. 서로 편안한 때에 나눠보세요."
+                        }) { Text("이 질문으로 성장 기록 시작", fontSize = 10.sp) }
                     }
                     Button(onClick = {
                         scope.launch {
@@ -511,8 +518,11 @@ internal fun RelationshipNetworkPanel(
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("성장 기록 타임라인", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     growthEntries.forEach { item ->
-                        Text(item.title, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text(if (item.body.isBlank()) "상대방의 공유 수락을 기다리는 중입니다." else item.body, fontSize = 11.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(item.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(relationshipLabel(item.context), fontSize = 9.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                        }
+                        Text(if (item.body.isBlank()) "상대방의 공유 수락을 기다리는 중입니다." else item.body, fontSize = 11.sp, lineHeight = 16.sp)
                         Text(when(item.status) { "private" -> "나만 보기"; "pending" -> if (item.iAmOwner) "공유 수락 대기" else "공유 요청 도착"; "accepted" -> "함께 보는 기록"; else -> item.status },
                             fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
                         if (!item.iAmOwner && item.status == "pending") {
