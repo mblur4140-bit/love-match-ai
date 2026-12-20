@@ -193,13 +193,13 @@ fun PointWalletCard(connection: SupabaseConnection) {
             Modifier.fillMaxWidth().padding(17.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("💎 LOVE 포인트 지갑", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(appText("💎 LOVE 포인트 지갑"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
-                Text("${wallet?.balance ?: 0}", fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                Text(appText("${wallet?.balance ?: 0}"), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(5.dp))
-                Text("P", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(appText("P"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.weight(1f))
-                Text("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                Text(appText("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회"), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
             LinearProgressIndicator(
                 progress = { ((wallet?.adsWatchedToday ?: 0) / AppFeatureFlags.maxRewardedAdsPerDay.toFloat()).coerceIn(0f, 1f) },
@@ -303,20 +303,20 @@ fun PointWalletCard(connection: SupabaseConnection) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("포인트 잔액 새로고침") }
+            ) { Text(appText("포인트 잔액 새로고침")) }
             if (rewardPending) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text("보상은 광고 시청 완료만으로 즉시 확정되지 않을 수 있습니다. 구글 서버 검증이 끝나면 잔액에 반영됩니다.",
+                Text(appText("보상은 광고 시청 완료만으로 즉시 확정되지 않을 수 있습니다. 구글 서버 검증이 끝나면 잔액에 반영됩니다."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
-            if (!AppFeatureFlags.countryAdsEnabled) Text("현재 국가에서는 광고가 제공되지 않습니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            else if (!AppFeatureFlags.adsEnabled) Text("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            else if (!AppFeatureFlags.adsEnabled) Text(appText("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             TextButton(
                 onClick = { showAdHelp = true },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("광고가 닫히지 않거나 보상이 안 들어왔나요?") }
-            Text("광고는 회원이 원할 때만 시청합니다. 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고를 보지 않아도 기본 기능은 이용할 수 있습니다.",
+            ) { Text(appText("광고가 닫히지 않거나 보상이 안 들어왔나요?")) }
+            Text(appText("광고는 회원이 원할 때만 시청합니다. 1회 완료 시 ${AppFeatureFlags.pointsPerRewardedAd}P · 하루 최대 ${AppFeatureFlags.maxRewardedAdsPerDay}회 · 한국 시간 자정 초기화. 광고를 보지 않아도 기본 기능은 이용할 수 있습니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
         }
     }
@@ -324,18 +324,18 @@ fun PointWalletCard(connection: SupabaseConnection) {
     if (showAdHelp) {
         AlertDialog(
             onDismissRequest = { showAdHelp = false },
-            title = { Text("광고 화면·포인트 문제 해결") },
+            title = { Text(appText("광고 화면·포인트 문제 해결")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("광고 화면이 닫히지 않을 때")
-                    Text("1. 광고에 표시되는 X 또는 닫기 버튼이 활성화될 때까지 기다려 주세요.")
-                    Text("2. 닫기 버튼이 없다면 휴대전화의 뒤로가기를 한 번 눌러 보세요.")
-                    Text("3. 화면이 멈춘 경우 앱을 다시 열어 주세요. 광고 자체의 닫기 기능은 Google 광고 화면이 제어하므로 앱이 강제로 닫을 수는 없습니다.")
+                    Text(appText("광고 화면이 닫히지 않을 때"))
+                    Text(appText("1. 광고에 표시되는 X 또는 닫기 버튼이 활성화될 때까지 기다려 주세요."))
+                    Text(appText("2. 닫기 버튼이 없다면 휴대전화의 뒤로가기를 한 번 눌러 보세요."))
+                    Text(appText("3. 화면이 멈춘 경우 앱을 다시 열어 주세요. 광고 자체의 닫기 기능은 Google 광고 화면이 제어하므로 앱이 강제로 닫을 수는 없습니다."))
                     HorizontalDivider()
-                    Text("광고를 끝까지 봤는데 포인트가 안 들어왔을 때")
-                    Text("1. 잠시 기다린 뒤 포인트 잔액 새로고침을 눌러 주세요.")
-                    Text("2. 서버 검증이 늦어질 수 있으니 같은 광고를 연속으로 누르지 마세요.")
-                    Text("3. 시청 완료 전에 나간 광고는 보상이 지급되지 않을 수 있습니다.")
+                    Text(appText("광고를 끝까지 봤는데 포인트가 안 들어왔을 때"))
+                    Text(appText("1. 잠시 기다린 뒤 포인트 잔액 새로고침을 눌러 주세요."))
+                    Text(appText("2. 서버 검증이 늦어질 수 있으니 같은 광고를 연속으로 누르지 마세요."))
+                    Text(appText("3. 시청 완료 전에 나간 광고는 보상이 지급되지 않을 수 있습니다."))
                 }
             },
             confirmButton = {
@@ -346,9 +346,9 @@ fun PointWalletCard(connection: SupabaseConnection) {
                             .onSuccess { message = "서버 포인트 잔액을 다시 확인했습니다." }
                             .onFailure { message = it.message ?: "포인트 확인에 실패했습니다." }
                     }
-                }) { Text("확인하고 잔액 새로고침") }
+                }) { Text(appText("확인하고 잔액 새로고침")) }
             },
-            dismissButton = { TextButton(onClick = { showAdHelp = false }) { Text("닫기") } }
+            dismissButton = { TextButton(onClick = { showAdHelp = false }) { Text(appText("닫기")) } }
         )
     }
 }
