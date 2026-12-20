@@ -81,13 +81,13 @@ revoke all on function private.admin_set_all_monetization(boolean) from public,a
 grant execute on function private.admin_set_all_monetization(boolean) to authenticated;
 
 create or replace function public.admin_get_monetization_services()
-returns jsonb language sql security invoker set search_path=''
+returns jsonb language sql security definer set search_path=''
 as $$ select private.admin_get_monetization_services(); $$;
 create or replace function public.admin_update_monetization_service(p_service_key text,p_enabled boolean,p_price_krw integer)
-returns boolean language sql security invoker set search_path=''
+returns boolean language sql security definer set search_path=''
 as $$ select private.admin_update_monetization_service(p_service_key,p_enabled,p_price_krw); $$;
 create or replace function public.admin_set_all_monetization(p_enabled boolean)
-returns integer language sql security invoker set search_path=''
+returns integer language sql security definer set search_path=''
 as $$ select private.admin_set_all_monetization(p_enabled); $$;
 revoke all on function public.admin_get_monetization_services() from public,anon;
 revoke all on function public.admin_update_monetization_service(text,boolean,integer) from public,anon;
