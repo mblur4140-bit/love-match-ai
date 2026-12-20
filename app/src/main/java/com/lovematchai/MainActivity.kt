@@ -547,6 +547,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         WorldQuickIcon("✉", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
                         WorldQuickIcon("🎧", "고객센터", selectedTab == 4, { playGameSound(); selectedTab = 4 }, if (unreadSupportCount > 0) if (unreadSupportCount > 99) "99+" else unreadSupportCount.toString() else null)
+                        if (isAdmin) WorldQuickIcon("♛", "관리자", selectedTab == 7, { playGameSound(); selectedTab = 7 })
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
                         Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 17.sp)
