@@ -948,16 +948,38 @@ private fun CompatibilityScreen(
         nbtiPreparing = true
         nbtiQuestionError = ""
         try {
-            val historyKey = "nbti_${relationshipContext.name.lowercase()}"
-            val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
-            val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, nbtiLevel, seen)
-            AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
-            selectedNbtiQuestions = fresh
+            val saved = RelationshipNbtiProgressStore.load(context, relationshipContext, nbtiLevel)
+            val poolById = RelationshipNbtiQuestionBank.questionsFor(relationshipContext).associateBy { it.id }
+            val restoredQuestions = saved?.questionIds.orEmpty().mapNotNull { poolById[it] }
+            if (saved != null &&
+                restoredQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) &&
+                saved.answers.keys.all { id -> restoredQuestions.any { it.id == id } }
+            ) {
+                selectedNbtiQuestions = restoredQuestions
+                answers.putAll(saved.answers)
+                nbtiCompletedLevel = maxOf(nbtiCompletedLevel, saved.completedLevel)
+                showResult = saved.showResult && answers.size == restoredQuestions.size
+            } else {
+                val historyKey = "nbti_${relationshipContext.name.lowercase()}"
+                val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
+                val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, nbtiLevel, seen)
+                AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
+                selectedNbtiQuestions = fresh
+            }
         } catch (error: Exception) {
             selectedNbtiQuestions = emptyList()
             nbtiQuestionError = error.message ?: "새 NBTI 질문을 준비하지 못했어요."
         } finally {
             nbtiPreparing = false
+        }
+    }
+    LaunchedEffect(relationshipContext, nbtiLevel, answers.toMap(), selectedNbtiQuestions, nbtiCompletedLevel, showResult) {
+        if (!nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel)) {
+            RelationshipNbtiProgressStore.save(
+                context, relationshipContext, nbtiLevel,
+                selectedNbtiQuestions.map { it.id }, answers.toMap(),
+                nbtiCompletedLevel, showResult
+            )
         }
     }
     val self = RomanticMbtiEngine.score(answers, selectedNbtiQuestions)
