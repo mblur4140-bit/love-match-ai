@@ -127,6 +127,7 @@ fun ProfessionalReportOverviewCard(
         if (!AppFeatureFlags.adsEnabled) { rewardedAd = null; adLoading = false; return }
         if (adLoading || rewardedAd != null || adUnitId.isBlank()) return
         adLoading = true
+        RewardedAdsSdk.initialize(context)
         RewardedAd.load(context, adUnitId, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
