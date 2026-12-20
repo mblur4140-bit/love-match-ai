@@ -462,18 +462,29 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                 }, enabled = !busy)
                             }
                             OutlinedTextField(value = priceText, onValueChange = { priceText = it.filter(Char::isDigit).take(8) },
-                                modifier = Modifier.fillMaxWidth(), label = { Text("예정 가격 (원)") }, singleLine = true)
+                                modifier = Modifier.fillMaxWidth(), label = { Text("회원 판매 가격 (원)") },
+                                supportingText = { Text("0원은 가격 미설정 상태입니다. 실제 판매 전 Google Play 가격과 동일하게 맞춰 주세요.") },
+                                singleLine = true)
+                            Text(
+                                "회원 화면 표시 미리보기: " + (priceText.toIntOrNull()?.takeIf { it > 0 }?.let { String.format("%,d원", it) } ?: "가격 미설정"),
+                                color = LoveUi.RoseDark, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold
+                            )
                             OutlinedButton(onClick = {
                                 scope.launch {
+                                    val parsedPrice = priceText.toIntOrNull()
+                                    if (parsedPrice == null || parsedPrice !in 0..10000000) {
+                                        message = "가격은 0원부터 10,000,000원 사이의 숫자로 입력해 주세요."
+                                        return@launch
+                                    }
                                     busy = true
                                     try {
-                                        CloudAdminApi.updateMonetizationService(connection, service.key, service.enabled, priceText.toIntOrNull() ?: 0)
+                                        CloudAdminApi.updateMonetizationService(connection, service.key, service.enabled, parsedPrice)
                                         loadMonetizationRows()
-                                        message = "${service.title} 가격을 저장했습니다."
+                                        message = "${service.title} 판매 가격을 저장했습니다."
                                     } catch (e: Exception) { message = e.message ?: "가격 저장 실패" }
                                     finally { busy = false }
                                 }
-                            }, enabled = !busy && priceText.toIntOrNull() != null) { Text("가격 저장") }
+                            }, enabled = !busy && priceText.toIntOrNull()?.let { it in 0..10000000 } == true) { Text("가격 저장") }
                         }
                     }
                 }
