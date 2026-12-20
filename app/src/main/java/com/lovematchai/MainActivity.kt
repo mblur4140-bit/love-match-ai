@@ -71,7 +71,14 @@ private suspend fun clearLocalProfileForAccount(context: Context, connection: Su
 }
 
 private fun scopedProfileKey(name: String, connection: SupabaseConnection): Preferences.Key<String> {
-    val userId = SupabaseAuth.userIdFromToken(connection.accessToken)
+    val userId = runCatching {
+        val payload = connection.accessToken.split(".").getOrNull(1) ?: return@runCatching ""
+        val decoded = android.util.Base64.decode(
+            payload,
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
+        )
+        org.json.JSONObject(String(decoded, Charsets.UTF_8)).optString("sub")
+    }.getOrDefault("")
     require(userId.isNotBlank()) { "회원 식별 정보를 확인할 수 없습니다." }
     val digest = java.security.MessageDigest.getInstance("SHA-256")
         .digest(userId.toByteArray(Charsets.UTF_8))
