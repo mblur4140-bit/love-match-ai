@@ -190,7 +190,7 @@ internal fun RelationshipNetworkPanel(
     var growthAction by remember { mutableStateOf("") }
     var shareGrowth by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("초대 코드로 서로 연결하고, 동의한 정보만 함께 살펴볼 수 있어요.") }
+    var message by remember { mutableStateOf("소중한 사람과 연결하고, 서로 허락한 내용만 함께 살펴보세요.") }
 
     suspend fun refresh() {
         inviteCode = RelationshipNetworkApi.inviteCode(connection)
@@ -221,7 +221,7 @@ internal fun RelationshipNetworkPanel(
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7F3FF))) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text(appText("나의 관계망"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                Text(appText("연인뿐 아니라 친구·가족·직장 동료와 연결하고, 서로 허락한 검사 결과와 성장 기록만 함께 나눠요."),
+                Text(appText("친구·가족·직장 동료와 연결하고, 서로 동의한 검사 결과와 성장 기록을 안전하게 나눠요."),
                     fontSize = 11.sp, lineHeight = 17.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("내 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -267,7 +267,7 @@ internal fun RelationshipNetworkPanel(
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = { scope.launch { runCatching { refresh() }.onFailure { message = it.message ?: "새로고침 실패" } } }) { Text(appText("새로고침")) }
                 }
-                if (connections.isEmpty()) Text(appText("아직 연결된 사람이 없어요. 초대 코드를 나누어 첫 관계망을 만들어 보세요."), fontSize = 11.sp)
+                if (connections.isEmpty()) Text(appText("아직 연결된 사람이 없어요. 믿을 수 있는 사람과 초대 코드를 나누어 첫 연결을 시작해 보세요."), fontSize = 11.sp)
                 connections.forEach { item ->
                     val incoming = item.status == "pending" && !item.iAmRequester
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -454,7 +454,7 @@ internal fun RelationshipNetworkPanel(
                     Text(appText("공유는 상대방이 수락해야 공개됩니다."), fontSize = 10.sp)
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    listOf("romantic" to "연인", "friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "self" to "나 자신").forEach { (key, label) ->
+                    listOf("friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "romantic" to "연인", "self" to "나 자신").forEach { (key, label) ->
                         FilterChip(selected = growthContext == key, onClick = { growthContext = key }, label = { Text(label, fontSize = 10.sp) })
                     }
                 }
