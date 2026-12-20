@@ -538,13 +538,18 @@ object RelationshipNbtiQuestionBank {
         val perAxis = questionsForLevel(level) / 4
         val pool = questionsFor(context)
         val selected = listOf("EI", "SN", "TF", "JP").flatMap { axis ->
-            val available = pool.filter { it.axis == axis && it.id !in seenQuestionIds }.shuffled(random)
-            if (available.size < perAxis) {
+            val axisPool = pool.filter { it.axis == axis }
+            val unseen = axisPool.filter { it.id !in seenQuestionIds }.shuffled(random)
+            val previouslySeen = axisPool.filter { it.id in seenQuestionIds }.shuffled(random)
+            if (axisPool.size < perAxis) {
                 throw IllegalStateException(
-                    "${context.label}의 $axis 질문이 부족해요. 새 문항을 보충할 때까지 이전 문항을 반복하지 않을게요."
+                    "${context.label}의 $axis 질문 풀이 부족해요. 검사에 필요한 문항 수를 확보할 수 없습니다."
                 )
             }
-            available.take(perAxis)
+            // Prefer every unseen question first. If the remaining unseen pool is
+            // smaller than this level requires, top up from previously seen items.
+            // The final take() prevents duplicates inside one assessment.
+            (unseen + previouslySeen).take(perAxis)
         }
         return selected.shuffled(random)
     }
