@@ -218,7 +218,7 @@ internal fun RelationshipNetworkPanel(
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7F3FF))) {
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text(appText("나의 관계망"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                 Text(appText("친구·가족·직장 동료와 연결하고, 서로 동의한 검사 결과와 성장 기록을 안전하게 나눠요."),
@@ -227,7 +227,7 @@ internal fun RelationshipNetworkPanel(
                     Text(appText("내 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Spacer(Modifier.width(9.dp))
                     Text(appText(inviteCode.ifBlank { "불러오는 중" }), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
-                        color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
+                        color = LoveUi.LavenderAccent)
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = {
                         if (inviteCode.isNotBlank()) {
@@ -260,7 +260,7 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("연결된 사람"), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -275,7 +275,7 @@ internal fun RelationshipNetworkPanel(
                             Text(appText(item.nickname.ifBlank { "회원" }), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(if (item.status == "accepted") relationshipLabel(if (item.iAmRequester) item.requesterType else item.recipientType)
                                 else if (incoming) appText("연결 요청을 보냈어요") else appText("상대방의 수락을 기다리고 있어요"),
-                                fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                                fontSize = 10.sp, color = LoveUi.MutedSoft)
                         }
                         if (incoming) {
                             TextButton(onClick = {
@@ -311,7 +311,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (compatibilityReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F7FF))) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.SurfaceSoft)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("관계 변화 추적"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요."), fontSize = 11.sp)
@@ -325,7 +325,7 @@ internal fun RelationshipNetworkPanel(
                     Text(appText("현재 ${relationshipContext.label}의 응답 유사도는 ${compatibilityReport.alignmentIndex}점이에요. 저장하면 다음 검사와 비교할 수 있어요."),
                         fontSize = 11.sp, lineHeight = 17.sp)
                     Text(appText("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}"),
-                        fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                        fontSize = 10.sp, color = LoveUi.Muted)
                     Text(appText(compatibilityReport.summary), fontSize = 10.sp, lineHeight = 15.sp)
                     compatibilityReport.strongestAlignment.firstOrNull()?.let { fit ->
                         Text(appText("자연스러운 공감대"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -368,7 +368,7 @@ internal fun RelationshipNetworkPanel(
                             val change = snapshots[0].score - snapshots[1].score
                             val changeText = when { change > 0 -> "이전 기록보다 ${change}점 높아졌어요."; change < 0 -> "이전 기록보다 ${-change}점 낮아졌어요."; else -> "이전 기록과 같은 점수예요." }
                             Text(changeText, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                                color = androidx.compose.ui.graphics.Color(0xFF6C6590))
+                                color = LoveUi.LavenderAccent)
                             val previousByName = (0 until snapshots[1].dimensions.length()).mapNotNull { i ->
                                 snapshots[1].dimensions.optJSONObject(i)?.let { it.optString("dimension") to it.optInt("alignment") }
                             }.toMap()
@@ -402,7 +402,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (selfReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF5F8))) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("검사 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("내 CORE DNA 요약을 선택한 상대에게 공유 요청할 수 있어요. 상대가 수락하기 전에는 결과 내용이 공개되지 않아요."),
