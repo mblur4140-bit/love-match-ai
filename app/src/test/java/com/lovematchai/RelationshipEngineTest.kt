@@ -337,14 +337,18 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun balancedAxisScoresDoNotProduceArbitraryTopThreeTypes() {
-        val balancedAnswers = RomanticMbtiEngine.questions.associate { it.id to 3 }
-        val result = RomanticMbtiEngine.score(balancedAnswers)
-        assertTrue(result.axes.all { it.answeredCount >= 4 && it.rightPercent == 50 })
-        assertTrue(RomanticMbtiEngine.topThreeTypes(result).isEmpty())
+    fun balancedAxisScoresDoNotProduceArbitraryTopThreeTypesInAllFourRelationshipAssessments() {
+        RelationshipContext.values().forEach { context ->
+            val questions = RelationshipNbtiQuestionBank.questionsFor(context)
+                .take(16)
+            val balancedAnswers = questions.associate { it.id to 3 }
+            val result = RomanticMbtiEngine.score(balancedAnswers, questions)
+            assertTrue(result.axes.all { it.answeredCount == 4 && it.rightPercent == 50 })
+            assertTrue(RomanticMbtiEngine.topThreeTypes(result).isEmpty())
 
-        val nuance = MbtiNuanceEngine.analyze(balancedAnswers)
-        assertTrue(nuance.suggestedType.all { it == '?' })
+            val nuance = MbtiNuanceEngine.analyze(balancedAnswers, questions)
+            assertTrue(nuance.suggestedType.all { it == '?' })
+        }
     }
 
     @Test
