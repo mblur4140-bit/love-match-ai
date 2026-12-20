@@ -33,6 +33,7 @@ import coil.compose.rememberAsyncImagePainter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -1000,11 +1001,11 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             (1..5).forEach { value ->
                                 val label = when (value) {
-                                    1 -> "매우\\n왼쪽"
+                                    1 -> "매우\n왼쪽"
                                     2 -> "왼쪽"
                                     3 -> "중간"
                                     4 -> "오른쪽"
-                                    else -> "매우\\n오른쪽"
+                                    else -> "매우\n오른쪽"
                                 }
                                 val isSelected = selected == value
                                 Surface(
