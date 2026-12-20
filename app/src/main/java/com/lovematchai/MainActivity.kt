@@ -704,21 +704,21 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(30.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF7EBD4)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB6C7A8))
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                 ) {
                     Box(Modifier.fillMaxWidth().padding(20.dp)) {
                         Text("✦     ·       ✧          ·", Modifier.align(Alignment.TopEnd), color = Color(0xFFFFD6A5), fontSize = 17.sp)
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Surface(color = Color(0xFFDCE8CF), shape = RoundedCornerShape(50.dp)) {
-                                Text("A LITTLE JOURNEY OF THE HEART", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFF0C9), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
+                            Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(50.dp)) {
+                                Text("A LITTLE JOURNEY OF THE HEART", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = LoveUi.Ink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(when (WorldThemeState.selectedId) { "garden" -> "꽃잎이 머무는\n인연의 정원으로"; "moon" -> "달빛 별자리 아래\n마음의 문을 열어요"; else -> "마법의 숲에서\n마음의 문을 열어요" }, color = LoveUi.Ink, fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
                                     Text(when (WorldThemeState.selectedId) { "garden" -> "따스한 햇살과 꽃향기를 따라\n나와 소중한 사람을 알아가요."; "moon" -> "고요한 호수와 별빛을 따라\n나와 소중한 사람을 알아가요."; else -> "작은 별빛을 따라가며\n나와 소중한 사람을 알아가요." }, color = LoveUi.Muted, fontSize = 14.sp, lineHeight = 21.sp)
                                 }
-                                Box(Modifier.size(94.dp).background(Color(0xFF6F9478), RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(94.dp).background(LoveUi.RoseAccent, RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
                                     IllustratedCharacter(false)
                                 }
                             }
@@ -726,7 +726,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                                 onClick = onStart,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(17.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5D876D), contentColor = Color(0xFFFFF9E9)),
+                                colors = ButtonDefaults.buttonColors(containerColor = LoveUi.RoseDark, contentColor = Color.White),
                                 contentPadding = PaddingValues(vertical = 14.dp)
                             ) {
                                 Text(when (WorldThemeState.selectedId) { "garden" -> "정원 산책 시작하기"; "moon" -> "별빛 여행 시작하기"; else -> "숲속 모험 시작하기" }, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
