@@ -424,6 +424,10 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(appText("${completed.relationship.label} · 관찰 기반 추정"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
                         Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
+                        if ('?' in completed.likelyType) {
+                            Text(appText("‘?’는 관찰한 모습이 양쪽으로 섞여 있어 해당 성향을 한쪽으로 추정하지 않았다는 뜻이에요."),
+                                color = Color(0xFF8A6A7D), fontSize = 11.sp, lineHeight = 16.sp)
+                        }
                         Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
                         Text(completed.coverage, color = Color(0xFF8A6A7D), fontSize = 12.sp)
                         completed.axes.forEach { axis ->
