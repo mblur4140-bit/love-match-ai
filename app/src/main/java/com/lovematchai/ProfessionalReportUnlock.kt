@@ -103,6 +103,7 @@ fun ProfessionalReportOverviewCard(
     var memberId by remember(connection.accessToken) { mutableStateOf<String?>(null) }
     var rewardedAd by remember(reportKey, connection.accessToken) { mutableStateOf<RewardedAd?>(null) }
     var unlocked by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
+    var accessChecked by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
     var loading by remember(reportKey, connection.accessToken) { mutableStateOf(true) }
     var adLoading by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
     var rewardPending by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
@@ -110,9 +111,11 @@ fun ProfessionalReportOverviewCard(
 
     LaunchedEffect(reportKey, connection.accessToken) {
         loading = true
+        accessChecked = false
         try {
             memberId = ProfessionalReportUnlockApi.memberId(connection)
             unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey)
+            accessChecked = true
             message = if (unlocked) "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
                 else "광고는 선택 사항이며, 해제 후에는 이 리포트를 계속 무료로 다시 볼 수 있어요."
         } catch (error: Exception) {
@@ -144,8 +147,8 @@ fun ProfessionalReportOverviewCard(
             })
     }
 
-    LaunchedEffect(memberId, reportKey, unlocked) {
-        if (memberId != null && !unlocked && adUnitId.isNotBlank()) loadReportAd(memberId!!)
+    LaunchedEffect(memberId, reportKey, unlocked, accessChecked) {
+        if (accessChecked && memberId != null && !unlocked && adUnitId.isNotBlank()) loadReportAd(memberId!!)
     }
 
     LaunchedEffect(adLoading) {
@@ -204,6 +207,21 @@ fun ProfessionalReportOverviewCard(
                     color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
                 Button(
                     onClick = {
+                        if (!accessChecked) {
+                            scope.launch {
+                                loading = true
+                                try {
+                                    memberId = ProfessionalReportUnlockApi.memberId(connection)
+                                    unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey)
+                                    accessChecked = true
+                                    message = if (unlocked) "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
+                                        else "해제 기록이 확인되었습니다. 원할 때 심층 리포트를 열 수 있어요."
+                                } catch (error: Exception) {
+                                    accessChecked = false
+                                    message = error.message ?: "이용 권한 확인에 실패했습니다. 다시 시도해 주세요."
+                                } finally { loading = false }
+                            }
+                        } else {
                         val ad = rewardedAd
                         val userId = memberId
                         if (ad == null || userId == null) {
@@ -223,7 +241,7 @@ fun ProfessionalReportOverviewCard(
                                             rewardPending = false
                                             message = "광고 시청이 완료되지 않았습니다. 무료 결과는 그대로 이용할 수 있어요."
                                         }
-                                        loadReportAd(userId)
+                                        if (!earned) loadReportAd(userId)
                                     }
                                     override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
                                         rewardedAd = null
@@ -261,8 +279,9 @@ fun ProfessionalReportOverviewCard(
                                 }
                             }
                         }
+                        }
                     },
-                    enabled = !loading && !rewardPending && !adLoading && memberId != null && adUnitId.isNotBlank(),
+                    enabled = !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(15.dp)
                 ) {
@@ -270,6 +289,7 @@ fun ProfessionalReportOverviewCard(
                         loading -> "이용 권한 확인 중..."
                         rewardPending -> "해제 확인 중..."
                         adLoading -> "광고 준비 중..."
+                        !accessChecked -> "이용 권한 다시 확인"
                         adUnitId.isBlank() -> "광고 설정 준비 중"
                         rewardedAd == null -> "광고 다시 준비하기"
                         else -> "광고 보고 심층 리포트 무료 해제"
