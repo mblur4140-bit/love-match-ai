@@ -41,7 +41,9 @@ fun CloudReferralCard(connection: SupabaseConnection) {
             Text(appText("친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다."), color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             code?.let { inviteCode ->
-                Surface(color = LoveUi.RoseSoft, shape = MaterialTheme.shapes.medium) {\n                    Text(appText("나의 초대 코드") + "  $inviteCode", modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp), color = LoveUi.RoseDark, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)\n                }
+                Surface(color = LoveUi.RoseSoft, shape = MaterialTheme.shapes.medium) {
+                    Text(appText("나의 초대 코드") + "  $inviteCode", modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp), color = LoveUi.RoseDark, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("초대 가입" to invited, "검사 완료" to qualified, "보상 완료" to rewarded).forEach { (label, value) ->
                         Surface(color = LoveUi.Surface, shape = MaterialTheme.shapes.medium, modifier = Modifier.weight(1f)) {
