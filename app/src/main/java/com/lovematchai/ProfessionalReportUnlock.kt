@@ -176,6 +176,23 @@ fun ProfessionalReportOverviewCard(
             Text(appText("분석 범위 · ${report.confidence}"), color = LoveUi.LavenderAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text(appText("일반 리포트 · 무료"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
             Text(appText(report.overview), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 21.sp)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = LoveUi.Surface,
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text(appText("결과를 읽는 세 가지 순서"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    listOf(
+                        "01  응답 경향  ·  어떤 방식이 더 편안했는지 살펴보세요.",
+                        "02  응답 근거  ·  실제 응답 수와 측정 범위를 함께 확인하세요.",
+                        "03  일상 적용  ·  맞는 부분만 골라 작은 대화나 행동으로 시도해 보세요."
+                    ).forEach { guide ->
+                        Text(appText(guide), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                    }
+                }
+            }
             if (report.sharedStrengths.isNotEmpty()) {
                 Text(appText(if (report.isPairReport) "함께 살릴 강점" else "두드러진 응답 경향"), color = LoveUi.Ink, fontWeight = FontWeight.Bold)
                 report.sharedStrengths.forEach { Text(appText("• $it"), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 19.sp) }
