@@ -90,7 +90,7 @@ object RomanticMbtiEngine {
         }
         // Four valid answers per axis are required before assigning a letter.
         val type = axes.joinToString("") { axis ->
-            if (axis.answeredCount < 4) '?' else axis.preference.toString()
+            if (axis.answeredCount < 4) "?" else axis.preference.toString()
         }
         return MbtiResult(type, axes, answeredCount)
     }
