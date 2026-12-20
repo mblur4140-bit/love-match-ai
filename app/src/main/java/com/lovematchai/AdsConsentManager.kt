@@ -1,7 +1,8 @@
 package com.lovematchai
 
 import android.app.Activity
-import android.content.Context\nimport android.content.ContextWrapper
+import android.content.Context
+import android.content.ContextWrapper
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
