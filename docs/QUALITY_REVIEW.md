@@ -242,3 +242,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Preserved the warm skin-tone illustration, character layout, profile avatar choices, and all profile behavior.
 - This is a small visual consistency pass; it does not create a new character asset system or claim device-level visual approval.
 - Verification: prior CI for source commit `20f7f94` passed; CI for the compatibility and character changes is still running.
+
+
+## 2026-12-20 · Profile character picker readability
+
+- Reflowed the eight existing profile avatar choices from four narrow columns to two wider columns so emoji and Korean style labels have more room on compact phones.
+- Increased avatar and label legibility while keeping the original option order, gender-specific choices, saved 0–7 style indices, photo picker, and persistence keys unchanged.
+- Aligned the profile container with the shared `LoveUi.Surface` token.
+- No device screenshot test has been performed; narrow-screen rendering still requires visual QA.
+- Verification: CI for this source commit is pending.
