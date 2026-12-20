@@ -111,3 +111,14 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Product review: the wording explains what users will explore without presenting the assessment as a clinical diagnosis or promising a guaranteed outcome.
 - Scope: presentation and copy only; question selection, answer values, scoring, progress persistence, and unlock rules are unchanged.
 - Automated verification for commit `9f3738b`: pending. Manual device visual review: pending.
+
+
+
+## 2026-12-20 · Latest branch CI verification
+
+- Verified commit: `5137af44f248e990f0ddf51a270ef6262a64f109` (guest-to-member flow and final UI copy).
+- GitHub Actions run: `50637537517`.
+- Result: relationship engine tests passed; Android debug APK build passed; APK artifact upload passed.
+- Scope: this confirms the workflow's automated test/build steps only. It does not verify live Supabase email-confirmation configuration, real email delivery, Android device lifecycle behavior, Keystore recovery, account switching, or Google Play policy readiness.
+- Remaining acceptance checks: test email already registered, confirmation enabled and disabled, password setup after verification, same Supabase user UUID before/after conversion, preserved CORE DNA and Relationship NBTI records, and isolation after changing accounts.
+- Five-reviewer scores remain provisional until the outstanding device and live-backend checks are completed.
