@@ -238,6 +238,7 @@ private object SupabaseAuth {
         }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -355,7 +356,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             val connection = SupabaseConnection(baseUrl, anonKey, activeToken)
             val countrySettings = runCatching { CloudProfileApi.countryServiceSettings(connection) }.getOrNull()
             val ageStatus = runCatching { SupabaseAuth.ageStatus(connection) }.getOrNull()
-            needsBirthDate = ageStatus?.optBoolean("birth_date_set", false) != true
+            needsBirthDate = ageStatus != null && !ageStatus.optBoolean("birth_date_set", false)
             val romanticAgeEligible = ageStatus?.optBoolean("romantic_eligible", false) == true
             countryServiceAvailable = countrySettings?.let {
                 it.optBoolean("enabled", false) && !it.optBoolean("maintenance_mode", false)
