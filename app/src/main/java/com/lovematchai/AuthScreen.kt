@@ -491,6 +491,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     title = { Text(appText("게스트 계정을 일반회원으로 전환")) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                             Text(appText("기존 게스트 계정의 ID를 유지합니다. 이메일 인증을 먼저 마친 뒤 비밀번호를 설정하면 검사 기록과 진행 중인 데이터가 이어집니다."))
                             OutlinedTextField(
                                 value = upgradeEmail,
