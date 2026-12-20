@@ -172,10 +172,10 @@ fun ProfessionalReportOverviewCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
-            Text(report.headline, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
+            Text(appText(report.headline), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
             Text(appText("분석 범위 · ${report.confidence}"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text(appText("일반 리포트 · 무료"), color = Ink, fontWeight = FontWeight.ExtraBold)
-            Text(report.overview, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+            Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
             if (report.sharedStrengths.isNotEmpty()) {
                 Text(if (report.isPairReport) "함께 살릴 강점" else "나의 강점으로 활용할 점", color = Ink, fontWeight = FontWeight.Bold)
                 report.sharedStrengths.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
@@ -188,12 +188,12 @@ fun ProfessionalReportOverviewCard(
             Text(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             if (unlocked) {
                 report.sections.forEach { section ->
-                    Text(section.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(section.finding, color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
+                    Text(appText(section.title), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(appText(section.finding), color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
                     Text(appText("응답 근거"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(section.evidence, color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    Text(appText(section.evidence), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     Text(appText("실천 제안"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(section.practicalGuidance, color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    Text(appText(section.practicalGuidance), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                 }
                 Text(appText("대화 제안"), color = Ink, fontWeight = FontWeight.Bold)
                 report.conversationPlan.forEachIndexed { index, item -> Text(appText("${index + 1}. $item"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
@@ -204,7 +204,7 @@ fun ProfessionalReportOverviewCard(
                 report.sections.forEach { section ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text(appText("🔒"), fontSize = 12.sp)
-                        Text(section.title, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(appText(section.title), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 Text(if (report.isPairReport) "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." else "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다.",
@@ -305,8 +305,8 @@ fun ProfessionalReportOverviewCard(
             if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
             else if (!AppFeatureFlags.adsEnabled) Text(appText("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(message, color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
-            Text(report.limitations, color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
+            Text(appText(message), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText(report.limitations), color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
         }
     }
 }
