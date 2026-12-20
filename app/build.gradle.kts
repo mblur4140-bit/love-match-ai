@@ -10,7 +10,7 @@ val productionAdMobAppId = providers.gradleProperty("ADMOB_APP_ID").orElse("").g
 android {
     namespace = "com.lovematchai"
     compileSdk = 35
-    defaultConfig { applicationId = "com.lovematchai"; minSdk = 24; targetSdk = 35; versionCode = 1; versionName = "1.0.0"; buildConfigField("String", "SUPABASE_URL", "\"https://isnltruaultbsvljhxsv.supabase.co\""); buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_r43hC4e_kmpHO677EGdzfg_Onwpf_K1\""); buildConfigField("String", "ADMOB_REWARDED_AD_UNIT_ID", "\"${rewardedAdUnitId}\"") }
+    defaultConfig { applicationId = "com.lovematchai"; minSdk = 24; targetSdk = 35; versionCode = 1; versionName = "1.0.0"; buildConfigField("String", "SUPABASE_URL", "\"https://isnltruaultbsvljhxsv.supabase.co\""); buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_r43hC4e_kmpHO677EGdzfg_Onwpf_K1\""); buildConfigField("String", "ADMOB_REWARDED_AD_UNIT_ID", "\"${rewardedAdUnitId}\""); buildConfigField("String", "ADMOB_REPORT_REWARDED_AD_UNIT_ID", "\"${reportRewardedAdUnitId}\"") }
     buildTypes {
         debug {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
@@ -51,6 +51,9 @@ tasks.register("verifyReleaseAdMobConfiguration") {
         }
         check(rewardedAdUnitId.matches(Regex("^ca-app-pub-[0-9]+/[0-9]+$"))) {
             "Release build requires a valid ADMOB_REWARDED_AD_UNIT_ID Gradle property."
+        }
+        check(reportRewardedAdUnitId.matches(Regex("^ca-app-pub-[0-9]+/[0-9]+$"))) {
+            "Release build requires a valid ADMOB_REPORT_REWARDED_AD_UNIT_ID Gradle property."
         }
     }
 }
