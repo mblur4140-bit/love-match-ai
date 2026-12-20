@@ -62,6 +62,14 @@ internal val Lavender = LoveUi.Lavender
 private val Cream = LoveUi.Canvas
 
 private val Context.profileDataStore by preferencesDataStore(name = "member_profile")
+private suspend fun clearLocalProfileForAccount(context: Context, connection: SupabaseConnection) {
+    val keys = listOf(
+        "display_name", "introduction", "avatar_gender", "avatar_style", "photo_uri",
+        "interests", "visibility", "minimum_match", "receive_messages"
+    ).map { scopedProfileKey(it, connection) }
+    context.profileDataStore.edit { preferences -> keys.forEach(preferences::remove) }
+}
+
 private fun scopedProfileKey(name: String, connection: SupabaseConnection): Preferences.Key<String> {
     val userId = SupabaseAuth.userIdFromToken(connection.accessToken)
     require(userId.isNotBlank()) { "회원 식별 정보를 확인할 수 없습니다." }
@@ -2312,7 +2320,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                                 accountDeletionScope.launch {
                                     try {
                                         val result = CloudProfileApi.deleteMyAccount(connection, accountDeletionPassword)
-                                        context.profileDataStore.edit { it.clear() }
+                                        clearLocalProfileForAccount(context, connection)
                                         accountDeletionPassword = ""
                                         accountDeletionMessage = if (result.optBoolean("cleanup_required")) {
                                             "계정은 삭제됐지만 사진 정리 확인이 필요합니다. 고객센터에 문의해 주세요."
