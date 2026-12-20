@@ -314,7 +314,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                             }
                         }
                         if (expanded) {
-                            HorizontalDivider(color = LoveUi.Outline)
+                            Divider(color = LoveUi.Outline)
                             Text(if (salesReady) "포함 기능" else "제공 예정 기능", color = LoveUi.Ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                             spec.benefits.forEach { benefit ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
