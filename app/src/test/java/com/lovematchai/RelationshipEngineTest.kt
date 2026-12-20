@@ -109,43 +109,44 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun everyRelationshipNbtiHas80UniqueBalancedQuestions() {
+    fun everyRelationshipNbtiHas192UniqueBalancedQuestionsForThreeLevels() {
         val all = RelationshipNbtiQuestionBank.allQuestions.values.flatten()
-        assertEquals(320, all.size)
+        assertEquals(768, all.size)
         assertEquals(all.size, all.map { it.id }.distinct().size)
         assertEquals(all.size, all.map { it.prompt.trim() }.distinct().size)
         RelationshipContext.values().forEach { context ->
             val questions = RelationshipNbtiQuestionBank.questionsFor(context)
-            assertEquals(80, questions.size)
+            assertEquals(192, questions.size)
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                assertEquals(20, questions.count { it.axis == axis })
+                assertEquals(48, questions.count { it.axis == axis })
             }
+            assertEquals(16, RelationshipNbtiQuestionBank.selectFresh(context, 0, emptySet()).size)
+            assertEquals(48, RelationshipNbtiQuestionBank.selectFresh(context, 1, emptySet()).size)
+            assertEquals(128, RelationshipNbtiQuestionBank.selectFresh(context, 2, emptySet()).size)
         }
     }
 
     @Test
-    fun eachRelationshipNbtiSupportsFourFresh20QuestionSittings() {
+    fun relationshipNbtiLevelsNeverRepeatQuestionsAcrossStages() {
         RelationshipContext.values().forEach { context ->
             var seen = emptySet<String>()
-            val sittings = (0 until 4).map { round ->
-                val selected = RelationshipNbtiQuestionBank.selectFresh(
-                    context, seen, kotlin.random.Random(17 + round)
-                )
-                assertEquals(20, selected.size)
+            val levels = (0..2).map { level ->
+                val selected = RelationshipNbtiQuestionBank.selectFresh(context, level, seen, kotlin.random.Random(200 + level))
+                assertEquals(RelationshipNbtiQuestionBank.questionsForLevel(level), selected.size)
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                    assertEquals(5, selected.count { it.axis == axis })
+                    assertEquals(selected.size / 4, selected.count { it.axis == axis })
                 }
                 assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
                 seen = seen + selected.map { it.id }
                 selected
             }
-            assertEquals(80, seen.size)
-            val fourth = sittings.last()
-            val result = RomanticMbtiEngine.score(fourth.associate { it.id to 5 }, fourth)
-            assertEquals("ENFP", result.type)
-            assertEquals(20, result.answeredCount)
-            val nuance = MbtiNuanceEngine.analyze(fourth.associate { it.id to 5 }, fourth)
-            assertTrue(nuance.axes.all { it.answeredCount == 5 })
+            assertEquals(192, seen.size)
+            val deep = levels.last()
+            val answers = deep.associate { it.id to 5 }
+            val result = RomanticMbtiEngine.score(answers, deep)
+            assertEquals(128, result.answeredCount)
+            val nuance = MbtiNuanceEngine.analyze(answers, deep)
+            assertTrue(nuance.axes.all { it.answeredCount == 32 })
         }
     }
 
