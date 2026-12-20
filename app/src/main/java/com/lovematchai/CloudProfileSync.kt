@@ -53,7 +53,7 @@ internal object CloudProfileApi {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
         if (id.isBlank()) throw IllegalStateException("로그인 회원 정보를 확인할 수 없습니다.")
-        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages,avatar_url,avatar_gender,avatar_style&id=eq.$id"))
+        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages,seeking_romantic,avatar_url,avatar_gender,avatar_style&id=eq.$id"))
         if (rows.length() == 0) throw IllegalStateException("회원 프로필이 아직 생성되지 않았습니다. Supabase SQL 마이그레이션 적용 여부를 확인해 주세요.")
         return rows.getJSONObject(0)
     }
@@ -282,6 +282,7 @@ internal object CloudProfileApi {
         visibility: String,
         minimumMatch: Int,
         allowMessages: Boolean,
+        seekingRomantic: Boolean,
         avatarGender: String,
         avatarStyle: Int
     ) {
@@ -302,6 +303,7 @@ internal object CloudProfileApi {
             .put("visibility", visibilityValue)
             .put("minimum_match_percent", minimumMatch.coerceIn(60, 100))
             .put("allow_messages", allowMessages)
+            .put("seeking_romantic", seekingRomantic)
             .put("avatar_gender", if (avatarGender == "male") "male" else "female")
             .put("avatar_style", avatarStyle.coerceIn(0, 7))
         request(connection, "POST", "/rest/v1/profiles?on_conflict=id", body)
@@ -317,11 +319,12 @@ fun CloudProfileSyncCard(
     visibility: String,
     minimumMatch: Int,
     allowMessages: Boolean,
+    seekingRomantic: Boolean,
     photoUri: String?,
     avatarGender: String,
     avatarStyle: Int,
     context: Context,
-    onLoaded: (String, String, Set<String>, String, Int, Boolean, String, Int) -> Unit
+    onLoaded: (String, String, Set<String>, String, Int, Boolean, Boolean, String, Int) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
@@ -374,6 +377,7 @@ fun CloudProfileSyncCard(
                                     visibilityText,
                                     row.optInt("minimum_match_percent", 80).coerceIn(60, 100),
                                     row.optBoolean("allow_messages", true),
+                                    row.optBoolean("seeking_romantic", false),
                                     row.optString("avatar_gender", "female"),
                                     row.optInt("avatar_style", 0).coerceIn(0, 7)
                                 )
@@ -389,7 +393,7 @@ fun CloudProfileSyncCard(
                         busy = true
                         scope.launch {
                             try {
-                                CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch, allowMessages, avatarGender, avatarStyle)
+                                CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch, allowMessages, seekingRomantic, avatarGender, avatarStyle)
                                 if (photoUri.isNullOrBlank()) {
                                     CloudProfileApi.clearOwnPhoto(connection)
                                     signedPhotoUrl = null
