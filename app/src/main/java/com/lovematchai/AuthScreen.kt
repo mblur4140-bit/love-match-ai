@@ -97,6 +97,7 @@ internal val AuthAccessKey = stringPreferencesKey("access_token")
 private val AuthRefreshKey = stringPreferencesKey("refresh_token")
 internal val AuthEmailKey = stringPreferencesKey("email")
 internal val AuthPendingUpgradeEmailKey = stringPreferencesKey("pending_upgrade_email")
+internal val AuthPendingUpgradeUserIdKey = stringPreferencesKey("pending_upgrade_user_id")
 
 private data class AuthSession(val accessToken: String, val refreshToken: String, val email: String)
 
@@ -133,6 +134,15 @@ private object SupabaseAuth {
                 connection.disconnect()
             }
         }
+
+    fun userIdFromToken(accessToken: String): String = runCatching {
+        val payload = accessToken.split(".").getOrNull(1) ?: return@runCatching ""
+        val decoded = android.util.Base64.decode(
+            payload,
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
+        )
+        JSONObject(String(decoded, Charsets.UTF_8)).optString("sub")
+    }.getOrDefault("")
 
     fun isAnonymousUser(accessToken: String): Boolean = runCatching {
         val payload = accessToken.split(".").getOrNull(1) ?: return@runCatching false
@@ -366,6 +376,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var upgradeEmail by remember { mutableStateOf("") }
     var upgradePassword by remember { mutableStateOf("") }
     var pendingUpgradeEmail by remember { mutableStateOf("") }
+    var pendingUpgradeUserId by remember { mutableStateOf("") }
     var guestUpgradeCompleted by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -378,6 +389,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         val savedRefresh = saved[AuthRefreshKey]
         email = saved[AuthEmailKey].orEmpty()
         pendingUpgradeEmail = saved[AuthPendingUpgradeEmailKey].orEmpty()
+        pendingUpgradeUserId = saved[AuthPendingUpgradeUserIdKey].orEmpty()
         if (savedProjectUrl != BuildConfig.SUPABASE_URL || savedPublicKey != BuildConfig.SUPABASE_PUBLISHABLE_KEY) {
             context.authDataStore.edit {
                 it[AuthUrlKey] = BuildConfig.SUPABASE_URL
@@ -399,6 +411,16 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 }
                 accessToken = refreshed.accessToken
                 if (refreshed.email.isNotBlank()) email = refreshed.email
+                if (pendingUpgradeUserId.isNotBlank() &&
+                    pendingUpgradeUserId != SupabaseAuth.userIdFromToken(refreshed.accessToken)
+                ) {
+                    context.authDataStore.edit { prefs ->
+                        prefs.remove(AuthPendingUpgradeEmailKey)
+                        prefs.remove(AuthPendingUpgradeUserIdKey)
+                    }
+                    pendingUpgradeEmail = ""
+                    pendingUpgradeUserId = ""
+                }
             } catch (_: Exception) {
                 context.authDataStore.edit {
                     it.remove(AuthAccessKey)
@@ -413,7 +435,13 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
 
     fun storeSession(session: AuthSession) {
         scope.launch {
+            val nextUserId = SupabaseAuth.userIdFromToken(session.accessToken)
             context.authDataStore.edit {
+                val pendingUserId = it[AuthPendingUpgradeUserIdKey].orEmpty()
+                if (pendingUserId.isNotBlank() && pendingUserId != nextUserId) {
+                    it.remove(AuthPendingUpgradeEmailKey)
+                    it.remove(AuthPendingUpgradeUserIdKey)
+                }
                 it[AuthUrlKey] = baseUrl
                 it[AuthAnonKey] = anonKey
                 it[AuthAccessKey] = session.accessToken
@@ -490,7 +518,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         val connection = SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty())
         val isAnonymousSession = SupabaseAuth.isAnonymousUser(connection.accessToken)
         val showGuestUpgrade = isAnonymousSession && !guestUpgradeCompleted
-        val showPasswordSetup = !isAnonymousSession && pendingUpgradeEmail.isNotBlank() && !guestUpgradeCompleted
+        val pendingBelongsToCurrentUser = pendingUpgradeUserId.isNotBlank() && pendingUpgradeUserId == SupabaseAuth.userIdFromToken(connection.accessToken)
+        val showPasswordSetup = !isAnonymousSession && pendingUpgradeEmail.isNotBlank() && pendingBelongsToCurrentUser && !guestUpgradeCompleted
         val showUpgradeCard = showGuestUpgrade || showPasswordSetup
         Box(Modifier.fillMaxSize()) {
             content(email, connection, ::signOut)
@@ -519,7 +548,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = {
-                                if (showGuestUpgrade && pendingUpgradeEmail.isNotBlank()) {
+                                if (showGuestUpgrade && pendingUpgradeEmail.isNotBlank() && pendingBelongsToCurrentUser) {
                                     upgradeEmail = pendingUpgradeEmail
                                 }
                                 upgradeDialogOpen = true
@@ -603,10 +632,14 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                     try {
                                         if (showGuestUpgrade) {
                                             SupabaseAuth.linkAnonymousEmail(connection, upgradeEmail)
+                                            val currentUserId = SupabaseAuth.userIdFromToken(connection.accessToken)
+                                            if (currentUserId.isBlank()) throw IllegalStateException("현재 게스트 계정을 확인할 수 없어 이메일을 연결하지 않았어요.")
                                             context.authDataStore.edit { prefs ->
                                                 prefs[AuthPendingUpgradeEmailKey] = upgradeEmail.trim()
+                                                prefs[AuthPendingUpgradeUserIdKey] = currentUserId
                                             }
                                             pendingUpgradeEmail = upgradeEmail.trim()
+                                            pendingUpgradeUserId = currentUserId
                                             upgradeDialogOpen = false
                                             upgradeEmail = ""
                                             message = "인증 메일을 보냈어요. 메일의 인증 링크를 누른 뒤 앱에서 ‘인증 완료 확인’을 눌러 주세요."
@@ -614,10 +647,12 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                             SupabaseAuth.setPasswordForLinkedEmail(connection, upgradePassword)
                                             context.authDataStore.edit { prefs ->
                                                 prefs.remove(AuthPendingUpgradeEmailKey)
+                                                prefs.remove(AuthPendingUpgradeUserIdKey)
                                                 if (pendingUpgradeEmail.isNotBlank()) prefs[AuthEmailKey] = pendingUpgradeEmail
                                             }
                                             email = pendingUpgradeEmail
                                             pendingUpgradeEmail = ""
+                                            pendingUpgradeUserId = ""
                                             guestUpgradeCompleted = true
                                             upgradeDialogOpen = false
                                             upgradePassword = ""
