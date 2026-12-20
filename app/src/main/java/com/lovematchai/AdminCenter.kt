@@ -459,7 +459,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                         } catch (e: Exception) { message = e.message ?: "설정 저장 실패" }
                                         finally { busy = false }
                                     }
-                                }, enabled = !busy)
+                                }, enabled = !busy && priceText.toIntOrNull()?.let { it in 0..10000000 } == true)
                             }
                             OutlinedTextField(value = priceText, onValueChange = { priceText = it.filter(Char::isDigit).take(8) },
                                 modifier = Modifier.fillMaxWidth(), label = { Text("회원 판매 가격 (원)") },
