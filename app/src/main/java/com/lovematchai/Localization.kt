@@ -520,8 +520,7 @@ private val english = mapOf(
     "광고 준비 중..." to "Preparing ad...",
     "이용 권한 다시 확인" to "Check access again",
     "광고 설정 준비 중" to "Prepare ad settings",
-    "광고 다시 준비하기" to "Prepare ad again"
-,
+    "광고 다시 준비하기" to "Prepare ad again",
     "회원 인증 정보를 확인하지 못했습니다." to "We couldn't verify your account.",
     "포인트 서버를 확인할 수 없습니다. 포인트 SQL 마이그레이션 적용이 필요합니다." to "The points service is unavailable. The points database migration may need to be applied.",
     "서버 포인트를 확인하고 있습니다." to "Checking your points balance.",
@@ -557,8 +556,7 @@ private val english = mapOf(
     "3. 시청 완료 전에 나간 광고는 보상이 지급되지 않을 수 있습니다." to "3. Ads closed before completion may not earn a reward.",
     "서버 포인트 잔액을 다시 확인했습니다." to "Your server points balance has been checked again.",
     "포인트 확인에 실패했습니다." to "We couldn't verify your points.",
-    "확인하고 잔액 새로고침" to "Check and refresh balance"
-,
+    "확인하고 잔액 새로고침" to "Check and refresh balance",
     "약속이 바뀐 순간" to "When plans change",
     "기다림이 길어진 순간" to "When waiting takes longer",
     "말없이 곁을 살피는 순간" to "Quietly checking in",
