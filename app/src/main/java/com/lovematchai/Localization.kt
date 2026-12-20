@@ -431,7 +431,7 @@ private val english = mapOf(
     "대화 균형" to "Balanced conversations",
     "말하는 양보다 서로 이해했는지가 중요합니다" to "Mutual understanding matters more than how much each person speaks",
     "가치관" to "Values",
-    "다름을 없애기보다 협의 가능한 규칙을 만드세요" to "Create shared agreements rather than trying to erase differences",,
+    "다름을 없애기보다 협의 가능한 규칙을 만드세요" to "Create shared agreements rather than trying to erase differences",
     "입력 내용과 결과는 현재 이 기기에 저장되며 서버로 전송되지 않습니다. 상대를 알아볼 수 있는 개인정보는 입력하지 마세요." to "Your inputs and results stay on this device and are not sent to our servers. Do not enter information that could identify another person.",
     "관계 유형" to "Relationship type",
     "대화 목표" to "Conversation goal",
