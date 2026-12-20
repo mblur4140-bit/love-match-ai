@@ -258,9 +258,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         if (!activeToken.isNullOrBlank()) {
             val connection = SupabaseConnection(baseUrl, anonKey, activeToken)
             val countrySettings = runCatching { CloudProfileApi.countryServiceSettings(connection) }.getOrNull()
-            countryServiceAvailable = countrySettings?.optBoolean("enabled", false) == true &&
-                countrySettings.optBoolean("signup_enabled", false).let { true } &&
-                !countrySettings.optBoolean("maintenance_mode", false)
+            countryServiceAvailable = countrySettings?.let {
+                it.optBoolean("enabled", false) && !it.optBoolean("maintenance_mode", false)
+            } == true
             AppFeatureFlags.updateCountryAdsEnabled(
                 countryServiceAvailable && countrySettings?.optBoolean("ads_enabled", false) == true
             )
