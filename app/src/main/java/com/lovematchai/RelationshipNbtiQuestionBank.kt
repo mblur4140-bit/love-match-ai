@@ -500,7 +500,7 @@ object RelationshipNbtiQuestionBank {
                 check(questions.map { it.id }.distinct().size == questions.size) { "Duplicate NBTI question IDs in ${context.name}" }
                 check(questions.map { it.prompt.trim() }.distinct().size == questions.size) { "Duplicate NBTI prompts in ${context.name}" }
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                    check(questions.count { it.axis == axis } == 24) { "${context.name}/$axis must contain 20 authored prompts" }
+                    check(questions.count { it.axis == axis } == 24) { "${context.name}/$axis must contain 24 authored prompts" }
                 }
             }
         }
