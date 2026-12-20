@@ -22,7 +22,9 @@ data class ProfessionalRelationshipReport(
     val adjustmentPoints: List<String>,
     val conversationPlan: List<String>,
     val weeklyPractice: List<String>,
-    val limitations: String
+    val limitations: String,
+    /** Unlock identity is independent for CORE DNA and each relationship context. */
+    val unlockScope: String = context.name.lowercase()
 )
 
 object ProfessionalRelationshipReportEngine {
@@ -148,6 +150,104 @@ object ProfessionalRelationshipReportEngine {
             conversationPlan = prompts,
             weeklyPractice = practices,
             limitations = "분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 응답하지 않은 상황, 실제 행동, 관계의 안전성이나 상대의 숨은 의도는 판정할 수 없습니다. 응답 범위가 낮으면 결과가 달라질 수 있으며, 중요한 문제는 당사자 간 대화와 실제 경험을 함께 살펴보세요."
+        )
+    }
+}
+
+
+/** Individual professional reports for CORE DNA and the four independent relationship NBTI assessments. */
+object ProfessionalAssessmentReportEngine {
+    fun createCore(report: LoveDnaReport): ProfessionalRelationshipReport {
+        val measuredFacets = report.dimensions.sumOf { item -> item.facets.count { !it.isEstimated } }
+        val totalFacets = report.dimensions.sumOf { it.facets.size }
+        val coverage = if (report.totalCount == 0) 0 else report.answeredCount * 100 / report.totalCount
+        val sections = report.dimensions.map { item ->
+            val measured = item.facets.filterNot { it.isEstimated }
+            val facetEvidence = if (measured.isEmpty()) {
+                "이 영역의 세부 항목은 직접 측정된 값이 없습니다."
+            } else {
+                "직접 측정된 세부 항목 ${measured.size}/${item.facets.size}: " +
+                    measured.joinToString(", ") { "${it.name} ${it.rightPercent}%" } +
+                    ". 직접 측정되지 않은 항목은 근거와 구분해 해석합니다."
+            }
+            ProfessionalReportSection(
+                title = item.dimension.title,
+                finding = item.insight,
+                evidence = "상위 영역 점수 ${item.rightPercent}% · ${item.tendency}. ${facetEvidence}",
+                practicalGuidance = "관계에서 살펴볼 필요: ${item.possibleNeed} 실천 대화 예시: ${item.conversationTip}"
+            )
+        }
+        val ranked = report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
+        val strengths = ranked.take(4).map { "${it.dimension.title}: ${it.insight}" }
+        val adjustments = ranked.take(4).map { "${it.dimension.title}: ${it.possibleNeed}" }
+        val confidence = when {
+            coverage >= 80 && measuredFacets >= totalFacets / 2 -> "응답 범위가 넓고 직접 측정된 세부 항목이 충분한 편 · 응답 ${report.answeredCount}/${report.totalCount}"
+            coverage >= 40 -> "중간 응답 범위 · 일부 세부 해석은 제한적 · 응답 ${report.answeredCount}/${report.totalCount}"
+            else -> "초기 참고 단계 · 추가 응답 전까지 해석에 주의 · 응답 ${report.answeredCount}/${report.totalCount}"
+        }
+        return ProfessionalRelationshipReport(
+            context = RelationshipContext.ROMANTIC,
+            headline = "나의 CORE DNA 심층 성향 분석",
+            overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
+            confidence = confidence,
+            sections = sections,
+            sharedStrengths = strengths,
+            adjustmentPoints = adjustments,
+            conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },
+            weeklyPractice = listOf(
+                "이번 주 편안했던 관계 장면과 불편했던 장면을 하나씩 기록하고, 사람·목표·환경의 차이를 비교해 보세요.",
+                "익숙한 소통 방식 하나와 연습하고 싶은 대안 하나를 정해 작은 상황에서 시도해 보세요.",
+                "상대의 의도를 추측하기 전에 관찰한 사실과 내가 붙인 해석을 나누어 확인해 보세요."
+            ),
+            limitations = "분석은 현재 검사에서 제출한 자기보고 응답과 측정된 세부 항목에 한정됩니다. 점수는 능력·가치·정신건강 상태를 측정하지 않으며 상대의 마음이나 실제 행동을 직접 확인한 결과도 아닙니다. 질문 수가 적거나 응답이 상황에 따라 달라질 수 있으므로 중요한 판단은 실제 경험과 대화를 함께 고려해 주세요.",
+            unlockScope = "core"
+        )
+    }
+
+    fun createContext(report: RelationshipContextInsightReport, nuance: MbtiNuanceReport): ProfessionalRelationshipReport {
+        val context = RelationshipContext.values().firstOrNull { it.label == report.contextTitle }
+            ?: error("지원하지 않는 관계 유형입니다.")
+        val nuanceByAxis = nuance.axes.associateBy { it.axisLabel }
+        val axisSections = report.axisInsights.map { insight ->
+            val measured = nuanceByAxis[insight.axisLabel]
+            val evidence = if (measured == null) {
+                "세부 응답 일관성 자료가 연결되지 않아 패턴 라벨만 근거로 사용합니다."
+            } else {
+                "응답 ${measured.answeredCount}개 · 방향 일관성 ${measured.directionalConsistencyPercent}% · 응답 표준편차 ${"%.2f".format(java.util.Locale.ROOT, measured.standardDeviation)} · ${measured.pattern}"
+            }
+            ProfessionalReportSection(
+                title = insight.axisLabel,
+                finding = "${insight.tendency} ${insight.helpfulSide}",
+                evidence = evidence,
+                practicalGuidance = "살펴볼 점: ${insight.watchPoint} 대화 제안: ${insight.conversationPrompt}"
+            )
+        }
+        val learningSections = nuance.knowledgeCards.take(4).map { knowledge ->
+            ProfessionalReportSection(
+                title = "${knowledge.domain} · ${knowledge.title}",
+                finding = knowledge.explanation,
+                evidence = "검사에서 관찰된 패턴을 이해하기 위한 교육 자료입니다. 개인의 심리 상태를 진단하는 근거는 아닙니다. 관련성: ${knowledge.relevance}",
+                practicalGuidance = knowledge.practice
+            )
+        }
+        val lowCoverage = nuance.axes.count { it.pattern == "응답 더 필요" }
+        val confidence = when {
+            lowCoverage == 0 && nuance.axes.all { it.answeredCount >= 8 } -> "네 축 모두 분석 가능한 응답 확보 · 축별 실제 응답 수와 일관성 반영"
+            lowCoverage == 0 -> "기본 응답 확보 · 상황별 차이와 혼합 패턴을 함께 고려"
+            else -> "${lowCoverage}개 축의 응답 근거가 부족함 · 해당 축은 임시 해석"
+        }
+        return ProfessionalRelationshipReport(
+            context = context,
+            headline = "${context.label} 관계 NBTI 심층 분석",
+            overview = "${report.overview} 네 가지 선호 축을 유형 코드 하나로 단정하지 않고, 응답 방향·일관성·상황에 따른 변화와 관계 맥락을 함께 해석합니다.",
+            confidence = confidence,
+            sections = (axisSections + learningSections).take(8),
+            sharedStrengths = report.sharedStrengths.take(4),
+            adjustmentPoints = report.carePoints.take(4),
+            conversationPlan = report.conversationExamples.take(4),
+            weeklyPractice = report.weeklyPractice.take(5),
+            limitations = "이 분석은 해당 관계 유형을 떠올리며 답한 자기보고 응답에 기반합니다. NBTI 코드는 공식 MBTI 검사나 임상 평가가 아니며, 직장·가족·연인·친구 관계에서의 행동을 확정하지 않습니다. 낮은 응답 수, 혼합 응답, 역할과 상황의 차이는 해석의 불확실성을 높일 수 있습니다. 상대의 의도나 관계의 안전성을 점수만으로 판단하지 마세요.",
+            unlockScope = context.name.lowercase()
         )
     }
 }
