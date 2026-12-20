@@ -61,15 +61,16 @@ internal val Lavender = LoveUi.Lavender
 private val Cream = LoveUi.Canvas
 
 private val Context.profileDataStore by preferencesDataStore(name = "member_profile")
-private val ProfileNameKey = stringPreferencesKey("display_name")
-private val ProfileIntroKey = stringPreferencesKey("introduction")
-private val ProfileAvatarGenderKey = stringPreferencesKey("avatar_gender")
-private val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")
-private val ProfilePhotoUriKey = stringPreferencesKey("photo_uri")
-private val ProfileInterestsKey = stringPreferencesKey("interests")
-private val ProfileVisibilityKey = stringPreferencesKey("visibility")
-private val MinimumMatchKey = stringPreferencesKey("minimum_match")
-private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
+private fun scopedProfileKey(name: String, connection: SupabaseConnection): Preferences.Key<String> {
+    val userId = SupabaseAuth.userIdFromToken(connection.accessToken)
+    require(userId.isNotBlank()) { "회원 식별 정보를 확인할 수 없습니다." }
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(userId.toByteArray(Charsets.UTF_8))
+        .take(16)
+        .joinToString("") { "%02x".format(it) }
+    return stringPreferencesKey("${name}_${digest}")
+}
+
 
 
 private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri {
@@ -1933,15 +1934,15 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         val saved = context.profileDataStore.data.first()
-        minimumMatch = saved[MinimumMatchKey]?.toIntOrNull()?.coerceIn(60, 100) ?: 80
-        receiveMessages = saved[ReceiveMessagesKey] != "false"
+        minimumMatch = saved[scopedProfileKey("minimum_match", connection)]?.toIntOrNull()?.coerceIn(60, 100) ?: 80
+        receiveMessages = saved[scopedProfileKey("receive_messages", connection)] != "false"
         safetySettingsLoaded = true
     }
     LaunchedEffect(safetySettingsLoaded, minimumMatch, receiveMessages) {
         if (safetySettingsLoaded) {
             context.profileDataStore.edit { saved ->
-                saved[MinimumMatchKey] = minimumMatch.toString()
-                saved[ReceiveMessagesKey] = receiveMessages.toString()
+                saved[scopedProfileKey("minimum_match", connection)] = minimumMatch.toString()
+                saved[scopedProfileKey("receive_messages", connection)] = receiveMessages.toString()
             }
         }
     }
@@ -2036,27 +2037,27 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
 
     LaunchedEffect(Unit) {
         val saved = context.profileDataStore.data.first()
-        displayName = saved[ProfileNameKey].orEmpty()
-        introduction = saved[ProfileIntroKey].orEmpty()
-        avatarGender = saved[ProfileAvatarGenderKey] ?: "female"
-        avatarStyle = saved[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
-        photoUri = saved[ProfilePhotoUriKey]
-        selectedInterests = saved[ProfileInterestsKey]
+        displayName = saved[scopedProfileKey("display_name", connection)].orEmpty()
+        introduction = saved[scopedProfileKey("introduction", connection)].orEmpty()
+        avatarGender = saved[scopedProfileKey("avatar_gender", connection)] ?: "female"
+        avatarStyle = saved[scopedProfileKey("avatar_style", connection)]?.toIntOrNull() ?: 0
+        photoUri = saved[scopedProfileKey("photo_uri", connection)]
+        selectedInterests = saved[scopedProfileKey("interests", connection)]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
-        profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
+        profileVisibility = saved[scopedProfileKey("visibility", connection)] ?: "매칭 회원만"
         profileLoaded = true
     }
 
     LaunchedEffect(profileLoaded, displayName, introduction, avatarGender, avatarStyle, photoUri, selectedInterests, profileVisibility, seekingRomantic) {
         if (profileLoaded) {
             context.profileDataStore.edit { saved ->
-                saved[ProfileNameKey] = displayName
-                saved[ProfileIntroKey] = introduction
-                saved[ProfileAvatarGenderKey] = avatarGender
-                saved[ProfileAvatarStyleKey] = avatarStyle.toString()
-                if (photoUri == null) saved.remove(ProfilePhotoUriKey) else saved[ProfilePhotoUriKey] = photoUri!!
-                saved[ProfileInterestsKey] = selectedInterests.joinToString("|")
-                saved[ProfileVisibilityKey] = profileVisibility
+                saved[scopedProfileKey("display_name", connection)] = displayName
+                saved[scopedProfileKey("introduction", connection)] = introduction
+                saved[scopedProfileKey("avatar_gender", connection)] = avatarGender
+                saved[scopedProfileKey("avatar_style", connection)] = avatarStyle.toString()
+                if (photoUri == null) saved.remove(scopedProfileKey("photo_uri", connection)) else saved[scopedProfileKey("photo_uri", connection)] = photoUri!!
+                saved[scopedProfileKey("interests", connection)] = selectedInterests.joinToString("|")
+                saved[scopedProfileKey("visibility", connection)] = profileVisibility
             }
         }
     }
