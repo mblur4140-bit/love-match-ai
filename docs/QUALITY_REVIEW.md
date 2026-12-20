@@ -157,3 +157,13 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Explicitly warns that guest records may become inaccessible after sign-out, starting a new guest session, app deletion, app-data clearing, or device change.
 - Explains that an already-registered email cannot currently be merged and tells the user to retain the active guest session rather than signing out.
 - Validation: source review completed; CI pending for commit `0d62ae5`. Actual behavior remains subject to live Supabase and device testing.
+
+
+## 2026-12-20 · Guest sign-out confirmation
+
+- Added a confirmation dialog before sign-out.
+- For anonymous/guest sessions, the dialog explicitly warns that assessment records are tied to the current guest session and may become inaccessible after sign-out.
+- The dialog recommends cancelling and completing email conversion first if the user wants to preserve access to their records.
+- Regular member sign-out uses a concise confirmation.
+- This is a preventive UX safeguard, not a backup or data migration feature. It does not guarantee recovery after sign-out.
+- Validation: CI pending for commit `1bcef32`; manual Android device testing required.
