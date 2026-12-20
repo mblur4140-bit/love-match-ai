@@ -5,6 +5,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 val rewardedAdUnitId = providers.gradleProperty("ADMOB_REWARDED_AD_UNIT_ID").orElse("").get()
+val reportRewardedAdUnitId = providers.gradleProperty("ADMOB_REPORT_REWARDED_AD_UNIT_ID").orElse("").get()
 val productionAdMobAppId = providers.gradleProperty("ADMOB_APP_ID").orElse("").get()
 android {
     namespace = "com.lovematchai"
