@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -566,8 +567,7 @@ private fun NoteThreadDialog(
 
 @Composable
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38))))) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
