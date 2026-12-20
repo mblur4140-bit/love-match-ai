@@ -19,11 +19,16 @@ internal object RelationshipNbtiProgressStore {
     private fun preferences(context: Context) =
         context.getSharedPreferences("relationship_nbti_progress", Context.MODE_PRIVATE)
 
-    private fun key(relationship: RelationshipContext, level: Int) =
-        "progress_${relationship.name.lowercase()}_$level"
+    // Hash the signed-in account identifier so raw email addresses are never stored in preference keys.
+    private fun key(accountScope: String, relationship: RelationshipContext, level: Int): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(accountScope.trim().lowercase().toByteArray(Charsets.UTF_8))
+        val accountHash = digest.take(12).joinToString("") { "%02x".format(it) }
+        return "progress_${accountHash}_${relationship.name.lowercase()}_$level"
+    }
 
-    fun load(context: Context, relationship: RelationshipContext, level: Int): Progress? {
-        val raw = preferences(context).getString(key(relationship, level), null) ?: return null
+    fun load(context: Context, accountScope: String, relationship: RelationshipContext, level: Int): Progress? {
+        val raw = preferences(context).getString(key(accountScope, relationship, level), null) ?: return null
         return runCatching {
             val json = JSONObject(raw)
             val idsJson = json.optJSONArray("questionIds") ?: JSONArray()
@@ -47,6 +52,7 @@ internal object RelationshipNbtiProgressStore {
 
     fun save(
         context: Context,
+        accountScope: String,
         relationship: RelationshipContext,
         level: Int,
         questionIds: List<String>,
@@ -64,10 +70,10 @@ internal object RelationshipNbtiProgressStore {
             .put("answers", answerJson)
             .put("completedLevel", completedLevel.coerceIn(0, 3))
             .put("showResult", showResult)
-        preferences(context).edit().putString(key(relationship, level), json.toString()).apply()
+        preferences(context).edit().putString(key(accountScope, relationship, level), json.toString()).apply()
     }
 
-    fun clear(context: Context, relationship: RelationshipContext, level: Int) {
-        preferences(context).edit().remove(key(relationship, level)).apply()
+    fun clear(context: Context, accountScope: String, relationship: RelationshipContext, level: Int) {
+        preferences(context).edit().remove(key(accountScope, relationship, level)).apply()
     }
 }
