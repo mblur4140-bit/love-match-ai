@@ -186,6 +186,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var nickname by remember { mutableStateOf("") }
     var referralCode by remember { mutableStateOf("") }
     var countryCode by remember { mutableStateOf(defaultCountryCode()) }
+    LaunchedEffect(Unit) { AppLanguage.setCountry(countryCode) }
     var countryMenuExpanded by remember { mutableStateOf(false) }
     var accessToken by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -372,7 +373,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         supportedCountryOptions.forEach { (code, label) ->
                             DropdownMenuItem(
                                 text = { Text(label) },
-                                onClick = { countryCode = code; countryMenuExpanded = false }
+                                onClick = { countryCode = code; AppLanguage.setCountry(code); countryMenuExpanded = false }
                             )
                         }
                     }
