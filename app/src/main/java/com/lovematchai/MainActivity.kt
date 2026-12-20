@@ -2485,13 +2485,11 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
     val stageCount = completedStages.size.coerceIn(0, 15)
     // 검사 단계 보상과 최초 완료 퀘스트 XP를 합산해 캐릭터의 누적 경험치를 계산한다.
     val totalXp = stageCount * 100 + questProgress.totalXp
-    val maxLevel = 100
+    // 레벨 상한 없이 누적 XP 300마다 다음 레벨로 성장한다.
     val xpPerLevel = 300
-    val maxLevelXp = (maxLevel - 1) * xpPerLevel
-    val playerLevel = (totalXp / xpPerLevel + 1).coerceAtMost(maxLevel)
-    val isMaxLevel = totalXp >= maxLevelXp
-    val currentLevelXp = if (isMaxLevel) xpPerLevel else totalXp % xpPerLevel
-    val remainingXp = (xpPerLevel - currentLevelXp).coerceAtLeast(0)
+    val playerLevel = totalXp / xpPerLevel + 1
+    val currentLevelXp = totalXp % xpPerLevel
+    val remainingXp = xpPerLevel - currentLevelXp
     val attributes = listOf(
         Triple("성향 탐지력", listOf("core_1", "core_2", "core_3", "romantic_1", "friendship_1"), "관찰한 성향의 단서를 이해하는 힘"),
         Triple("패턴 감지력", listOf("romantic_1", "romantic_2", "friendship_1", "friendship_2", "workplace_1", "family_1"), "반복되는 행동 흐름을 찾는 힘"),
@@ -2513,7 +2511,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
             }
             LinearProgressIndicator(progress = { currentLevelXp / 300f }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(8.dp)),
                 color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
-            Text(if (isMaxLevel) "최고 레벨 달성 · 새로운 모험 기록은 계속 누적됩니다" else "다음 레벨까지 $remainingXp XP · 검사 + 관계 탐험 퀘스트 성장", color = Color(0xFFD5E0E8), fontSize = 10.sp)
+            Text("다음 레벨까지 $remainingXp XP · 검사 + 관계 탐험 퀘스트 성장", color = Color(0xFFD5E0E8), fontSize = 10.sp)
             Text("완료 퀘스트 ${questProgress.completedQuestIds.size}개 · 퀘스트 XP ${questProgress.totalXp}", color = Color(0xFFB9D9B2), fontSize = 10.sp)
             Divider(color = Color(0xFF536779))
             Text("전문 능력치", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
@@ -2521,7 +2519,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                 val earned = keys.count { it in completedStages }
                 val questKey = when(name) { "성향 탐지력" -> "evidence"; "패턴 감지력" -> "pattern"; "신뢰 판단력" -> "trust"; "공감 이해력" -> "empathy"; "경계 판단력" -> "boundaries"; else -> "insight" }
                 val questPoints = questProgress.attributePoints[questKey] ?: 0
-                val level = (earned + questPoints + 1).coerceAtMost(99)
+                val level = earned + questPoints + 1
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
