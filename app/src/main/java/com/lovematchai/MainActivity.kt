@@ -472,42 +472,18 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun WorldQuickIcon(
-    symbol: String,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    badge: String? = null
-) {
-    Column(
-        modifier = Modifier
-            .width(39.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) Color(0xFF51436D) else Color(0x332F2944))
-            .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(1.dp)
-    ) {
+private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onClick: () -> Unit, badge: String? = null) {
+    Column(Modifier.width(34.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp)) {
         Box {
-            Text(symbol, fontSize = 17.sp, color = Color(0xFFFFD6A5))
-            if (!badge.isNullOrBlank()) {
-                Surface(
-                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-3).dp),
-                    shape = RoundedCornerShape(50),
-                    color = Color(0xFFE85D5D)
-                ) {
-                    Text(badge, modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp), color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                }
+            Text(symbol, fontSize = 23.sp, color = if (selected) Color(0xFFFFE5A6) else Color.White)
+            if (!badge.isNullOrBlank()) Surface(Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-3).dp),
+                shape = RoundedCornerShape(50), color = Color(0xFFE74755)) {
+                Text(badge, Modifier.padding(horizontal = 4.dp, vertical = 1.dp), color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
-        Text(
-            appText(label),
-            color = if (selected) Color(0xFFFFD6A5) else Color(0xFFE5D9EE),
-            fontSize = 8.sp,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-            maxLines = 1
-        )
+        Text(appText(label), color = Color(0xFFFFF3D7), fontSize = 7.sp,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
     }
 }
 
@@ -588,11 +564,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         Text("LOVE MATCH WORLD", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
                         Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 10.sp, maxLines = 1)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        WorldQuickIcon("✉", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
-                        WorldQuickIcon("🎧", "고객센터", selectedTab == 4, { playGameSound(); selectedTab = 4 }, if (unreadSupportCount > 0) if (unreadSupportCount > 99) "99+" else unreadSupportCount.toString() else null)
-                        if (isAdmin) WorldQuickIcon("♛", "관리자", selectedTab == 7, { playGameSound(); selectedTab = 7 })
+                        WorldQuickIcon("✉️", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
+                        WorldQuickIcon("🎒", "가방", selectedTab == 11, { playGameSound(); selectedTab = 11 })
+                        WorldQuickIcon("🧑‍🚀", "캐릭터", selectedTab == 3, { playGameSound(); selectedTab = 3 })
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
                         Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 17.sp)
@@ -627,10 +603,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     Triple(0, "⌂", "홈"),
                                     Triple(1, "✦", "탐험"),
                                     Triple(2, "♡", "관계망"),
-                                    Triple(3, "♙", "내 캐릭터"),
                                     Triple(4, "☏", "도움말"),
-                                    Triple(9, "🎁", "출석"),
-                                    Triple(11, "🎒", "가방")
+                                    Triple(9, "🎁", "출석")
                                 )
                                 destinations.forEach { (tab, symbol, label) ->
                                     val selected = selectedTab == tab
@@ -2650,6 +2624,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 }
             }
         }
+        item { CharacterGrowthStatsPanel(completedAssessmentStages) }
         if (AppFeatureFlags.pointsAdsEnabled) item { PointWalletCard(connection) }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -2678,6 +2653,68 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 }
 
 
+
+@Composable
+private fun CharacterGrowthStatsPanel(completedStages: Set<String>) {
+    val stageCount = completedStages.size.coerceIn(0, 15)
+    // 퀘스트 XP 연결 전에는 실제 완료된 검사 단계만 초기 성장 기록으로 반영한다.
+    val totalXp = stageCount * 100
+    val playerLevel = (totalXp / 300 + 1).coerceAtMost(100)
+    val currentLevelXp = totalXp % 300
+    val attributes = listOf(
+        Triple("성향 탐지력", listOf("core_1", "core_2", "core_3", "romantic_1", "friendship_1"), "관찰한 성향의 단서를 이해하는 힘"),
+        Triple("패턴 감지력", listOf("romantic_1", "romantic_2", "friendship_1", "friendship_2", "workplace_1", "family_1"), "반복되는 행동 흐름을 찾는 힘"),
+        Triple("신뢰 판단력", listOf("romantic_2", "friendship_2", "workplace_2", "family_2"), "말과 행동의 일관성을 살피는 힘"),
+        Triple("공감 이해력", listOf("romantic_1", "friendship_1", "family_1", "family_2", "core_2"), "다른 관점과 감정을 이해하는 힘"),
+        Triple("경계 판단력", listOf("romantic_3", "friendship_3", "workplace_2", "family_3"), "서로 존중하는 관계의 선을 이해하는 힘"),
+        Triple("관계 통찰력", listOf("core_3", "romantic_3", "friendship_3", "workplace_3", "family_3"), "여러 단서를 종합해 관계를 바라보는 힘")
+    )
+    val mastery = listOf("가족" to "family", "연인" to "romantic", "친구" to "friendship", "직장" to "workplace")
+    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF263B50)),
+        border = BorderStroke(1.dp, Color(0xFFB99B70))) {
+        Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("ADVENTURER STATUS", color = Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text("모험가 레벨  Lv.$playerLevel", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Text("✦ $totalXp XP", color = Color(0xFFFFE2A8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+            LinearProgressIndicator(progress = { currentLevelXp / 300f }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(8.dp)),
+                color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
+            Text("다음 레벨까지 ${300 - currentLevelXp} XP · 검사 완료 단계 기반 성장 기록", color = Color(0xFFD5E0E8), fontSize = 10.sp)
+            Divider(color = Color(0xFF536779))
+            Text("전문 능력치", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            attributes.forEach { (name, keys, description) ->
+                val earned = keys.count { it in completedStages }
+                val level = (earned + 1).coerceAtMost(10)
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Text("Lv.$level", color = Color(0xFFFFD99C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                    Text(description, color = Color(0xFFC6D4DF), fontSize = 10.sp)
+                    LinearProgressIndicator(progress = { (earned % 5) / 5f }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(5.dp)),
+                        color = Color(0xFFB9D9B2), trackColor = Color(0xFF52677A))
+                }
+            }
+            Divider(color = Color(0xFF536779))
+            Text("관계별 숙련도", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            mastery.forEach { (label, key) ->
+                val count = (1..3).count { "${key}_${it}" in completedStages }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, color = Color.White, fontSize = 12.sp, modifier = Modifier.width(45.dp))
+                    LinearProgressIndicator(progress = { count / 3f }, modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)),
+                        color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
+                    Text("Lv.${count + 1}", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
+                }
+            }
+            Text("현재 수치는 완료한 검사 단계로 산출한 초기 표시입니다. 퀘스트 경험치와 48개 세부 능력치 성장 시스템은 별도 구현이 필요합니다.",
+                color = Color(0xFFC6D4DF), fontSize = 10.sp, lineHeight = 15.sp)
+        }
+    }
+}
 
 private suspend fun loadCompletedCharacterStageCount(context: Context, accessToken: String): Int {
     val earned = mutableSetOf<String>()
