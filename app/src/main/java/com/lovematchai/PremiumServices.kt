@@ -183,7 +183,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                             Text(benefit, color = Ink.copy(alpha = .76f), fontSize = 11.sp, lineHeight = 16.sp)
                         }
                     }
-                    HorizontalDivider(color = LoveUi.Outline)
+                    Divider(color = LoveUi.Outline)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(spec.priceLabel, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
