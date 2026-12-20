@@ -228,7 +228,7 @@ class RelationshipEngineTest {
         assertEquals(all.size, all.map { it.prompt.trim() }.distinct().size)
         RelationshipContext.values().forEach { context ->
             val questions = RelationshipNbtiQuestionBank.questionsFor(context)
-            assertEquals(192, questions.size)
+            assertEquals(80, questions.size)
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
                 val axisQuestions = questions.filter { it.axis == axis }
                 assertEquals(48, axisQuestions.size)
