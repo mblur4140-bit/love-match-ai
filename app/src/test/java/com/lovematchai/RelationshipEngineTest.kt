@@ -155,6 +155,9 @@ class RelationshipEngineTest {
         assertEquals('?', partial.type[1])
         assertEquals(2, partial.answeredCount)
         assertTrue(RomanticMbtiEngine.topThreeTypes(partial).isEmpty())
+        val invalidNuance = MbtiNuanceEngine.analyze(mapOf("ei1" to 99))
+        assertEquals(0, invalidNuance.axes.first().answeredCount)
+        assertEquals("응답 더 필요", invalidNuance.axes.first().pattern)
 
         val coreQuestions = LoveDnaEngine.questionsForDepth(2)
         val oneCoreAnswer = LoveDnaEngine.buildReport(
