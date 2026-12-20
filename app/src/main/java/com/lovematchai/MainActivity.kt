@@ -498,9 +498,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     text = { Text(appText("광고 개인정보 설정")) },
                                     onClick = {
                                         utilityMenuExpanded = false
-                                        (context as? android.app.Activity)?.let { activity ->
-                                            AdsConsentManager.showPrivacyOptions(activity)
-                                        }
+                                        AdsConsentManager.showPrivacyOptions(context)
                                     }
                                 )
                             }
