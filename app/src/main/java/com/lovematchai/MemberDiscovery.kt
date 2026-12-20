@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -126,8 +127,9 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
             Modifier.fillMaxWidth().padding(20.dp),
@@ -135,17 +137,18 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         ) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    color = Color(0xFF51436D),
+                    contentColor = Color(0xFFFFD6A5),
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(appText("♡"), Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = Color(0xFFFFD6A5),
                         style = MaterialTheme.typography.headlineSmall)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText("마음이 닿을 수 있는 사람들"), style = MaterialTheme.typography.titleLarge)
-                    Text(appText("회원 둘러보기 · 서로의 선택을 존중해요"), style = MaterialTheme.typography.bodySmall)
+                    Text(appText("마음이 닿을 수 있는 사람들"), style = MaterialTheme.typography.titleLarge, color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                    Text(appText("회원 둘러보기 · 서로의 선택을 존중해요"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
                 }
             }
             Text(appText("내가 원하는 최소 궁합 점수"), style = MaterialTheme.typography.titleSmall)
