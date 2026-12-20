@@ -117,14 +117,23 @@ private val CharacterLevelTitleRewards = listOf(
     75 to "운명의 개척자",
     100 to "영원의 모험가",
     150 to "별들의 전설",
-    200 to "세계의 창조자"
+    200 to "세계의 창조자",
+    300 to "은하의 수호자",
+    500 to "시간을 걷는 현자",
+    750 to "운명의 설계자",
+    1000 to "무한한 별의 전설"
 )
 private val CharacterAppearanceRewards = listOf(
     Triple(10, "별빛 머리장식", "✨"),
     Triple(25, "숲의 꽃관", "🌸"),
     Triple(40, "달빛 오라", "🌙"),
     Triple(60, "인연의 날개", "🪽"),
-    Triple(100, "은하의 왕관", "👑")
+    Triple(100, "은하의 왕관", "👑"),
+    Triple(150, "은하수 망토", "🌌"),
+    Triple(200, "별의 정령 날개", "🦋"),
+    Triple(300, "오로라 왕관", "💫"),
+    Triple(500, "영원의 별빛 오라", "🔮"),
+    Triple(1000, "우주의 수호자 장식", "🪄")
 )
 private val ClaimedAppearanceKey = stringPreferencesKey("claimed_character_appearances")
 private val EquippedAppearanceKey = stringPreferencesKey("equipped_character_appearance")
