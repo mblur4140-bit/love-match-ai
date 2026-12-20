@@ -327,7 +327,7 @@ private fun NoteThreadDialog(
                         color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Text(thread.partnerName.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                            Text(thread.partnerName.take(1), color = LoveUi.LavenderInk, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -410,11 +410,11 @@ private fun NoteThreadDialog(
                                             bottomEnd = if (mine) 5.dp else 18.dp
                                         ),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                                            containerColor = if (mine) LoveUi.RoseSoft else LoveUi.Lavender
                                         )
                                     ) {
                                         Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            Text(note.body, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                                            Text(note.body, color = LoveUi.Ink, style = MaterialTheme.typography.bodyLarge)
                                             Text(note.createdAt.replace("T", " ").take(16), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
