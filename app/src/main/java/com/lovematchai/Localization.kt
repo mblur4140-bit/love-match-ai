@@ -343,7 +343,13 @@ private val japanese = mapOf(
     "연인 관계" to "恋人関係",
     "친구 관계" to "友人関係",
     "직장 관계" to "職場関係",
-    "가족 관계" to "家族関係"
+    "가족 관계" to "家族関係",
+    "← 홈" to "← ホーム",
+    "그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 돌아보는 가벼운 탐색이에요." to "相手を評価する検査ではなく、自分が観察した様子を振り返るための簡単な探索です。",
+    "관찰 질문 시작하기" to "観察の質問を始める",
+    "최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요. 답하지 않은 질문은 결과 계산에서 제외됩니다." to "8問以上、4つの各項目で少なくとも1問に回答してください。未回答の質問は結果に含まれません。",
+    "함께 고려할 유형: " to "あわせて考えたいタイプ：",
+    "상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요." to "相手がLOVE MATCH AIの検査を完了し、結果コードの共有に同意した場合のみ入力してください。"
 )
 
 private val traditionalChinese = mapOf(
@@ -385,7 +391,13 @@ private val traditionalChinese = mapOf(
     "연인 관계" to "伴侶關係",
     "친구 관계" to "朋友關係",
     "직장 관계" to "職場關係",
-    "가족 관계" to "家庭關係"
+    "가족 관계" to "家庭關係",
+    "← 홈" to "← 首頁",
+    "그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 돌아보는 가벼운 탐색이에요." to "這不是評斷對方的測驗，而是輕鬆回顧自己觀察到的行為。",
+    "관찰 질문 시작하기" to "開始觀察問題",
+    "최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요. 답하지 않은 질문은 결과 계산에서 제외됩니다." to "至少回答 8 題，且四個面向各至少回答 1 題。未回答的題目不會納入結果。",
+    "함께 고려할 유형: " to "也可參考的類型：",
+    "상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요." to "只有在對方完成 LOVE MATCH AI 測驗並同意分享結果代碼時，才能輸入。"
 )
 
 internal fun appText(source: String): String {
@@ -398,18 +410,26 @@ internal fun appText(source: String): String {
                 "$count unread announcements"
             source.startsWith("광고 보고 ") && source.endsWith("P 적립하기") ->
                 "Watch an ad to earn $count points"
+            source.startsWith("새 답변 ") && source.endsWith("개") ->
+                "$count new replies"
+            source.startsWith("질문 ") && source.contains(" · 답변 ") ->
+                "Question $count · answered"
             else -> english[source] ?: source
         }
         "ja" -> when {
             source.startsWith("새 답변 ") -> "${count}件の新しい返信"
             source.startsWith("읽지 않은 공지 ") -> "${count}件の未読のお知らせ"
             source.startsWith("광고 보고 ") -> "広告を見て${count}ポイントを獲得"
+            source.startsWith("새 답변 ") -> "${count}件の新しい返信"
+            source.startsWith("질문 ") -> "質問：${count} · 回答済み"
             else -> japanese[source] ?: english[source] ?: source
         }
         "zh" -> when {
             source.startsWith("새 답변 ") -> "${count} 則新回覆"
             source.startsWith("읽지 않은 공지 ") -> "${count} 則未讀公告"
             source.startsWith("광고 보고 ") -> "觀看廣告可獲得 ${count} 點"
+            source.startsWith("새 답변 ") -> "${count} 則新回覆"
+            source.startsWith("질문 ") -> "問題：${count} · 已回答"
             else -> traditionalChinese[source] ?: english[source] ?: source
         }
         else -> source
