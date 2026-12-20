@@ -458,7 +458,7 @@ private val japanese = mapOf(
     "프로필 꾸미기" to "プロフィールをカスタマイズ",
     "닫기" to "閉じる",
     "확인 중..." to "確認中..."
-
+)
 
 private val traditionalChinese = mapOf(
     "로그인" to "登入",
@@ -560,7 +560,7 @@ private val traditionalChinese = mapOf(
     "프로필 꾸미기" to "個人檔案美化",
     "닫기" to "關閉",
     "확인 중..." to "確認中..."
-
+)
 
 internal fun appText(source: String): String = when (AppLanguage.language) {
     "en" -> when {
