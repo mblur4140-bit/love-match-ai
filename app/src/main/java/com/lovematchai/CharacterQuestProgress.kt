@@ -26,12 +26,12 @@ internal object CharacterQuestProgressStore {
             Progress(j.optInt("xp").coerceAtLeast(0),ids,map("attrs"),map("realms"))
         }.getOrDefault(Progress(0,emptySet(),emptyMap(),emptyMap()))
     }
-    fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean):Progress {
+    fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true):Progress {
         val k=key(token)?:return load(context,token); val old=load(context,token)
         if(quest in old.completedQuestIds)return old
         val xp=60+if(bonus)20 else 0
-        val attrs=old.attributePoints.toMutableMap().apply { this[attribute]=(this[attribute]?:0)+1 }
-        val realms=old.realmPoints.toMutableMap().apply { this[realm]=(this[realm]?:0)+1 }
+        val attrs=old.attributePoints.toMutableMap().apply { if(score)this[attribute]=(this[attribute]?:0)+1 }
+        val realms=old.realmPoints.toMutableMap().apply { if(score)this[realm]=(this[realm]?:0)+1 }
         fun obj(m:Map<String,Int>)=JSONObject().apply { m.forEach{(x,v)->put(x,v)} }
         val j=JSONObject().put("xp",old.totalXp+xp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms))
         context.getSharedPreferences("love_match_rpg",Context.MODE_PRIVATE).edit().putString(k,j.toString()).apply()
