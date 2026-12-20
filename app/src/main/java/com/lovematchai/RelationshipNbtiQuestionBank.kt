@@ -2,7 +2,7 @@ package com.lovematchai
 
 /**
  * Relationship-specific NBTI question bank.
- * Each context has 80 authored prompts (20 per axis). Level 3 uses the full authored bank.
+ * Each context has 96 authored prompts (24 per axis). Level 3 uses the remaining authored bank.
  * This is a reflective self-understanding tool, not a clinical or official MBTI instrument.
  */
 object RelationshipNbtiQuestionBank {
@@ -356,6 +356,116 @@ object RelationshipNbtiQuestionBank {
         )
     )
 
+
+    // Newly authored prompts extend each relationship context without reusing
+    // generic scenario prefixes. Each item is written for its own axis and context.
+    private val additionalPrompts = mapOf(
+        RelationshipContext.ROMANTIC to mapOf(
+            "EI" to listOf(
+                "연인과 중요한 이야기를 나눈 뒤 생각을 정리하는 데 혼자 있는 시간이 필요한가요?",
+                "둘이 함께하는 모임에서 여러 사람과 자연스럽게 대화하는 편인가요?",
+                "연인과 새로운 경험을 한 뒤 누군가에게 이야기하며 즐거움을 키우나요?",
+                "데이트 중 대화가 많지 않아도 함께 있는 것만으로 편안한가요?"
+            ),
+            "SN" to listOf(
+                "연인의 새로운 생각을 들으면 실제 적용 사례와 앞으로의 확장 가능성 중 무엇을 먼저 떠올리나요?",
+                "함께 물건을 고를 때 사용 경험과 제품이 가진 새로운 가능성 중 무엇을 더 살피나요?",
+                "관계에서 변화가 생기면 눈에 보이는 행동의 변화와 그 변화가 뜻하는 방향 중 무엇을 먼저 생각하나요?",
+                "연인이 어떤 경험을 설명할 때 구체적인 과정과 전체적인 의미 중 무엇을 더 궁금해하나요?"
+            ),
+            "TF" to listOf(
+                "두 사람의 의견이 다를 때 결론의 논리성과 서로가 받아들일 수 있는 과정 중 무엇을 더 우선하나요?",
+                "연인의 실수를 이야기할 때 재발을 막을 기준과 상대가 느낄 부담 중 무엇을 먼저 고려하나요?",
+                "공동 결정을 내릴 때 같은 원칙을 적용하는 것과 각자의 상황을 반영하는 것 중 무엇이 더 공정하다고 느끼나요?",
+                "연인에게 불편한 사실을 전해야 할 때 정확한 전달과 상대가 받아들일 수 있는 표현 중 무엇을 먼저 다듬나요?"
+            ),
+            "JP" to listOf(
+                "데이트 장소가 정해지지 않았을 때 미리 후보를 정해두는 편인가요, 당일 기분에 따라 고르는 편인가요?",
+                "함께 맡은 일을 진행할 때 완료 기준을 먼저 정해두는 편인가요?",
+                "여행 중 예상보다 시간이 남으면 미리 정한 다음 일정대로 움직이나요, 새 계획을 찾아보나요?",
+                "공동 생활에서 반복되는 일을 정해진 주기로 처리하는 것이 편안한가요?"
+            )
+        ),
+        RelationshipContext.FRIENDSHIP to mapOf(
+            "EI" to listOf(
+                "친구와 중요한 결정을 이야기할 때 대화하는 동안 생각이 정리되는 편인가요?",
+                "친구 모임에서 새로운 사람을 소개받으면 먼저 말을 건네는 편인가요?",
+                "친구와 오랜 시간을 보낸 다음 혼자 조용히 쉬어야 활력이 회복되나요?",
+                "친구와 함께하는 활동에서 사람들과 의견을 주고받는 시간이 즐거운가요?"
+            ),
+            "SN" to listOf(
+                "친구가 새로운 아이디어를 말하면 실제로 가능한 첫 단계와 더 넓게 발전할 방향 중 무엇을 먼저 생각하나요?",
+                "친구와 경험을 나눌 때 구체적인 순서와 그 경험에서 얻은 교훈 중 무엇을 더 자세히 말하나요?",
+                "친구가 문제를 설명하면 눈앞의 사례와 여러 상황에 반복되는 공통점 중 무엇을 먼저 찾나요?",
+                "새로운 활동을 배울 때 직접 해보며 익히는 것과 전체 원리를 먼저 이해하는 것 중 무엇이 편한가요?"
+            ),
+            "TF" to listOf(
+                "친구에게 어려운 부탁을 거절해야 할 때 내 사정을 분명히 설명하는 것과 상대의 실망을 줄이는 것 중 무엇을 먼저 생각하나요?",
+                "친구들 사이에 오해가 생기면 서로의 주장에 담긴 근거와 감정을 각각 확인하는 편인가요?",
+                "함께 정한 규칙이 누군가에게 불편해졌다면 원래 기준을 유지하는 것과 사정을 반영해 바꾸는 것 중 무엇을 우선하나요?",
+                "친구의 고민에 의견을 보탤 때 현실적인 판단과 정서적인 지지 중 어느 쪽을 먼저 제공하나요?"
+            ),
+            "JP" to listOf(
+                "친구들과 여행을 준비할 때 예약과 이동 계획을 미리 마치는 편인가요?",
+                "친구와 함께하는 취미 활동은 정기적인 일정으로 정해두는 것이 편한가요?",
+                "모임에서 결정할 일이 남아 있으면 선택 기준과 결정 시점을 정하고 싶나요?",
+                "친구들과 하루를 보낼 때 세부 일정을 정하기보다 선택할 여지를 남겨두는 편인가요?"
+            )
+        ),
+        RelationshipContext.WORKPLACE to mapOf(
+            "EI" to listOf(
+                "업무 아이디어를 발전시킬 때 동료와 의견을 주고받는 과정이 도움이 되나요?",
+                "회의가 끝난 뒤 논의 내용을 혼자 정리할 시간이 있어야 편안한가요?",
+                "새로운 동료와 협업을 시작할 때 먼저 대화를 열어 관계를 만드는 편인가요?",
+                "집중 업무 중간에 동료와 짧게 의견을 나누면 다시 활력이 생기나요?"
+            ),
+            "SN" to listOf(
+                "업무 문제를 인수인계받으면 실제 발생 사례와 문제의 구조적 원인 중 무엇을 먼저 확인하나요?",
+                "새로운 업무 절차를 제안할 때 기존 자료에서 확인된 결과와 앞으로 개선될 가능성 중 무엇을 더 강조하나요?",
+                "성과를 검토할 때 개별 작업의 구체적인 결과와 여러 지표에 나타난 전체 추세 중 무엇을 먼저 살피나요?",
+                "업무 목표가 모호하면 완료된 결과의 예시와 목표가 지향하는 큰 방향 중 무엇을 먼저 요청하나요?"
+            ),
+            "TF" to listOf(
+                "동료의 업무 방식이 나와 달라도 결과가 좋다면 방식의 차이와 결과의 타당성 중 무엇을 더 중시하나요?",
+                "팀의 성과를 평가할 때 개인별 산출물과 구성원 간 협력 과정 중 무엇을 더 중요하게 보나요?",
+                "업무상 실수를 바로잡을 때 동일한 기준의 적용과 당사자의 상황을 고려한 지원 중 무엇을 먼저 검토하나요?",
+                "팀 내 갈등을 조정할 때 합리적인 결론과 구성원들이 납득하는 과정 중 무엇을 더 우선하나요?"
+            ),
+            "JP" to listOf(
+                "하루 업무가 끝날 때 다음 날의 우선순위를 미리 정리해두는 편인가요?",
+                "업무 요청의 세부 내용이 확정되지 않아도 가능한 선택지를 열어두고 시작하는 편인가요?",
+                "프로젝트를 맡으면 중간 점검일과 최종 완료일을 먼저 정하는 편인가요?",
+                "예상 밖의 요청이 들어오면 기존 일정의 빈틈을 활용해 유연하게 처리하나요?"
+            )
+        ),
+        RelationshipContext.FAMILY to mapOf(
+            "EI" to listOf(
+                "가족과 중요한 결정을 의논하면 생각이 더 명확해지는 편인가요?",
+                "가족 모임에서 여러 구성원과 두루 대화를 나누는 것이 자연스러운가요?",
+                "가족과 긴 대화를 나눈 뒤 혼자 생각을 정리할 시간이 필요한가요?",
+                "가족과 함께하는 활동에서 먼저 의견을 내고 분위기를 이끄는 편인가요?"
+            ),
+            "SN" to listOf(
+                "가족의 생활 문제를 들으면 구체적인 사례와 그 문제의 장기적인 흐름 중 무엇을 먼저 살피나요?",
+                "가족의 새로운 계획을 검토할 때 실제 필요한 준비와 앞으로 열릴 가능성 중 무엇을 더 먼저 생각하나요?",
+                "가족과 추억을 나눌 때 있었던 일의 세부 장면과 그 경험이 남긴 의미 중 무엇을 더 강조하나요?",
+                "집안의 불편을 개선할 때 이미 효과가 확인된 방법과 새로운 해결 방안 중 무엇을 먼저 시도하나요?"
+            ),
+            "TF" to listOf(
+                "가족의 의견에 동의하지 않을 때 논리적인 이유를 설명하는 것과 상대의 마음을 먼저 이해하는 것 중 무엇을 우선하나요?",
+                "가족 구성원에게 책임을 나눌 때 동일한 기준과 각자의 여건 중 무엇을 더 중요하게 고려하나요?",
+                "가족 간 갈등에서 잘잘못을 가리는 것과 서로 납득할 해결 과정을 만드는 것 중 무엇을 먼저 생각하나요?",
+                "가족에게 현실적인 조언을 할 때 정확한 판단과 정서적인 지지 중 무엇을 먼저 전하나요?"
+            ),
+            "JP" to listOf(
+                "가족의 한 달 일정을 미리 정리해두면 마음이 편안한가요?",
+                "가족과 보내는 휴일에 계획하지 않은 제안이 생기면 일정을 바꾸기 쉬운가요?",
+                "집안의 큰일을 시작하기 전에 필요한 순서와 역할을 정해두는 편인가요?",
+                "가족 공동 계획은 세부 일정을 미리 확정하기보다 진행하며 조정하는 편인가요?"
+            )
+        )
+    )
+
     val allQuestions: Map<RelationshipContext, List<MbtiQuestion>> by lazy {
         RelationshipContext.values().associateWith { context ->
             val base = if (context == RelationshipContext.ROMANTIC) RomanticMbtiEngine.questions else emptyList()
@@ -371,16 +481,26 @@ object RelationshipNbtiQuestionBank {
                     )
                 }
             }
-            val original = base + extras
+            val additional = additionalPrompts.getValue(context).flatMap { (axis, prompts) ->
+                val labels = axisLabels.getValue(axis)
+                prompts.mapIndexed { index, prompt ->
+                    MbtiQuestion(
+                        id = "nbti_${context.name.lowercase()}_${axis.lowercase()}_extra_${index + 1}",
+                        axis = axis,
+                        prompt = prompt,
+                        leftLabel = labels.first,
+                        rightLabel = labels.second
+                    )
+                }
+            }
+            val original = base + extras + additional
             original.also { questions ->
-                // Keep only complete, axis-authored prompts. Automatically prefixing
-                // unrelated scenarios created superficial variants that could mismatch
-                // the question being measured.
-                check(questions.size == 80) { "${context.label}: expected 80 authored questions, found ${questions.size}" }
+                // Every prompt is authored for its own relationship context and axis.
+                check(questions.size == 96) { "${context.label}: expected 96 authored questions, found ${questions.size}" }
                 check(questions.map { it.id }.distinct().size == questions.size) { "Duplicate NBTI question IDs in ${context.name}" }
                 check(questions.map { it.prompt.trim() }.distinct().size == questions.size) { "Duplicate NBTI prompts in ${context.name}" }
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                    check(questions.count { it.axis == axis } == 20) { "${context.name}/$axis must contain 20 authored prompts" }
+                    check(questions.count { it.axis == axis } == 24) { "${context.name}/$axis must contain 20 authored prompts" }
                 }
             }
         }
@@ -392,7 +512,7 @@ object RelationshipNbtiQuestionBank {
     fun questionsForLevel(level: Int): Int = when (level) {
         0 -> 16
         1 -> 32
-        2 -> 32
+        2 -> 48
         else -> throw IllegalArgumentException("NBTI level must be 0, 1, or 2")
     }
 
