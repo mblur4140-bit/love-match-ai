@@ -225,6 +225,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
         answers.clear()
         current = 0
         result = null
+        sharedActualType = ""
         started = true
     }
     Column(
@@ -359,7 +360,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("💌 상대에게 결과 공유하고 직접 검사 초대하기") }
-                Button(onClick = { started = false; result = null; answers.clear() }, modifier = Modifier.fillMaxWidth()) { Text("다른 사람 / 다른 관계로 다시 추측하기") }
+                Button(onClick = { started = false; result = null; answers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text("다른 사람 / 다른 관계로 다시 추측하기") }
             }
         }
     }
