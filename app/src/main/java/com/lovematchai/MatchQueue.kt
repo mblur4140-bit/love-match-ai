@@ -186,7 +186,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(if (enabled) "자동 매칭 켜짐" else "자동 매칭 꺼짐", fontWeight = FontWeight.Bold)
+                    Text(appText(if (enabled) "자동 매칭 켜짐" else "자동 매칭 꺼짐"), fontWeight = FontWeight.Bold)
                     Text(appText("언제든지 중지하거나 다시 시작할 수 있어요."), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -232,7 +232,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                         } finally { loading = false }
                     }
                 }
-            ) { Text(if (loading) "저장 중..." else "매칭 조건 저장 및 확인") }
+            ) { Text(appText(if (loading) "저장 중..." else "매칭 조건 저장 및 확인")) }
             if (introductions.isNotEmpty()) {
                 Divider(color = MaterialTheme.colorScheme.outlineVariant)
                 Text(appText("나에게 도착한 인연 소개"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
@@ -308,7 +308,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(appText(status), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(appText("궁합 점수는 상호 검사 결과의 참고 지표이며, 상대방의 비공개 답변이나 정확한 대기 순번은 공개하지 않습니다."),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
