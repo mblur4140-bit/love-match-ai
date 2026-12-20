@@ -173,9 +173,9 @@ fun MatchQueueCard(connection: SupabaseConnection) {
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(14.dp)) {
+                Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(16.dp)) {
                     Text(appText("✦"), Modifier.padding(horizontal = 13.dp, vertical = 9.dp), style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        color = LoveUi.LavenderInk)
                 }
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -186,7 +186,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText(if (enabled) "자동 매칭 켜짐" else "자동 매칭 꺼짐"), fontWeight = FontWeight.Bold)
+                    Text(appText(if (enabled) "자동 매칭 켜짐" else "자동 매칭 꺼짐"), fontWeight = FontWeight.Bold, color = if (enabled) LoveUi.Success else LoveUi.Muted)
                     Text(appText("언제든지 중지하거나 다시 시작할 수 있어요."), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -281,7 +281,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                 }
             }
             if (loaded && enabled) {
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(16.dp)) {
+                Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("내 조건에 맞는 후보"), style = MaterialTheme.typography.labelLarge)
                         Text(appText("${eligibleCount}명"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold,
