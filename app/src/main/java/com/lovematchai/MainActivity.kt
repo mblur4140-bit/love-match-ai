@@ -433,6 +433,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         LaunchedEffect(connection.accessToken) {
             AppFeatureFlags.beginSession()
+            runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
             AppFeatureFlags.setAdminSession(isAdmin)
             if (!isAdmin && selectedTab == 7) selectedTab = 0
@@ -1776,7 +1777,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 }
             }
         }
-        item { PointWalletCard(connection) }
+        if (AppFeatureFlags.pointsAdsEnabled) item { PointWalletCard(connection) }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
