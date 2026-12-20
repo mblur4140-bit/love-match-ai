@@ -643,7 +643,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 }, onInventory = { selectedTab = 11 })
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
@@ -756,273 +756,86 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean, seekingRomantic: Boolean, onGuessOther: () -> Unit) {
-    var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
+private fun HomeScreen(
+    modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit,
+    onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean,
+    seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit
+) {
+    var attendanceMessage by remember { mutableStateOf("오늘의 출석 보물이 기다리고 있어요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     var attendanceRewardOpened by rememberSaveable { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
     Box(modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 30.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(46.dp).background(Color(0xFF6F9478), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                        Text("✦", color = Color(0xFFFFD6A5), fontSize = 28.sp)
-                    }
-                    Spacer(Modifier.width(11.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("LOVE MATCH WORLD", color = Color(0xFF29483C), fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                        Text(when (WorldThemeState.selectedId) { "garden" -> "꽃잎 사이에서 만나는 나와 우리의 이야기"; "moon" -> "달빛 아래 별자리로 이어지는 우리의 이야기"; else -> "마법의 숲에서 만나는 나와 우리의 이야기" }, color = LoveUi.Muted, fontSize = 12.sp)
-                    }
-                    Surface(color = Color(0xFF547D69), shape = RoundedCornerShape(50.dp)) {
-                        Text("✧ 마음 탐험", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = Color(0xFFFFF0C9), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
+        Column(Modifier.fillMaxSize().padding(horizontal = 15.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("✦ LOVE MATCH WORLD", color = Color(0xFFFFF1CE), fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text("마음의 숲에서 시작되는 작은 모험", color = Color(0xFFE1EBD7), fontSize = 11.sp)
+                }
+                Spacer(Modifier.weight(1f))
+                Surface(color = Color(0xFF2D4B3B).copy(alpha=.82f), shape = RoundedCornerShape(50.dp), border = BorderStroke(1.dp, Color(0xFFFFD98C).copy(alpha=.5f))) {
+                    Text("✧ 모험가", Modifier.padding(horizontal=10.dp, vertical=6.dp), color=Color(0xFFFFE7B2), fontSize=10.sp, fontWeight=FontWeight.Bold)
                 }
             }
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(30.dp),
-                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
-                ) {
-                    Box(Modifier.fillMaxWidth().padding(20.dp)) {
-                        Text("✦     ·       ✧          ·", Modifier.align(Alignment.TopEnd), color = Color(0xFFFFD6A5), fontSize = 17.sp)
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(50.dp)) {
-                                Text("A LITTLE JOURNEY OF THE HEART", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = LoveUi.Ink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(when (WorldThemeState.selectedId) { "garden" -> "꽃잎이 머무는\n인연의 정원으로"; "moon" -> "달빛 별자리 아래\n마음의 문을 열어요"; else -> "마법의 숲에서\n마음의 문을 열어요" }, color = LoveUi.Ink, fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text(when (WorldThemeState.selectedId) { "garden" -> "따스한 햇살과 꽃향기를 따라\n나와 소중한 사람을 알아가요."; "moon" -> "고요한 호수와 별빛을 따라\n나와 소중한 사람을 알아가요."; else -> "작은 별빛을 따라가며\n나와 소중한 사람을 알아가요." }, color = LoveUi.Muted, fontSize = 14.sp, lineHeight = 21.sp)
-                                }
-                                Box(Modifier.size(94.dp).background(LoveUi.RoseAccent, RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
-                                    IllustratedCharacter(false)
-                                }
-                            }
-                            Button(
-                                onClick = onStart,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(17.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = LoveUi.RoseDark, contentColor = Color.White),
-                                contentPadding = PaddingValues(vertical = 14.dp)
-                            ) {
-                                Text(when (WorldThemeState.selectedId) { "garden" -> "정원 산책 시작하기"; "moon" -> "별빛 여행 시작하기"; else -> "숲속 모험 시작하기" }, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                                Spacer(Modifier.width(8.dp))
-                                Text("✦", fontSize = 17.sp)
-                            }
-                        }
-                    }
+            Column(horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Text("🌟", fontSize=28.sp)
+                Text(when(WorldThemeState.selectedId) { "garden" -> "인연의 정원으로"; "moon" -> "별빛 아래 마음의 문으로"; else -> "마법의 숲 속 마음의 문으로" },
+                    color=Color(0xFFFFF3D4), fontSize=22.sp, fontWeight=FontWeight.Black)
+                Text("나를 발견하고, 소중한 사람을 이해하는 여정", color=Color(0xFFE4EEDB), fontSize=12.sp)
+                Box(Modifier.padding(top=4.dp).size(112.dp).background(Brush.radialGradient(listOf(Color(0xFFFFE6A7).copy(alpha=.34f), Color(0xFF537A5B).copy(alpha=.3f), Color.Transparent)), androidx.compose.foundation.shape.CircleShape), contentAlignment=Alignment.Center) {
+                    Box(Modifier.size(88.dp).background(Color(0xFF355A45).copy(alpha=.75f), RoundedCornerShape(28.dp)).border(1.dp, Color(0xFFFFE6A7).copy(alpha=.75f), RoundedCornerShape(28.dp)), contentAlignment=Alignment.Center) { IllustratedCharacter(false) }
+                }
+                Text("✧  마음의 모험을 시작해 볼까요?  ✧", color=Color(0xFFFFE8B5), fontSize=11.sp, fontWeight=FontWeight.Bold)
+            }
+            Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                    WorldAdventureMenu("🔮","마음의 연구소","CORE DNA · 나를 발견하기",Color(0xFF4D6952),onStart,Modifier.weight(1f))
+                    WorldAdventureMenu("💗","인연의 성","사랑 · 우정 · 일 · 가족",Color(0xFF77556C),onFindPartner,Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                    WorldAdventureMenu("🧭","상대 마음 탐험","상대 성향을 조심스럽게 살펴봐요",Color(0xFF596783),onGuessOther,Modifier.weight(1f))
+                    WorldAdventureMenu("🎒","모험가의 보물함","모은 검사 리포트 열기",Color(0xFF826744),onInventory,Modifier.weight(1f))
                 }
             }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(when (WorldThemeState.selectedId) { "garden" -> "A GARDEN FULL OF STORIES"; "moon" -> "A SKY FULL OF STORIES"; else -> "A FOREST FULL OF STORIES" }, color = LoveUi.RoseAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
-                    Text(when (WorldThemeState.selectedId) { "garden" -> "인연의 정원에 피어나는 이야기"; "moon" -> "달빛 아래 이어지는 이야기"; else -> "마음의 숲에 숨겨진 이야기" }, color = LoveUi.Ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                    Card(
-                        onClick = onStart,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD))
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("🔮", fontSize = 31.sp)
-                            Spacer(Modifier.width(13.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("나의 본질 · CORE DNA", color = Color(0xFF3D5948), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("나의 기본 성향을 발견하는 첫 번째 관문", color = Color(0xFF6E7968), fontSize = 12.sp)
-                            }
-                            Text("›", color = Color(0xFF8066B0), fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        }
+            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(if(attendanceRewardOpened) "✨ 오늘의 보상 획득 완료" else "🎁 숲의 출석 보물", color=Color(0xFFFFE8B5), fontSize=12.sp, fontWeight=FontWeight.Bold)
+                    Text(attendanceMessage, color=Color(0xFFD9E6D2), fontSize=10.sp, maxLines=2)
+                }
+                Button(onClick={
+                    attendanceScope.launch {
+                        attendanceBusy=true
+                        try {
+                            val result=CloudAdminApi.markAttendance(connection)
+                            val checkedIn=result.optBoolean("checked_in")
+                            attendanceRewardOpened=checkedIn || attendanceRewardOpened
+                            attendanceMessage=if(checkedIn) "+${result.optInt("points_awarded")}P 획득! 내일 다시 찾아와 주세요." else "오늘 보상은 이미 받았어요."
+                        } catch(e:Exception) { attendanceMessage=e.message ?: "출석 처리에 실패했습니다." }
+                        finally { attendanceBusy=false }
                     }
-                    Card(
-                        onClick = onStart,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE8E2))
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("💗", fontSize = 31.sp)
-                            Spacer(Modifier.width(13.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("관계 속의 나 · NBTI", color = Color(0xFF69464A), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("사랑 · 우정 · 직장 · 가족 속 나를 알아봐요", color = Color(0xFF80645C), fontSize = 12.sp)
-                            }
-                            Text("›", color = LoveUi.Rose, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    Card(
-                        onClick = onFindPartner,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F0D9))
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("🌿", fontSize = 31.sp)
-                            Spacer(Modifier.width(13.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("관계의 숲 · 관계망", color = Color(0xFF365744), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("소중한 사람들과 더 잘 소통하는 방법", color = Color(0xFF617762), fontSize = 12.sp)
-                            }
-                            Text("›", color = Color(0xFF62885D), fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                }, enabled=!attendanceBusy && !attendanceRewardOpened, colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFD98C),contentColor=Color(0xFF354B3C)), shape=RoundedCornerShape(14.dp), contentPadding=PaddingValues(horizontal=12.dp,vertical=9.dp)) {
+                    Text(if(attendanceBusy) "여는 중…" else if(attendanceRewardOpened) "완료 ✓" else "상자 열기", fontSize=11.sp, fontWeight=FontWeight.ExtraBold)
                 }
             }
-            if (AppFeatureFlags.romanticDiscoveryAvailable && seekingRomantic) item {
-                Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1DF))) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("♡", fontSize = 25.sp, color = Rose)
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("연인 찾기", color = Ink, fontWeight = FontWeight.Bold)
-                            Text("연애 상대 추천을 이용 중이에요.", color = LoveUi.Muted, fontSize = 11.sp)
-                        }
-                        Text("둘러보기 →", color = Rose, fontWeight = FontWeight.Bold)
-                    }
-                }
+            if(showPremium) TextButton(onClick=onPremium) { Text("✦ 프리미엄 성장 기능", color=Color(0xFFFFE7B2), fontSize=11.sp) }
+            Text("사람을 등급 매기지 않고, 서로를 이해하도록 돕습니다.", color=Color.White.copy(alpha=.78f), fontSize=10.sp)
+        }
+    }
+}
+
+@Composable
+private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:Color,onClick:()->Unit,modifier:Modifier=Modifier) {
+    Surface(modifier=modifier.height(76.dp).clickable(onClick=onClick), color=tint.copy(alpha=.88f), shape=RoundedCornerShape(17.dp),
+        border=BorderStroke(1.dp,Color(0xFFFFE4A8).copy(alpha=.55f)), shadowElevation=5.dp) {
+        Row(Modifier.fillMaxSize().padding(horizontal=10.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+            Text(symbol,fontSize=25.sp)
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Text(title,color=Color(0xFFFFF3D5),fontSize=12.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                Text(subtitle,color=Color(0xFFE2E9D8),fontSize=9.sp,lineHeight=12.sp,maxLines=2)
             }
-            item {
-                Card(onClick = onGuessOther, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF9EBD5))) {
-                    Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🧭", fontSize = 30.sp)
-                        Spacer(Modifier.width(13.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("상대방 NBTI 추측하기", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                            Text("잘 모르는 부분은 '잘 모르겠어요'로 남겨도 괜찮아요.", color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
-                        }
-                        Text("›", color = Rose, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-            if (showPremium) item {
-                Card(onClick = onPremium, colors = CardDefaults.cardColors(containerColor = Color(0xFF547D69)), shape = RoundedCornerShape(20.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("✧", color = Color(0xFFFFD6A5), fontSize = 28.sp)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("관계 성장 프리미엄", color = Color.White, fontWeight = FontWeight.ExtraBold)
-                            Text("더 깊은 이해를 위한 확장 기능", color = Color(0xFF587265), fontSize = 12.sp)
-                        }
-                        Text("›", color = Color(0xFFFFD6A5), fontSize = 25.sp)
-                    }
-                }
-            }
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(30.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF344F43)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-                ) {
-                    Box(Modifier.fillMaxWidth().background(
-                        Brush.verticalGradient(listOf(Color(0xFF486A55), Color(0xFF263F37), Color(0xFF1E342F)))
-                    )) {
-                        Text("✦     ·      ✧       ·       ✦", Modifier.align(Alignment.TopEnd).padding(16.dp),
-                            color = Color(0xFFFFD98C), fontSize = 16.sp)
-                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("FOREST ATTENDANCE", color = Color(0xFFFFD98C), fontSize = 10.sp,
-                                        fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                                    Text("숲의 출석 보상", color = Color(0xFFFFF4D9), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                                }
-                                Box(Modifier.size(62.dp).background(Color(0xFF6D8B67), RoundedCornerShape(22.dp)),
-                                    contentAlignment = Alignment.Center) {
-                                    Text(if (attendanceRewardOpened) "✨" else "🎁", fontSize = 34.sp)
-                                }
-                            }
-                            Text("매일 숲을 찾아오면 별빛 보물상자가 열려요.", color = Color(0xFFD8E5D2), fontSize = 12.sp)
-                            Surface(color = Color(0xFF213B32), shape = RoundedCornerShape(20.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF78916B))) {
-                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("🎒  출석 보상 여정", color = Color(0xFFFFE6AC), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                        Spacer(Modifier.weight(1f))
-                                        Text("TODAY", color = Color(0xFFFFD98C), fontSize = 10.sp, fontWeight = FontWeight.Black)
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
-                                        for (day in 1..7) {
-                                            val isToday = day == 1
-                                            val isOpened = isToday && attendanceRewardOpened
-                                            Column(
-                                                Modifier.weight(1f)
-                                                    .background(
-                                                        if (isToday) Color(0xFF78966B) else Color(0xFF3B5548),
-                                                        RoundedCornerShape(11.dp)
-                                                    )
-                                                    .then(
-                                                        if (isToday) Modifier.padding(1.dp) else Modifier
-                                                    )
-                                                    .padding(vertical = 9.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                                            ) {
-                                                Text("${day}일", color = if (isToday) Color.White else Color(0xFFB9CBB6),
-                                                    fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                                Text(if (isOpened) "🌟" else if (isToday) "🎁" else "🔒", fontSize = 17.sp)
-                                            }
-                                        }
-                                    }
-                                    Text(
-                                        if (attendanceRewardOpened) "오늘의 보물상자를 열었어요!" else "오늘의 보물상자가 기다리고 있어요.",
-                                        color = Color(0xFFFFE6AC), fontSize = 11.sp, fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                            Text(attendanceMessage, color = Color(0xFFD8E5D2), fontSize = 12.sp, lineHeight = 18.sp)
-                            Button(
-                                onClick = {
-                                    attendanceScope.launch {
-                                        attendanceBusy = true
-                                        try {
-                                            val result = CloudAdminApi.markAttendance(connection)
-                                            val checkedIn = result.optBoolean("checked_in")
-                                            attendanceRewardOpened = checkedIn || attendanceRewardOpened
-                                            attendanceMessage = if (checkedIn) {
-                                                "보물상자를 열었어요! +${result.optInt("points_awarded")}P 획득!"
-                                            } else {
-                                                "오늘 보상은 이미 받았어요. 내일 다시 찾아와 주세요!"
-                                            }
-                                        } catch (e: Exception) {
-                                            attendanceMessage = e.message ?: "출석 처리에 실패했습니다."
-                                        } finally {
-                                            attendanceBusy = false
-                                        }
-                                    }
-                                },
-                                enabled = !attendanceBusy && !attendanceRewardOpened,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(18.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFFFFD98C),
-                                    contentColor = Color(0xFF354B3C),
-                                    disabledContainerColor = Color(0xFF82947A),
-                                    disabledContentColor = Color(0xFFEAF0E3)
-                                ),
-                                contentPadding = PaddingValues(vertical = 15.dp)
-                            ) {
-                                Text(
-                                    when {
-                                        attendanceBusy -> "보물상자를 여는 중…"
-                                        attendanceRewardOpened -> "✓ 오늘 출석 보상 수령 완료"
-                                        else -> "🎁  출석하고 보물상자 열기"
-                                    },
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.ExtraBold
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                Text("우리는 사람을 등급 매기지 않습니다. 서로를 더 잘 이해하도록 돕습니다.", modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), color = Color.White.copy(alpha = .88f), fontSize = 12.sp, lineHeight = 19.sp)
-            }
+            Text("›",color=Color(0xFFFFE4A8),fontSize=20.sp,fontWeight=FontWeight.Black)
         }
     }
 }
@@ -2200,7 +2013,7 @@ private fun ReportInventoryScreen(
     modifier: Modifier = Modifier,
     connection: SupabaseConnection,
     onOpenCore: () -> Unit,
-    onOpenRelationship: (RelationshipContext) -> Unit
+    onOpenRelationship: (RelationshipContext, Int) -> Unit
 ) {
     val context = LocalContext.current
     val titleScope = rememberCoroutineScope()
