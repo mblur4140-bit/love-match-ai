@@ -12,6 +12,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Private, on-device recovery for the member's CORE DNA assessment.
@@ -100,10 +102,10 @@ internal object CoreAssessmentProgressStore {
         return "progress_$accountHash"
     }
 
-    fun load(context: Context, accessToken: String): Progress? {
-        val key = storageKey(accessToken) ?: return null
-        val raw = preferences(context).getString(key, null) ?: return null
-        return runCatching {
+    suspend fun load(context: Context, accessToken: String): Progress? = withContext(Dispatchers.IO) {
+        val key = storageKey(accessToken) ?: return@withContext null
+        val raw = preferences(context).getString(key, null) ?: return@withContext null
+        runCatching {
             val json = JSONObject(decrypt(raw))
             val idsJson = json.optJSONArray("questionIds") ?: JSONArray()
             val ids = (0 until idsJson.length()).map { idsJson.getString(it) }.distinct()
@@ -129,8 +131,8 @@ internal object CoreAssessmentProgressStore {
         }.getOrNull()
     }
 
-    fun save(context: Context, accessToken: String, progress: Progress) {
-        val key = storageKey(accessToken) ?: return
+    suspend fun save(context: Context, accessToken: String, progress: Progress) = withContext(Dispatchers.IO) {
+        val key = storageKey(accessToken) ?: return@withContext
         val ids = progress.questionIds.distinct()
         val answers = JSONObject().apply {
             progress.answers.filterKeys { it in ids }.forEach { (id, value) ->
