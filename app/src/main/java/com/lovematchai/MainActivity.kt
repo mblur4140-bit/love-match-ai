@@ -975,7 +975,7 @@ private fun CompatibilityScreen(
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
-    var partnerDepth by remember { mutableIntStateOf(2) }
+    var partnerDepth by remember { mutableIntStateOf(0) }
     val partnerQuestions = remember(partnerDepth) { LoveDnaEngine.questionsForDepth(partnerDepth) }
     var partnerType by remember { mutableStateOf("") }
     var relationshipContext by remember { mutableStateOf(RelationshipContext.ROMANTIC) }
@@ -1403,9 +1403,9 @@ private fun CompatibilityScreen(
             item {
                 Divider(color = Color(0xFFEFE5EB))
                 Text("상대방 LOVE DNA 검사", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text("상대방도 같은 깊이의 검사를 진행하면 128개 세부 요소를 더 정밀하게 비교할 수 있습니다.", color = LoveUi.MutedSoft, lineHeight = 20.sp)
+                Text("상대방도 같은 깊이의 검사를 진행하면 128개 세부 요소를 더 정밀하게 비교할 수 있습니다. 상대방이 내용을 이해하고 동의한 경우에만 답변을 입력해 주세요.", color = LoveUi.MutedSoft, lineHeight = 20.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("라이트 16", "표준 48", "딥 96").forEachIndexed { index, label ->
+                    listOf("LEVEL 1 · 16문항", "LEVEL 2 · 48문항", "LEVEL 3 · 128문항").forEachIndexed { index, label ->
                         FilterChip(selected = partnerDepth == index, onClick = { partnerDepth = index; partnerAnswers.clear() }, label = { Text(label, fontSize = 11.sp) })
                     }
                 }
