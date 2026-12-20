@@ -21,6 +21,9 @@ class RelationshipEngineTest {
         assertEquals(bank.size, bank.map { it.prompt.trim() }.distinct().size)
         LoveDnaEngine.dimensions.forEach { dimension ->
             assertEquals(24, bank.count { it.dimensionId == dimension.id })
+            (0 until 8).forEach { facet ->
+                assertEquals(3, bank.count { it.dimensionId == dimension.id && it.facetIndex == facet })
+            }
         }
     }
 
@@ -35,6 +38,8 @@ class RelationshipEngineTest {
         LoveDnaEngine.dimensions.forEach { dimension ->
             assertEquals(8, first.count { it.dimensionId == dimension.id })
             assertEquals(8, second.count { it.dimensionId == dimension.id })
+            assertEquals((0 until 8).toSet(), first.filter { it.dimensionId == dimension.id }.map { it.facetIndex }.toSet())
+            assertEquals((0 until 8).toSet(), second.filter { it.dimensionId == dimension.id }.map { it.facetIndex }.toSet())
         }
     }
 
