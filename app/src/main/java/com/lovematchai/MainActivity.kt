@@ -480,7 +480,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     when (selectedTab) {
                         0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
-                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, observedMatch = observedNbtiMatch, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
+                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, observedMatch = observedNbtiMatch, onClearObservedMatch = { observedNbtiMatch = null }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
@@ -1128,6 +1128,7 @@ private fun CompatibilityScreen(
     selfReport: LoveDnaReport? = null,
     seekingRomantic: Boolean = false,
     observedMatch: ObservedNbtiMatch? = null,
+    onClearObservedMatch: () -> Unit = {},
     onPartnerReportReady: (LoveDnaReport?) -> Unit = {},
     onGuessOther: () -> Unit = {},
     onOpenProfile: () -> Unit = {}
@@ -1147,7 +1148,9 @@ private fun CompatibilityScreen(
     val context = LocalContext.current
     val nbtiScope = rememberCoroutineScope()
     LaunchedEffect(observedMatch) {
-        observedMatch?.let { match ->
+        if (observedMatch == null) {
+            partnerType = ""
+        } else observedMatch.let { match ->
             relationshipContext = when (match.relationship) {
                 GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> RelationshipContext.ROMANTIC
                 GuessRelationship.FRIEND -> RelationshipContext.FRIENDSHIP
@@ -1609,6 +1612,7 @@ private fun CompatibilityScreen(
                             Text(partnerType, color = Rose, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                             Text(appText("상대방이 직접 응시한 결과가 아니라, 관찰 응답을 바탕으로 한 추측입니다."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
                             Text(appText("관찰 답변 ${observedMatch.result.answeredCount}개 · 모름 ${observedMatch.result.unknownCount}개 제외 · ${observedMatch.result.coverage}"), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                            TextButton(onClick = onClearObservedMatch) { Text(appText("관찰 추측 연결 해제하고 직접 입력하기"), color = Rose) }
                         }
                     }
                 } else {
