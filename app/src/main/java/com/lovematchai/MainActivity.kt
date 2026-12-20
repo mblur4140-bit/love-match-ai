@@ -800,7 +800,7 @@ private fun QuestionIllustration(index: Int) {
 }
 
 @Composable
-private fun LoveLetterMascot(modifier: Modifier = Modifier) {
+internal fun LoveLetterMascot(modifier: Modifier = Modifier) {
     Box(
         modifier.size(88.dp).background(
             Brush.linearGradient(listOf(LoveUi.RoseSoft, LoveUi.Lavender)),
