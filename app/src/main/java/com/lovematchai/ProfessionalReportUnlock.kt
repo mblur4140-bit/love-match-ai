@@ -152,6 +152,7 @@ fun ProfessionalReportOverviewCard(
         if (!AppFeatureFlags.reportAdsEnabled) {
             rewardedAd = null
             adLoading = false
+            if (!unlocked) message = "무료 핵심 리포트를 계속 이용할 수 있습니다."
         } else if (accessChecked && memberId != null && !unlocked && adUnitId.isNotBlank()) loadReportAd(memberId!!)
     }
 
@@ -185,7 +186,10 @@ fun ProfessionalReportOverviewCard(
                 report.adjustmentPoints.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
-            Text(appText(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
+            if (unlocked || AppFeatureFlags.reportAdsEnabled) {
+                Text(appText(if (unlocked) "심층 리포트 · 해제 완료" else if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"),
+                    color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
+            }
             if (unlocked) {
                 report.sections.forEach { section ->
                     Text(appText(section.title), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
