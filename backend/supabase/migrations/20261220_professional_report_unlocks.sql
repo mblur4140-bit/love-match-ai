@@ -38,7 +38,7 @@ as $$
 declare
   v_existing public.professional_report_unlocks%rowtype;
 begin
-  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' then
+  if coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
     raise exception 'service_role_required';
   end if;
   if p_user_id is null
