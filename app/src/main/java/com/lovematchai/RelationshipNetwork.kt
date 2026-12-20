@@ -326,6 +326,7 @@ internal fun RelationshipNetworkPanel(
                         fontSize = 11.sp, lineHeight = 17.sp)
                     Text("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}",
                         fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                    Text(compatibilityReport.summary, fontSize = 10.sp, lineHeight = 15.sp)
                     compatibilityReport.strongestAlignment.firstOrNull()?.let { fit ->
                         Text("자연스러운 공감대", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text("${fit.title} · ${fit.alignmentPercent}점", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
