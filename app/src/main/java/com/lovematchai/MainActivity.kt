@@ -941,13 +941,13 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     Modifier
                         .fillMaxWidth()
                         .background(
-                            Brush.linearGradient(listOf(Color(0xFFFFEAF0), Color(0xFFF0EAFB), Color(0xFFFFF5EE)))
+                            Brush.linearGradient(listOf(LoveUi.RoseTint, LoveUi.Lavender, LoveUi.Canvas))
                         )
                         .padding(horizontal = 20.dp, vertical = 22.dp),
                     verticalArrangement = Arrangement.spacedBy(11.dp)
                 ) {
                     Surface(
-                        color = Color.White.copy(alpha = 0.78f),
+                        color = LoveUi.Surface.copy(alpha = 0.88f),
                         shape = RoundedCornerShape(50.dp)
                     ) {
                         Text(
@@ -1043,7 +1043,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     color = Rose,
                     trackColor = LoveUi.SurfaceTint
                 )
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         QuestionIllustration(index)
                         Text(appText("${index + 1}. ${question.prompt}"), modifier = Modifier.padding(horizontal = 4.dp), fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
@@ -1108,7 +1108,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
         } else if (started) {
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface)) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(appText("🌷  잠시, 당신의 마음을 바라보세요"), color = Rose, fontWeight = FontWeight.Bold)
                         Text(appText("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다."), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
@@ -1153,7 +1153,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             Text(appText("이번 응답에서는 ‘${standout.dimension.title}’ 영역에서 ‘${standout.tendency}’ 경향이 비교적 두드러졌어요. 이것은 당신의 전부가 아니라, 관계에서 중요하게 여기는 한 가지 단서입니다."), color = Ink, lineHeight = 23.sp)
                         }
                         Text(appText("때로는 나의 방식이 누군가에게 낯설 수 있고, 나 역시 상대의 방식을 이해하기 어려울 수 있어요. 그 차이는 누가 옳고 그른지 가르는 기준이 아니라, 서로에게 마음을 전하는 방법을 찾아가는 출발점입니다."), color = Ink, lineHeight = 23.sp)
-                        Text(appText("당신은 고쳐야 할 사람이 아니라, 더 깊이 이해받고 이해할 가치가 있는 사람입니다. 오늘 발견한 작은 단서를 자신을 다정하게 대하는 시작으로 삼아보세요."), color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
+                        Text(appText("당신은 고쳐야 할 사람이 아니라, 더 깊이 이해받고 이해할 가치가 있는 사람입니다. 오늘 발견한 작은 단서를 자신을 다정하게 대하는 시작으로 삼아보세요."), color = LoveUi.RoseDark, fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
                     }
                 }
             }
@@ -1161,7 +1161,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 item {
                     Card(
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1175,7 +1175,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             Text(appText(standout.insight), color = Ink, fontSize = 14.sp, lineHeight = 22.sp)
                             Divider(color = LoveUi.SurfaceTint)
                             Text(appText("관계에서 기억할 한 가지"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(appText(standout.conversationTip), color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 21.sp)
+                            Text(appText(standout.conversationTip), color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 21.sp)
                         }
                     }
                 }
@@ -1188,7 +1188,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
             items(report.dimensions.size) { index ->
                 val result = report.dimensions[index]
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
                     Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(29.dp).background(Lavender, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
@@ -1209,10 +1209,10 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             progress = { result.rightPercent / 100f },
                             modifier = Modifier.fillMaxWidth().height(8.dp),
                             color = Rose,
-                            trackColor = Color(0xFFF5EAF0)
+                            trackColor = LoveUi.SurfaceTint
                         )
                         Text(appText(result.dimension.description), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                        Surface(color = Color(0xFFFFF7F9), shape = RoundedCornerShape(14.dp)) {
+                        Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(appText("나를 발견하다"), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(appText(result.insight), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
@@ -1236,7 +1236,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 )
             }
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("이 발견을 소중한 사람과 나눠보세요"), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                         Text(appText("나를 소개하는 카드와 초대 링크를 함께 만들어요. 카카오톡이나 인스타그램 등 원하는 곳에 직접 공유할 수 있고, 공유 여부는 언제든 자유롭게 선택할 수 있어요."),
