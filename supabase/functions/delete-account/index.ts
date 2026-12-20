@@ -35,6 +35,22 @@ Deno.serve(async (req: Request) => {
   const userId = String(user.id || "");
   if (!/^[0-9a-f-]{36}$/i.test(userId)) return reply({ error: "invalid_account" }, 400);
 
+  let input: { password?: string };
+  try { input = await req.json(); } catch { return reply({ error: "invalid_json" }, 400); }
+  const password = typeof input.password === "string" ? input.password : "";
+  if (password.length < 1 || password.length > 256 || !user.email) {
+    return reply({ error: "password_required" }, 400);
+  }
+  // Require a fresh password check so a stale or stolen session alone cannot destroy an account.
+  const reauth = await fetch(baseUrl + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: { apikey: anonKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ email: user.email, password }),
+  });
+  if (!reauth.ok) return reply({ error: "password_confirmation_failed" }, 401);
+  const verified = await reauth.json();
+  if (verified.user?.id !== userId) return reply({ error: "account_confirmation_mismatch" }, 401);
+
   // Capture this account's private photo paths before the Auth deletion cascades through
   // rows that reference auth.users. The bucket remains private throughout.
   const storageHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" };
