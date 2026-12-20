@@ -166,10 +166,10 @@ class GuessOtherNbtiEngineTest {
         val baseline = GuessOtherNbtiEngine.infer(observed, GuessRelationship.FRIEND)
         val result = GuessOtherNbtiEngine.infer(withUnknowns, GuessRelationship.FRIEND)
 
-        assertEquals(8, result.answeredCount)
+        assertEquals(24, result.answeredCount)
         assertEquals(baseline.axes.map { it.label }, result.axes.map { it.label })
         assertEquals(baseline.axes.map { it.rightPercent }, result.axes.map { it.rightPercent })
-        assertEquals(8, result.axes.sumOf { it.observedCount })
+        assertEquals(24, result.axes.sumOf { it.observedCount })
         assertTrue(result.coverage.contains("초기 추측") || result.coverage.contains("관찰"))
     }
 
@@ -185,7 +185,7 @@ class GuessOtherNbtiEngineTest {
         val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.ROMANTIC, 0, emptySet(), Random(10))
         val answers = questions.associate { question -> question.id to if (question.axis % 2 == 0) 3 else 0 }
         val result = GuessOtherNbtiEngine.infer(answers, GuessRelationship.ROMANTIC)
-        assertEquals(8, result.answeredCount)
+        assertEquals(16, result.answeredCount)
         assertEquals(4, result.axes.size)
         assertEquals("E S F J", result.likelyType.toCharArray().joinToString(" "))
         assertTrue(result.summary.contains("임시 가설"))
