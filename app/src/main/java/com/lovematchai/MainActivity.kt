@@ -69,7 +69,6 @@ private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
 private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
-private val ProfileSeekingRomanticKey = stringPreferencesKey("seeking_romantic")
 
 
 private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri {
@@ -998,8 +997,10 @@ private fun CompatibilityScreen(
     connection: SupabaseConnection,
     accessToken: String,
     selfReport: LoveDnaReport? = null,
+    seekingRomantic: Boolean = false,
     onPartnerReportReady: (LoveDnaReport?) -> Unit = {},
-    onGuessOther: () -> Unit = {}
+    onGuessOther: () -> Unit = {},
+    onOpenProfile: () -> Unit = {}
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
@@ -1103,9 +1104,9 @@ private fun CompatibilityScreen(
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         item {
-            Text("RELATIONSHIP COMPATIBILITY", color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.1.sp)
-            Text("우리의 관계를\n더 깊이 이해하는 시간", fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-            Text("연인, 친구, 직장 동료, 가족. 관계에 따라 달라지는 서로의 모습을 살펴보고 더 편안한 관계의 방법을 찾아보세요.", color = LoveUi.MutedSoft, lineHeight = 21.sp)
+            Text("MY RELATIONSHIP NETWORK", color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.1.sp)
+            Text("나와 주변 사람의 관계를\n더 깊이 이해하는 공간", fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+            Text("연인, 친구, 직장 동료, 가족. 관계마다 달라지는 서로의 모습을 이해하고 실제 생활에서 더 편안하게 소통하는 방법을 찾아보세요.", color = LoveUi.MutedSoft, lineHeight = 21.sp)
             Card(
                 onClick = onGuessOther,
                 shape = RoundedCornerShape(20.dp),
@@ -1186,8 +1187,18 @@ private fun CompatibilityScreen(
             Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 상대방의 결과와 리포트는 본인의 동의가 있을 때만 확인하고 공유할 수 있습니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
         }
         if (relationshipContext == RelationshipContext.ROMANTIC) {
-            item { MatchQueueCard(connection) }
-            item { MemberDiscoveryCard(connection) }
+            if (seekingRomantic) {
+                item { MatchQueueCard(connection) }
+                item { MemberDiscoveryCard(connection) }
+            } else item {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F3FC))) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("연인 찾기는 현재 꺼져 있어요", color = Ink, fontWeight = FontWeight.Bold)
+                        Text("연인 추천과 회원 탐색은 중단되어 있지만, 연인 관계 NBTI 검사와 두 사람의 궁합 분석은 계속 이용할 수 있어요.", color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                        TextButton(onClick = onOpenProfile) { Text("프로필에서 연인 찾기 설정 변경") }
+                    }
+                }
+            }
         }
         item {
             Text("서로를 더 깊이 알아보기", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
@@ -1673,7 +1684,6 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         selectedInterests = saved[ProfileInterestsKey]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
-        if (saved[ProfileSeekingRomanticKey] != null) onSeekingRomanticChange(saved[ProfileSeekingRomanticKey] == "true")
         profileLoaded = true
     }
 
@@ -1687,7 +1697,6 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 if (photoUri == null) saved.remove(ProfilePhotoUriKey) else saved[ProfilePhotoUriKey] = photoUri!!
                 saved[ProfileInterestsKey] = selectedInterests.joinToString("|")
                 saved[ProfileVisibilityKey] = profileVisibility
-                saved[ProfileSeekingRomanticKey] = seekingRomantic.toString()
             }
         }
     }
