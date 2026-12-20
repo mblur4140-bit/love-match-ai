@@ -1316,8 +1316,24 @@ private fun CompatibilityScreen(
         nbtiPreparing = true
         nbtiQuestionError = ""
         try {
-            val saved = RelationshipNbtiProgressStore.load(context, accessToken, relationshipContext, nbtiLevel)
             val poolById = RelationshipNbtiQuestionBank.questionsFor(relationshipContext).associateBy { it.id }
+            // Completion is cumulative across levels, so recover it from all three local
+            // checkpoints rather than relying on the currently selected level's record.
+            val completedLevels = (0..2).mapNotNull { level ->
+                val levelProgress = RelationshipNbtiProgressStore.load(
+                    context, accessToken, relationshipContext, level
+                ) ?: return@mapNotNull null
+                val levelQuestions = levelProgress.questionIds.mapNotNull { poolById[it] }
+                val isComplete = levelQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(level) &&
+                    levelQuestions.map { it.id }.distinct().size == levelQuestions.size &&
+                    levelProgress.answers.size == levelQuestions.size &&
+                    levelProgress.answers.keys.all { id -> levelQuestions.any { it.id == id } } &&
+                    levelProgress.showResult
+                if (isComplete) level + 1 else null
+            }
+            nbtiCompletedLevel = completedLevels.maxOrNull() ?: 0
+
+            val saved = RelationshipNbtiProgressStore.load(context, accessToken, relationshipContext, nbtiLevel)
             val restoredQuestions = saved?.questionIds.orEmpty().mapNotNull { poolById[it] }
             val restoredIdsAreUnique =
                 restoredQuestions.map { it.id }.distinct().size == restoredQuestions.size
