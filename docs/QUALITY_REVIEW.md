@@ -176,3 +176,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Added an account-specific restore gate: the save effect is allowed only after the matching account token has completed its restore attempt. This prevents a stale in-memory checkpoint from being written to the new account before its own data is loaded.
 - Scope: this protects in-memory relationship NBTI screen state and local encrypted checkpoint routing. It does not merge accounts or provide cloud backup.
 - Verification: source change committed; CI pending. Manual device test must keep the relationship screen open while switching from account A to account B, confirm A's answers disappear, confirm B's checkpoint loads (or a fresh test starts), then switch back and confirm A's checkpoint remains intact.
+
+
+## 2026-12-20 · Home screen visual consistency pass
+
+- Reviewed the Korean-launch home screen against the shared LOVE MATCH AI design system.
+- Replaced scattered one-off home-screen text, surface, border, and feature-card tint colors with centralized `LoveUi` semantic tokens where the screen uses those roles.
+- Preserved the existing information architecture and feature visibility rules: relationship network remains the primary relationship entry, and romantic discovery remains conditional on its feature flag and user setting.
+- This is a consistency refinement, not a complete redesign or accessibility sign-off. Typography, contrast, font scaling, small-screen layout, and actual-device visual QA remain to be tested.
+- Verification: source updated; CI pending.
