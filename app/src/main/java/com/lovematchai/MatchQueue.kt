@@ -23,7 +23,17 @@ private data class MatchQueueCandidate(
     val loveLevel: Int
 )
 
+private data class MatchIntroduction(
+    val id: String,
+    val partnerName: String,
+    val score: Int,
+    val status: String,
+    val myResponse: Boolean?,
+    val otherResponse: Boolean?
+)
+
 private data class MatchQueueSnapshot(
+    val introductions: List<MatchIntroduction>,
     val enabled: Boolean,
     val minimumScore: Int,
     val minimumCoreLevel: Int,
@@ -62,6 +72,18 @@ private object MatchQueueApi {
         val prefRows = JSONArray(rpc(connection, "get_my_match_preferences", JSONObject()))
         val pref = prefRows.optJSONObject(0) ?: JSONObject()
         val rows = JSONArray(rpc(connection, "get_my_match_queue", JSONObject()))
+        val introRows = JSONArray(rpc(connection, "get_my_match_introductions", JSONObject()))
+        val introductions = (0 until introRows.length()).mapNotNull { index ->
+            val row = introRows.optJSONObject(index) ?: return@mapNotNull null
+            MatchIntroduction(
+                id = row.optString("introduction_id"),
+                partnerName = row.optString("partner_nickname").ifBlank { "LOVE MATCH 회원" },
+                score = row.optInt("compatibility_score").coerceIn(0, 100),
+                status = row.optString("status"),
+                myResponse = if (row.isNull("my_response")) null else row.optBoolean("my_response"),
+                otherResponse = if (row.isNull("other_response")) null else row.optBoolean("other_response")
+            )
+        }
         val candidates = (0 until rows.length()).mapNotNull { index ->
             val row = rows.optJSONObject(index) ?: return@mapNotNull null
             MatchQueueCandidate(
@@ -73,6 +95,7 @@ private object MatchQueueApi {
             )
         }
         return MatchQueueSnapshot(
+            introductions = introductions,
             enabled = pref.optBoolean("enabled", false),
             minimumScore = pref.optInt("minimum_score", 80),
             minimumCoreLevel = pref.optInt("minimum_core_level", 1),
@@ -80,6 +103,13 @@ private object MatchQueueApi {
             eligibleCount = rows.optJSONObject(0)?.optInt("eligible_count", 0) ?: 0,
             candidates = candidates
         )
+    }
+
+    suspend fun respond(connection: SupabaseConnection, introductionId: String, accept: Boolean): String {
+        val rows = JSONArray(rpc(connection, "respond_to_match_introduction", JSONObject()
+            .put("p_introduction_id", introductionId)
+            .put("p_accept", accept)))
+        return rows.optJSONObject(0)?.optString("result_status").orEmpty()
     }
 
     suspend fun save(
@@ -106,6 +136,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
     var minimumLove by remember { mutableIntStateOf(1) }
     var eligibleCount by remember { mutableIntStateOf(0) }
     var candidates by remember { mutableStateOf<List<MatchQueueCandidate>>(emptyList()) }
+    var introductions by remember { mutableStateOf<List<MatchIntroduction>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("원하는 궁합과 자기이해 레벨을 설정하고 자동 매칭을 켜보세요.") }
@@ -122,6 +153,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                 minimumLove = snapshot.minimumLoveLevel
                 eligibleCount = snapshot.eligibleCount
                 candidates = snapshot.candidates
+                introductions = snapshot.introductions
                 loaded = true
                 status = if (snapshot.enabled) "서로의 조건을 모두 충족하는 후보를 확인했어요." else "자동 매칭이 꺼져 있어요. 설정을 저장하고 켜면 후보를 확인할 수 있어요."
             } catch (error: Exception) {
@@ -192,6 +224,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                             val snapshot = MatchQueueApi.load(connection)
                             eligibleCount = snapshot.eligibleCount
                             candidates = snapshot.candidates
+                            introductions = snapshot.introductions
                             loaded = true
                             status = if (enabled) "매칭 조건을 저장했어요. 조건에 맞는 후보를 확인합니다." else "자동 매칭을 중지했어요."
                         } catch (error: Exception) {
@@ -200,6 +233,53 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                     }
                 }
             ) { Text(if (loading) "저장 중..." else "매칭 조건 저장 및 확인") }
+            if (introductions.isNotEmpty()) {
+                Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text("나에게 도착한 인연 소개", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                introductions.forEach { intro ->
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(intro.partnerName, fontWeight = FontWeight.Bold)
+                                    Text("서로의 궁합 참고 점수", style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${intro.score}점", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+                            }
+                            when {
+                                intro.status == "confirmed" -> Text("서로 관심을 확인했어요. 쪽지함에서 대화를 시작할 수 있습니다.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                                intro.status == "declined" -> Text("이번 인연 소개는 종료되었어요.", style = MaterialTheme.typography.bodySmall)
+                                intro.myResponse == true -> Text("관심을 전달했어요. 상대방의 답변을 기다리고 있습니다.", style = MaterialTheme.typography.bodySmall)
+                                else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(modifier = Modifier.weight(1f), onClick = {
+                                        loading = true
+                                        scope.launch {
+                                            try {
+                                                MatchQueueApi.respond(connection, intro.id, false)
+                                                introductions = MatchQueueApi.load(connection).introductions
+                                                status = "소개를 정리했어요."
+                                            } catch (error: Exception) { status = error.message ?: "응답을 저장하지 못했습니다." }
+                                            finally { loading = false }
+                                        }
+                                    }) { Text("이번에는 패스") }
+                                    Button(modifier = Modifier.weight(1f), onClick = {
+                                        loading = true
+                                        scope.launch {
+                                            try {
+                                                MatchQueueApi.respond(connection, intro.id, true)
+                                                introductions = MatchQueueApi.load(connection).introductions
+                                                status = "관심을 전달했어요. 상대방도 동의하면 채팅방이 열립니다."
+                                            } catch (error: Exception) { status = error.message ?: "응답을 저장하지 못했습니다." }
+                                            finally { loading = false }
+                                        }
+                                    }) { Text("관심 있어요") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             if (loaded && enabled) {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
