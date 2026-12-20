@@ -1,9 +1,12 @@
 package com.lovematchai
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -99,11 +102,21 @@ private suspend fun loadMemberPremiumCatalog(connection: SupabaseConnection): JS
 internal suspend fun memberPremiumCatalogAvailable(connection: SupabaseConnection): Boolean =
     loadMemberPremiumCatalog(connection).length() > 0
 
+private fun premiumCategory(key: String): String = when (key) {
+    "premium_report", "advanced_filters" -> "분석"
+    "relationship_coach", "premium_subscription" -> "성장"
+    "conversation_coach" -> "소통"
+    "relationship_journal", "date_activity_planner" -> "함께하는 경험"
+    else -> "나만의 공간"
+}
+
 @Composable
 internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
     var catalog by remember { mutableStateOf<Map<String, PremiumCatalogStatus>>(emptyMap()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var selectedCategory by remember { mutableStateOf("전체") }
+    var expandedKey by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     suspend fun refresh() {
@@ -113,108 +126,231 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             val rows = loadMemberPremiumCatalog(connection)
             catalog = (0 until rows.length()).mapNotNull { i ->
                 val row = rows.optJSONObject(i) ?: return@mapNotNull null
-                row.optString("service_key") to PremiumCatalogStatus(row.optBoolean("enabled"), row.optBoolean("sales_ready"), row.optInt("price_krw"))
+                row.optString("service_key") to PremiumCatalogStatus(
+                    row.optBoolean("enabled"),
+                    row.optBoolean("sales_ready"),
+                    row.optInt("price_krw")
+                )
             }.toMap()
         } catch (e: Exception) {
             error = e.message ?: "서비스 정보를 불러오지 못했습니다."
-        } finally { loading = false }
+        } finally {
+            loading = false
+        }
     }
     LaunchedEffect(connection.accessToken) { refresh() }
 
+    val activeSpecs = premiumSpecs.filter { catalog[it.key]?.enabled == true }
+    val categories = listOf("전체", "분석", "성장", "소통", "함께하는 경험", "나만의 공간")
+    val visibleSpecs = activeSpecs.filter {
+        selectedCategory == "전체" || premiumCategory(it.key) == selectedCategory
+    }
+
     LazyColumn(
         modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 30.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 34.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
         item {
             Box(
                 Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(LoveUi.RoseSoft, LoveUi.Lavender, LoveUi.Canvas)),
-                    RoundedCornerShape(28.dp)
-                ).padding(21.dp)
+                    Brush.linearGradient(listOf(Color(0xFFFFE7EF), Color(0xFFECE7FA), Color(0xFFFFF3E9))),
+                    RoundedCornerShape(30.dp)
+                ).padding(22.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("LOVE MATCH AI  ·  PLUS", color = Rose, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text("관계를 이해하는 데서,\n함께 성장하는 단계로.", color = Ink, fontSize = 25.sp, lineHeight = 33.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("필요한 순간에 선택해 이용하는 관계 성장 도구를 준비하고 있어요.", color = Ink.copy(alpha = .72f), fontSize = 13.sp, lineHeight = 20.sp)
-                    Surface(color = Color.White.copy(alpha = .8f), shape = RoundedCornerShape(50.dp)) {
-                        Text("모든 유료 기능은 선택 사항입니다", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Surface(color = Color.White.copy(alpha = .82f), shape = RoundedCornerShape(50.dp)) {
+                        Text(
+                            "✦  LOVE MATCH AI  PLUS",
+                            Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            color = LoveUi.RoseDark,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                    Text(
+                        "관계를 이해한 다음,\n함께 성장하는 경험으로.",
+                        color = LoveUi.Ink,
+                        fontSize = 26.sp,
+                        lineHeight = 35.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "필요한 순간에 필요한 도구만 선택하세요.\n나와 소중한 사람을 더 잘 이해하도록 돕습니다.",
+                        color = LoveUi.Ink.copy(alpha = .72f),
+                        fontSize = 13.sp,
+                        lineHeight = 21.sp
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(50.dp)) {
+                            Text("선택형 서비스", Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.LavenderInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(50.dp)) {
+                            Text("기본 기능은 계속 무료", Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("무료로 계속 이용할 수 있어요", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                    Text("기본 검사와 기본 결과, 기본 궁합 확인 및 매칭 기회는 무료로 유지합니다. 유료 결제가 매칭 순위나 상대의 선택에 영향을 주지 않습니다.", color = Ink.copy(alpha = .7f), fontSize = 12.sp, lineHeight = 19.sp)
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(22.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("🌷", fontSize = 20.sp)
+                        Text("무료로 지켜지는 것", color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    }
+                    Text(
+                        "기본 검사와 기본 결과, 기본 궁합 확인, 매칭 기회는 계속 무료입니다. 유료 이용 여부가 매칭 순위나 다른 사람의 선택에 영향을 주지 않습니다.",
+                        color = LoveUi.Muted,
+                        fontSize = 12.sp,
+                        lineHeight = 19.sp
+                    )
                 }
             }
         }
-        if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        if (loading) item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LinearProgressIndicator(Modifier.fillMaxWidth(), color = LoveUi.Rose)
+                Text("이용 가능한 도구를 확인하고 있어요.", color = LoveUi.Muted, fontSize = 11.sp)
+            }
+        }
         if (error != null) item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(error ?: "", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                     TextButton(onClick = { scope.launch { refresh() } }) { Text("다시 불러오기") }
                 }
             }
         }
-        item { Text("나에게 필요한 관계 도구", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold) }
-        items(premiumSpecs.filter { catalog[it.key]?.enabled == true }, key = { it.key }) { spec ->
-            val state = catalog[spec.key]
-            val enabled = state?.enabled == true
-            val salesReady = state?.salesReady == true
-            val configuredPrice = state?.priceKrw?.let { String.format("%,d원", it) }
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                shape = RoundedCornerShape(20.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                        Box(Modifier.size(43.dp).background(LoveUi.RoseSoft, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                            Text(spec.icon, fontSize = 21.sp)
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(spec.title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(spec.tagline, color = Ink.copy(alpha = .58f), fontSize = 11.sp)
-                        }
-                    }
-                    Text(spec.description, color = Ink.copy(alpha = .78f), fontSize = 12.sp, lineHeight = 19.sp)
-                    spec.benefits.forEach { benefit ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.Top) {
-                            Text("✓", color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(benefit, color = Ink.copy(alpha = .76f), fontSize = 11.sp, lineHeight = 16.sp)
-                        }
-                    }
-                    Divider(color = LoveUi.Outline)
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(if (configuredPrice != null) "예정 가격 · $configuredPrice" else spec.priceLabel, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                            Text(spec.billingLabel, color = Ink.copy(alpha = .55f), fontSize = 10.sp)
-                        }
-                        Surface(
-                            color = if (salesReady) LoveUi.RoseSoft else LoveUi.Canvas,
-                            shape = RoundedCornerShape(50.dp)
-                        ) {
-                            Text(
-                                when { salesReady -> "이용 가능"; enabled -> "출시 준비 중"; else -> "서비스 준비 중" },
-                                Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                                color = if (salesReady) Rose else Ink.copy(alpha = .65f),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
+        if (!loading && error == null && activeSpecs.isEmpty()) item {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("새로운 도구를 준비하고 있어요", color = LoveUi.Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("지금 이용 중인 기본 검사와 관계 기능은 그대로 사용할 수 있습니다.", color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
+                }
+            }
+        }
+        if (activeSpecs.isNotEmpty()) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("나에게 필요한 관계 도구", color = LoveUi.Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("기능을 살펴보고 필요한 항목을 선택해 보세요.", color = LoveUi.Muted, fontSize = 12.sp)
+                }
+            }
+            item {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    categories.forEach { category ->
+                        FilterChip(
+                            selected = selectedCategory == category,
+                            onClick = { selectedCategory = category },
+                            label = { Text(category, fontSize = 11.sp) },
+                            shape = RoundedCornerShape(50.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = LoveUi.RoseSoft,
+                                selectedLabelColor = LoveUi.RoseDark
                             )
-                        }
+                        )
                     }
-                    if (!salesReady) {
-                        Text("결제·환불·구매 복원 검증이 끝나기 전에는 결제할 수 없습니다.", color = Ink.copy(alpha = .52f), fontSize = 10.sp, lineHeight = 15.sp)
+                }
+            }
+            items(visibleSpecs, key = { it.key }) { spec ->
+                val state = catalog[spec.key]
+                val salesReady = state?.salesReady == true
+                val expanded = expandedKey == spec.key
+                val category = premiumCategory(spec.key)
+                val price = state?.priceKrw?.takeIf { it > 0 }?.let { String.format("%,d원", it) }
+                val accent = when (category) {
+                    "분석" -> Color(0xFFF8E8EF)
+                    "성장" -> Color(0xFFE9F3E9)
+                    "소통" -> Color(0xFFE9EFFB)
+                    "함께하는 경험" -> Color(0xFFFFF0E2)
+                    else -> Color(0xFFF0EAF8)
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        expandedKey = if (expanded) null else spec.key
+                    },
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(23.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (expanded) 3.dp else 1.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                            Box(
+                                Modifier.size(49.dp).background(accent, RoundedCornerShape(16.dp)),
+                                contentAlignment = Alignment.Center
+                            ) { Text(spec.icon, fontSize = 23.sp) }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(spec.title, color = LoveUi.Ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(spec.tagline, color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                            }
+                            Text(if (expanded) "접기" else "자세히", color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Text(spec.description, color = LoveUi.Ink.copy(alpha = .78f), fontSize = 12.sp, lineHeight = 19.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Surface(color = accent, shape = RoundedCornerShape(50.dp)) {
+                                Text(category, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.Ink.copy(alpha = .78f), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Surface(
+                                color = if (salesReady) LoveUi.SuccessSoft else LoveUi.WarningSoft,
+                                shape = RoundedCornerShape(50.dp)
+                            ) {
+                                Text(
+                                    if (salesReady) "이용 준비 완료" else "출시 준비 중",
+                                    Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    color = if (salesReady) LoveUi.Success else LoveUi.Warning,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        if (expanded) {
+                            HorizontalDivider(color = LoveUi.Outline)
+                            Text(if (salesReady) "포함 기능" else "제공 예정 기능", color = LoveUi.Ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            spec.benefits.forEach { benefit ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                                    Text("✓", color = LoveUi.Rose, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                    Text(benefit, color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(
+                                        if (salesReady && price != null) price else "출시 시 가격 안내",
+                                        color = LoveUi.Ink,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Text(
+                                        if (salesReady) spec.billingLabel else "현재 결제할 수 없으며, 출시 전 상세 조건을 안내합니다.",
+                                        color = LoveUi.Muted,
+                                        fontSize = 10.sp,
+                                        lineHeight = 15.sp
+                                    )
+                                }
+                                Text("상세 보기", color = LoveUi.RoseDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
                 }
             }
         }
         item {
-            Text("가격은 출시 전 안내 예정 금액이며 확정 판매가가 아닙니다. 실제 제공 범위·이용 한도·자동 갱신 및 해지 조건은 결제 기능이 검증된 뒤 구매 전에 명확히 안내합니다.", color = Ink.copy(alpha = .52f), fontSize = 10.sp, lineHeight = 16.sp)
+            Text(
+                "유료 기능은 기본 경험을 제한하기 위한 것이 아니라, 더 깊은 분석과 관계 성장을 원하는 분을 위한 선택 도구입니다. 실제 판매 전에는 제공 범위, 이용 한도, 결제·환불·구독 해지 조건을 구매 화면에서 명확히 안내합니다.",
+                color = LoveUi.Muted,
+                fontSize = 10.sp,
+                lineHeight = 16.sp
+            )
         }
     }
 }
