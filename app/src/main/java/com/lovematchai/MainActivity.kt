@@ -86,6 +86,18 @@ private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
 private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
+private val ClaimedCharacterTitlesKey = stringPreferencesKey("claimed_character_titles")
+private val EquippedCharacterTitleKey = stringPreferencesKey("equipped_character_title")
+private val CharacterTitleRewards = listOf(
+    1 to "마음의 새싹",
+    3 to "마음 탐험가",
+    6 to "마음의 발견자",
+    9 to "마음의 이해자",
+    12 to "마음의 통찰자",
+    14 to "마음의 현자",
+    15 to "마음의 마스터"
+)
+
 
 
 private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri {
