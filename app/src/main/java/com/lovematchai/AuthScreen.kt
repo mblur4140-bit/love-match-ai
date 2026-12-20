@@ -23,6 +23,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
@@ -208,7 +211,28 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var nickname by remember { mutableStateOf("") }
     var referralCode by remember { mutableStateOf("") }
     var countryCode by remember { mutableStateOf(defaultCountryCode()) }
-    LaunchedEffect(Unit) { AppLanguage.setCountry(countryCode) }
+    var availableSignupCountryCodes by remember { mutableStateOf(setOf("KR")) }
+    LaunchedEffect(baseUrl, anonKey) {
+        val enabledCountries = runCatching {
+            coroutineScope {
+                supportedCountryOptions.map { (code, _) ->
+                    async(Dispatchers.IO) {
+                        val status = runCatching {
+                            SupabaseAuth.countryServiceStatus(baseUrl, anonKey, code)
+                        }.getOrNull()
+                        code to (status?.optBoolean("enabled", false) == true &&
+                            status.optBoolean("signup_enabled", false) &&
+                            !status.optBoolean("maintenance_mode", false))
+                    }
+                }.awaitAll().filter { it.second }.map { it.first }.toSet()
+            }
+        }.getOrDefault(setOf("KR"))
+        availableSignupCountryCodes = enabledCountries.ifEmpty { setOf("KR") }
+        if (countryCode !in availableSignupCountryCodes) {
+            countryCode = supportedCountryOptions.firstOrNull { it.first in availableSignupCountryCodes }?.first ?: "KR"
+        }
+        AppLanguage.setCountry(countryCode)
+    }
     var countryMenuExpanded by remember { mutableStateOf(false) }
     var accessToken by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -392,7 +416,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         Text(countryDisplayName(countryCode))
                     }
                     DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
-                        supportedCountryOptions.forEach { (code, label) ->
+                        supportedCountryOptions.filter { it.first in availableSignupCountryCodes }.forEach { (code, label) ->
                             DropdownMenuItem(
                                 text = { Text(countryDisplayName(code)) },
                                 onClick = { countryCode = code; AppLanguage.setCountry(code); countryMenuExpanded = false }
@@ -400,9 +424,13 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         }
                     }
                 }
-                Text(appText("기기 언어를 기준으로 국가를 미리 선택했어요. 실제 거주 국가를 확인해 주세요."),
+                Text(
+                    appText(if (availableSignupCountryCodes.size == 1 && "KR" in availableSignupCountryCodes)
+                        "현재는 대한민국에서 회원가입할 수 있어요. 해외 국가는 준비가 끝나면 순차적으로 공개됩니다."
+                    else "현재 회원가입이 가능한 국가만 표시됩니다. 실제 거주 국가를 확인해 주세요."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall)
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
             if (mode == "signup") {
                 OutlinedTextField(
