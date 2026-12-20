@@ -71,8 +71,9 @@ data class GuessNbtiResult(
 
 object GuessOtherNbtiEngine {
     const val UNKNOWN_ANSWER = -1
+    // Keep pole order identical to RelationshipNbtiQuestionBank's leftLabel/rightLabel.
     private val axes = listOf(
-        Triple("에너지 충전", "E", "I"),
+        Triple("에너지 충전", "I", "E"),
         Triple("정보를 받아들이는 방식", "S", "N"),
         Triple("판단의 기준", "T", "F"),
         Triple("일과 생활의 리듬", "J", "P")
@@ -86,42 +87,25 @@ object GuessOtherNbtiEngine {
     )
 
     private fun observerPrompt(context: GuessRelationship, source: String): String {
-        var prompt = source
-        when (context) {
-            GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> {
-                prompt = prompt.replace("연인이", "내가")
-                    .replace("연인과", "나와").replace("연인의", "내")
-                    .replace("연인에게", "나에게")
-                    .replace("나는 어떤 역할을 하나요?", "어떤 역할을 하나요?")
-                    .replace("기념일을 보낸 뒤 여운을 즐기는 나의 방식은 무엇인가요?", "기념일을 보낸 뒤 어떤 방식으로 여운을 즐기나요?")
-                    .replace("나의 ", "그 사람의 ")
-            }
-            GuessRelationship.FRIEND -> {
-                prompt = prompt.replace("친구가", "내가").replace("친구와", "나와")
-                    .replace("친구의", "내").replace("친구에게", "나에게")
-                    .replace("친구를", "나를")
-                    .replace("내 이야기", "그 사람 자신의 이야기")
-                    .replace("내 사정", "그 사람의 사정")
-            }
-            GuessRelationship.WORKPLACE -> {
-                prompt = prompt.replace("익숙한 동료와", "나와")
-                    .replace("동료가", "내가").replace("동료와", "나와")
-                    .replace("동료의", "내").replace("동료에게", "나에게")
-                    .replace("팀원과", "나와").replace("팀원의", "내")
-                    .replace("팀 내", "팀 안에서")
-            }
-            GuessRelationship.FAMILY -> {
-                prompt = prompt.replace("가족의 의견", "내 의견")
-                    .replace("가족의 부탁", "내 부탁")
-                    .replace("가족이", "내가").replace("가족과", "나와")
-                    .replace("가족의", "내").replace("가족에게", "나에게")
-                    .replace("가족 구성원이", "내가")
-                    .replace("가족 내", "가족 안에서")
-                    .replace("내 생각", "그 사람의 생각")
-                    .replace("내 계획", "그 사람의 계획")
-            }
+        // Keep the source situation intact. Only repair the few stems that explicitly
+        // refer to the test-taker in first person; broad noun substitution corrupts perspective.
+        val prompt = when (context) {
+            GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> source
+                .replace("새로운 사람들과 함께하는 커플 모임에서 나는 어떤 역할을 하나요?",
+                    "새로운 사람들과 함께하는 커플 모임에서 그 사람은 어떤 역할을 하나요?")
+                .replace("기념일을 보낸 뒤 여운을 즐기는 나의 방식은 무엇인가요?",
+                    "기념일을 보낸 뒤 그 사람은 어떤 방식으로 여운을 즐기나요?")
+            GuessRelationship.FRIEND -> source
+                .replace("오랜만에 친구를 만나면 근황을 듣는 편인가요, 내 이야기를 먼저 나누나요?",
+                    "오랜만에 친구를 만나면 그 사람은 상대의 근황을 듣나요, 자신의 이야기를 먼저 나누나요?")
+            GuessRelationship.WORKPLACE -> source
+            GuessRelationship.FAMILY -> source
+                .replace("가족의 의견을 들을 때 대화를 주고받으며 내 생각도 정리되나요?",
+                    "가족의 의견을 들을 때 그 사람은 대화를 주고받으며 자신의 생각도 정리하나요?")
+                .replace("가족의 부탁이 내 계획과 충돌하면 약속의 원칙과 가족의 사정을 어떻게 비교하나요?",
+                    "가족의 부탁이 그 사람의 계획과 충돌하면 약속의 원칙과 가족의 사정을 어떻게 비교하나요?")
         }
-        return "그 사람은 $prompt"
+        return "아래 상황에서 그 사람이 실제로 보이는 반응을 떠올려 보세요. $prompt"
     }
 
     private fun toGuessQuestion(context: GuessRelationship, question: MbtiQuestion): GuessQuestion {
@@ -131,16 +115,14 @@ object GuessOtherNbtiEngine {
             id = "guess_${sourceContext.getValue(context).name.lowercase()}_${question.id}",
             axis = axis,
             prompt = observerPrompt(context, question.prompt),
-            options = options[axis]
+            options = listOf(
+                "${question.leftLabel}에 매우 가까운 모습",
+                "${question.leftLabel}에 조금 가까운 모습",
+                "${question.rightLabel}에 조금 가까운 모습",
+                "${question.rightLabel}에 매우 가까운 모습"
+            )
         )
     }
-
-    private val options = listOf(
-        listOf("먼저 말을 걸고 함께하며 에너지를 얻는 편", "대화에 참여하며 분위기를 살피는 편", "익숙해지면 적극적으로 어울리는 편", "조용히 관찰하고 혼자 정리하는 편"),
-        listOf("구체적인 사실과 확인된 경험을 먼저 살핌", "실제 사례와 가능성을 함께 살핌", "큰 흐름과 의미를 먼저 생각함", "새로운 가능성과 숨은 연결을 먼저 떠올림"),
-        listOf("기준과 논리를 분명히 따지는 편", "사실과 사람의 입장을 함께 고려함", "상대의 감정과 관계의 영향을 중요하게 봄", "공감과 배려를 먼저 표현하는 편"),
-        listOf("미리 정하고 순서대로 진행하는 편", "큰 틀을 정하고 조정하는 편", "상황을 보며 유연하게 정하는 편", "가능성을 열어두고 즉흥적으로 움직이는 편")
-    )
 
     private val questionsByRelationship: Map<GuessRelationship, List<GuessQuestion>> by lazy {
         GuessRelationship.values().associateWith { relationship ->
