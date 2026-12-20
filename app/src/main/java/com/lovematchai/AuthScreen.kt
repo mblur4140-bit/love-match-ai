@@ -29,6 +29,36 @@ import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
+
+
+private val supportedCountryOptions = listOf(
+    "KR" to "대한민국 · 한국어",
+    "US" to "미국 · English",
+    "CA" to "캐나다 · English",
+    "GB" to "영국 · English",
+    "AU" to "호주 · English",
+    "JP" to "일본 · 日本語",
+    "TW" to "대만 · 繁體中文"
+)
+
+private fun defaultCountryCode(): String {
+    val deviceCountry = Locale.getDefault().country.uppercase()
+    return supportedCountryOptions.firstOrNull { it.first == deviceCountry }?.first ?: "KR"
+}
+
+private fun localeTagForCountry(countryCode: String): String = when (countryCode.uppercase()) {
+    "US" -> "en-US"
+    "CA" -> "en-CA"
+    "GB" -> "en-GB"
+    "AU" -> "en-AU"
+    "JP" -> "ja-JP"
+    "TW" -> "zh-TW"
+    else -> "ko-KR"
+}
+
+private fun countryDisplayName(countryCode: String): String =
+    supportedCountryOptions.firstOrNull { it.first == countryCode }?.second ?: "국가 선택"
 
 internal val Context.authDataStore by preferencesDataStore(name = "love_match_auth")
 internal val AuthUrlKey = stringPreferencesKey("supabase_url")
@@ -81,11 +111,37 @@ private object SupabaseAuth {
         return AuthSession(access, json.optString("refresh_token"), json.optJSONObject("user")?.optString("email") ?: email)
     }
 
-    suspend fun signUp(url: String, key: String, email: String, password: String, nickname: String, referralCode: String): JSONObject =
+    suspend fun countryServiceStatus(url: String, key: String, countryCode: String): JSONObject =
+        withContext(Dispatchers.IO) {
+            val http = (URL(url.trimEnd('/') + "/rest/v1/rpc/get_country_service_status").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 12000
+                readTimeout = 12000
+                doOutput = true
+                setRequestProperty("apikey", key)
+                setRequestProperty("Authorization", "Bearer $key")
+                setRequestProperty("Content-Type", "application/json")
+            }
+            try {
+                http.outputStream.use {
+                    it.write(JSONObject().put("p_country_code", countryCode.uppercase()).toString().toByteArray(Charsets.UTF_8))
+                }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("국가별 서비스 상태를 확인하지 못했습니다. ($code)")
+                JSONObject(response)
+            } finally { http.disconnect() }
+        }
+
+    suspend fun signUp(url: String, key: String, email: String, password: String, nickname: String,
+                       referralCode: String, countryCode: String, localeTag: String): JSONObject =
         request(url, key, "signup",
             JSONObject().put("email", email.trim()).put("password", password)
                 .put("data", JSONObject().put("nickname", nickname.trim())
-                    .put("referral_code", referralCode.uppercase().takeIf { it.matches(Regex("[A-Z0-9]{8,16}")) } ?: "")))
+                    .put("referral_code", referralCode.uppercase().takeIf { it.matches(Regex("[A-Z0-9]{8,16}")) } ?: "")
+                    .put("country_code", countryCode.uppercase())
+                    .put("locale_tag", localeTag)))
 
     suspend fun refresh(url: String, key: String, refreshToken: String): AuthSession {
         val json = request(url, key, "token?grant_type=refresh_token", JSONObject().put("refresh_token", refreshToken))
@@ -129,6 +185,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var password by remember { mutableStateOf("") }
     var nickname by remember { mutableStateOf("") }
     var referralCode by remember { mutableStateOf("") }
+    var countryCode by remember { mutableStateOf(defaultCountryCode()) }
+    var countryMenuExpanded by remember { mutableStateOf(false) }
     var accessToken by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
@@ -276,6 +334,25 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("닉네임 (최대 20자)") })
             if (mode == "signup") {
+                Text("서비스 이용 국가", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Box {
+                    OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(countryDisplayName(countryCode))
+                    }
+                    DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
+                        supportedCountryOptions.forEach { (code, label) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = { countryCode = code; countryMenuExpanded = false }
+                            )
+                        }
+                    }
+                }
+                Text("기기 언어를 기준으로 국가를 미리 선택했어요. 실제 거주 국가를 확인해 주세요.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            if (mode == "signup") {
                 OutlinedTextField(
                     value = referralCode,
                     onValueChange = { referralCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(16) },
@@ -303,7 +380,15 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                 when (mode) {
                                     "login" -> storeSession(SupabaseAuth.signIn(baseUrl, anonKey, email, password))
                                     "signup" -> {
-                                        val result = SupabaseAuth.signUp(baseUrl, anonKey, email, password, nickname, referralCode)
+                                        val countryStatus = SupabaseAuth.countryServiceStatus(baseUrl, anonKey, countryCode)
+                                        if (!countryStatus.optBoolean("enabled", false) ||
+                                            !countryStatus.optBoolean("signup_enabled", false) ||
+                                            countryStatus.optBoolean("maintenance_mode", false)) {
+                                            throw IllegalStateException("선택한 국가에서는 아직 회원가입을 시작할 수 없습니다. 서비스 준비가 끝나면 국가별로 공개할 예정입니다.")
+                                        }
+                                        val selectedLocale = countryStatus.optString("locale_tag").ifBlank { localeTagForCountry(countryCode) }
+                                        val result = SupabaseAuth.signUp(baseUrl, anonKey, email, password, nickname,
+                                            referralCode, countryCode, selectedLocale)
                                         ReferralInstallTracker.clearPendingCode(context)
                                         val token = result.optString("access_token")
                                         if (token.isNotBlank()) {
