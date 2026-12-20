@@ -1362,7 +1362,7 @@ private fun CompatibilityScreen(
             }
             Text(appText("검사 단계 선택"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("LEVEL 1 · 16문항", "LEVEL 2 · 32문항", "LEVEL 3 · 32문항").forEachIndexed { level, label ->
+                listOf("LEVEL 1 · 16문항", "LEVEL 2 · 32문항", "LEVEL 3 · 48문항").forEachIndexed { level, label ->
                     FilterChip(
                         selected = nbtiLevel == level,
                         enabled = level == 0 || level <= nbtiCompletedLevel + 1,
