@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import android.content.Context
+import android.util.Base64
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -12,6 +13,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.UUID
 
 private val Context.assessmentHistoryDataStore by preferencesDataStore(name = "assessment_question_history_local")
 
@@ -20,13 +22,27 @@ private val Context.assessmentHistoryDataStore by preferencesDataStore(name = "a
  * A question is marked seen when it is issued, so closing the app cannot make it repeat.
  */
 internal object AssessmentQuestionHistory {
-    private suspend fun localKey(context: Context, assessmentKey: String) =
-        stringSetPreferencesKey("seen_${accountNamespace(context)}_$assessmentKey")
+    private suspend fun localKey(
+        context: Context,
+        connection: SupabaseConnection,
+        assessmentKey: String
+    ) = stringSetPreferencesKey("seen_${accountNamespace(context, connection)}_$assessmentKey")
 
-    private suspend fun accountNamespace(context: Context): String {
-        val email = context.authDataStore.data.first()[AuthEmailKey].orEmpty().trim().lowercase()
-        if (email.isBlank()) return "signed_in"
-        val digest = MessageDigest.getInstance("SHA-256").digest(email.toByteArray(Charsets.UTF_8))
+    private suspend fun accountNamespace(context: Context, connection: SupabaseConnection): String {
+        // Prefer the stable Supabase user UUID so account switching never mixes local histories.
+        val subject = runCatching {
+            val payload = connection.accessToken.split(".").getOrNull(1) ?: error("JWT payload missing")
+            val decoded = Base64.decode(payload, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+            JSONObject(String(decoded, Charsets.UTF_8)).optString("sub")
+        }.getOrDefault("").takeIf { it.isNotBlank() }
+        val identity = subject ?: context.authDataStore.data.first()[AuthEmailKey]
+            .orEmpty().trim().lowercase().takeIf { it.isNotBlank() }
+            ?: context.getSharedPreferences("assessment_history_identity", Context.MODE_PRIVATE).let { prefs ->
+                prefs.getString("installation_id", null) ?: UUID.randomUUID().toString().also {
+                    prefs.edit().putString("installation_id", it).apply()
+                }
+            }
+        val digest = MessageDigest.getInstance("SHA-256").digest(identity.toByteArray(Charsets.UTF_8))
         return digest.take(12).joinToString("") { "%02x".format(it) }
     }
 
@@ -35,7 +51,7 @@ internal object AssessmentQuestionHistory {
         connection: SupabaseConnection,
         assessmentKey: String
     ): Set<String> {
-        val key = localKey(context, assessmentKey)
+        val key = localKey(context, connection, assessmentKey)
         val local = context.assessmentHistoryDataStore.data.first()[key].orEmpty()
         val remote = runCatching { fetchRemote(connection, assessmentKey) }.getOrNull()
         if (remote == null) return local
@@ -58,7 +74,7 @@ internal object AssessmentQuestionHistory {
         questionIds: Collection<String>
     ) {
         if (questionIds.isEmpty()) return
-        val key = localKey(context, assessmentKey)
+        val key = localKey(context, connection, assessmentKey)
         context.assessmentHistoryDataStore.edit { preferences ->
             preferences[key] = preferences[key].orEmpty() + questionIds
         }
