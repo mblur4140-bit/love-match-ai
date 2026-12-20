@@ -108,6 +108,25 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
+    fun inferenceRequiresAtLeastTwoObservedAnswersOnEveryAxis() {
+        val questions = GuessOtherNbtiEngine.selectQuestions(
+            GuessRelationship.FRIEND, 1, emptySet(), Random(71)
+        )
+        val answers = questions.associate { question ->
+            question.id to if (question.axis == 0 && question != questions.first { it.axis == 0 }) {
+                GuessOtherNbtiEngine.UNKNOWN_ANSWER
+            } else {
+                2
+            }
+        }
+        val result = runCatching {
+            GuessOtherNbtiEngine.infer(answers, GuessRelationship.FRIEND)
+        }
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("두 개 이상"))
+    }
+
+    @Test
     fun inferenceRejectsAnswersFromAnotherRelationshipQuestionPool() {
         val friendQuestions = GuessOtherNbtiEngine.selectQuestions(
             GuessRelationship.FRIEND, 0, emptySet(), Random(77)
