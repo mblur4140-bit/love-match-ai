@@ -85,6 +85,33 @@ internal object CloudProfileApi {
         return JSONObject(raw)
     }
 
+    suspend fun deleteMyAccount(connection: SupabaseConnection): JSONObject = withContext(Dispatchers.IO) {
+        val http = (URL(connection.baseUrl.trimEnd('/') + "/functions/v1/delete-account").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 20000
+            readTimeout = 45000
+            doOutput = true
+            setRequestProperty("apikey", connection.anonKey)
+            setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+            setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            http.outputStream.use { it.write("{}".toByteArray(Charsets.UTF_8)) }
+            val code = http.responseCode
+            val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                ?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val result = runCatching { JSONObject(response) }.getOrElse {
+                throw IllegalStateException("계정 삭제 서버 응답을 확인하지 못했습니다. ($code)")
+            }
+            if (code !in 200..299 || result.optBoolean("account_deleted") != true) {
+                throw IllegalStateException(result.optString("detail").ifBlank {
+                    "계정을 삭제하지 못했습니다. 잠시 후 다시 시도하거나 고객센터에 문의해 주세요."
+                })
+            }
+            result
+        } finally { http.disconnect() }
+    }
+
     suspend fun currentUserId(connection: SupabaseConnection): String {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         return user.optString("id").takeIf { it.isNotBlank() }
