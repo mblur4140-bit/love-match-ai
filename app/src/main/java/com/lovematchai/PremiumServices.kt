@@ -22,6 +22,8 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
+private data class PremiumCatalogStatus(val enabled: Boolean, val salesReady: Boolean, val priceKrw: Int)
+
 private data class PremiumServiceSpec(
     val key: String,
     val icon: String,
@@ -96,7 +98,7 @@ private suspend fun loadMemberPremiumCatalog(connection: SupabaseConnection): JS
 
 @Composable
 internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    var catalog by remember { mutableStateOf<Map<String, Pair<Boolean, Boolean>>>(emptyMap()) }
+    var catalog by remember { mutableStateOf<Map<String, PremiumCatalogStatus>>(emptyMap()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -108,7 +110,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             val rows = loadMemberPremiumCatalog(connection)
             catalog = (0 until rows.length()).mapNotNull { i ->
                 val row = rows.optJSONObject(i) ?: return@mapNotNull null
-                row.optString("service_key") to (row.optBoolean("enabled") to row.optBoolean("sales_ready"))
+                row.optString("service_key") to PremiumCatalogStatus(row.optBoolean("enabled"), row.optBoolean("sales_ready"), row.optInt("price_krw"))
             }.toMap()
         } catch (e: Exception) {
             error = e.message ?: "서비스 정보를 불러오지 못했습니다."
@@ -158,8 +160,9 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
         item { Text("나에게 필요한 관계 도구", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold) }
         items(premiumSpecs, key = { it.key }) { spec ->
             val state = catalog[spec.key]
-            val enabled = state?.first == true
-            val salesReady = state?.second == true
+            val enabled = state?.enabled == true
+            val salesReady = state?.salesReady == true
+            val configuredPrice = state?.priceKrw?.let { String.format("%,d원", it) }
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(20.dp),
@@ -185,7 +188,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                     Divider(color = LoveUi.Outline)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(spec.priceLabel, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            Text(if (configuredPrice != null) "예정 가격 · $configuredPrice" else spec.priceLabel, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                             Text(spec.billingLabel, color = Ink.copy(alpha = .55f), fontSize = 10.sp)
                         }
                         Surface(
