@@ -1948,13 +1948,16 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    LaunchedEffect(Unit) {
+    LaunchedEffect(connection.accessToken) {
+        safetySettingsLoaded = false
+        minimumMatch = 80
+        receiveMessages = true
         val saved = context.profileDataStore.data.first()
         minimumMatch = saved[scopedProfileKey("minimum_match", connection)]?.toIntOrNull()?.coerceIn(60, 100) ?: 80
         receiveMessages = saved[scopedProfileKey("receive_messages", connection)] != "false"
         safetySettingsLoaded = true
     }
-    LaunchedEffect(safetySettingsLoaded, minimumMatch, receiveMessages) {
+    LaunchedEffect(connection.accessToken, safetySettingsLoaded, minimumMatch, receiveMessages) {
         if (safetySettingsLoaded) {
             context.profileDataStore.edit { saved ->
                 saved[scopedProfileKey("minimum_match", connection)] = minimumMatch.toString()
@@ -2051,7 +2054,17 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
 
     var profileLoaded by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(connection.accessToken) {
+        // Prevent the previous account's visible state from being written into the
+        // newly active account while its account-scoped profile is loading.
+        profileLoaded = false
+        displayName = ""
+        introduction = ""
+        avatarGender = "female"
+        avatarStyle = 0
+        photoUri = null
+        selectedInterests = emptySet()
+        profileVisibility = "매칭 회원만"
         val saved = context.profileDataStore.data.first()
         displayName = saved[scopedProfileKey("display_name", connection)].orEmpty()
         introduction = saved[scopedProfileKey("introduction", connection)].orEmpty()
@@ -2064,7 +2077,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         profileLoaded = true
     }
 
-    LaunchedEffect(profileLoaded, displayName, introduction, avatarGender, avatarStyle, photoUri, selectedInterests, profileVisibility, seekingRomantic) {
+    LaunchedEffect(connection.accessToken, profileLoaded, displayName, introduction, avatarGender, avatarStyle, photoUri, selectedInterests, profileVisibility, seekingRomantic) {
         if (profileLoaded) {
             context.profileDataStore.edit { saved ->
                 saved[scopedProfileKey("display_name", connection)] = displayName
