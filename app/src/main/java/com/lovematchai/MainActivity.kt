@@ -110,6 +110,15 @@ private val CharacterTitleRewards = listOf(
     14 to "마음의 현자",
     15 to "마음의 마스터"
 )
+private val CharacterLevelTitleRewards = listOf(
+    20 to "별빛의 길잡이",
+    30 to "인연의 수호자",
+    50 to "마음의 대현자",
+    75 to "운명의 개척자",
+    100 to "영원의 모험가",
+    150 to "별들의 전설",
+    200 to "세계의 창조자"
+)
 
 
 
@@ -2032,6 +2041,7 @@ private fun ReportInventoryScreen(
     var selectedIndex by remember { mutableIntStateOf(-1) }
     var reports by remember { mutableStateOf<List<Triple<String, String, () -> Unit>>>(emptyList()) }
     var completedStageCount by remember { mutableIntStateOf(0) }
+    var playerLevel by remember { mutableIntStateOf(1) }
     var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var pendingTitle by remember { mutableStateOf<String?>(null) }
     var celebrationTitle by remember { mutableStateOf<String?>(null) }
@@ -2046,6 +2056,9 @@ private fun ReportInventoryScreen(
     LaunchedEffect(connection.accessToken) {
         selectedIndex = -1
         completedStageCount = loadCompletedCharacterStageCount(context, connection.accessToken)
+        val questProgress = CharacterQuestProgressStore.load(context, connection.accessToken)
+        val totalCharacterXp = completedStageCount * 100 + questProgress.totalXp
+        playerLevel = totalCharacterXp / 300 + 1
         val titleKeys = characterTitleStorageKeys(connection.accessToken)
         val titlePrefs = context.profileDataStore.data.first()
         claimedTitles = titleKeys?.let { titlePrefs[it.first] }.orEmpty()
@@ -2242,6 +2255,38 @@ private fun ReportInventoryScreen(
                             Text(if (isClaimed) "도감 등록" else "${requiredStages}단계 필요",
                                 color = Color(0xFFCFC2D7), fontSize = 9.sp)
                         }
+                    }
+                }
+            }
+        }
+        Card(
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, Color(0xFFD6B77F)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("✦  무한 성장 칭호", color = Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("Lv.$playerLevel", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("캐릭터 레벨이 오르면 새로운 칭호가 해금됩니다. 획득한 칭호는 프로필의 칭호 도감에서 장착할 수 있어요.", color = Color(0xFFE5D9EA), fontSize = 10.sp)
+                CharacterLevelTitleRewards.forEach { (requiredLevel, title) ->
+                    val isClaimed = title in claimedTitles
+                    val isUnlocked = playerLevel >= requiredLevel
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .then(if (isUnlocked && !isClaimed) Modifier.clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFFEACB)).clickable { pendingTitle = title }.padding(10.dp)
+                            else Modifier.padding(horizontal = 5.dp, vertical = 5.dp)),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(if (isClaimed) "🏅" else if (isUnlocked) "📜" else "🔒", fontSize = 19.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(title, color = if (isClaimed) Color(0xFFFFE5B2) else if (isUnlocked) Color(0xFF49374A) else Color(0xFFB9AEC5),
+                            modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(if (isClaimed) "도감 등록" else if (isUnlocked) "획득 ›" else "Lv.$requiredLevel",
+                            color = if (isUnlocked && !isClaimed) Color(0xFF735039) else Color(0xFFCFC2D7), fontSize = 9.sp)
                     }
                 }
             }
