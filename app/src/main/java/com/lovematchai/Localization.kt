@@ -304,6 +304,17 @@ private val english = mapOf(
     "이 관계에서 나타난 나의 모습" to "How I show up in this relationship",
     "로그인되었습니다." to "You are signed in.",
     "로그아웃했고 서버 세션도 폐기했습니다." to "You have signed out and your server session has been revoked.",
+    "요청을 처리하지 못했습니다. 설정과 입력을 확인해 주세요." to "We couldn't complete the request. Please check your settings and input.",
+    "로그인 세션을 받지 못했습니다. 이메일 인증 여부를 확인해 주세요." to "We couldn't start your session. Please check whether your email is verified.",
+    "국가별 서비스 상태를 확인하지 못했습니다." to "We couldn't verify service availability for this region.",
+    "세션을 갱신할 수 없습니다." to "Your session could not be refreshed.",
+    "서버 세션 폐기에 실패했습니다." to "We couldn't revoke the server session.",
+    "초대 링크를 준비하고 있어요." to "Preparing your invite link.",
+    "공유할 수 없습니다." to "Unable to share.",
+    "나의 자기소개" to "About me",
+    "계정 및 개인정보" to "Account and privacy",
+    "여성 캐릭터" to "Feminine character",
+    "남성 캐릭터" to "Masculine character",
 )
 
 private val japanese = mapOf(
