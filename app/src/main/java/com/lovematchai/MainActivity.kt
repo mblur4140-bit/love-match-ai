@@ -1555,9 +1555,12 @@ private fun CompatibilityScreen(
     var nbtiPreparing by remember { mutableStateOf(false) }
     var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
+    var progressLoadedFor by remember { mutableStateOf("") }
+    val progressIdentity = "${connection.accessToken}:${relationshipContext.name}:${nbtiLevel}"
     val context = LocalContext.current
     val nbtiScope = rememberCoroutineScope()
-    LaunchedEffect(relationshipContext, nbtiLevel) {
+    LaunchedEffect(progressIdentity) {
+        progressLoadedFor = ""
         answers.clear()
         showResult = false
         nbtiPreparing = true
@@ -1595,10 +1598,12 @@ private fun CompatibilityScreen(
             nbtiQuestionError = error.message ?: "새 NBTI 질문을 준비하지 못했어요."
         } finally {
             nbtiPreparing = false
+            progressLoadedFor = progressIdentity
         }
     }
-    LaunchedEffect(relationshipContext, nbtiLevel, answers.toMap(), selectedNbtiQuestions, nbtiCompletedLevel, showResult) {
-        if (!nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel)) {
+    LaunchedEffect(progressLoadedFor, progressIdentity, answers.toMap(), selectedNbtiQuestions, nbtiCompletedLevel, showResult) {
+        if (progressLoadedFor == progressIdentity && !nbtiPreparing &&
+            selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel)) {
             RelationshipNbtiProgressStore.save(
                 context, accessToken, relationshipContext, nbtiLevel,
                 selectedNbtiQuestions.map { it.id }, answers.toMap(),
