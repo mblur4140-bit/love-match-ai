@@ -141,6 +141,17 @@ private object SupabaseAuth {
         return AuthSession(access, json.optString("refresh_token"), json.optJSONObject("user")?.optString("email") ?: email)
     }
 
+    suspend fun signInAnonymously(url: String, key: String): AuthSession {
+        // Supabase Auth anonymous sign-in creates an authenticated user without collecting PII.
+        // The project-level Anonymous Sign-Ins switch must be enabled in Supabase Auth settings.
+        val json = request(url, key, "signup", JSONObject().put("data", JSONObject()))
+        val access = json.optString("access_token")
+        if (access.isBlank()) {
+            throw IllegalStateException("비회원 이용을 시작하지 못했습니다. 서버의 비회원 로그인 설정을 확인해 주세요.")
+        }
+        return AuthSession(access, json.optString("refresh_token"), "")
+    }
+
     suspend fun countryServiceStatus(url: String, key: String, countryCode: String): JSONObject =
         withContext(Dispatchers.IO) {
             val http = (URL(url.trimEnd('/') + "/rest/v1/rpc/get_country_service_status").openConnection() as HttpURLConnection).apply {
@@ -498,6 +509,35 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     }
                 }
             }
+            Button(
+                onClick = {
+                    busy = true
+                    message = ""
+                    scope.launch {
+                        try {
+                            storeSession(SupabaseAuth.signInAnonymously(baseUrl, anonKey))
+                        } catch (error: Exception) {
+                            message = appText(error.message ?: "비회원 이용을 시작하지 못했습니다.")
+                        } finally {
+                            busy = false
+                        }
+                    }
+                },
+                enabled = !busy && countryAvailabilityLoaded && "KR" in availableSignupCountryCodes,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                )
+            ) {
+                Text(appText("비회원으로 먼저 둘러보기"), fontWeight = FontWeight.Bold)
+            }
+            Text(
+                appText("비회원은 계정 정보 없이 시작할 수 있지만, 이 기기에서만 이용할 수 있습니다. 앱 삭제나 기기 변경 전에 계정을 연결해 주세요."),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text(appText("로그인")) })
                 FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text(appText("회원가입")) })
