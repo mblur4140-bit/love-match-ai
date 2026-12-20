@@ -2,7 +2,7 @@ package com.lovematchai
 
 /**
  * Relationship-specific NBTI question bank.
- * Each context has 192 prompts (48 per axis) across three levels.
+ * Each context has 80 authored prompts (20 per axis). Level 3 uses the full authored bank.
  * Scenario variants use distinct relationship situations; this is a reflective
  * self-understanding tool, not a clinical or official MBTI instrument.
  */
@@ -373,147 +373,15 @@ object RelationshipNbtiQuestionBank {
                 }
             }
             val original = base + extras
-            // 28 distinct relationship situations per axis. Each situation is paired
-            // with an axis-specific item, rather than repeating four generic sentence stems.
-            val lenses = when (context) {
-                RelationshipContext.ROMANTIC -> listOf(
-                    "연인이 힘든 하루를 보냈을 때 위로를 건네는 방식",
-                    "서로 연락 가능한 시간이 달라졌을 때 조율하는 방식",
-                    "데이트 비용을 함께 정할 때 중요하게 보는 점",
-                    "기념일을 준비할 때 기대하는 역할과 과정",
-                    "다툰 뒤 먼저 대화를 시작해야 할 때의 태도",
-                    "연인이 혼자만의 시간을 원한다고 말했을 때의 반응",
-                    "함께 살 공간을 꾸미거나 정리할 때의 접근",
-                    "상대의 장기 목표가 내 계획과 다를 때의 대화",
-                    "약속이 갑자기 취소되었을 때 받아들이는 방식",
-                    "상대가 같은 실수를 반복했을 때 전하는 말",
-                    "서로의 친구들과 시간을 보내야 할 때의 선택",
-                    "관계에서 새로운 경험을 제안받았을 때의 반응",
-                    "함께 큰 지출을 결정해야 할 때의 판단",
-                    "상대가 감정을 바로 표현하지 않을 때의 대응",
-                    "집안일이나 공동 책임을 나누어야 할 때의 기준",
-                    "둘만의 휴가 계획을 세울 때의 우선순위",
-                    "상대의 의견에 동의하지 않지만 존중해야 할 때",
-                    "서로 바쁜 시기에 관계를 유지하는 방법",
-                    "상대가 예상하지 못한 선물을 준비했을 때의 느낌",
-                    "관계의 중요한 약속을 새로 정해야 할 때",
-                    "상대가 조언보다 공감을 원한다고 느껴질 때",
-                    "함께 세운 목표의 진행이 늦어졌을 때",
-                    "서로의 가족과 가치관 차이를 이야기할 때",
-                    "감정이 격해져 대화를 잠시 멈춰야 할 때",
-                    "함께하는 취미가 서로에게 맞지 않을 때",
-                    "상대가 새로운 도전을 시작하려 할 때",
-                    "오래된 갈등이 다시 언급되었을 때",
-                    "둘의 생활 리듬을 장기적으로 맞춰야 할 때"
-                )
-                RelationshipContext.FRIENDSHIP -> listOf(
-                    "친구가 갑자기 약속을 변경했을 때",
-                    "친구가 고민을 털어놓고 조언을 구할 때",
-                    "모임에서 한 친구가 대화에 끼지 못할 때",
-                    "친구와 여행의 예산과 일정을 정할 때",
-                    "친구가 내 의견과 다른 선택을 했을 때",
-                    "오랜만에 연락한 친구와 관계를 다시 이어갈 때",
-                    "친구 사이에 비용 정산 문제가 생겼을 때",
-                    "친구가 약속을 반복해서 지키지 못했을 때",
-                    "새로운 사람을 기존 친구 모임에 초대할 때",
-                    "친구의 성취를 축하하는 자리를 준비할 때",
-                    "친구가 힘든 일을 겪고 연락을 줄였을 때",
-                    "함께하는 취미나 모임의 방향을 정할 때",
-                    "친구에게 부담스러운 부탁을 받았을 때",
-                    "단체 대화방에서 의견 충돌이 생겼을 때",
-                    "친구의 솔직한 피드백을 받아들여야 할 때",
-                    "여러 친구의 일정과 선호를 조율할 때",
-                    "친구가 새로운 관심사에 깊이 빠졌을 때",
-                    "친구와 공동 프로젝트를 진행할 때",
-                    "친구 사이의 오해를 다른 사람도 알게 되었을 때",
-                    "친구가 혼자 있고 싶다고 말했을 때",
-                    "모임에서 역할이나 준비 부담이 한쪽에 쏠렸을 때",
-                    "친구의 계획이 현실적으로 어려워 보일 때",
-                    "친구와 오래된 추억을 다시 이야기할 때",
-                    "친구가 중요한 결정을 앞두고 의견을 물을 때",
-                    "여행 중 예상하지 못한 문제가 생겼을 때",
-                    "친구와 정기적으로 만나는 방식을 정할 때",
-                    "친구의 농담이 누군가에게 상처가 되었을 때",
-                    "서로 바쁜 시기에 우정을 이어갈 방법을 찾을 때"
-                )
-                RelationshipContext.WORKPLACE -> listOf(
-                    "업무 우선순위가 갑자기 바뀌었을 때",
-                    "회의에서 내 의견과 다수의 의견이 다를 때",
-                    "동료가 마감에 어려움을 겪고 있을 때",
-                    "새 업무를 맡아 정보가 충분하지 않을 때",
-                    "성과에 대한 피드백을 주고받을 때",
-                    "팀 내 역할과 책임이 불분명할 때",
-                    "협업 중 같은 문제가 반복해서 발생할 때",
-                    "업무 방식 개선 아이디어를 제안할 때",
-                    "동료의 실수를 고객이나 다른 팀이 알게 되었을 때",
-                    "한정된 시간과 자원을 배분해야 할 때",
-                    "회의에서 논의가 길어지고 결론이 나지 않을 때",
-                    "상급자의 지시가 기존 계획과 충돌할 때",
-                    "새로운 동료가 팀에 합류했을 때",
-                    "업무 요청을 거절하거나 일정을 재협상해야 할 때",
-                    "팀원이 과도한 업무 부담을 호소할 때",
-                    "프로젝트 목표와 실행 방법을 구체화할 때",
-                    "예상과 다른 결과가 나와 원인을 찾아야 할 때",
-                    "문서와 구두 보고 중 전달 방식을 정할 때",
-                    "동료와 업무 기준에 대한 해석이 다를 때",
-                    "여러 부서의 이해관계를 조정해야 할 때",
-                    "마감 직전에 새로운 요구사항이 추가되었을 때",
-                    "팀의 성과를 평가하고 기여를 인정할 때",
-                    "업무 갈등 이후 협업 관계를 회복해야 할 때",
-                    "반복 업무의 절차를 표준화해야 할 때",
-                    "새로운 도구나 업무 방식을 도입할 때",
-                    "회의 전에 자료와 안건을 준비해야 할 때",
-                    "실패의 책임과 재발 방지책을 논의할 때",
-                    "개인의 성장 목표와 팀 목표를 함께 조율할 때"
-                )
-                RelationshipContext.FAMILY -> listOf(
-                    "가족 구성원의 생활 습관 차이를 조율할 때",
-                    "세대 간 가치관이 달라 의견이 부딪힐 때",
-                    "가족이 걱정이나 고민을 털어놓을 때",
-                    "집안일과 돌봄 역할을 나누어야 할 때",
-                    "명절이나 가족 행사의 일정을 정할 때",
-                    "가족 구성원이 혼자만의 시간을 원할 때",
-                    "공동 지출과 생활비 기준을 정할 때",
-                    "가족의 중요한 결정을 함께 내려야 할 때",
-                    "오래된 서운함이 다시 이야기될 때",
-                    "가족 중 한 사람이 약속을 지키지 못했을 때",
-                    "부모와 자녀의 기대가 서로 다를 때",
-                    "가족 여행의 장소와 일정을 정할 때",
-                    "집안의 규칙을 새로 만들거나 바꿀 때",
-                    "가족 구성원의 선택이 걱정스러울 때",
-                    "친척 사이의 오해를 중재해야 할 때",
-                    "가족 중 누군가 갑자기 도움을 요청할 때",
-                    "생활 공간을 함께 정리하거나 바꿀 때",
-                    "가족의 건강이나 생활 변화에 대응할 때",
-                    "가족 행사의 준비 부담이 한쪽에 몰렸을 때",
-                    "가족에게 내 생각과 다른 결정을 설명할 때",
-                    "서로 바쁜 일정 속에서 함께할 시간을 정할 때",
-                    "가족 구성원이 새로운 도전을 시작할 때",
-                    "가족의 실수에 대해 책임과 배려를 함께 다뤄야 할 때",
-                    "가족 간 금전 문제를 투명하게 이야기할 때",
-                    "가족이 조언보다 공감을 필요로 하는 상황",
-                    "함께 지켜온 관습을 바꾸자는 의견이 나왔을 때",
-                    "가족의 기대와 나의 생활 계획이 충돌할 때",
-                    "갈등 후 다시 편안하게 대화를 시작해야 할 때"
-                )
-            }
-            check(lenses.size == 28) { "${context.name}: expected 28 distinct scenarios" }
-            val expanded = original + listOf("EI", "SN", "TF", "JP").flatMap { axis ->
-                val axisQuestions = original.filter { it.axis == axis }
-                lenses.mapIndexed { index, lens ->
-                    val source = axisQuestions[index % axisQuestions.size]
-                    source.copy(
-                        id = "nbti_${context.name.lowercase()}_${axis.lowercase()}_scenario_${index + 1}",
-                        prompt = "$lens — ${source.prompt}"
-                    )
-                }
-            }
-            expanded.also { questions ->
-                check(questions.size == 192) { "${context.label}: expected 192 questions, found ${questions.size}" }
+            original.also { questions ->
+                // Keep only complete, axis-authored prompts. Automatically prefixing
+                // unrelated scenarios created superficial variants that could mismatch
+                // the question being measured.
+                check(questions.size == 80) { "${context.label}: expected 80 authored questions, found ${questions.size}" }
                 check(questions.map { it.id }.distinct().size == questions.size) { "Duplicate NBTI question IDs in ${context.name}" }
                 check(questions.map { it.prompt.trim() }.distinct().size == questions.size) { "Duplicate NBTI prompts in ${context.name}" }
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                    check(questions.count { it.axis == axis } == 48) { "${context.name}/$axis must contain 48 prompts" }
+                    check(questions.count { it.axis == axis } == 20) { "${context.name}/$axis must contain 20 authored prompts" }
                 }
             }
         }
@@ -525,7 +393,7 @@ object RelationshipNbtiQuestionBank {
     fun questionsForLevel(level: Int): Int = when (level) {
         0 -> 16
         1 -> 48
-        2 -> 128
+        2 -> 80
         else -> throw IllegalArgumentException("NBTI level must be 0, 1, or 2")
     }
 
