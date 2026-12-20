@@ -491,44 +491,72 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     title = { Text(appText("게스트 계정을 일반회원으로 전환")) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(appText("기존 게스트 계정을 그대로 업그레이드합니다. 같은 계정 ID를 유지하므로 검사 기록과 진행 중인 데이터가 이어집니다."))
+                            Text(appText("기존 게스트 계정의 ID를 유지합니다. 이메일 인증을 먼저 마친 뒤 비밀번호를 설정하면 검사 기록과 진행 중인 데이터가 이어집니다."))
                             OutlinedTextField(
                                 value = upgradeEmail,
-                                onValueChange = { upgradeEmail = it.take(254) },
+                                onValueChange = { if (!upgradeEmailConfirmed) upgradeEmail = it.take(254) },
                                 label = { Text(appText("이메일")) },
                                 singleLine = true,
+                                enabled = !upgradeEmailConfirmed,
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            OutlinedTextField(
-                                value = upgradePassword,
-                                onValueChange = { upgradePassword = it.take(128) },
-                                label = { Text(appText("비밀번호 (8자 이상)")) },
-                                visualTransformation = PasswordVisualTransformation(),
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            if (upgradeEmailConfirmed) {
+                                OutlinedTextField(
+                                    value = upgradePassword,
+                                    onValueChange = { upgradePassword = it.take(128) },
+                                    label = { Text(appText("새 비밀번호 (8자 이상)")) },
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            } else {
+                                Text(appText("1단계: 인증 메일의 링크를 누른 뒤 앱으로 돌아와 이메일 인증을 확인해 주세요. 인증이 확인되면 비밀번호 설정이 열립니다."), style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     },
                     confirmButton = {
                         TextButton(
-                            enabled = !busy && upgradeEmail.contains("@") && upgradePassword.length >= 8,
+                            enabled = !busy && (if (upgradeEmailConfirmed) upgradePassword.length >= 8 else upgradeEmail.contains("@")),
                             onClick = {
                                 busy = true
                                 scope.launch {
                                     try {
                                         val active = accessToken ?: throw IllegalStateException("로그인 세션이 만료되었습니다.")
-                                        SupabaseAuth.upgradeAnonymousAccount(baseUrl, anonKey, active, upgradeEmail, upgradePassword)
-                                        context.authDataStore.edit { it[AuthEmailKey] = upgradeEmail.trim() }
-                                        email = upgradeEmail.trim()
-                                        upgradePassword = ""
-                                        showUpgradeDialog = false
-                                        message = appText("기존 계정의 회원 전환 요청을 완료했습니다. 이메일 확인 안내가 표시되면 인증을 마쳐 주세요.")
+                                        if (!upgradeEmailConfirmed) {
+                                            SupabaseAuth.updateAnonymousEmail(baseUrl, anonKey, active, upgradeEmail)
+                                            context.authDataStore.edit { it[AuthPendingUpgradeEmailKey] = upgradeEmail.trim() }
+                                            message = appText("인증 메일을 요청했습니다. 메일의 인증 링크를 누른 뒤 앱으로 돌아와 이메일 인증을 확인해 주세요.")
+                                        } else {
+                                            SupabaseAuth.setAnonymousPassword(baseUrl, anonKey, active, upgradePassword)
+                                            context.authDataStore.edit {
+                                                it[AuthEmailKey] = upgradeEmail.trim()
+                                                it.remove(AuthPendingUpgradeEmailKey)
+                                            }
+                                            email = upgradeEmail.trim()
+                                            upgradePassword = ""
+                                            showUpgradeDialog = false
+                                            message = appText("기존 계정을 유지한 채 일반회원 전환을 완료했습니다.")
+                                        }
                                     } catch (error: Exception) {
                                         message = appText(error.message ?: "회원 전환을 완료하지 못했습니다.")
                                     } finally { busy = false }
                                 }
                             }
-                        ) { Text(appText("기존 계정 유지하고 전환")) }
+                        ) { Text(appText(if (upgradeEmailConfirmed) "비밀번호 설정하고 전환 완료" else "인증 메일 보내기")) }
+                        if (!upgradeEmailConfirmed && upgradeEmail.isNotBlank()) {
+                            TextButton(enabled = !busy, onClick = {
+                                busy = true
+                                scope.launch {
+                                    try {
+                                        val active = accessToken ?: throw IllegalStateException("로그인 세션이 만료되었습니다.")
+                                        upgradeEmailConfirmed = SupabaseAuth.isEmailConfirmed(baseUrl, anonKey, active)
+                                        message = appText(if (upgradeEmailConfirmed) "이메일 인증이 확인되었습니다. 이제 비밀번호를 설정해 주세요." else "아직 이메일 인증이 확인되지 않았습니다. 메일의 링크를 먼저 눌러 주세요.")
+                                    } catch (error: Exception) {
+                                        message = appText(error.message ?: "이메일 인증 상태를 확인하지 못했습니다.")
+                                    } finally { busy = false }
+                                }
+                            }) { Text(appText("이메일 인증 확인")) }
+                        }
                     },
                     dismissButton = {
                         TextButton(enabled = !busy, onClick = { showUpgradeDialog = false }) { Text(appText("나중에")) }
