@@ -948,7 +948,7 @@ private fun CompatibilityScreen(
         nbtiPreparing = true
         nbtiQuestionError = ""
         try {
-            val historyKey = "nbti_${relationshipContext.name.lowercase()}_level_${nbtiLevel + 1}"
+            val historyKey = "nbti_${relationshipContext.name.lowercase()}"
             val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
             val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, nbtiLevel, seen)
             AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
@@ -1042,7 +1042,7 @@ private fun CompatibilityScreen(
                 RelationshipContext.values().forEach { contextOption ->
                     FilterChip(
                         selected = relationshipContext == contextOption,
-                        onClick = { relationshipContext = contextOption },
+                        onClick = { relationshipContext = contextOption; nbtiLevel = 0; nbtiCompletedLevel = 0 },
                         enabled = !nbtiPreparing,
                         label = { Text(contextOption.label, fontSize = 11.sp) }
                     )
@@ -1115,7 +1115,7 @@ private fun CompatibilityScreen(
                         nbtiQuestionError = ""
                         nbtiScope.launch {
                             try {
-                                val historyKey = "nbti_${relationshipContext.name.lowercase()}_level_${nbtiLevel + 1}"
+                                val historyKey = "nbti_${relationshipContext.name.lowercase()}"
                                 val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
                                 val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, nbtiLevel, seen)
                                 AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
