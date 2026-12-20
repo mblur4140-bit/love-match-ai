@@ -39,7 +39,7 @@ internal object CharacterQuestProgressStore {
     }
 }
 
-internal data class RelationshipQuest(val id:String,val realm:String,val label:String,val title:String,val scene:String,val options:List<String>,val wisdom:String,val attribute:String,val attributeLabel:String,val thoughtfulOption:Int)
+internal data class RelationshipQuest(val id:String,val realm:String,val label:String,val title:String,val scene:String,val options:List<String>,val wisdom:String,val attribute:String,val attributeLabel:String,val thoughtfulOption:Int,val unsureOption:Int=3,val choiceReflections:List<String> = emptyList(),val practicalSteps:List<String> = emptyList(),val learningFocus:String = "")
 internal object RelationshipQuestBook {
     val quests=listOf(
         RelationshipQuest("rom_01","romantic","연인","답장이 늦어진 저녁","평소보다 답장이 늦어요. 이유를 모르는 상황에서 어떻게 할까요?",listOf("관심이 식었다고 단정한다","상황을 확인하고 내 불안도 차분히 표현한다","일부러 답장을 늦춰 반응을 본다","잘 모르겠어요"),"답장 속도만으로 마음을 단정할 수 없어요. 사실과 내 감정을 나누고 부담 없는 확인 대화를 시도해 보세요.","empathy","공감 이해력",1),
@@ -76,5 +76,31 @@ internal object RelationshipQuestBook {
         ,RelationshipQuest("family_07","family","가족","도움을 요청하기 어려울 때","혼자 감당하기 벅찬 일이 있지만 가족에게 말하기 망설여져요.",listOf("아무 말 없이 계속 버틴다","필요한 도움을 구체적으로 설명하고 가능한 지원을 요청한다","가족이 알아서 눈치채길 기다린다","잘 모르겠어요"),"도움을 요청하는 것은 약함이 아니에요. 필요한 일과 원하는 지원을 구체적으로 표현해 보세요.","insight","관계 통찰력",1)
         ,RelationshipQuest("family_08","family","가족","오래된 갈등을 다시 다룰 때","예전 갈등이 반복해서 떠올라 가족과 대화하기가 어려워요.",listOf("과거의 잘못을 한꺼번에 따진다","지금 다룰 한 가지 주제를 정하고 감당 가능한 범위에서 대화한다","불편한 감정을 무조건 억누른다","잘 모르겠어요"),"모든 문제를 한 번에 해결할 필요는 없어요. 안전한 범위와 대화 목표를 정하고 필요하면 도움을 요청하세요.","insight","관계 통찰력",1)
 
+    )
+
+    val allQuests: List<RelationshipQuest> = quests + ExplorationScenarioBank.scenarios.map { scenario ->
+        RelationshipQuest(
+            id = "expert_" + scenario.id,
+            realm = scenario.realmId,
+            label = scenario.realmName,
+            title = scenario.title,
+            scene = scenario.situation + "\n" + scenario.question,
+            options = scenario.choices.map { it.label },
+            wisdom = "학습 주제: " + scenario.learningFocus,
+            attribute = scenario.attributeKey,
+            attributeLabel = when (scenario.attributeKey) {
+                "evidence" -> "근거 판단력"
+                "pattern" -> "패턴 감지력"
+                "trust" -> "신뢰 판단력"
+                "empathy" -> "공감 이해력"
+                "boundaries" -> "경계 판단력"
+                else -> "관계 통찰력"
+            },
+            thoughtfulOption = -1,
+            unsureOption = scenario.choices.indexOfFirst { it.isUnsure },
+            choiceReflections = scenario.choices.map { it.reflection },
+            practicalSteps = scenario.choices.map { it.practicalStep },
+            learningFocus = scenario.learningFocus
+        )
     )
 }
