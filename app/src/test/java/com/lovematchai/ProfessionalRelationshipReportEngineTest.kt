@@ -156,4 +156,40 @@ class ProfessionalRelationshipReportEngineTest {
         assertEquals(expectedTitles, report.sections.map { it.title })
     }
 
+
+    @Test
+    fun observedGuessReportsUseIndependentRelationshipUnlockScopes() {
+        val axes = listOf(
+            GuessAxisResult("에너지 충전", "E", "I", 70, "I 경향", 3),
+            GuessAxisResult("정보 이해", "S", "N", 45, "혼합", 2),
+            GuessAxisResult("판단 기준", "T", "F", 60, "F 경향", 4),
+            GuessAxisResult("생활 리듬", "J", "P", 35, "J 경향", 2)
+        )
+        val expected = mapOf(
+            GuessRelationship.CRUSH to "romantic",
+            GuessRelationship.ROMANTIC to "romantic",
+            GuessRelationship.FRIEND to "friendship",
+            GuessRelationship.WORKPLACE to "workplace",
+            GuessRelationship.FAMILY to "family"
+        )
+        val reports = expected.map { (relationship, unlockScope) ->
+            val guessed = GuessNbtiResult(
+                relationship = relationship,
+                likelyType = "ISFJ",
+                alternatives = emptyList(),
+                axes = axes,
+                answeredCount = 11,
+                coverage = "관찰 범위 충분",
+                summary = "관찰 기반 임시 가설",
+                conversationPrompts = listOf("직접 확인하기")
+            )
+            val report = ProfessionalAssessmentReportEngine.createObservedGuess(guessed)
+            assertEquals(unlockScope, report.unlockScope)
+            assertFalse(report.isPairReport)
+            assertTrue(report.limitations.contains("상대방이 직접 응시한 결과가 아니며"))
+            report
+        }
+        assertEquals(4, reports.map { reportUnlockFingerprint(it) }.distinct().size)
+    }
+
 }
