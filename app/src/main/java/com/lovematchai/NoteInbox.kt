@@ -287,6 +287,8 @@ private fun NoteThreadDialog(
     var reply by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
+    var activeAccountToken by remember { mutableStateOf(connection.accessToken) }
+    LaunchedEffect(connection.accessToken) { activeAccountToken = connection.accessToken }
     var insufficient by remember { mutableStateOf(false) }
     var showWallet by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
@@ -460,11 +462,13 @@ private fun NoteThreadDialog(
                         Button(
                             enabled = !sending && reply.isNotBlank() && !loading,
                             onClick = {
+                                val requestAccountToken = connection.accessToken
                                 sending = true
                                 status = ""
                                 scope.launch {
                                     try {
                                         NoteSendApi.send(connection, thread.partnerId, reply.trim(), "standard", idempotencyKey)
+                                        if (activeAccountToken != requestAccountToken) return@launch
                                         reply = ""
                                         idempotencyKey = UUID.randomUUID().toString()
                                         insufficient = false
