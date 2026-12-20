@@ -193,7 +193,7 @@ private fun buildJointNbtiReport(
         context = context,
         headline = "두 사람의 ${context.label} 실제 답안 공동 분석",
         overview = insight.summary,
-        confidence = "양쪽 직접 응답 · 실제 문항 및 선택 답변 비교 · LEVEL $level",
+        confidence = "양쪽 직접 응답 · 실제 문항 및 선택 답변 비교 · 분석 깊이 LEVEL $level (두 사람 중 낮은 레벨 기준)",
         sections = insight.sections,
         sharedStrengths = insight.sharedStrengths,
         adjustmentPoints = insight.adjustmentPoints,
