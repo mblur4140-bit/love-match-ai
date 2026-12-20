@@ -439,7 +439,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
-        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 8)) }
+        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 9)) }
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
