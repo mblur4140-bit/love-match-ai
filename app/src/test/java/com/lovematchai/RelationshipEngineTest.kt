@@ -336,4 +336,15 @@ class RelationshipEngineTest {
         }
     }
 
+    @Test
+    fun profileAssessmentLevelUsesThePublishedQuestionThresholds() {
+        assertEquals(0, assessmentLevelForQuestionCount(0))
+        assertEquals(0, assessmentLevelForQuestionCount(15))
+        assertEquals(1, assessmentLevelForQuestionCount(16))
+        assertEquals(1, assessmentLevelForQuestionCount(47))
+        assertEquals(2, assessmentLevelForQuestionCount(48))
+        assertEquals(2, assessmentLevelForQuestionCount(127))
+        assertEquals(3, assessmentLevelForQuestionCount(128))
+    }
+
 }

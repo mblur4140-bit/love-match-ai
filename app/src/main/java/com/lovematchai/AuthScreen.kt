@@ -96,6 +96,8 @@ internal val AuthAnonKey = stringPreferencesKey("supabase_anon_key")
 internal val AuthAccessKey = stringPreferencesKey("access_token")
 private val AuthRefreshKey = stringPreferencesKey("refresh_token")
 internal val AuthEmailKey = stringPreferencesKey("email")
+internal val AuthPendingUpgradeEmailKey = stringPreferencesKey("pending_upgrade_email")
+internal val AuthPendingUpgradeUserIdKey = stringPreferencesKey("pending_upgrade_user_id")
 
 private data class AuthSession(val accessToken: String, val refreshToken: String, val email: String)
 
@@ -132,6 +134,79 @@ private object SupabaseAuth {
                 connection.disconnect()
             }
         }
+
+    fun userIdFromToken(accessToken: String): String = runCatching {
+        val payload = accessToken.split(".").getOrNull(1) ?: return@runCatching ""
+        val decoded = android.util.Base64.decode(
+            payload,
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
+        )
+        JSONObject(String(decoded, Charsets.UTF_8)).optString("sub")
+    }.getOrDefault("")
+
+    fun isAnonymousUser(accessToken: String): Boolean = runCatching {
+        val payload = accessToken.split(".").getOrNull(1) ?: return@runCatching false
+        val decoded = android.util.Base64.decode(
+            payload,
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
+        )
+        JSONObject(String(decoded, Charsets.UTF_8)).optBoolean("is_anonymous", false)
+    }.getOrDefault(false)
+
+    private suspend fun updateCurrentUser(connection: SupabaseConnection, body: JSONObject): JSONObject =
+        withContext(Dispatchers.IO) {
+            val http = (URL(connection.baseUrl.trimEnd('/') + "/auth/v1/user").openConnection() as HttpURLConnection).apply {
+                requestMethod = "PUT"
+                connectTimeout = 15000
+                readTimeout = 15000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("apikey", connection.anonKey)
+                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+            }
+            try {
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = if (response.isBlank()) JSONObject() else JSONObject(response)
+                if (code !in 200..299) {
+                    val detail = json.optString("msg").ifBlank {
+                        json.optString("message").ifBlank {
+                            json.optString("error_description").ifBlank { json.optString("error") }
+                        }
+                    }
+                    val errorCode = json.optString("code")
+                    val normalizedDetail = detail.lowercase(Locale.ROOT)
+                    if (code == 422 && (
+                            errorCode.equals("email_exists", ignoreCase = true) ||
+                                normalizedDetail.contains("email_exists") ||
+                                normalizedDetail.contains("already registered") ||
+                                normalizedDetail.contains("already been registered")
+                        )
+                    ) {
+                        throw IllegalStateException(
+                            "이미 가입된 이메일이에요. 기존 회원 계정으로 로그인해 주세요. 게스트 기록을 기존 계정에 합치는 기능은 아직 제공하지 않으므로, 로그아웃하거나 새 계정을 만들지 말고 현재 게스트 계정을 유지해 주세요."
+                        )
+                    }
+                    throw IllegalStateException(detail.ifBlank { "계정 정보를 변경하지 못했습니다. 입력과 인증 설정을 확인해 주세요." })
+                }
+                json
+            } finally {
+                http.disconnect()
+            }
+        }
+
+    /**
+     * Supabase requires an anonymous user to link and verify email first.
+     * The account UUID stays unchanged, preserving all records tied to auth.uid().
+     */
+    suspend fun linkAnonymousEmail(connection: SupabaseConnection, email: String): JSONObject =
+        updateCurrentUser(connection, JSONObject().put("email", email.trim()))
+
+    /** Password can be added only after the linked email has been verified. */
+    suspend fun setPasswordForLinkedEmail(connection: SupabaseConnection, password: String): JSONObject =
+        updateCurrentUser(connection, JSONObject().put("password", password))
 
     suspend fun signIn(url: String, key: String, email: String, password: String): AuthSession {
         val json = request(url, key, "token?grant_type=password",
@@ -310,6 +385,13 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var mode by remember { mutableStateOf("login") }
     var countryServiceLoaded by remember { mutableStateOf(false) }
     var countryServiceAvailable by remember { mutableStateOf(false) }
+    var upgradeDialogOpen by remember { mutableStateOf(false) }
+    var upgradeEmail by remember { mutableStateOf("") }
+    var upgradePassword by remember { mutableStateOf("") }
+    var pendingUpgradeEmail by remember { mutableStateOf("") }
+    var pendingUpgradeUserId by remember { mutableStateOf("") }
+    var guestUpgradeCompleted by remember { mutableStateOf(false) }
+    var signOutConfirmationOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         runCatching { ReferralInstallTracker.captureFromPlayInstall(context) }
@@ -320,6 +402,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         val savedAccess = saved[AuthAccessKey]
         val savedRefresh = saved[AuthRefreshKey]
         email = saved[AuthEmailKey].orEmpty()
+        pendingUpgradeEmail = saved[AuthPendingUpgradeEmailKey].orEmpty()
+        pendingUpgradeUserId = saved[AuthPendingUpgradeUserIdKey].orEmpty()
         if (savedProjectUrl != BuildConfig.SUPABASE_URL || savedPublicKey != BuildConfig.SUPABASE_PUBLISHABLE_KEY) {
             context.authDataStore.edit {
                 it[AuthUrlKey] = BuildConfig.SUPABASE_URL
@@ -341,6 +425,16 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 }
                 accessToken = refreshed.accessToken
                 if (refreshed.email.isNotBlank()) email = refreshed.email
+                if (pendingUpgradeUserId.isNotBlank() &&
+                    pendingUpgradeUserId != SupabaseAuth.userIdFromToken(refreshed.accessToken)
+                ) {
+                    context.authDataStore.edit { prefs ->
+                        prefs.remove(AuthPendingUpgradeEmailKey)
+                        prefs.remove(AuthPendingUpgradeUserIdKey)
+                    }
+                    pendingUpgradeEmail = ""
+                    pendingUpgradeUserId = ""
+                }
             } catch (_: Exception) {
                 context.authDataStore.edit {
                     it.remove(AuthAccessKey)
@@ -355,13 +449,29 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
 
     fun storeSession(session: AuthSession) {
         scope.launch {
+            val nextUserId = SupabaseAuth.userIdFromToken(session.accessToken)
+            var pendingUpgradeBelongsToAnotherUser = false
             context.authDataStore.edit {
+                val pendingUserId = it[AuthPendingUpgradeUserIdKey].orEmpty()
+                if (pendingUserId.isNotBlank() && pendingUserId != nextUserId) {
+                    it.remove(AuthPendingUpgradeEmailKey)
+                    it.remove(AuthPendingUpgradeUserIdKey)
+                    pendingUpgradeBelongsToAnotherUser = true
+                }
                 it[AuthUrlKey] = baseUrl
                 it[AuthAnonKey] = anonKey
                 it[AuthAccessKey] = session.accessToken
                 it[AuthRefreshKey] = session.refreshToken
                 it[AuthEmailKey] = session.email
             }
+            if (pendingUpgradeBelongsToAnotherUser) {
+                pendingUpgradeEmail = ""
+                pendingUpgradeUserId = ""
+                upgradeEmail = ""
+                upgradePassword = ""
+                upgradeDialogOpen = false
+            }
+            guestUpgradeCompleted = false
             email = session.email
             accessToken = session.accessToken
             password = ""
@@ -414,7 +524,15 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 it.remove(AuthAccessKey)
                 it.remove(AuthRefreshKey)
                 it.remove(AuthEmailKey)
+                it.remove(AuthPendingUpgradeEmailKey)
+                it.remove(AuthPendingUpgradeUserIdKey)
             }
+            pendingUpgradeEmail = ""
+            pendingUpgradeUserId = ""
+            upgradeEmail = ""
+            upgradePassword = ""
+            upgradeDialogOpen = false
+            guestUpgradeCompleted = false
             accessToken = null
             countryServiceLoaded = false
             countryServiceAvailable = false
@@ -430,8 +548,190 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     } else if (!accessToken.isNullOrBlank()) {
         val connection = SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty())
+        val isAnonymousSession = SupabaseAuth.isAnonymousUser(connection.accessToken)
+        val showGuestUpgrade = isAnonymousSession && !guestUpgradeCompleted
+        val pendingBelongsToCurrentUser = pendingUpgradeUserId.isNotBlank() && pendingUpgradeUserId == SupabaseAuth.userIdFromToken(connection.accessToken)
+        val showPasswordSetup = !isAnonymousSession && pendingUpgradeEmail.isNotBlank() && pendingBelongsToCurrentUser && !guestUpgradeCompleted
+        val showUpgradeCard = showGuestUpgrade || showPasswordSetup
         Box(Modifier.fillMaxSize()) {
-            content(email, connection, ::signOut)
+            content(email, connection) { signOutConfirmationOpen = true }
+            if (signOutConfirmationOpen) {
+                AlertDialog(
+                    onDismissRequest = { if (!busy) signOutConfirmationOpen = false },
+                    title = { Text(if (isAnonymousSession) "게스트 로그아웃" else "로그아웃") },
+                    text = {
+                        Text(
+                            if (isAnonymousSession) {
+                                "현재 게스트 계정의 검사 기록은 이 세션에 연결되어 있어요. 로그아웃하면 다시 접근하지 못할 수 있습니다. 기록을 보존하려면 취소한 뒤 이메일 연결을 완료해 주세요."
+                            } else {
+                                "이 기기에서 로그아웃할까요?"
+                            }
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(enabled = !busy, onClick = {
+                            signOutConfirmationOpen = false
+                            signOut()
+                        }) { Text("로그아웃") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { signOutConfirmationOpen = false }) { Text("취소") }
+                    }
+                )
+            }
+            if (showUpgradeCard) {
+                Card(
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            if (showGuestUpgrade) "검사 기록을 안전하게 이어가세요" else "이메일 인증이 확인됐어요",
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        Text(
+                            if (showGuestUpgrade) "게스트 계정에 이메일을 연결하면 기존 검사 기록이 그대로 유지돼요."
+                            else "${pendingUpgradeEmail} 계정에 로그인 비밀번호를 설정해 주세요.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        if (message.isNotBlank()) {
+                            Text(message, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                if (showGuestUpgrade && pendingUpgradeEmail.isNotBlank() && pendingBelongsToCurrentUser) {
+                                    upgradeEmail = pendingUpgradeEmail
+                                }
+                                upgradeDialogOpen = true
+                            }) {
+                                Text(
+                                    when {
+                                        showPasswordSetup -> "비밀번호 설정"
+                                        pendingUpgradeEmail.isNotBlank() -> "이메일 다시 연결"
+                                        else -> "이메일 연결"
+                                    }
+                                )
+                            }
+                            if (showGuestUpgrade && pendingUpgradeEmail.isNotBlank()) {
+                                OutlinedButton(enabled = !busy, onClick = {
+                                    busy = true
+                                    scope.launch {
+                                        try {
+                                            val stored = context.authDataStore.data.first()
+                                            val refreshToken = stored[AuthRefreshKey].orEmpty()
+                                            if (refreshToken.isBlank()) throw IllegalStateException("세션을 새로 확인할 수 없습니다. 앱을 다시 실행해 주세요.")
+                                            val refreshed = SupabaseAuth.refresh(baseUrl, anonKey, refreshToken)
+                                            context.authDataStore.edit { prefs ->
+                                                prefs[AuthAccessKey] = refreshed.accessToken
+                                                prefs[AuthRefreshKey] = refreshed.refreshToken
+                                                if (refreshed.email.isNotBlank()) prefs[AuthEmailKey] = refreshed.email
+                                            }
+                                            accessToken = refreshed.accessToken
+                                            if (refreshed.email.isNotBlank()) email = refreshed.email
+                                            if (SupabaseAuth.isAnonymousUser(refreshed.accessToken)) {
+                                                message = "아직 이메일 인증이 확인되지 않았어요. 메일의 인증 링크를 누른 뒤 다시 확인해 주세요."
+                                            } else {
+                                                message = "이메일 인증을 확인했어요. 이제 비밀번호를 설정해 주세요."
+                                            }
+                                        } catch (error: Exception) {
+                                            message = error.message ?: "인증 상태를 확인하지 못했어요."
+                                        } finally { busy = false }
+                                    }
+                                }) { Text("인증 완료 확인") }
+                            }
+                        }
+                    }
+                }
+            }
+            if (upgradeDialogOpen) {
+                AlertDialog(
+                    onDismissRequest = { if (!busy) upgradeDialogOpen = false },
+                    title = { Text(if (showGuestUpgrade) "게스트에 이메일 연결" else "회원 비밀번호 설정") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (showGuestUpgrade) {
+                                Text("새 계정을 만들지 않고 현재 게스트 계정에 이메일을 연결합니다. 사용자 ID가 유지되므로 검사 기록과 진행 상황도 그대로 이어집니다. 이미 가입된 이메일은 연결할 수 없으며, 그 경우 현재 게스트 계정을 유지해 주세요.")
+                                OutlinedTextField(
+                                    value = upgradeEmail,
+                                    onValueChange = { upgradeEmail = it.trim().take(254) },
+                                    label = { Text("이메일") },
+                                    singleLine = true,
+                                    enabled = !busy
+                                )
+                                Text("이메일 인증이 켜져 있으면 메일 링크를 누른 뒤 인증 상태를 확인해 주세요. 인증이 꺼져 있으면 바로 다음 단계로 진행할 수 있어요.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            } else {
+                                Text("인증된 이메일 주소: ${pendingUpgradeEmail}")
+                                OutlinedTextField(
+                                    value = upgradePassword,
+                                    onValueChange = { upgradePassword = it.take(128) },
+                                    label = { Text("비밀번호 (8자 이상)") },
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    singleLine = true,
+                                    enabled = !busy
+                                )
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            enabled = !busy && (if (showGuestUpgrade) upgradeEmail.contains("@") else upgradePassword.length >= 8),
+                            onClick = {
+                                busy = true
+                                scope.launch {
+                                    try {
+                                        if (showGuestUpgrade) {
+                                            // Validate the stable account identity before changing any server-side auth data.
+                                            val currentUserId = SupabaseAuth.userIdFromToken(connection.accessToken)
+                                            if (currentUserId.isBlank()) throw IllegalStateException("현재 게스트 계정을 확인할 수 없어 이메일을 연결하지 않았어요.")
+                                            // Persist the recovery checkpoint before the network request.
+                                            // If Android closes the app after Supabase accepts the link,
+                                            // the verified-email/password-setup step can still be resumed.
+                                            context.authDataStore.edit { prefs ->
+                                                prefs[AuthPendingUpgradeEmailKey] = upgradeEmail.trim()
+                                                prefs[AuthPendingUpgradeUserIdKey] = currentUserId
+                                            }
+                                            pendingUpgradeEmail = upgradeEmail.trim()
+                                            pendingUpgradeUserId = currentUserId
+                                            SupabaseAuth.linkAnonymousEmail(connection, upgradeEmail)
+                                            upgradeDialogOpen = false
+                                            upgradeEmail = ""
+                                            message = "인증 메일을 보냈어요. 메일의 인증 링크를 누른 뒤 앱에서 ‘인증 완료 확인’을 눌러 주세요."
+                                        } else {
+                                            SupabaseAuth.setPasswordForLinkedEmail(connection, upgradePassword)
+                                            context.authDataStore.edit { prefs ->
+                                                prefs.remove(AuthPendingUpgradeEmailKey)
+                                                prefs.remove(AuthPendingUpgradeUserIdKey)
+                                                if (pendingUpgradeEmail.isNotBlank()) prefs[AuthEmailKey] = pendingUpgradeEmail
+                                            }
+                                            email = pendingUpgradeEmail
+                                            pendingUpgradeEmail = ""
+                                            pendingUpgradeUserId = ""
+                                            guestUpgradeCompleted = true
+                                            upgradeDialogOpen = false
+                                            upgradePassword = ""
+                                            message = "회원 전환이 완료됐어요. 기존 검사 기록과 계정 정보가 유지됩니다."
+                                        }
+                                    } catch (error: Exception) {
+                                        message = error.message ?: "회원 전환을 완료하지 못했어요."
+                                    } finally {
+                                        busy = false
+                                    }
+                                }
+                            }
+                        ) { Text(if (busy) "처리 중…" else if (showGuestUpgrade) "인증 메일 보내기" else "비밀번호 저장") }
+                    },
+                    dismissButton = {
+                        TextButton(enabled = !busy, onClick = { upgradeDialogOpen = false }) { Text("나중에") }
+                    }
+                )
+            }
             if (needsBirthDate) {
                 AlertDialog(
                     onDismissRequest = { },
@@ -541,7 +841,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 Text(appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
             }
             Text(
-                appText("게스트 이용을 위해 생년월일을 확인합니다. 게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다. 계정 전환 기능은 아직 준비 중입니다."),
+                appText("게스트 이용을 위해 생년월일을 확인합니다. 검사 기록은 현재 게스트 계정과 기기에 저장됩니다. 기록을 계속 보존하려면 로그아웃하기 전에 이메일을 연결해 일반회원으로 전환해 주세요. 로그아웃·새 게스트 시작·앱 삭제·데이터 초기화·기기 변경 후에는 게스트 기록을 복구하지 못할 수 있습니다. 이메일이 이미 가입된 주소라면 현재 게스트 계정을 유지하고 로그아웃하지 마세요."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )

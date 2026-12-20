@@ -142,6 +142,14 @@ fun NoteInboxCard(connection: SupabaseConnection) {
     // Load the inbox as soon as the signed-in member opens the home screen.
     // The explicit refresh button remains available for subsequent updates.
     LaunchedEffect(connection.baseUrl, connection.accessToken) {
+        // Clear all account-specific inbox UI before requesting the next account's data.
+        threads = emptyList()
+        selected = null
+        blockedMembers = emptyList()
+        showBlockedMembers = false
+        blockedStatus = ""
+        loaded = false
+        message = "쪽지함을 불러오고 있습니다."
         if (connection.accessToken.isNotBlank()) {
             loading = true
             try {
@@ -279,6 +287,8 @@ private fun NoteThreadDialog(
     var reply by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
+    var activeAccountToken by remember { mutableStateOf(connection.accessToken) }
+    LaunchedEffect(connection.accessToken) { activeAccountToken = connection.accessToken }
     var insufficient by remember { mutableStateOf(false) }
     var showWallet by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
@@ -452,11 +462,13 @@ private fun NoteThreadDialog(
                         Button(
                             enabled = !sending && reply.isNotBlank() && !loading,
                             onClick = {
+                                val requestAccountToken = connection.accessToken
                                 sending = true
                                 status = ""
                                 scope.launch {
                                     try {
                                         NoteSendApi.send(connection, thread.partnerId, reply.trim(), "standard", idempotencyKey)
+                                        if (activeAccountToken != requestAccountToken) return@launch
                                         reply = ""
                                         idempotencyKey = UUID.randomUUID().toString()
                                         insufficient = false

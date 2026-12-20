@@ -362,7 +362,7 @@ fun CloudProfileSyncCard(
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(appText("☁️ 내 프로필 클라우드 동기화"), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            Text(appText("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드할 수 있습니다. 사진은 서버의 열람 권한 확인 후 표시됩니다."), color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+            Text(appText("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 사진은 별도 버튼으로 비공개 서버에 저장하며, 다른 기기에서 프로필을 저장해도 기존 서버 사진은 자동 삭제되지 않습니다."), color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
             signedPhotoUrl?.let { photoUrl ->
                 AsyncImage(model = photoUrl, contentDescription = "내 프로필 사진", modifier = Modifier.fillMaxWidth().height(170.dp), contentScale = ContentScale.Crop)
             }
@@ -382,6 +382,24 @@ fun CloudProfileSyncCard(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text(appText(if (photoUri.isNullOrBlank()) "사진을 선택하면 서버 업로드 가능" else "300KB 사진을 서버에 업로드")) }
+            if (signedPhotoUrl != null) {
+                OutlinedButton(
+                    enabled = !busy,
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            try {
+                                CloudProfileApi.clearOwnPhoto(connection)
+                                signedPhotoUrl = null
+                                message = "서버에 저장된 프로필 사진을 삭제했습니다."
+                            } catch (e: Exception) {
+                                message = e.message ?: "서버 사진 삭제에 실패했습니다."
+                            } finally { busy = false }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(appText("서버에 저장된 사진 삭제")) }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     enabled = !busy,
@@ -423,11 +441,9 @@ fun CloudProfileSyncCard(
                         scope.launch {
                             try {
                                 CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch, allowMessages, seekingRomantic, avatarGender, avatarStyle)
-                                if (photoUri.isNullOrBlank()) {
-                                    CloudProfileApi.clearOwnPhoto(connection)
-                                    signedPhotoUrl = null
-                                }
-                                message = "프로필과 사진 공개 설정을 서버에 반영했습니다."
+                                // Saving text/profile fields must never delete a cloud photo.
+                                // Photo removal is an explicit, separate user action.
+                                message = "프로필 정보를 서버에 저장했습니다. 기존 서버 사진은 유지됩니다."
                             } catch (e: Exception) { message = e.message ?: "저장에 실패했습니다." }
                             finally { busy = false }
                         }

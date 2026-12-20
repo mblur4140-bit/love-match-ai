@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -22,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -201,7 +203,7 @@ object GuessOtherNbtiEngine {
 }
 
 @Composable
-fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
+fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, accessToken: String, onBack: () -> Unit) {
     val context = LocalContext.current
     var relationship by rememberSaveable { mutableStateOf(GuessRelationship.CRUSH.name) }
     val selectedContext = GuessRelationship.valueOf(relationship)
@@ -212,6 +214,24 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
     var started by rememberSaveable { mutableStateOf(false) }
     var sharedActualType by rememberSaveable { mutableStateOf("") }
     val prefs = remember(context) { context.getSharedPreferences("guess_other_nbti", Context.MODE_PRIVATE) }
+    val myTypes = remember { mutableStateMapOf<RelationshipContext, String>() }
+    var myTypeLoading by remember { mutableStateOf(true) }
+    var reportContext by rememberSaveable { mutableStateOf(RelationshipContext.FRIENDSHIP.name) }
+    var reportLevel by rememberSaveable { mutableStateOf("GENERAL") }
+    LaunchedEffect(accessToken) {
+        myTypeLoading = true
+        myTypes.clear()
+        RelationshipContext.values().forEach { relation ->
+            val saved = runCatching { RelationshipNbtiProgressStore.load(context, accessToken, relation, 0) }.getOrNull()
+            val pool = RelationshipNbtiQuestionBank.questionsFor(relation).associateBy { it.id }
+            val restoredQuestions = saved?.questionIds.orEmpty().mapNotNull { pool[it] }
+            if (saved != null && saved.showResult &&
+                restoredQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(0) &&
+                saved.answers.size == restoredQuestions.size
+            ) myTypes[relation] = RomanticMbtiEngine.score(saved.answers, restoredQuestions).type
+        }
+        myTypeLoading = false
+    }
     fun start() {
         val key = "seen_${selectedContext.name}"
         val seen = prefs.getStringSet(key, emptySet()).orEmpty().toSet()
@@ -340,6 +360,61 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                 Text(appText("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · $comparisonLabel"), color = Color(0xFF766B79), fontSize = 12.sp)
                             }
                             Text(appText("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
+                        }
+                    }
+                }
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(appText("나와의 궁합 리포트"), fontWeight = FontWeight.ExtraBold, color = Color(0xFF443849), fontSize = 19.sp)
+                        Text(appText("관찰한 상대 유형을 바탕으로 네 가지 관계를 각각 살펴봅니다. 내 유형은 해당 관계의 NBTI 레벨 1 결과를 사용합니다."), color = Color(0xFF766B79), fontSize = 12.sp, lineHeight = 18.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(RelationshipContext.FRIENDSHIP, RelationshipContext.ROMANTIC, RelationshipContext.WORKPLACE, RelationshipContext.FAMILY).forEach { relation ->
+                                val label = when (relation) { RelationshipContext.FRIENDSHIP -> "친구"; RelationshipContext.ROMANTIC -> "연인"; RelationshipContext.WORKPLACE -> "직장"; RelationshipContext.FAMILY -> "가족" }
+                                FilterChip(selected = reportContext == relation.name, onClick = { reportContext = relation.name }, label = { Text(label, fontSize = 11.sp) })
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = reportLevel == "GENERAL", onClick = { reportLevel = "GENERAL" }, label = { Text("일반 리포트") })
+                            FilterChip(selected = reportLevel == "PRO", onClick = { reportLevel = "PRO" }, label = { Text("전문 리포트") })
+                        }
+                        val activeRelation = RelationshipContext.valueOf(reportContext)
+                        val exactOwnType = myTypes[activeRelation]
+                        val fallbackEntry = myTypes.entries.firstOrNull()
+                        val ownType = exactOwnType ?: fallbackEntry?.value
+                        when {
+                            myTypeLoading -> Text(appText("내 관계별 NBTI 결과를 불러오고 있어요…"), color = Color(0xFF766B79), fontSize = 12.sp)
+                            ownType == null -> {
+                                Text(appText("나의 NBTI 결과가 아직 없습니다."), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
+                                Text(appText("나와의 네 가지 관계별 궁합을 보려면 먼저 내 NBTI 레벨 1 검사를 한 가지 이상 완료해 주세요. 상대방의 추측 유형만으로 내 성향을 임의로 만들지는 않습니다."), color = Color(0xFF766B79), fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                            else -> {
+                                val report = GuessCompatibilityReportEngine.create(activeRelation, ownType, completed)
+                                Text(
+                                    appText(if (exactOwnType != null) "나 $ownType  ·  상대방 관찰 추측 ${completed.likelyType}" else "나 $ownType (다른 관계 검사 결과 참고)  ·  상대방 관찰 추측 ${completed.likelyType}"),
+                                    color = Color(0xFF725D7B), fontWeight = FontWeight.Bold, fontSize = 13.sp
+                                )
+                                if (exactOwnType == null) Text(appText("내 ${fallbackEntry?.key?.label} 결과를 임시 기준으로 사용했어요. 해당 관계 검사를 완료하면 그 결과로 자동 전환됩니다."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 15.sp)
+                                if (reportLevel == "GENERAL") {
+                                    Text(appText(report.generalTitle), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                                    Text(appText(report.generalSummary), color = Color(0xFF625765), lineHeight = 21.sp)
+                                    Text(appText("서로의 강점"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                                    report.strengths.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
+                                    Text(appText("살펴볼 차이"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                                    report.watchPoints.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
+                                    Text(appText("대화 팁"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                                    report.actions.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
+                                } else {
+                                    Text(appText(report.professionalTitle), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                                    Text(appText(report.professionalSummary), color = Color(0xFF625765), lineHeight = 21.sp)
+                                    report.analysis.forEachIndexed { index, item ->
+                                        Text(appText("${index + 1}. ${item.first}"), fontWeight = FontWeight.Bold, color = Color(0xFF443849), fontSize = 13.sp)
+                                        Text(appText(item.second), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp)
+                                    }
+                                    Text(appText("실천 계획"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                                    report.actions.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
+                                }
+                                Text(appText("분석 기준: 내 결과는 해당 관계의 레벨 1 자기응답, 상대 결과는 관찰 추측입니다. 확정 궁합이나 성공 확률, 상대의 실제 성격을 의미하지 않으며 상대의 직접 검사 결과와 다를 수 있습니다."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
+                            }
                         }
                     }
                 }

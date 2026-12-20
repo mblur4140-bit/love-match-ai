@@ -208,10 +208,10 @@ object ProfessionalAssessmentReportEngine {
             }
         )
         val prioritySection = ProfessionalReportSection(
-            title = "이번 달 자기이해 우선순위",
+            title = "더 살펴볼 응답 경향",
             finding = ranked.take(2).joinToString(" · ") { "${it.dimension.title}: ${it.tendency}" }
                 .ifBlank { "현재 우선순위를 정할 만큼의 영역별 응답이 없습니다." },
-            evidence = "우선순위는 50%에서 벗어난 정도를 기준으로 선정했습니다. 이는 중요도나 능력의 순위가 아니라 응답 경향을 더 자세히 살펴볼 후보입니다.",
+            evidence = "이 항목은 50%에서 벗어난 정도를 기준으로 골랐습니다. 중요도나 능력의 순위가 아니며, 현재 응답에서 한쪽 선호가 비교적 뚜렷해 더 살펴볼 만한 후보입니다.",
             practicalGuidance = ranked.take(2).joinToString(" ") {
                 "${it.dimension.title}: ${it.possibleNeed} 실제 상황에서 이 필요가 언제 중요해지는지 한 번 기록해 보세요."
             }.ifBlank { "검사를 더 완료한 뒤 관심 있는 영역부터 살펴보세요." }
