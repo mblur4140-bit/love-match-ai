@@ -184,44 +184,22 @@ private object RelationshipNetworkApi {
 
 private fun buildJointNbtiReport(
     context: RelationshipContext,
-    firstType: String,
-    secondType: String,
+    firstAnswers: List<SharedNbtiAnswer>,
+    secondAnswers: JSONArray,
     level: Int
 ): ProfessionalRelationshipReport {
-    val insight = RomanticMbtiEngine.analyzeCompatibility(firstType, secondType)
-    val axes = listOf("에너지 충전 방식", "정보를 이해하는 관점", "결정 기준", "계획과 유연성")
-    val sections = axes.mapIndexed { index, title ->
-        val same = firstType[index] == secondType[index]
-        val left = firstType[index]
-        val right = secondType[index]
-        val finding = if (same) {
-            "두 사람 모두 ${left} 선호가 나타났어요. 비슷한 출발점이 편안함을 줄 수 있지만, 실제 필요와 표현 방식은 개인마다 다를 수 있어요."
-        } else {
-            "두 사람의 선호가 ${left}/${right}로 다르게 나타났어요. 어느 한쪽이 옳다는 뜻이 아니라 서로 편안한 방식이 다를 수 있다는 단서예요."
-        }
-        ProfessionalReportSection(
-            title = title,
-            finding = finding,
-            evidence = "근거: 두 사람이 각자 직접 완료하고 공유에 동의한 관계별 NBTI 유형 $firstType 및 $secondType의 해당 축을 비교했습니다. 개별 문항 답변은 포함하지 않았습니다.",
-            practicalGuidance = insight.conversationGuide.getOrElse(index) { "서로 편안한 방식을 구체적인 상황에서 확인해 보세요." }
-        )
-    }
-    val contextName = context.label
+    val insight = PairAnswerAnalysisEngine.analyze(context, firstAnswers, secondAnswers)
     return ProfessionalRelationshipReport(
         context = context,
-        headline = "두 사람의 ${contextName} 공동 궁합 리포트",
-        overview = "${insight.summary} 이번 리포트는 양쪽이 직접 응시하고 공유에 동의한 NBTI 결과를 바탕으로 공통점과 조율할 부분을 정리합니다. 유형은 대화를 돕는 참고 자료이며 관계의 성공이나 적합성을 확정하지 않습니다.",
-        confidence = "양쪽 직접 응답 · NBTI 4개 선호 축 비교 · LEVEL $level",
-        sections = sections,
+        headline = "두 사람의 ${context.label} 실제 답안 공동 분석",
+        overview = insight.summary,
+        confidence = "양쪽 직접 응답 · 실제 문항 및 선택 답변 비교 · LEVEL $level",
+        sections = insight.sections,
         sharedStrengths = insight.sharedStrengths,
-        adjustmentPoints = insight.watchPoints,
-        conversationPlan = insight.conversationGuide,
-        weeklyPractice = listOf(
-            "이번 주 서로 편안했던 대화 순간을 한 번씩 이야기하기",
-            "선호가 다른 상황에서 각자 원하는 도움을 먼저 질문하기",
-            "다음 주에 도움이 된 약속 한 가지와 바꾸고 싶은 점 한 가지 점검하기"
-        ),
-        limitations = "이 리포트는 두 사람의 자기보고 NBTI 선호 유형만 비교합니다. 개별 문항 답변, 실제 행동, 숨은 의도, 관계의 안전성 또는 미래를 판정하지 않습니다. 유형이 같거나 다르다는 사실만으로 관계의 질을 단정할 수 없습니다.",
+        adjustmentPoints = insight.adjustmentPoints,
+        conversationPlan = insight.conversationPlan,
+        weeklyPractice = insight.weeklyPractice,
+        limitations = "이 리포트는 두 사람이 직접 선택하고 공유에 동의한 답안만 분석합니다. 질문 상황과 선택은 자기보고 자료이며 실제 행동이나 숨은 의도, 관계의 성공 여부를 확정하지 않습니다. 서로 다른 문항의 응답은 같은 상황에 대한 직접 대답처럼 단정하지 않고 성향 축별 경향으로 비교합니다.",
         unlockScope = "pair_${context.name.lowercase()}_level_$level",
         isPairReport = true
     )
@@ -627,14 +605,17 @@ internal fun RelationshipNetworkPanel(
                             }
                         } else if (item.status == "accepted") {
                             val sharedType = item.summary.optString("nbti_type")
-                            if (sharedType.matches(Regex("[EI][SN][TF][JP]"))) {
-                                Text(appText((if (item.iAmOwner) "내가 공유한 유형 · " else "상대방이 직접 공유한 유형 · ") + sharedType), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            val sharedAnswers = item.summary.optJSONArray("answers")
+                            if (sharedType.matches(Regex("[EI][SN][TF][JP]")) && sharedAnswers != null) {
+                                Text(appText((if (item.iAmOwner) "내가 공유한 실제 답안 · " else "상대방이 직접 공유한 실제 답안 · ") + sharedType + " · " + sharedAnswers.length() + "문항"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 val ownType = relationshipNbtiType.orEmpty()
                                 val myShareAccepted = shares.any { share ->
-                                    share.iAmOwner && share.status == "accepted" && share.context == item.context
+                                    share.iAmOwner && share.status == "accepted" && share.context == item.context &&
+                                        share.summary.optJSONArray("answers") != null
                                 }
                                 if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) &&
-                                    item.context == snapshotContext && myShareAccepted) {
+                                    relationshipNbtiAnswers.isNotEmpty() && item.context == snapshotContext && myShareAccepted &&
+                                    sharedAnswers.length() > 0) {
                                     val jointReport = runCatching {
                                         buildJointNbtiReport(
                                             context = when (item.context) {
@@ -643,23 +624,25 @@ internal fun RelationshipNetworkPanel(
                                                 "family" -> RelationshipContext.FAMILY
                                                 else -> RelationshipContext.WORKPLACE
                                             },
-                                            firstType = ownType,
-                                            secondType = sharedType,
+                                            firstAnswers = relationshipNbtiAnswers,
+                                            secondAnswers = sharedAnswers,
                                             level = minOf(relationshipNbtiLevel, item.summary.optInt("level", 1)).coerceIn(1, 3)
                                         )
                                     }.getOrNull()
                                     if (jointReport != null) {
-                                        Text(appText("우리의 공동 궁합 리포트 · $ownType × $sharedType"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                        Text(appText("두 사람의 실제 답안 공동 분석"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                                         ProfessionalReportOverviewCard(report = jointReport, connection = connection)
-                                        Text(appText("두 사람 모두 직접 응시하고 각자 공유에 동의한 요약을 비교한 결과예요."), color = LoveUi.Muted, fontSize = 10.sp)
+                                        Text(appText("문항과 각자의 선택 응답을 바탕으로 분석했어요. 공유에 동의한 답안만 사용하며, 유형 코드는 보조 정보예요."), color = LoveUi.Muted, fontSize = 10.sp)
                                     }
                                 } else if (item.iAmOwner && item.status == "accepted") {
-                                    Text(appText("내 결과 공유는 수락됐어요. 상대방도 자신의 결과를 공유하고 서로 동의하면 공동 비교가 열립니다."), fontSize = 10.sp, color = LoveUi.Muted)
+                                    Text(appText("내 답안 공유는 수락됐어요. 상대방도 직접 답안 공유에 동의하면 공동 분석이 열립니다."), fontSize = 10.sp, color = LoveUi.Muted)
                                 } else if (!myShareAccepted) {
-                                    Text(appText("공동 비교를 시작하려면 내 검사 결과도 별도로 공유하고 상대방의 동의를 받아야 해요."), fontSize = 10.sp, color = LoveUi.Muted)
+                                    Text(appText("공동 분석을 시작하려면 내 실제 답안도 별도로 공유하고 상대방의 동의를 받아야 해요."), fontSize = 10.sp, color = LoveUi.Muted)
                                 } else {
-                                    Text(appText("같은 관계 유형의 내 검사 결과를 완료하면 공동 비교를 볼 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
+                                    Text(appText("같은 관계 유형의 검사를 완료하고 실제 답안을 공유하면 공동 분석을 볼 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
                                 }
+                            } else if (sharedType.matches(Regex("[EI][SN][TF][JP]"))) {
+                                Text(appText("이전 형식의 NBTI 유형 요약만 공유되어 있어 실제 답안 공동 분석은 제공되지 않습니다. 답안을 다시 공유해 주세요."), fontSize = 10.sp, color = LoveUi.Muted)
                             } else {
                                 val dimensions = item.summary.optJSONArray("dimensions") ?: JSONArray()
                                 Text(appText("공유된 요약 · ") + dimensions.length() + "개 분석 영역", fontSize = 10.sp, fontWeight = FontWeight.Bold)
