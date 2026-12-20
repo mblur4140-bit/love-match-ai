@@ -384,8 +384,18 @@ internal fun appText(source: String): String {
                 "Watch an ad to earn $count points"
             else -> english[source] ?: source
         }
-        "ja" -> japanese[source] ?: english[source] ?: source
-        "zh" -> traditionalChinese[source] ?: english[source] ?: source
+        "ja" -> when {
+            source.startsWith("새 답변 ") -> "${count}件の新しい返信"
+            source.startsWith("읽지 않은 공지 ") -> "${count}件の未読のお知らせ"
+            source.startsWith("광고 보고 ") -> "広告を見て${count}ポイントを獲得"
+            else -> japanese[source] ?: english[source] ?: source
+        }
+        "zh" -> when {
+            source.startsWith("새 답변 ") -> "${count} 則新回覆"
+            source.startsWith("읽지 않은 공지 ") -> "${count} 則未讀公告"
+            source.startsWith("광고 보고 ") -> "觀看廣告可獲得 ${count} 點"
+            else -> traditionalChinese[source] ?: english[source] ?: source
+        }
         else -> source
     }
 }
