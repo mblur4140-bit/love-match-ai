@@ -20,7 +20,8 @@ data class LoveQuestion(
     val context: String,
     val leftChoice: String,
     val rightChoice: String,
-    val reverse: Boolean = false
+    val reverse: Boolean = false,
+    val facetIndex: Int = -1
 )
 
 data class LoveAnswer(val questionId: String, val value: Int)
@@ -128,7 +129,7 @@ object LoveDnaEngine {
     )
 
     val coreQuestions: List<LoveQuestion> = dimensions.mapIndexed { index, dimension ->
-        LoveQuestion("core_$index", dimension.id, prompts[index], "평소의 나를 떠올리고 가장 가까운 쪽을 골라주세요.", leftChoices[index], rightChoices[index])
+        LoveQuestion("core_$index", dimension.id, prompts[index], "평소의 나를 떠올리고 가장 가까운 쪽을 골라주세요.", leftChoices[index], rightChoices[index], facetIndex = 0)
     }
 
     // Follow-up bank: each dimension has five distinct relationship situations.
@@ -183,7 +184,8 @@ object LoveDnaEngine {
                     prompt = prompt,
                     context = "구체적인 상황을 떠올리고, 실제 나의 반응에 가까운 쪽을 선택해 주세요.",
                     leftChoice = coreQuestions[index].leftChoice,
-                    rightChoice = coreQuestions[index].rightChoice
+                    rightChoice = coreQuestions[index].rightChoice,
+                    facetIndex = scenarioIndex + 1
                 )
             }
         }
@@ -207,7 +209,8 @@ object LoveDnaEngine {
                 else -> "상황에 따라 균형 있게"
             }
             val facetScores = dimension.facets.mapIndexed { facetIndex, facetName ->
-                val directValue = values.getOrNull(facetIndex)
+                val directValue = related.firstOrNull { it.facetIndex == facetIndex }
+                    ?.let { question -> answers.firstOrNull { it.questionId == question.id }?.value?.coerceIn(1, 5) }
                 val facetPercent = if (directValue == null) percent
                     else (((directValue - 1.0) * 25).toInt()).coerceIn(0, 100)
                 FacetResult(facetName, facetPercent, directValue == null)
