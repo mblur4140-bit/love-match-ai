@@ -2216,9 +2216,15 @@ private fun ReportInventoryScreen(
     val context = LocalContext.current
     var selectedIndex by remember { mutableIntStateOf(-1) }
     var reports by remember { mutableStateOf<List<Triple<String, String, () -> Unit>>>(emptyList()) }
+    var completedStageCount by remember { mutableIntStateOf(0) }
+    var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var pendingTitle by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(connection.accessToken) {
         selectedIndex = -1
+        completedStageCount = loadCompletedCharacterStageCount(context, connection.accessToken)
+        claimedTitles = context.profileDataStore.data.first()[ClaimedCharacterTitlesKey]
+            .orEmpty().split("|").filter { it.isNotBlank() }.toSet()
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
         val core = CoreDnaProgressStore.load(context, connection.accessToken)
         if (core != null && core.showReport && core.questionIds.isNotEmpty() &&
@@ -2372,7 +2378,72 @@ private fun ReportInventoryScreen(
                 }
             }
         }
-        Text("이 기기에 저장된 완료 리포트만 표시됩니다.", color = Color(0xFFE0D6E7), fontSize = 9.sp)
+        Card(
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, Color(0xFFD6B77F)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF453954))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("🏅  칭호 보상", color = Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("${claimedTitles.size}/7 수집", color = Color(0xFFD8C9E7), fontSize = 10.sp)
+                }
+                Text("검사 단계를 달성하면 봉인된 칭호가 나타납니다. 눌러서 획득하세요.", color = Color(0xFFE5D9EA), fontSize = 10.sp)
+                CharacterTitleRewards.forEach { (requiredStages, title) ->
+                    val isClaimed = title in claimedTitles
+                    val isUnlocked = completedStageCount >= requiredStages
+                    if (isUnlocked && !isClaimed) {
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFFEACB)).clickable { pendingTitle = title }.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("📜", fontSize = 23.sp)
+                            Spacer(Modifier.width(9.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(title, color = Color(0xFF49374A), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                Text("검사 ${requiredStages}단계 달성 · 터치하여 획득", color = Color(0xFF8B6A4A), fontSize = 9.sp)
+                            }
+                            Text("획득 ›", color = Color(0xFF735039), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (isClaimed) "🏅" else "🔒", fontSize = 17.sp)
+                            Spacer(Modifier.width(8.dp))
+                            Text(title, color = if (isClaimed) Color(0xFFFFE5B2) else Color(0xFFB9AEC5),
+                                modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(if (isClaimed) "도감 등록" else "${requiredStages}단계 필요",
+                                color = Color(0xFFCFC2D7), fontSize = 9.sp)
+                        }
+                    }
+                }
+            }
+        }
+        Text("리포트와 칭호는 현재 기기에 저장됩니다.", color = Color(0xFFE0D6E7), fontSize = 9.sp)
+        if (pendingTitle != null) {
+            AlertDialog(
+                onDismissRequest = { pendingTitle = null },
+                containerColor = Color(0xFFFFF3DF),
+                title = { Text("칭호를 획득할까요?", color = Ink, fontWeight = FontWeight.ExtraBold) },
+                text = { Text("✨  ${pendingTitle} 칭호를 획득합니다. 획득 후 칭호 도감에 보관됩니다.", color = Ink) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val title = pendingTitle ?: return@TextButton
+                        val updated = claimedTitles + title
+                        claimedTitles = updated
+                        pendingTitle = null
+                        kotlinx.coroutines.MainScope().launch {
+                            context.profileDataStore.edit { prefs ->
+                                prefs[ClaimedCharacterTitlesKey] = updated.joinToString("|")
+                            }
+                        }
+                    }) { Text("칭호 획득", color = Color(0xFF76523A), fontWeight = FontWeight.Bold) }
+                },
+                dismissButton = { TextButton(onClick = { pendingTitle = null }) { Text("나중에") } }
+            )
+        }
     }
 }
 
