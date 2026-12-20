@@ -56,24 +56,24 @@ object ProfessionalRelationshipReportEngine {
                 else -> "계획과 변화에 대한 태도"
             }
             val finding = if (a.pattern == b.pattern) {
-                "두 사람 모두 $\{a.pattern} 경향을 보고했어요. 비슷한 방식이 편안함을 줄 수 있지만, 실제 필요는 상황마다 확인하는 것이 좋아요."
+                "두 사람 모두 ${a.pattern} 경향을 보고했어요. 비슷한 방식이 편안함을 줄 수 있지만, 실제 필요는 상황마다 확인하는 것이 좋아요."
             } else {
                 "두 사람의 응답 패턴은 서로 다르게 나타났어요. 한쪽의 방식이 더 옳다는 뜻은 아니며, 서로에게 편안한 속도와 표현을 조율하는 것이 중요해요."
             }
             ProfessionalReportSection(
                 title = title,
                 finding = finding,
-                evidence = "첫 번째 응답: $\{a.tendency} / 두 번째 응답: $\{b.tendency}",
-                practicalGuidance = "첫 번째 제안: $\{a.watchPoint} 두 번째 제안: $\{b.watchPoint}"
+                evidence = "첫 번째 응답: ${a.tendency} / 두 번째 응답: ${b.tendency}",
+                practicalGuidance = "첫 번째 제안: ${a.watchPoint} 두 번째 제안: ${b.watchPoint}"
             )
         }
 
         val ranked = compatibility.dimensions.sortedByDescending { it.alignmentPercent }
         val strengths = ranked.take(3).map {
-            "$\{it.title}: 응답 유사도 $\{it.alignmentPercent}% — $\{it.explanation}"
+            "${it.title}: 응답 유사도 ${it.alignmentPercent}% — ${it.explanation}"
         }
         val adjustments = compatibility.areasToDiscuss.take(3).map {
-            "$\{it.title}: $\{it.explanation} 대화 질문: $\{it.conversationPrompt}"
+            "${it.title}: ${it.explanation} 대화 질문: ${it.conversationPrompt}"
         }
         val prompts = (first.conversationExamples + second.conversationExamples)
             .distinct().take(4)
@@ -91,7 +91,7 @@ object ProfessionalRelationshipReportEngine {
             RelationshipContext.WORKPLACE -> "더 나은 협업을 위한 관계 리포트"
             RelationshipContext.FAMILY -> "가족 안의 기대와 경계를 이해하는 관계 리포트"
         }
-        val overview = "$\{compatibility.summary} 두 사람의 관계별 응답에서 확인된 경향을 중심으로 정리했어요. 이 결과는 대화를 시작하기 위한 자료이며 관계의 가치를 판정하지 않아요."
+        val overview = "${compatibility.summary} 두 사람의 관계별 응답에서 확인된 경향을 중심으로 정리했어요. 이 결과는 대화를 시작하기 위한 자료이며 관계의 가치를 판정하지 않아요."
 
         return ProfessionalRelationshipReport(
             context = context,
