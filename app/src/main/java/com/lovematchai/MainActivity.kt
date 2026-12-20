@@ -2511,9 +2511,13 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         completedAssessmentStages = earned
     }
     val completedStageCount = completedAssessmentStages.size.coerceIn(0, 15)
+    val characterQuestProgress = remember(connection.accessToken) {
+        CharacterQuestProgressStore.load(context, connection.accessToken)
+    }
+    val totalCharacterXp = completedStageCount * 100 + characterQuestProgress.totalXp
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
-        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance) }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, totalCharacterXp) }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
                 border = BorderStroke(1.dp, Color(0xFFB99B70))) {
@@ -2791,8 +2795,10 @@ private fun nextCharacterTitleRemaining(count: Int): Int = when {
 private fun CharacterProfileOverviewCard(
     nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
     completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>, equippedTitle: String,
-    equippedAppearance: String
+    equippedAppearance: String, totalCharacterXp: Int
 ) {
+    val playerLevel = totalCharacterXp / 300 + 1
+    val currentLevelXp = totalCharacterXp % 300
     val avatars = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
         else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
     val topTraits = report?.dimensions?.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }?.take(3).orEmpty()
@@ -2851,12 +2857,18 @@ private fun CharacterProfileOverviewCard(
                     Text("✦ ${equippedTitle.ifBlank { "칭호 미장착" }}", color = Color(0xFFFFE4A6), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(nextTitle, color = Color(0xFFD4E5ED), fontSize = 10.sp, maxLines = 2)
                     Text("탐험 완료  $stageCount / 15", color = Color(0xFFFFE4A6), fontSize = 13.sp, fontWeight = FontWeight.Black)
+                    Text("모험가 Lv.$playerLevel  ·  $currentLevelXp / 300 XP", color = Color(0xFFBFE0D0), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text("✧", color = Color(0xFFFFE4A6), fontSize = 25.sp)
                     Text("PROFILE", color = Color(0xFFB8CFDA), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
+            LinearProgressIndicator(
+                progress = { currentLevelXp / 300f },
+                modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),
+                color = Color(0xFFB9D9B2), trackColor = Color(0xFF60798A)
+            )
             Divider(color = Color(0x667F9AA8))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CharacterStatTile("검사 단계", "$stageCount / 15", "완료", Modifier.weight(1f))
