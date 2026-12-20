@@ -986,30 +986,56 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     Text(appText("응답 ${answers.size}개 완료"), color = LoveUi.MutedSoft, fontSize = 12.sp)
                 }
                 LinearProgressIndicator(
-                    progress = { (index + if (selected > 0) 1 else 0).toFloat() / questions.size.toFloat() },
-                    modifier = Modifier.fillMaxWidth()
+                    progress = { answers.size.coerceAtMost(questions.size).toFloat() / questions.size.toFloat() },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Rose,
+                    trackColor = LoveUi.SurfaceTint
                 )
                 Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         QuestionIllustration(index)
                         Text(appText("${index + 1}. ${question.prompt}"), modifier = Modifier.padding(horizontal = 4.dp), fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
                         Text(appText(question.context), color = LoveUi.MutedSoft, fontSize = 13.sp, lineHeight = 19.sp)
-                        Text(appText("평소의 나와 가까운 쪽을 선택해 주세요."), color = LoveUi.MutedStrong, fontSize = 12.sp)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(appText("정답은 없어요. 지금의 나와 가장 가까운 답을 골라주세요."), color = LoveUi.MutedStrong, fontSize = 12.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             (1..5).forEach { value ->
                                 val label = when (value) {
-                                    1 -> "매우\n왼쪽"
+                                    1 -> "매우\\n왼쪽"
                                     2 -> "왼쪽"
                                     3 -> "중간"
                                     4 -> "오른쪽"
-                                    else -> "매우\n오른쪽"
+                                    else -> "매우\\n오른쪽"
                                 }
-                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    RadioButton(selected = selected == value, onClick = { answers[question.id] = value })
-                                    Text(label, fontSize = 10.sp, lineHeight = 12.sp,
-                                        color = if (selected == value) Rose else LoveUi.MutedStrong,
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                val isSelected = selected == value
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable { answers[question.id] = value },
+                                    color = if (isSelected) LoveUi.RoseTint else LoveUi.Canvas,
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        if (isSelected) 1.5.dp else 1.dp,
+                                        if (isSelected) Rose else LoveUi.Outline
+                                    )
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 11.dp, horizontal = 2.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Text(
+                                            if (isSelected) "♥" else value.toString(),
+                                            color = if (isSelected) Rose else LoveUi.MutedSoft,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Text(
+                                            label,
+                                            fontSize = 10.sp,
+                                            lineHeight = 12.sp,
+                                            color = if (isSelected) Rose else LoveUi.MutedStrong,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                        )
+                                    }
                                 }
                             }
                         }
