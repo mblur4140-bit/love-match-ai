@@ -410,7 +410,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) })
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
-            if (mode == "signup" && countryAvailabilityLoaded && availableSignupCountryCodes.size > 1) {
+            if (mode == "signup" && countryAvailabilityLoaded && availableSignupCountryCodes.any { it != "KR" }) {
                 Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Box {
                     OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
