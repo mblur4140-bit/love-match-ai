@@ -148,3 +148,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Reset the one-session completion flag when a new session is stored or the current session signs out.
 - Scope: this isolates pending conversion UI metadata. It does not erase encrypted local assessment files, migrate guest data, or guarantee recovery after guest sign-out; the guest disclosure still warns that records may become inaccessible after sign-out/new guest session.
 - Validation: source-level review completed; automated CI for the new commit pending. Manual multi-account/device testing remains required.
+
+
+## 2026-12-20 · Guest disclosure consistency
+
+- Found outdated guest-entry disclosure saying account conversion was not yet available, although the email-link conversion flow is now implemented.
+- Updated the guest-entry copy to explain the current preservation path: link an email and complete member conversion before signing out.
+- Explicitly warns that guest records may become inaccessible after sign-out, starting a new guest session, app deletion, app-data clearing, or device change.
+- Explains that an already-registered email cannot currently be merged and tells the user to retain the active guest session rather than signing out.
+- Validation: source review completed; CI pending for commit `0d62ae5`. Actual behavior remains subject to live Supabase and device testing.
