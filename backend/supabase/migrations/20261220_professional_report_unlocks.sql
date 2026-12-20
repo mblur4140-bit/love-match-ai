@@ -42,6 +42,8 @@ begin
     raise exception 'service_role_required';
   end if;
   if p_user_id is null
+     or p_report_key is null
+     or p_relationship_context is null
      or p_report_key !~ '^[0-9a-f]{64}$'
      or p_relationship_context not in ('romantic','friendship','workplace','family')
      or p_report_version is null or p_report_version < 1
