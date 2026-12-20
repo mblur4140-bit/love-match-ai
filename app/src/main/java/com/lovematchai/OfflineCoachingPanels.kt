@@ -1,5 +1,9 @@
 package com.lovematchai
 
+import android.content.Context
+import org.json.JSONObject
+import androidx.compose.ui.platform.LocalContext
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -22,6 +26,20 @@ internal fun OfflineConversationCoachPanel() {
     var situation by remember { mutableStateOf("") }
     var desired by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<ConversationCoachResult?>(null) }
+    val appContext = LocalContext.current
+    val localPrefs = remember(appContext) { appContext.getSharedPreferences("love_match_local_records", Context.MODE_PRIVATE) }
+    LaunchedEffect(Unit) {
+        val saved = localPrefs.getString("conversation_coach_input", null)
+        if (!saved.isNullOrBlank()) runCatching {
+            val data = JSONObject(saved)
+            context = RelationshipContext.valueOf(data.optString("context"))
+            goal = ConversationGoal.valueOf(data.optString("goal"))
+            tone = ConversationTone.valueOf(data.optString("tone"))
+            situation = data.optString("situation")
+            desired = data.optString("desired")
+            result = RelationshipConversationEngine.analyze(ConversationCoachInput(context, situation, desired, goal, tone))
+        }
+    }
     Column(Modifier.fillMaxWidth().background(Color(0xFFFFF7FA), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text("오프라인 대화 코치", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         Text("입력 내용은 이 기기에서 규칙 기반으로 분석하며 서버로 전송하거나 저장하지 않습니다. 상대를 알아볼 수 있는 개인정보는 입력하지 마세요.", fontSize = 10.sp, lineHeight = 15.sp)
@@ -49,8 +67,12 @@ internal fun OfflineConversationCoachPanel() {
             modifier = Modifier.fillMaxWidth(), label = { Text("어떤 일이 있었나요?") }, minLines = 3, maxLines = 5)
         OutlinedTextField(value = desired, onValueChange = { desired = it.take(300); result = null },
             modifier = Modifier.fillMaxWidth(), label = { Text("바라는 변화 (선택)") }, minLines = 2, maxLines = 3)
-        Button(onClick = { result = RelationshipConversationEngine.analyze(ConversationCoachInput(context, situation, desired, goal, tone)) },
-            modifier = Modifier.fillMaxWidth()) { Text("내 상황에 맞는 대화 가이드 만들기") }
+        Button(onClick = {
+            localPrefs.edit().putString("conversation_coach_input", JSONObject()
+                .put("context", context.name).put("goal", goal.name).put("tone", tone.name)
+                .put("situation", situation).put("desired", desired).toString()).apply()
+            result = RelationshipConversationEngine.analyze(ConversationCoachInput(context, situation, desired, goal, tone))
+        }, modifier = Modifier.fillMaxWidth()) { Text("내 상황에 맞는 대화 가이드 만들기") }
         result?.let { report ->
             HorizontalDivider()
             Text(report.headline, fontWeight = FontWeight.ExtraBold, color = Color(0xFFB66F91))
@@ -78,6 +100,20 @@ internal fun OfflineRelationshipGrowthPanel() {
     var minutes by remember { mutableIntStateOf(10) }
     var goal by remember { mutableStateOf("") }
     var plan by remember { mutableStateOf<RelationshipGrowthPlan?>(null) }
+    val appContext = LocalContext.current
+    val localPrefs = remember(appContext) { appContext.getSharedPreferences("love_match_local_records", Context.MODE_PRIVATE) }
+    LaunchedEffect(Unit) {
+        val saved = localPrefs.getString("relationship_growth_input", null)
+        if (!saved.isNullOrBlank()) runCatching {
+            val data = JSONObject(saved)
+            context = RelationshipContext.valueOf(data.optString("context"))
+            focus = GrowthFocus.valueOf(data.optString("focus"))
+            duration = data.optInt("duration", 7)
+            minutes = data.optInt("minutes", 10)
+            goal = data.optString("goal")
+            plan = RelationshipGrowthEngine.create(GrowthPlanInput(context, focus, duration, minutes, goal))
+        }
+    }
     Column(Modifier.fillMaxWidth().background(Color(0xFFF5FAF4), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text("오프라인 관계 성장 플래너", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         Text("관계 유형과 성장 목표에 따라 7일 또는 30일 실천 계획을 기기 안에서 생성합니다. 입력 내용은 전송·저장하지 않습니다.", fontSize = 10.sp)
@@ -106,8 +142,12 @@ internal fun OfflineRelationshipGrowthPanel() {
         }
         OutlinedTextField(value = goal, onValueChange = { goal = it.take(120); plan = null },
             modifier = Modifier.fillMaxWidth(), label = { Text("나의 성장 목표 (선택)") }, minLines = 2, maxLines = 3)
-        Button(onClick = { plan = RelationshipGrowthEngine.create(GrowthPlanInput(context, focus, duration, minutes, goal)) },
-            modifier = Modifier.fillMaxWidth()) { Text("나만의 성장 계획 만들기") }
+        Button(onClick = {
+            localPrefs.edit().putString("relationship_growth_input", JSONObject()
+                .put("context", context.name).put("focus", focus.name).put("duration", duration)
+                .put("minutes", minutes).put("goal", goal).toString()).apply()
+            plan = RelationshipGrowthEngine.create(GrowthPlanInput(context, focus, duration, minutes, goal))
+        }, modifier = Modifier.fillMaxWidth()) { Text("나만의 성장 계획 만들기") }
         plan?.let { generated ->
             HorizontalDivider()
             Text(generated.title, fontWeight = FontWeight.ExtraBold, color = Color(0xFFB66F91))
