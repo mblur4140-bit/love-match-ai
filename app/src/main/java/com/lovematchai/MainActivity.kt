@@ -2457,6 +2457,14 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var characterAvatar by rememberSaveable { mutableStateOf("female") }
     var characterAvatarStyle by rememberSaveable { mutableIntStateOf(0) }
     var characterPhotoUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var claimedCharacterTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var equippedCharacterTitle by remember { mutableStateOf("") }
+    var showTitlePicker by remember { mutableStateOf(false) }
+    LaunchedEffect(connection.accessToken) {
+        val saved = context.profileDataStore.data.first()
+        claimedCharacterTitles = saved[ClaimedCharacterTitlesKey].orEmpty().split("|").filter { it.isNotBlank() }.toSet()
+        equippedCharacterTitle = saved[EquippedCharacterTitleKey].orEmpty()
+    }
     LaunchedEffect(Unit) {
         val profile = context.profileDataStore.data.first()
         characterName = profile[ProfileNameKey].orEmpty().ifBlank { "나의 모험가" }
@@ -2511,7 +2519,57 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val completedStageCount = completedAssessmentStages.size.coerceIn(0, 15)
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
-        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages) }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle) }
+        item {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
+                border = BorderStroke(1.dp, Color(0xFFB99B70))) {
+                Row(Modifier.fillMaxWidth().clickable { showTitlePicker = true }.padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("🏅", fontSize = 27.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("나의 칭호", color = Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(equippedCharacterTitle.ifBlank { "장착한 칭호가 없습니다" }, color = Color.White,
+                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("획득한 칭호 ${claimedCharacterTitles.size}개 · 눌러서 변경", color = Color(0xFFD8CEE5), fontSize = 10.sp)
+                    }
+                    Text("변경 ›", color = Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
+            }
+        }
+        if (showTitlePicker) {
+            item {
+                AlertDialog(
+                    onDismissRequest = { showTitlePicker = false },
+                    containerColor = Color(0xFFFFF3DF),
+                    title = { Text("칭호 도감", color = Ink, fontWeight = FontWeight.ExtraBold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("프로필에 표시할 칭호를 선택하세요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
+                            TextButton(onClick = {
+                                equippedCharacterTitle = ""
+                                showTitlePicker = false
+                                kotlinx.coroutines.MainScope().launch {
+                                    context.profileDataStore.edit { it[EquippedCharacterTitleKey] = "" }
+                                }
+                            }) { Text("칭호 장착 해제") }
+                            claimedCharacterTitles.sortedBy { title -> CharacterTitleRewards.indexOfFirst { it.second == title } }
+                                .forEach { title ->
+                                    TextButton(onClick = {
+                                        equippedCharacterTitle = title
+                                        showTitlePicker = false
+                                        kotlinx.coroutines.MainScope().launch {
+                                            context.profileDataStore.edit { it[EquippedCharacterTitleKey] = title }
+                                        }
+                                    }) { Text("🏅  $title  장착") }
+                                }
+                            if (claimedCharacterTitles.isEmpty()) Text("아직 획득한 칭호가 없습니다. 가방에서 칭호를 획득해 보세요.", color = LoveUi.MutedStrong, fontSize = 11.sp)
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showTitlePicker = false }) { Text("닫기") } }
+                )
+            }
+        }
         item {
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2608,7 +2666,7 @@ private fun nextCharacterTitleRemaining(count: Int): Int = when {
 @Composable
 private fun CharacterProfileOverviewCard(
     nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
-    completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>
+    completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>, equippedTitle: String
 ) {
     val avatars = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
         else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
@@ -2661,7 +2719,7 @@ private fun CharacterProfileOverviewCard(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(nickname, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Text("✦ $earnedTitle", color = Color(0xFFFFE4A6), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("✦ ${equippedTitle.ifBlank { "칭호 미장착" }}", color = Color(0xFFFFE4A6), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(nextTitle, color = Color(0xFFD4E5ED), fontSize = 10.sp, maxLines = 2)
                     Text("탐험 완료  $stageCount / 15", color = Color(0xFFFFE4A6), fontSize = 13.sp, fontWeight = FontWeight.Black)
                 }
