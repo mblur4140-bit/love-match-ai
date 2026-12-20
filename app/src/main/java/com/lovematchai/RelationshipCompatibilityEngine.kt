@@ -89,12 +89,11 @@ object RelationshipCompatibilityEngine {
             val observed = sharedNames.filter { name ->
                 firstFacets.getValue(name).isEstimated.not() && secondFacets.getValue(name).isEstimated.not()
             }
-            val comparisons = if (observed.isNotEmpty()) {
-                observed.map { name ->
-                    100 - abs(firstFacets.getValue(name).rightPercent - secondFacets.getValue(name).rightPercent)
-                }
-            } else {
-                listOf(100 - abs(a.rightPercent - b.rightPercent))
+            // Do not manufacture a 100% match from the default 50/50 score
+            // when neither person has actually answered this dimension.
+            if (observed.isEmpty()) return@mapNotNull null
+            val comparisons = observed.map { name ->
+                100 - abs(firstFacets.getValue(name).rightPercent - secondFacets.getValue(name).rightPercent)
             }
             val alignment = comparisons.average().roundToInt().coerceIn(0, 100)
             val observedCount = observed.size
