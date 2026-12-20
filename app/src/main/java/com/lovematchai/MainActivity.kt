@@ -448,6 +448,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
+        var selectedWorldTheme by remember { mutableStateOf("forest") }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
         var selectedRelationshipContextName by rememberSaveable { mutableStateOf(RelationshipContext.ROMANTIC.name) }
@@ -455,6 +456,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         LaunchedEffect(connection.accessToken) {
             AppFeatureFlags.beginSession()
+            selectedWorldTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
+            WorldThemeState.update(selectedWorldTheme)
             runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
             AppFeatureFlags.setAdminSession(isAdmin)
@@ -470,7 +473,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
             AppFeatureFlags.updateRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
             seekingRomantic = runCatching { CloudProfileApi.load(connection).optBoolean("seeking_romantic", false) }.getOrDefault(false)
         }
-        LoveMatchTheme {
+        LoveMatchTheme(selectedWorldTheme) {
             Column(Modifier.fillMaxSize()) {
                 Row(
                     Modifier.fillMaxWidth().background(
@@ -574,7 +577,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
                             6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
-                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize()) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
