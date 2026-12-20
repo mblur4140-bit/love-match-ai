@@ -116,6 +116,10 @@ Deno.serve(async (request) => {
       return new Response("unexpected_report_ad_unit", { status: 403 });
     }
 
+    // Country ad eligibility is enforced atomically by the service-role-only
+    // grant RPCs (grant_rewarded_ad_points / grant_professional_report_unlock).
+    // Do not call get_country_service_status here: its public response intentionally
+    // omits ads_enabled, so checking that field would reject every valid reward.
     const rpcName = isPoints ? "grant_rewarded_ad_points" : "grant_professional_report_unlock";
     const payload = isPoints ? {
       p_user_id: userId,
