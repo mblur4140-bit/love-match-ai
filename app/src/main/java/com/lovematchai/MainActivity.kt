@@ -1027,6 +1027,14 @@ private fun CompatibilityScreen(
     val coachPlan = if (selfReport != null && partnerLoveReport != null) {
         RelationshipCoachEngine.create(selfReport, partnerLoveReport)
     } else null
+    val professionalReport = if (
+        contextCompatibility != null && selfReport != null &&
+        partnerLoveReport != null && coachPlan != null
+    ) {
+        ProfessionalRelationshipReportEngine.create(
+            contextCompatibility, selfReport, partnerLoveReport, coachPlan
+        )
+    } else null
 
     LazyColumn(
         modifier.fillMaxSize(),
@@ -1449,7 +1457,49 @@ private fun CompatibilityScreen(
                         RelationshipCoachCard(coachPlan)
                     }
                 }
+                if (professionalReport != null) {
+                    item {
+                        ProfessionalReportOverviewCard(professionalReport)
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun ProfessionalReportOverviewCard(report: ProfessionalRelationshipReport) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FB)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0DDE7))
+    ) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            Text("✦ PROFESSIONAL RELATIONSHIP REPORT", color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
+            Text(report.headline, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
+            Text("분석 범위 · ${report.confidence}", color = Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("무료 핵심 리포트", color = Ink, fontWeight = FontWeight.ExtraBold)
+            Text(report.overview, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+            if (report.sharedStrengths.isNotEmpty()) {
+                Text("함께 살릴 강점", color = Ink, fontWeight = FontWeight.Bold)
+                report.sharedStrengths.forEach { Text("• $it", color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
+            }
+            if (report.adjustmentPoints.isNotEmpty()) {
+                Text("대화로 조율할 부분", color = Ink, fontWeight = FontWeight.Bold)
+                report.adjustmentPoints.forEach { Text("• $it", color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
+            }
+            Divider(color = Color(0xFFF0DDE7))
+            Text("심층 전문 리포트", color = Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
+            Text("선택형 광고 해제 후 제공할 상세 분석 항목", color = Color(0xFF807582), fontSize = 11.sp)
+            report.sections.forEach { section ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("🔒", fontSize = 12.sp)
+                    Text(section.title, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Text("심층 분석에는 응답 근거, 두 사람의 상호작용 차이, 실제 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다.",
+                color = Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(report.limitations, color = Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
         }
     }
 }
