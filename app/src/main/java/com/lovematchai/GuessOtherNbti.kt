@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -401,7 +402,7 @@ fun GuessOtherNbtiScreen(
                             Text(completed.likelyType, fontSize = 38.sp, color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
                             Text(appText(completed.summary), color = LoveUi.Ink, lineHeight = 22.sp, fontSize = 13.sp)
                         }
-                        Divider(color = LoveUi.Outline)
+                        HorizontalDivider(color = LoveUi.Outline)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(color = LoveUi.SurfaceSoft, shape = MaterialTheme.shapes.small) {
                                 Column(Modifier.weight(1f).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
