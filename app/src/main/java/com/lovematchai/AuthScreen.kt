@@ -155,7 +155,7 @@ private object SupabaseAuth {
         if (access.isBlank()) {
             throw IllegalStateException("게스트로 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.")
         }
-        return AuthSession(access, json.optString("refresh_token"), "비회원")
+        return AuthSession(access, json.optString("refresh_token"), "게스트")
     }
 
     suspend fun countryServiceStatus(url: String, key: String, countryCode: String): JSONObject =
@@ -498,7 +498,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             }
             Text(appText("당신의 마음을\n안전하게 연결해요."), style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground)
-            Text(appText("나를 발견하고, 서로의 다름을 이해하는 따뜻한 공간입니다."),
+            Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Card(shape = MaterialTheme.shapes.medium,
@@ -511,7 +511,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Text(appText("게스트로 먼저 둘러보거나 계정을 만들어 시작할 수 있어요."),
+                        Text(appText("가입 부담 없이 게스트로 시작하거나, 이메일 계정을 만들어 이용할 수 있어요."),
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             style = MaterialTheme.typography.bodySmall)
                     }
@@ -534,7 +534,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 Text(appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
             }
             Text(
-                appText("게스트 이용 기록은 현재 기기에 저장됩니다. 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있으며, 계정 전환 기능은 준비 중입니다."),
+                appText("게스트 이용을 위해 생년월일을 확인합니다. 게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다. 계정 전환 기능은 아직 준비 중입니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
