@@ -131,8 +131,8 @@ internal object CoreAssessmentProgressStore {
         }.getOrNull()
     }
 
-    suspend fun save(context: Context, accessToken: String, progress: Progress) = withContext(Dispatchers.IO) {
-        val key = storageKey(accessToken) ?: return@withContext
+    suspend fun save(context: Context, accessToken: String, progress: Progress): Boolean = withContext(Dispatchers.IO) {
+        val key = storageKey(accessToken) ?: return@withContext false
         val ids = progress.questionIds.distinct()
         val answers = JSONObject().apply {
             progress.answers.filterKeys { it in ids }.forEach { (id, value) ->
@@ -148,9 +148,11 @@ internal object CoreAssessmentProgressStore {
             .put("showReport", progress.showReport)
             .put("scenarioMode", progress.scenarioMode)
             .put("currentQuestionIndex", progress.currentQuestionIndex.coerceAtLeast(0))
-        runCatching { encrypt(json.toString()) }.getOrNull()?.let { encrypted ->
-            preferences(context).edit().putString(key, encrypted).apply()
-        }
+        val encrypted = runCatching { encrypt(json.toString()) }.getOrNull()
+            ?: return@withContext false
+        // commit() is intentionally used on Dispatchers.IO so the latest answer is
+        // durably written before this checkpoint operation reports completion.
+        preferences(context).edit().putString(key, encrypted).commit()
     }
 
     fun clear(context: Context, accessToken: String) {
