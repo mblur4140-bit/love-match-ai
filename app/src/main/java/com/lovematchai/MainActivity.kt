@@ -398,8 +398,8 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text("더 깊이 이해할수록,\n사랑은 더 다정해집니다.", color = Ink, style = MaterialTheme.typography.headlineLarge)
-                Text("나의 마음을 발견하고, 서로의 다름을 이해하는 특별한 여정.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Text("나를 이해하고,\n서로를 더 깊이 이해하다.", color = Ink, style = MaterialTheme.typography.headlineLarge)
+                Text("연인뿐 아니라 친구·가족·동료와의 관계까지, 더 건강하게 이어가는 방법을 발견해 보세요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
         }
         item {
@@ -420,14 +420,14 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                     Surface(color = Color.White.copy(alpha = .78f), shape = RoundedCornerShape(50.dp)) {
                         Text("MY LOVE DNA  ·  SELF DISCOVERY", modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = Rose, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
                     }
-                    Text("내 안의 사랑을\n읽어보는 시간", color = Ink, style = MaterialTheme.typography.headlineMedium)
-                    Text("성격 유형을 넘어, 관계에서 드러나는 나만의 감정과 소통 방식을 발견해 보세요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    Text("내 안의 관계 패턴을\n발견하는 시간", color = Ink, style = MaterialTheme.typography.headlineMedium)
+                    Text("CORE DNA와 관계별 NBTI로 나의 감정, 소통 방식, 관계에서의 강점과 성장 방향을 살펴보세요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     Button(
                         onClick = onStart,
                         shape = RoundedCornerShape(16.dp),
                         contentPadding = PaddingValues(horizontal = 19.dp, vertical = 12.dp)
                     ) {
-                        Text("나의 LOVE DNA 시작하기", fontWeight = FontWeight.Bold)
+                        Text("나의 성향 알아보기", fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(7.dp))
                         Text("→", fontSize = 17.sp)
                     }
@@ -435,27 +435,27 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             }
         }
         item {
-            Box(
-                Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(LoveUi.Lavender, LoveUi.RoseSoft)),
-                    RoundedCornerShape(28.dp)
-                ).padding(20.dp)
-            ) {
-                Text("♡", Modifier.align(Alignment.TopEnd), color = Color(0xFFB69ACB), fontSize = 45.sp)
-                Column(Modifier.fillMaxWidth(.9f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(color = Color.White.copy(alpha = .82f), shape = RoundedCornerShape(50.dp)) {
-                        Text("MEET SOMEONE MEANINGFUL", Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                            color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .5.sp)
+            Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF2EFFA)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE4DDF1))) {
+                Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("MY RELATIONSHIP NETWORK", color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
+                    Text("나의 관계망", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("연인 · 친구 · 가족 · 직장동료. 내 주변의 소중한 관계를 이해하고 더 좋은 소통 방법을 찾아보세요.", color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
+                    Text("관계망 살펴보기  →", color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        if (seekingRomantic) item {
+            Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5))) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("♡", fontSize = 25.sp, color = Rose)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("연인 찾기", color = Ink, fontWeight = FontWeight.Bold)
+                        Text("연애 상대 추천을 이용 중이에요.", color = LoveUi.Muted, fontSize = 11.sp)
                     }
-                    Text("나를 이해한 다음,\n좋은 인연을 만나는 곳", color = Ink, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("나와 잘 맞는 사람을 발견하고, 성향과 가치관을 천천히 알아가 보세요.", color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
-                    Button(onClick = onFindPartner, shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = LoveUi.LavenderAccent),
-                        contentPadding = PaddingValues(horizontal = 19.dp, vertical = 12.dp)) {
-                        Text("나와 잘 맞는 인연 찾기", fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.width(7.dp))
-                        Text("→", fontSize = 17.sp)
-                    }
+                    Text("둘러보기 →", color = Rose, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -482,10 +482,10 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("LOVE MATCH AI의 두 가지 여정", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                FeatureCard("✧", "나를 알아가는 여정", "CORE DNA와 연인·친구·직장·가족 관계 속 나의 모습을 깊이 발견합니다.", Color(0xFFFFF0F4))
-                FeatureCard("♡", "좋은 인연을 만나는 여정", "프로필과 관계 성향을 살펴보고 서로를 존중하는 만남을 시작합니다.", Color(0xFFF1EDFA))
-                FeatureCard("✉", "만남을 이해로 이어가기", "궁합과 대화 코칭으로 서로 다른 두 사람이 함께 성장하도록 돕습니다.", Color(0xFFFFF3EA))
+                Text("LOVE MATCH AI가 함께하는 관계의 여정", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                FeatureCard("✧", "자기이해", "CORE DNA와 관계별 NBTI로 나의 감정과 소통 방식을 발견합니다.", Color(0xFFFFF0F4))
+                FeatureCard("♡", "관계 이해", "연인·친구·가족·직장동료와의 차이와 공통점을 살펴봅니다.", Color(0xFFF1EDFA))
+                FeatureCard("✉", "관계 성장", "결과 공유, 대화 코칭, 성장 기록으로 실제 관계의 변화를 돕습니다.", Color(0xFFFFF3EA))
             }
         }
         if (showPremium) item {
