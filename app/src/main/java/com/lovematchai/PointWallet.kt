@@ -40,9 +40,7 @@ private object RewardedAdsSdk {
     }
 }
 
-private fun configuredRewardedAdUnitId(): String =
-    BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.takeIf { it.isNotBlank() }
-        ?: if (BuildConfig.DEBUG) TEST_REWARDED_AD_UNIT_ID else ""
+private fun configuredRewardedAdUnitId(): String = AppFeatureFlags.pointsAdUnitId
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -114,7 +112,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
     var message by remember { mutableStateOf("서버 포인트를 확인하고 있습니다.") }
 
     fun loadAd(userId: String) {
-        if (!AppFeatureFlags.adsEnabled) { rewardedAd = null; adLoading = false; return }
+        if (!AppFeatureFlags.pointsAdsEnabled) { rewardedAd = null; adLoading = false; return }
         if (adLoading || rewardedAd != null) return
         val adUnitId = configuredRewardedAdUnitId()
         if (adUnitId.isBlank()) {
@@ -153,17 +151,17 @@ fun PointWalletCard(connection: SupabaseConnection) {
         wallet = PointWalletApi.load(connection)
     }
 
-    LaunchedEffect(connection.accessToken, AppFeatureFlags.adsEnabled) {
+    LaunchedEffect(connection.accessToken, AppFeatureFlags.pointsAdsEnabled) {
         loading = true
         try {
             memberId = PointWalletApi.memberId(connection)
             refreshWallet()
             message = when {
                 !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고가 제공되지 않습니다."
-                !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드: 광고가 꺼져 있습니다. 일반 회원에게는 영향을 주지 않습니다."
+                !AppFeatureFlags.pointsAdsEnabled -> "관리자 테스트 모드: 광고가 꺼져 있습니다. 일반 회원에게는 영향을 주지 않습니다."
                 else -> "광고는 선택 사항입니다. 시청 완료 후 서버 검증을 거쳐 포인트가 적립됩니다."
             }
-            if (AppFeatureFlags.adsEnabled) {
+            if (AppFeatureFlags.pointsAdsEnabled) {
                 MobileAds.initialize(context.applicationContext)
                 loadAd(memberId!!)
             } else {
@@ -275,14 +273,14 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         }
                     }
                 },
-                enabled = AppFeatureFlags.adsEnabled && AppFeatureFlags.rewardedAdsEnabled && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
+                enabled = AppFeatureFlags.pointsAdsEnabled && AppFeatureFlags.rewardedAdsEnabled && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(15.dp)
             ) {
                 Text(
                     when {
                         !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
-                        !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드 · 광고 OFF"
+                        !AppFeatureFlags.pointsAdsEnabled -> "관리자 테스트 모드 · 광고 OFF"
                         loading -> "포인트 확인 중..."
                         rewardPending -> "보상 확인 중..."
                         adLoading -> "광고 준비 중..."
@@ -310,7 +308,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
             if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            else if (!AppFeatureFlags.adsEnabled) Text(appText("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            else if (!AppFeatureFlags.pointsAdsEnabled) Text(appText("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             Text(appText(message), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             TextButton(
                 onClick = { showAdHelp = true },
