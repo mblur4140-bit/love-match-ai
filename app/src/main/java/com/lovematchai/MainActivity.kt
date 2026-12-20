@@ -591,41 +591,84 @@ fun LoveMatchApp(initialTab: Int = 0) {
 
 @Composable
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
+    val themeId = WorldThemeState.selectedId
     val motion = rememberInfiniteTransition(label = "storybook_world")
-    val drift by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(5200), RepeatMode.Reverse), label = "firefly_drift")
-    val shimmer by motion.animateFloat(0.25f, 0.85f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "firefly_shimmer")
+    val drift by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(5200), RepeatMode.Reverse), label = "world_drift")
+    val shimmer by motion.animateFloat(0.25f, 0.85f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "world_shimmer")
     ComposeCanvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D9DF), Color(0xFFDDE8D0), Color(0xFFF4E5C8), Color(0xFFF8EBD5))))
-        val farHill = Path().apply {
-            moveTo(0f, h * .48f)
-            cubicTo(w * .18f, h * .30f, w * .34f, h * .39f, w * .49f, h * .47f)
-            cubicTo(w * .68f, h * .32f, w * .82f, h * .35f, w, h * .46f)
-            lineTo(w, h); lineTo(0f, h); close()
-        }
-        drawPath(farHill, Color(0xFF9CBDA0).copy(alpha = .55f))
-        val nearHill = Path().apply {
-            moveTo(0f, h * .64f)
-            cubicTo(w * .22f, h * .49f, w * .38f, h * .61f, w * .56f, h * .58f)
-            cubicTo(w * .76f, h * .48f, w * .88f, h * .55f, w, h * .62f)
-            lineTo(w, h); lineTo(0f, h); close()
-        }
-        drawPath(nearHill, Color(0xFF6F9876).copy(alpha = .62f))
-        drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF5C8).copy(alpha = .72f), Color.Transparent)), radius = w * .30f, center = Offset(w * .78f, h * .22f))
-        val treeSpots = listOf(Triple(w * .02f, h * .55f, w * .15f), Triple(w * .98f, h * .53f, w * .17f), Triple(w * .12f, h * .70f, w * .11f), Triple(w * .90f, h * .72f, w * .12f))
-        treeSpots.forEach { tree ->
-            val x = tree.first; val y = tree.second; val r = tree.third
-            drawRoundRect(color = Color(0xFF80694C).copy(alpha = .62f), topLeft = Offset(x - r * .10f, y), size = Size(r * .20f, h * .34f), cornerRadius = CornerRadius(r * .08f))
-            drawCircle(Color(0xFF527B5D).copy(alpha = .78f), r, Offset(x, y - r * .12f))
-            drawCircle(Color(0xFF789B6D).copy(alpha = .78f), r * .72f, Offset(x + r * .42f, y - r * .48f))
-            drawCircle(Color(0xFF91AD7B).copy(alpha = .62f), r * .56f, Offset(x - r * .38f, y - r * .50f))
-        }
-        val lights = listOf(Offset(w * .18f, h * (.22f + drift * .035f)), Offset(w * .31f, h * (.43f - drift * .025f)), Offset(w * .70f, h * (.29f + drift * .03f)), Offset(w * .84f, h * (.42f - drift * .02f)), Offset(w * .55f, h * (.72f + drift * .02f)))
-        lights.forEachIndexed { index, point ->
-            val alpha = shimmer * if (index % 2 == 0) .8f else .55f
-            drawCircle(Color(0xFFFFF2B8).copy(alpha = alpha * .22f), radius = 13.dp.toPx(), center = point)
-            drawCircle(Color(0xFFFFE9A0).copy(alpha = alpha), radius = 2.2.dp.toPx(), center = point)
+        when (themeId) {
+            "garden" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D8D0), Color(0xFFE5E9C9), Color(0xFFFFE8C9), Color(0xFFFFF0DB))))
+                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF8D9).copy(alpha = .9f), Color.Transparent)), radius = w * .34f, center = Offset(w * .78f, h * .20f))
+                val distant = Path().apply {
+                    moveTo(0f, h * .50f); cubicTo(w * .22f, h * .34f, w * .40f, h * .44f, w * .56f, h * .48f)
+                    cubicTo(w * .76f, h * .37f, w * .88f, h * .40f, w, h * .48f); lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(distant, Color(0xFF9CB99A).copy(alpha = .55f))
+                val meadow = Path().apply {
+                    moveTo(0f, h * .66f); cubicTo(w * .24f, h * .50f, w * .43f, h * .63f, w * .58f, h * .59f)
+                    cubicTo(w * .76f, h * .50f, w * .90f, h * .57f, w, h * .62f); lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(meadow, Color(0xFF8DA77B).copy(alpha = .66f))
+                val flowers = listOf(Offset(w*.12f,h*.76f),Offset(w*.25f,h*.68f),Offset(w*.43f,h*.83f),Offset(w*.67f,h*.72f),Offset(w*.86f,h*.78f))
+                flowers.forEachIndexed { index, p ->
+                    val sway = drift * 5f * if (index % 2 == 0) 1f else -1f
+                    drawLine(Color(0xFF64845F), Offset(p.x,p.y+12.dp.toPx()), Offset(p.x+sway,p.y-10.dp.toPx()), 2.dp.toPx())
+                    drawCircle(if(index%2==0) Color(0xFFFFF3D6) else Color(0xFFF2B9B0), 4.dp.toPx(), Offset(p.x+sway,p.y-13.dp.toPx()))
+                    drawCircle(Color(0xFFE6C879), 1.5.dp.toPx(), Offset(p.x+sway,p.y-13.dp.toPx()))
+                }
+            }
+            "moon" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF202D4B), Color(0xFF465875), Color(0xFF8996A7), Color(0xFFD2C9C0))))
+                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFE8E8F5).copy(alpha=.32f), Color.Transparent)), radius=w*.25f, center=Offset(w*.76f,h*.20f))
+                drawCircle(Color(0xFFF1EBD9), w*.065f, Offset(w*.76f,h*.20f))
+                val ridge = Path().apply {
+                    moveTo(0f,h*.56f); cubicTo(w*.18f,h*.38f,w*.34f,h*.48f,w*.50f,h*.55f)
+                    cubicTo(w*.68f,h*.39f,w*.83f,h*.43f,w,h*.54f); lineTo(w,h);lineTo(0f,h);close()
+                }
+                drawPath(ridge,Color(0xFF394C66).copy(alpha=.88f))
+                val lake = Path().apply {
+                    moveTo(w*.30f,h*.64f); cubicTo(w*.48f,h*.59f,w*.67f,h*.61f,w,h*.64f)
+                    lineTo(w,h);lineTo(w*.18f,h);close()
+                }
+                drawPath(lake,Brush.verticalGradient(listOf(Color(0xFF8799AE),Color(0xFF354B68))))
+                drawLine(Color(0xFFD8D9E6).copy(alpha=.55f),Offset(w*.55f,h*.70f),Offset(w*.95f,h*.70f),1.dp.toPx())
+                val stars=listOf(Offset(w*.13f,h*.16f),Offset(w*.31f,h*.25f),Offset(w*.48f,h*.12f),Offset(w*.91f,h*.31f),Offset(w*.62f,h*.35f),Offset(w*.22f,h*.40f))
+                stars.forEachIndexed { index,p ->
+                    val alpha=shimmer*if(index%2==0).9f else .55f
+                    drawCircle(Color(0xFFFFF1D1).copy(alpha=alpha),if(index%3==0)2.dp.toPx() else 1.3.dp.toPx(),p)
+                }
+            }
+            else -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D9DF), Color(0xFFDDE8D0), Color(0xFFF4E5C8), Color(0xFFF8EBD5))))
+                val farHill = Path().apply {
+                    moveTo(0f, h * .48f); cubicTo(w * .18f, h * .30f, w * .34f, h * .39f, w * .49f, h * .47f)
+                    cubicTo(w * .68f, h * .32f, w * .82f, h * .35f, w, h * .46f); lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(farHill, Color(0xFF9CBDA0).copy(alpha = .55f))
+                val nearHill = Path().apply {
+                    moveTo(0f, h * .64f); cubicTo(w * .22f, h * .49f, w * .38f, h * .61f, w * .56f, h * .58f)
+                    cubicTo(w * .76f, h * .48f, w * .88f, h * .55f, w, h * .62f); lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(nearHill, Color(0xFF6F9876).copy(alpha = .62f))
+                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF5C8).copy(alpha = .72f), Color.Transparent)), radius = w * .30f, center = Offset(w * .78f, h * .22f))
+                val treeSpots = listOf(Triple(w * .02f, h * .55f, w * .15f), Triple(w * .98f, h * .53f, w * .17f), Triple(w * .12f, h * .70f, w * .11f), Triple(w * .90f, h * .72f, w * .12f))
+                treeSpots.forEach { tree ->
+                    val x=tree.first; val y=tree.second; val r=tree.third
+                    drawRoundRect(Color(0xFF80694C).copy(alpha=.62f),Offset(x-r*.10f,y),androidx.compose.ui.geometry.Size(r*.20f,h*.34f),CornerRadius(r*.08f))
+                    drawCircle(Color(0xFF527B5D).copy(alpha=.78f),r,Offset(x,y-r*.12f))
+                    drawCircle(Color(0xFF789B6D).copy(alpha=.78f),r*.72f,Offset(x+r*.42f,y-r*.48f))
+                    drawCircle(Color(0xFF91AD7B).copy(alpha=.62f),r*.56f,Offset(x-r*.38f,y-r*.50f))
+                }
+                val lights=listOf(Offset(w*.18f,h*(.22f+drift*.035f)),Offset(w*.31f,h*(.43f-drift*.025f)),Offset(w*.70f,h*(.29f+drift*.03f)),Offset(w*.84f,h*(.42f-drift*.02f)),Offset(w*.55f,h*(.72f+drift*.02f)))
+                lights.forEachIndexed { index,p ->
+                    val alpha=shimmer*if(index%2==0).8f else .55f
+                    drawCircle(Color(0xFFFFF2B8).copy(alpha=alpha*.22f),13.dp.toPx(),p)
+                    drawCircle(Color(0xFFFFE9A0).copy(alpha=alpha),2.2.dp.toPx(),p)
+                }
+            }
         }
     }
 }
@@ -650,7 +693,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("LOVE MATCH WORLD", color = Color(0xFF29483C), fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                        Text("마법의 숲에서 만나는 나와 우리의 이야기", color = Color(0xFF587265), fontSize = 12.sp)
+                        Text(when (WorldThemeState.selectedId) { "garden" -> "꽃잎 사이에서 만나는 나와 우리의 이야기"; "moon" -> "달빛 아래 별자리로 이어지는 우리의 이야기"; else -> "마법의 숲에서 만나는 나와 우리의 이야기" }, color = LoveUi.Muted, fontSize = 12.sp)
                     }
                     Surface(color = Color(0xFF547D69), shape = RoundedCornerShape(50.dp)) {
                         Text("✧ 마음 탐험", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = Color(0xFFFFF0C9), fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -672,8 +715,8 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("마법의 숲에서\n마음의 문을 열어요", color = Color(0xFF29483C), fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("작은 별빛을 따라가며\n나와 소중한 사람을 알아가요.", color = Color(0xFF5B7062), fontSize = 14.sp, lineHeight = 21.sp)
+                                    Text(when (WorldThemeState.selectedId) { "garden" -> "꽃잎이 머무는\n인연의 정원으로"; "moon" -> "달빛 별자리 아래\n마음의 문을 열어요"; else -> "마법의 숲에서\n마음의 문을 열어요" }, color = LoveUi.Ink, fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(when (WorldThemeState.selectedId) { "garden" -> "따스한 햇살과 꽃향기를 따라\n나와 소중한 사람을 알아가요."; "moon" -> "고요한 호수와 별빛을 따라\n나와 소중한 사람을 알아가요."; else -> "작은 별빛을 따라가며\n나와 소중한 사람을 알아가요." }, color = LoveUi.Muted, fontSize = 14.sp, lineHeight = 21.sp)
                                 }
                                 Box(Modifier.size(94.dp).background(Color(0xFF6F9478), RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
                                     IllustratedCharacter(false)
@@ -686,7 +729,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5D876D), contentColor = Color(0xFFFFF9E9)),
                                 contentPadding = PaddingValues(vertical = 14.dp)
                             ) {
-                                Text("숲속 모험 시작하기", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(when (WorldThemeState.selectedId) { "garden" -> "정원 산책 시작하기"; "moon" -> "별빛 여행 시작하기"; else -> "숲속 모험 시작하기" }, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                                 Spacer(Modifier.width(8.dp))
                                 Text("✦", fontSize = 17.sp)
                             }
@@ -696,8 +739,8 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("A FOREST FULL OF STORIES", color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
-                    Text("마음의 숲에 숨겨진 이야기", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(when (WorldThemeState.selectedId) { "garden" -> "A GARDEN FULL OF STORIES"; "moon" -> "A SKY FULL OF STORIES"; else -> "A FOREST FULL OF STORIES" }, color = LoveUi.RoseAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+                    Text(when (WorldThemeState.selectedId) { "garden" -> "인연의 정원에 피어나는 이야기"; "moon" -> "달빛 아래 이어지는 이야기"; else -> "마음의 숲에 숨겨진 이야기" }, color = LoveUi.Ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                     Card(
                         onClick = onStart,
                         modifier = Modifier.fillMaxWidth(),
