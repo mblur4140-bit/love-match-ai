@@ -1706,7 +1706,7 @@ private fun CompatibilityScreen(
                             Text(appText("${facetComparison.averageSimilarity}%"), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
                             Text(appText("대화 참고 유사도"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             LinearProgressIndicator(progress = { facetComparison.averageSimilarity / 100f }, modifier = Modifier.fillMaxWidth().height(9.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
-                            Text(appText(facetComparison.summary), color = Ink, fontSize = 14.sp, lineHeight = 23.sp, fontSize = 14.sp)
+                            Text(appText(facetComparison.summary), color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
                             Surface(color = Color(0xFFF7F3FC), shape = RoundedCornerShape(14.dp)) {
                                 Text(appText("이 수치는 대화를 시작하기 위한 참고값이에요. 낮은 유사도는 갈등을 뜻하지 않으며, 서로 다른 강점을 가질 수도 있습니다."), modifier = Modifier.padding(12.dp), color = Color(0xFF6F627B), fontSize = 13.sp, lineHeight = 21.sp)
                             }
