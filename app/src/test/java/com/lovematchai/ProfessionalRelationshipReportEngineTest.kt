@@ -71,6 +71,35 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun coreProfessionalReportUsesMeasuredEvidenceAndSeparateUnlockScope() {
+        val questions = LoveDnaEngine.questionsForDepth(1)
+        val answers = questions.map { LoveAnswer(it.id, 4) }
+        val report = LoveDnaEngine.buildReport(1, answers, questions)
+        val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        assertEquals("core", professional.unlockScope)
+        assertTrue(professional.sections.size >= 12)
+        assertTrue(professional.sections.any { it.evidence.contains("직접 측정된 세부 항목") })
+        assertTrue(professional.limitations.contains("자기보고"))
+    }
+
+    @Test
+    fun contextProfessionalReportsRemainSpecificAndEvidenceBounded() {
+        RelationshipContext.values().forEach { context ->
+            val questions = RelationshipNbtiQuestionBank.questionsFor(context).take(
+                RelationshipNbtiQuestionBank.questionsForLevel(0)
+            )
+            val answers = questions.associate { it.id to 4 }
+            val nuance = MbtiNuanceEngine.analyze(answers, questions)
+            val insight = RelationshipContextInsightEngine.analyze(context, nuance)
+            val professional = ProfessionalAssessmentReportEngine.createContext(insight, nuance)
+            assertEquals(context.name.lowercase(), professional.unlockScope)
+            assertTrue(professional.sections.isNotEmpty())
+            assertTrue(professional.sections.any { it.evidence.contains("응답") })
+            assertTrue(professional.limitations.contains("진단"))
+        }
+    }
+
+    @Test
     fun reportUnlockFingerprintIsStableAndTracksConfidence() {
         val report = fixture(RelationshipContext.ROMANTIC)
         val first = reportUnlockFingerprint(report)
