@@ -870,7 +870,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         ) { Text(appText("상황극으로 가볍게 시작하기 · 16장면")) }
                     }
                 }
-                if (questionLoadError.isNotBlank()) Text(questionLoadError, color = LoveUi.RoseAccent, fontSize = 12.sp)
+                if (questionLoadError.isNotBlank()) Text(appText(questionLoadError), color = LoveUi.RoseAccent, fontSize = 12.sp)
                 if (preparingQuestions) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -1101,7 +1101,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             if (shareBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                             else Text(appText("✉  결과 공유하고 친구 초대하기"), fontWeight = FontWeight.Bold)
                         }
-                        if (shareStatus.isNotBlank()) Text(shareStatus, color = LoveUi.MutedSoft, fontSize = 11.sp)
+                        if (shareStatus.isNotBlank()) Text(appText(shareStatus), color = LoveUi.MutedSoft, fontSize = 11.sp)
                     }
                 }
             }
@@ -2070,7 +2070,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB3264B))
             ) { Text(if (accountDeletionBusy) "계정 삭제 처리 중…" else "회원 탈퇴 · 계정 영구 삭제") }
-            if (accountDeletionMessage.isNotBlank()) Text(accountDeletionMessage, color = Color(0xFFB3264B), fontSize = 12.sp)
+            if (accountDeletionMessage.isNotBlank()) Text(appText(accountDeletionMessage), color = Color(0xFFB3264B), fontSize = 12.sp)
             if (showAccountDeletionDialog) {
                 AlertDialog(
                     onDismissRequest = { if (!accountDeletionBusy) showAccountDeletionDialog = false },
