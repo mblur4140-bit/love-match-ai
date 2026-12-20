@@ -1710,15 +1710,30 @@ private fun CompatibilityScreen(
                 }
             }
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                        Text(contextInsight.overview, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
-                        contextInsight.axisInsights.forEach { insight ->
-                            Surface(color = LoveUi.SurfaceSoft, shape = RoundedCornerShape(15.dp)) {
-                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Box(Modifier.size(36.dp).background(LoveUi.Lavender, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                                Text("✦", color = LoveUi.LavenderAccent, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(appText("RELATIONSHIP INSIGHT"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                Text(appText(contextInsight.contextTitle + " 관계 해석"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                            }
+                        }
+                        Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(16.dp)) {
+                            Text(appText(contextInsight.overview), Modifier.fillMaxWidth().padding(14.dp),
+                                color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 22.sp)
+                        }
+                        contextInsight.axisInsights.forEachIndexed { axisIndex, insight ->
+                            Surface(color = if (axisIndex % 2 == 0) LoveUi.SurfaceSoft else LoveUi.RoseSoft, shape = RoundedCornerShape(16.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(appText(insight.axisLabel), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(appText(insight.axisLabel), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                                         Text(appText(insight.pattern), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Text(appText(insight.tendency), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
@@ -1730,9 +1745,19 @@ private fun CompatibilityScreen(
                                 }
                             }
                         }
-                        Text(appText("이번 주 관계 연습"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                        contextInsight.weeklyPractice.forEachIndexed { index, practice ->
-                            Text((index + 1).toString() + ". " + practice, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                        Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(17.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(appText("이번 주 관계 연습"), color = LoveUi.RoseDark, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                contextInsight.weeklyPractice.forEachIndexed { index, practice ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                                        Surface(color = Color.White, shape = RoundedCornerShape(8.dp)) {
+                                            Text("${index + 1}", Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                                color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                                        }
+                                        Text(appText(practice), modifier = Modifier.weight(1f), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
