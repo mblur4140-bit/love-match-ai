@@ -6,9 +6,16 @@ import androidx.compose.runtime.setValue
 import java.util.Locale
 
 internal object AppLanguage {
-    // Korea-first launch stays Korean regardless of the device language.
-    // The selected market locale is applied only after that market is enabled. 
-    var localeTag by mutableStateOf("ko-KR")
+    // The service market and the app display language are independent.
+    // Respect the device language even while the service is available only in Korea.
+    private fun deviceLocaleTag(): String = when (Locale.getDefault().language.lowercase(Locale.ROOT)) {
+        "en" -> "en-US"
+        "ja" -> "ja-JP"
+        "zh" -> "zh-TW"
+        else -> "ko-KR"
+    }
+
+    var localeTag by mutableStateOf(deviceLocaleTag())
         private set
 
     val language: String
@@ -19,13 +26,18 @@ internal object AppLanguage {
     }
 
     fun setCountry(countryCode: String) {
-        localeTag = when (countryCode.uppercase(Locale.ROOT)) {
-            "US" -> "en-US"
-            "CA" -> "en-CA"
-            "GB" -> "en-GB"
-            "AU" -> "en-AU"
-            "JP" -> "ja-JP"
-            "TW" -> "zh-TW"
+        // Country controls service eligibility, not language. Keep the device
+        // language so a Korean-market user can still use the app in English,
+        // Japanese, or Traditional Chinese.
+        localeTag = when (Locale.getDefault().language.lowercase(Locale.ROOT)) {
+            "en" -> when (countryCode.uppercase(Locale.ROOT)) {
+                "CA" -> "en-CA"
+                "GB" -> "en-GB"
+                "AU" -> "en-AU"
+                else -> "en-US"
+            }
+            "ja" -> "ja-JP"
+            "zh" -> "zh-TW"
             else -> "ko-KR"
         }
     }
