@@ -519,13 +519,18 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = {
-                                if (showPasswordSetup) {
-                                    upgradeDialogOpen = true
-                                } else {
-                                    upgradeDialogOpen = true
+                                if (showGuestUpgrade && pendingUpgradeEmail.isNotBlank()) {
+                                    upgradeEmail = pendingUpgradeEmail
                                 }
+                                upgradeDialogOpen = true
                             }) {
-                                Text(if (showGuestUpgrade) "이메일 연결" else "비밀번호 설정")
+                                Text(
+                                    when {
+                                        showPasswordSetup -> "비밀번호 설정"
+                                        pendingUpgradeEmail.isNotBlank() -> "이메일 다시 연결"
+                                        else -> "이메일 연결"
+                                    }
+                                )
                             }
                             if (showGuestUpgrade && pendingUpgradeEmail.isNotBlank()) {
                                 OutlinedButton(enabled = !busy, onClick = {
@@ -591,7 +596,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     },
                     confirmButton = {
                         TextButton(
-                            enabled = !busy && if (showGuestUpgrade) upgradeEmail.contains("@") else upgradePassword.length >= 8,
+                            enabled = !busy && (if (showGuestUpgrade) upgradeEmail.contains("@") else upgradePassword.length >= 8),
                             onClick = {
                                 busy = true
                                 scope.launch {
