@@ -934,12 +934,35 @@ private fun CompatibilityScreen(
     val partnerQuestions = remember(partnerDepth) { LoveDnaEngine.questionsForDepth(partnerDepth) }
     var partnerType by remember { mutableStateOf("") }
     var relationshipContext by remember { mutableStateOf(RelationshipContext.ROMANTIC) }
+    var selectedNbtiQuestions by remember { mutableStateOf<List<MbtiQuestion>>(emptyList()) }
+    var nbtiPreparing by remember { mutableStateOf(false) }
+    var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
-    val self = RomanticMbtiEngine.score(answers)
+    val context = LocalContext.current
+    val nbtiScope = rememberCoroutineScope()
+    LaunchedEffect(relationshipContext) {
+        answers.clear()
+        showResult = false
+        nbtiPreparing = true
+        nbtiQuestionError = ""
+        try {
+            val historyKey = "nbti_${relationshipContext.name.lowercase()}"
+            val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
+            val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, seen)
+            AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
+            selectedNbtiQuestions = fresh
+        } catch (error: Exception) {
+            selectedNbtiQuestions = emptyList()
+            nbtiQuestionError = error.message ?: "새 NBTI 질문을 준비하지 못했어요."
+        } finally {
+            nbtiPreparing = false
+        }
+    }
+    val self = RomanticMbtiEngine.score(answers, selectedNbtiQuestions)
     val nuance = remember(answers.toMap()) { MbtiNuanceEngine.analyze(answers) }
     val partner = partnerType.trim().uppercase()
     val validPartner = partner.matches(Regex("[EI][SN][TF][JP]"))
-    val analysis = if (validPartner && answers.size == RomanticMbtiEngine.questions.size) runCatching {
+    val analysis = if (validPartner && selectedNbtiQuestions.isNotEmpty() && answers.size == selectedNbtiQuestions.size) runCatching {
         RomanticMbtiEngine.analyzeCompatibility(self.type, partner)
     }.getOrNull() else null
     val partnerLoveReport = remember(partnerDepth, partnerAnswers.toMap()) {
@@ -1005,11 +1028,32 @@ private fun CompatibilityScreen(
             }
         }
         item {
-            Text("나의 연애 MBTI 검사  ${answers.size} / ${RomanticMbtiEngine.questions.size}", color = Rose, fontWeight = FontWeight.Bold)
-            LinearProgressIndicator(progress = { answers.size.toFloat() / RomanticMbtiEngine.questions.size }, modifier = Modifier.fillMaxWidth())
+            Text("관계 유형별 NBTI 검사", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+            Text("관계마다 내가 편안하게 소통하는 방식은 조금씩 달라질 수 있어요. 해당 관계를 떠올리며 답해 주세요.",
+                color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                RelationshipContext.values().forEach { contextOption ->
+                    FilterChip(
+                        selected = relationshipContext == contextOption,
+                        onClick = { relationshipContext = contextOption },
+                        enabled = !nbtiPreparing,
+                        label = { Text(contextOption.label, fontSize = 11.sp) }
+                    )
+                }
+            }
+            Text("나의 ${relationshipContext.label} NBTI 검사  ${answers.size} / ${selectedNbtiQuestions.size}",
+                color = Rose, fontWeight = FontWeight.Bold)
+            LinearProgressIndicator(
+                progress = { if (selectedNbtiQuestions.isEmpty()) 0f else answers.size.toFloat() / selectedNbtiQuestions.size },
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (nbtiPreparing) Text("이전에 받은 질문을 확인하고 새 문항을 준비하고 있어요.", color = Color(0xFF807582), fontSize = 12.sp)
+            if (nbtiQuestionError.isNotBlank()) Text(nbtiQuestionError, color = Color(0xFFB85F80), fontSize = 12.sp)
+            Text("관계 유형마다 48개 질문을 보유하고, 한 번에 20개를 영역별로 골라 출제합니다. 같은 계정에서는 이미 받은 문항을 다시 내지 않아요.",
+                color = Color(0xFF9A7892), fontSize = 11.sp, lineHeight = 17.sp)
         }
-        items(RomanticMbtiEngine.questions.size) { index ->
-            val q = RomanticMbtiEngine.questions[index]
+        items(selectedNbtiQuestions.size) { index ->
+            val q = selectedNbtiQuestions[index]
             val selected = answers[q.id] ?: 0
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1027,11 +1071,38 @@ private fun CompatibilityScreen(
             }
         }
         item {
-            Button(onClick = { showResult = true }, enabled = answers.size == RomanticMbtiEngine.questions.size, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Text("나의 연애 MBTI 결과 확인")
+            Button(onClick = { showResult = true },
+                enabled = !nbtiPreparing && selectedNbtiQuestions.size == 20 && answers.size == selectedNbtiQuestions.size,
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+                Text("나의 ${relationshipContext.label} NBTI 결과 확인")
             }
         }
         if (showResult) {
+            item {
+                OutlinedButton(
+                    onClick = {
+                        nbtiPreparing = true
+                        nbtiQuestionError = ""
+                        nbtiScope.launch {
+                            try {
+                                val historyKey = "nbti_${relationshipContext.name.lowercase()}"
+                                val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
+                                val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, seen)
+                                AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
+                                answers.clear()
+                                selectedNbtiQuestions = fresh
+                                showResult = false
+                            } catch (error: Exception) {
+                                nbtiQuestionError = error.message ?: "새 질문을 준비하지 못했어요."
+                            } finally {
+                                nbtiPreparing = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !nbtiPreparing
+                ) { Text("새로운 질문으로 다시 검사하기") }
+            }
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
