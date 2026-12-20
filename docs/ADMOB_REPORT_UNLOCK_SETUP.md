@@ -34,7 +34,7 @@ The release build task validates all three values. Debug builds use Google's sam
 ## Unlock and privacy behavior
 
 - A report key is a SHA-256 fingerprint of the rendered report content; raw answers are not sent to the unlock table.
-- A verified SSV callback creates an unlock for the authenticated account and report fingerprint.
+- A verified SSV callback creates an unlock for the authenticated account, report scope, and report fingerprint. Supported scopes are `core` (CORE DNA), `romantic`, `friendship`, `workplace`, and `family` (the four relationship NBTI reports and their context-specific compatibility reports).
 - The ad transaction ID and (user_id, report_key) are unique, preventing duplicate grants.
 - RLS lets a member read only their own unlock records. Client-side insert/update/delete privileges are revoked.
 - Once unlocked, the same report can be reopened without another ad. A changed report fingerprint is a different report and requires its own unlock.
