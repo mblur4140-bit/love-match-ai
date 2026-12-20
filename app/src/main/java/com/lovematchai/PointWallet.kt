@@ -311,7 +311,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
             }
             if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             else if (!AppFeatureFlags.adsEnabled) Text(appText("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(appText(message), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             TextButton(
                 onClick = { showAdHelp = true },
                 modifier = Modifier.fillMaxWidth()
