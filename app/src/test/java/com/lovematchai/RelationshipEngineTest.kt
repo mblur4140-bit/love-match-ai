@@ -355,7 +355,7 @@ class RelationshipEngineTest {
         val sparse = GuessOtherNbtiEngine.allQuestions
             .groupBy { it.axis }
             .values
-            .map { it.first() }
+            .flatMap { it.take(2) }
             .associate { it.id to 1 }
 
         val result = GuessOtherNbtiEngine.infer(sparse, unknownCount = 8)
