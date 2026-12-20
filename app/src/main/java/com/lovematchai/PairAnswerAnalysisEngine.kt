@@ -35,7 +35,6 @@ internal object PairAnswerAnalysisEngine {
     )
 
     fun analyze(context: RelationshipContext, first: List<SharedNbtiAnswer>, second: JSONArray): PairAnswerInsight {
-        require(first.isNotEmpty() && second.length() > 0) { "양쪽의 직접 답안이 모두 필요해요." }
         val theirs = (0 until second.length()).mapNotNull { i ->
             second.optJSONObject(i)?.let { o ->
                 SharedNbtiAnswer(
@@ -45,12 +44,18 @@ internal object PairAnswerAnalysisEngine {
                     leftLabel = o.optString("left_label"),
                     rightLabel = o.optString("right_label"),
                     value = o.optInt("value", 0)
-                ).takeIf { it.axis in axes.map { axis -> axis.first } && it.value in 1..5 && it.prompt.isNotBlank() }
+                )
             }
         }
+        return analyze(context, first, theirs)
+    }
+
+    /** Pure Kotlin overload keeps the comparison engine independently testable on the JVM. */
+    fun analyze(context: RelationshipContext, first: List<SharedNbtiAnswer>, second: List<SharedNbtiAnswer>): PairAnswerInsight {
+        require(first.isNotEmpty() && second.isNotEmpty()) { "양쪽의 직접 답안이 모두 필요해요." }
+        val theirs = second.filter { it.axis in axes.map { axis -> axis.first } && it.value in 1..5 && it.prompt.isNotBlank() }
         val ours = first.filter { it.axis in axes.map { axis -> axis.first } && it.value in 1..5 && it.prompt.isNotBlank() }
         require(ours.isNotEmpty() && theirs.isNotEmpty()) { "공유된 답안 형식을 확인할 수 없어요." }
-
         fun tendency(items: List<SharedNbtiAnswer>): String {
             val average = items.map { it.value }.average()
             return when {
