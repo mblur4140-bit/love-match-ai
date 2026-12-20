@@ -1931,7 +1931,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         else -> "아직 검사 전"
     }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Text(appText("MY LOVE JOURNEY"), color = Rose, fontWeight = FontWeight.Bold); Text(appText("나의 성장 공간 ✨"), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(appText("나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다."), color = LoveUi.MutedSoft) }
+        item { LoveScreenHeading(eyebrow = "MY LOVE JOURNEY", title = "나의 성장 공간", description = "나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다.") }
         item {
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1945,23 +1945,6 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             }
         }
         item { PointWalletCard(connection) }
-        item {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(appText("도움과 서비스"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = onOpenSupport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("고객센터")) }
-                        OutlinedButton(onClick = onOpenAnnouncements, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("공지사항")) }
-                    }
-                    if (showPremium || showAdmin) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (showPremium) OutlinedButton(onClick = onOpenPremium, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("프리미엄")) }
-                            if (showAdmin) OutlinedButton(onClick = onOpenAdmin, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("관리자")) }
-                        }
-                    }
-                }
-            }
-        }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1984,6 +1967,23 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         item { MemberProfileEditor(minimumMatch, receiveMessages, seekingRomantic, connection, onAccountDeleted, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }, onSeekingRomanticChange = onSeekingRomanticChange) }
         if (AppFeatureFlags.romanticDiscoveryAvailable) {
             item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
+        }
+        item {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(appText("도움과 서비스"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = onOpenSupport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("고객센터")) }
+                        OutlinedButton(onClick = onOpenAnnouncements, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("공지사항")) }
+                    }
+                    if (showPremium || showAdmin) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (showPremium) OutlinedButton(onClick = onOpenPremium, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("프리미엄")) }
+                            if (showAdmin) OutlinedButton(onClick = onOpenAdmin, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("관리자")) }
+                        }
+                    }
+                }
+            }
         }
     }
 }
