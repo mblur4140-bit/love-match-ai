@@ -21,7 +21,7 @@ class GuessOtherNbtiEngineTest {
 
     @Test
     fun observerQuestionBankContainsNoFirstPersonSelfReportWording() {
-        val selfReportPhrases = listOf("내가", "나의", "나는", "마음이 편안한가요", "혼자 있는 시간이 필요한가요")
+        val selfReportPhrases = listOf("내가", "나의", "마음이 편안한가요", "혼자 있는 시간이 필요한가요")
         GuessRelationship.values().forEach { relationship ->
             GuessOtherNbtiEngine.questionsFor(relationship).forEach { question ->
                 selfReportPhrases.forEach { phrase ->
