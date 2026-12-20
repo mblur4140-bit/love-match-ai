@@ -170,11 +170,16 @@ object ProfessionalAssessmentReportEngine {
                     measured.joinToString(", ") { "${it.name} ${it.rightPercent}%" } +
                     ". 직접 측정되지 않은 항목은 근거와 구분해 해석합니다."
             }
+            val scoreInterpretation = when {
+                item.rightPercent < 40 -> "이번 응답은 '${item.dimension.leftPole}' 쪽을 더 편안하게 선택한 결과예요. 이는 해당 방식이 익숙하거나 선호될 수 있다는 뜻이지, 반대 방식을 할 수 없다는 뜻은 아닙니다."
+                item.rightPercent > 60 -> "이번 응답은 '${item.dimension.rightPole}' 쪽을 더 편안하게 선택한 결과예요. 선호가 뚜렷해도 상황에 따라 다른 방식을 선택할 수 있습니다."
+                else -> "이번 응답은 양쪽 방향이 비교적 균형에 가까워요. 맥락에 따라 두 방식을 조절할 여지가 있다는 해석이 적절합니다."
+            }
             ProfessionalReportSection(
                 title = item.dimension.title,
-                finding = item.insight,
+                finding = "${item.insight} 측정 해석: ${scoreInterpretation}",
                 evidence = "상위 영역 점수 ${item.rightPercent}% · ${item.tendency}. ${facetEvidence}",
-                practicalGuidance = "관계에서 살펴볼 필요: ${item.possibleNeed} 실천 대화 예시: ${item.conversationTip}"
+                practicalGuidance = "관계 적용: ${item.dimension.description}과 관련된 장면에서 무엇이 필요한지 먼저 확인해 보세요. 점검할 필요: ${item.possibleNeed} 실제 대화 예시: ${item.conversationTip}"
             )
         }
         val ranked = report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
@@ -225,9 +230,10 @@ object ProfessionalAssessmentReportEngine {
             }
             ProfessionalReportSection(
                 title = insight.axisLabel,
-                finding = "${insight.tendency} ${insight.helpfulSide}",
+                finding = listOf(measured?.explanation, insight.tendency, insight.helpfulSide)
+                    .filterNotNull().filter { it.isNotBlank() }.distinct().joinToString(" "),
                 evidence = evidence,
-                practicalGuidance = "살펴볼 점: ${insight.watchPoint} 대화 제안: ${insight.conversationPrompt}"
+                practicalGuidance = "관계에서 살릴 점: ${insight.helpfulSide} 주의할 점: ${insight.watchPoint} 실제 대화 제안: ${insight.conversationPrompt}"
             )
         }
         val learningSections = nuance.knowledgeCards.take(4).map { knowledge ->
