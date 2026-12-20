@@ -169,7 +169,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = ink.copy(alpha=.55f), style = MaterialTheme.typography.labelSmall)
                             val unreadCount = ticket.optInt("unread_count")
-                            if (unreadCount > 0) Text(appText("새 답변 $unreadCount개"), color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                            if (unreadCount > 0) Text(appText("새 답변 ${unreadCount}개"), color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
