@@ -156,19 +156,25 @@ class RelationshipEngineTest {
         assertEquals(2, partial.answeredCount)
         assertTrue(RomanticMbtiEngine.topThreeTypes(partial).isEmpty())
 
-        val coreQuestions = LoveDnaEngine.questionsForDepth(0)
+        val coreQuestions = LoveDnaEngine.questionsForDepth(2)
         val oneCoreAnswer = LoveDnaEngine.buildReport(
-            0, listOf(LoveAnswer(coreQuestions.first().id, 5))
+            2, listOf(LoveAnswer(coreQuestions.first().id, 5))
         )
         assertEquals("답변 더 필요 · 임시 참고", oneCoreAnswer.dimensions.first().tendency)
         assertTrue(oneCoreAnswer.dimensions.first().insight.contains("충분하지"))
         assertEquals(1, oneCoreAnswer.answeredCount)
 
+        val levelOneQuestions = LoveDnaEngine.questionsForDepth(0)
         val invalidCore = LoveDnaEngine.buildReport(
-            0, coreQuestions.map { LoveAnswer(it.id, 99) }
+            0, levelOneQuestions.map { LoveAnswer(it.id, 99) }
         )
         assertEquals(0, invalidCore.answeredCount)
         assertTrue(invalidCore.dimensions.all { it.tendency == "답변 더 필요 · 임시 참고" })
+
+        val validLevelOne = LoveDnaEngine.buildReport(
+            0, levelOneQuestions.map { LoveAnswer(it.id, 4) }
+        )
+        assertTrue(validLevelOne.dimensions.all { it.tendency != "답변 더 필요 · 임시 참고" })
     }
 
     @Test
