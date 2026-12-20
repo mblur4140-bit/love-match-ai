@@ -140,6 +140,9 @@ object GuessOtherNbtiEngine {
         require(answers.values.all { it in 0..3 }) { "응답 값이 올바르지 않습니다." }
         val byId = allQuestions.associateBy { it.id }
         require(answers.keys.all { it in byId }) { "질문 데이터가 올바르지 않습니다." }
+        require((0..3).all { axis -> answers.keys.any { byId.getValue(it).axis == axis } }) {
+            "네 가지 성향 축에 적어도 한 문항씩 답해 주세요."
+        }
         val axisResults = axes.mapIndexed { index, axis ->
             val values = answers.filterKeys { byId.getValue(it).axis == index }.values
             val average = values.average()
@@ -281,6 +284,9 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         }
                     }
                 }
+                val coversAllAxes = (0..3).all { axis ->
+                    answers.keys.any { answerId -> GuessOtherNbtiEngine.allQuestions.firstOrNull { it.id == answerId }?.axis == axis }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { if (current > 0) current-- }) { Text("이전") }
                     Spacer(Modifier.weight(1f))
@@ -293,10 +299,10 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                 prefs.edit().putStringSet(key, merged).apply()
                             }
                         },
-                        enabled = answers.size >= 8
+                        enabled = answers.size >= 8 && coversAllAxes
                     ) { Text("결과 보기") }
                 }
-                Text("최소 8개 답변부터 결과를 볼 수 있어요. 답하지 않은 질문은 결과 계산에서 제외됩니다.", color = Color(0xFF887D89), fontSize = 11.sp)
+                Text("최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요. 답하지 않은 질문은 결과 계산에서 제외됩니다.", color = Color(0xFF887D89), fontSize = 11.sp)
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
