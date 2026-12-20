@@ -2381,7 +2381,26 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
     val drift by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "drift")
     Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF102A27),Color(0xFF244B3C),Color(0xFF67815B),Color(0xFFE7D9AC))))) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-            listOf(Offset(size.width*.12f,size.height*(.18f+drift*.03f)),Offset(size.width*.83f,size.height*(.24f-drift*.04f)),Offset(size.width*.28f,size.height*(.62f+drift*.02f)),Offset(size.width*.91f,size.height*(.77f-drift*.03f))).forEach { drawCircle(Color(0xFFFFE7A1).copy(alpha=.3f+glow*.5f),radius=3.dp.toPx()+glow*2.dp.toPx(),center=it) }
+            val fireflies = listOf(
+                Offset(size.width*.08f,size.height*(.16f+drift*.035f)), Offset(size.width*.19f,size.height*(.37f-drift*.025f)),
+                Offset(size.width*.82f,size.height*(.20f-drift*.04f)), Offset(size.width*.91f,size.height*(.43f+drift*.03f)),
+                Offset(size.width*.28f,size.height*(.69f+drift*.02f)), Offset(size.width*.73f,size.height*(.78f-drift*.03f)),
+                Offset(size.width*.52f,size.height*(.12f+drift*.02f)), Offset(size.width*.43f,size.height*(.88f-drift*.025f))
+            )
+            fireflies.forEachIndexed { index, point ->
+                val pulse = .35f + glow * .55f
+                drawCircle(Color(0xFFFFE7A1).copy(alpha=pulse), radius=(2.2f + glow*2.4f).dp.toPx(), center=point)
+                if (index % 2 == 0) drawCircle(Color(0xFFFFF4C8).copy(alpha=pulse*.28f), radius=(7f + glow*5f).dp.toPx(), center=point)
+            }
+            if (claimed) {
+                repeat(28) { index ->
+                    val angle = index * (Math.PI * 2.0 / 28.0)
+                    val travel = (0.25f + drift * .75f) * (34f + (index % 5) * 12f)
+                    val point = Offset(size.width*.5f + kotlin.math.cos(angle).toFloat()*travel.dp.toPx(),
+                        size.height*.48f + kotlin.math.sin(angle).toFloat()*travel.dp.toPx())
+                    drawCircle(Color(0xFFFFE7A1).copy(alpha=(1f-drift)*.85f), radius=(1.5f+(index%3)).dp.toPx(), center=point)
+                }
+            }
         }
         Column(Modifier.fillMaxSize().padding(17.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(11.dp)) {
             Row(Modifier.fillMaxWidth()) {
@@ -2402,8 +2421,12 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                             }
                         }
                     }
-                    Box(Modifier.size(176.dp).background(Color(0xFFFFD98C).copy(alpha=glow*.17f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) { Text(if(claimed) "✨🎉✨" else "🎁",fontSize=96.sp) }
-                    Text(if(claimed) "보물상자가 열렸어요!" else "오늘의 보물상자가 반짝이고 있어요",color=Color(0xFFFFE7AE),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                    Box(Modifier.size(190.dp).background(Color(0xFFFFD98C).copy(alpha=glow*.20f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
+                        Box(Modifier.size(154.dp).background(Color(0xFFFFE7AE).copy(alpha=glow*.12f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
+                            Text(if(claimed) "🎉✨🎉" else "🎁",fontSize=(88f+glow*12f).sp)
+                        }
+                    }
+                    Text(if(claimed) "✨ 보물상자가 열렸어요! ✨" else "✧ 오늘의 보물상자가 반짝이고 있어요 ✧",color=Color(0xFFFFE7AE),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                     if(rewardText.isNotBlank()) Text(rewardText,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Black) else Text("상자를 눌러 오늘의 선물을 받아보세요",color=Color(0xFFD3E4CF),fontSize=12.sp)
                     Button(onClick={
                         scope.launch {
