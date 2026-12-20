@@ -910,9 +910,13 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         QuestionIllustration(index)
-                        Text(appText("${index + 1}. ${question.prompt}"), modifier = Modifier.padding(horizontal = 4.dp), fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
-                        Text(appText(question.context), color = LoveUi.MutedSoft, fontSize = 13.sp, lineHeight = 19.sp)
-                        Text(appText("평소의 나와 가까운 쪽을 선택해 주세요."), color = LoveUi.MutedStrong, fontSize = 12.sp)
+                        AssessmentQuestionPrompt(
+                            number = index + 1,
+                            prompt = question.prompt,
+                            context = question.context,
+                            section = "CORE DNA · 나를 알아가는 시간"
+                        )
+                        Text(appText("정답은 없어요. 평소의 나와 더 가까운 모습을 골라주세요."), color = Color(0xFF65566B), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
                         AssessmentAnswerScale(
                             selected = selected,
                             leftLabel = question.leftChoice,
@@ -1366,7 +1370,12 @@ private fun CompatibilityScreen(
             val selected = answers[q.id] ?: 0
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(appText("${index + 1}. ${q.prompt}"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    AssessmentQuestionPrompt(
+                        number = index + 1,
+                        prompt = q.prompt,
+                        context = "",
+                        section = "${relationshipContext.label} NBTI"
+                    )
                     AssessmentAnswerScale(
                         selected = selected,
                         leftLabel = q.leftLabel,
@@ -1602,8 +1611,12 @@ private fun CompatibilityScreen(
                 val selected = partnerAnswers[q.id] ?: 0
                 Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(appText("${index + 1}. ${q.prompt}"), color = Color(0xFF302638), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 25.sp)
-                        Text(q.context, color = Color(0xFF665A6B), fontSize = 14.sp, lineHeight = 20.sp)
+                        AssessmentQuestionPrompt(
+                            number = index + 1,
+                            prompt = q.prompt,
+                            context = q.context,
+                            section = "상대방 LOVE DNA"
+                        )
                         AssessmentAnswerScale(
                             selected = selected,
                             leftLabel = q.leftChoice,
@@ -2270,3 +2283,57 @@ private fun AssessmentAnswerScale(
         )
     }
 }
+
+
+@Composable
+private fun AssessmentQuestionPrompt(
+    number: Int,
+    prompt: String,
+    context: String,
+    section: String
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FB)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0DFEA))
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(17.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.background(
+                        Brush.linearGradient(listOf(Color(0xFFEBDDFB), Color(0xFFFFE2EC))),
+                        RoundedCornerShape(50)
+                    ).padding(horizontal = 12.dp, vertical = 7.dp)
+                ) {
+                    Text(section, color = Color(0xFF684A78), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.weight(1f))
+                Text("Q%02d".format(number), color = Color(0xFF9A6A91), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Text(
+                appText(prompt),
+                color = Color(0xFF302338),
+                fontSize = 20.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+            if (context.isNotBlank()) {
+                Text(
+                    appText(context),
+                    color = Color(0xFF66596D),
+                    fontSize = 14.sp,
+                    lineHeight = 21.sp
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("✦", color = Color(0xFFB57CC4), fontSize = 14.sp)
+                Text("나를 이해하기 위한 질문이에요", color = Color(0xFF8A718C), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+}
+
