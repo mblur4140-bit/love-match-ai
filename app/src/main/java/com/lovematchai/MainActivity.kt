@@ -702,7 +702,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
 private fun FeatureCard(emoji: String, title: String, description: String, tint: Color) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(21.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
@@ -780,14 +780,14 @@ private fun QuestionIllustration(index: Int) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-            Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
+            Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), MaterialTheme.shapes.large),
                 contentAlignment = Alignment.Center) { IllustratedCharacter(false) }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(scene.first, fontSize = 42.sp)
                 Text(appText("마음의 장면"), color = LoveUi.Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
-            Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
+            Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), MaterialTheme.shapes.large),
                 contentAlignment = Alignment.Center) { IllustratedCharacter(true) }
         }
         Text(scene.third, Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp), fontSize = 22.sp)
@@ -1768,7 +1768,7 @@ private fun CompatibilityScreen(
                                 }
                             }
                         }
-                        Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(17.dp)) {
+                        Surface(color = LoveUi.RoseSoft, shape = MaterialTheme.shapes.medium) {
                             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(appText("이번 주 관계 연습"), color = LoveUi.RoseDark, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                                 contextInsight.weeklyPractice.forEachIndexed { index, practice ->
