@@ -359,7 +359,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                 }
                                 Switch(
                                     checked = AppFeatureFlags.adminAdsEnabled,
-                                    onCheckedChange = { AppFeatureFlags.setAdminAdsEnabled(it) }
+                                    onCheckedChange = { AppFeatureFlags.updateAdminAdsEnabled(it) }
                                 )
                             }
                             Surface(color = Color(0xFFFFF4DB), shape = RoundedCornerShape(12.dp)) {
