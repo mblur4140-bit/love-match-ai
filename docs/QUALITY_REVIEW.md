@@ -74,3 +74,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Progress feedback now reflects the number of answered questions rather than only the current question index.
 - Assessment scoring, question order, saved answers, and unlock policy are unchanged.
 - Automated verification for this commit: pending.
+
+
+## 2026-12-20 · CORE DNA welcome screen visual hierarchy
+
+- UX & visual design review: the assessment introduction was plain text and did not establish a distinctive, welcoming entry point for the product.
+- Change: the welcome area is now a rounded pastel-gradient hero card with a compact LOVE DNA label, clearer headline, warmer explanatory copy, and a concise note about the 384-question pool and repeat-avoidance behavior.
+- Product review: the wording explains what users will explore without presenting the assessment as a clinical diagnosis or promising a guaranteed outcome.
+- Scope: presentation and copy only; question selection, answer values, scoring, progress persistence, and unlock rules are unchanged.
+- Automated verification for commit `9f3738b`: pending. Manual device visual review: pending.
