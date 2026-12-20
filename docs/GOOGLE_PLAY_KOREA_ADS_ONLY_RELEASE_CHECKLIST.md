@@ -39,6 +39,15 @@ Audit date: 2026-12-20
 - [ ] Kakao and Naver are not wired into Supabase Auth yet; evaluate a supported OIDC/custom-auth bridge and configure provider credentials before showing those buttons.
 - [ ] Keep email/password login available as a fallback. Do not show social-provider buttons until each provider is fully configured and tested.
 
+## Admin-controlled social login visibility
+
+- [x] Added private provider settings for Google, Kakao, and Naver; all three default to OFF.
+- [x] Added super-admin/operations-admin-only RPCs to read and change provider visibility, with audit logging.
+- [x] Added a public read-only RPC that exposes only the three enabled/disabled booleans so the future login screen can fail closed.
+- [x] Added independent switches to Admin Center → 서비스 설정.
+- [ ] Wire each provider's OAuth flow and make the login screen read `get_enabled_auth_providers`; until then, no social provider should be advertised as working.
+- [ ] Configure provider credentials, redirect URIs, consent screens, and test OFF enforcement end-to-end. For emergency provider shutdown, also disable that provider in Supabase Auth settings.
+
 ## Must complete before production submission
 
 ### AdMob and signing
