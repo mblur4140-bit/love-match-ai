@@ -2527,6 +2527,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showTitlePicker by remember { mutableStateOf(false) }
     var showAppearancePicker by remember { mutableStateOf(false) }
+    val totalCharacterTitleCount = (CharacterTitleRewards + CharacterLevelTitleRewards + CharacterAttributeTitleRewards.map { it.second to it.third }).map { it.second }.distinct().size
     LaunchedEffect(connection.accessToken) {
         val saved = context.profileDataStore.data.first()
         val titleKeys = characterTitleStorageKeys(connection.accessToken)
@@ -2610,7 +2611,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                         Text("나의 칭호", color = Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         Text(equippedCharacterTitle.ifBlank { "장착한 칭호가 없습니다" }, color = Color.White,
                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("획득한 칭호 ${claimedCharacterTitles.size}개 · 눌러서 변경", color = Color(0xFFD8CEE5), fontSize = 10.sp)
+                        Text("칭호 도감 ${claimedCharacterTitles.size.coerceAtMost(totalCharacterTitleCount)}/$totalCharacterTitleCount · 눌러서 변경", color = Color(0xFFD8CEE5), fontSize = 10.sp)
                     }
                     Text("변경 ›", color = Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
