@@ -80,12 +80,15 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun questionPoolExhaustionDoesNotSilentlyRepeatOldQuestions() {
+    fun coreDnaRetakeRefillsFromPreviouslySeenQuestionsAfterFreshPoolExhaustion() {
         val issued = AssessmentQuestionRotation.allQuestions.map { it.id }.toSet()
-        val result = runCatching {
-            AssessmentQuestionRotation.select(0, issued, kotlin.random.Random(9))
+        val retake = AssessmentQuestionRotation.select(0, issued, kotlin.random.Random(9))
+        assertEquals(16, retake.size)
+        assertEquals(16, retake.map { it.id }.distinct().size)
+        assertTrue(retake.all { it.id in issued })
+        LoveDnaEngine.dimensions.forEach { dimension ->
+            assertEquals(1, retake.count { it.dimensionId == dimension.id })
         }
-        assertTrue(result.isFailure)
     }
 
     @Test
@@ -351,9 +354,16 @@ class RelationshipEngineTest {
             seen = seen + selected.map { it.id }
         }
         assertEquals(384, seen.size)
-        assertTrue(runCatching {
-            AssessmentQuestionRotation.select(0, seen, kotlin.random.Random(704))
-        }.isFailure)
+        val retake = AssessmentQuestionRotation.select(2, seen, kotlin.random.Random(704))
+        assertEquals(128, retake.size)
+        assertEquals(128, retake.map { it.id }.distinct().size)
+        assertTrue(retake.all { it.id in seen })
+        LoveDnaEngine.dimensions.forEach { dimension ->
+            assertEquals(8, retake.count { it.dimensionId == dimension.id })
+            assertEquals((0 until 8).toSet(), retake.filter {
+                it.dimensionId == dimension.id
+            }.map { it.facetIndex }.toSet())
+        }
     }
 
     @Test
