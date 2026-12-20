@@ -572,7 +572,7 @@ internal fun RelationshipNetworkPanel(
                         } else if (item.status == "accepted") {
                             val sharedType = item.summary.optString("nbti_type")
                             if (sharedType.matches(Regex("[EI][SN][TF][JP]"))) {
-                                Text(appText("상대방이 직접 공유한 유형 · $sharedType"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(appText((if (item.iAmOwner) "내가 공유한 유형 · " else "상대방이 직접 공유한 유형 · ") + sharedType), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 val ownType = relationshipNbtiType.orEmpty()
                                 if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) && item.context == snapshotContext) {
                                     val match = runCatching { RomanticMbtiEngine.analyzeCompatibility(ownType, sharedType) }.getOrNull()
