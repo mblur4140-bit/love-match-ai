@@ -304,7 +304,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
-        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 6)) }
+        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 7)) }
         var isAdmin by remember { mutableStateOf(false) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
@@ -312,7 +312,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
             AppFeatureFlags.beginSession()
             isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
             AppFeatureFlags.setAdminSession(isAdmin)
-            if (!isAdmin && selectedTab == 6) selectedTab = 0
+            if (!isAdmin && selectedTab == 7) selectedTab = 0
         }
         LoveMatchTheme {
             Column(Modifier.fillMaxSize()) {
@@ -334,20 +334,22 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text("✉") }, label = { Text("고객센터") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text("📢") }, label = { Text("공지") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
+                            NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text("✧") }, label = { Text("프리미엄") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             if (isAdmin) {
-                                NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text("⚙") }, label = { Text("관리자") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
+                                NavigationBarItem(selectedTab == 7, { selectedTab = 7 }, icon = { Text("⚙") }, label = { Text("관리자") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             }
                         }
                     }
                 ) { padding ->
                     when (selectedTab) {
-                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 })
+                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
-                        6 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
+                        6 -> PremiumServicesScreen(connection, Modifier.padding(padding))
+                        7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
                     }
                 }
@@ -357,7 +359,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit) {
+private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit) {
     var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
@@ -451,6 +453,22 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 FeatureCard("✧", "나를 알아가는 여정", "CORE DNA와 연인·친구·직장·가족 관계 속 나의 모습을 깊이 발견합니다.", Color(0xFFFFF0F4))
                 FeatureCard("♡", "좋은 인연을 만나는 여정", "프로필과 관계 성향을 살펴보고 서로를 존중하는 만남을 시작합니다.", Color(0xFFF1EDFA))
                 FeatureCard("✉", "만남을 이해로 이어가기", "궁합과 대화 코칭으로 서로 다른 두 사람이 함께 성장하도록 돕습니다.", Color(0xFFFFF3EA))
+            }
+        }
+        item {
+            Card(onClick = onPremium, colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(46.dp).background(LoveUi.RoseSoft, RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+                        Text("✧", color = Rose, fontSize = 25.sp)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("관계 성장 프리미엄", color = Ink, fontWeight = FontWeight.ExtraBold)
+                        Text("AI 코칭과 대화 도우미 등 준비 중인 서비스 보기", color = Ink.copy(alpha = .62f), fontSize = 11.sp, lineHeight = 16.sp)
+                    }
+                    Text("→", color = Rose, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
         item {
