@@ -527,7 +527,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
     Box(
         modifier.fillMaxSize().background(
             Brush.verticalGradient(
-                listOf(Color(0xFF17152F), Color(0xFF292044), Color(0xFF51406B), Color(0xFFFFF5F8))
+                listOf(Color(0xFFB7D7E7), Color(0xFFD8E8D0), Color(0xFFF6E5C8), Color(0xFFFFF8ED))
             )
         )
     ) {
@@ -538,16 +538,16 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(46.dp).background(Color(0xFF51416F), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(46.dp).background(Color(0xFF6F9478), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
                         Text("✦", color = Color(0xFFFFD6A5), fontSize = 28.sp)
                     }
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("LOVE MATCH WORLD", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                        Text("마음을 탐험하는 작은 모험", color = Color(0xFFD9CDEB), fontSize = 12.sp)
+                        Text("LOVE MATCH WORLD", color = Color(0xFF29483C), fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text("마법의 숲에서 만나는 나와 우리의 이야기", color = Color(0xFF587265), fontSize = 12.sp)
                     }
-                    Surface(color = Color(0xFF3B3157), shape = RoundedCornerShape(50.dp)) {
-                        Text("✧ 마음 탐험", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = Color(0xFFFFD9B8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Surface(color = Color(0xFF547D69), shape = RoundedCornerShape(50.dp)) {
+                        Text("✧ 마음 탐험", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = Color(0xFFFFF0C9), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -555,21 +555,21 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(30.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF342A50)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF74628F))
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF7EBD4)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB6C7A8))
                 ) {
                     Box(Modifier.fillMaxWidth().padding(20.dp)) {
                         Text("✦     ·       ✧          ·", Modifier.align(Alignment.TopEnd), color = Color(0xFFFFD6A5), fontSize = 17.sp)
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Surface(color = Color(0xFF59466F), shape = RoundedCornerShape(50.dp)) {
-                                Text("YOUR STORY BEGINS HERE", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFD9B8), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
+                            Surface(color = Color(0xFFDCE8CF), shape = RoundedCornerShape(50.dp)) {
+                                Text("A LITTLE JOURNEY OF THE HEART", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFF0C9), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("나라는 세계를\n탐험해 볼까요?", color = Color.White, fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("CORE DNA와 관계별 NBTI로\n내 마음의 지도를 발견해 보세요.", color = Color(0xFFE0D7EB), fontSize = 14.sp, lineHeight = 21.sp)
+                                    Text("마법의 숲에서\n마음의 문을 열어요", color = Color(0xFF29483C), fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("작은 별빛을 따라가며\n나와 소중한 사람을 알아가요.", color = Color(0xFF5B7062), fontSize = 14.sp, lineHeight = 21.sp)
                                 }
-                                Box(Modifier.size(94.dp).background(Color(0xFF51416F), RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(94.dp).background(Color(0xFF6F9478), RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
                                     IllustratedCharacter(false)
                                 }
                             }
@@ -577,10 +577,10 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                                 onClick = onStart,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(17.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD6A5), contentColor = Color(0xFF392B4B)),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5D876D), contentColor = Color(0xFFFFF9E9)),
                                 contentPadding = PaddingValues(vertical = 14.dp)
                             ) {
-                                Text("탐험 시작하기", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("숲속 모험 시작하기", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                                 Spacer(Modifier.width(8.dp))
                                 Text("✦", fontSize = 17.sp)
                             }
@@ -590,20 +590,20 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("EXPLORE YOUR WORLD", color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
-                    Text("마음의 탐험 구역", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("A FOREST FULL OF STORIES", color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+                    Text("마음의 숲에 숨겨진 이야기", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                     Card(
                         onClick = onStart,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF2EAFE))
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("🔮", fontSize = 31.sp)
                             Spacer(Modifier.width(13.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("나의 본질 · CORE DNA", color = Color(0xFF392D52), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("나의 기본 성향을 발견하는 첫 번째 관문", color = Color(0xFF685B78), fontSize = 12.sp)
+                                Text("나의 본질 · CORE DNA", color = Color(0xFF3D5948), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("나의 기본 성향을 발견하는 첫 번째 관문", color = Color(0xFF6E7968), fontSize = 12.sp)
                             }
                             Text("›", color = Color(0xFF8066B0), fontSize = 28.sp, fontWeight = FontWeight.Bold)
                         }
@@ -612,14 +612,14 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                         onClick = onStart,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE9F0))
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE8E2))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("💗", fontSize = 31.sp)
                             Spacer(Modifier.width(13.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("관계 속의 나 · NBTI", color = Color(0xFF563044), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("사랑 · 우정 · 직장 · 가족 속 나를 알아봐요", color = Color(0xFF795B6B), fontSize = 12.sp)
+                                Text("관계 속의 나 · NBTI", color = Color(0xFF69464A), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("사랑 · 우정 · 직장 · 가족 속 나를 알아봐요", color = Color(0xFF80645C), fontSize = 12.sp)
                             }
                             Text("›", color = LoveUi.Rose, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                         }
@@ -628,22 +628,22 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                         onClick = onFindPartner,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F3EE))
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F0D9))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("🌿", fontSize = 31.sp)
                             Spacer(Modifier.width(13.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("관계의 숲 · 관계망", color = Color(0xFF294B41), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("소중한 사람들과 더 잘 소통하는 방법", color = Color(0xFF557267), fontSize = 12.sp)
+                                Text("관계의 숲 · 관계망", color = Color(0xFF365744), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("소중한 사람들과 더 잘 소통하는 방법", color = Color(0xFF617762), fontSize = 12.sp)
                             }
-                            Text("›", color = Color(0xFF43816B), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                            Text("›", color = Color(0xFF62885D), fontSize = 28.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
             if (AppFeatureFlags.romanticDiscoveryAvailable && seekingRomantic) item {
-                Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5))) {
+                Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1DF))) {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("♡", fontSize = 25.sp, color = Rose)
                         Spacer(Modifier.width(10.dp))
@@ -656,7 +656,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 }
             }
             item {
-                Card(onClick = onGuessOther, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF2E5))) {
+                Card(onClick = onGuessOther, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF9EBD5))) {
                     Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🧭", fontSize = 30.sp)
                         Spacer(Modifier.width(13.dp))
@@ -669,13 +669,13 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 }
             }
             if (showPremium) item {
-                Card(onClick = onPremium, colors = CardDefaults.cardColors(containerColor = Color(0xFF3B3157)), shape = RoundedCornerShape(20.dp)) {
+                Card(onClick = onPremium, colors = CardDefaults.cardColors(containerColor = Color(0xFF547D69)), shape = RoundedCornerShape(20.dp)) {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("✧", color = Color(0xFFFFD6A5), fontSize = 28.sp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text("관계 성장 프리미엄", color = Color.White, fontWeight = FontWeight.ExtraBold)
-                            Text("더 깊은 이해를 위한 확장 기능", color = Color(0xFFD9CDEB), fontSize = 12.sp)
+                            Text("더 깊은 이해를 위한 확장 기능", color = Color(0xFF587265), fontSize = 12.sp)
                         }
                         Text("›", color = Color(0xFFFFD6A5), fontSize = 25.sp)
                     }
