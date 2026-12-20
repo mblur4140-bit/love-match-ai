@@ -133,6 +133,12 @@ internal object CloudAdminApi {
     }
     suspend fun romanticDiscoveryEnabled(c: SupabaseConnection): Boolean =
         rpc(c, "admin_get_romantic_discovery_enabled").trim().trim('"').toBooleanStrictOrNull() ?: false
+    suspend fun authProviderSettings(c: SupabaseConnection): JSONArray =
+        JSONArray(rpc(c, "admin_get_auth_provider_settings"))
+    suspend fun updateAuthProvider(c: SupabaseConnection, provider: String, enabled: Boolean) {
+        rpc(c, "admin_update_auth_provider_setting",
+            JSONObject().put("p_provider_key", provider).put("p_enabled", enabled))
+    }
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
     suspend fun countrySettings(c: SupabaseConnection): JSONArray =
@@ -160,6 +166,8 @@ private data class MonetizationRow(
     val key: String, val title: String, val description: String,
     val enabled: Boolean, val priceKrw: String
 )
+
+private data class AuthProviderRow(val key: String, val title: String, val enabled: Boolean)
 
 @Composable
 internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
@@ -196,6 +204,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var monetizationRows by remember { mutableStateOf<List<MonetizationRow>>(emptyList()) }
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
+    var authProviderRows by remember { mutableStateOf<List<AuthProviderRow>>(emptyList()) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
@@ -224,6 +233,17 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         CloudAdminApi.updateCountrySettings(connection, updated)
         loadCountryRows()
         message = "${updated.name} 국가 운영 설정을 저장했습니다."
+    }
+
+    suspend fun loadAuthProviderRows() {
+        val labels = mapOf("google" to "Google", "kakao" to "카카오", "naver" to "네이버")
+        val rows = CloudAdminApi.authProviderSettings(connection)
+        authProviderRows = (0 until rows.length()).mapNotNull { index ->
+            val row = rows.optJSONObject(index) ?: return@mapNotNull null
+            val key = row.optString("provider_key")
+            val title = labels[key] ?: return@mapNotNull null
+            AuthProviderRow(key, title, row.optBoolean("enabled"))
+        }
     }
 
     suspend fun loadMonetizationRows() {
@@ -266,6 +286,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "서비스 설정") {
                     romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                     AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
+                    loadAuthProviderRows()
                 }
                 message = "운영 데이터가 최신 상태입니다."
             } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
@@ -290,6 +311,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 loadCountryRows()
                 romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                 AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
+                loadAuthProviderRows()
             }
             message = "운영 데이터가 최신 상태입니다."
         } catch (e: Exception) { message = e.message ?: "관리자 정보를 불러오지 못했습니다." }
@@ -571,6 +593,45 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             Divider(color = LoveUi.Outline)
                             Text("관리자 OFF는 회원 개인의 동의 기록을 삭제하지 않습니다. 다시 ON으로 바꾸면 이전에 직접 동의한 회원에게만 기능이 다시 표시되며, 동의하지 않은 회원은 계속 검색되지 않습니다.",
                                 color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                        }
+                    }
+                }
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("소셜 로그인 공개 설정", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                            Text("각 로그인 제공자를 회원가입 화면에서 독립적으로 켜고 끌 수 있습니다. OFF로 바꾸면 앱에서 해당 로그인 진입을 숨기고, 다시 켜기 전까지 사용하지 않습니다.",
+                                color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                            authProviderRows.forEach { provider ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(provider.title, color = Ink, fontWeight = FontWeight.Bold)
+                                        Text(if (provider.enabled) "회원가입 화면 공개 ON" else "회원가입 화면 공개 OFF",
+                                            color = if (provider.enabled) LoveUi.Success else LoveUi.MutedSoft,
+                                            style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    Switch(checked = provider.enabled, enabled = !busy, onCheckedChange = { enabled ->
+                                        scope.launch {
+                                            busy = true
+                                            try {
+                                                CloudAdminApi.updateAuthProvider(connection, provider.key, enabled)
+                                                loadAuthProviderRows()
+                                                message = "${provider.title} 소셜 로그인 공개 설정을 ${if (enabled) "ON" else "OFF"}으로 저장했습니다."
+                                            } catch (e: Exception) {
+                                                message = e.message ?: "소셜 로그인 설정을 저장하지 못했습니다."
+                                            } finally { busy = false }
+                                        }
+                                    })
+                                }
+                            }
+                            if (authProviderRows.isEmpty()) {
+                                Text("소셜 로그인 설정을 불러오지 못했습니다. 새로고침을 눌러 주세요.",
+                                    color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall)
+                            }
+                            Divider(color = LoveUi.Outline)
+                            Text("참고: 이 스위치는 LOVE MATCH AI 앱 내부의 로그인 노출 제어입니다. 실제 Google·카카오·네이버 인증 제공자 연결과 서버 측 OAuth 비활성화는 별도 설정이 필요합니다.",
+                                color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
                         }
                     }
                 }
