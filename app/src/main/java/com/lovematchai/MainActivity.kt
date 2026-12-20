@@ -2754,13 +2754,17 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                 val realmLevel = count / 5 + 1
                 val realmProgress = (count % 5) / 5f
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, color = Color.White, fontSize = 12.sp, modifier = Modifier.width(45.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        LinearProgressIndicator(progress = { realmProgress }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
+                    Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.width(45.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        LinearProgressIndicator(progress = { realmProgress },
+                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
                             color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
-                        Text("${count % 5}/5 · 다음 숙련 단계", color = Color(0xFFBFCED9), fontSize = 9.sp)
+                        Text("성장 기록 $count회 · 다음 숙련까지 ${5 - (count % 5)}회",
+                            color = Color(0xFFBFCED9), fontSize = 9.sp)
                     }
-                    Text("Lv.$realmLevel", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
+                    Text("Lv.$realmLevel", color = Color(0xFFFFD99C), fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
                 }
             }
             Text("검사 완료 단계와 실제 플레이한 시나리오 퀘스트가 성장 수치에 반영됩니다. 능력치는 사람을 평가하는 점수가 아니라 이해·관찰·소통을 연습한 기록입니다.",
