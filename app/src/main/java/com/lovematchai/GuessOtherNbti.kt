@@ -72,6 +72,21 @@ data class ObservedNbtiMatch(
     val result: GuessNbtiResult
 )
 
+object GuessAssessmentProgressPolicy {
+    fun questionsPerAxis(level: Int): Int = when (level) {
+        1 -> 2
+        2 -> 3
+        3 -> 5
+        else -> throw IllegalArgumentException("지원하지 않는 추측 검사 레벨입니다: $level")
+    }
+
+    fun isUnlocked(level: Int, completedLevel: Int): Boolean =
+        level in 1..3 && level <= completedLevel + 1
+
+    fun nextLevel(completedLevel: Int): Int? =
+        (completedLevel + 1).takeIf { it in 1..3 }
+}
+
 object GuessOtherNbtiEngine {
     private val axes = listOf(
         Triple("에너지 충전", "E", "I"),
@@ -128,11 +143,12 @@ object GuessOtherNbtiEngine {
         }
     }
 
-    fun selectQuestions(context: GuessRelationship, seenIds: Set<String>): List<GuessQuestion> {
+    fun selectQuestions(context: GuessRelationship, seenIds: Set<String>, level: Int = 1): List<GuessQuestion> {
+        val perAxis = GuessAssessmentProgressPolicy.questionsPerAxis(level)
         val chosen = (0..3).flatMap { axis ->
             val pool = allQuestions.filter { it.axis == axis }
             val fresh = pool.filterNot { it.id in seenIds }.shuffled()
-            (fresh + pool.filter { it.id in seenIds }.shuffled()).take(3)
+            (fresh + pool.filter { it.id in seenIds }.shuffled()).take(perAxis)
         }
         return chosen.map { question ->
             val phrase = contextPhrases.getValue(context)[question.id.substringAfter('_').toInt()]
@@ -223,8 +239,11 @@ fun GuessOtherNbtiScreen(
     onViewCompatibility: (ObservedNbtiMatch) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("guess_other_nbti", Context.MODE_PRIVATE) }
     var relationship by rememberSaveable { mutableStateOf(GuessRelationship.CRUSH.name) }
     val selectedContext = GuessRelationship.valueOf(relationship)
+    var selectedLevel by rememberSaveable { mutableIntStateOf(1) }
+    var completedLevel by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_level_${relationship}", 0)) }
     var questions by remember { mutableStateOf(emptyList<GuessQuestion>()) }
     val answers = remember { mutableStateMapOf<String, Int>() }
     val unknownAnswers = remember { mutableStateMapOf<String, Boolean>() }
@@ -232,11 +251,11 @@ fun GuessOtherNbtiScreen(
     var result by remember { mutableStateOf<GuessNbtiResult?>(null) }
     var started by rememberSaveable { mutableStateOf(false) }
     var sharedActualType by rememberSaveable { mutableStateOf("") }
-    val prefs = remember(context) { context.getSharedPreferences("guess_other_nbti", Context.MODE_PRIVATE) }
-    fun start() {
+    fun start(level: Int = selectedLevel) {
+        if (!GuessAssessmentProgressPolicy.isUnlocked(level, completedLevel)) return
         val key = "seen_${selectedContext.name}"
         val seen = prefs.getStringSet(key, emptySet()).orEmpty().toSet()
-        questions = GuessOtherNbtiEngine.selectQuestions(selectedContext, seen)
+        questions = GuessOtherNbtiEngine.selectQuestions(selectedContext, seen, level)
         answers.clear()
         unknownAnswers.clear()
         current = 0
@@ -266,7 +285,11 @@ fun GuessOtherNbtiScreen(
                         Surface(
                             color = if (relationship == item.name) LoveUi.RoseSoft else LoveUi.SurfaceSoft,
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth().clickable { relationship = item.name }
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                relationship = item.name
+                                completedLevel = prefs.getInt("completed_level_${item.name}", 0)
+                                selectedLevel = 1
+                            }
                         ) {
                             Text(
                                 (if (relationship == item.name) "●  " else "○  ") + item.label,
@@ -276,7 +299,22 @@ fun GuessOtherNbtiScreen(
                             )
                         }
                     }
-                    Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
+                    Text(appText("검사 단계 선택"), color = LoveUi.Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (1..3).forEach { level ->
+                            FilterChip(
+                                selected = selectedLevel == level,
+                                enabled = GuessAssessmentProgressPolicy.isUnlocked(level, completedLevel),
+                                onClick = { selectedLevel = level },
+                                label = { Text(appText("LEVEL $level"), fontSize = 11.sp) }
+                            )
+                        }
+                    }
+                    Text(
+                        appText("LEVEL 1은 기본 관찰(8문항), LEVEL 2는 관계 패턴(12문항), LEVEL 3은 심층 관찰(20문항)입니다. 이전 단계를 완료해야 다음 단계가 열립니다."),
+                        color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp
+                    )
+                    Button(onClick = { start(selectedLevel) }, modifier = Modifier.fillMaxWidth()) { Text(appText("LEVEL $selectedLevel 관찰 시작하기")) }
                 }
             }
             Text(appText("질문은 실제로 관찰한 행동을 기준으로 답해 주세요. 모르는 항목은 ‘잘 모르겠어요’를 선택해도 괜찮아요."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
@@ -332,6 +370,8 @@ fun GuessOtherNbtiScreen(
                         onClick = {
                             if (answers.size >= 8) {
                                 result = GuessOtherNbtiEngine.infer(answers.toMap(), unknownAnswers.size)
+                                completedLevel = maxOf(completedLevel, selectedLevel)
+                                prefs.edit().putInt("completed_level_${selectedContext.name}", completedLevel).apply()
                                 val key = "seen_${selectedContext.name}"
                                 val merged = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet().apply { addAll(questions.map { it.id }) }
                                 prefs.edit().putStringSet(key, merged).apply()
@@ -456,6 +496,14 @@ fun GuessOtherNbtiScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(appText("💌 상대에게 결과 공유하고 직접 검사 초대하기")) }
                 Button(onClick = { onViewCompatibility(ObservedNbtiMatch(selectedContext, completed)) }, modifier = Modifier.fillMaxWidth()) { Text(appText("내 성향과 관계별 궁합 리포트 보기")) }
+                GuessAssessmentProgressPolicy.nextLevel(completedLevel)?.takeIf { it > selectedLevel }?.let { nextLevel ->
+                    Button(onClick = {
+                        selectedLevel = nextLevel
+                        start(nextLevel)
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text(appText("LEVEL $nextLevel 이어서 진행하기"))
+                    }
+                }
                 OutlinedButton(onClick = { started = false; result = null; answers.clear(); unknownAnswers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text(appText("다른 사람 / 다른 관계로 다시 추측하기")) }
             }
         }
