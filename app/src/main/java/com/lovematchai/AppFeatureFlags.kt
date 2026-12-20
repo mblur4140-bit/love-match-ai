@@ -39,7 +39,7 @@ internal object AppFeatureFlags {
     const val maxRewardedAdsPerDay = 10
 
     // Session-only preview control. It never changes the production-wide ad policy.
-    var countryAdsEnabled by mutableStateOf(false)
+    var countryAdsEnabled by mutableStateOf(true)
         private set
     var countryRomanticDiscoveryEnabled by mutableStateOf(false)
         private set
