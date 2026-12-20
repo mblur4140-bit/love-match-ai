@@ -319,19 +319,19 @@ class RelationshipEngineTest {
             var seen = emptySet<String>()
             repeat(3) { runIndex ->
                 val selected = RelationshipNbtiQuestionBank.selectFresh(
-                    context, 2, seen, kotlin.random.Random(800 + runIndex)
+                    context, 1, seen, kotlin.random.Random(800 + runIndex)
                 )
-                assertEquals(128, selected.size)
+                assertEquals(48, selected.size)
                 assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                    assertEquals(32, selected.count { it.axis == axis })
+                    assertEquals(12, selected.count { it.axis == axis })
                 }
                 seen = seen + selected.map { it.id }
             }
-            assertEquals(192, seen.size)
+            assertEquals(144, seen.size)
             assertEquals(192, pool.size)
             assertTrue(runCatching {
-                RelationshipNbtiQuestionBank.selectFresh(context, 0, seen, kotlin.random.Random(804))
+                RelationshipNbtiQuestionBank.selectFresh(context, 1, seen, kotlin.random.Random(804))
             }.isFailure)
         }
     }
