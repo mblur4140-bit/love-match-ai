@@ -202,3 +202,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Moved the secondary “도움과 서비스” shortcuts below the personal content (growth level, wallet, LOVE DNA, coaching, inbox, and profile settings). This keeps the page's primary purpose—personal insight and account settings—above support and administrative destinations.
 - Preserved feature visibility and admin gating for Premium/Admin shortcuts.
 - Verification: source updated; CI pending. Visual review with large font settings and narrow devices remains required.
+
+
+## 2026-12-20 · Profile card surface consistency
+
+- Replaced remaining pure-white profile cards with the shared `LoveUi.Surface` semantic surface and added the shared outline border where the profile content cards previously lacked a consistent edge.
+- Strengthened the LOVE DNA card heading and aligned the relationship-coaching heading scale with the profile hierarchy.
+- No account, assessment, wallet, or matching behavior changed.
+- Verification: source and review log updated; latest CI pending. Earlier intermediate navigation build reported missing callback arguments on a fallback profile route; that route was corrected in a subsequent commit. The newest head must pass before considering this change verified.
