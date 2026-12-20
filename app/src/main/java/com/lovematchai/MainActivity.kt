@@ -788,6 +788,15 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     // Restore the current account's private on-device assessment checkpoint before saving state.
     LaunchedEffect(connection.accessToken) {
         progressRestored = false
+        // Clear the previous account's visible state before loading this account's checkpoint.
+        selectedQuestionIds = emptyList()
+        answers.clear()
+        depth = 0
+        completedDepth = -1
+        started = false
+        showReport = false
+        scenarioMode = false
+        currentQuestionIndex = 0
         val saved = CoreAssessmentProgressStore.load(context, connection.accessToken)
         if (saved != null) {
             val validIds = saved.questionIds.filter { id ->
