@@ -37,7 +37,7 @@ Audit date: 2026-12-20
 - [ ] Produce and inspect a signed release AAB. Current GitHub workflow builds a debug APK only.
 
 ### Privacy and account deletion
-- [ ] Finalize and publish the Korean privacy policy. A code-informed legal-review draft now exists at `docs/PRIVACY_POLICY_KR_DRAFT.md`; operator name and phone are filled in, but support email, legally required address, overseas processing details, AdMob data, retention facts, and final legal review remain open. Do not publish the draft with placeholders.
+- [ ] Finalize and publish the Korean privacy policy. A code-informed legal-review draft now exists at `docs/PRIVACY_POLICY_KR_DRAFT.md`; operator name, phone, support email, and address are now filled in; overseas processing details, AdMob data, retention facts, and final legal review remain open. Do not publish the draft with remaining placeholders. Do not publish the draft with placeholders.
 - [x] Verified the Android app has an in-app account deletion path in the profile/settings area; it requests the current password and calls `delete-account`.
 - [x] Verified the Supabase `delete-account` Edge Function is ACTIVE (version 2, JWT verification enabled); the deployed source checks the caller token and re-confirms the password before deleting.
 - [ ] Publish the external account-deletion page at `site/account-deletion.html`. The GitHub Pages workflow exists, but its latest runs failed at the **Configure Pages** step before upload/deploy. Resolve repository Pages setup/permissions in Settings → Pages → Build and deployment → Source → GitHub Actions, then rerun and verify the live URL.
