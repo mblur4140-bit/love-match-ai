@@ -27,3 +27,24 @@ internal fun resumeQuestionIndex(
     return questionIds.indexOfFirst { answers[it] == null }
         .takeIf { it >= 0 } ?: safePreferred
 }
+
+/** Validates a restored CORE DNA checkpoint against the selected assessment depth. */
+internal fun isValidCoreAssessmentCheckpoint(
+    questionIds: List<String>,
+    answers: Map<String, Int>,
+    depth: Int,
+    started: Boolean
+): Boolean {
+    if (!started) return false
+    val expectedCount = when (depth) {
+        0 -> 16
+        1 -> 48
+        2 -> 128
+        else -> return false
+    }
+    return questionIds.size == expectedCount &&
+        questionIds.distinct().size == questionIds.size &&
+        answers.keys.all { it in questionIds } &&
+        answers.values.all { it in 1..5 } &&
+        answers.size <= questionIds.size
+}
