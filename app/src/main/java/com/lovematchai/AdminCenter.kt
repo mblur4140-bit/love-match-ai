@@ -132,7 +132,7 @@ internal object CloudAdminApi {
         rpc(c, "admin_set_all_monetization", JSONObject().put("p_enabled", enabled))
     }
     suspend fun romanticDiscoveryEnabled(c: SupabaseConnection): Boolean =
-        rpc(c, "member_get_romantic_discovery_enabled").trim().trim('"').toBooleanStrictOrNull() ?: false
+        rpc(c, "admin_get_romantic_discovery_enabled").trim().trim('"').toBooleanStrictOrNull() ?: false
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
     suspend fun countrySettings(c: SupabaseConnection): JSONArray =
