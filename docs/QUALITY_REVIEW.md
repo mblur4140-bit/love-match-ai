@@ -293,3 +293,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Raised small supporting labels and notices to 12sp/19sp where applicable, while preserving the visual hierarchy of section headings and numbered markers.
 - This is a presentation-only adjustment: report wording, scores, evidence calculations, report fingerprints, ad unlock checks, and saved data are unchanged.
 - No device font-scaling or accessibility audit has been performed yet; CI remains the automated verification source.
+
+
+## 2026-12-20 · Shared report state typography consistency
+
+- The shared professional-report component renders CORE DNA and the four relationship-context reports, so one visual correction applies consistently across all five assessment experiences.
+- Locked section titles now use the same readable body scale as the report content; lock-state labels are clearer, and the report limitations notice is no longer rendered at 10sp.
+- The change is presentation-only. Unlock entitlement checks, rewarded-ad flow, report data, report keys, and persisted progress are unchanged.
+- Automated CI is still running for the preceding report-reading and typography commits; this latest consistency commit also requires its own CI result. No physical-device visual check has been performed.
