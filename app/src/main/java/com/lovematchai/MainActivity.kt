@@ -86,8 +86,21 @@ private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
 private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
-private val ClaimedCharacterTitlesKey = stringPreferencesKey("claimed_character_titles")
-private val EquippedCharacterTitleKey = stringPreferencesKey("equipped_character_title")
+private fun characterTitleStorageKeys(accessToken: String): Pair<androidx.datastore.preferences.core.Preferences.Key<String>, androidx.datastore.preferences.core.Preferences.Key<String>>? {
+    val subject = runCatching {
+        val payload = accessToken.split(".").getOrNull(1) ?: error("JWT payload missing")
+        val decoded = android.util.Base64.decode(
+            payload,
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
+        )
+        org.json.JSONObject(String(decoded, Charsets.UTF_8)).optString("sub")
+    }.getOrDefault("").takeIf { it.isNotBlank() } ?: return null
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(subject.toByteArray(Charsets.UTF_8))
+    val accountHash = digest.take(12).joinToString("") { "%02x".format(it) }
+    return stringPreferencesKey("claimed_character_titles_$accountHash") to
+        stringPreferencesKey("equipped_character_title_$accountHash")
+}
 private val CharacterTitleRewards = listOf(
     1 to "마음의 새싹",
     3 to "마음 탐험가",
@@ -2224,8 +2237,10 @@ private fun ReportInventoryScreen(
     LaunchedEffect(connection.accessToken) {
         selectedIndex = -1
         completedStageCount = loadCompletedCharacterStageCount(context, connection.accessToken)
-        claimedTitles = context.profileDataStore.data.first()[ClaimedCharacterTitlesKey]
-            .orEmpty().split("|").filter { it.isNotBlank() }.toSet()
+        val titleKeys = characterTitleStorageKeys(connection.accessToken)
+        val titlePrefs = context.profileDataStore.data.first()
+        claimedTitles = titleKeys?.let { titlePrefs[it.first] }.orEmpty()
+            .split("|").filter { it.isNotBlank() }.toSet()
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
         val core = CoreDnaProgressStore.load(context, connection.accessToken)
         if (core != null && core.showReport && core.questionIds.isNotEmpty() &&
@@ -2437,7 +2452,9 @@ private fun ReportInventoryScreen(
                         pendingTitle = null
                         titleScope.launch {
                             context.profileDataStore.edit { prefs ->
-                                prefs[ClaimedCharacterTitlesKey] = updated.joinToString("|")
+                                characterTitleStorageKeys(connection.accessToken)?.first?.let { key ->
+                                    prefs[key] = updated.joinToString("|")
+                                }
                             }
                         }
                     }) { Text("칭호 획득", color = Color(0xFF76523A), fontWeight = FontWeight.Bold) }
@@ -2464,8 +2481,10 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var showTitlePicker by remember { mutableStateOf(false) }
     LaunchedEffect(connection.accessToken) {
         val saved = context.profileDataStore.data.first()
-        claimedCharacterTitles = saved[ClaimedCharacterTitlesKey].orEmpty().split("|").filter { it.isNotBlank() }.toSet()
-        equippedCharacterTitle = saved[EquippedCharacterTitleKey].orEmpty()
+        val titleKeys = characterTitleStorageKeys(connection.accessToken)
+        claimedCharacterTitles = titleKeys?.let { saved[it.first] }.orEmpty()
+            .split("|").filter { it.isNotBlank() }.toSet()
+        equippedCharacterTitle = titleKeys?.let { saved[it.second] }.orEmpty()
     }
     LaunchedEffect(Unit) {
         val profile = context.profileDataStore.data.first()
@@ -2551,8 +2570,10 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                             TextButton(onClick = {
                                 equippedCharacterTitle = ""
                                 showTitlePicker = false
-                                kotlinx.coroutines.MainScope().launch {
-                                    context.profileDataStore.edit { it[EquippedCharacterTitleKey] = "" }
+                                titleScope.launch {
+                                    characterTitleStorageKeys(connection.accessToken)?.second?.let { key ->
+                                        context.profileDataStore.edit { it[key] = "" }
+                                    }
                                 }
                             }) { Text("칭호 장착 해제") }
                             claimedCharacterTitles.sortedBy { title -> CharacterTitleRewards.indexOfFirst { it.second == title } }
@@ -2560,8 +2581,10 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                     TextButton(onClick = {
                                         equippedCharacterTitle = title
                                         showTitlePicker = false
-                                        kotlinx.coroutines.MainScope().launch {
-                                            context.profileDataStore.edit { it[EquippedCharacterTitleKey] = title }
+                                        titleScope.launch {
+                                            characterTitleStorageKeys(connection.accessToken)?.second?.let { key ->
+                                                context.profileDataStore.edit { it[key] = title }
+                                            }
                                         }
                                     }) { Text("🏅  $title  장착") }
                                 }
