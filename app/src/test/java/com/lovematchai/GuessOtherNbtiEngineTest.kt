@@ -30,7 +30,8 @@ class GuessOtherNbtiEngineTest {
             }
             val sourceById = RelationshipNbtiQuestionBank.questionsFor(sourceContext).associateBy { it.id }
             GuessOtherNbtiEngine.questionsFor(relationship).forEach { question ->
-                val sourceId = question.id.substringAfterLast("_")
+                val sourcePrefix = "guess_${sourceContext.name.lowercase()}_"
+                val sourceId = question.id.removePrefix(sourcePrefix)
                 val source = sourceById.getValue(sourceId)
                 assertTrue(question.options[0].contains(source.leftLabel))
                 assertTrue(question.options[1].contains(source.leftLabel))
