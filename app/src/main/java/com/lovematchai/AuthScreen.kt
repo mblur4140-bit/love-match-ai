@@ -45,10 +45,7 @@ private val supportedCountryOptions = listOf(
     "TW" to "台灣 · 繁體中文"
 )
 
-private fun defaultCountryCode(): String {
-    val deviceCountry = Locale.getDefault().country.uppercase()
-    return supportedCountryOptions.firstOrNull { it.first == deviceCountry }?.first ?: "KR"
-}
+private fun defaultCountryCode(): String = "KR"
 
 private fun localeTagForCountry(countryCode: String): String = when (countryCode.uppercase()) {
     "US" -> "en-US"
@@ -214,26 +211,18 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var availableSignupCountryCodes by remember { mutableStateOf(emptySet<String>()) }
     var countryAvailabilityLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(baseUrl, anonKey) {
-        val enabledCountries = runCatching {
-            coroutineScope {
-                supportedCountryOptions.map { (code, _) ->
-                    async(Dispatchers.IO) {
-                        val status = runCatching {
-                            SupabaseAuth.countryServiceStatus(baseUrl, anonKey, code)
-                        }.getOrNull()
-                        code to (status?.optBoolean("enabled", false) == true &&
-                            status.optBoolean("signup_enabled", false) &&
-                            !status.optBoolean("maintenance_mode", false))
-                    }
-                }.awaitAll().filter { it.second }.map { it.first }.toSet()
-            }
-        }.getOrDefault(emptySet())
-        availableSignupCountryCodes = enabledCountries
+        // Korea-first public launch: the client checks only KR and never exposes
+        // future market configuration or country choices to ordinary members.
+        val koreaEnabled = runCatching {
+            val status = SupabaseAuth.countryServiceStatus(baseUrl, anonKey, "KR")
+            status.optBoolean("enabled", false) &&
+                status.optBoolean("signup_enabled", false) &&
+                !status.optBoolean("maintenance_mode", false)
+        }.getOrDefault(false)
+        availableSignupCountryCodes = if (koreaEnabled) setOf("KR") else emptySet()
+        countryCode = "KR"
         countryAvailabilityLoaded = true
-        if (availableSignupCountryCodes.isNotEmpty() && countryCode !in availableSignupCountryCodes) {
-            countryCode = supportedCountryOptions.firstOrNull { it.first in availableSignupCountryCodes }?.first ?: countryCode
-        }
-        AppLanguage.setCountry(countryCode)
+        AppLanguage.setCountry("KR")
     }
     var countryMenuExpanded by remember { mutableStateOf(false) }
     var accessToken by remember { mutableStateOf<String?>(null) }
@@ -411,28 +400,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) })
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
-            if (mode == "signup") {
-                Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                Box {
-                    OutlinedButton(onClick = { countryMenuExpanded = true }, enabled = availableSignupCountryCodes.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
-                        Text(countryDisplayName(countryCode))
-                    }
-                    DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
-                        supportedCountryOptions.filter { it.first in availableSignupCountryCodes }.forEach { (code, label) ->
-                            DropdownMenuItem(
-                                text = { Text(countryDisplayName(code)) },
-                                onClick = { countryCode = code; AppLanguage.setCountry(code); countryMenuExpanded = false }
-                            )
-                        }
-                    }
-                }
+            if (mode == "signup" && !countryAvailabilityLoaded) {
                 Text(
-                    appText(when {
-                        !countryAvailabilityLoaded -> "회원가입 가능 국가를 확인하고 있어요."
-                        availableSignupCountryCodes.isEmpty() -> "현재 회원가입 가능 국가를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요."
-                        availableSignupCountryCodes.size == 1 && "KR" in availableSignupCountryCodes -> "현재는 대한민국에서 회원가입할 수 있어요. 해외 국가는 준비가 끝나면 순차적으로 공개됩니다."
-                        else -> "현재 회원가입이 가능한 국가만 표시됩니다. 실제 거주 국가를 확인해 주세요."
-                    }),
+                    appText("안전한 가입 환경을 확인하고 있어요."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
