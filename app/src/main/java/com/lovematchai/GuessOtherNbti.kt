@@ -264,7 +264,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Q${current + 1}", color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
-                        Text(question.prompt, color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
+                        Text(appText(question.prompt), color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         question.options.forEachIndexed { index, option ->
                             Surface(
                                 color = if (answers[question.id] == index) Color(0xFFFFE7EF) else Color(0xFFF8F5F8),
@@ -303,11 +303,11 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("가장 가까운 관찰 추측", color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
                         Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
-                        Text(completed.summary, color = Color(0xFF625765), lineHeight = 21.sp)
+                        Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
                         Text(completed.coverage, color = Color(0xFF8A6A7D), fontSize = 12.sp)
                         completed.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(axis.label, color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(appText(axis.label), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
                                 Text("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}", color = Color(0xFF766B79), fontSize = 11.sp)
                             }
