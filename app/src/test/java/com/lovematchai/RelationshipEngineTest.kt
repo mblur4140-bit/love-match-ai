@@ -156,6 +156,30 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun relationshipNbtiRetakeUsesUnseenQuestionsFirstAndThenRefillsWithoutDuplicates() {
+        RelationshipContext.values().forEach { context ->
+            var seen = emptySet<String>()
+            (0..2).forEach { level ->
+                val selected = RelationshipNbtiQuestionBank.selectFresh(
+                    context, level, seen, kotlin.random.Random(500 + level)
+                )
+                seen = seen + selected.map { it.id }
+            }
+            assertEquals(192, seen.size)
+
+            val retake = RelationshipNbtiQuestionBank.selectFresh(
+                context, 2, seen, kotlin.random.Random(900)
+            )
+            assertEquals(128, retake.size)
+            assertEquals(128, retake.map { it.id }.distinct().size)
+            assertTrue(retake.all { it.id in seen })
+            listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                assertEquals(32, retake.count { it.axis == axis })
+            }
+        }
+    }
+
+    @Test
     fun relationshipNbtiInsightsAreTailoredToAllFourContexts() {
         val contextReports = RelationshipContext.values().map { context ->
             val selected = RelationshipNbtiQuestionBank.selectFresh(
