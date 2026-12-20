@@ -127,4 +127,30 @@ class ProfessionalRelationshipReportEngineTest {
         assertFalse(first == reportUnlockFingerprint(report.copy(confidence = report.confidence + " 변경")))
     }
 
+    @Test
+    fun pairedProfessionalReportShowsBothStrongestAndLowestAlignmentAreas() {
+        val questions = LoveDnaEngine.questionsForDepth(2)
+        val first = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 1) })
+        val second = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 5) })
+        val base = RelationshipCompatibilityEngine.analyze(first, second, RelationshipContext.ROMANTIC)
+        val deliberatelyRanked = base.dimensions.mapIndexed { index, fit ->
+            fit.copy(alignmentPercent = 100 - index * 6)
+        }
+        val compatibility = base.copy(
+            dimensions = deliberatelyRanked,
+            strongestAlignment = deliberatelyRanked.sortedByDescending { it.alignmentPercent }.take(3),
+            areasToDiscuss = deliberatelyRanked.sortedBy { it.alignmentPercent }.take(3)
+        )
+        val report = ProfessionalRelationshipReportEngine.create(
+            compatibility, first, second, RelationshipCoachEngine.create(first, second)
+        )
+        val expectedTitles = listOf(
+            deliberatelyRanked[0].title,
+            deliberatelyRanked[1].title,
+            deliberatelyRanked.last().title,
+            deliberatelyRanked[deliberatelyRanked.lastIndex - 1].title
+        )
+        assertEquals(expectedTitles, report.sections.map { it.title })
+    }
+
 }
