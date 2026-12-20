@@ -234,3 +234,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Kept compatibility calculations, similarity interpretation, consent wording, safety controls, navigation, and report content unchanged.
 - This is a presentation consistency pass; actual device-level narrow-screen visual review remains outstanding.
 - Verification: previous completed workflow on `729e2fa` passed; CI for the new source commit and following review-log commit is pending.
+
+
+## 2026-12-20 · Companion character brand palette
+
+- Aligned the paired illustrated companion characters' hair, clothing, eyes, blush, and smile accents with the shared `LoveUi` brand palette.
+- Preserved the warm skin-tone illustration, character layout, profile avatar choices, and all profile behavior.
+- This is a small visual consistency pass; it does not create a new character asset system or claim device-level visual approval.
+- Verification: prior CI for source commit `20f7f94` passed; CI for the compatibility and character changes is still running.
