@@ -112,8 +112,9 @@ class GuessOtherNbtiEngineTest {
         val questions = GuessOtherNbtiEngine.selectQuestions(
             GuessRelationship.FRIEND, 1, emptySet(), Random(71)
         )
+        val firstOnAxisZero = questions.first { it.axis == 0 }.id
         val answers = questions.associate { question ->
-            question.id to if (question.axis == 0 && question != questions.first { it.axis == 0 }) {
+            question.id to if (question.axis == 0 && question.id != firstOnAxisZero) {
                 GuessOtherNbtiEngine.UNKNOWN_ANSWER
             } else {
                 2
