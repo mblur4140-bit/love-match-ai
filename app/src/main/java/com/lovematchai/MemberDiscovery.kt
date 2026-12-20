@@ -138,34 +138,33 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     color = MaterialTheme.colorScheme.secondaryContainer,
                     shape = RoundedCornerShape(15.dp)
                 ) {
-                    Text("♡", Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                    Text(appText("♡"), Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         style = MaterialTheme.typography.headlineSmall)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("마음이 닿을 수 있는 사람들", style = MaterialTheme.typography.titleLarge)
-                    Text("회원 둘러보기 · 서로의 선택을 존중해요", style = MaterialTheme.typography.bodySmall)
+                    Text(appText("마음이 닿을 수 있는 사람들"), style = MaterialTheme.typography.titleLarge)
+                    Text(appText("회원 둘러보기 · 서로의 선택을 존중해요"), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Text("내가 원하는 최소 궁합 점수", style = MaterialTheme.typography.titleSmall)
-            Text("선택한 점수 이상으로 분석된 회원을 우선해서 보여드려요.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(appText("내가 원하는 최소 궁합 점수"), style = MaterialTheme.typography.titleSmall)
+            Text(appText("선택한 점수 이상으로 분석된 회원을 우선해서 보여드려요."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(60, 70, 80, 90, 95).forEach { score ->
-                    FilterChip(selected = minimumMatchScore == score, onClick = { minimumMatchScore = score; loaded = false; members = emptyList() }, label = { Text("${score}점") })
+                    FilterChip(selected = minimumMatchScore == score, onClick = { minimumMatchScore = score; loaded = false; members = emptyList() }, label = { Text(appText("${score}점")) })
                 }
             }
             Divider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text("상대방의 자기이해 레벨", style = MaterialTheme.typography.titleSmall)
-            Text("나를 알아가는 검사를 선택한 레벨 이상 완료한 회원을 찾아요. 레벨은 사람의 우열이 아니라 자기탐색의 깊이를 뜻합니다.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(appText("상대방의 자기이해 레벨"), style = MaterialTheme.typography.titleSmall)
+            Text(appText("나를 알아가는 검사를 선택한 레벨 이상 완료한 회원을 찾아요. 레벨은 사람의 우열이 아니라 자기탐색의 깊이를 뜻합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 (1..3).forEach { level ->
-                    FilterChip(selected = minimumCoreLevel == level, onClick = { minimumCoreLevel = level; loaded = false; members = emptyList() }, label = { Text("LEVEL $level") })
+                    FilterChip(selected = minimumCoreLevel == level, onClick = { minimumCoreLevel = level; loaded = false; members = emptyList() }, label = { Text(appText("LEVEL $level")) })
                 }
             }
-            Text("LEVEL 1 기본 · LEVEL 2 심화 · LEVEL 3 깊이 있는 자기이해", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-            Text(
-                "공개 범위와 궁합 기준, 차단 설정을 서버에서 확인한 프로필만 안전하게 보여드립니다.",
+            Text(appText("LEVEL 1 기본 · LEVEL 2 심화 · LEVEL 3 깊이 있는 자기이해"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(appText("공개 범위와 궁합 기준, 차단 설정을 서버에서 확인한 프로필만 안전하게 보여드립니다."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -213,15 +212,15 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             MemberAvatar(connection, member, faces[member.avatarStyle])
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium)
-                                Text("자기이해 LEVEL ${member.selfKnowledgeLevel} 완료", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                                if (member.assessmentLevel > 0) Text("연인 성향 LEVEL ${member.assessmentLevel} 완료", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(appText("자기이해 LEVEL ${member.selfKnowledgeLevel} 완료"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                if (member.assessmentLevel > 0) Text(appText("연인 성향 LEVEL ${member.assessmentLevel} 완료"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(if (member.photoPath != null) "사진 프로필" else "나만의 캐릭터 프로필", style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (member.similarity != null) {
                                 Surface(color = MaterialTheme.colorScheme.primaryContainer,
                                     shape = RoundedCornerShape(50.dp)) {
-                                    Text("궁합 참고 ${member.similarity}%",
+                                    Text(appText("궁합 참고 ${member.similarity}%"),
                                         Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         style = MaterialTheme.typography.labelLarge)
@@ -245,15 +244,14 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             if (member.allowMessages) {
                                 OutlinedButton(onClick = { selectedMember = member },
                                     shape = MaterialTheme.shapes.small) {
-                                    Text("마음 전하기  →")
+                                    Text(appText("마음 전하기  →"))
                                 }
                             }
                         }
                     }
                 }
             }
-            Text(
-                "궁합 수치는 대화의 참고 지표이며 관계의 성공 가능성을 뜻하지 않습니다. 사진과 쪽지는 별도의 권한 확인 후 제공됩니다.",
+            Text(appText("궁합 수치는 대화의 참고 지표이며 관계의 성공 가능성을 뜻하지 않습니다. 사진과 쪽지는 별도의 권한 확인 후 제공됩니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
