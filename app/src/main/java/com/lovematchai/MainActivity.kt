@@ -67,7 +67,7 @@ private suspend fun clearLocalProfileForAccount(context: Context, connection: Su
         "display_name", "introduction", "avatar_gender", "avatar_style", "photo_uri",
         "interests", "visibility", "minimum_match", "receive_messages"
     ).map { scopedProfileKey(it, connection) }
-    context.profileDataStore.edit { preferences -> keys.forEach(preferences::remove) }
+    context.profileDataStore.edit { preferences -> keys.forEach { key -> preferences.remove(key) } }
 }
 
 private fun scopedProfileKey(name: String, connection: SupabaseConnection): Preferences.Key<String> {
