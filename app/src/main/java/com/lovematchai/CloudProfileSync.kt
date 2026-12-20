@@ -61,9 +61,12 @@ internal object CloudProfileApi {
     suspend fun countryServiceSettings(connection: SupabaseConnection): JSONObject {
         val profile = load(connection)
         val countryCode = profile.optString("country_code", "KR").uppercase()
+        AppLanguage.setLocaleTag(profile.optString("locale_tag").ifBlank { null })
         val raw = request(connection, "POST", "/rest/v1/rpc/get_country_service_status",
             JSONObject().put("p_country_code", countryCode))
-        return JSONObject(raw)
+        val status = JSONObject(raw)
+        AppLanguage.setLocaleTag(status.optString("locale_tag").ifBlank { profile.optString("locale_tag").ifBlank { null } })
+        return status
     }
 
     suspend fun updateSeekingRomantic(connection: SupabaseConnection, enabled: Boolean) {
