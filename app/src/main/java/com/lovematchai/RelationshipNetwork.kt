@@ -326,15 +326,15 @@ internal fun RelationshipNetworkPanel(
                         fontSize = 11.sp, lineHeight = 17.sp)
                     Text(appText("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}"),
                         fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
-                    Text(compatibilityReport.summary, fontSize = 10.sp, lineHeight = 15.sp)
+                    Text(appText(compatibilityReport.summary), fontSize = 10.sp, lineHeight = 15.sp)
                     compatibilityReport.strongestAlignment.firstOrNull()?.let { fit ->
                         Text(appText("자연스러운 공감대"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(appText("${fit.title} · ${fit.alignmentPercent}점"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Text(fit.explanation, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text(appText(fit.explanation), fontSize = 10.sp, lineHeight = 15.sp)
                     }
                     compatibilityReport.areasToDiscuss.firstOrNull()?.let { fit ->
                         Text(appText("함께 이야기해 볼 주제"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text(fit.title + " · " + fit.conversationPrompt, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text(appText(fit.title) + " · " + appText(fit.conversationPrompt), fontSize = 10.sp, lineHeight = 15.sp)
                         TextButton(onClick = {
                             growthContext = snapshotContext
                             growthTitle = "${relationshipContext.label} · ${fit.title} 대화"
@@ -390,7 +390,7 @@ internal fun RelationshipNetworkPanel(
                                 (0 until snapshots[0].dimensions.length()).minByOrNull { snapshots[0].dimensions.optJSONObject(it)?.optInt("alignment") ?: 100 } ?: -1)
                             if (latestFocus != null) {
                                 Text(appText("이번 기록에서 이어갈 대화"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Text(latestFocus.optString("explanation"), fontSize = 10.sp, lineHeight = 15.sp)
+                                Text(appText(latestFocus.optString("explanation")),  fontSize = 10.sp, lineHeight = 15.sp)
                                 Text(appText("함께 나눠볼 질문: ") + latestFocus.optString("conversation_prompt"), fontSize = 10.sp, lineHeight = 15.sp)
                             }
                             Text(appText("점수 변화는 응답 경향의 차이일 뿐, 관계의 좋고 나쁨이나 성공 가능성을 뜻하지 않아요."),
