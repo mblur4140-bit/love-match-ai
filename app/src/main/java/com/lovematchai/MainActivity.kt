@@ -340,7 +340,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     when (selectedTab) {
                         0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
-                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
+                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, signedInEmail, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
@@ -925,6 +925,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
 private fun CompatibilityScreen(
     modifier: Modifier = Modifier,
     connection: SupabaseConnection,
+    accountScope: String,
     selfReport: LoveDnaReport? = null,
     onPartnerReportReady: (LoveDnaReport?) -> Unit = {}
 ) {
@@ -948,7 +949,7 @@ private fun CompatibilityScreen(
         nbtiPreparing = true
         nbtiQuestionError = ""
         try {
-            val saved = RelationshipNbtiProgressStore.load(context, relationshipContext, nbtiLevel)
+            val saved = RelationshipNbtiProgressStore.load(context, accountScope, relationshipContext, nbtiLevel)
             val poolById = RelationshipNbtiQuestionBank.questionsFor(relationshipContext).associateBy { it.id }
             val restoredQuestions = saved?.questionIds.orEmpty().mapNotNull { poolById[it] }
             if (saved != null &&
@@ -976,7 +977,7 @@ private fun CompatibilityScreen(
     LaunchedEffect(relationshipContext, nbtiLevel, answers.toMap(), selectedNbtiQuestions, nbtiCompletedLevel, showResult) {
         if (!nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel)) {
             RelationshipNbtiProgressStore.save(
-                context, relationshipContext, nbtiLevel,
+                context, accountScope, relationshipContext, nbtiLevel,
                 selectedNbtiQuestions.map { it.id }, answers.toMap(),
                 nbtiCompletedLevel, showResult
             )
