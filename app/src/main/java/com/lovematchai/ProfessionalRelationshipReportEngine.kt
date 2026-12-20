@@ -81,8 +81,8 @@ object ProfessionalRelationshipReportEngine {
             adjustmentPoints = adjustments,
             conversationPlan = listOf(coach.nextConversation, coach.firstRequest, coach.secondRequest),
             weeklyPractice = coach.weeklyPractice,
-            limitations = "이 분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 측정되지 않은 행동이나 숨은 의도, 관계의 성공 여부를 판정하지 않습니다. 응답하지 않은 세부 요소는 추정치일 수 있으며, 중요한 결정은 실제 대화와 경험을 함께 고려해 주세요."
-            , isPairReport = true
+            limitations = "이 분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 측정되지 않은 행동이나 숨은 의도, 관계의 성공 여부를 판정하지 않습니다. 응답하지 않은 세부 요소는 추정치일 수 있으며, 중요한 결정은 실제 대화와 경험을 함께 고려해 주세요.",
+            isPairReport = true
         )
     }
 
@@ -151,8 +151,8 @@ object ProfessionalRelationshipReportEngine {
             adjustmentPoints = adjustments,
             conversationPlan = prompts,
             weeklyPractice = practices,
-            limitations = "분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 응답하지 않은 상황, 실제 행동, 관계의 안전성이나 상대의 숨은 의도는 판정할 수 없습니다. 응답 범위가 낮으면 결과가 달라질 수 있으며, 중요한 문제는 당사자 간 대화와 실제 경험을 함께 살펴보세요."
-            , isPairReport = true
+            limitations = "분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 응답하지 않은 상황, 실제 행동, 관계의 안전성이나 상대의 숨은 의도는 판정할 수 없습니다. 응답 범위가 낮으면 결과가 달라질 수 있으며, 중요한 문제는 당사자 간 대화와 실제 경험을 함께 살펴보세요.",
+            isPairReport = true
         )
     }
 }
