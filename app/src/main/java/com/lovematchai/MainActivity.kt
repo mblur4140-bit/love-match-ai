@@ -930,12 +930,61 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
         }
         item {
-            Text(appText("LOVE DNA 검사"), color = Rose, fontWeight = FontWeight.Bold)
-            Text(appText("나의 사랑 방식은\n어떤 모습일까요?"), fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-            Text(appText("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다."),
-                color = LoveUi.MutedSoft, lineHeight = 21.sp)
-            Text(appText("총 384개 질문 풀에서 이전에 받은 문항은 제외하고, 영역별 균형을 맞춰 새 질문을 출제해요."),
-                color = Color(0xFF9A7892), fontSize = 12.sp, lineHeight = 18.sp)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(listOf(Color(0xFFFFEAF0), Color(0xFFF0EAFB), Color(0xFFFFF5EE)))
+                        )
+                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                ) {
+                    Surface(
+                        color = Color.White.copy(alpha = 0.78f),
+                        shape = RoundedCornerShape(50.dp)
+                    ) {
+                        Text(
+                            appText("✦  LOVE DNA · SELF DISCOVERY"),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            color = LoveUi.RoseDark,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.7.sp
+                        )
+                    }
+                    Text(
+                        appText("나의 사랑 방식은\n어떤 모습일까요?"),
+                        color = LoveUi.Ink,
+                        fontSize = 29.sp,
+                        lineHeight = 37.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        appText("나를 이해하면 관계를 바라보는 시선도 조금씩 달라져요. 16개 핵심 영역과 128개 세부 요소를 통해 나만의 관계 방식을 살펴보세요."),
+                        color = LoveUi.Muted,
+                        lineHeight = 22.sp,
+                        fontSize = 13.sp
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("💌", fontSize = 15.sp)
+                        Text(
+                            appText("384개 질문 풀 · 이전 문항은 가능한 한 다시 출제하지 않아요"),
+                            color = LoveUi.LavenderInk,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
         }
         if (!started && !showReport) {
             item {
