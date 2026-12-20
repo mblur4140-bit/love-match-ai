@@ -421,7 +421,9 @@ private fun compressProfilePhoto(context: Context, uri: Uri): Uri {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AdsConsentManager.requestConsent(this) {\n            setContent { LoveMatchApp(initialTab = intent.getIntExtra("open_tab", 0)) }\n        }
+        AdsConsentManager.requestConsent(this) {
+            setContent { LoveMatchApp(initialTab = intent.getIntExtra("open_tab", 0)) }
+        }
     }
 }
 
