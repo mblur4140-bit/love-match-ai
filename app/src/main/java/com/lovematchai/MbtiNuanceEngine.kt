@@ -48,7 +48,7 @@ object MbtiNuanceEngine {
             val axisCode = prefixes.getValue(axis.leftCode).uppercase()
             val values = selectedQuestions
                 .filter { it.axis == axisCode }
-                .mapNotNull { question -> answers[question.id]?.coerceIn(1, 5) }
+                .mapNotNull { question -> answers[question.id]?.takeIf { it in 1..5 } }
             val nonNeutral = values.filter { it != 3 }
             val dominantCount = nonNeutral.count { value ->
                 if (axis.preference == axis.rightCode) value > 3 else value < 3
@@ -100,9 +100,22 @@ object MbtiNuanceEngine {
             else -> "이번 응답에서 상대적으로 자주 선택한 방향을 네 글자로 요약했어요. 이 코드는 당신의 정체성을 규정하지 않으며, 관계에서 자신을 이해하는 하나의 출발점입니다."
         }
         val lenses = buildInsightLenses(axes)
+        // Do not fill unanswered axes with the engine's neutral fallback letter.
+        // A question mark makes the provisional nature visible in the displayed type.
+        val observedType = axes.joinToString("") { axis ->
+            if (axis.pattern == "응답 더 필요" ||
+                axis.pattern == "균형에 가까움" ||
+                axis.pattern == "상황에 따라 달라짐"
+            ) "?" else axis.preferredCode.toString()
+        }
+        val heading = if (lowCount > 0) {
+            "응답 더 필요 · " + observedType
+        } else {
+            "이번 응답에서 가까웠던 유형 · " + observedType
+        }
         return MbtiNuanceReport(
-            suggestedType = scored.type,
-            typeHeading = "이번 응답에서 가까웠던 유형 · " + scored.type,
+            suggestedType = observedType,
+            typeHeading = heading,
             axes = axes,
             overallExplanation = overall,
             reflectionPrompt = "이 설명 중 실제 나와 잘 맞는 부분은 무엇인가요? 반대로 특정 사람이나 상황에서만 나타나는 모습은 무엇인가요?",

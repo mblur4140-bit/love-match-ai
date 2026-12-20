@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -53,10 +54,12 @@ data class GuessAxisResult(
     val leftPole: String,
     val rightPole: String,
     val rightPercent: Int,
-    val interpretation: String
+    val interpretation: String,
+    val observedCount: Int
 )
 
 data class GuessNbtiResult(
+    val relationship: GuessRelationship,
     val likelyType: String,
     val alternatives: List<String>,
     val axes: List<GuessAxisResult>,
@@ -67,83 +70,82 @@ data class GuessNbtiResult(
 )
 
 object GuessOtherNbtiEngine {
+    const val UNKNOWN_ANSWER = -1
+    // Keep pole order identical to RelationshipNbtiQuestionBank's leftLabel/rightLabel.
     private val axes = listOf(
-        Triple("에너지 충전", "E", "I"),
+        Triple("에너지 충전", "I", "E"),
         Triple("정보를 받아들이는 방식", "S", "N"),
         Triple("판단의 기준", "T", "F"),
         Triple("일과 생활의 리듬", "J", "P")
     )
-    private val templates = listOf(
-        listOf(
-            "사람들과 시간을 보낸 뒤 보통 어떻게 보이나요?",
-            "모임에서 자연스럽게 보이는 모습은 어떤가요?",
-            "새로운 사람을 만났을 때 먼저 보이는 반응은?",
-            "즐거운 일을 겪은 뒤 그 사람은 어떻게 하나요?",
-            "혼자만의 시간이 생기면 어떤 모습인가요?"
-        ),
-        listOf(
-            "새로운 일을 접했을 때 무엇부터 살피나요?",
-            "설명을 들을 때 더 관심을 보이는 부분은?",
-            "여행이나 외출을 준비할 때 무엇을 먼저 이야기하나요?",
-            "문제를 설명할 때 어떤 방식이 익숙해 보이나요?",
-            "흥미로운 주제를 이야기할 때 어디에 집중하나요?"
-        ),
-        listOf(
-            "의견이 다를 때 무엇을 가장 중요하게 보나요?",
-            "누군가 고민을 털어놓으면 먼저 어떤 반응을 하나요?",
-            "결정을 내려야 할 때 어떤 기준을 자주 말하나요?",
-            "실수를 지적해야 할 때 어떤 방식을 택하나요?",
-            "갈등이 생겼을 때 무엇부터 해결하려 하나요?"
-        ),
-        listOf(
-            "약속이나 일정을 정할 때 어떤 모습인가요?",
-            "계획이 갑자기 바뀌면 어떻게 반응하나요?",
-            "해야 할 일이 있을 때 어떤 방식으로 진행하나요?",
-            "여행이나 모임에서 일정은 어떻게 다루나요?",
-            "선택지가 여러 개일 때 어떻게 결정하나요?"
-        )
+    private val sourceContext = mapOf(
+        GuessRelationship.CRUSH to RelationshipContext.ROMANTIC,
+        GuessRelationship.ROMANTIC to RelationshipContext.ROMANTIC,
+        GuessRelationship.FRIEND to RelationshipContext.FRIENDSHIP,
+        GuessRelationship.WORKPLACE to RelationshipContext.WORKPLACE,
+        GuessRelationship.FAMILY to RelationshipContext.FAMILY
     )
-    private val contextPhrases = mapOf(
-        GuessRelationship.CRUSH to listOf("함께 있을 때", "대화할 때", "데이트나 약속을 정할 때", "연락을 주고받을 때", "각자 시간을 보낼 때"),
-        GuessRelationship.ROMANTIC to listOf("둘이 함께 있을 때", "일상 대화에서", "데이트를 계획할 때", "서로 연락할 때", "각자의 시간을 보낼 때"),
-        GuessRelationship.FRIEND to listOf("친구들과 함께 있을 때", "일상 대화에서", "여행이나 약속을 정할 때", "모임을 준비할 때", "혼자 쉬는 시간에"),
-        GuessRelationship.WORKPLACE to listOf("팀원들과 함께 있을 때", "업무 대화에서", "업무 일정을 정할 때", "협업을 진행할 때", "업무가 끝난 뒤"),
-        GuessRelationship.FAMILY to listOf("가족과 함께 있을 때", "가족 대화에서", "가족 일정을 정할 때", "집안일을 나눌 때", "혼자 쉬는 시간에")
-    )
-    private val options = listOf(
-        listOf("먼저 말을 걸고 함께하며 에너지를 얻는 편", "대화에 참여하며 분위기를 살피는 편", "익숙해지면 적극적으로 어울리는 편", "조용히 관찰하고 혼자 정리하는 편"),
-        listOf("구체적인 사실과 확인된 경험을 먼저 살핌", "실제 사례와 가능성을 함께 살핌", "큰 흐름과 의미를 먼저 생각함", "새로운 가능성과 숨은 연결을 먼저 떠올림"),
-        listOf("기준과 논리를 분명히 따지는 편", "사실과 사람의 입장을 함께 고려함", "상대의 감정과 관계의 영향을 중요하게 봄", "공감과 배려를 먼저 표현하는 편"),
-        listOf("미리 정하고 순서대로 진행하는 편", "큰 틀을 정하고 조정하는 편", "상황을 보며 유연하게 정하는 편", "가능성을 열어두고 즉흥적으로 움직이는 편")
-    )
-    val allQuestions: List<GuessQuestion> = buildList {
-        for (axis in 0..3) for (index in 0..4) {
-            add(GuessQuestion("g${axis}_${index}", axis, templates[axis][index], options[axis]))
+
+    private val questionsByRelationship: Map<GuessRelationship, List<GuessQuestion>> by lazy {
+        GuessRelationship.values().associateWith { relationship ->
+            GuessObserverQuestionBank.questionsFor(relationship)
         }
     }
 
-    fun selectQuestions(context: GuessRelationship, seenIds: Set<String>): List<GuessQuestion> {
-        val chosen = (0..3).flatMap { axis ->
-            val pool = allQuestions.filter { it.axis == axis }
-            val fresh = pool.filterNot { it.id in seenIds }.shuffled()
-            (fresh + pool.filter { it.id in seenIds }.shuffled()).take(3)
-        }
-        return chosen.map { question ->
-            val phrase = contextPhrases.getValue(context)[question.id.substringAfter('_').toInt()]
-            question.copy(prompt = "$phrase, ${question.prompt}")
-        }.shuffled()
+    val allQuestions: List<GuessQuestion> by lazy {
+        questionsByRelationship.values.flatten().distinctBy { it.id }
     }
 
-    fun infer(answers: Map<String, Int>): GuessNbtiResult {
-        require(answers.size >= 8) { "최소 8개 문항에 답해야 추측 결과를 볼 수 있어요." }
-        require(answers.values.all { it in 0..3 }) { "응답 값이 올바르지 않습니다." }
-        val byId = allQuestions.associateBy { it.id }
-        require(answers.keys.all { it in byId }) { "질문 데이터가 올바르지 않습니다." }
-        require((0..3).all { axis -> answers.keys.any { byId.getValue(it).axis == axis } }) {
-            "네 가지 성향 축에 적어도 한 문항씩 답해 주세요."
+    fun questionsFor(context: GuessRelationship): List<GuessQuestion> =
+        questionsByRelationship.getValue(context)
+
+    fun questionsForLevel(level: Int): Int = when (level) {
+        0 -> 16
+        1 -> 32
+        2 -> 48
+        else -> throw IllegalArgumentException("상대방 NBTI 단계는 0, 1, 2만 선택할 수 있습니다.")
+    }
+
+    fun historyScope(context: GuessRelationship): String =
+        sourceContext.getValue(context).name
+
+    fun selectQuestions(
+        context: GuessRelationship,
+        level: Int,
+        seenIds: Set<String>,
+        random: kotlin.random.Random = kotlin.random.Random.Default
+    ): List<GuessQuestion> {
+        val perAxis = questionsForLevel(level) / 4
+        val pool = questionsFor(context)
+        val selected = (0..3).flatMap { axis ->
+            val axisPool = pool.filter { it.axis == axis }
+            val unseen = axisPool.filterNot { it.id in seenIds }.shuffled(random)
+            val previouslySeen = axisPool.filter { it.id in seenIds }.shuffled(random)
+            (unseen + previouslySeen).take(perAxis)
+        }
+        check(selected.size == questionsForLevel(level)) {
+            "${context.label}의 질문 풀이 부족해 단계별 검사를 준비할 수 없습니다."
+        }
+        return selected.shuffled(random)
+    }
+
+    fun infer(answers: Map<String, Int>, relationship: GuessRelationship = GuessRelationship.CRUSH): GuessNbtiResult {
+        require(answers.values.all { it == UNKNOWN_ANSWER || it in 0..3 }) { "응답 값이 올바르지 않습니다." }
+        // Only accept answers from the selected relationship's own question pool.
+        // The same ID from another relationship must never influence this result.
+        val byId = questionsFor(relationship).associateBy { it.id }
+        require(answers.keys.all { it in byId }) {
+            "선택한 관계 유형과 다른 질문이 포함되어 있어 결과를 계산할 수 없습니다."
+        }
+        val observedAnswers = answers.filterValues { it in 0..3 }
+        require(observedAnswers.size >= 8) { "잘 모르겠어요를 제외하고 최소 8개 문항에 답해야 추측 결과를 볼 수 있어요." }
+        // A single observation must not determine an entire personality axis.
+        // Require at least two independently answered items on every axis.
+        require((0..3).all { axis -> observedAnswers.keys.count { byId.getValue(it).axis == axis } >= 2 }) {
+            "네 가지 성향 축마다 관찰 가능한 답변이 두 개 이상 필요해요. 근거가 부족한 항목은 억지로 추측하지 않아도 됩니다."
         }
         val axisResults = axes.mapIndexed { index, axis ->
-            val values = answers.filterKeys { byId.getValue(it).axis == index }.values
+            val values = observedAnswers.filterKeys { byId.getValue(it).axis == index }.values
             val average = values.average()
             val right = (average / 3.0 * 100).toInt().coerceIn(0, 100)
             GuessAxisResult(
@@ -155,57 +157,94 @@ object GuessOtherNbtiEngine {
                     right >= 60 -> "${axis.third} 쪽 응답이 상대적으로 많았어요."
                     right <= 40 -> "${axis.second} 쪽 응답이 상대적으로 많았어요."
                     else -> "두 방향이 섞여 있어 한쪽으로 단정하기 어려워요."
-                }
+                },
+                observedCount = values.size
             )
         }
+        // Do not force a binary letter when observed behavior is balanced.
+        // '?' means the observer has not provided enough directional evidence for that axis.
         val type = axisResults.mapIndexed { index, result ->
             when {
                 result.rightPercent >= 60 -> axes[index].third
                 result.rightPercent <= 40 -> axes[index].second
-                else -> if (result.rightPercent >= 50) axes[index].third else axes[index].second
+                else -> "?"
             }
         }.joinToString("")
         val ambiguous = axisResults.count { it.rightPercent in 41..59 }
-        val answeredAxes = axisResults.count { result -> answers.keys.any { byId.getValue(it).let { q -> axes[q.axis].first == result.label } } }
+        val answeredAxes = axisResults.count { result -> observedAnswers.keys.any { byId.getValue(it).let { q -> axes[q.axis].first == result.label } } }
+        val unknownCount = answers.size - observedAnswers.size
         val confidence = when {
-            answers.size >= 12 && ambiguous <= 1 && answeredAxes == 4 -> "관찰 응답이 비교적 충분하지만 실제 유형을 확인한 결과는 아니에요."
-            answers.size >= 10 -> "중간 정도의 관찰 범위 · 일부 축은 더 알아볼 필요가 있어요."
-            else -> "초기 추측 · 결과가 쉽게 달라질 수 있어요."
+            observedAnswers.size >= 12 && ambiguous <= 1 && answeredAxes == 4 && unknownCount <= 2 ->
+                "관찰 응답이 비교적 충분하지만 실제 유형을 확인한 결과는 아니에요."
+            observedAnswers.size >= 10 && answeredAxes == 4 ->
+                "중간 정도의 관찰 범위 · 일부 축은 더 알아볼 필요가 있어요."
+            else -> "초기 추측 · 관찰 정보가 제한적이므로 결과가 쉽게 달라질 수 있어요."
         }
-        val alternatives = listOf(type) + axisResults.mapIndexed { index, result ->
+        var alternatives = listOf(type)
+        axisResults.forEachIndexed { index, result ->
             if (result.rightPercent in 41..59) {
-                val chars = type.toCharArray()
-                chars[index] = if (chars[index] == axes[index].second.first()) axes[index].third.first() else axes[index].second.first()
-                String(chars)
-            } else type
-        }.filter { it != type }.distinct().take(2)
-        val summary = if (ambiguous >= 2) {
+                alternatives = alternatives.flatMap { candidate ->
+                    listOf(axes[index].second, axes[index].third).map { pole ->
+                        candidate.replaceRange(index, index + 1, pole)
+                    }
+                }.distinct()
+            }
+        }
+        alternatives = alternatives.filter { it != type }.distinct().take(3)
+        val contextSummary = when (relationship) {
+            GuessRelationship.CRUSH -> "호감 있는 사람과의 관계에서는 연락 빈도나 표현 방식 하나만으로 마음을 단정하지 말고, 서로 편안한 속도를 직접 확인해 보세요."
+            GuessRelationship.ROMANTIC -> "연인 관계에서는 애정 표현과 갈등을 푸는 방식이 상황에 따라 달라질 수 있어요. 서로 원하는 방식을 대화로 확인해 보세요."
+            GuessRelationship.FRIEND -> "친구 관계에서는 함께하는 시간뿐 아니라 각자의 생활 리듬과 연락 방식도 존중하는 것이 중요해요."
+            GuessRelationship.WORKPLACE -> "직장 관계에서는 성향 추측보다 업무 역할, 합의된 기준, 명확한 의사소통을 우선해 해석해 주세요."
+            GuessRelationship.FAMILY -> "가족 관계에서는 오래된 역할이나 기대가 현재의 모습과 다를 수 있어요. 추측보다 당사자의 현재 필요를 물어보는 것이 좋아요."
+        }
+        val summary = (if (ambiguous >= 2) {
             "관찰한 모습에서 여러 성향이 함께 보여요. 지금은 하나의 유형보다 상황에 따라 달라지는 모습을 살펴보는 편이 더 정확해요."
         } else {
             "현재 관찰에서는 ${type}에 가까운 단서가 상대적으로 많았어요. 다만 이 코드는 확정 결과가 아니라 대화를 위한 임시 가설이에요."
+        }) + " " + contextSummary
+        val prompts = when (relationship) {
+            GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> listOf(
+                "서로 애정을 표현받는다고 느끼는 방식은 어떤 거야?",
+                "연락이나 함께 보내는 시간은 어느 정도가 서로 편안해?",
+                "서운한 일이 생기면 바로 이야기하는 편이 좋아, 시간을 두는 편이 좋아?"
+            )
+            GuessRelationship.FRIEND -> listOf(
+                "친구 사이에서 연락과 만남은 어느 정도가 편안해?",
+                "힘든 일이 있을 때 조언과 공감 중 무엇이 더 도움이 돼?",
+                "서로 바쁜 시기에는 우정을 어떻게 이어가면 좋을까?"
+            )
+            GuessRelationship.WORKPLACE -> listOf(
+                "업무 요청을 받을 때 원하는 정보와 마감 기준은 무엇이야?",
+                "의견이 다를 때 어떤 방식으로 논의하면 가장 효율적일까?",
+                "집중을 위해 서로 존중해야 할 업무 시간이나 방식이 있을까?"
+            )
+            GuessRelationship.FAMILY -> listOf(
+                "가족에게 도움을 받을 때 어떤 방식이 가장 편안해?",
+                "개인 시간과 가족이 함께하는 시간의 균형은 어떻게 생각해?",
+                "가족 안에서 서로 지켜주었으면 하는 경계나 약속이 있을까?"
+            )
         }
         return GuessNbtiResult(
+            relationship = relationship,
             likelyType = type,
             alternatives = alternatives,
             axes = axisResults,
-            answeredCount = answers.size,
+            answeredCount = observedAnswers.size,
             coverage = confidence,
             summary = summary,
-            conversationPrompts = listOf(
-                "혼자 쉬는 시간과 사람들과 보내는 시간 중 요즘 더 필요한 건 어느 쪽이야?",
-                "무언가를 결정할 때 가장 중요하게 생각하는 기준은 뭐야?",
-                "계획이 바뀌면 어떤 점이 가장 불편하거나 오히려 즐거워?"
-            )
+            conversationPrompts = prompts
         )
     }
 }
 
 @Composable
-fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
+fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit) {
     val context = LocalContext.current
     var relationship by rememberSaveable { mutableStateOf(GuessRelationship.CRUSH.name) }
     val selectedContext = GuessRelationship.valueOf(relationship)
     var questions by remember { mutableStateOf(emptyList<GuessQuestion>()) }
+    var selectedLevel by rememberSaveable { mutableIntStateOf(0) }
     val answers = remember { mutableStateMapOf<String, Int>() }
     var current by rememberSaveable { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<GuessNbtiResult?>(null) }
@@ -213,9 +252,9 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
     var sharedActualType by rememberSaveable { mutableStateOf("") }
     val prefs = remember(context) { context.getSharedPreferences("guess_other_nbti", Context.MODE_PRIVATE) }
     fun start() {
-        val key = "seen_${selectedContext.name}"
+        val key = "seen_${GuessOtherNbtiEngine.historyScope(selectedContext)}"
         val seen = prefs.getStringSet(key, emptySet()).orEmpty().toSet()
-        questions = GuessOtherNbtiEngine.selectQuestions(selectedContext, seen)
+        questions = GuessOtherNbtiEngine.selectQuestions(selectedContext, selectedLevel, seen)
         answers.clear()
         current = 0
         result = null
@@ -251,20 +290,45 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                             )
                         }
                     }
-                    Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
+                    Text(appText("검사 단계"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("LEVEL 1 · 16문항", "LEVEL 2 · 32문항", "LEVEL 3 · 48문항").forEachIndexed { index, label ->
+                            FilterChip(
+                                selected = selectedLevel == index,
+                                onClick = { selectedLevel = index },
+                                label = { Text(appText(label), fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    Text(appText("단계별 문항은 해당 관계의 관찰 질문 풀에서 새 질문을 우선 선택합니다. 이미 출제한 질문이 모두 소진되면 다시 출제될 수 있어요."),
+                        color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
+                    Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("LEVEL ${selectedLevel + 1} 관찰 질문 시작하기")) }
                 }
             }
-            Text(appText("질문은 상대의 행동을 실제로 본 경험을 기준으로 답해 주세요. 모르는 항목은 추측하지 말고 가장 가까운 모습만 선택해도 됩니다."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText("상대의 행동을 실제로 관찰한 경험만 답해 주세요. 모르는 항목은 반드시 ‘잘 모르겠어요’를 선택해도 괜찮아요. 모르는 답은 성향 계산에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
+                Text(appText("LEVEL ${selectedLevel + 1} · ${questions.size}문항"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
-                Text(appText("질문 ${current + 1} / ${questions.size} · 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(appText("질문 ${current + 1} / ${questions.size} · 관찰 답변 ${answers.values.count { it in 0..3 }}개 · 모름 ${answers.values.count { it == GuessOtherNbtiEngine.UNKNOWN_ANSWER }}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val question = questions[current]
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(appText("Q${current + 1}"), color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
                         Text(appText(question.prompt), color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
+                        Text(
+                            appText("이 문항은 예/아니오로 답하는 질문이 아니에요. 아래 선택지에서 네 가지 성향 방향 중 실제로 반복 관찰한 모습에 더 가까운 쪽을 골라 주세요."),
+                            color = Color(0xFF9A7188), fontSize = 11.sp, lineHeight = 16.sp
+                        )
+                        Text(
+                            appText("상대가 직접 말하지 않은 생각·감정·선호는 추측하지 마세요. 반복해서 직접 본 말이나 행동으로 판단하기 어렵다면 ‘잘 모르겠어요’를 선택해 주세요."),
+                            color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 16.sp
+                        )
+                        Text(
+                            appText("성향 축 안내  ·  I 내향 ↔ E 외향  ·  S 구체 정보 ↔ N 패턴·가능성  ·  T 논리·기준 ↔ F 가치·관계  ·  J 계획·정리 ↔ P 유연·탐색"),
+                            color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 15.sp
+                        )
                         question.options.forEachIndexed { index, option ->
                             Surface(
                                 color = if (answers[question.id] == index) Color(0xFFFFE7EF) else Color(0xFFF8F5F8),
@@ -277,37 +341,54 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                 Text(option, Modifier.padding(13.dp), color = Color(0xFF574B5B), fontSize = 13.sp, lineHeight = 19.sp)
                             }
                         }
+                        Surface(
+                            color = if (answers[question.id] == GuessOtherNbtiEngine.UNKNOWN_ANSWER) Color(0xFFEDE8F2) else Color(0xFFF8F5F8),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                answers[question.id] = GuessOtherNbtiEngine.UNKNOWN_ANSWER
+                                if (current < questions.lastIndex) current++
+                            }
+                        ) {
+                            Text(appText("잘 모르겠어요"), Modifier.padding(13.dp), color = Color(0xFF574B5B), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
                 val coversAllAxes = (0..3).all { axis ->
-                    answers.keys.any { answerId -> GuessOtherNbtiEngine.allQuestions.firstOrNull { it.id == answerId }?.axis == axis }
+                    answers.count { (answerId, value) ->
+                        value in 0..3 && GuessOtherNbtiEngine.questionsFor(selectedContext).firstOrNull { it.id == answerId }?.axis == axis
+                    } >= 2
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { if (current > 0) current-- }) { Text(appText("이전")) }
                     Spacer(Modifier.weight(1f))
                     Button(
                         onClick = {
-                            if (answers.size >= 8) {
-                                result = GuessOtherNbtiEngine.infer(answers.toMap())
-                                val key = "seen_${selectedContext.name}"
-                                val merged = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet().apply { addAll(questions.map { it.id }) }
+                            if (answers.size == questions.size && answers.values.count { it in 0..3 } >= 8 && coversAllAxes) {
+                                result = GuessOtherNbtiEngine.infer(answers.toMap(), selectedContext)
+                                val key = "seen_${GuessOtherNbtiEngine.historyScope(selectedContext)}"
+                                val presentedIds = questions.map { it.id }
+                                val merged = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet().apply { addAll(presentedIds) }
                                 prefs.edit().putStringSet(key, merged).apply()
                             }
                         },
-                        enabled = answers.size >= 8 && coversAllAxes
+                        enabled = answers.size == questions.size && answers.values.count { it in 0..3 } >= 8 && coversAllAxes
                     ) { Text(appText("결과 보기")) }
                 }
-                Text(appText("최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요. 답하지 않은 질문은 결과 계산에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp)
+                Text(appText("모든 문항에 답하거나 ‘잘 모르겠어요’를 선택해 주세요. 결과에는 관찰 가능한 답변이 최소 8개 필요하며, 한 가지 답만으로 성향을 단정하지 않도록 네 가지 축마다 관찰 답변이 두 개 이상 있어야 해요. ‘잘 모르겠어요’는 점수에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp)
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(appText("가장 가까운 관찰 추측"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
+                        Text(appText("${completed.relationship.label} · 관찰 기반 추정"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
                         Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
+                        if ('?' in completed.likelyType) {
+                            Text(appText("‘?’는 관찰한 모습이 양쪽으로 섞여 있어 해당 성향을 한쪽으로 추정하지 않았다는 뜻이에요."),
+                                color = Color(0xFF8A6A7D), fontSize = 11.sp, lineHeight = 16.sp)
+                        }
                         Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
                         Text(completed.coverage, color = Color(0xFF8A6A7D), fontSize = 12.sp)
                         completed.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(appText(axis.label), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(appText(axis.label + " · 관찰 ${axis.observedCount}개"), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
                                 Text(appText("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}"), color = Color(0xFF766B79), fontSize = 11.sp)
                             }
@@ -318,6 +399,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         completed.conversationPrompts.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
                     }
                 }
+                ProfessionalReportOverviewCard(ProfessionalAssessmentReportEngine.createObservedGuess(completed), connection)
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
@@ -333,11 +415,17 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         val validShared = sharedActualType.matches(Regex("[EI][SN][TF][JP]"))
                         if (validShared) {
                             val labels = listOf("에너지", "정보", "판단", "생활 리듬")
-                            val matches = (0..3).count { completed.likelyType[it] == sharedActualType[it] }
-                            Text(appText("관찰 추측과 공유받은 코드가 $matches / 4개 축에서 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
+                            val comparableAxes = (0..3).filter { completed.likelyType[it] != '?' }
+                            val matches = comparableAxes.count { completed.likelyType[it] == sharedActualType[it] }
+                            Text(appText("비교 가능한 ${comparableAxes.size}개 축 중 ${matches}개가 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
                             labels.forEachIndexed { index, label ->
-                                val comparisonLabel = if (completed.likelyType[index] == sharedActualType[index]) "일치" else "다름"
-                                Text(appText("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · $comparisonLabel"), color = Color(0xFF766B79), fontSize = 12.sp)
+                                val guessLetter = completed.likelyType[index]
+                                val comparisonLabel = when {
+                                    guessLetter == '?' -> "관찰 근거 혼합 · 비교 보류"
+                                    guessLetter == sharedActualType[index] -> "일치"
+                                    else -> "다름"
+                                }
+                                Text(appText("$label: 추측 $guessLetter · 공유 결과 ${sharedActualType[index]} · $comparisonLabel"), color = Color(0xFF766B79), fontSize = 12.sp)
                             }
                             Text(appText("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
                         }
@@ -356,7 +444,20 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(appText("💌 상대에게 결과 공유하고 직접 검사 초대하기")) }
-                Button(onClick = { started = false; result = null; answers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text(appText("다른 사람 / 다른 관계로 다시 추측하기")) }
+                if (selectedLevel < 2) {
+                    Button(onClick = {
+                        selectedLevel += 1
+                        started = false
+                        result = null
+                        answers.clear()
+                        sharedActualType = ""
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text(appText("다음 단계 LEVEL ${selectedLevel + 1} 진행하기"))
+                    }
+                }
+                OutlinedButton(onClick = { started = false; result = null; answers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) {
+                    Text(appText("다른 사람 / 다른 관계로 다시 추측하기"))
+                }
             }
         }
     }

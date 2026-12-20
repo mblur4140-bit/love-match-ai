@@ -300,4 +300,67 @@ object ProfessionalAssessmentReportEngine {
             unlockScope = context.name.lowercase()
         )
     }
+    /** Free overview plus an optional, permanently unlockable deep report based only on the observer's answers. */
+    fun createObservedGuess(result: GuessNbtiResult): ProfessionalRelationshipReport {
+        val context = when (result.relationship) {
+            GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> RelationshipContext.ROMANTIC
+            GuessRelationship.FRIEND -> RelationshipContext.FRIENDSHIP
+            GuessRelationship.WORKPLACE -> RelationshipContext.WORKPLACE
+            GuessRelationship.FAMILY -> RelationshipContext.FAMILY
+        }
+        val sections = result.axes.map { axis ->
+            val finding = when {
+                axis.rightPercent >= 60 -> "${axis.rightPole} 방향의 행동을 더 자주 관찰했다고 답했어요. 이것은 관찰자의 시각에서 나타난 경향이며 상대의 고정된 성격을 뜻하지 않습니다."
+                axis.rightPercent <= 40 -> "${axis.leftPole} 방향의 행동을 더 자주 관찰했다고 답했어요. 이것은 관찰자의 시각에서 나타난 경향이며 상대의 고정된 성격을 뜻하지 않습니다."
+                else -> "양쪽 방향의 행동을 함께 관찰했다고 답했어요. 한쪽 유형으로 정리하기보다 상황에 따른 차이를 살펴보는 편이 적절합니다."
+            }
+            ProfessionalReportSection(
+                title = axis.label,
+                finding = finding,
+                evidence = "관찰자가 답한 문항 ${axis.observedCount}개 · 응답 분포 ${axis.leftPole} ${100 - axis.rightPercent}% / ${axis.rightPole} ${axis.rightPercent}%. 상대 본인의 자기보고 결과는 아닙니다.",
+                practicalGuidance = when (context) {
+                    RelationshipContext.ROMANTIC -> "연락, 애정 표현, 갈등 상황에서 실제로 어떤 방식이 편안한지 상대에게 직접 물어보세요. 관찰한 한두 장면만으로 마음을 단정하지 마세요."
+                    RelationshipContext.FRIENDSHIP -> "연락 빈도와 만남의 방식은 서로 다를 수 있어요. 편안한 거리와 도움을 주고받는 방식을 대화로 조율해 보세요."
+                    RelationshipContext.WORKPLACE -> "업무 방식은 역할과 환경에 따라 달라집니다. 성격 유형보다 업무 목표, 책임, 일정, 의사소통 선호를 명확히 합의하세요."
+                    RelationshipContext.FAMILY -> "가족 안의 역할과 과거 경험이 행동에 영향을 줄 수 있어요. 현재 필요한 도움과 개인의 경계를 먼저 확인해 보세요."
+                }
+            )
+        }
+        val headline = when (context) {
+            RelationshipContext.ROMANTIC -> "호감·연인 관계 관찰 리포트"
+            RelationshipContext.FRIENDSHIP -> "친구 관계 관찰 리포트"
+            RelationshipContext.WORKPLACE -> "직장 동료 관계 관찰 리포트"
+            RelationshipContext.FAMILY -> "가족 관계 관찰 리포트"
+        }
+        val overview = "이 무료 리포트는 ${result.relationship.label} 관계에서 내가 관찰한 행동을 정리한 참고 자료입니다. 상대가 직접 응시한 검사가 아니므로 상대의 실제 유형이나 속마음을 확정하지 않습니다. ${result.summary}"
+        val strengths = result.axes.filter { it.rightPercent !in 41..59 }.take(3).map {
+            "${it.label}: ${it.interpretation} 이 관찰이 도움이 되는 상황을 구체적으로 살펴보세요."
+        }
+        val adjustments = result.axes.filter { it.rightPercent in 41..59 }.map {
+            "${it.label}: 양쪽 모습이 함께 관찰되었어요. 한쪽으로 단정하지 말고 상황별 차이를 확인해 보세요."
+        }.ifEmpty {
+            listOf("관찰 정보만으로는 상대의 필요를 확정할 수 없어요. 중요한 부분은 직접 질문하고 답을 존중해 주세요.")
+        }
+        val practice = when (context) {
+            RelationshipContext.ROMANTIC -> listOf("상대의 애정 표현과 연락 선호를 추측하지 말고 편안한 방식을 물어보기", "서운함이 생겼을 때 서로 원하는 대화 시점을 합의하기")
+            RelationshipContext.FRIENDSHIP -> listOf("연락과 만남의 빈도를 서로 부담 없는 수준으로 맞추기", "도움이 필요할 때 조언과 공감 중 무엇을 원하는지 먼저 묻기")
+            RelationshipContext.WORKPLACE -> listOf("업무 요청에 목적·기한·완료 기준을 명확히 포함하기", "의견 차이는 사람 평가가 아닌 업무 기준과 근거로 논의하기")
+            RelationshipContext.FAMILY -> listOf("도움을 주기 전에 상대가 원하는 지원 방식인지 확인하기", "가족 간 개인 시간과 역할 분담에 대해 작은 합의 하나 만들기")
+        }
+        return ProfessionalRelationshipReport(
+            context = context,
+            headline = headline,
+            overview = overview,
+            confidence = result.coverage + " · 관찰자 응답 ${result.answeredCount}개",
+            sections = sections,
+            sharedStrengths = strengths,
+            adjustmentPoints = adjustments,
+            conversationPlan = result.conversationPrompts,
+            weeklyPractice = practice,
+            limitations = "이 리포트는 한 사람이 다른 사람을 관찰해 답한 내용만 사용합니다. 상대방이 직접 응시한 결과가 아니며, 상대의 성격·속마음·진단·관계의 성공 가능성을 판정하지 않습니다. 관찰자의 기대나 제한된 경험이 결과에 반영될 수 있으므로, 상대의 자기표현과 동의를 가장 중요하게 여겨 주세요.",
+            unlockScope = context.name.lowercase(),
+            isPairReport = false
+        )
+    }
+
 }

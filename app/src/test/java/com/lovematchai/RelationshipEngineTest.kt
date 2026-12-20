@@ -14,6 +14,22 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun coreDnaQuestionChoicesMatchTheirDeclaredPoles() {
+        assertEquals(
+            "내 감정이 복잡하거나 속상할 때, 나는 보통 어떻게 표현하나요?",
+            LoveDnaEngine.coreQuestions[0].prompt
+        )
+        assertEquals(
+            "함께 보내는 시간이 많을수록 좋아요.",
+            LoveDnaEngine.coreQuestions[3].leftChoice
+        )
+        assertEquals(
+            "각자의 시간도 충분히 존중하고 싶어요.",
+            LoveDnaEngine.coreQuestions[3].rightChoice
+        )
+    }
+
+    @Test
     fun expandedQuestionBankHas384UniquePromptsBalancedAcrossDimensions() {
         val bank = AssessmentQuestionRotation.allQuestions
         assertEquals(384, bank.size)
@@ -64,12 +80,40 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun questionPoolExhaustionDoesNotSilentlyRepeatOldQuestions() {
+    fun coreDnaRetakeRefillsFromPreviouslySeenQuestionsAfterFreshPoolExhaustion() {
         val issued = AssessmentQuestionRotation.allQuestions.map { it.id }.toSet()
-        val result = runCatching {
-            AssessmentQuestionRotation.select(0, issued, kotlin.random.Random(9))
+        val retake = AssessmentQuestionRotation.select(0, issued, kotlin.random.Random(9))
+        assertEquals(16, retake.size)
+        assertEquals(16, retake.map { it.id }.distinct().size)
+        assertTrue(retake.all { it.id in issued })
+        LoveDnaEngine.dimensions.forEach { dimension ->
+            assertEquals(1, retake.count { it.dimensionId == dimension.id })
         }
-        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun unansweredLoveDnaDimensionsAreNotPresentedAsBalancedPreferences() {
+        val report = LoveDnaEngine.buildReport(0, emptyList())
+
+        assertTrue(report.dimensions.all { it.tendency == "답변 더 필요 · 임시 참고" })
+        assertTrue(report.dimensions.all { it.insight.contains("유효한 답변이 아직 충분하지 않아 성향을 판단하기 어려워요") })
+        assertTrue(report.dimensions.all { it.possibleNeed.contains("아직 직접 답변이 충분하지 않아") })
+        assertTrue(report.dimensions.all { it.conversationTip.contains("질문에 조금 더 답한 뒤") })
+        assertTrue(report.dimensions.all { it.facets.all { facet -> facet.isEstimated } })
+    }
+
+    @Test
+    fun loveDnaComparisonDoesNotInventSimilarityForUnansweredDimensions() {
+        val empty = LoveDnaEngine.buildReport(0, emptyList())
+        val completeQuestions = LoveDnaEngine.questionsForDepth(2)
+        val complete = LoveDnaEngine.buildReport(
+            2, completeQuestions.map { LoveAnswer(it.id, 4) }
+        )
+
+        val comparison = LoveDnaEngine.compareReports(empty, complete)
+        assertTrue(comparison.facets.isEmpty())
+        assertEquals(0, comparison.averageSimilarity)
+        assertTrue(comparison.summary.contains("아직 비교할 수 없어요"))
     }
 
     @Test
@@ -100,6 +144,74 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun fiveAssessmentsRejectInsufficientOrInvalidEvidenceInsteadOfInventingTypes() {
+        val emptyRomantic = RomanticMbtiEngine.score(emptyMap())
+        assertEquals("????", emptyRomantic.type)
+        assertEquals(0, emptyRomantic.answeredCount)
+        assertTrue(RomanticMbtiEngine.topThreeTypes(emptyRomantic).isEmpty())
+
+        val partial = RomanticMbtiEngine.score(mapOf("ei1" to 5, "ei2" to 5, "sn1" to 99))
+        assertEquals('?', partial.type[0])
+        assertEquals('?', partial.type[1])
+        assertEquals(2, partial.answeredCount)
+        assertTrue(RomanticMbtiEngine.topThreeTypes(partial).isEmpty())
+        val invalidNuance = MbtiNuanceEngine.analyze(mapOf("ei1" to 99))
+        assertEquals(0, invalidNuance.axes.first().answeredCount)
+        assertEquals("응답 더 필요", invalidNuance.axes.first().pattern)
+
+        val coreQuestions = LoveDnaEngine.questionsForDepth(2)
+        val oneCoreAnswer = LoveDnaEngine.buildReport(
+            2, listOf(LoveAnswer(coreQuestions.first().id, 5))
+        )
+        assertEquals("답변 더 필요 · 임시 참고", oneCoreAnswer.dimensions.first().tendency)
+        assertTrue(oneCoreAnswer.dimensions.first().insight.contains("충분하지"))
+        assertEquals(1, oneCoreAnswer.answeredCount)
+
+        val levelOneQuestions = LoveDnaEngine.questionsForDepth(0)
+        val invalidCore = LoveDnaEngine.buildReport(
+            0, levelOneQuestions.map { LoveAnswer(it.id, 99) }
+        )
+        assertEquals(0, invalidCore.answeredCount)
+        assertTrue(invalidCore.dimensions.all { it.tendency == "답변 더 필요 · 임시 참고" })
+
+        val validLevelOne = LoveDnaEngine.buildReport(
+            0, levelOneQuestions.map { LoveAnswer(it.id, 4) }
+        )
+        assertTrue(validLevelOne.dimensions.all { it.tendency != "답변 더 필요 · 임시 참고" })
+    }
+
+    @Test
+    fun allFourRelationshipAssessmentsUseTheSameEvidenceThresholdsAndBalancedAxisCoverage() {
+        RelationshipContext.values().forEach { context ->
+            val levelOne = RelationshipNbtiQuestionBank.selectFresh(
+                context, 0, emptySet(), kotlin.random.Random(100 + context.ordinal)
+            )
+            assertEquals(16, levelOne.size)
+            listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                assertEquals(4, levelOne.count { it.axis == axis })
+            }
+            val converted = levelOne.map {
+                MbtiQuestion(it.id, it.axis, it.prompt, "왼쪽", "오른쪽")
+            }
+            val incomplete = RomanticMbtiEngine.score(mapOf(levelOne.first().id to 5), converted)
+            assertEquals("????", incomplete.type)
+            assertTrue(RomanticMbtiEngine.topThreeTypes(incomplete).isEmpty())
+
+            val complete = RomanticMbtiEngine.score(levelOne.associate { it.id to 5 }, converted)
+            assertEquals(4, complete.axes.size)
+            assertTrue(complete.axes.all { it.answeredCount == 4 })
+            assertTrue(complete.type.none { it == '?' })
+            assertEquals(3, RomanticMbtiEngine.topThreeTypes(complete).size)
+
+            val nuance = MbtiNuanceEngine.analyze(levelOne.associate { it.id to 5 }, converted)
+            val report = RelationshipContextInsightEngine.analyze(context, nuance)
+            assertEquals(context.label, report.contextTitle)
+            assertEquals(4, report.axisInsights.size)
+            assertEquals(3, report.weeklyPractice.size)
+        }
+    }
+
+    @Test
     fun romanticMbtiQuestionnaireAndScoringAreStable() {
         assertEquals(20, RomanticMbtiEngine.questions.size)
         val answers = RomanticMbtiEngine.questions.associate { it.id to 5 }
@@ -109,25 +221,23 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun everyRelationshipNbtiHas192UniqueBalancedQuestionsForThreeLevels() {
+    fun everyRelationshipNbtiHas96AuthoredUniqueBalancedQuestions() {
         val all = RelationshipNbtiQuestionBank.allQuestions.values.flatten()
-        assertEquals(768, all.size)
+        assertEquals(384, all.size)
         assertEquals(all.size, all.map { it.id }.distinct().size)
         assertEquals(all.size, all.map { it.prompt.trim() }.distinct().size)
         RelationshipContext.values().forEach { context ->
             val questions = RelationshipNbtiQuestionBank.questionsFor(context)
-            assertEquals(192, questions.size)
+            assertEquals(96, questions.size)
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
                 val axisQuestions = questions.filter { it.axis == axis }
-                assertEquals(48, axisQuestions.size)
-                val scenarioItems = axisQuestions.filter { "_scenario_" in it.id }
-                assertEquals(28, scenarioItems.size)
-                assertEquals(28, scenarioItems.map { it.prompt.substringBefore(" — ") }.distinct().size)
-                assertTrue(scenarioItems.all { it.prompt.contains(" — ") })
+                assertEquals(24, axisQuestions.size)
+                assertTrue(axisQuestions.all { "_scenario_" !in it.id })
+                assertTrue(axisQuestions.all { it.prompt.isNotBlank() })
             }
             assertEquals(16, RelationshipNbtiQuestionBank.selectFresh(context, 0, emptySet()).size)
-            assertEquals(48, RelationshipNbtiQuestionBank.selectFresh(context, 1, emptySet()).size)
-            assertEquals(128, RelationshipNbtiQuestionBank.selectFresh(context, 2, emptySet()).size)
+            assertEquals(32, RelationshipNbtiQuestionBank.selectFresh(context, 1, emptySet()).size)
+            assertEquals(48, RelationshipNbtiQuestionBank.selectFresh(context, 2, emptySet()).size)
         }
     }
 
@@ -145,13 +255,37 @@ class RelationshipEngineTest {
                 seen = seen + selected.map { it.id }
                 selected
             }
-            assertEquals(192, seen.size)
+            assertEquals(96, seen.size)
             val deep = levels.last()
             val answers = deep.associate { it.id to 5 }
             val result = RomanticMbtiEngine.score(answers, deep)
-            assertEquals(128, result.answeredCount)
+            assertEquals(48, result.answeredCount)
             val nuance = MbtiNuanceEngine.analyze(answers, deep)
-            assertTrue(nuance.axes.all { it.answeredCount == 32 })
+            assertTrue(nuance.axes.all { it.answeredCount == 12 })
+        }
+    }
+
+    @Test
+    fun relationshipNbtiRetakeUsesUnseenQuestionsFirstAndThenRefillsWithoutDuplicates() {
+        RelationshipContext.values().forEach { context ->
+            var seen = emptySet<String>()
+            (0..2).forEach { level ->
+                val selected = RelationshipNbtiQuestionBank.selectFresh(
+                    context, level, seen, kotlin.random.Random(500 + level)
+                )
+                seen = seen + selected.map { it.id }
+            }
+            assertEquals(96, seen.size)
+
+            val retake = RelationshipNbtiQuestionBank.selectFresh(
+                context, 2, seen, kotlin.random.Random(900)
+            )
+            assertEquals(48, retake.size)
+            assertEquals(48, retake.map { it.id }.distinct().size)
+            assertTrue(retake.all { it.id in seen })
+            listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                assertEquals(12, retake.count { it.axis == axis })
+            }
         }
     }
 
@@ -176,12 +310,16 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun relationshipNbtiQuestionPoolsNeverRepeatAfterExhaustion() {
+    fun relationshipNbtiQuestionPoolsRefillFromPreviouslySeenQuestionsAfterExhaustion() {
         RelationshipContext.values().forEach { context ->
             val allIds = RelationshipNbtiQuestionBank.questionsFor(context).map { it.id }.toSet()
-            assertTrue(runCatching {
-                RelationshipNbtiQuestionBank.selectFresh(context, 0, allIds, kotlin.random.Random(9))
-            }.isFailure)
+            val retake = RelationshipNbtiQuestionBank.selectFresh(context, 0, allIds, kotlin.random.Random(9))
+            assertEquals(16, retake.size)
+            assertEquals(16, retake.map { it.id }.distinct().size)
+            assertTrue(retake.all { it.id in allIds })
+            listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                assertEquals(4, retake.count { it.axis == axis })
+            }
         }
     }
 
@@ -194,6 +332,20 @@ class RelationshipEngineTest {
         assertEquals("ENFP", topThree.first().type)
         assertTrue(topThree.zipWithNext().all { (a, b) -> a.similarityPercent >= b.similarityPercent })
         assertTrue(topThree.all { it.similarityPercent in 0..100 })
+    }
+
+    @Test
+    fun balancedAxisScoresDoNotProduceArbitraryTopThreeTypesInAllFourRelationshipAssessments() {
+        RelationshipContext.values().forEach { context ->
+            val questions = RelationshipNbtiQuestionBank.selectFresh(context, 0, emptySet(), kotlin.random.Random(777))
+            val balancedAnswers = questions.associate { it.id to 3 }
+            val result = RomanticMbtiEngine.score(balancedAnswers, questions)
+            assertTrue(result.axes.all { it.answeredCount == 4 && it.rightPercent == 50 })
+            assertTrue(RomanticMbtiEngine.topThreeTypes(result).isEmpty())
+
+            val nuance = MbtiNuanceEngine.analyze(balancedAnswers, questions)
+            assertTrue(nuance.suggestedType.all { it == '?' })
+        }
     }
 
     @Test
@@ -224,6 +376,7 @@ class RelationshipEngineTest {
         val energyAxis = report.axes.first()
 
         assertEquals("상황에 따라 달라짐", energyAxis.pattern)
+        assertEquals('?', report.suggestedType[0])
         assertTrue(energyAxis.explanation.contains("상황"))
         assertTrue(report.typeHeading.contains("이번 응답"))
         assertTrue(report.overallExplanation.contains("유연함") || report.overallExplanation.contains("출발점"))
@@ -236,6 +389,7 @@ class RelationshipEngineTest {
 
         assertTrue(report.axes.all { it.pattern == "비교적 일관된 경향" })
         assertTrue(report.axes.all { it.directionalConsistencyPercent == 100 })
+        assertTrue(report.suggestedType.none { it == '?' })
         assertTrue(report.reflectionPrompt.contains("실제 나"))
     }
 
@@ -243,6 +397,8 @@ class RelationshipEngineTest {
     fun mbtiNuanceMarksInsufficientAnswersAsProvisional() {
         val report = MbtiNuanceEngine.analyze(mapOf("ei1" to 5))
         assertEquals("응답 더 필요", report.axes.first().pattern)
+        assertEquals("????", report.suggestedType)
+        assertTrue(report.typeHeading.contains("응답 더 필요"))
         assertTrue(report.overallExplanation.contains("임시 참고값"))
     }
 
@@ -307,13 +463,20 @@ class RelationshipEngineTest {
             seen = seen + selected.map { it.id }
         }
         assertEquals(384, seen.size)
-        assertTrue(runCatching {
-            AssessmentQuestionRotation.select(0, seen, kotlin.random.Random(704))
-        }.isFailure)
+        val retake = AssessmentQuestionRotation.select(2, seen, kotlin.random.Random(704))
+        assertEquals(128, retake.size)
+        assertEquals(128, retake.map { it.id }.distinct().size)
+        assertTrue(retake.all { it.id in seen })
+        LoveDnaEngine.dimensions.forEach { dimension ->
+            assertEquals(8, retake.count { it.dimensionId == dimension.id })
+            assertEquals((0 until 8).toSet(), retake.filter {
+                it.dimensionId == dimension.id
+            }.map { it.facetIndex }.toSet())
+        }
     }
 
     @Test
-    fun relationshipNbtiQuestionPoolsSupportThreeFullLevelProgressionsPerContext() {
+    fun relationshipNbtiQuestionPoolsSupportRepeatedLevelRunsAfterFreshPoolExhaustion() {
         RelationshipContext.values().forEach { context ->
             val pool = RelationshipNbtiQuestionBank.questionsFor(context)
             var seen = emptySet<String>()
@@ -321,18 +484,22 @@ class RelationshipEngineTest {
                 val selected = RelationshipNbtiQuestionBank.selectFresh(
                     context, 1, seen, kotlin.random.Random(800 + runIndex)
                 )
-                assertEquals(48, selected.size)
-                assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
+                assertEquals(32, selected.size)
+                assertEquals(32, selected.map { it.id }.distinct().size)
+                if (runIndex < 3) {
+                    assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
+                }
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                    assertEquals(12, selected.count { it.axis == axis })
+                    assertEquals(8, selected.count { it.axis == axis })
                 }
                 seen = seen + selected.map { it.id }
             }
-            assertEquals(192, seen.size)
-            assertEquals(192, pool.size)
-            assertTrue(runCatching {
-                RelationshipNbtiQuestionBank.selectFresh(context, 1, seen, kotlin.random.Random(804))
-            }.isFailure)
+            assertEquals(96, seen.size)
+            assertEquals(96, pool.size)
+            val retake = RelationshipNbtiQuestionBank.selectFresh(context, 1, seen, kotlin.random.Random(804))
+            assertEquals(32, retake.size)
+            assertEquals(32, retake.map { it.id }.distinct().size)
+            assertTrue(retake.all { it.id in seen })
         }
     }
 

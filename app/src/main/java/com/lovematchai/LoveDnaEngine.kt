@@ -89,7 +89,7 @@ object LoveDnaEngine {
     )
 
     private val prompts = listOf(
-        "힘든 하루를 보낸 뒤 연인에게 가장 바라는 것은 무엇인가요?",
+        "내 감정이 복잡하거나 속상할 때, 나는 보통 어떻게 표현하나요?",
         "서로의 의견이 달라졌을 때 나는 보통 어떻게 하나요?",
         "연인이 나를 사랑한다고 느끼는 순간은 언제인가요?",
         "주말에 각자 시간을 보내자는 제안을 받으면 어떤가요?",
@@ -108,8 +108,8 @@ object LoveDnaEngine {
     )
 
     private val leftChoices = listOf(
-        "먼저 혼자 정리할 시간을 갖고 싶어요.", "잠시 진정한 뒤 차분히 이야기해요.",
-        "평소의 꾸준한 행동에서 사랑을 느껴요.", "각자의 시간도 충분히 존중하고 싶어요.",
+        "마음을 먼저 혼자 정리한 뒤 차분히 표현해요.", "잠시 생각한 뒤 차분히 이야기해요.",
+        "평소의 꾸준한 행동에서 사랑을 느껴요.", "함께 보내는 시간이 많을수록 좋아요.",
         "상황과 감정을 충분히 나누고 싶어요.", "변경된 이유와 서로의 사정을 이해하고 싶어요.",
         "소박하고 편안한 일상이 좋아요.", "충분히 생각하고 의견을 모으고 싶어요.",
         "현재를 잘 살아가며 자연스럽게 맞춰가요.", "둘만의 시간을 우선하고 싶어요.",
@@ -119,7 +119,7 @@ object LoveDnaEngine {
     )
     private val rightChoices = listOf(
         "바로 마음을 나누고 위로받고 싶어요.", "가능하면 그 자리에서 대화로 풀어요.",
-        "사랑한다는 말과 애정 표현을 자주 듣고 싶어요.", "함께 보내는 시간이 많을수록 좋아요.",
+        "사랑한다는 말과 애정 표현을 자주 듣고 싶어요.", "각자의 시간도 충분히 존중하고 싶어요.",
         "핵심을 분명히 말하고 해결책을 찾고 싶어요.", "서로 지킬 약속을 명확히 정하고 싶어요.",
         "기억에 남는 이벤트와 새로운 경험이 좋아요.", "방향을 정하고 빠르게 실행하고 싶어요.",
         "함께할 미래를 구체적으로 계획하고 싶어요.", "친구와 가족까지 자연스럽게 어울리고 싶어요.",
@@ -200,17 +200,19 @@ object LoveDnaEngine {
         val results = dimensions.map { dimension ->
             val related = questions.filter { it.dimensionId == dimension.id }
             val values = related.mapNotNull { question ->
-                answers.firstOrNull { it.questionId == question.id }?.value?.coerceIn(1, 5)
+                answers.firstOrNull { it.questionId == question.id }?.value?.takeIf { it in 1..5 }
             }
+            val enoughEvidence = values.size >= minOf(3, related.size)
             val percent = if (values.isEmpty()) 50 else ((values.average() - 1.0) * 25).toInt().coerceIn(0, 100)
             val tendency = when {
+                !enoughEvidence -> "답변 더 필요 · 임시 참고"
                 percent < 40 -> dimension.leftPole
                 percent > 60 -> dimension.rightPole
                 else -> "상황에 따라 균형 있게"
             }
             val facetScores = dimension.facets.mapIndexed { facetIndex, facetName ->
                 val directValue = related.firstOrNull { it.facetIndex == facetIndex }
-                    ?.let { question -> answers.firstOrNull { it.questionId == question.id }?.value?.coerceIn(1, 5) }
+                    ?.let { question -> answers.firstOrNull { it.questionId == question.id }?.value?.takeIf { it in 1..5 } }
                 val facetPercent = if (directValue == null) percent
                     else (((directValue - 1.0) * 25).toInt()).coerceIn(0, 100)
                 FacetResult(facetName, facetPercent, directValue == null)
@@ -222,7 +224,6 @@ object LoveDnaEngine {
                 else -> observedFacets.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(2)
             }
             val hasOppositeChoices = values.count { it <= 2 } >= 2 && values.count { it >= 4 } >= 2
-            val enoughEvidence = values.size >= 3
             val individualDetail = when {
                 !enoughEvidence -> "아직 이 영역의 답변이 많지 않아 현재 해석은 임시 참고로 보는 편이 좋아요."
                 hasOppositeChoices -> "특히 " + standoutFacets.joinToString("·") { it.name } +
@@ -232,24 +233,29 @@ object LoveDnaEngine {
                 else -> ""
             }
             val baseInsight = when {
+                !enoughEvidence -> "이 영역은 유효한 답변이 아직 충분하지 않아 성향을 판단하기 어려워요. 최소 3개 이상의 답변을 바탕으로 다시 확인해 주세요."
                 percent < 40 -> "당신은 ${dimension.leftPole} 쪽에서 편안함을 느끼는 경향이 있어요. 이 방식은 관계에서 자신만의 리듬과 기준을 지키는 데 도움을 줄 수 있습니다."
                 percent > 60 -> "당신은 ${dimension.rightPole} 쪽에서 편안함을 느끼는 경향이 있어요. 이 방식은 관계에서 원하는 것을 분명히 나누는 데 도움을 줄 수 있습니다."
                 else -> "당신은 한쪽으로 고정되기보다 상황과 상대에 따라 방식을 조절하는 경향을 보였어요. 유연함이 장점이지만, 때로는 자신의 진짜 선호를 확인하는 것도 중요합니다."
             }
             val insight = listOf(baseInsight, individualDetail).filter { it.isNotBlank() }.joinToString(" ")
             val need = when {
+                !enoughEvidence -> "이 영역은 아직 직접 답변이 충분하지 않아 필요한 지원이나 선호를 판단하기 어렵습니다."
                 percent < 40 -> "상대가 당신의 속도와 경계를 존중해 주면 더 편안하게 마음을 열 수 있어요."
                 percent > 60 -> "상대가 당신의 기대를 알아차릴 수 있도록 구체적으로 표현하고 반응해 주면 안정감을 느낄 수 있어요."
                 else -> "상황에 따라 무엇이 필요한지 먼저 확인하고, 그때그때 솔직하게 나누는 것이 도움이 됩니다."
             }
             val tip = when {
+                !enoughEvidence -> "이 영역의 질문에 조금 더 답한 뒤, 실제로 편안한 방식과 필요한 점을 확인해 보세요."
                 percent < 40 -> "“나는 ${dimension.leftPole} 쪽이 조금 더 편해. 그렇다고 마음이 적다는 뜻은 아니야. 내 방식도 존중해 주면 고마워.”"
                 percent > 60 -> "“나는 ${dimension.rightPole} 쪽에서 사랑을 더 잘 느껴. 가능할 때 이런 방식으로 마음을 나눠줄 수 있을까?”"
                 else -> "“상황에 따라 내가 원하는 방식이 달라질 수 있어. 먼저 서로 어떤 상태인지 물어봐 주면 좋겠어.”"
             }
             DimensionResult(dimension, percent, tendency, insight, need, tip, facetScores)
         }
-        val answeredCount = questions.count { question -> answers.any { it.questionId == question.id } }
+        val answeredCount = questions.count { question ->
+            answers.any { it.questionId == question.id && it.value in 1..5 }
+        }
         return LoveDnaReport(results, answeredCount, questions.size)
     }
 
@@ -263,25 +269,38 @@ object LoveDnaEngine {
         val comparisons = dimensions.flatMap { dimension ->
             val a = firstById[dimension.id]
             val b = secondById[dimension.id]
-            dimension.facets.mapIndexed { index, name ->
-                val firstFacet = a?.facets?.getOrNull(index)
-                val secondFacet = b?.facets?.getOrNull(index)
-                val firstScore = firstFacet?.rightPercent ?: a?.rightPercent ?: 50
-                val secondScore = secondFacet?.rightPercent ?: b?.rightPercent ?: 50
-                FacetCompatibilityResult(
-                    dimension.title, name, firstScore, secondScore,
-                    (100 - kotlin.math.abs(firstScore - secondScore)).coerceIn(0, 100),
-                    firstFacet?.isEstimated != false || secondFacet?.isEstimated != false
-                )
+            // Only compare a dimension when both people have at least one direct answer.
+            // Within a measured dimension, unasked facets may still inherit an explicitly
+            // marked estimate from the parent dimension.
+            if (a == null || b == null ||
+                a.facets.none { !it.isEstimated } || b.facets.none { !it.isEstimated }
+            ) {
+                emptyList()
+            } else {
+                dimension.facets.mapIndexed { index, name ->
+                    val firstFacet = a.facets.getOrNull(index)
+                    val secondFacet = b.facets.getOrNull(index)
+                    val firstScore = firstFacet?.rightPercent ?: a.rightPercent
+                    val secondScore = secondFacet?.rightPercent ?: b.rightPercent
+                    FacetCompatibilityResult(
+                        dimension.title, name, firstScore, secondScore,
+                        (100 - kotlin.math.abs(firstScore - secondScore)).coerceIn(0, 100),
+                        firstFacet?.isEstimated != false || secondFacet?.isEstimated != false
+                    )
+                }
             }
         }
         val average = if (comparisons.isEmpty()) 0 else comparisons.map { it.similarityPercent }.average().toInt()
         val strongest = comparisons.sortedByDescending { it.similarityPercent }.take(8)
         val differences = comparisons.sortedBy { it.similarityPercent }.take(8)
         val estimatedCount = comparisons.count { it.isEstimated }
-        val summary = "128개 세부 요소를 비교한 대화 참고 지표는 $average%입니다. " +
-            "이 중 ${estimatedCount}개는 선택한 검사 깊이에서 직접 묻지 않은 요소라 상위 영역 점수를 바탕으로 추정했습니다. " +
-            "높은 유사도는 관계의 성공을 보장하지 않으며, 차이가 큰 요소도 대화를 통해 조율할 수 있습니다."
+        val summary = if (comparisons.isEmpty()) {
+            "두 사람 모두 직접 답한 공통 영역이 없어 아직 비교할 수 없어요. 각 영역에 답한 뒤 다시 확인해 주세요."
+        } else {
+            "${comparisons.size}개 세부 요소를 비교한 대화 참고 지표는 $average%입니다. " +
+                "이 중 ${estimatedCount}개는 선택한 검사 깊이에서 직접 묻지 않은 요소라 상위 영역 점수를 바탕으로 추정했습니다. " +
+                "높은 유사도는 관계의 성공을 보장하지 않으며, 차이가 큰 요소도 대화를 통해 조율할 수 있습니다."
+        }
         return LoveDnaCompatibilityReport(comparisons, average, strongest, differences, summary)
     }
 }

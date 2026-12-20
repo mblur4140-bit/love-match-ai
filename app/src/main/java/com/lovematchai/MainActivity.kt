@@ -424,7 +424,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun LoveMatchApp(initialTab: Int = 0) {
-    AuthGate { signedInEmail, connection, onSignOut ->
+    AuthGate { signedInEmail, connection, onSignOut, onUpgrade ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 8)) }
         var isAdmin by remember { mutableStateOf(false) }
         var premiumAvailable by remember { mutableStateOf(false) }
@@ -454,6 +454,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(signedInEmail, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    if (signedInEmail == "게스트") {
+                        TextButton(onClick = onUpgrade) { Text(appText("회원 전환"), color = MaterialTheme.colorScheme.primary) }
+                    }
                     TextButton(onClick = onSignOut) { Text(appText("로그아웃"), color = MaterialTheme.colorScheme.primary) }
                 }
                 Scaffold(
@@ -485,7 +488,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
                         6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
-                        8 -> GuessOtherNbtiScreen(Modifier.padding(padding)) { selectedTab = 0 }
+                        8 -> GuessOtherNbtiScreen(connection, Modifier.padding(padding)) { selectedTab = 0 }
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                     }
                 }
@@ -1195,8 +1198,12 @@ private fun CompatibilityScreen(
     }
     val partner = partnerType.trim().uppercase()
     val validPartner = partner.matches(Regex("[EI][SN][TF][JP]"))
-    val analysis = if (validPartner && selectedNbtiQuestions.isNotEmpty() && answers.size == selectedNbtiQuestions.size) runCatching {
-        RomanticMbtiEngine.analyzeCompatibility(self.type, partner)
+    val validObservedSelf = nuance.suggestedType.matches(Regex("[EI][SN][TF][JP]"))
+    val analysis = if (
+        validPartner && validObservedSelf &&
+        selectedNbtiQuestions.isNotEmpty() && self.answeredCount == selectedNbtiQuestions.size
+    ) runCatching {
+        RomanticMbtiEngine.analyzeCompatibility(nuance.suggestedType, partner)
     }.getOrNull() else null
     val partnerLoveReport = remember(partnerDepth, partnerAnswers.toMap()) {
         if (partnerAnswers.size == partnerQuestions.size) {
@@ -1355,7 +1362,7 @@ private fun CompatibilityScreen(
             }
             Text(appText("검사 단계 선택"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("LEVEL 1 · 16문항", "LEVEL 2 · 48문항", "LEVEL 3 · 128문항").forEachIndexed { level, label ->
+                listOf("LEVEL 1 · 16문항", "LEVEL 2 · 32문항", "LEVEL 3 · 48문항").forEachIndexed { level, label ->
                     FilterChip(
                         selected = nbtiLevel == level,
                         enabled = level == 0 || level <= nbtiCompletedLevel + 1,
@@ -1463,31 +1470,43 @@ private fun CompatibilityScreen(
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text(appText("이번 응답에서 가까웠던 유형"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text(self.type, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Ink, letterSpacing = 2.sp)
-                        Text(appText("이번 응답에서 상대적으로 편안하다고 선택한 방향을 조합한 자기이해용 추정 유형입니다."), color = LoveUi.Muted, lineHeight = 21.sp, fontSize = 13.sp)
+                        Text(appText(nuance.typeHeading), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(nuance.suggestedType, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Ink, letterSpacing = 2.sp)
+                        Text(appText("이번 응답에서 확인된 방향만 표시한 자기이해용 참고 결과예요. 물음표는 아직 답변이 충분하지 않은 축입니다."), color = LoveUi.Muted, lineHeight = 21.sp, fontSize = 13.sp)
                         Divider(color = LoveUi.SurfaceTint)
                         Text(appText("나와 가까운 MBTI 유형 TOP 3"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        Text(appText("네 가지 선호 축의 응답 점수와 각 유형의 조합이 얼마나 가까운지 비교했어요. 확률이나 성격의 정확도를 뜻하지는 않습니다."), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
-                        RomanticMbtiEngine.topThreeTypes(self).forEachIndexed { rank, match ->
-                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text((rank + 1).toString() + "위  " + match.type, modifier = Modifier.weight(1f), color = if (rank == 0) Rose else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                                    Text(appText("근접도 ") + match.similarityPercent + "%", color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        if (nuance.axes.all { it.answeredCount >= 4 && kotlin.math.abs(it.rightPercent - 50) > 7 }) {
+                            Text(appText("네 가지 선호 축에서 각각 구분 가능한 응답 경향이 확인되어 유형 조합의 근접도를 비교했어요. 확률이나 성격의 정확도를 뜻하지는 않습니다."), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
+                            RomanticMbtiEngine.topThreeTypes(self).forEachIndexed { rank, match ->
+                                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text((rank + 1).toString() + "위  " + match.type, modifier = Modifier.weight(1f), color = if (rank == 0) Rose else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                                        Text(appText("근접도 ") + match.similarityPercent + "%", color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    }
+                                    LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (rank == 0) Rose else Color(0xFFB99BC8), trackColor = Color(0xFFF5EAF0))
+                                    Text(appText(match.description), color = LoveUi.MutedStrong, fontSize = 11.sp)
                                 }
-                                LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (rank == 0) Rose else Color(0xFFB99BC8), trackColor = Color(0xFFF5EAF0))
-                                Text(appText(match.description), color = LoveUi.MutedStrong, fontSize = 11.sp)
                             }
+                        } else {
+                            Text(appText("네 가지 축의 응답 수가 충분하고 각 축에서 구분 가능한 경향이 확인되면 TOP 3를 보여드릴게요. 균형에 가깝거나 답변이 엇갈리는 축은 임의의 글자로 채우지 않겠습니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
                         }
                         Divider(color = LoveUi.SurfaceTint)
                         Text(appText("나의 관계 선호 네 가지 축"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        self.axes.forEach { axis ->
+                        nuance.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(appText(axis.axis), modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    Text(appText("${axis.preference} · ${axis.rightPercent}%"), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(axis.axisLabel, modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        appText(if (axis.answeredCount < 4) "응답 더 필요 · ${axis.answeredCount}개" else "${axis.preferredCode} · ${axis.rightPercent}%"),
+                                        color = LoveUi.RoseAccent,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
-                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
+                                if (axis.answeredCount >= 4) {
+                                    LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
+                                }
+                                Text(appText(axis.explanation), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
                             }
                         }
                     }
@@ -1647,18 +1666,27 @@ private fun CompatibilityScreen(
                                 }
                             }
                             contextCompatibility?.let { report ->
-                                Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(appText("관계 성향 조율 지수 · ${report.context.label}"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
                                 Text(appText("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}"), color = LoveUi.MutedSoft, fontSize = 11.sp)
                                 Text(appText(report.summary), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
-                                Text(appText("비슷한 경향"), color = Ink, fontWeight = FontWeight.Bold)
-                                report.strongestAlignment.forEach { fit ->
-                                    Text(appText("• ${fit.title} · ${fit.alignmentPercent}%"), color = Ink, fontSize = 12.sp)
-                                }
-                                Text(appText("대화로 조율할 부분"), color = Ink, fontWeight = FontWeight.Bold)
-                                report.areasToDiscuss.forEach { fit ->
-                                    Text(appText("• ${fit.title} · ${fit.alignmentPercent}% — ${fit.conversationPrompt}"), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                if (report.dimensions.isEmpty()) {
+                                    Text(
+                                        appText("아직 비교할 수 있는 공통 응답이 없어요. 두 사람이 해당 영역에 직접 답하면 점수 대신 실제 응답을 바탕으로 비교 내용을 보여드릴게요."),
+                                        color = LoveUi.Muted,
+                                        fontSize = 12.sp,
+                                        lineHeight = 19.sp
+                                    )
+                                } else {
+                                    Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                                    LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
+                                    Text(appText("비슷한 경향"), color = Ink, fontWeight = FontWeight.Bold)
+                                    report.strongestAlignment.forEach { fit ->
+                                        Text(appText("• ${fit.title} · ${fit.alignmentPercent}%"), color = Ink, fontSize = 12.sp)
+                                    }
+                                    Text(appText("대화로 조율할 부분"), color = Ink, fontWeight = FontWeight.Bold)
+                                    report.areasToDiscuss.forEach { fit ->
+                                        Text(appText("• ${fit.title} · ${fit.alignmentPercent}% — ${fit.conversationPrompt}"), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                    }
                                 }
                                 Text(report.interpretationNote, color = Color(0xFF8A7885), fontSize = 10.sp, lineHeight = 16.sp)
                             }

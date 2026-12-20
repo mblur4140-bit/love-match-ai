@@ -96,6 +96,7 @@ internal val AuthAnonKey = stringPreferencesKey("supabase_anon_key")
 internal val AuthAccessKey = stringPreferencesKey("access_token")
 private val AuthRefreshKey = stringPreferencesKey("refresh_token")
 internal val AuthEmailKey = stringPreferencesKey("email")
+private val AuthPendingUpgradeEmailKey = stringPreferencesKey("pending_upgrade_email")
 
 private data class AuthSession(val accessToken: String, val refreshToken: String, val email: String)
 
@@ -158,6 +159,63 @@ private object SupabaseAuth {
         return AuthSession(access, json.optString("refresh_token"), "게스트")
     }
 
+
+    suspend fun updateAnonymousEmail(url: String, key: String, accessToken: String, email: String): JSONObject =
+        updateAuthenticatedUser(url, key, accessToken, JSONObject().put("email", email.trim()))
+
+    suspend fun setAnonymousPassword(url: String, key: String, accessToken: String, password: String): JSONObject =
+        updateAuthenticatedUser(url, key, accessToken, JSONObject().put("password", password))
+
+    private suspend fun updateAuthenticatedUser(url: String, key: String, accessToken: String, body: JSONObject): JSONObject =
+        withContext(Dispatchers.IO) {
+            val http = (URL(url.trimEnd('/') + "/auth/v1/user").openConnection() as HttpURLConnection).apply {
+                requestMethod = "PUT"
+                connectTimeout = 15000
+                readTimeout = 15000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("apikey", key)
+                setRequestProperty("Authorization", "Bearer $accessToken")
+            }
+            try {
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = if (response.isBlank()) JSONObject() else JSONObject(response)
+                if (code !in 200..299) {
+                    val detail = json.optString("msg").ifBlank { json.optString("message").ifBlank { json.optString("error_description").ifBlank { json.optString("error") } } }
+                    val lower = detail.lowercase()
+                    val safeMessage = when {
+                        "already registered" in lower || "already been registered" in lower ||
+                            "user already exists" in lower || "email_exists" in lower ->
+                            "이 이메일은 이미 다른 계정에서 사용 중입니다. 기존 계정에 로그인해 주세요. 두 계정의 기록은 자동으로 합쳐지지 않습니다."
+                        "invalid email" in lower || ("email address" in lower && "invalid" in lower) ->
+                            "올바른 이메일 주소를 입력해 주세요."
+                        else -> detail.ifBlank { "계정 전환을 완료하지 못했습니다. 입력과 인증 상태를 확인해 주세요." }
+                    }
+                    throw IllegalStateException(safeMessage)
+                }
+                json
+            } finally { http.disconnect() }
+        }
+
+    suspend fun isEmailConfirmed(url: String, key: String, accessToken: String, expectedEmail: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val http = (URL(url.trimEnd('/') + "/auth/v1/user").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 12000
+                readTimeout = 12000
+                setRequestProperty("apikey", key)
+                setRequestProperty("Authorization", "Bearer $accessToken")
+            }
+            try {
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("이메일 인증 상태를 확인하지 못했습니다. ($code)")
+                val user = JSONObject(response)
+                user.optString("email_confirmed_at").isNotBlank() && user.optString("email").equals(expectedEmail.trim(), ignoreCase = true)
+            } finally { http.disconnect() }
+        }
     suspend fun countryServiceStatus(url: String, key: String, countryCode: String): JSONObject =
         withContext(Dispatchers.IO) {
             val http = (URL(url.trimEnd('/') + "/rest/v1/rpc/get_country_service_status").openConnection() as HttpURLConnection).apply {
@@ -257,7 +315,7 @@ private object SupabaseAuth {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit) -> Unit) {
+fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit, onUpgrade: () -> Unit) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val scope = rememberCoroutineScope()
@@ -306,6 +364,10 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var accessToken by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
+    var showUpgradeDialog by remember { mutableStateOf(false) }
+    var upgradeEmail by remember { mutableStateOf("") }
+    var upgradePassword by remember { mutableStateOf("") }
+    var upgradeEmailConfirmed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf("login") }
     var countryServiceLoaded by remember { mutableStateOf(false) }
@@ -327,6 +389,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 it.remove(AuthAccessKey)
                 it.remove(AuthRefreshKey)
                 it.remove(AuthEmailKey)
+                it.remove(AuthPendingUpgradeEmailKey)
             }
         }
         if (!savedAccess.isNullOrBlank() && !savedRefresh.isNullOrBlank() &&
@@ -334,18 +397,26 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         ) {
             try {
                 val refreshed = SupabaseAuth.refresh(baseUrl, anonKey, savedRefresh)
+                val pendingUpgradeEmail = saved[AuthPendingUpgradeEmailKey].orEmpty()
+                val emailUpgradeStillPending = pendingUpgradeEmail.isNotBlank() &&
+                    refreshed.email.equals(pendingUpgradeEmail, ignoreCase = true)
                 context.authDataStore.edit {
                     it[AuthAccessKey] = refreshed.accessToken
                     it[AuthRefreshKey] = refreshed.refreshToken
-                    if (refreshed.email.isNotBlank()) it[AuthEmailKey] = refreshed.email
+                    // Keep the guest entry point visible until the password step is completed.
+                    // Otherwise a verified email could hide the upgrade flow after an app restart.
+                    if (refreshed.email.isNotBlank() && !emailUpgradeStillPending) {
+                        it[AuthEmailKey] = refreshed.email
+                    }
                 }
                 accessToken = refreshed.accessToken
-                if (refreshed.email.isNotBlank()) email = refreshed.email
+                if (refreshed.email.isNotBlank() && !emailUpgradeStillPending) email = refreshed.email
             } catch (_: Exception) {
                 context.authDataStore.edit {
                     it.remove(AuthAccessKey)
                     it.remove(AuthRefreshKey)
                     it.remove(AuthEmailKey)
+                    it.remove(AuthPendingUpgradeEmailKey)
                 }
                 accessToken = null
             }
@@ -414,6 +485,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 it.remove(AuthAccessKey)
                 it.remove(AuthRefreshKey)
                 it.remove(AuthEmailKey)
+                it.remove(AuthPendingUpgradeEmailKey)
             }
             accessToken = null
             countryServiceLoaded = false
@@ -431,7 +503,92 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     } else if (!accessToken.isNullOrBlank()) {
         val connection = SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty())
         Box(Modifier.fillMaxSize()) {
-            content(email, connection, ::signOut)
+            content(email, connection, ::signOut) { upgradePassword = ""; upgradeEmailConfirmed = false; scope.launch { upgradeEmail = context.authDataStore.data.first()[AuthPendingUpgradeEmailKey].orEmpty(); showUpgradeDialog = true } }
+            if (showUpgradeDialog) {
+                AlertDialog(
+                    onDismissRequest = { if (!busy) showUpgradeDialog = false },
+                    title = { Text(appText("게스트 계정을 일반회원으로 전환")) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text(appText("기존 게스트 계정의 ID를 유지합니다. 이메일 인증을 먼저 마친 뒤 비밀번호를 설정하면 검사 기록과 진행 중인 데이터가 이어집니다."))
+                            OutlinedTextField(
+                                value = upgradeEmail,
+                                onValueChange = { if (!upgradeEmailConfirmed) upgradeEmail = it.take(254) },
+                                label = { Text(appText("이메일")) },
+                                singleLine = true,
+                                enabled = !upgradeEmailConfirmed,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            if (upgradeEmailConfirmed) {
+                                OutlinedTextField(
+                                    value = upgradePassword,
+                                    onValueChange = { upgradePassword = it.take(128) },
+                                    label = { Text(appText("새 비밀번호 (8자 이상)")) },
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            } else {
+                                Text(appText("1단계: 인증 메일의 링크를 누른 뒤 앱으로 돌아와 이메일 인증을 확인해 주세요. 인증이 확인되면 비밀번호 설정이 열립니다."), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            enabled = !busy && (if (upgradeEmailConfirmed) upgradePassword.length >= 8 else upgradeEmail.contains("@")),
+                            onClick = {
+                                busy = true
+                                scope.launch {
+                                    try {
+                                        val active = accessToken ?: throw IllegalStateException("로그인 세션이 만료되었습니다.")
+                                        if (!upgradeEmailConfirmed) {
+                                            // Persist the recovery marker first. If the app is closed while
+                                            // the network request is running, the guest can resume safely.
+                                            context.authDataStore.edit { it[AuthPendingUpgradeEmailKey] = upgradeEmail.trim() }
+                                            SupabaseAuth.updateAnonymousEmail(baseUrl, anonKey, active, upgradeEmail)
+                                            message = appText("인증 메일을 요청했습니다. 메일의 인증 링크를 누른 뒤 앱으로 돌아와 이메일 인증을 확인해 주세요.")
+                                        } else {
+                                            SupabaseAuth.setAnonymousPassword(baseUrl, anonKey, active, upgradePassword)
+                                            // Do not clear the recovery marker or relabel the account until
+                                            // the server confirms the verified email on the same session.
+                                            val confirmed = SupabaseAuth.isEmailConfirmed(baseUrl, anonKey, active, upgradeEmail)
+                                            if (!confirmed) throw IllegalStateException("비밀번호는 저장했지만 계정 인증 상태를 아직 확인하지 못했습니다. 다시 확인해 주세요.")
+                                            context.authDataStore.edit {
+                                                it[AuthEmailKey] = upgradeEmail.trim()
+                                                it.remove(AuthPendingUpgradeEmailKey)
+                                            }
+                                            email = upgradeEmail.trim()
+                                            upgradePassword = ""
+                                            showUpgradeDialog = false
+                                            message = appText("기존 계정을 유지한 채 일반회원 전환을 완료했습니다.")
+                                        }
+                                    } catch (error: Exception) {
+                                        message = appText(error.message ?: "회원 전환을 완료하지 못했습니다.")
+                                    } finally { busy = false }
+                                }
+                            }
+                        ) { Text(appText(if (upgradeEmailConfirmed) "비밀번호 설정하고 전환 완료" else "인증 메일 보내기")) }
+                        if (!upgradeEmailConfirmed && upgradeEmail.isNotBlank()) {
+                            TextButton(enabled = !busy, onClick = {
+                                busy = true
+                                scope.launch {
+                                    try {
+                                        val active = accessToken ?: throw IllegalStateException("로그인 세션이 만료되었습니다.")
+                                        upgradeEmailConfirmed = SupabaseAuth.isEmailConfirmed(baseUrl, anonKey, active, upgradeEmail)
+                                        message = appText(if (upgradeEmailConfirmed) "이메일 인증이 확인되었습니다. 이제 비밀번호를 설정해 주세요." else "아직 이메일 인증이 확인되지 않았습니다. 메일의 링크를 먼저 눌러 주세요.")
+                                    } catch (error: Exception) {
+                                        message = appText(error.message ?: "이메일 인증 상태를 확인하지 못했습니다.")
+                                    } finally { busy = false }
+                                }
+                            }) { Text(appText("이메일 인증 확인")) }
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(enabled = !busy, onClick = { showUpgradeDialog = false }) { Text(appText("나중에")) }
+                    }
+                )
+            }
             if (needsBirthDate) {
                 AlertDialog(
                     onDismissRequest = { },
