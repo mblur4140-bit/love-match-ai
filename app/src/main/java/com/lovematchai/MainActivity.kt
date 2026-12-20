@@ -564,18 +564,21 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         }
                     }
                 ) { padding ->
-                    when (selectedTab) {
-                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
-                        1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context -> playGameSound(); selectedRelationshipContextName = context.name; selectedTab = 2 })
-                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
-                        3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
-                        4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
-                        5 -> AnnouncementScreen(connection, Modifier.padding(padding))
-                        6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
-                        7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
-                        8 -> GuessOtherNbtiScreen(Modifier.padding(padding)) { selectedTab = 0 }
-                        9 -> AttendanceEventScreen(Modifier.padding(padding), connection)
-                        else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
+                    Box(Modifier.padding(padding).fillMaxSize()) {
+                        FantasyStorybookBackdrop(Modifier.matchParentSize())
+                        when (selectedTab) {
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
+                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context -> playGameSound(); selectedRelationshipContextName = context.name; selectedTab = 2 })
+                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
+                            3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
+                            4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
+                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
+                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize()) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
+                            9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
+                            else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
+                        }
                     }
                 }
             }
@@ -631,7 +634,6 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
     var attendanceRewardOpened by rememberSaveable { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 30.dp),
@@ -2473,7 +2475,6 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
     val glow by transition.animateFloat(0.25f, 0.95f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "glow")
     val drift by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "drift")
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val fireflies = listOf(
                 Offset(size.width*.08f,size.height*(.16f+drift*.035f)), Offset(size.width*.19f,size.height*(.37f-drift*.025f)),
