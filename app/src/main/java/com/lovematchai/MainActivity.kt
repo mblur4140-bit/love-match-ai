@@ -517,7 +517,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 Spacer(Modifier.width(11.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(appText("LOVE MATCH AI"), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                    Text(appText("마음을 이해하는 관계의 시작"), color = Color(0xFF8A7D88), fontSize = 11.sp)
+                    Text(appText("마음을 이해하는 관계의 시작"), color = LoveUi.Muted, fontSize = 11.sp)
                 }
             }
         }
@@ -536,8 +536,8 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                     )
                     .padding(20.dp)
             ) {
-                Text(appText("✦"), modifier = Modifier.align(Alignment.TopEnd), color = Color(0xFFB58DBB), fontSize = 25.sp)
-                Text(appText("♡"), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp), color = Color(0xFFE7A2B8), fontSize = 54.sp)
+                Text(appText("✦"), modifier = Modifier.align(Alignment.TopEnd), color = LoveUi.LavenderAccent, fontSize = 25.sp)
+                Text(appText("♡"), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp), color = LoveUi.RoseAccent, fontSize = 54.sp)
                 Column(
                     Modifier.fillMaxWidth(0.88f),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -561,18 +561,18 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         }
         item {
             Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF2EFFA)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE4DDF1))) {
+                colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("MY RELATIONSHIP NETWORK"), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
                     Text(appText("나의 관계망"), color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(appText("친구 · 가족 · 직장 동료. 내 주변의 소중한 관계를 이해하고 더 좋은 소통 방법을 찾아보세요."), color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
+                    Text(appText("친구 · 가족 · 직장 동료. 내 주변의 소중한 관계를 이해하고 더 좋은 소통 방법을 찾아보세요."), color = LoveUi.Muted, fontSize = 13.sp, lineHeight = 20.sp)
                     Text(appText("관계망 살펴보기  →"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                 }
             }
         }
         if (AppFeatureFlags.romanticDiscoveryAvailable && seekingRomantic) item {
-            Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5))) {
+            Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft)) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("♡"), fontSize = 25.sp, color = Rose)
                     Spacer(Modifier.width(10.dp))
@@ -590,7 +590,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF3D5E1))
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
             ) {
                 Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(54.dp).background(Color.White, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
@@ -608,13 +608,13 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(appText("LOVE MATCH AI가 함께하는 관계의 여정"), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                FeatureCard("✧", "자기이해", "CORE DNA와 관계별 NBTI로 나의 감정과 소통 방식을 발견합니다.", Color(0xFFFFF0F4))
-                FeatureCard("♡", "관계 이해", "연인·친구·가족·직장동료와의 차이와 공통점을 살펴봅니다.", Color(0xFFF1EDFA))
-                FeatureCard("✉", "관계 성장", "결과 공유, 대화 코칭, 성장 기록으로 실제 관계의 변화를 돕습니다.", Color(0xFFFFF3EA))
+                FeatureCard("✧", "자기이해", "CORE DNA와 관계별 NBTI로 나의 감정과 소통 방식을 발견합니다.", LoveUi.RoseSoft)
+                FeatureCard("♡", "관계 이해", "연인·친구·가족·직장동료와의 차이와 공통점을 살펴봅니다.", LoveUi.Lavender)
+                FeatureCard("✉", "관계 성장", "결과 공유, 대화 코칭, 성장 기록으로 실제 관계의 변화를 돕습니다.", LoveUi.SurfaceSoft)
             }
         }
         if (showPremium) item {
-            Card(onClick = onPremium, colors = CardDefaults.cardColors(containerColor = Color.White),
+            Card(onClick = onPremium, colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                 shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(46.dp).background(LoveUi.RoseSoft, RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
@@ -630,7 +630,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             }
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(20.dp)) {
+            Surface(color = LoveUi.Surface, shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("오늘도 마음을 살펴보는 하루 💗"), color = Ink, fontWeight = FontWeight.Bold)
                     Text(appText(attendanceMessage), color = LoveUi.Muted, fontSize = 12.sp)
@@ -653,7 +653,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             }
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+            Surface(color = LoveUi.Surface, shape = RoundedCornerShape(18.dp)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("🫶"), fontSize = 22.sp)
                     Spacer(Modifier.width(10.dp))
