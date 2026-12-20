@@ -53,10 +53,12 @@ data class GuessAxisResult(
     val leftPole: String,
     val rightPole: String,
     val rightPercent: Int,
-    val interpretation: String
+    val interpretation: String,
+    val observedCount: Int
 )
 
 data class GuessNbtiResult(
+    val relationship: GuessRelationship,
     val likelyType: String,
     val alternatives: List<String>,
     val axes: List<GuessAxisResult>,
@@ -135,7 +137,7 @@ object GuessOtherNbtiEngine {
         }.shuffled()
     }
 
-    fun infer(answers: Map<String, Int>): GuessNbtiResult {
+    fun infer(answers: Map<String, Int>, relationship: GuessRelationship = GuessRelationship.CRUSH): GuessNbtiResult {
         require(answers.values.all { it == UNKNOWN_ANSWER || it in 0..3 }) { "응답 값이 올바르지 않습니다." }
         val byId = allQuestions.associateBy { it.id }
         require(answers.keys.all { it in byId }) { "질문 데이터가 올바르지 않습니다." }
@@ -157,7 +159,8 @@ object GuessOtherNbtiEngine {
                     right >= 60 -> "${axis.third} 쪽 응답이 상대적으로 많았어요."
                     right <= 40 -> "${axis.second} 쪽 응답이 상대적으로 많았어요."
                     else -> "두 방향이 섞여 있어 한쪽으로 단정하기 어려워요."
-                }
+                },
+                observedCount = values.size
             )
         }
         val type = axisResults.mapIndexed { index, result ->
@@ -184,29 +187,55 @@ object GuessOtherNbtiEngine {
                 String(chars)
             } else type
         }.filter { it != type }.distinct().take(2)
-        val summary = if (ambiguous >= 2) {
+        val contextSummary = when (relationship) {
+            GuessRelationship.CRUSH -> "호감 있는 사람과의 관계에서는 연락 빈도나 표현 방식 하나만으로 마음을 단정하지 말고, 서로 편안한 속도를 직접 확인해 보세요."
+            GuessRelationship.ROMANTIC -> "연인 관계에서는 애정 표현과 갈등을 푸는 방식이 상황에 따라 달라질 수 있어요. 서로 원하는 방식을 대화로 확인해 보세요."
+            GuessRelationship.FRIEND -> "친구 관계에서는 함께하는 시간뿐 아니라 각자의 생활 리듬과 연락 방식도 존중하는 것이 중요해요."
+            GuessRelationship.WORKPLACE -> "직장 관계에서는 성향 추측보다 업무 역할, 합의된 기준, 명확한 의사소통을 우선해 해석해 주세요."
+            GuessRelationship.FAMILY -> "가족 관계에서는 오래된 역할이나 기대가 현재의 모습과 다를 수 있어요. 추측보다 당사자의 현재 필요를 물어보는 것이 좋아요."
+        }
+        val summary = (if (ambiguous >= 2) {
             "관찰한 모습에서 여러 성향이 함께 보여요. 지금은 하나의 유형보다 상황에 따라 달라지는 모습을 살펴보는 편이 더 정확해요."
         } else {
             "현재 관찰에서는 ${type}에 가까운 단서가 상대적으로 많았어요. 다만 이 코드는 확정 결과가 아니라 대화를 위한 임시 가설이에요."
+        }) + " " + contextSummary
+        val prompts = when (relationship) {
+            GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> listOf(
+                "서로 애정을 표현받는다고 느끼는 방식은 어떤 거야?",
+                "연락이나 함께 보내는 시간은 어느 정도가 서로 편안해?",
+                "서운한 일이 생기면 바로 이야기하는 편이 좋아, 시간을 두는 편이 좋아?"
+            )
+            GuessRelationship.FRIEND -> listOf(
+                "친구 사이에서 연락과 만남은 어느 정도가 편안해?",
+                "힘든 일이 있을 때 조언과 공감 중 무엇이 더 도움이 돼?",
+                "서로 바쁜 시기에는 우정을 어떻게 이어가면 좋을까?"
+            )
+            GuessRelationship.WORKPLACE -> listOf(
+                "업무 요청을 받을 때 원하는 정보와 마감 기준은 무엇이야?",
+                "의견이 다를 때 어떤 방식으로 논의하면 가장 효율적일까?",
+                "집중을 위해 서로 존중해야 할 업무 시간이나 방식이 있을까?"
+            )
+            GuessRelationship.FAMILY -> listOf(
+                "가족에게 도움을 받을 때 어떤 방식이 가장 편안해?",
+                "개인 시간과 가족이 함께하는 시간의 균형은 어떻게 생각해?",
+                "가족 안에서 서로 지켜주었으면 하는 경계나 약속이 있을까?"
+            )
         }
         return GuessNbtiResult(
+            relationship = relationship,
             likelyType = type,
             alternatives = alternatives,
             axes = axisResults,
             answeredCount = observedAnswers.size,
             coverage = confidence,
             summary = summary,
-            conversationPrompts = listOf(
-                "혼자 쉬는 시간과 사람들과 보내는 시간 중 요즘 더 필요한 건 어느 쪽이야?",
-                "무언가를 결정할 때 가장 중요하게 생각하는 기준은 뭐야?",
-                "계획이 바뀌면 어떤 점이 가장 불편하거나 오히려 즐거워?"
-            )
+            conversationPrompts = prompts
         )
     }
 }
 
 @Composable
-fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
+fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit) {
     val context = LocalContext.current
     var relationship by rememberSaveable { mutableStateOf(GuessRelationship.CRUSH.name) }
     val selectedContext = GuessRelationship.valueOf(relationship)
@@ -305,7 +334,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     Button(
                         onClick = {
                             if (answers.values.count { it in 0..3 } >= 8 && coversAllAxes) {
-                                result = GuessOtherNbtiEngine.infer(answers.toMap())
+                                result = GuessOtherNbtiEngine.infer(answers.toMap(), selectedContext)
                                 val key = "seen_${selectedContext.name}"
                                 val observedIds = answers.filterValues { it in 0..3 }.keys
                                 val merged = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet().apply { addAll(observedIds) }
@@ -319,13 +348,13 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(appText("가장 가까운 관찰 추측"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
+                        Text(appText("${completed.relationship.label} · 관찰 기반 추정"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
                         Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
                         Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
                         Text(completed.coverage, color = Color(0xFF8A6A7D), fontSize = 12.sp)
                         completed.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(appText(axis.label), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(appText(axis.label + " · 관찰 ${axis.observedCount}개"), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
                                 Text(appText("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}"), color = Color(0xFF766B79), fontSize = 11.sp)
                             }
@@ -336,6 +365,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         completed.conversationPrompts.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
                     }
                 }
+                ProfessionalReportOverviewCard(ProfessionalAssessmentReportEngine.createObservedGuess(completed), connection)
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
