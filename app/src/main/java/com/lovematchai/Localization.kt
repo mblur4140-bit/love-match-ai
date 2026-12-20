@@ -46,6 +46,7 @@ internal object AppLanguage {
 private val english = mapOf(
     "연결 요청을 보냈어요" to "Connection request sent",
     "회원" to "Member",
+    "잘 모르겠어요 · 추측하지 않을게요" to "I don’t know · I won’t guess",
     "상대방의 공유 수락을 기다리는 중입니다." to "Waiting for the other person to approve sharing.",
     "나만 보기" to "Private",
     "공유 수락 대기" to "Awaiting sharing approval",
@@ -789,6 +790,7 @@ private val japanese = mapOf(
     "연결 요청을 보냈어요" to "つながりリクエストを送信しました",
     "상대방의 수락을 기다리고 있어요" to "相手の承認を待っています",
     "회원" to "メンバー",
+    "잘 모르겠어요 · 추측하지 않을게요" to "わかりません・推測しません",
     "상대방의 공유 수락을 기다리는 중입니다." to "相手が共有を承認するのを待っています。",
     "나만 보기" to "自分のみ",
     "공유 수락 대기" to "共有の承認待ち",
@@ -888,6 +890,7 @@ private val traditionalChinese = mapOf(
     "연결 요청을 보냈어요" to "已送出連結邀請",
     "상대방의 수락을 기다리고 있어요" to "正在等待對方接受",
     "회원" to "會員",
+    "잘 모르겠어요 · 추측하지 않을게요" to "不確定・不猜測",
     "상대방의 공유 수락을 기다리는 중입니다." to "正在等待對方同意分享。",
     "나만 보기" to "僅自己可見",
     "공유 수락 대기" to "等待同意分享",
@@ -982,9 +985,20 @@ private val traditionalChinese = mapOf(
 
 internal fun appText(source: String): String {
     val count = source.filter { it.isDigit() }
+    val unknownSummary = Regex("^답변 ([0-9]+)개 · 잘 모르겠어요 ([0-9]+)개 \\(점수 계산 제외\\)$").matchEntire(source)
     val progress = Regex("^질문 ([0-9]+) / ([0-9]+) · 답변 ([0-9]+)개$").matchEntire(source)
     val adCount = Regex("^오늘 광고 ([0-9]+)/([0-9]+)회$").matchEntire(source)
     val adEarn = Regex("^광고를 시청하면 ([0-9]+)P가 적립됩니다\\.$").matchEntire(source)
+    if (unknownSummary != null) {
+        val answered = unknownSummary.groupValues[1]
+        val unknown = unknownSummary.groupValues[2]
+        return when (AppLanguage.language) {
+            "en" -> "Answered: $answered · Unsure: $unknown (excluded from scoring)"
+            "ja" -> "回答 $answered 件 · わからない $unknown 件（採点対象外）"
+            "zh" -> "已回答 $answered 題 · 不確定 $unknown 題（不納入計分）"
+            else -> source
+        }
+    }
     if (adCount != null) {
         val watched = adCount.groupValues[1]
         val limit = adCount.groupValues[2]
