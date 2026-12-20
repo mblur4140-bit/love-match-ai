@@ -381,7 +381,7 @@ fun CloudProfileSyncCard(
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text(if (photoUri.isNullOrBlank()) "사진을 선택하면 서버 업로드 가능" else "300KB 사진을 서버에 업로드") }
+            ) { Text(appText(if (photoUri.isNullOrBlank()) "사진을 선택하면 서버 업로드 가능" else "300KB 사진을 서버에 업로드")) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     enabled = !busy,
