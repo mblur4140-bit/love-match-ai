@@ -97,10 +97,10 @@ object ObservedNbtiCompatibilityEngine {
         }
         val shared = axes.count { it.sameDirection }
         val summary = when (context) {
-            RelationshipContext.ROMANTIC -> "네 가지 성향 축 중 $shared개 방향이 같게 나타났어요. 이는 관계의 성공 가능성이나 애정의 크기가 아니라, 자기 응답과 관찰 추측에서 나타난 방향의 비교입니다."
-            RelationshipContext.FRIENDSHIP -> "네 가지 성향 축 중 $shared개 방향이 같게 나타났어요. 우정의 깊이를 평가하는 점수가 아니라, 함께 지낼 때 이야기해 볼 선호 차이를 찾는 참고 자료예요."
-            RelationshipContext.WORKPLACE -> "네 가지 성향 축 중 $shared개 방향이 같게 나타났어요. 업무 능력이나 성과를 뜻하지 않으며, 소통과 협업 방식을 논의하기 위한 단서입니다."
-            RelationshipContext.FAMILY -> "네 가지 성향 축 중 $shared개 방향이 같게 나타났어요. 가족 관계의 좋고 나쁨을 판단하지 않으며, 서로의 필요와 경계를 대화로 확인하기 위한 자료예요."
+            RelationshipContext.ROMANTIC -> "네 가지 성향 축 중 ${shared}개 방향이 같게 나타났어요. 이는 관계의 성공 가능성이나 애정의 크기가 아니라, 자기 응답과 관찰 추측에서 나타난 방향의 비교입니다."
+            RelationshipContext.FRIENDSHIP -> "네 가지 성향 축 중 ${shared}개 방향이 같게 나타났어요. 우정의 깊이를 평가하는 점수가 아니라, 함께 지낼 때 이야기해 볼 선호 차이를 찾는 참고 자료예요."
+            RelationshipContext.WORKPLACE -> "네 가지 성향 축 중 ${shared}개 방향이 같게 나타났어요. 업무 능력이나 성과를 뜻하지 않으며, 소통과 협업 방식을 논의하기 위한 단서입니다."
+            RelationshipContext.FAMILY -> "네 가지 성향 축 중 ${shared}개 방향이 같게 나타났어요. 가족 관계의 좋고 나쁨을 판단하지 않으며, 서로의 필요와 경계를 대화로 확인하기 위한 자료예요."
         }
         val evidence = "나의 유형은 해당 관계 검사의 자기 응답에서 계산했습니다. 상대방 유형은 관찰 응답 ${observed.answeredCount}개를 바탕으로 한 추측이며, ‘잘 모르겠어요’ ${observed.unknownCount}개는 계산에서 제외했습니다. 상대방이 직접 응시한 결과가 아닙니다. ${observed.coverage}"
         return ObservedNbtiCompatibilityReport(context, self, other, shared, axes, summary, evidence)
