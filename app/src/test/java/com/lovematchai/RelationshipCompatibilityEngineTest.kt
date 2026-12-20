@@ -63,7 +63,7 @@ class RelationshipCompatibilityEngineTest {
             RelationshipCompatibilityEngine.analyze(report, report, context)
                 .dimensions.associate { it.dimensionId to it.conversationPrompt }
         }
-        listOf("conflict", "communication", "trust", "care", "independence").forEach { dimension ->
+        LoveDnaEngine.dimensions.map { it.id }.forEach { dimension ->
             assertEquals(
                 "관계 맥락별 대화 질문은 구분되어야 합니다: $dimension",
                 4,
