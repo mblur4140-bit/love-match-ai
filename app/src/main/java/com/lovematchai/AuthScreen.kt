@@ -449,11 +449,13 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     fun storeSession(session: AuthSession) {
         scope.launch {
             val nextUserId = SupabaseAuth.userIdFromToken(session.accessToken)
+            var pendingUpgradeBelongsToAnotherUser = false
             context.authDataStore.edit {
                 val pendingUserId = it[AuthPendingUpgradeUserIdKey].orEmpty()
                 if (pendingUserId.isNotBlank() && pendingUserId != nextUserId) {
                     it.remove(AuthPendingUpgradeEmailKey)
                     it.remove(AuthPendingUpgradeUserIdKey)
+                    pendingUpgradeBelongsToAnotherUser = true
                 }
                 it[AuthUrlKey] = baseUrl
                 it[AuthAnonKey] = anonKey
@@ -461,6 +463,14 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 it[AuthRefreshKey] = session.refreshToken
                 it[AuthEmailKey] = session.email
             }
+            if (pendingUpgradeBelongsToAnotherUser) {
+                pendingUpgradeEmail = ""
+                pendingUpgradeUserId = ""
+                upgradeEmail = ""
+                upgradePassword = ""
+                upgradeDialogOpen = false
+            }
+            guestUpgradeCompleted = false
             email = session.email
             accessToken = session.accessToken
             password = ""
@@ -513,7 +523,15 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 it.remove(AuthAccessKey)
                 it.remove(AuthRefreshKey)
                 it.remove(AuthEmailKey)
+                it.remove(AuthPendingUpgradeEmailKey)
+                it.remove(AuthPendingUpgradeUserIdKey)
             }
+            pendingUpgradeEmail = ""
+            pendingUpgradeUserId = ""
+            upgradeEmail = ""
+            upgradePassword = ""
+            upgradeDialogOpen = false
+            guestUpgradeCompleted = false
             accessToken = null
             countryServiceLoaded = false
             countryServiceAvailable = false
