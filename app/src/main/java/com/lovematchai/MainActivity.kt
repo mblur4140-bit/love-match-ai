@@ -1392,6 +1392,17 @@ private fun CompatibilityScreen(
                     Text(appText("→"), color = Rose, fontWeight = FontWeight.Bold)
                 }
             }
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(appText("💞 두 사람의 공동 궁합 분석"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text(appText("나의 관계별 검사와 상대방의 직접 응답을 함께 비교해요. 서로의 성향이 비슷한 부분과 조율이 필요한 부분, 실제 대화 방법까지 살펴볼 수 있어요."), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    Text(appText("아래 ‘상대방 LOVE DNA 검사’에서 상대방이 동의한 상태로 직접 응답한 내용을 입력하면 공동 분석이 만들어집니다. 현재는 같은 기기에서 응답을 입력하는 방식이며, 상대 계정의 검사 결과를 초대·공유받아 자동 연결하는 기능은 별도 개발이 필요합니다."), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
+                }
+            }
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Text(appText("어떤 관계를 알아볼까요?"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -1841,8 +1852,8 @@ private fun CompatibilityScreen(
             }
             item {
                 Divider(color = LoveUi.SurfaceSoft)
-                Text(appText("상대방 LOVE DNA 검사"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text(appText("상대방도 같은 깊이의 검사를 진행하면 128개 세부 요소를 더 정밀하게 비교할 수 있습니다. 상대방이 내용을 이해하고 동의한 경우에만 답변을 입력해 주세요."), color = LoveUi.MutedSoft, lineHeight = 20.sp)
+                Text(appText("두 사람 함께하는 검사 · 공동 궁합 리포트"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(appText("먼저 나의 관계별 검사를 완료하고, 이어서 상대방이 직접 응답한 내용을 입력해 주세요. 두 사람의 응답이 모두 준비되면 관계 유형에 맞춰 성향 차이와 공통점, 조율 방법을 비교합니다. 상대방의 동의 없이 대신 추측하거나 응답하지 않도록 해주세요."), color = LoveUi.MutedSoft, lineHeight = 20.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("LEVEL 1 · 16문항", "LEVEL 2 · 48문항", "LEVEL 3 · 128문항").forEachIndexed { index, label ->
                         FilterChip(selected = partnerDepth == index, onClick = { partnerDepth = index; partnerAnswers.clear() }, label = { Text(label, fontSize = 11.sp) })
