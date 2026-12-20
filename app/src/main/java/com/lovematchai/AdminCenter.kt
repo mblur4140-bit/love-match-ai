@@ -201,6 +201,12 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var adPoints by remember { mutableStateOf("20") }
     var adLimit by remember { mutableStateOf("10") }
     var attendancePoints by remember { mutableStateOf("10") }
+    var adGlobalEnabled by remember { mutableStateOf(false) }
+    var adTestMode by remember { mutableStateOf(true) }
+    var pointsAdsEnabled by remember { mutableStateOf(true) }
+    var reportAdsEnabled by remember { mutableStateOf(true) }
+    var pointsAdUnitId by remember { mutableStateOf("ca-app-pub-3940256099942544/5224354917") }
+    var reportAdUnitId by remember { mutableStateOf("ca-app-pub-3940256099942544/5224354917") }
     var monetizationRows by remember { mutableStateOf<List<MonetizationRow>>(emptyList()) }
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
@@ -309,6 +315,13 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 attendancePoints = policy.optString("attendance_points", "10")
                 loadMonetizationRows()
                 loadCountryRows()
+                val adConfig = AdRuntimeConfigApi.refresh(connection)
+                adGlobalEnabled = adConfig.globalEnabled
+                adTestMode = adConfig.testMode
+                pointsAdsEnabled = adConfig.pointsEnabled
+                reportAdsEnabled = adConfig.reportsEnabled
+                pointsAdUnitId = adConfig.pointsAdUnitId
+                reportAdUnitId = adConfig.reportAdUnitId
                 romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                 AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
                 loadAuthProviderRows()
@@ -467,22 +480,81 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("광고 표시 테스트", color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
-                            Text("관리자 본인의 현재 로그인 세션에서만 광고를 숨기거나 다시 표시합니다. 일반 회원과 실제 서비스의 광고 설정에는 영향을 주지 않습니다.", color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(if (AppFeatureFlags.adminAdsEnabled) "광고 표시 ON" else "광고 표시 OFF", color = if (AppFeatureFlags.adminAdsEnabled) LoveUi.Success else Rose, fontWeight = FontWeight.Bold)
-                                    Text(if (AppFeatureFlags.adminAdsEnabled) "포인트 광고와 전문 리포트 광고를 표시합니다." else "광고 SDK 호출과 광고 노출을 중단합니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                            Text("광고 운영 설정", color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                            Text("전체 광고를 끄면 회원 화면의 광고 진입 메뉴와 광고 해제 안내도 함께 숨겨집니다. 설정은 서버에 저장되어 앱 업데이트 없이 반영됩니다.", color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                            @Composable fun adSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Text(label, color = Ink, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                    Switch(checked = checked, onCheckedChange = onChange, enabled = !busy)
                                 }
-                                Switch(
-                                    checked = AppFeatureFlags.adminAdsEnabled,
-                                    onCheckedChange = { AppFeatureFlags.updateAdminAdsEnabled(it) }
+                            }
+                            adSwitch("전체 광고 허용", adGlobalEnabled) { adGlobalEnabled = it }
+                            adSwitch("테스트 광고 모드", adTestMode) { adTestMode = it }
+                            Divider(color = LoveUi.Outline)
+                            adSwitch("포인트 적립 광고", pointsAdsEnabled) { pointsAdsEnabled = it }
+                            adSwitch("전문 리포트 해제 광고", reportAdsEnabled) { reportAdsEnabled = it }
+                            OutlinedTextField(
+                                value = pointsAdUnitId, onValueChange = { pointsAdUnitId = it.trim() },
+                                modifier = Modifier.fillMaxWidth(), label = { Text("포인트 광고 단위 ID") },
+                                singleLine = true, enabled = !busy && !adTestMode
+                            )
+                            OutlinedTextField(
+                                value = reportAdUnitId, onValueChange = { reportAdUnitId = it.trim() },
+                                modifier = Modifier.fillMaxWidth(), label = { Text("전문 리포트 광고 단위 ID") },
+                                singleLine = true, enabled = !busy && !adTestMode
+                            )
+                            Surface(color = LoveUi.WarningSoft, shape = RoundedCornerShape(12.dp)) {
+                                Text(
+                                    if (adTestMode) "테스트 모드에서는 Google 테스트 광고 ID가 사용됩니다. 전체 광고가 OFF이므로 현재 회원에게 광고가 노출되지 않습니다."
+                                    else "실제 광고 모드입니다. 본인 AdMob 계정에서 발급한 광고 단위 ID를 입력하고 저장하세요.",
+                                    modifier = Modifier.padding(12.dp), color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall
                                 )
                             }
-                            Surface(color = LoveUi.WarningSoft, shape = RoundedCornerShape(12.dp)) {
-                                Text("주의: OFF 상태에서는 실제 광고 시청·보상 흐름을 테스트할 수 없습니다. 광고 보상 검증 테스트 전에는 ON으로 바꿔 주세요.", modifier = Modifier.padding(12.dp), color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall)
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        val saved = AdRuntimeConfigApi.adminUpdate(
+                                            connection,
+                                            AdRuntimeConfig(
+                                                globalEnabled = adGlobalEnabled,
+                                                testMode = adTestMode,
+                                                pointsEnabled = pointsAdsEnabled,
+                                                reportsEnabled = reportAdsEnabled,
+                                                pointsAdUnitId = pointsAdUnitId,
+                                                reportAdUnitId = reportAdUnitId
+                                            )
+                                        )
+                                        adGlobalEnabled = saved.globalEnabled
+                                        adTestMode = saved.testMode
+                                        pointsAdsEnabled = saved.pointsEnabled
+                                        reportAdsEnabled = saved.reportsEnabled
+                                        pointsAdUnitId = saved.pointsAdUnitId
+                                        reportAdUnitId = saved.reportAdUnitId
+                                        message = if (saved.globalEnabled) "광고 운영 설정을 저장했습니다. 회원 화면에 설정이 반영됩니다."
+                                            else "광고 전체 OFF를 저장했습니다. 회원 화면에서 광고 메뉴와 광고 안내가 숨겨집니다."
+                                    } catch (e: Exception) { message = e.message ?: "광고 설정 저장 실패" }
+                                    finally { busy = false }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
+                                Text(if (busy) "저장 중..." else "광고 설정 저장")
                             }
-                            Text("현재 적용 범위: 관리자 계정의 포인트 광고 · 전문 리포트 해제 광고", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
+                            OutlinedButton(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        val loaded = AdRuntimeConfigApi.refresh(connection)
+                                        adGlobalEnabled = loaded.globalEnabled
+                                        adTestMode = loaded.testMode
+                                        pointsAdsEnabled = loaded.pointsEnabled
+                                        reportAdsEnabled = loaded.reportsEnabled
+                                        pointsAdUnitId = loaded.pointsAdUnitId
+                                        reportAdUnitId = loaded.reportAdUnitId
+                                        message = "서버 광고 설정을 다시 불러왔습니다."
+                                    } catch (e: Exception) { message = e.message ?: "광고 설정 조회 실패" }
+                                    finally { busy = false }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("서버 설정 새로고침") }
                         }
                     }
                 }
