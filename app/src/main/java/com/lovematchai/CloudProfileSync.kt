@@ -66,6 +66,14 @@ internal object CloudProfileApi {
             "/rest/v1/profiles?id=eq.$id",
             JSONObject().put("seeking_romantic", enabled)
         )
+        val rows = JSONArray(request(
+            connection,
+            "GET",
+            "/rest/v1/profiles?select=seeking_romantic&id=eq.$id"
+        ))
+        require(rows.length() > 0 && rows.getJSONObject(0).optBoolean("seeking_romantic", false) == enabled) {
+            "회원 프로필에 연인 찾기 설정을 저장하지 못했습니다. 프로필 동기화를 먼저 진행해 주세요."
+        }
     }
 
     suspend fun updateMyLoveAssessmentLevel(connection: SupabaseConnection, level: Int) {
