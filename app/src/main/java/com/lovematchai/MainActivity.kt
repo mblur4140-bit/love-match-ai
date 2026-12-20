@@ -492,6 +492,17 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             DropdownMenuItem(text = { Text(appText("공지사항")) }, onClick = { utilityMenuExpanded = false; selectedTab = 5 })
                             if (premiumAvailable) DropdownMenuItem(text = { Text(appText("프리미엄")) }, onClick = { utilityMenuExpanded = false; selectedTab = 6 })
                             if (isAdmin) DropdownMenuItem(text = { Text(appText("관리자")) }, onClick = { utilityMenuExpanded = false; selectedTab = 7 })
+                            if (AdsConsentManager.privacyOptionsRequired()) {
+                                DropdownMenuItem(
+                                    text = { Text(appText("광고 개인정보 설정")) },
+                                    onClick = {
+                                        utilityMenuExpanded = false
+                                        (context as? android.app.Activity)?.let { activity ->
+                                            AdsConsentManager.showPrivacyOptions(activity)
+                                        }
+                                    }
+                                )
+                            }
                             HorizontalDivider()
                             DropdownMenuItem(text = { Text(appText("로그아웃"), color = MaterialTheme.colorScheme.error) },
                                 onClick = { utilityMenuExpanded = false; onSignOut() })
