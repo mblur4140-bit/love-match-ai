@@ -6,7 +6,9 @@ import androidx.compose.runtime.setValue
 import java.util.Locale
 
 internal object AppLanguage {
-    var localeTag by mutableStateOf(Locale.getDefault().toLanguageTag())
+    // Korea-first launch stays Korean regardless of the device language.
+    // The selected market locale is applied only after that market is enabled. 
+    var localeTag by mutableStateOf("ko-KR")
         private set
 
     val language: String
