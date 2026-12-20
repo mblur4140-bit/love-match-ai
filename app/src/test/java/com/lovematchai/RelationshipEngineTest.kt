@@ -317,7 +317,7 @@ class RelationshipEngineTest {
         RelationshipContext.values().forEach { context ->
             val pool = RelationshipNbtiQuestionBank.questionsFor(context)
             var seen = emptySet<String>()
-            repeat(3) { runIndex ->
+            repeat(4) { runIndex ->
                 val selected = RelationshipNbtiQuestionBank.selectFresh(
                     context, 1, seen, kotlin.random.Random(800 + runIndex)
                 )
@@ -328,7 +328,7 @@ class RelationshipEngineTest {
                 }
                 seen = seen + selected.map { it.id }
             }
-            assertEquals(144, seen.size)
+            assertEquals(192, seen.size)
             assertEquals(192, pool.size)
             assertTrue(runCatching {
                 RelationshipNbtiQuestionBank.selectFresh(context, 1, seen, kotlin.random.Random(804))
