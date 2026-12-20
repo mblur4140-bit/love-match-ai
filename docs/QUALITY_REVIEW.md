@@ -251,3 +251,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Aligned the profile container with the shared `LoveUi.Surface` token.
 - No device screenshot test has been performed; narrow-screen rendering still requires visual QA.
 - Verification: CI for this source commit is pending.
+
+
+## 2026-12-20 · Relationship network visual consistency
+
+- Replaced relationship-network panel one-off lavender, blue, rose, white, and muted text colors with shared `LoveUi` semantic palette tokens.
+- Kept relationship invite/request, accept/reject, revoke, result-sharing consent, private snapshots, and growth-record behavior unchanged.
+- Confirmed the home relationship-network entry remains available independently of the romantic-discovery feature flag; romantic member discovery remains separately gated.
+- No server policy, database RPC, sharing permission, or relationship scoring behavior changed.
+- Device-level narrow-screen visual QA and CI for this source change remain pending.
