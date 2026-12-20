@@ -150,6 +150,26 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun relationshipNbtiInsightsAreTailoredToAllFourContexts() {
+        val contextReports = RelationshipContext.values().map { context ->
+            val selected = RelationshipNbtiQuestionBank.selectFresh(
+                context, emptySet(), kotlin.random.Random(101)
+            )
+            val answers = selected.associate { it.id to 4 }
+            val nuance = MbtiNuanceEngine.analyze(answers, selected)
+            val report = RelationshipContextInsightEngine.analyze(context, nuance)
+            assertEquals(context.label, report.contextTitle)
+            assertEquals(4, report.axisInsights.size)
+            assertEquals(3, report.weeklyPractice.size)
+            assertTrue(report.axisInsights.all { it.tendency.isNotBlank() && it.watchPoint.isNotBlank() })
+            assertTrue(report.conversationExamples.isNotEmpty())
+            report
+        }
+        assertEquals(4, contextReports.map { it.weeklyPractice.first() }.distinct().size)
+        assertEquals(4, contextReports.map { it.conversationExamples.first() }.distinct().size)
+    }
+
+    @Test
     fun relationshipNbtiQuestionPoolsNeverRepeatAfterExhaustion() {
         RelationshipContext.values().forEach { context ->
             val allIds = RelationshipNbtiQuestionBank.questionsFor(context).map { it.id }.toSet()
