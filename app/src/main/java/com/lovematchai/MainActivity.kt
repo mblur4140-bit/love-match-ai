@@ -523,7 +523,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         item {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(appText("나를 이해하고,\n서로를 더 깊이 이해하다."), color = Ink, style = MaterialTheme.typography.headlineLarge)
-                Text(appText("연인뿐 아니라 친구·가족·동료와의 관계까지, 더 건강하게 이어가는 방법을 발견해 보세요."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Text(appText("나 자신을 이해하고 친구·가족·동료와 더 건강한 관계를 이어가는 방법을 발견해 보세요."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
         }
         item {
@@ -565,7 +565,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("MY RELATIONSHIP NETWORK"), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
                     Text(appText("나의 관계망"), color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(appText("연인 · 친구 · 가족 · 직장동료. 내 주변의 소중한 관계를 이해하고 더 좋은 소통 방법을 찾아보세요."), color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
+                    Text(appText("친구 · 가족 · 직장 동료. 내 주변의 소중한 관계를 이해하고 더 좋은 소통 방법을 찾아보세요."), color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
                     Text(appText("관계망 살펴보기  →"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                 }
             }
@@ -1131,7 +1131,7 @@ private fun CompatibilityScreen(
     var partnerDepth by remember { mutableIntStateOf(0) }
     val partnerQuestions = remember(partnerDepth) { LoveDnaEngine.questionsForDepth(partnerDepth) }
     var partnerType by remember { mutableStateOf("") }
-    var relationshipContext by remember { mutableStateOf(RelationshipContext.ROMANTIC) }
+    var relationshipContext by remember { mutableStateOf(RelationshipContext.FRIENDSHIP) }
     var selectedNbtiQuestions by remember { mutableStateOf<List<MbtiQuestion>>(emptyList()) }
     var nbtiLevel by remember { mutableIntStateOf(0) }
     var nbtiCompletedLevel by remember { mutableIntStateOf(0) }
@@ -1231,7 +1231,7 @@ private fun CompatibilityScreen(
         item {
             Text(appText("MY RELATIONSHIP NETWORK"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.1.sp)
             Text(appText("나와 주변 사람의 관계를\n더 깊이 이해하는 공간"), fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-            Text(appText("연인, 친구, 직장 동료, 가족. 관계마다 달라지는 서로의 모습을 이해하고 실제 생활에서 더 편안하게 소통하는 방법을 찾아보세요."), color = LoveUi.MutedSoft, lineHeight = 21.sp)
+            Text(appText("친구, 가족, 직장 동료 등 소중한 관계에서 서로의 모습을 이해하고 실제 생활에서 더 편안하게 소통하는 방법을 찾아보세요."), color = LoveUi.MutedSoft, lineHeight = 21.sp)
             Card(
                 onClick = onGuessOther,
                 shape = RoundedCornerShape(20.dp),
@@ -1252,10 +1252,10 @@ private fun CompatibilityScreen(
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Text(appText("어떤 관계를 알아볼까요?"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                     val relationshipOptions = listOf(
-                        Triple(RelationshipContext.ROMANTIC, "♡", "연인"),
                         Triple(RelationshipContext.FRIENDSHIP, "✦", "친구"),
+                        Triple(RelationshipContext.FAMILY, "⌂", "가족"),
                         Triple(RelationshipContext.WORKPLACE, "◇", "직장 동료"),
-                        Triple(RelationshipContext.FAMILY, "⌂", "가족")
+                        Triple(RelationshipContext.ROMANTIC, "♡", "연인 관계")
                     )
                     relationshipOptions.chunked(2).forEach { rowOptions ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
