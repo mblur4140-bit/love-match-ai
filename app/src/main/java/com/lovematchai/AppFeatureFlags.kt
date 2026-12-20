@@ -28,8 +28,17 @@ internal object AppFeatureFlags {
     // Session-only preview control. It never changes the production-wide ad policy.
     var countryAdsEnabled by mutableStateOf(false)
         private set
+    var countryRomanticDiscoveryEnabled by mutableStateOf(false)
+        private set
+    var countryPaidServicesEnabled by mutableStateOf(false)
+        private set
 
     fun updateCountryAdsEnabled(enabled: Boolean) { countryAdsEnabled = enabled }
+    fun updateCountryRomanticDiscoveryEnabled(enabled: Boolean) { countryRomanticDiscoveryEnabled = enabled }
+    fun updateCountryPaidServicesEnabled(enabled: Boolean) { countryPaidServicesEnabled = enabled }
+
+    val romanticDiscoveryAvailable: Boolean
+        get() = romanticDiscoveryEnabled && countryRomanticDiscoveryEnabled
 
     var adminSessionActive by mutableStateOf(false)
         private set
