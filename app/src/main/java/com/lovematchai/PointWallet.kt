@@ -114,6 +114,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
     var message by remember { mutableStateOf("서버 포인트를 확인하고 있습니다.") }
 
     fun loadAd(userId: String) {
+        if (!AppFeatureFlags.adsEnabled) { rewardedAd = null; adLoading = false; return }
         if (adLoading || rewardedAd != null) return
         val adUnitId = configuredRewardedAdUnitId()
         if (adUnitId.isBlank()) {
@@ -152,14 +153,20 @@ fun PointWalletCard(connection: SupabaseConnection) {
         wallet = PointWalletApi.load(connection)
     }
 
-    LaunchedEffect(connection.accessToken) {
+    LaunchedEffect(connection.accessToken, AppFeatureFlags.adsEnabled) {
         loading = true
         try {
             memberId = PointWalletApi.memberId(connection)
             refreshWallet()
-            message = "광고는 선택 사항입니다. 시청 완료 후 서버 검증을 거쳐 포인트가 적립됩니다."
-            MobileAds.initialize(context.applicationContext)
-            loadAd(memberId!!)
+            message = if (!AppFeatureFlags.adsEnabled) "관리자 테스트 모드: 광고가 꺼져 있습니다. 일반 회원에게는 영향을 주지 않습니다."
+                else "광고는 선택 사항입니다. 시청 완료 후 서버 검증을 거쳐 포인트가 적립됩니다."
+            if (AppFeatureFlags.adsEnabled) {
+                MobileAds.initialize(context.applicationContext)
+                loadAd(memberId!!)
+            } else {
+                rewardedAd = null
+                adLoading = false
+            }
         } catch (error: Exception) {
             message = error.message ?: "포인트 정보를 불러오지 못했습니다."
         } finally {
@@ -265,12 +272,13 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         }
                     }
                 },
-                enabled = AppFeatureFlags.rewardedAdsEnabled && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
+                enabled = AppFeatureFlags.adsEnabled && AppFeatureFlags.rewardedAdsEnabled && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(15.dp)
             ) {
                 Text(
                     when {
+                        !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드 · 광고 OFF"
                         loading -> "포인트 확인 중..."
                         rewardPending -> "보상 확인 중..."
                         adLoading -> "광고 준비 중..."
@@ -297,6 +305,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 Text("보상은 광고 시청 완료만으로 즉시 확정되지 않을 수 있습니다. 구글 서버 검증이 끝나면 잔액에 반영됩니다.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
+            if (!AppFeatureFlags.adsEnabled) Text("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             TextButton(
                 onClick = { showAdHelp = true },
