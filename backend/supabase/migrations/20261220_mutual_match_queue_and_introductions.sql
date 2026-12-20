@@ -169,8 +169,8 @@ begin
       and pa.love_assessment_level >= greatest(a.minimum_love_level,b.minimum_love_level)
       and pb.love_assessment_level >= greatest(a.minimum_love_level,b.minimum_love_level)
       and pa.allow_messages and pb.allow_messages
-      and pa.visibility in ('all_members','high_compatibility_only')
-      and pb.visibility in ('all_members','high_compatibility_only')
+      and (pa.visibility='all_members' or (pa.visibility='high_compatibility_only' and sb.similarity_percent >= a.minimum_score))
+      and (pb.visibility='all_members' or (pb.visibility='high_compatibility_only' and sa.similarity_percent >= b.minimum_score))
       and not exists(select 1 from public.user_blocks x where
         (x.blocker_id=a.user_id and x.blocked_id=b.user_id) or
         (x.blocker_id=b.user_id and x.blocked_id=a.user_id))
@@ -178,7 +178,7 @@ begin
       and not exists(select 1 from public.matches mt where mt.status in ('pending','confirmed')
         and mt.user_a=a.user_id and mt.user_b=b.user_id)
       and (select count(*) from public.match_introductions i
-        where i.user_a in (a.user_id,b.user_id) or i.user_b in (a.user_id,b.user_id)
+        where (i.user_a in (a.user_id,b.user_id) or i.user_b in (a.user_id,b.user_id))
           and (i.introduced_at at time zone 'Asia/Seoul')::date=(now() at time zone 'Asia/Seoul')::date) < 2
   ), inserted as (
     insert into public.match_introductions(user_a,user_b,compatibility_score)
