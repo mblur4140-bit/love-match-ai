@@ -207,11 +207,13 @@ object GuessOtherNbtiEngine {
                 observedCount = values.size
             )
         }
+        // Do not force a binary letter when observed behavior is balanced.
+        // '?' means the observer has not provided enough directional evidence for that axis.
         val type = axisResults.mapIndexed { index, result ->
             when {
                 result.rightPercent >= 60 -> axes[index].third
                 result.rightPercent <= 40 -> axes[index].second
-                else -> if (result.rightPercent >= 50) axes[index].third else axes[index].second
+                else -> "?"
             }
         }.joinToString("")
         val ambiguous = axisResults.count { it.rightPercent in 41..59 }
@@ -224,13 +226,17 @@ object GuessOtherNbtiEngine {
                 "중간 정도의 관찰 범위 · 일부 축은 더 알아볼 필요가 있어요."
             else -> "초기 추측 · 관찰 정보가 제한적이므로 결과가 쉽게 달라질 수 있어요."
         }
-        val alternatives = listOf(type) + axisResults.mapIndexed { index, result ->
+        var alternatives = listOf(type)
+        axisResults.forEachIndexed { index, result ->
             if (result.rightPercent in 41..59) {
-                val chars = type.toCharArray()
-                chars[index] = if (chars[index] == axes[index].second.first()) axes[index].third.first() else axes[index].second.first()
-                String(chars)
-            } else type
-        }.filter { it != type }.distinct().take(2)
+                alternatives = alternatives.flatMap { candidate ->
+                    listOf(axes[index].second, axes[index].third).map { pole ->
+                        candidate.replaceRange(index, index + 1, pole)
+                    }
+                }.distinct()
+            }
+        }
+        alternatives = alternatives.filter { it != type }.distinct().take(3)
         val contextSummary = when (relationship) {
             GuessRelationship.CRUSH -> "호감 있는 사람과의 관계에서는 연락 빈도나 표현 방식 하나만으로 마음을 단정하지 말고, 서로 편안한 속도를 직접 확인해 보세요."
             GuessRelationship.ROMANTIC -> "연인 관계에서는 애정 표현과 갈등을 푸는 방식이 상황에 따라 달라질 수 있어요. 서로 원하는 방식을 대화로 확인해 보세요."
@@ -439,11 +445,17 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                         val validShared = sharedActualType.matches(Regex("[EI][SN][TF][JP]"))
                         if (validShared) {
                             val labels = listOf("에너지", "정보", "판단", "생활 리듬")
-                            val matches = (0..3).count { completed.likelyType[it] == sharedActualType[it] }
-                            Text(appText("관찰 추측과 공유받은 코드가 $matches / 4개 축에서 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
+                            val comparableAxes = (0..3).filter { completed.likelyType[it] != '?' }
+                            val matches = comparableAxes.count { completed.likelyType[it] == sharedActualType[it] }
+                            Text(appText("비교 가능한 ${comparableAxes.size}개 축 중 $matches개가 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
                             labels.forEachIndexed { index, label ->
-                                val comparisonLabel = if (completed.likelyType[index] == sharedActualType[index]) "일치" else "다름"
-                                Text(appText("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · $comparisonLabel"), color = Color(0xFF766B79), fontSize = 12.sp)
+                                val guessLetter = completed.likelyType[index]
+                                val comparisonLabel = when {
+                                    guessLetter == '?' -> "관찰 근거 혼합 · 비교 보류"
+                                    guessLetter == sharedActualType[index] -> "일치"
+                                    else -> "다름"
+                                }
+                                Text(appText("$label: 추측 $guessLetter · 공유 결과 ${sharedActualType[index]} · $comparisonLabel"), color = Color(0xFF766B79), fontSize = 12.sp)
                             }
                             Text(appText("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
                         }
