@@ -4,44 +4,85 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class GuessOtherNbtiEngineTest {
     @Test
-    fun questionSelectionHasThreeQuestionsPerAxisAndVariesByContext() {
-        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FRIEND, emptySet())
-        assertEquals(12, questions.size)
-        assertEquals(4, questions.map { it.axis }.distinct().size)
-        assertTrue((0..3).all { axis -> questions.count { it.axis == axis } == 3 })
-        assertTrue(questions.all { it.prompt.contains("친구") || it.prompt.contains("모임") || it.prompt.contains("여행") || it.prompt.contains("일상") || it.prompt.contains("혼자") })
+    fun everyRelationshipHasNinetySixAuthoredContextQuestionsBalancedAcrossAxes() {
+        GuessRelationship.values().forEach { relationship ->
+            val questions = GuessOtherNbtiEngine.questionsFor(relationship)
+            assertEquals(96, questions.size)
+            assertEquals(96, questions.map { it.id }.distinct().size)
+            assertEquals(96, questions.map { it.prompt }.distinct().size)
+            assertTrue((0..3).all { axis -> questions.count { it.axis == axis } == 24 })
+            assertTrue(questions.all { it.options.size == 4 })
+        }
     }
 
     @Test
-    fun previouslySeenQuestionsAreAvoidedUntilFreshPoolIsExhausted() {
-        val first = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.ROMANTIC, emptySet())
-        val second = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.ROMANTIC, first.map { it.id }.toSet())
-        assertFalse(second.map { it.id }.toSet().intersect(first.map { it.id }.toSet()).size > 4)
+    fun threeLevelsContainSixteenThirtyTwoAndFortyEightQuestions() {
+        assertEquals(16, GuessOtherNbtiEngine.questionsForLevel(0))
+        assertEquals(32, GuessOtherNbtiEngine.questionsForLevel(1))
+        assertEquals(48, GuessOtherNbtiEngine.questionsForLevel(2))
+        listOf(0 to 4, 1 to 8, 2 to 12).forEach { (level, perAxis) ->
+            GuessRelationship.values().forEach { relationship ->
+                val selected = GuessOtherNbtiEngine.selectQuestions(relationship, level, emptySet(), Random(100 + level))
+                assertEquals(GuessOtherNbtiEngine.questionsForLevel(level), selected.size)
+                assertTrue((0..3).all { axis -> selected.count { it.axis == axis } == perAxis })
+                assertEquals(selected.size, selected.map { it.id }.distinct().size)
+            }
+        }
+    }
+
+    @Test
+    fun consecutiveLevelsUseFreshQuestionsUntilAllNinetySixAreUsed() {
+        val context = GuessRelationship.FRIEND
+        val first = GuessOtherNbtiEngine.selectQuestions(context, 0, emptySet(), Random(1))
+        val second = GuessOtherNbtiEngine.selectQuestions(context, 1, first.map { it.id }.toSet(), Random(2))
+        val seenAfterTwo = (first + second).map { it.id }.toSet()
+        val third = GuessOtherNbtiEngine.selectQuestions(context, 2, seenAfterTwo, Random(3))
+
+        assertEquals(16, first.size)
+        assertEquals(32, second.size)
+        assertEquals(48, third.size)
+        assertTrue(first.map { it.id }.toSet().intersect(second.map { it.id }.toSet()).isEmpty())
+        assertTrue(seenAfterTwo.intersect(third.map { it.id }.toSet()).isEmpty())
+        assertEquals(96, (first + second + third).map { it.id }.distinct().size)
+    }
+
+    @Test
+    fun previouslySeenQuestionsAreOnlyReusedAfterTheContextPoolIsExhausted() {
+        val context = GuessRelationship.WORKPLACE
+        val first = GuessOtherNbtiEngine.selectQuestions(context, 2, emptySet(), Random(4))
+        val second = GuessOtherNbtiEngine.selectQuestions(context, 2, first.map { it.id }.toSet(), Random(5))
+        assertTrue(first.map { it.id }.toSet().intersect(second.map { it.id }.toSet()).isEmpty())
+        val exhausted = (first + second).map { it.id }.toSet()
+        val refill = GuessOtherNbtiEngine.selectQuestions(context, 2, exhausted, Random(6))
+        assertEquals(48, refill.size)
+        assertEquals(48, refill.map { it.id }.distinct().size)
+        assertTrue(refill.all { it.id in exhausted })
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun inferenceRequiresAtLeastEightObservedAnswers() {
-        val questions = GuessOtherNbtiEngine.allQuestions.take(7).associate { it.id to 2 }
-        GuessOtherNbtiEngine.infer(questions)
+        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FRIEND, 0, emptySet(), Random(7))
+            .take(7).associate { it.id to 2 }
+        GuessOtherNbtiEngine.infer(questions, GuessRelationship.FRIEND)
     }
 
     @Test
     fun unknownAnswersAreExcludedFromScoringAndCoverage() {
-        val questions = GuessOtherNbtiEngine.allQuestions
-            .filter { it.id.substringAfter('_').toInt() < 3 }
+        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FRIEND, 0, emptySet(), Random(8))
         val observed = questions.associate { question ->
             question.id to when (question.axis) { 0 -> 0; 1 -> 1; 2 -> 2; else -> 3 }
         }
+        val unknownIds = questions.groupBy { it.axis }.values.flatMap { it.take(2) }.map { it.id }.toSet()
         val withUnknowns = observed.toMutableMap().apply {
-            questions.filter { it.id.substringAfter('_').toInt() == 2 }
-                .forEach { put(it.id, GuessOtherNbtiEngine.UNKNOWN_ANSWER) }
+            unknownIds.forEach { put(it, GuessOtherNbtiEngine.UNKNOWN_ANSWER) }
         }
 
-        val baseline = GuessOtherNbtiEngine.infer(observed)
-        val result = GuessOtherNbtiEngine.infer(withUnknowns)
+        val baseline = GuessOtherNbtiEngine.infer(observed, GuessRelationship.FRIEND)
+        val result = GuessOtherNbtiEngine.infer(withUnknowns, GuessRelationship.FRIEND)
 
         assertEquals(8, result.answeredCount)
         assertEquals(baseline.axes.map { it.label }, result.axes.map { it.label })
@@ -52,19 +93,17 @@ class GuessOtherNbtiEngineTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun unknownAnswersDoNotCountTowardMinimumObservedAnswers() {
-        val answers = GuessOtherNbtiEngine.allQuestions
-            .take(12)
+        val answers = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FAMILY, 0, emptySet(), Random(9))
             .associate { it.id to GuessOtherNbtiEngine.UNKNOWN_ANSWER }
-        GuessOtherNbtiEngine.infer(answers)
+        GuessOtherNbtiEngine.infer(answers, GuessRelationship.FAMILY)
     }
 
     @Test
     fun inferenceReturnsFourAxesAndExplicitlyNonDefinitiveInterpretation() {
-        val answers = GuessOtherNbtiEngine.allQuestions
-            .filter { it.id.substringAfter('_').toInt() < 3 }
-            .associate { it.id to if (it.axis % 2 == 0) 3 else 0 }
-        val result = GuessOtherNbtiEngine.infer(answers)
-        assertEquals(12, result.answeredCount)
+        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.ROMANTIC, 0, emptySet(), Random(10))
+        val answers = questions.associate { question -> question.id to if (question.axis % 2 == 0) 3 else 0 }
+        val result = GuessOtherNbtiEngine.infer(answers, GuessRelationship.ROMANTIC)
+        assertEquals(16, result.answeredCount)
         assertEquals(4, result.axes.size)
         assertEquals("I S F J", result.likelyType.toCharArray().joinToString(" "))
         assertTrue(result.summary.contains("임시 가설"))
@@ -74,20 +113,27 @@ class GuessOtherNbtiEngineTest {
 
     @Test
     fun balancedObservationsAreReportedAsAmbiguous() {
-        val answers = GuessOtherNbtiEngine.allQuestions
-            .filter { it.id.substringAfter('_').toInt() < 3 }
-             .associate { question -> question.id to when (question.id.substringAfter("_").toInt()) { 0 -> 0; 1 -> 1; else -> 3 } }
-        val result = GuessOtherNbtiEngine.infer(answers)
+        val questions = GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FAMILY, 0, emptySet(), Random(11))
+        val answers = questions.groupBy { it.axis }.values.flatMap { axisQuestions ->
+            axisQuestions.mapIndexed { index, question -> question.id to (index % 4) }
+        }.toMap()
+        val result = GuessOtherNbtiEngine.infer(answers, GuessRelationship.FAMILY)
         assertTrue(result.axes.all { it.rightPercent in 41..59 })
         assertTrue(result.summary.contains("여러 성향이 함께 보여요"))
     }
 
     @Test
-    fun observedGuessReportsKeepEachRelationshipContextAndUnlockScopeSeparate() {
-        val answers = GuessOtherNbtiEngine.allQuestions
-            .filter { it.id.substringAfter('_').toInt() < 3 }
-            .associate { question -> question.id to if (question.axis % 2 == 0) 3 else 0 }
+    fun romanticGuessSubtypesShareQuestionHistoryButKeepTheirReportContext() {
+        assertEquals(
+            GuessOtherNbtiEngine.historyScope(GuessRelationship.CRUSH),
+            GuessOtherNbtiEngine.historyScope(GuessRelationship.ROMANTIC)
+        )
+        assertEquals(96, GuessOtherNbtiEngine.questionsFor(GuessRelationship.CRUSH).size)
+        assertEquals(96, GuessOtherNbtiEngine.questionsFor(GuessRelationship.ROMANTIC).size)
+    }
 
+    @Test
+    fun observedGuessReportsKeepEachRelationshipContextAndUnlockScopeSeparate() {
         val cases = listOf(
             GuessRelationship.CRUSH to "romantic",
             GuessRelationship.ROMANTIC to "romantic",
@@ -96,6 +142,8 @@ class GuessOtherNbtiEngineTest {
             GuessRelationship.FAMILY to "family"
         )
         val reports = cases.map { (relationship, expectedScope) ->
+            val questions = GuessOtherNbtiEngine.selectQuestions(relationship, 0, emptySet(), Random(12))
+            val answers = questions.associate { question -> question.id to if (question.axis % 2 == 0) 3 else 0 }
             val result = GuessOtherNbtiEngine.infer(answers, relationship)
             val report = ProfessionalAssessmentReportEngine.createObservedGuess(result)
             assertEquals(expectedScope, report.unlockScope)
@@ -107,16 +155,15 @@ class GuessOtherNbtiEngineTest {
             report
         }
         assertEquals(reports.size, reports.map(::reportUnlockFingerprint).distinct().size)
-        assertEquals(reportUnlockFingerprint(reports[0]), reportUnlockFingerprint(
-            ProfessionalAssessmentReportEngine.createObservedGuess(
-                GuessOtherNbtiEngine.infer(answers, GuessRelationship.CRUSH)
-            )
-        ))
-        assertTrue(GuessOtherNbtiEngine.infer(answers, GuessRelationship.WORKPLACE)
-            .conversationPrompts.first().contains("업무"))
-        assertTrue(GuessOtherNbtiEngine.infer(answers, GuessRelationship.FAMILY)
-            .conversationPrompts.first().contains("가족"))
+        assertTrue(GuessOtherNbtiEngine.infer(
+            GuessOtherNbtiEngine.selectQuestions(GuessRelationship.WORKPLACE, 0, emptySet(), Random(13))
+                .associate { it.id to if (it.axis % 2 == 0) 3 else 0 },
+            GuessRelationship.WORKPLACE
+        ).conversationPrompts.first().contains("업무"))
+        assertTrue(GuessOtherNbtiEngine.infer(
+            GuessOtherNbtiEngine.selectQuestions(GuessRelationship.FAMILY, 0, emptySet(), Random(14))
+                .associate { it.id to if (it.axis % 2 == 0) 3 else 0 },
+            GuessRelationship.FAMILY
+        ).conversationPrompts.first().contains("가족"))
     }
-
-
 }
