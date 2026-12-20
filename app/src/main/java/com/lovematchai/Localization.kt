@@ -897,6 +897,27 @@ private val traditionalChinese = mapOf(
 internal fun appText(source: String): String {
     val count = source.filter { it.isDigit() }
     val progress = Regex("^질문 ([0-9]+) / ([0-9]+) · 답변 ([0-9]+)개$").matchEntire(source)
+    val adCount = Regex("^오늘 광고 ([0-9]+)/([0-9]+)회$").matchEntire(source)
+    val adEarn = Regex("^광고를 시청하면 ([0-9]+)P가 적립됩니다\\.$").matchEntire(source)
+    if (adCount != null) {
+        val watched = adCount.groupValues[1]
+        val limit = adCount.groupValues[2]
+        return when (AppLanguage.language) {
+            "en" -> "Ads today: $watched / $limit"
+            "ja" -> "本日の広告：$watched / $limit 回"
+            "zh" -> "今日廣告：$watched / $limit 次"
+            else -> source
+        }
+    }
+    if (adEarn != null) {
+        val points = adEarn.groupValues[1]
+        return when (AppLanguage.language) {
+            "en" -> "Watch an ad to earn $points points."
+            "ja" -> "広告を視聴すると $points ポイントを獲得できます。"
+            "zh" -> "觀看廣告可獲得 $points 點。"
+            else -> source
+        }
+    }
     if (AppLanguage.language == "en" && Regex("^[0-9]+점$").matches(source)) return "$count pts"
     if (AppLanguage.language == "en" && Regex("^[0-9]+명$").matches(source)) return "$count people"
     if (progress != null) {
