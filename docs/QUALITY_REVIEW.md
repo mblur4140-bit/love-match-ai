@@ -285,3 +285,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - The guide reinforces that results are self-reflection prompts rather than instructions or fixed labels. It appears before summary bullets so first-time readers have a clear interpretation path.
 - Updated the CORE DNA report test to assert the revised evidence-aligned “더 살펴볼 응답 경향” section title. This closes a stale assertion left behind by the earlier wording refinement.
 - No scoring, report fingerprint, entitlement, rewarded-ad, or saved-answer logic changed. Automated CI for this revision is pending; no device usability test has been claimed.
+
+
+## 2026-12-20 · Long-form report readability pass
+
+- Increased body copy in report evidence, practical guidance, conversation prompts, weekly practice, and summary lists to a more readable 13sp/22sp rhythm where those shared text styles were used.
+- Raised small supporting labels and notices to 12sp/19sp where applicable, while preserving the visual hierarchy of section headings and numbered markers.
+- This is a presentation-only adjustment: report wording, scores, evidence calculations, report fingerprints, ad unlock checks, and saved data are unchanged.
+- No device font-scaling or accessibility audit has been performed yet; CI remains the automated verification source.
