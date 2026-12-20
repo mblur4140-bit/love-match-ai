@@ -40,7 +40,7 @@ internal object CharacterQuestProgressStore {
     }
 }
 
-internal data class RelationshipQuest(val id:String,val realm:String,val label:String,val title:String,val scene:String,val options:List<String>,val wisdom:String,val attribute:String,val attributeLabel:String,val thoughtfulOption:Int,val unsureOption:Int=3,val choiceReflections:List<String> = emptyList(),val practicalSteps:List<String> = emptyList(),val learningFocus:String = "")
+internal data class RelationshipQuest(val id:String,val realm:String,val label:String,val title:String,val scene:String,val options:List<String>,val wisdom:String,val attribute:String,val attributeLabel:String,val thoughtfulOption:Int,val unsureOption:Int=3,val choiceReflections:List<String> = emptyList(),val practicalSteps:List<String> = emptyList(),val learningFocus:String = "",val chapter:String = "마음의 관찰",val difficulty:Int = 1,val chapterOrder:Int = 1)
 internal object RelationshipQuestBook {
     val quests=listOf(
         RelationshipQuest("rom_01","romantic","연인","답장이 늦어진 저녁","평소보다 답장이 늦어요. 이유를 모르는 상황에서 어떻게 할까요?",listOf("관심이 식었다고 단정한다","상황을 확인하고 내 불안도 차분히 표현한다","일부러 답장을 늦춰 반응을 본다","잘 모르겠어요"),"답장 속도만으로 마음을 단정할 수 없어요. 사실과 내 감정을 나누고 부담 없는 확인 대화를 시도해 보세요.","empathy","공감 이해력",1),
@@ -79,7 +79,7 @@ internal object RelationshipQuestBook {
 
     )
 
-    val allQuests: List<RelationshipQuest> = quests + ExplorationScenarioBank.scenarios.map { scenario ->
+    private val ungroupedQuests: List<RelationshipQuest> = quests + ExplorationScenarioBank.scenarios.map { scenario ->
         RelationshipQuest(
             id = "expert_" + scenario.id,
             realm = scenario.realmId,
@@ -104,4 +104,24 @@ internal object RelationshipQuestBook {
             learningFocus = scenario.learningFocus
         )
     )
+
+    // Chapter and difficulty are based on story order within each world, never character level.
+    val allQuests: List<RelationshipQuest> = run {
+        val counters = mutableMapOf<String, Int>()
+        ungroupedQuests.map { quest ->
+            val order = (counters[quest.realm] ?: 0) + 1
+            counters[quest.realm] = order
+            val chapter = when (order) {
+                in 1..3 -> "마음의 관찰"
+                in 4..7 -> "대화와 경계"
+                else -> "신뢰와 회복"
+            }
+            val difficulty = when (order) {
+                in 1..3 -> 1
+                in 4..7 -> 2
+                else -> 3
+            }
+            quest.copy(chapter = chapter, difficulty = difficulty, chapterOrder = order)
+        }
+    }
 }
