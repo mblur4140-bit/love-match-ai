@@ -116,7 +116,8 @@ fun ProfessionalReportOverviewCard(
             unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)
             accessChecked = true
             message = if (unlocked) "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
-                else "광고는 선택 사항이며, 해제 후에는 이 리포트를 계속 무료로 다시 볼 수 있어요."
+                else if (AppFeatureFlags.reportAdsEnabled) "광고는 선택 사항이며, 해제 후에는 이 리포트를 계속 무료로 다시 볼 수 있어요."
+                else "무료 핵심 리포트를 계속 이용할 수 있습니다."
         } catch (error: Exception) {
             message = error.message ?: "리포트 이용 권한을 확인하지 못했습니다."
         } finally { loading = false }
@@ -199,7 +200,7 @@ fun ProfessionalReportOverviewCard(
                 Text(appText("이번 주 실천"), color = Ink, fontWeight = FontWeight.Bold)
                 report.weeklyPractice.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
                 Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp)
-            } else {
+            } else if (AppFeatureFlags.reportAdsEnabled) {
                 report.sections.forEach { section ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text(appText("🔒"), fontSize = 12.sp)
@@ -301,8 +302,6 @@ fun ProfessionalReportOverviewCard(
                     }))
                 }
             }
-            if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
-            else if (!AppFeatureFlags.reportAdsEnabled) Text(appText("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(appText(message), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
             Text(appText(report.limitations), color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
