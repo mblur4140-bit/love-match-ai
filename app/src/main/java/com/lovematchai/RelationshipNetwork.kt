@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -235,17 +236,29 @@ internal fun RelationshipNetworkPanel(
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7F3FF))) {
+        Card(
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+        ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(appText("친구 모험단"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                Text(appText("친구 아이디를 검색해 연결 신청을 보내 보세요. 상대방이 수락해야 친구가 됩니다."),
-                    fontSize = 11.sp, lineHeight = 17.sp)
-                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Surface(color = Color(0xFF51436D), shape = RoundedCornerShape(12.dp)) {
+                        Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color(0xFFFFD6A5), fontSize = 20.sp)
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(appText("친구 모험단"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFE7AE))
+                        Text(appText("모험 동료를 초대하고 함께 마음의 숲을 탐험해요."), fontSize = 11.sp, color = Color(0xFFD8CFE3))
+                    }
+                }
+                Text(appText("친구에게 내 아이디를 알려주거나, 친구의 아이디를 입력해 찾아보세요."),
+                    fontSize = 12.sp, lineHeight = 18.sp, color = Color(0xFFF1E8D7))
+                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF4A644F))) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(appText("나의 친구 아이디"), fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                            Text(appText("나의 친구 아이디"), fontSize = 10.sp, color = Color(0xFFD9E7D1))
                             Text(myMemberId.ifBlank { appText("아이디를 불러오는 중…") }, fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color(0xFF8D62B2))
+                                fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFE7AE))
                         }
                         TextButton(onClick = {
                             if (myMemberId.isNotBlank()) {
@@ -261,9 +274,20 @@ internal fun RelationshipNetworkPanel(
                     onValueChange = { memberIdQuery = it.uppercase().filter { ch -> ch.isLetterOrDigit() || ch == '-' }.take(13); memberSearchResult = null },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(appText("친구 아이디")) },
-                    placeholder = { Text("LOVE-A3F91C2D") },
-                    supportingText = { Text(appText("친구에게 받은 LOVE-로 시작하는 아이디를 입력하세요.")) },
-                    singleLine = true
+                    placeholder = { Text("LOVE-A3F91C2D", color = Color(0xFFBDB3C8)) },
+                    supportingText = { Text(appText("친구에게 받은 LOVE-로 시작하는 아이디를 입력하세요."), color = Color(0xFFD8CFE3)) },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        focusedContainerColor = Color(0xFF403454),
+                        unfocusedContainerColor = Color(0xFF403454),
+                        focusedBorderColor = Color(0xFFFFD6A5),
+                        unfocusedBorderColor = Color(0xFF827596),
+                        focusedLabelColor = Color(0xFFFFD6A5),
+                        unfocusedLabelColor = Color(0xFFD8CFE3),
+                        cursorColor = Color(0xFFFFD6A5)
+                    )
                 )
                 Button(onClick = {
                     scope.launch {
@@ -275,8 +299,11 @@ internal fun RelationshipNetworkPanel(
                         } catch (e: Exception) { message = e.message ?: "친구를 찾지 못했어요." }
                         finally { busy = false }
                     }
-                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && memberIdQuery.matches(Regex("LOVE-[A-F0-9]{8}"))) {
-                    Text(appText(if (busy) "찾는 중…" else "친구 찾기"))
+                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && memberIdQuery.matches(Regex("LOVE-[A-F0-9]{8}")),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6F9478), contentColor = Color(0xFFFFF8E8)),
+                    shape = RoundedCornerShape(15.dp)
+                ) {
+                    Text(appText(if (busy) "동료를 찾는 중…" else "✦  친구 찾기"), fontWeight = FontWeight.ExtraBold)
                 }
                 if (memberSearchResult != null) {
                     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
