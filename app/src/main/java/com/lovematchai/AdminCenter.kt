@@ -218,7 +218,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "고객센터") supportTickets = CloudAdminApi.supportTickets(connection)
                 if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
                 if (page == "유료서비스") loadMonetizationRows()
-                if (page == "서비스 설정") romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
+                if (page == "서비스 설정") {
+                    romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
+                    AppFeatureFlags.setRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
+                }
                 message = "운영 데이터가 최신 상태입니다."
             } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
             finally { busy = false }
@@ -240,6 +243,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 attendancePoints = policy.optString("attendance_points", "10")
                 loadMonetizationRows()
                 romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
+                AppFeatureFlags.setRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
             }
             message = "운영 데이터가 최신 상태입니다."
         } catch (e: Exception) { message = e.message ?: "관리자 정보를 불러오지 못했습니다." }
