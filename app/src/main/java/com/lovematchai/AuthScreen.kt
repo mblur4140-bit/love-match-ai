@@ -470,7 +470,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 else Text(when (mode) { "login" -> "로그인"; "signup" -> "회원가입"; else -> "재설정 메일 보내기" })
             }
-            if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary,
+            if (message.isNotBlank()) Text(appText(message), color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodySmall)
             Text(appText("회원가입은 이메일 인증 설정을 따릅니다. 인증이 필요한 경우 받은편지함에서 확인을 마친 뒤 로그인해 주세요."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
