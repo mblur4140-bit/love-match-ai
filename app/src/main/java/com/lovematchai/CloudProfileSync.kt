@@ -85,7 +85,7 @@ internal object CloudProfileApi {
         return JSONObject(raw)
     }
 
-    suspend fun deleteMyAccount(connection: SupabaseConnection): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun deleteMyAccount(connection: SupabaseConnection, password: String): JSONObject = withContext(Dispatchers.IO) {
         val http = (URL(connection.baseUrl.trimEnd('/') + "/functions/v1/delete-account").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = 20000
@@ -96,7 +96,7 @@ internal object CloudProfileApi {
             setRequestProperty("Content-Type", "application/json")
         }
         try {
-            http.outputStream.use { it.write("{}".toByteArray(Charsets.UTF_8)) }
+            http.outputStream.use { it.write(JSONObject().put("password", password).toString().toByteArray(Charsets.UTF_8)) }
             val code = http.responseCode
             val response = (if (code in 200..299) http.inputStream else http.errorStream)
                 ?.bufferedReader()?.use { it.readText() }.orEmpty()
