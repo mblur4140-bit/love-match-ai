@@ -3,6 +3,7 @@ package com.lovematchai
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
@@ -260,13 +261,32 @@ internal fun RelationshipNetworkPanel(
                             Text(myMemberId.ifBlank { appText("아이디를 불러오는 중…") }, fontSize = 18.sp,
                                 fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFE7AE))
                         }
-                        TextButton(onClick = {
-                            if (myMemberId.isNotBlank()) {
-                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 친구 아이디", myMemberId))
-                                message = "친구 아이디를 복사했어요. 친구에게 알려주세요."
-                            }
-                        }, enabled = myMemberId.isNotBlank()) { Text(appText("복사")) }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = {
+                                if (myMemberId.isNotBlank()) {
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 친구 아이디", myMemberId))
+                                    message = "친구 아이디를 복사했어요. 친구에게 알려주세요."
+                                }
+                            }, enabled = myMemberId.isNotBlank()) { Text(appText("복사")) }
+                            TextButton(onClick = {
+                                if (myMemberId.isNotBlank()) {
+                                    val invitation = "LOVE MATCH AI에서 친구로 연결해요!\\n친구 추가 화면에서 아래 아이디를 검색해 주세요.\\n\\n내 친구 아이디: $myMemberId"
+                                    runCatching {
+                                        context.startActivity(Intent.createChooser(
+                                            Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, invitation)
+                                            },
+                                            appText("친구 초대하기")
+                                        ))
+                                        message = "초대할 앱을 선택해 주세요."
+                                    }.onFailure {
+                                        message = "초대 창을 열지 못했어요. 아이디 복사로 친구에게 전달해 주세요."
+                                    }
+                                }
+                            }, enabled = myMemberId.isNotBlank()) { Text(appText("초대")) }
+                        }
                     }
                 }
                 OutlinedTextField(
