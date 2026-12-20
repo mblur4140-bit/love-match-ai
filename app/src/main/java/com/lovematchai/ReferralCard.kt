@@ -41,7 +41,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
             Text(appText("친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다."), color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             code?.let { inviteCode ->
-                Text(appText("나의 초대 코드  $inviteCode"), color = Rose, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text(appText("나의 초대 코드") + "  $inviteCode", color = Rose, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("초대 가입" to invited, "검사 완료" to qualified, "보상 완료" to rewarded).forEach { (label, value) ->
                         Surface(color = androidx.compose.ui.graphics.Color.White, shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) {
@@ -55,7 +55,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
                 Button(
                     onClick = {
                         val inviteUrl = ReferralInstallTracker.playStoreInviteUrl(inviteCode)
-                        val messageText = appText("🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요.\n\n나의 초대 코드: $inviteCode\n$inviteUrl\n\n성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요.")
+                        val messageText = appText("🌷 나와 함께 LOVE MATCH AI에서 관계 성향을 발견해 봐요.") + "\n\n" + appText("나의 초대 코드:") + " $inviteCode\n$inviteUrl\n\n" + appText("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요.")
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_SUBJECT, "LOVE MATCH AI 초대")
