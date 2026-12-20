@@ -1723,10 +1723,10 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
 
             Divider(color = Color(0xFFF0E7ED))
             Text("계정 및 개인정보", fontWeight = FontWeight.Bold, color = Ink)
-            Text("LOVE MATCH AI 회원 탈퇴를 진행하면 로그인 계정과 계정에 연결된 서비스 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
+            Text("회원 탈퇴 시 프로필·검사·매칭·회원 간 쪽지 등 일반 데이터는 삭제됩니다. 고객센터 문의·답변은 마지막 갱신일부터 3년간 계정 식별정보와 분리 보관 후 자동 삭제되며, 관리자 감사기록은 식별 참조를 제거해 최대 3년 보관 후 삭제됩니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
             OutlinedButton(
                 onClick = { showAccountDeletionDialog = true },
-                enabled = !accountDeletionBusy && accountDeletionPassword.isNotBlank(),
+                enabled = !accountDeletionBusy,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB3264B))
             ) { Text(if (accountDeletionBusy) "계정 삭제 처리 중…" else "회원 탈퇴 · 계정 영구 삭제") }
@@ -1737,7 +1737,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                     title = { Text("정말 탈퇴하시겠어요?") },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("회원 계정과 계정에 연결된 프로필, 검사 이력, 매칭 및 메시지 등 데이터가 삭제됩니다. 일부 보안·법적 의무가 있는 거래 또는 신고 기록은 관련 정책에 따라 별도 보관될 수 있습니다. 삭제가 완료되면 다시 복구할 수 없습니다.")
+                            Text("프로필·검사·매칭·회원 간 쪽지 등 일반 데이터는 탈퇴 처리와 함께 삭제됩니다. 고객센터 문의·답변은 마지막 갱신일 기준 3년간 계정 식별정보와 분리 보관 후 자동 삭제됩니다. 관리자 감사기록은 식별 참조를 제거해 최대 3년 보관합니다. 현재 앱에는 유상 결제 원장이 없으며, 향후 법령상 보존 대상 거래 기록이 생기면 별도 보관할 수 있습니다. 탈퇴 후 계정은 복구할 수 없습니다.")
                             OutlinedTextField(
                                 value = accountDeletionPassword,
                                 onValueChange = { accountDeletionPassword = it },
@@ -1750,7 +1750,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                     },
                     confirmButton = {
                         TextButton(
-                            enabled = !accountDeletionBusy,
+                            enabled = !accountDeletionBusy && accountDeletionPassword.isNotBlank(),
                             onClick = {
                                 accountDeletionBusy = true
                                 accountDeletionMessage = ""
@@ -1774,7 +1774,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                         ) { Text("영구 삭제", color = Color(0xFFB3264B)) }
                     },
                     dismissButton = {
-                        TextButton(enabled = !accountDeletionBusy, onClick = { showAccountDeletionDialog = false }) { Text("취소") }
+                        TextButton(enabled = !accountDeletionBusy, onClick = { accountDeletionPassword = ""; showAccountDeletionDialog = false }) { Text("취소") }
                     }
                 )
             }
