@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.security.MessageDigest
 
 internal object CharacterQuestProgressStore {
-    data class Progress(val totalXp:Int, val completedQuestIds:Set<String>, val attributePoints:Map<String,Int>, val realmPoints:Map<String,Int>)
+    data class Progress(val totalXp:Int, val completedQuestIds:Set<String>, val attributePoints:Map<String,Int>, val realmPoints:Map<String,Int>, val selectedAnswers:Map<String,Int> = emptyMap())
     private fun key(token:String):String? {
         val sub=runCatching {
             val p=token.split(".").getOrNull(1)?:error("JWT")
@@ -23,19 +23,20 @@ internal object CharacterQuestProgressStore {
             val j=JSONObject(raw); val a=j.optJSONArray("quests")?:JSONArray()
             val ids=(0 until a.length()).map { a.getString(it) }.toSet()
             fun map(name:String):Map<String,Int>{ val o=j.optJSONObject(name)?:JSONObject(); val m=mutableMapOf<String,Int>(); val it=o.keys(); while(it.hasNext()){val x=it.next();m[x]=o.optInt(x).coerceAtLeast(0)};return m }
-            Progress(j.optInt("xp").coerceAtLeast(0),ids,map("attrs"),map("realms"))
+            Progress(j.optInt("xp").coerceAtLeast(0),ids,map("attrs"),map("realms"),map("answers"))
         }.getOrDefault(Progress(0,emptySet(),emptyMap(),emptyMap()))
     }
-    fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true):Progress {
+    fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true,selectedAnswer:Int=-1):Progress {
         val k=key(token)?:return load(context,token); val old=load(context,token)
         if(quest in old.completedQuestIds)return old
         val xp=60+if(bonus)20 else 0
         val attrs=old.attributePoints.toMutableMap().apply { if(score)this[attribute]=(this[attribute]?:0)+1 }
         val realms=old.realmPoints.toMutableMap().apply { if(score)this[realm]=(this[realm]?:0)+1 }
+        val answers=old.selectedAnswers.toMutableMap().apply { if(selectedAnswer>=0)this[quest]=selectedAnswer }
         fun obj(m:Map<String,Int>)=JSONObject().apply { m.forEach{(x,v)->put(x,v)} }
-        val j=JSONObject().put("xp",old.totalXp+xp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms))
+        val j=JSONObject().put("xp",old.totalXp+xp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms)).put("answers",obj(answers))
         context.getSharedPreferences("love_match_rpg",Context.MODE_PRIVATE).edit().putString(k,j.toString()).apply()
-        return Progress(old.totalXp+xp,old.completedQuestIds+quest,attrs,realms)
+        return Progress(old.totalXp+xp,old.completedQuestIds+quest,attrs,realms,answers)
     }
 }
 
