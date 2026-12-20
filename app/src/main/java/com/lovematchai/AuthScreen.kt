@@ -33,13 +33,13 @@ import java.util.Locale
 
 
 private val supportedCountryOptions = listOf(
-    "KR" to "대한민국 · 한국어",
-    "US" to "미국 · English",
-    "CA" to "캐나다 · English",
-    "GB" to "영국 · English",
-    "AU" to "호주 · English",
-    "JP" to "일본 · 日本語",
-    "TW" to "대만 · 繁體中文"
+    "KR" to "South Korea · 한국어",
+    "US" to "United States · English",
+    "CA" to "Canada · English",
+    "GB" to "United Kingdom · English",
+    "AU" to "Australia · English",
+    "JP" to "日本 · 日本語",
+    "TW" to "台灣 · 繁體中文"
 )
 
 private fun defaultCountryCode(): String {
@@ -79,7 +79,7 @@ private fun countryDisplayName(countryCode: String): String {
         )
         else -> supportedCountryOptions.toMap()
     }
-    return names[countryCode] ?: "국가 선택"
+    return names[countryCode] ?: "Select country"
 }
 
 internal val Context.authDataStore by preferencesDataStore(name = "love_match_auth")
