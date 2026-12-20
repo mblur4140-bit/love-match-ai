@@ -115,6 +115,12 @@ fun PointWalletCard(connection: SupabaseConnection) {
 
     fun loadAd(userId: String) {
         if (!AppFeatureFlags.adsEnabled) { rewardedAd = null; adLoading = false; return }
+        if (!AdsConsentManager.canRequestAds(context)) {
+            rewardedAd = null
+            adLoading = false
+            message = "광고 개인정보 동의 상태를 확인한 뒤 이용할 수 있어요."
+            return
+        }
         if (adLoading || rewardedAd != null) return
         val adUnitId = configuredRewardedAdUnitId()
         if (adUnitId.isBlank()) {
@@ -164,7 +170,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 else -> "광고는 선택 사항입니다. 시청 완료 후 서버 검증을 거쳐 포인트가 적립됩니다."
             }
             if (AppFeatureFlags.adsEnabled) {
-                MobileAds.initialize(context.applicationContext)
+                RewardedAdsSdk.initialize(context)
                 loadAd(memberId!!)
             } else {
                 rewardedAd = null
@@ -275,7 +281,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         }
                     }
                 },
-                enabled = AppFeatureFlags.adsEnabled && AppFeatureFlags.rewardedAdsEnabled && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
+                enabled = AppFeatureFlags.adsEnabled && AppFeatureFlags.rewardedAdsEnabled && AdsConsentManager.canRequestAds(context) && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(15.dp)
             ) {
