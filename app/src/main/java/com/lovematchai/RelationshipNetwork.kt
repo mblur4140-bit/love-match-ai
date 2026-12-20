@@ -157,14 +157,14 @@ private object RelationshipNetworkApi {
     }
 }
 
-private fun relationshipLabel(type: String): String = when (type) {
+private fun relationshipLabel(type: String): String = appText(when (type) {
     "romantic" -> "연인"
     "friend" -> "친구"
     "family" -> "가족"
     "coworker" -> "직장 동료"
     "self" -> "나 자신"
     else -> "관계"
-}
+})
 
 @Composable
 internal fun RelationshipNetworkPanel(
