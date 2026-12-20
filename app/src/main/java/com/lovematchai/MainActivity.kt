@@ -913,6 +913,7 @@ private fun CompatibilityScreen(
     var partnerDepth by remember { mutableIntStateOf(2) }
     val partnerQuestions = remember(partnerDepth) { LoveDnaEngine.questionsForDepth(partnerDepth) }
     var partnerType by remember { mutableStateOf("") }
+    var relationshipContext by remember { mutableStateOf(RelationshipContext.ROMANTIC) }
     var showResult by remember { mutableStateOf(false) }
     val self = RomanticMbtiEngine.score(answers)
     val nuance = remember(answers.toMap()) { MbtiNuanceEngine.analyze(answers) }
@@ -929,6 +930,9 @@ private fun CompatibilityScreen(
     LaunchedEffect(partnerLoveReport) { onPartnerReportReady(partnerLoveReport) }
     val facetComparison = if (selfReport != null && partnerLoveReport != null) {
         LoveDnaEngine.compareReports(selfReport, partnerLoveReport)
+    } else null
+    val contextCompatibility = if (selfReport != null && partnerLoveReport != null) {
+        RelationshipCompatibilityEngine.analyze(selfReport, partnerLoveReport, relationshipContext)
     } else null
     val coachPlan = if (selfReport != null && partnerLoveReport != null) {
         RelationshipCoachEngine.create(selfReport, partnerLoveReport)
@@ -1146,6 +1150,39 @@ private fun CompatibilityScreen(
                 }
             }
             if (facetComparison != null) {
+                item {
+                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F3FC))) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("관계 유형별 성향 비교", color = Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                            Text("같은 두 사람도 연인·친구·직장·가족 관계에서는 중요하게 보는 성향이 달라질 수 있어요.", color = Color(0xFF766D79), fontSize = 12.sp, lineHeight = 18.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                RelationshipContext.values().forEach { context ->
+                                    FilterChip(
+                                        selected = relationshipContext == context,
+                                        onClick = { relationshipContext = context },
+                                        label = { Text(context.label, fontSize = 11.sp) }
+                                    )
+                                }
+                            }
+                            contextCompatibility?.let { report ->
+                                Text("${report.alignmentIndex}점", color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("관계 성향 조율 지수 · ${report.context.label}", color = Color(0xFF8066B0), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
+                                Text("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}", color = Color(0xFF807582), fontSize = 11.sp)
+                                Text(report.summary, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                                Text("비슷한 경향", color = Ink, fontWeight = FontWeight.Bold)
+                                report.strongestAlignment.forEach { fit ->
+                                    Text("• ${fit.title} · ${fit.alignmentPercent}%", color = Ink, fontSize = 12.sp)
+                                }
+                                Text("대화로 조율할 부분", color = Ink, fontWeight = FontWeight.Bold)
+                                report.areasToDiscuss.forEach { fit ->
+                                    Text("• ${fit.title} · ${fit.alignmentPercent}% — ${fit.conversationPrompt}", color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                }
+                                Text(report.interpretationNote, color = Color(0xFF8A7885), fontSize = 10.sp, lineHeight = 16.sp)
+                            }
+                        }
+                    }
+                }
                 item {
                     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
