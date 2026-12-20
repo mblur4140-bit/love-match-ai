@@ -40,6 +40,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
@@ -476,8 +477,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     }
                     Box {
                         IconButton(onClick = { utilityMenuExpanded = true }) {
-                            Text("⋯", color = MaterialTheme.colorScheme.onSurface, fontSize = 28.sp,
-                                modifier = Modifier.padding(bottom = 8.dp))
+                            Icon(Icons.Rounded.MoreVert, contentDescription = appText("더 보기"),
+                                tint = MaterialTheme.colorScheme.onSurface)
                         }
                         DropdownMenu(expanded = utilityMenuExpanded, onDismissRequest = { utilityMenuExpanded = false }) {
                             DropdownMenuItem(
