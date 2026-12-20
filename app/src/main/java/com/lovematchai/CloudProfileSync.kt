@@ -53,9 +53,20 @@ internal object CloudProfileApi {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
         if (id.isBlank()) throw IllegalStateException("로그인 회원 정보를 확인할 수 없습니다.")
-        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages,seeking_romantic,avatar_url,avatar_gender,avatar_style&id=eq.$id"))
+        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages,seeking_romantic,avatar_url,avatar_gender,avatar_style,country_code,locale_tag&id=eq.$id"))
         if (rows.length() == 0) throw IllegalStateException("회원 프로필이 아직 생성되지 않았습니다. Supabase SQL 마이그레이션 적용 여부를 확인해 주세요.")
         return rows.getJSONObject(0)
+    }
+
+    suspend fun countryAdsEnabled(connection: SupabaseConnection): Boolean {
+        val profile = load(connection)
+        val countryCode = profile.optString("country_code", "KR").uppercase()
+        val raw = request(connection, "POST", "/rest/v1/rpc/get_country_service_status",
+            JSONObject().put("p_country_code", countryCode))
+        val status = JSONObject(raw)
+        return status.optBoolean("enabled", false) &&
+            status.optBoolean("ads_enabled", false) &&
+            !status.optBoolean("maintenance_mode", false)
     }
 
     suspend fun updateSeekingRomantic(connection: SupabaseConnection, enabled: Boolean) {
