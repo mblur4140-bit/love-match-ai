@@ -3,8 +3,7 @@ package com.lovematchai
 /**
  * Relationship-specific NBTI question bank.
  * Each context has 80 authored prompts (20 per axis). Level 3 uses the full authored bank.
- * Scenario variants use distinct relationship situations; this is a reflective
- * self-understanding tool, not a clinical or official MBTI instrument.
+ * This is a reflective self-understanding tool, not a clinical or official MBTI instrument.
  */
 object RelationshipNbtiQuestionBank {
     private val axisLabels = mapOf(
