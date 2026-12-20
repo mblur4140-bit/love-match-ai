@@ -445,7 +445,8 @@ private fun WorldQuickIcon(
     symbol: String,
     label: String,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    badge: String? = null
 ) {
     Column(
         modifier = Modifier
@@ -457,7 +458,18 @@ private fun WorldQuickIcon(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
-        Text(symbol, fontSize = 17.sp, color = Color(0xFFFFD6A5))
+        Box {
+            Text(symbol, fontSize = 17.sp, color = Color(0xFFFFD6A5))
+            if (!badge.isNullOrBlank()) {
+                Surface(
+                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-3).dp),
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xFFE85D5D)
+                ) {
+                    Text(badge, modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp), color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                }
+            }
+        }
         Text(
             appText(label),
             color = if (selected) Color(0xFFFFD6A5) else Color(0xFFE5D9EE),
@@ -476,6 +488,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
+        var unreadNoteCount by remember { mutableIntStateOf(0) }
+        var unreadAnnouncementCount by remember { mutableIntStateOf(0) }
         var selectedWorldTheme by remember { mutableStateOf("forest") }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
@@ -483,6 +497,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         LaunchedEffect(connection.accessToken) {
+            if (connection.accessToken.isNotBlank()) {
+                unreadNoteCount = runCatching { NoteInboxApi.unreadCount(connection) }.getOrDefault(0)
+                unreadAnnouncementCount = runCatching { AnnouncementApi.unreadCount(connection) }.getOrDefault(0)
+            }
             AppFeatureFlags.beginSession()
             selectedWorldTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
             WorldThemeState.update(selectedWorldTheme)
@@ -492,6 +510,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
             if (!isAdmin && selectedTab == 7) selectedTab = 0
         }
         LaunchedEffect(connection.accessToken, selectedTab) {
+            if (connection.accessToken.isNotBlank()) {
+                if (selectedTab == 10) unreadNoteCount = runCatching { NoteInboxApi.unreadCount(connection) }.getOrDefault(0)
+                if (selectedTab == 5) unreadAnnouncementCount = runCatching { AnnouncementApi.unreadCount(connection) }.getOrDefault(0)
+            }
             AppFeatureFlags.updateRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
             premiumAvailable = AppFeatureFlags.countryPaidServicesEnabled &&
                 runCatching { memberPremiumCatalogAvailable(connection) }.getOrDefault(false)
@@ -519,8 +541,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 10.sp, maxLines = 1)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        WorldQuickIcon("✉", "쪽지", selectedTab == 10) { playGameSound(); selectedTab = 10 }
-                        WorldQuickIcon("📜", "공지", selectedTab == 5) { playGameSound(); selectedTab = 5 }
+                        WorldQuickIcon("✉", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
+                        WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
                         WorldQuickIcon("🎧", "고객센터", selectedTab == 4) { playGameSound(); selectedTab = 4 }
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
