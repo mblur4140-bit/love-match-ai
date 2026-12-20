@@ -1198,8 +1198,12 @@ private fun CompatibilityScreen(
     }
     val partner = partnerType.trim().uppercase()
     val validPartner = partner.matches(Regex("[EI][SN][TF][JP]"))
-    val analysis = if (validPartner && selectedNbtiQuestions.isNotEmpty() && answers.size == selectedNbtiQuestions.size) runCatching {
-        RomanticMbtiEngine.analyzeCompatibility(self.type, partner)
+    val validObservedSelf = nuance.suggestedType.matches(Regex("[EI][SN][TF][JP]"))
+    val analysis = if (
+        validPartner && validObservedSelf &&
+        selectedNbtiQuestions.isNotEmpty() && self.answeredCount == selectedNbtiQuestions.size
+    ) runCatching {
+        RomanticMbtiEngine.analyzeCompatibility(nuance.suggestedType, partner)
     }.getOrNull() else null
     val partnerLoveReport = remember(partnerDepth, partnerAnswers.toMap()) {
         if (partnerAnswers.size == partnerQuestions.size) {
