@@ -109,6 +109,53 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun everyRelationshipNbtiHas48UniqueBalancedQuestions() {
+        val all = RelationshipNbtiQuestionBank.allQuestions.values.flatten()
+        assertEquals(192, all.size)
+        assertEquals(all.size, all.map { it.id }.distinct().size)
+        assertEquals(all.size, all.map { it.prompt.trim() }.distinct().size)
+        RelationshipContext.values().forEach { context ->
+            val questions = RelationshipNbtiQuestionBank.questionsFor(context)
+            assertEquals(48, questions.size)
+            listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                assertEquals(12, questions.count { it.axis == axis })
+            }
+        }
+    }
+
+    @Test
+    fun eachRelationshipNbtiSelects20FreshQuestionsWithFivePerAxis() {
+        RelationshipContext.values().forEach { context ->
+            val first = RelationshipNbtiQuestionBank.selectFresh(context, emptySet(), kotlin.random.Random(17))
+            val second = RelationshipNbtiQuestionBank.selectFresh(
+                context, first.map { it.id }.toSet(), kotlin.random.Random(23)
+            )
+            assertEquals(20, first.size)
+            assertEquals(20, second.size)
+            assertTrue(first.map { it.id }.toSet().intersect(second.map { it.id }.toSet()).isEmpty())
+            listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                assertEquals(5, first.count { it.axis == axis })
+                assertEquals(5, second.count { it.axis == axis })
+            }
+            val result = RomanticMbtiEngine.score(second.associate { it.id to 5 }, second)
+            assertEquals("ENFP", result.type)
+            assertEquals(20, result.answeredCount)
+            val nuance = MbtiNuanceEngine.analyze(second.associate { it.id to 5 }, second)
+            assertTrue(nuance.axes.all { it.answeredCount == 5 })
+        }
+    }
+
+    @Test
+    fun relationshipNbtiQuestionPoolsNeverRepeatAfterExhaustion() {
+        RelationshipContext.values().forEach { context ->
+            val allIds = RelationshipNbtiQuestionBank.questionsFor(context).map { it.id }.toSet()
+            assertTrue(runCatching {
+                RelationshipNbtiQuestionBank.selectFresh(context, allIds, kotlin.random.Random(9))
+            }.isFailure)
+        }
+    }
+
+    @Test
     fun mbtiResultRanksThreeClosestTypesFromObservedAxisScores() {
         val answers = RomanticMbtiEngine.questions.associate { it.id to 5 }
         val result = RomanticMbtiEngine.score(answers)
