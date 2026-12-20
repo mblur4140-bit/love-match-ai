@@ -154,7 +154,7 @@ class RelationshipEngineTest {
     fun relationshipNbtiInsightsAreTailoredToAllFourContexts() {
         val contextReports = RelationshipContext.values().map { context ->
             val selected = RelationshipNbtiQuestionBank.selectFresh(
-                context, emptySet(), kotlin.random.Random(101)
+                context, 0, emptySet(), kotlin.random.Random(101)
             )
             val answers = selected.associate { it.id to 4 }
             val nuance = MbtiNuanceEngine.analyze(answers, selected)
@@ -175,7 +175,7 @@ class RelationshipEngineTest {
         RelationshipContext.values().forEach { context ->
             val allIds = RelationshipNbtiQuestionBank.questionsFor(context).map { it.id }.toSet()
             assertTrue(runCatching {
-                RelationshipNbtiQuestionBank.selectFresh(context, allIds, kotlin.random.Random(9))
+                RelationshipNbtiQuestionBank.selectFresh(context, 0, allIds, kotlin.random.Random(9))
             }.isFailure)
         }
     }
