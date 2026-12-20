@@ -466,14 +466,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text(appText("나를 알기")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계망")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("내 프로필")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text(appText("✉")) }, label = { Text(appText("고객센터")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text(appText("📢")) }, label = { Text(appText("공지")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            if (premiumAvailable) {
-                                NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text(appText("✧")) }, label = { Text(appText("프리미엄")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            }
-                            if (isAdmin) {
-                                NavigationBarItem(selectedTab == 7, { selectedTab = 7 }, icon = { Text(appText("⚙")) }, label = { Text(appText("관리자")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            }
                         }
                     }
                 ) { padding ->
@@ -481,7 +473,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
-                        3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
+                        3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut, onOpenSupport = { selectedTab = 4 }, onOpenAnnouncements = { selectedTab = 5 }, onOpenPremium = { selectedTab = 6 }, onOpenAdmin = { selectedTab = 7 }, showPremium = premiumAvailable, showAdmin = isAdmin)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
                         6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
@@ -1910,7 +1902,7 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
 }
 
 @Composable
-private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection, seekingRomantic: Boolean, onSeekingRomanticChange: (Boolean) -> Unit, onAccountDeleted: () -> Unit) {
+private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection, seekingRomantic: Boolean, onSeekingRomanticChange: (Boolean) -> Unit, onAccountDeleted: () -> Unit, onOpenSupport: () -> Unit, onOpenAnnouncements: () -> Unit, onOpenPremium: () -> Unit, onOpenAdmin: () -> Unit, showPremium: Boolean, showAdmin: Boolean) {
     var minimumMatch by rememberSaveable { mutableIntStateOf(80) }
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
@@ -1953,6 +1945,23 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             }
         }
         item { PointWalletCard(connection) }
+        item {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(appText("도움과 서비스"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = onOpenSupport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("고객센터")) }
+                        OutlinedButton(onClick = onOpenAnnouncements, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("공지사항")) }
+                    }
+                    if (showPremium || showAdmin) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (showPremium) OutlinedButton(onClick = onOpenPremium, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("프리미엄")) }
+                            if (showAdmin) OutlinedButton(onClick = onOpenAdmin, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text(appText("관리자")) }
+                        }
+                    }
+                }
+            }
+        }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
