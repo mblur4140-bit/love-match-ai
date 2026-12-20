@@ -14,6 +14,22 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun coreDnaQuestionChoicesMatchTheirDeclaredPoles() {
+        assertEquals(
+            "내 감정이 복잡하거나 속상할 때, 나는 보통 어떻게 표현하나요?",
+            LoveDnaEngine.coreQuestions[0].prompt
+        )
+        assertEquals(
+            "함께 보내는 시간이 많을수록 좋아요.",
+            LoveDnaEngine.coreQuestions[3].leftChoice
+        )
+        assertEquals(
+            "각자의 시간도 충분히 존중하고 싶어요.",
+            LoveDnaEngine.coreQuestions[3].rightChoice
+        )
+    }
+
+    @Test
     fun expandedQuestionBankHas384UniquePromptsBalancedAcrossDimensions() {
         val bank = AssessmentQuestionRotation.allQuestions
         assertEquals(384, bank.size)
