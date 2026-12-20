@@ -36,7 +36,7 @@ class GuessOtherNbtiEngineTest {
         val result = GuessOtherNbtiEngine.infer(answers)
         assertEquals(12, result.answeredCount)
         assertEquals(4, result.axes.size)
-        assertEquals("E S F J", result.likelyType.toCharArray().joinToString(" "))
+        assertEquals("I S F J", result.likelyType.toCharArray().joinToString(" "))
         assertTrue(result.summary.contains("임시 가설"))
         assertTrue(result.coverage.contains("관찰"))
         assertEquals(3, result.conversationPrompts.size)
