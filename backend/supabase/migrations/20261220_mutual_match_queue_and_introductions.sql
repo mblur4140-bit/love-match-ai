@@ -75,6 +75,24 @@ begin
 end;
 $$;
 
+
+create or replace function public.get_my_match_preferences()
+returns table(enabled boolean, minimum_score integer, minimum_core_level integer, minimum_love_level integer)
+language sql
+stable
+security definer
+set search_path = public, auth
+as $
+  select coalesce(mp.enabled,false), coalesce(mp.minimum_score,80),
+    coalesce(mp.minimum_core_level,1), coalesce(mp.minimum_love_level,1)
+  from (select auth.uid() user_id) me
+  left join public.match_preferences mp on mp.user_id=me.user_id
+  where me.user_id is not null;
+$;
+
+revoke all on function public.get_my_match_preferences() from public,anon;
+grant execute on function public.get_my_match_preferences() to authenticated;
+
 create or replace function public.get_my_match_queue()
 returns table(
   eligible_count bigint,
