@@ -2030,7 +2030,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                         repeat(4 - options.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                Text(appText("${avatarOptions.size}종의 ${if (avatarGender == ")female") "여성" else "남성"} 캐릭터 중 선택",
+                Text(appText("${avatarOptions.size}종의 ${if (avatarGender == "female") "여성" else "남성"} 캐릭터 중 선택"),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     color = LoveUi.MutedSoft, fontSize = 12.sp)
             }
