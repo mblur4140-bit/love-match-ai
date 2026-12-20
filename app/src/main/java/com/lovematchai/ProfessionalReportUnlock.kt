@@ -254,8 +254,8 @@ fun ProfessionalReportOverviewCard(
                     Surface(color = LoveUi.SurfaceSoft, shape = RoundedCornerShape(13.dp)) {
                         Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             Text((index + 1).toString().padStart(2, '0'), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                            Text(appText(section.title), modifier = Modifier.weight(1f), color = LoveUi.Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text(appText("잠금"), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                            Text(appText(section.title), modifier = Modifier.weight(1f), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                            Text(appText("잠금"), color = LoveUi.MutedSoft, fontSize = 12.sp)
                         }
                     }
                 }
@@ -358,7 +358,7 @@ fun ProfessionalReportOverviewCard(
             else if (!AppFeatureFlags.adsEnabled) Text(appText("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다."), color = LoveUi.Ink.copy(alpha = .7f), fontSize = 12.sp)
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(appText(message), color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 19.sp)
-            Text(appText(report.limitations), color = LoveUi.Muted, fontSize = 10.sp, lineHeight = 16.sp)
+            Text(appText(report.limitations), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 18.sp)
         }
     }
 }
