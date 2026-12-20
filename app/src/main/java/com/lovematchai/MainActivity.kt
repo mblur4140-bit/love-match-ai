@@ -1119,12 +1119,9 @@ private fun QuestionIllustration(index: Int) {
 
 @Composable
 private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext) -> Unit = {}) {
+    val context = LocalContext.current
     var depth by rememberSaveable { mutableIntStateOf(0) }
     var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
-    LaunchedEffect(connection.accessToken) {
-        runCatching { CloudProfileApi.getMyLoveAssessmentLevel(connection) }
-            .onSuccess { serverLevel -> completedDepth = maxOf(completedDepth, serverLevel - 1) }
-    }
     var started by rememberSaveable { mutableStateOf(false) }
     var showReport by rememberSaveable { mutableStateOf(false) }
     var scenarioMode by rememberSaveable { mutableStateOf(false) }
@@ -1137,9 +1134,38 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
         } }
     )) { mutableStateMapOf<String, Int>() }
-    val context = LocalContext.current
     val questionScope = rememberCoroutineScope()
     var selectedQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var progressRestored by remember { mutableStateOf(false) }
+    LaunchedEffect(connection.accessToken) {
+        val saved = CoreDnaProgressStore.load(context, connection.accessToken)
+        if (saved != null) {
+            val validIds = saved.questionIds.filter { id ->
+                AssessmentQuestionRotation.allQuestions.any { it.id == id }
+            }
+            selectedQuestionIds = validIds
+            answers.clear()
+            answers.putAll(saved.answers.filterKeys { it in validIds })
+            depth = saved.depth
+            completedDepth = maxOf(completedDepth, saved.completedDepth)
+            scenarioMode = saved.scenarioMode
+            started = saved.started && validIds.isNotEmpty()
+            showReport = saved.showReport && validIds.isNotEmpty() && validIds.all { answers[it] != null }
+            currentQuestionIndex = saved.currentQuestionIndex.coerceIn(0, (validIds.size - 1).coerceAtLeast(0))
+        }
+        runCatching { CloudProfileApi.getMyLoveAssessmentLevel(connection) }
+            .onSuccess { serverLevel -> completedDepth = maxOf(completedDepth, serverLevel - 1) }
+        progressRestored = true
+    }
+    LaunchedEffect(progressRestored, selectedQuestionIds, answers.toMap(), depth, completedDepth,
+        scenarioMode, started, showReport, currentQuestionIndex) {
+        if (progressRestored) {
+            CoreDnaProgressStore.save(
+                context, connection.accessToken, selectedQuestionIds, answers.toMap(),
+                depth, completedDepth, scenarioMode, started, showReport, currentQuestionIndex
+            )
+        }
+    }
     val selectedQuestions = selectedQuestionIds.mapNotNull { id ->
         AssessmentQuestionRotation.allQuestions.firstOrNull { it.id == id }
     }
@@ -1495,7 +1521,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
             }
             item {
-                OutlinedButton(onClick = { answers.clear(); currentQuestionIndex = 0; started = false; showReport = false; depth = 0 },
+                OutlinedButton(onClick = { answers.clear(); selectedQuestionIds = emptyList(); currentQuestionIndex = 0; started = false; showReport = false; scenarioMode = false; depth = 0 },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                     Text(appText("다시 검사하기"))
                 }
