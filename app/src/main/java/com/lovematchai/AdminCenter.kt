@@ -122,7 +122,21 @@ internal object CloudAdminApi {
         rpc(c, "admin_update_referral_rewards", JSONObject()
             .put("p_referrer", inviter).put("p_referred", invitee))
     }
+    suspend fun monetizationServices(c: SupabaseConnection): JSONArray =
+        JSONArray(rpc(c, "admin_get_monetization_services"))
+    suspend fun updateMonetizationService(c: SupabaseConnection, key: String, enabled: Boolean, price: Int) {
+        rpc(c, "admin_update_monetization_service", JSONObject()
+            .put("p_service_key", key).put("p_enabled", enabled).put("p_price_krw", price))
+    }
+    suspend fun setAllMonetization(c: SupabaseConnection, enabled: Boolean) {
+        rpc(c, "admin_set_all_monetization", JSONObject().put("p_enabled", enabled))
+    }
 }
+
+private data class MonetizationRow(
+    val key: String, val title: String, val description: String,
+    val enabled: Boolean, val priceKrw: String
+)
 
 @Composable
 internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
@@ -156,11 +170,29 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var adPoints by remember { mutableStateOf("20") }
     var adLimit by remember { mutableStateOf("10") }
     var attendancePoints by remember { mutableStateOf("10") }
+    var monetizationRows by remember { mutableStateOf<List<MonetizationRow>>(emptyList()) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("운영 데이터를 불러오는 중입니다.") }
     val scope = rememberCoroutineScope()
+
+    suspend fun loadMonetizationRows() {
+        val labels = mapOf(
+            "ad_free_pass" to ("광고 제거 이용권" to "보상형 광고 외 일반 광고 제거"),
+            "premium_report" to ("전문 리포트 구매" to "광고 대신 직접 구매해 전문 리포트 열기"),
+            "premium_profile" to ("프로필 꾸미기" to "프로필 테마와 장식 아이템"),
+            "advanced_filters" to ("고급 매칭 필터" to "추가 탐색·필터 옵션"),
+            "premium_subscription" to ("프리미엄 구독" to "향후 선택형 월간 구독")
+        )
+        val rows = CloudAdminApi.monetizationServices(connection)
+        monetizationRows = (0 until rows.length()).mapNotNull { index ->
+            val row = rows.optJSONObject(index) ?: return@mapNotNull null
+            val label = labels[row.optString("service_key")] ?: return@mapNotNull null
+            MonetizationRow(row.optString("service_key"), label.first, label.second,
+                row.optBoolean("enabled"), row.optInt("price_krw").toString())
+        }
+    }
 
     fun refresh() {
         scope.launch {
@@ -176,6 +208,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "활동 기록") auditLogs = CloudAdminApi.auditLogs(connection)
                 if (page == "고객센터") supportTickets = CloudAdminApi.supportTickets(connection)
                 if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
+                if (page == "유료서비스") loadMonetizationRows()
                 message = "운영 데이터가 최신 상태입니다."
             } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
             finally { busy = false }
@@ -195,6 +228,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 adPoints = policy.optString("ad_points", "20")
                 adLimit = policy.optString("ad_daily_limit", "10")
                 attendancePoints = policy.optString("attendance_points", "10")
+                loadMonetizationRows()
             }
             message = "운영 데이터가 최신 상태입니다."
         } catch (e: Exception) { message = e.message ?: "관리자 정보를 불러오지 못했습니다." }
@@ -225,11 +259,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 테스트").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 테스트").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
-                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항") { selectedSupportTicket = null; refresh() }
+                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스") { selectedSupportTicket = null; refresh() }
                     }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
@@ -367,6 +401,81 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             }
                             Text("현재 적용 범위: 관리자 계정의 포인트 광고 · 전문 리포트 해제 광고", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
                         }
+                    }
+                }
+            }
+            "유료서비스" -> {
+                item {
+                    Text("유료서비스 운영 설정", fontWeight = FontWeight.Bold)
+                    Text("유료 기능은 미리 준비하되 초기 출시에서는 모두 OFF로 유지합니다. OFF 상태에서는 회원에게 구매 안내를 노출하지 않습니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                }
+                item {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            scope.launch {
+                                busy = true
+                                try {
+                                    CloudAdminApi.setAllMonetization(connection, false)
+                                    loadMonetizationRows()
+                                    message = "모든 유료서비스를 OFF로 전환했습니다."
+                                } catch (e: Exception) { message = e.message ?: "전체 OFF 실패" }
+                                finally { busy = false }
+                            }
+                        }, modifier = Modifier.weight(1f), enabled = !busy) { Text("전체 OFF") }
+                        Button(onClick = {
+                            scope.launch {
+                                busy = true
+                                try {
+                                    CloudAdminApi.setAllMonetization(connection, true)
+                                    loadMonetizationRows()
+                                    message = "전체 ON 설정을 저장했습니다. 실제 결제 연동 전에는 판매를 시작하지 마세요."
+                                } catch (e: Exception) { message = e.message ?: "전체 ON 실패" }
+                                finally { busy = false }
+                            }
+                        }, modifier = Modifier.weight(1f), enabled = !busy) { Text("전체 ON") }
+                    }
+                }
+                items(monetizationRows, key = { it.key }) { service ->
+                    var priceText by remember(service.key, service.priceKrw) { mutableStateOf(service.priceKrw) }
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(service.title, color = Ink, fontWeight = FontWeight.Bold)
+                                    Text(service.description, color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                                }
+                                Switch(checked = service.enabled, onCheckedChange = { value ->
+                                    scope.launch {
+                                        busy = true
+                                        try {
+                                            CloudAdminApi.updateMonetizationService(connection, service.key, value, priceText.toIntOrNull() ?: 0)
+                                            loadMonetizationRows()
+                                            message = "${service.title} ${if (value) "ON" else "OFF"} 저장 완료"
+                                        } catch (e: Exception) { message = e.message ?: "설정 저장 실패" }
+                                        finally { busy = false }
+                                    }
+                                }, enabled = !busy)
+                            }
+                            OutlinedTextField(value = priceText, onValueChange = { priceText = it.filter(Char::isDigit).take(8) },
+                                modifier = Modifier.fillMaxWidth(), label = { Text("예정 가격 (원)") }, singleLine = true)
+                            OutlinedButton(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        CloudAdminApi.updateMonetizationService(connection, service.key, service.enabled, priceText.toIntOrNull() ?: 0)
+                                        loadMonetizationRows()
+                                        message = "${service.title} 가격을 저장했습니다."
+                                    } catch (e: Exception) { message = e.message ?: "가격 저장 실패" }
+                                    finally { busy = false }
+                                }
+                            }, enabled = !busy && priceText.toIntOrNull() != null) { Text("가격 저장") }
+                        }
+                    }
+                }
+                item {
+                    Surface(color = LoveUi.WarningSoft, shape = RoundedCornerShape(14.dp)) {
+                        Text("중요: 이 설정은 유료상품의 노출·판매 준비 상태와 예정 가격을 관리합니다. Google Play 결제 상품 등록, 구매 토큰 서버 검증, 환불·취소 처리가 완료되기 전에는 실제 결제를 활성화하지 마세요. 기존 광고 보상과 쪽지 포인트 정책은 별도로 유지됩니다.", modifier = Modifier.padding(13.dp), color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
