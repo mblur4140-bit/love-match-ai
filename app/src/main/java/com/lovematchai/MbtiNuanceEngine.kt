@@ -103,7 +103,10 @@ object MbtiNuanceEngine {
         // Do not fill unanswered axes with the engine's neutral fallback letter.
         // A question mark makes the provisional nature visible in the displayed type.
         val observedType = axes.joinToString("") { axis ->
-            if (axis.pattern == "응답 더 필요") "?" else axis.preferredCode.toString()
+            if (axis.pattern == "응답 더 필요" ||
+                axis.pattern == "균형에 가까움" ||
+                axis.pattern == "상황에 따라 달라짐"
+            ) "?" else axis.preferredCode.toString()
         }
         val heading = if (lowCount > 0) {
             "응답 더 필요 · " + observedType
