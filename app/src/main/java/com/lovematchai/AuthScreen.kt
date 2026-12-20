@@ -687,9 +687,10 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                 scope.launch {
                                     try {
                                         if (showGuestUpgrade) {
-                                            SupabaseAuth.linkAnonymousEmail(connection, upgradeEmail)
+                                            // Validate the stable account identity before changing any server-side auth data.
                                             val currentUserId = SupabaseAuth.userIdFromToken(connection.accessToken)
                                             if (currentUserId.isBlank()) throw IllegalStateException("현재 게스트 계정을 확인할 수 없어 이메일을 연결하지 않았어요.")
+                                            SupabaseAuth.linkAnonymousEmail(connection, upgradeEmail)
                                             context.authDataStore.edit { prefs ->
                                                 prefs[AuthPendingUpgradeEmailKey] = upgradeEmail.trim()
                                                 prefs[AuthPendingUpgradeUserIdKey] = currentUserId
