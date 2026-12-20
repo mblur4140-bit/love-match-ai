@@ -220,7 +220,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "유료서비스") loadMonetizationRows()
                 if (page == "서비스 설정") {
                     romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
-                    AppFeatureFlags.setRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
+                    AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
                 }
                 message = "운영 데이터가 최신 상태입니다."
             } catch (e: Exception) { message = e.message ?: "데이터를 불러오지 못했습니다." }
@@ -243,7 +243,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 attendancePoints = policy.optString("attendance_points", "10")
                 loadMonetizationRows()
                 romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
-                AppFeatureFlags.setRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
+                AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
             }
             message = "운영 데이터가 최신 상태입니다."
         } catch (e: Exception) { message = e.message ?: "관리자 정보를 불러오지 못했습니다." }
@@ -442,7 +442,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                         try {
                                             CloudAdminApi.setRomanticDiscoveryEnabled(connection, enabled)
                                             romanticDiscoveryEnabled = enabled
-                                            AppFeatureFlags.setRomanticDiscoveryEnabled(enabled)
+                                            AppFeatureFlags.updateRomanticDiscoveryEnabled(enabled)
                                             message = if (enabled) "연인 찾기를 다시 공개했습니다. 기존 회원의 개별 동의 설정은 그대로 유지됩니다."
                                                 else "연인 찾기를 전체 비공개로 전환했습니다. 회원 화면과 서버 탐색·자동 매칭이 차단됩니다."
                                         } catch (e: Exception) { message = e.message ?: "서비스 설정을 저장하지 못했습니다." }
