@@ -144,6 +144,65 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun fiveAssessmentsRejectInsufficientOrInvalidEvidenceInsteadOfInventingTypes() {
+        val emptyRomantic = RomanticMbtiEngine.score(emptyMap())
+        assertEquals("????", emptyRomantic.type)
+        assertEquals(0, emptyRomantic.answeredCount)
+        assertTrue(RomanticMbtiEngine.topThreeTypes(emptyRomantic).isEmpty())
+
+        val partial = RomanticMbtiEngine.score(mapOf("ei1" to 5, "ei2" to 5, "sn1" to 99))
+        assertEquals('?', partial.type[0])
+        assertEquals('?', partial.type[1])
+        assertEquals(2, partial.answeredCount)
+        assertTrue(RomanticMbtiEngine.topThreeTypes(partial).isEmpty())
+
+        val coreQuestions = LoveDnaEngine.questionsForDepth(0)
+        val oneCoreAnswer = LoveDnaEngine.buildReport(
+            0, listOf(LoveAnswer(coreQuestions.first().id, 5))
+        )
+        assertEquals("답변 더 필요 · 임시 참고", oneCoreAnswer.dimensions.first().tendency)
+        assertTrue(oneCoreAnswer.dimensions.first().insight.contains("충분하지"))
+        assertEquals(1, oneCoreAnswer.answeredCount)
+
+        val invalidCore = LoveDnaEngine.buildReport(
+            0, coreQuestions.map { LoveAnswer(it.id, 99) }
+        )
+        assertEquals(0, invalidCore.answeredCount)
+        assertTrue(invalidCore.dimensions.all { it.tendency == "답변 더 필요 · 임시 참고" })
+    }
+
+    @Test
+    fun allFourRelationshipAssessmentsUseTheSameEvidenceThresholdsAndBalancedAxisCoverage() {
+        RelationshipContext.values().forEach { context ->
+            val levelOne = RelationshipNbtiQuestionBank.selectFresh(
+                context, 0, emptySet(), kotlin.random.Random(100 + context.ordinal)
+            )
+            assertEquals(16, levelOne.size)
+            listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                assertEquals(4, levelOne.count { it.axis == axis })
+            }
+            val converted = levelOne.map {
+                MbtiQuestion(it.id, it.axis, it.prompt, "왼쪽", "오른쪽")
+            }
+            val incomplete = RomanticMbtiEngine.score(mapOf(levelOne.first().id to 5), converted)
+            assertEquals("????", incomplete.type)
+            assertTrue(RomanticMbtiEngine.topThreeTypes(incomplete).isEmpty())
+
+            val complete = RomanticMbtiEngine.score(levelOne.associate { it.id to 5 }, converted)
+            assertEquals(4, complete.axes.size)
+            assertTrue(complete.axes.all { it.answeredCount == 4 })
+            assertTrue(complete.type.none { it == '?' })
+            assertEquals(3, RomanticMbtiEngine.topThreeTypes(complete).size)
+
+            val nuance = MbtiNuanceEngine.analyze(levelOne.associate { it.id to 5 }, converted)
+            val report = RelationshipContextInsightEngine.analyze(context, nuance)
+            assertEquals(context.label, report.contextTitle)
+            assertEquals(4, report.axisInsights.size)
+            assertEquals(3, report.weeklyPractice.size)
+        }
+    }
+
+    @Test
     fun romanticMbtiQuestionnaireAndScoringAreStable() {
         assertEquals(20, RomanticMbtiEngine.questions.size)
         val answers = RomanticMbtiEngine.questions.associate { it.id to 5 }
