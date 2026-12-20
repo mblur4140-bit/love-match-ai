@@ -93,6 +93,7 @@ object GuessOtherNbtiEngine {
                     .replace("연인과", "나와").replace("연인의", "내")
                     .replace("연인에게", "나에게")
                     .replace("나는 어떤 역할을 하나요?", "어떤 역할을 하나요?")
+                    .replace("기념일을 보낸 뒤 여운을 즐기는 나의 방식은 무엇인가요?", "기념일을 보낸 뒤 어떤 방식으로 여운을 즐기나요?")
                     .replace("나의 ", "그 사람의 ")
             }
             GuessRelationship.FRIEND -> {
