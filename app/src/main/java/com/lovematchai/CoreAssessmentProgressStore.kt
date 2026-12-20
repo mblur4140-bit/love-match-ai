@@ -5,6 +5,13 @@ import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 
 /**
  * Private, on-device recovery for the member's CORE DNA assessment.
@@ -23,8 +30,56 @@ internal object CoreAssessmentProgressStore {
         val currentQuestionIndex: Int
     )
 
+    private const val KEY_ALIAS = "love_match_core_assessment_v1"
+    private const val TRANSFORMATION = "AES/GCM/NoPadding"
+
     private fun preferences(context: Context) =
         context.getSharedPreferences("core_assessment_progress", Context.MODE_PRIVATE)
+
+    private fun secretKey(createIfMissing: Boolean): SecretKey? {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        if (!createIfMissing) return null
+
+        val generator = KeyGenerator.getInstance(
+            KeyProperties.KEY_ALGORITHM_AES,
+            "AndroidKeyStore"
+        )
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build()
+        )
+        return generator.generateKey()
+    }
+
+    private fun encrypt(plainText: String): String {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey(createIfMissing = true))
+        val encrypted = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
+        return JSONObject()
+            .put("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+            .put("data", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .toString()
+    }
+
+    private fun decrypt(envelope: String): String {
+        val json = JSONObject(envelope)
+        val iv = Base64.decode(json.getString("iv"), Base64.NO_WRAP)
+        val encrypted = Base64.decode(json.getString("data"), Base64.NO_WRAP)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(
+            Cipher.DECRYPT_MODE,
+            secretKey(createIfMissing = false) ?: error("Local encryption key is unavailable"),
+            GCMParameterSpec(128, iv)
+        )
+        return String(cipher.doFinal(encrypted), Charsets.UTF_8)
+    }
 
     private fun storageKey(accessToken: String): String? {
         val subject = runCatching {
@@ -46,7 +101,7 @@ internal object CoreAssessmentProgressStore {
         val key = storageKey(accessToken) ?: return null
         val raw = preferences(context).getString(key, null) ?: return null
         return runCatching {
-            val json = JSONObject(raw)
+            val json = JSONObject(decrypt(raw))
             val idsJson = json.optJSONArray("questionIds") ?: JSONArray()
             val ids = (0 until idsJson.length()).map { idsJson.getString(it) }.distinct()
             val answerJson = json.optJSONObject("answers") ?: JSONObject()
@@ -88,7 +143,9 @@ internal object CoreAssessmentProgressStore {
             .put("showReport", progress.showReport)
             .put("scenarioMode", progress.scenarioMode)
             .put("currentQuestionIndex", progress.currentQuestionIndex.coerceAtLeast(0))
-        preferences(context).edit().putString(key, json.toString()).apply()
+        runCatching { encrypt(json.toString()) }.getOrNull()?.let { encrypted ->
+            preferences(context).edit().putString(key, encrypted).apply()
+        }
     }
 
     fun clear(context: Context, accessToken: String) {
