@@ -218,3 +218,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Reduced the hero text column slightly to reserve breathing room for the emblem on narrow devices.
 - No navigation, feature-flag, account, or assessment behavior changed.
 - Verification: source and review log updated; CI for this exact commit is pending. Narrow-device visual inspection still requires a real emulator/device pass.
+
+
+## 2026-12-20 · Assessment and report palette alignment
+
+- Replaced one-off pastel and text colors in the CORE DNA assessment, question, and report surfaces with the shared `LoveUi` semantic palette.
+- Kept the existing question controls, progress behavior, report content, and unlock behavior unchanged; this is a presentation-only consistency pass.
+- Source inspection confirms the five answer choices remain equal-weight flexible-width controls inside the question card. Actual narrow-device rendering still needs emulator/device verification.
+- Verification: latest earlier workflow for commit `4da5f35` passed relationship engine tests, debug APK build, and artifact upload. Workflow for the newest changes is pending; no claim of verification for this commit until its own CI passes.
