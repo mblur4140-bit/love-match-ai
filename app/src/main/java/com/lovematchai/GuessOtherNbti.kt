@@ -461,7 +461,7 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                             val labels = listOf("에너지", "정보", "판단", "생활 리듬")
                             val comparableAxes = (0..3).filter { completed.likelyType[it] != '?' }
                             val matches = comparableAxes.count { completed.likelyType[it] == sharedActualType[it] }
-                            Text(appText("비교 가능한 ${comparableAxes.size}개 축 중 $matches개가 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
+                            Text(appText("비교 가능한 ${comparableAxes.size}개 축 중 ${matches}개가 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
                             labels.forEachIndexed { index, label ->
                                 val guessLetter = completed.likelyType[index]
                                 val comparisonLabel = when {
