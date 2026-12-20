@@ -916,11 +916,11 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             (1..5).forEach { value ->
                                 val label = when (value) {
-                                    1 -> "매우\n왼쪽"
-                                    2 -> "왼쪽"
+                                    1 -> "①에 매우\n가까움"
+                                    2 -> "①에 가까움"
                                     3 -> "중간"
-                                    4 -> "오른쪽"
-                                    else -> "매우\n오른쪽"
+                                    4 -> "⑤에 가까움"
+                                    else -> "⑤에 매우\n가까움"
                                 }
                                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -932,8 +932,9 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             }
                         }
                         HorizontalDivider(color = LoveUi.SurfaceTint)
-                        Text(appText("① ${question.leftChoice}"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                        Text(appText("⑤ ${question.rightChoice}"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(appText("① 왼쪽 성향: ${question.leftChoice}"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(appText("⑤ 오른쪽 성향: ${question.rightChoice}"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(appText("숫자가 ①에 가까울수록 왼쪽 설명에, ⑤에 가까울수록 오른쪽 설명에 가까운 답이에요."), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 16.sp)
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1382,6 +1383,7 @@ private fun CompatibilityScreen(
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("${index + 1}. ${q.prompt}"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(appText("1은 왼쪽 설명에 가까운 답, 5는 오른쪽 설명에 가까운 답이에요."), color = LoveUi.MutedSoft, fontSize = 11.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         (1..5).forEach { value ->
                             FilterChip(selected = selected == value, onClick = { answers[q.id] = value; showResult = false }, label = { Text(value.toString(), fontSize = 12.sp) })
@@ -1627,8 +1629,8 @@ private fun CompatibilityScreen(
                                 FilterChip(selected = selected == value, onClick = { partnerAnswers[q.id] = value }, label = { Text(value.toString(), fontSize = 11.sp) })
                             }
                         }
-                        Text(appText("① ${q.leftChoice}"), color = LoveUi.MutedStrong, fontSize = 11.sp)
-                        Text(appText("⑤ ${q.rightChoice}"), color = LoveUi.MutedStrong, fontSize = 11.sp)
+                        Text(appText("① 왼쪽 성향: ${q.leftChoice}"), color = LoveUi.MutedStrong, fontSize = 11.sp)
+                        Text(appText("⑤ 오른쪽 성향: ${q.rightChoice}"), color = LoveUi.MutedStrong, fontSize = 11.sp)
                     }
                 }
             }
