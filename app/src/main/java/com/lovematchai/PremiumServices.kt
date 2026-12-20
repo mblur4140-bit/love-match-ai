@@ -130,8 +130,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("LOVE MATCH AI  ·  PLUS", color = Rose, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text("관계를 이해하는 데서,
-함께 성장하는 단계로.", color = Ink, fontSize = 25.sp, lineHeight = 33.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("관계를 이해하는 데서,\n함께 성장하는 단계로.", color = Ink, fontSize = 25.sp, lineHeight = 33.sp, fontWeight = FontWeight.ExtraBold)
                     Text("필요한 순간에 선택해 이용하는 관계 성장 도구를 준비하고 있어요.", color = Ink.copy(alpha = .72f), fontSize = 13.sp, lineHeight = 20.sp)
                     Surface(color = Color.White.copy(alpha = .8f), shape = RoundedCornerShape(50.dp)) {
                         Text("모든 유료 기능은 선택 사항입니다", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
