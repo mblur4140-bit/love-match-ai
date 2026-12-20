@@ -456,8 +456,8 @@ internal fun RelationshipNetworkPanel(
                         val requestedShare = shareGrowth
                         try {
                             val reflection = buildString {
-                                if (growthInsight.isNotBlank()) append("새롭게 이해한 점: ").append(growthInsight.trim()).append("\\n")
-                                if (growthAction.isNotBlank()) append("다음에 시도할 행동: ").append(growthAction.trim()).append("\\n")
+                                if (growthInsight.isNotBlank()) append("새롭게 이해한 점: ").append(growthInsight.trim()).append("\n")
+                                if (growthAction.isNotBlank()) append("다음에 시도할 행동: ").append(growthAction.trim()).append("\n")
                                 if (growthBody.isNotBlank()) append("추가 메모: ").append(growthBody.trim())
                             }.trim().take(2000)
                             RelationshipNetworkApi.addGrowth(connection, if (requestedShare) selectedConnection.takeIf { it.isNotBlank() } else null,
