@@ -12,7 +12,7 @@ internal object AppLanguage {
     val language: String
         get() = localeTag.substringBefore('-').lowercase(Locale.ROOT)
 
-    fun applyLocaleTag(tag: String?) {
+    fun setLocaleTag(tag: String?) {
         if (!tag.isNullOrBlank()) localeTag = tag
     }
 
@@ -64,7 +64,6 @@ private val english = mapOf(
     "공지" to "Notices",
     "프리미엄" to "Premium",
     "관리자" to "Admin",
-    "마음을 이해하는 관계의 시작" to "Where understanding brings us closer",
     "나를 이해하고,\\n서로를 더 깊이 이해하다." to "Understand yourself.\\nUnderstand each other, more deeply.",
     "연인뿐 아니라 친구·가족·동료와의 관계까지, 더 건강하게 이어가는 방법을 발견해 보세요." to "Build healthier connections with a partner, friends, family, and colleagues.",
     "내 안의 관계 패턴을\\n발견하는 시간" to "Discover the patterns\\nthat shape your relationships",
@@ -80,11 +79,8 @@ private val english = mapOf(
     "그 사람의 행동을 떠올리며 성향을 가볍게 알아봐요." to "Reflect on their behavior to explore possible personality patterns.",
     "LOVE MATCH AI가 함께하는 관계의 여정" to "Your relationship journey with LOVE MATCH AI",
     "자기이해" to "Self-understanding",
-    "CORE DNA와 관계별 NBTI로 나의 감정과 소통 방식을 발견합니다." to "Discover your emotions and communication style with CORE DNA and relationship-based NBTI.",
     "관계 이해" to "Understanding relationships",
-    "연인·친구·가족·직장동료와의 차이와 공통점을 살펴봅니다." to "Explore the similarities and differences between you and your partner, friends, family, and colleagues.",
     "관계 성장" to "Relationship growth",
-    "결과 공유, 대화 코칭, 성장 기록으로 실제 관계의 변화를 돕습니다." to "Turn insights into real change through shared results, conversation coaching, and growth journals.",
     "우리는 사람을 등급 매기지 않습니다. 서로를 더 잘 이해하도록 돕습니다." to "We don't rank people. We help people understand one another.",
     "나의 관계 성향" to "My relationship style",
     "관계 속 나를 발견하다" to "Discover yourself in relationships",
@@ -95,8 +91,6 @@ private val english = mapOf(
     "LOVE DNA 결과 공유하기" to "Share my LOVE DNA",
     "관계 성향 자기소개 카드" to "My relationship-style card",
     "나의 관계 성향 공유하기" to "Share my relationship style",
-    "내 프로필" to "My profile",
-    "나의 관계망" to "My connections",
     "초대 코드로 서로 연결하고, 동의한 정보만 함께 살펴볼 수 있어요." to "Connect with an invite code and explore only the information each person agrees to share.",
     "연인" to "Partner",
     "친구" to "Friend",
@@ -113,7 +107,6 @@ private val english = mapOf(
     "연결된 사람" to "Connected people",
     "새로고침" to "Refresh",
     "아직 연결된 사람이 없어요. 초대 코드를 나누어 첫 관계망을 만들어 보세요." to "No connections yet. Share an invite code to start building your network.",
-    "회원" to "Member",
     "상대방의 수락을 기다리고 있어요" to "Waiting for their response",
     "관계 연결이 완료됐어요." to "You're now connected.",
     "수락" to "Accept",
@@ -194,20 +187,8 @@ private val english = mapOf(
     "나의 성장 목표 (선택)" to "My growth goal (optional)",
     "나만의 성장 계획 만들기" to "Create my growth plan",
     "공지사항" to "Announcements",
-    "새로운 소식을 확인하고 있어요." to "Checking for the latest updates.",
     "아직 등록된 공지가 없습니다." to "There are no announcements yet.",
     "소식 자세히 보기" to "Read more",
-    "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." to "Find service news and important updates here.",
-    "놓치지 않도록 소중한 안내를 이곳에 모았습니다." to "We've gathered important updates so you won't miss them.",
-    "모든 공지를 확인했어요 ✨" to "You're all caught up ✨",
-    "업데이트" to "Update",
-    "이벤트" to "Event",
-    "서비스 점검" to "Maintenance",
-    "안내" to "Notice",
-    "📌 중요 공지" to "📌 Important notice",
-    "← 공지 목록" to "← All announcements",
-    "고객센터" to "Support",
-    "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요." to "We're here to help. Only authorized support staff can view your inquiry.",
     "새 문의 작성" to "New inquiry",
     "문의 유형" to "Inquiry type",
     "일반" to "General",
@@ -219,73 +200,23 @@ private val english = mapOf(
     "결제" to "Payments",
     "제목" to "Subject",
     "문의 내용" to "Message",
-    "문의가 접수되었습니다. 답변이 등록되면 이곳에서 확인할 수 있어요." to "Your inquiry has been submitted. You can read our reply here.",
     "문의 접수하기" to "Submit inquiry",
     "내 문의 내역" to "My inquiries",
     "답변 완료" to "Answered",
     "종료" to "Closed",
     "접수" to "Received",
     "아직 접수한 문의가 없습니다." to "You haven't submitted any inquiries yet.",
-    "← 문의 목록으로" to "← Back to inquiries",
-    "답변은 고객센터에서만 확인되며, 회원 간 쪽지와 별도로 관리됩니다." to "Support replies are private and separate from member messages.",
-    "LOVE MATCH AI 고객센터" to "LOVE MATCH AI Support",
-    "추가 메시지" to "Additional message",
-    "메시지를 보냈습니다." to "Message sent.",
-    "메시지 보내기" to "Send message",
-    "친구와 마음의 발견을 나눠보세요 💌" to "Share a little self-discovery with a friend 💌",
-    "초대 가입" to "Invite sign-ups",
-    "검사 완료" to "Assessment completed",
-    "보상 완료" to "Reward completed",
     "친구 초대하기" to "Invite a friend",
     "내 초대 링크 공유하기" to "Share my invite link",
-    "분석" to "Insights",
-    "성장" to "Growth",
-    "소통" to "Communication",
-    "함께하는 경험" to "Shared experiences",
-    "나만의 공간" to "My space",
-    "전체" to "All",
-    "선택형 서비스" to "Optional services",
-    "관계를 이해한 다음,\\n함께 성장하는 경험으로." to "Understand your relationships.\\nThen grow together.",
-    "필요한 순간에 필요한 도구만 선택하세요.\\n나와 소중한 사람을 더 잘 이해하도록 돕습니다." to "Choose only the tools you need, when you need them.\\nDesigned to help you understand yourself and the people you care about.",
     "전문 관계 리포트" to "In-depth relationship report",
-    "나와 상대를 더 깊이 이해하는 분석" to "A deeper look at you and the other person",
-    "강점과 주의할 관계 패턴" to "Relationship strengths and patterns to watch",
-    "서로 다른 기대와 소통 방식" to "Different expectations and communication styles",
-    "실천 가능한 관계 코칭" to "Practical relationship coaching",
     "AI 관계 성장 코치" to "AI relationship growth coach",
-    "작은 실천으로 관계를 바꾸는 7일·30일 플랜" to "7- or 30-day plans to nurture your relationship through small actions",
     "AI 대화·갈등 해결 도우미" to "AI conversation and conflict guide",
-    "어려운 대화를 더 다정하고 분명하게" to "Make difficult conversations kinder and clearer",
     "관계 성장 기록실" to "Relationship growth journal",
-    "함께 쌓아가는 이해와 변화의 기록" to "A shared record of understanding and change",
     "맞춤 데이트·활동 플래너" to "Personalized date and activity planner",
-    "두 사람의 취향과 예산을 고려한 아이디어" to "Ideas based on both people's interests and budget",
     "고급 매칭 필터" to "Advanced discovery filters",
-    "원하는 관계 기준을 더 세밀하게" to "Explore with more specific relationship preferences",
     "프리미엄 멤버십" to "Premium membership",
-    "관계 성장 도구를 한곳에서" to "Relationship growth tools in one place",
     "광고 없는 이용권" to "Ad-free access",
-    "집중을 방해받지 않는 앱 이용" to "Enjoy the app with fewer interruptions",
     "프로필 꾸미기" to "Profile customization",
-    "나만의 분위기를 담는 프로필" to "A profile that reflects your personality",
-    "서비스 정보를 불러오지 못했습니다." to "Unable to load service information.",
-    "관계 연결 요청 보내기" to "Send connection request",
-    "아직 연결된 사람이 없어요. 초대 코드를 나누어 첫 관계망을 만들어 보세요." to "No connections yet. Share an invite code to start building your network.",
-    "먼저 상대방과 관계 연결을 완료해 주세요." to "Connect with the other person first.",
-    "상대방이 수락해야 공개됩니다." to "Visible only after the other person accepts.",
-    "검사 결과 공유 요청을 보냈어요." to "Assessment sharing request sent.",
-    "비공개 성장 기록을 저장했어요." to "Your private growth entry has been saved.",
-    "기록 저장 및 공유 요청" to "Save entry and request sharing",
-    "나만의 성장 기록 저장" to "Save private journal entry",
-    "오늘 광고 적립 완료" to "Today's ad rewards completed",
-    "포인트 확인 중..." to "Checking points...",
-    "보상 확인 중..." to "Verifying reward...",
-    "광고 준비 중..." to "Preparing ad...",
-    "광고 준비하기" to "Prepare ad",
-    "포인트 잔액을 새로고침했습니다." to "Point balance refreshed.",
-    "새로고침에 실패했습니다." to "Refresh failed.",
-    "포인트 잔액 새로고침" to "Refresh point balance",
-    "닫기" to "Close",
     "연인 관계" to "Romantic relationship",
     "친구 관계" to "Friendship",
     "직장 관계" to "Work relationship",
@@ -344,7 +275,6 @@ private val english = mapOf(
     "다툰 뒤 관계를 회복할 때 가장 필요한 것은 무엇인가요?" to "What do you need most to reconnect after an argument?",
     "연인과 즐거운 시간을 보낼 때 나는 어떤 분위기를 좋아하나요?" to "What kind of atmosphere do you enjoy when spending time with your partner?",
     "최소 8개 문항에 답해야 추측 결과를 볼 수 있어요." to "Answer at least 8 questions to see an exploratory result.",
-    "관찰한 모습에서 여러 성향이 함께 보여요. 지금은 하나의 유형보다 상황에 따라 달라지는 모습을 살펴보는 편이 더 정확해요." to "Your observations suggest a mix of tendencies. It may be more useful to explore how they change by situation than to assign one fixed type.",
     "관찰 응답이 비교적 충분하지만 실제 유형을 확인한 결과는 아니에요." to "There are enough observations to explore a pattern, but this is not a verified personality result.",
     "중간 정도의 관찰 범위 · 일부 축은 더 알아볼 필요가 있어요." to "Moderate observation coverage · Some dimensions need more exploration.",
     "초기 추측 · 결과가 쉽게 달라질 수 있어요." to "Early impression · This result may change as you learn more.",
@@ -355,7 +285,7 @@ private val english = mapOf(
     "어떤 관계의 사람을 떠올리나요?" to "Who are you thinking of?",
     "가장 가까운 관찰 추측" to "Closest observed pattern",
     "더 알아가기 위한 대화 질문" to "Questions to help you learn more",
-    "서로 동의했다면 실제 결과와 비교해 보기" to "Compare results only if both people agree",
+    "서로 동의했다면 실제 결과와 비교해 보기" to "Compare results only if both people agree"
 )
 
 private val japanese = mapOf(
@@ -386,78 +316,18 @@ private val japanese = mapOf(
     "취소" to "キャンセル",
     "관계 성장 기록" to "関係の成長記録",
     "일반 리포트 · 무료" to "基本レポート · 無料",
-    "로그아웃" to "ログアウト"
-
-) + mapOf(
-    "마음을 이해하는 관계의 시작" to "心を理解する関係のはじまり",
-    "나를 발견하고, 서로의 다름을 이해하는 따뜻한 공간입니다." to "自分を発見し、お互いの違いを理解するための温かな場所です。",
-    "안전한 연결" to "安心できるつながり",
-    "회원 인증 후 나만의 공간이 열립니다." to "本人確認後、あなた専用のスペースをご利用いただけます。",
-    "닉네임 (최대 20자)" to "ニックネーム（最大20文字）",
-    "서비스 이용 국가" to "サービス利用国・地域",
-    "초대 코드 (선택)" to "招待コード（任意）",
-    "올바른 이메일 주소를 입력해 주세요." to "有効なメールアドレスを入力してください。",
-    "비밀번호는 8자 이상 입력해 주세요." to "パスワードは8文字以上で入力してください。",
-    "사용할 닉네임을 입력해 주세요." to "ニックネームを入力してください。",
-    "선택한 국가에서는 아직 회원가입을 시작할 수 없습니다. 서비스 준비가 끝나면 국가별로 공개할 예정입니다." to "この地域では現在、新規登録をご利用いただけません。準備が整い次第、地域ごとに公開します。",
-    "가입 요청이 접수됐습니다. 이메일 인증 링크를 확인한 뒤 로그인해 주세요." to "登録申請を受け付けました。メール認証リンクを確認してからログインしてください。",
-    "비밀번호 재설정 안내 메일을 요청했습니다. 받은편지함을 확인해 주세요." to "パスワード再設定メールを送信しました。受信トレイをご確認ください。",
-    "로그아웃" to "ログアウト",
-    "프리미엄" to "プレミアム",
-    "관리자" to "管理者",
-    "연인 찾기" to "パートナーを探す",
-    "연애 상대 추천을 이용 중이에요." to "パートナーのおすすめ機能が有効です。",
-    "둘러보기 →" to "見てみる →",
-    "상대방 NBTI 추측하기" to "相手のNBTIを考えてみる",
-    "그 사람의 행동을 떠올리며 성향을 가볍게 알아봐요." to "相手の行動を思い浮かべながら、性格の傾向を探ってみましょう。",
-    "자기이해" to "自己理解",
-    "관계 이해" to "関係の理解",
-    "관계 성장" to "関係の成長",
-    "우리는 사람을 등급 매기지 않습니다. 서로를 더 잘 이해하도록 돕습니다." to "私たちは人を順位づけしません。お互いをより深く理解するお手伝いをします。",
-    "연결된 사람" to "つながっている人",
-    "아직 연결된 사람이 없어요. 초대 코드를 나누어 첫 관계망을 만들어 보세요." to "まだつながっている人はいません。招待コードを共有して、最初のつながりを作りましょう。",
-    "관계 연결 요청 보내기" to "つながりのリクエストを送る",
-    "상대방의 수락을 기다리고 있어요" to "相手の承認を待っています",
-    "관계 연결이 완료됐어요." to "つながりが完了しました。",
-    "연결 해제" to "つながりを解除",
-    "관계 변화 추적" to "関係の変化を記録",
-    "자연스러운 공감대" to "自然に共感できる点",
-    "함께 이야기해 볼 주제" to "一緒に話し合いたいテーマ",
-    "최근 기록" to "最近の記録",
-    "관계 성장 기록" to "関係の成長記録",
-    "기록 제목" to "記録のタイトル",
-    "오늘 새롭게 이해한 점" to "今日新しく気づいたこと",
-    "다음 대화에서 시도할 작은 행동" to "次の会話で試したい小さな行動",
-    "추가 메모 (선택)" to "追加メモ（任意）",
-    "일반 리포트 · 무료" to "基本レポート · 無料",
     "전문 관계 리포트" to "詳細な関係レポート",
-    "응답 근거" to "回答に基づく分析",
-    "실천 제안" to "実践の提案",
-    "대화 제안" to "会話の提案",
-    "이번 주 실천" to "今週の実践",
     "광고 보고 심층 리포트 무료 해제" to "広告を見て詳細レポートを無料で解除",
     "현재 국가에서는 광고가 제공되지 않습니다." to "現在の地域では広告を利用できません。",
-    "💎 LOVE 포인트 지갑" to "💎 LOVEポイントウォレット",
-    "포인트 잔액 새로고침" to "ポイント残高を更新",
-    "나의 쪽지함" to "メッセージ",
-    "아직 주고받은 쪽지가 없습니다." to "メッセージはまだありません。",
-    "보내기" to "送信",
-    "취소" to "キャンセル",
-    "신고 접수" to "報告する",
     "공지사항" to "お知らせ",
     "아직 등록된 공지가 없습니다." to "お知らせはまだありません。",
-    "새 문의 작성" to "新しいお問い合わせ",
-    "문의 유형" to "お問い合わせの種類",
-    "문의 내용" to "お問い合わせ内容",
-    "문의 접수하기" to "お問い合わせを送信",
-    "내 문의 내역" to "お問い合わせ履歴",
     "친구 초대하기" to "友だちを招待",
     "내 초대 링크 공유하기" to "招待リンクを共有",
-    "프리미엄 멤버십" to "プレミアム会員",
-    "광고 없는 이용권" to "広告なしプラン",
-    "프로필 꾸미기" to "プロフィールをカスタマイズ",
-    "닫기" to "閉じる",
-    "확인 중..." to "確認中..."
+    "상대방 NBTI 추측하기" to "相手のNBTIを考えてみる",
+    "연인 관계" to "恋人関係",
+    "친구 관계" to "友人関係",
+    "직장 관계" to "職場関係",
+    "가족 관계" to "家族関係"
 )
 
 private val traditionalChinese = mapOf(
@@ -488,110 +358,34 @@ private val traditionalChinese = mapOf(
     "취소" to "取消",
     "관계 성장 기록" to "關係成長日誌",
     "일반 리포트 · 무료" to "基本報告 · 免費",
-    "로그아웃" to "登出"
-
-) + mapOf(
-    "마음을 이해하는 관계의 시작" to "從理解內心開始建立關係",
-    "나를 발견하고, 서로의 다름을 이해하는 따뜻한 공간입니다." to "這是一個溫暖的空間，讓你認識自己並理解彼此的不同。",
-    "안전한 연결" to "安心連結",
-    "회원 인증 후 나만의 공간이 열립니다." to "完成會員驗證後，即可進入你的專屬空間。",
-    "닉네임 (최대 20자)" to "暱稱（最多 20 個字）",
-    "서비스 이용 국가" to "服務使用國家／地區",
-    "초대 코드 (선택)" to "邀請碼（選填）",
-    "올바른 이메일 주소를 입력해 주세요." to "請輸入有效的電子郵件地址。",
-    "비밀번호는 8자 이상 입력해 주세요." to "密碼至少須有 8 個字元。",
-    "사용할 닉네임을 입력해 주세요." to "請輸入要使用的暱稱。",
-    "선택한 국가에서는 아직 회원가입을 시작할 수 없습니다. 서비스 준비가 끝나면 국가별로 공개할 예정입니다." to "此地區目前尚未開放註冊。服務準備完成後，將依地區陸續開放。",
-    "가입 요청이 접수됐습니다. 이메일 인증 링크를 확인한 뒤 로그인해 주세요." to "已收到註冊申請。請先確認電子郵件驗證連結，再登入。",
-    "비밀번호 재설정 안내 메일을 요청했습니다. 받은편지함을 확인해 주세요." to "已請求寄送密碼重設郵件，請查看收件匣。",
-    "로그아웃" to "登出",
-    "프리미엄" to "進階服務",
-    "관리자" to "管理員",
-    "연인 찾기" to "尋找伴侶",
-    "연애 상대 추천을 이용 중이에요." to "伴侶推薦功能目前已開啟。",
-    "둘러보기 →" to "前往看看 →",
-    "상대방 NBTI 추측하기" to "探索對方的 NBTI",
-    "그 사람의 행동을 떠올리며 성향을 가볍게 알아봐요." to "回想對方的行為，輕鬆探索可能的性格傾向。",
-    "자기이해" to "自我理解",
-    "관계 이해" to "理解關係",
-    "관계 성장" to "關係成長",
-    "우리는 사람을 등급 매기지 않습니다. 서로를 더 잘 이해하도록 돕습니다." to "我們不替人排名，而是幫助彼此更深入地理解對方。",
-    "연결된 사람" to "已連結的人",
-    "아직 연결된 사람이 없어요. 초대 코드를 나누어 첫 관계망을 만들어 보세요." to "目前還沒有連結對象。分享邀請碼，建立你的第一個人際網絡吧。",
-    "관계 연결 요청 보내기" to "送出關係連結邀請",
-    "상대방의 수락을 기다리고 있어요" to "等待對方回覆",
-    "관계 연결이 완료됐어요." to "關係連結已完成。",
-    "연결 해제" to "解除連結",
-    "관계 변화 추적" to "追蹤關係變化",
-    "자연스러운 공감대" to "自然契合之處",
-    "함께 이야기해 볼 주제" to "值得一起聊聊的主題",
-    "최근 기록" to "最近紀錄",
-    "관계 성장 기록" to "關係成長日誌",
-    "기록 제목" to "紀錄標題",
-    "오늘 새롭게 이해한 점" to "今天新理解的事",
-    "다음 대화에서 시도할 작은 행동" to "下次對話中想嘗試的小行動",
-    "추가 메모 (선택)" to "補充備註（選填）",
-    "일반 리포트 · 무료" to "基本報告 · 免費",
     "전문 관계 리포트" to "深度關係分析報告",
-    "응답 근거" to "作答依據",
-    "실천 제안" to "實踐建議",
-    "대화 제안" to "對話建議",
-    "이번 주 실천" to "本週實踐",
     "광고 보고 심층 리포트 무료 해제" to "觀看廣告，免費解鎖深度報告",
     "현재 국가에서는 광고가 제공되지 않습니다." to "目前所在的地區不提供廣告服務。",
-    "💎 LOVE 포인트 지갑" to "💎 LOVE 點數錢包",
-    "포인트 잔액 새로고침" to "重新整理點數餘額",
-    "나의 쪽지함" to "我的訊息",
-    "아직 주고받은 쪽지가 없습니다." to "目前還沒有收發任何訊息。",
-    "보내기" to "傳送",
-    "취소" to "取消",
-    "신고 접수" to "提出檢舉",
     "공지사항" to "公告事項",
     "아직 등록된 공지가 없습니다." to "目前尚無公告。",
-    "새 문의 작성" to "新增客服詢問",
-    "문의 유형" to "詢問類型",
-    "문의 내용" to "詢問內容",
-    "문의 접수하기" to "送出詢問",
-    "내 문의 내역" to "我的詢問紀錄",
     "친구 초대하기" to "邀請朋友",
     "내 초대 링크 공유하기" to "分享我的邀請連結",
-    "프리미엄 멤버십" to "進階會員",
-    "광고 없는 이용권" to "無廣告方案",
-    "프로필 꾸미기" to "個人檔案美化",
-    "닫기" to "關閉",
-    "확인 중..." to "確認中..."
+    "상대방 NBTI 추측하기" to "探索對方的 NBTI",
+    "연인 관계" to "伴侶關係",
+    "친구 관계" to "朋友關係",
+    "직장 관계" to "職場關係",
+    "가족 관계" to "家庭關係"
 )
 
 internal fun appText(source: String): String {
-    val count = Regex("[0-9]+").find(source)?.value.orEmpty()
+    val count = source.filter { it.isDigit() }
     return when (AppLanguage.language) {
         "en" -> when {
-            Regex("^응답 ([0-9]+)개 · 자기이해를 위한 참고 결과$").matches(source) ->
+            source.startsWith("응답 ") && source.endsWith("개 · 자기이해를 위한 참고 결과") ->
                 "$count responses · An insight for self-understanding"
-            Regex("^읽지 않은 공지 ([0-9]+)개$").matches(source) ->
+            source.startsWith("읽지 않은 공지 ") && source.endsWith("개") ->
                 "$count unread announcements"
-            Regex("^광고 보고 ([0-9]+)P 적립하기$").matches(source) ->
+            source.startsWith("광고 보고 ") && source.endsWith("P 적립하기") ->
                 "Watch an ad to earn $count points"
             else -> english[source] ?: source
         }
-        "ja" -> when {
-            Regex("^응답 ([0-9]+)개 · 자기이해를 위한 참고 결과$").matches(source) ->
-                "$count件の回答 · 自己理解のための参考結果"
-            Regex("^읽지 않은 공지 ([0-9]+)개$").matches(source) ->
-                "未読のお知らせ $count件"
-            Regex("^광고 보고 ([0-9]+)P 적립하기$").matches(source) ->
-                "広告を見て$countポイントを獲得"
-            else -> japanese[source] ?: english[source] ?: source
-        }
-        "zh" -> when {
-            Regex("^응답 ([0-9]+)개 · 자기이해를 위한 참고 결과$").matches(source) ->
-                "$count 份回答 · 自我理解參考結果"
-            Regex("^읽지 않은 공지 ([0-9]+)개$").matches(source) ->
-                "$count 則未讀公告"
-            Regex("^광고 보고 ([0-9]+)P 적립하기$").matches(source) ->
-                "觀看廣告即可獲得 $count 點"
-            else -> traditionalChinese[source] ?: english[source] ?: source
-        }
+        "ja" -> japanese[source] ?: english[source] ?: source
+        "zh" -> traditionalChinese[source] ?: english[source] ?: source
         else -> source
     }
 }
