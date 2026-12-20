@@ -1,0 +1,61 @@
+# LOVE MATCH AI — Korea-only, ads-only Google Play release checklist
+
+Audit date: 2026-12-20
+
+## Launch configuration
+
+- Distribution market: South Korea only.
+- Member market switches in Supabase: KR enabled, signup enabled, ads enabled, paid services disabled, maintenance disabled.
+- Overseas markets: disabled for member signup/service.
+- Monetization: optional rewarded ads only. No paid point purchase or paid subscription in the Android client.
+- Paid product catalog: server now returns an empty catalog unless the member's country has `paid_services_enabled = true`, even if a catalog row is accidentally enabled.
+- Ad reward grants: server-side verification callback is deployed; points and professional-report rewards use separate AdMob ad-unit IDs.
+- Android target: compileSdk 36 / targetSdk 36.
+- Build toolchain: AGP 8.9.1, Gradle 8.11.1, Kotlin 2.3.0.
+- Google Mobile Ads SDK: 25.6.0 (Legacy). Google recommends migrating to GMA Next-Gen SDK for new development; Legacy SDK is deprecated from June 30, 2027.
+
+## Implemented and verified
+
+- [x] KR market is active for signup and ads.
+- [x] KR paid services are disabled.
+- [x] All monetization catalog rows are disabled in the current production database.
+- [x] Server-side member catalog now checks the member's country paid-services switch before returning any paid product.
+- [x] Paid point purchases and paid subscriptions are disabled in app feature flags.
+- [x] Member premium entry points depend on a non-empty server catalog and fail closed when catalog loading fails.
+- [x] AdMob rewarded-ad SSV Edge Function is deployed and active.
+- [x] Android build configuration validates three release properties: AdMob App ID, LOVE_POINTS rewarded ad unit ID, and LOVE_REPORT_UNLOCK rewarded ad unit ID.
+- [x] Current Android target API is 36.
+
+## Must complete before production submission
+
+### AdMob and signing
+- [ ] Create/verify the production AdMob app and two separate rewarded ad units.
+- [ ] Set Gradle release properties/secrets: `ADMOB_APP_ID`, `ADMOB_REWARDED_AD_UNIT_ID`, `ADMOB_REPORT_REWARDED_AD_UNIT_ID`.
+- [ ] Set Supabase Edge Function secrets: `ADMOB_REWARDED_AD_UNIT_ID`, `ADMOB_REPORT_REWARDED_AD_UNIT_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Secret values cannot be verified through the current project tools.
+- [ ] Run end-to-end real AdMob SSV tests for both LOVE_POINTS and LOVE_REPORT_UNLOCK.
+- [ ] Configure a protected upload keystore and release signing in the build pipeline.
+- [ ] Produce and inspect a signed release AAB. Current GitHub workflow builds a debug APK only.
+
+### Privacy and account deletion
+- [ ] Publish a complete Korean privacy policy on a public, stable, non-geofenced web URL and link it inside the app and Play Console. The repository currently contains only a retention-policy draft, not a published privacy policy.
+- [ ] Publish a separate web account-deletion request page/form. In-app deletion exists, but Google Play also requires an external web resource for apps that allow account creation.
+- [ ] Complete the Play Console Data safety and data-deletion forms, covering Supabase, Firebase Cloud Messaging, AdMob/Google Mobile Ads, profile data, assessment responses, relationship links, messages, push tokens, and advertising/diagnostic data as actually collected.
+- [ ] Confirm deletion propagation and backup expiry with the actual infrastructure and third-party processors.
+
+### Social, dating and child safety
+- [ ] Decide and declare the correct Play category and whether romantic matching is core or incidental.
+- [ ] If core matchmaking/dating, configure Play Console's Restrict minors controls. The current signup code does not collect or verify date of birth.
+- [ ] Publish community/child-safety standards that explicitly prohibit CSAE/CSAM.
+- [ ] Confirm in-app report/feedback flow, moderator escalation, prompt content removal, and the process for reporting confirmed CSAM to the relevant Korean authority.
+- [ ] Designate a child-safety point of contact and publish the contact details. This is not yet supplied/configured.
+
+### Play Console setup and testing
+- [ ] Declare that the app contains ads. Google Play displays the "Contains ads" label when AdMob ads are integrated.
+- [ ] Complete app access instructions, content rating, target audience, Data safety, privacy policy, store listing, and app category.
+- [ ] Check that ad content rating and sensitive-category settings are appropriate for the app's age rating.
+- [ ] If the Play developer account is a personal account created after 2023-11-13, complete a closed test with at least 12 opted-in testers for 14 continuous days and apply for production access.
+- [ ] Run internal/closed testing on real Android devices, then stage the Korean production rollout.
+
+## Current assessment
+
+The Korea-only ads-only monetization switches are correctly configured in the database and are now guarded server-side. The app is not yet ready for public Google Play production submission: the signed AAB/release pipeline, production AdMob IDs and secrets, published privacy policy, external account-deletion URL, and social/dating child-safety declarations and contact process remain to be completed.
