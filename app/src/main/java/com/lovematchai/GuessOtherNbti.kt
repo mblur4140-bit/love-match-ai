@@ -132,17 +132,7 @@ object GuessOtherNbtiEngine {
 
     private val questionsByRelationship: Map<GuessRelationship, List<GuessQuestion>> by lazy {
         GuessRelationship.values().associateWith { relationship ->
-            val source = RelationshipNbtiQuestionBank.questionsFor(sourceContext.getValue(relationship))
-            source.map { toGuessQuestion(relationship, it) }.also { questions ->
-                check(questions.size == 96) { "${relationship.label}: 관찰 질문은 96개여야 합니다." }
-                check(questions.map { it.id }.distinct().size == questions.size) { "${relationship.label}: 질문 ID가 중복됩니다." }
-                check(questions.map { it.prompt.trim() }.distinct().size == questions.size) { "${relationship.label}: 질문 문구가 중복됩니다." }
-                (0..3).forEach { axis ->
-                    check(questions.count { it.axis == axis } == 24) {
-                        "${relationship.label}: 성향 축별 질문은 24개여야 합니다."
-                    }
-                }
-            }
+            GuessObserverQuestionBank.questionsFor(relationship)
         }
     }
 
@@ -154,9 +144,9 @@ object GuessOtherNbtiEngine {
         questionsByRelationship.getValue(context)
 
     fun questionsForLevel(level: Int): Int = when (level) {
-        0 -> 16
-        1 -> 32
-        2 -> 48
+        0 -> 8
+        1 -> 16
+        2 -> 24
         else -> throw IllegalArgumentException("상대방 NBTI 단계는 0, 1, 2만 선택할 수 있습니다.")
     }
 
