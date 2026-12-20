@@ -290,6 +290,7 @@ fun ProfessionalReportOverviewCard(
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(when {
+                        !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
                         !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드 · 광고 OFF"
                         loading -> "이용 권한 확인 중..."
                         rewardPending -> "해제 확인 중..."
@@ -301,7 +302,8 @@ fun ProfessionalReportOverviewCard(
                     })
                 }
             }
-            if (!AppFeatureFlags.adsEnabled) Text("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다.", color = Ink.copy(alpha = .7f), fontSize = 11.sp)
+            if (!AppFeatureFlags.countryAdsEnabled) Text("현재 국가에서는 광고가 제공되지 않습니다.", color = Ink.copy(alpha = .7f), fontSize = 11.sp)
+            else if (!AppFeatureFlags.adsEnabled) Text("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다.", color = Ink.copy(alpha = .7f), fontSize = 11.sp)
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(message, color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
             Text(report.limitations, color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
