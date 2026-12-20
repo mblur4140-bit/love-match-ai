@@ -523,6 +523,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean, seekingRomantic: Boolean, onGuessOther: () -> Unit) {
     var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
+    var attendanceRewardOpened by rememberSaveable { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
     Box(
         modifier.fillMaxSize().background(
@@ -684,62 +685,106 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF6EBD2)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6D5B6)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    shape = RoundedCornerShape(30.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF344F43)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
                 ) {
                     Box(Modifier.fillMaxWidth().background(
-                        Brush.verticalGradient(listOf(Color(0xFFFFF5DF), Color(0xFFE7F0D9)))
+                        Brush.verticalGradient(listOf(Color(0xFF486A55), Color(0xFF263F37), Color(0xFF1E342F)))
                     )) {
-                        Text("✧       ·          ✦        ·", Modifier.align(Alignment.TopEnd).padding(16.dp),
-                            color = Color(0xFF91A987), fontSize = 18.sp)
-                        Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Text("✦     ·      ✧       ·       ✦", Modifier.align(Alignment.TopEnd).padding(16.dp),
+                            color = Color(0xFFFFD98C), fontSize = 16.sp)
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Surface(color = Color(0xFFDCE8CF), shape = RoundedCornerShape(50.dp)) {
-                                    Text("DAILY QUEST", Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                                        color = Color(0xFF496B50), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("FOREST ATTENDANCE", color = Color(0xFFFFD98C), fontSize = 10.sp,
+                                        fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                                    Text("숲의 출석 보상", color = Color(0xFFFFF4D9), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                                 }
-                                Spacer(Modifier.weight(1f))
-                                Text("매일 한 번", color = Color(0xFF6C8067), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                                Box(Modifier.size(76.dp).background(Color(0xFFD8E8CC), RoundedCornerShape(25.dp)),
+                                Box(Modifier.size(62.dp).background(Color(0xFF6D8B67), RoundedCornerShape(22.dp)),
                                     contentAlignment = Alignment.Center) {
-                                    Text("🏮", fontSize = 39.sp)
-                                    Text("✦", Modifier.align(Alignment.TopEnd).padding(8.dp), color = Color(0xFFFFC96B), fontSize = 17.sp)
-                                }
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("숲의 등불을 밝혀 주세요", color = Color(0xFF365442), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("오늘도 마음의 숲에 들러\n작은 별빛 보상을 받아요.", color = Color(0xFF647765), fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text(if (attendanceRewardOpened) "✨" else "🎁", fontSize = 34.sp)
                                 }
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("🎁", fontSize = 20.sp)
-                                Spacer(Modifier.width(7.dp))
-                                Text("오늘의 모험 보상", color = Color(0xFF4B654D), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.weight(1f))
-                                Text("포인트", color = Color(0xFF6B7B65), fontSize = 11.sp)
+                            Text("매일 숲을 찾아오면 별빛 보물상자가 열려요.", color = Color(0xFFD8E5D2), fontSize = 12.sp)
+                            Surface(color = Color(0xFF213B32), shape = RoundedCornerShape(20.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF78916B))) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("🎒  출석 보상 여정", color = Color(0xFFFFE6AC), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        Spacer(Modifier.weight(1f))
+                                        Text("TODAY", color = Color(0xFFFFD98C), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
+                                        for (day in 1..7) {
+                                            val isToday = day == 1
+                                            val isOpened = isToday && attendanceRewardOpened
+                                            Column(
+                                                Modifier.weight(1f)
+                                                    .background(
+                                                        if (isToday) Color(0xFF78966B) else Color(0xFF3B5548),
+                                                        RoundedCornerShape(11.dp)
+                                                    )
+                                                    .then(
+                                                        if (isToday) Modifier.padding(1.dp) else Modifier
+                                                    )
+                                                    .padding(vertical = 9.dp),
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Text("${day}일", color = if (isToday) Color.White else Color(0xFFB9CBB6),
+                                                    fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                                Text(if (isOpened) "🌟" else if (isToday) "🎁" else "🔒", fontSize = 17.sp)
+                                            }
+                                        }
+                                    }
+                                    Text(
+                                        if (attendanceRewardOpened) "오늘의 보물상자를 열었어요!" else "오늘의 보물상자가 기다리고 있어요.",
+                                        color = Color(0xFFFFE6AC), fontSize = 11.sp, fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
-                            Text(attendanceMessage, color = Color(0xFF647765), fontSize = 12.sp, lineHeight = 18.sp)
+                            Text(attendanceMessage, color = Color(0xFFD8E5D2), fontSize = 12.sp, lineHeight = 18.sp)
                             Button(
                                 onClick = {
                                     attendanceScope.launch {
                                         attendanceBusy = true
                                         try {
                                             val result = CloudAdminApi.markAttendance(connection)
-                                            attendanceMessage = if (result.optBoolean("checked_in")) "등불을 밝혔어요! +${result.optInt("points_awarded")}P를 받았습니다. 내일 또 만나요!" else "오늘의 등불은 이미 밝혔어요. 내일 다시 찾아와 주세요!"
-                                        } catch (e: Exception) { attendanceMessage = e.message ?: "출석 처리에 실패했습니다." }
-                                        finally { attendanceBusy = false }
+                                            val checkedIn = result.optBoolean("checked_in")
+                                            attendanceRewardOpened = checkedIn || attendanceRewardOpened
+                                            attendanceMessage = if (checkedIn) {
+                                                "보물상자를 열었어요! +${result.optInt("points_awarded")}P 획득!"
+                                            } else {
+                                                "오늘 보상은 이미 받았어요. 내일 다시 찾아와 주세요!"
+                                            }
+                                        } catch (e: Exception) {
+                                            attendanceMessage = e.message ?: "출석 처리에 실패했습니다."
+                                        } finally {
+                                            attendanceBusy = false
+                                        }
                                     }
                                 },
-                                enabled = !attendanceBusy,
+                                enabled = !attendanceBusy && !attendanceRewardOpened,
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(17.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5D8065), contentColor = Color.White),
-                                contentPadding = PaddingValues(vertical = 14.dp)
+                                shape = RoundedCornerShape(18.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFFFFD98C),
+                                    contentColor = Color(0xFF354B3C),
+                                    disabledContainerColor = Color(0xFF82947A),
+                                    disabledContentColor = Color(0xFFEAF0E3)
+                                ),
+                                contentPadding = PaddingValues(vertical = 15.dp)
                             ) {
-                                Text(if (attendanceBusy) "별빛을 모으는 중…" else "✦  오늘의 별빛 보상 받기", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(
+                                    when {
+                                        attendanceBusy -> "보물상자를 여는 중…"
+                                        attendanceRewardOpened -> "✓ 오늘 출석 보상 수령 완료"
+                                        else -> "🎁  출석하고 보물상자 열기"
+                                    },
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
                             }
                         }
                     }
