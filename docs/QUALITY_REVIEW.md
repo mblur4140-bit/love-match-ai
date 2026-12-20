@@ -65,3 +65,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Change: each report section is now a distinct rounded surface with a numbered heading; evidence and practical guidance use separate softly tinted panels; conversation prompts and weekly practices use consistent numbered/marked rows. Locked sections use compact numbered rows.
 - Content is unchanged: this is a presentation-only change and does not alter scores, report generation, reward rules, or unlock persistence.
 - Automated verification for this commit: pending.
+
+
+## 2026-12-20 · Assessment interaction polish
+
+- UX review: the five-point answer scale relied on small radio controls, which made the primary interaction visually weak and less comfortable to tap.
+- Change: each answer is now a larger rounded selectable tile with a clear selected state, rose-tinted background, and consistent spacing. The instruction emphasizes that there are no right or wrong answers.
+- Progress feedback now reflects the number of answered questions rather than only the current question index.
+- Assessment scoring, question order, saved answers, and unlock policy are unchanged.
+- Automated verification for this commit: pending.
