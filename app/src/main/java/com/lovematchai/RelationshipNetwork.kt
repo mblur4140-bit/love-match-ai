@@ -137,7 +137,8 @@ private object RelationshipNetworkApi {
         val dimensions = JSONArray()
         report.dimensions.forEach { d ->
             dimensions.put(JSONObject().put("dimension", d.title).put("alignment", d.alignmentPercent)
-                .put("observed", d.observedFacetCount).put("total", d.totalFacetCount))
+                .put("observed", d.observedFacetCount).put("total", d.totalFacetCount)
+                .put("explanation", d.explanation).put("conversation_prompt", d.conversationPrompt))
         }
         rpc(c, "save_relationship_assessment_snapshot", JSONObject()
             .put("p_connection_id", connectionId).put("p_relationship_context", context)
@@ -184,6 +185,8 @@ internal fun RelationshipNetworkPanel(
     var growthContext by remember { mutableStateOf("friend") }
     var growthTitle by remember { mutableStateOf("") }
     var growthBody by remember { mutableStateOf("") }
+    var growthInsight by remember { mutableStateOf("") }
+    var growthAction by remember { mutableStateOf("") }
     var shareGrowth by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("초대 코드로 서로 연결하고, 동의한 정보만 함께 살펴볼 수 있어요.") }
@@ -322,6 +325,15 @@ internal fun RelationshipNetworkPanel(
                         fontSize = 11.sp, lineHeight = 17.sp)
                     Text("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}",
                         fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                    compatibilityReport.strongestAlignment.firstOrNull()?.let { fit ->
+                        Text("자연스러운 공감대", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("${fit.title} · ${fit.alignmentPercent}점", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(fit.explanation, fontSize = 10.sp, lineHeight = 15.sp)
+                    }
+                    compatibilityReport.areasToDiscuss.firstOrNull()?.let { fit ->
+                        Text("함께 이야기해 볼 주제", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(fit.title + " · " + fit.conversationPrompt, fontSize = 10.sp, lineHeight = 15.sp)
+                    }
                     Button(onClick = {
                         scope.launch {
                             busy = true
@@ -362,8 +374,16 @@ internal fun RelationshipNetworkPanel(
                             if (dimensionChanges.isNotEmpty()) {
                                 Text("변화가 큰 분석 영역", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 dimensionChanges.forEach { (name, delta, current) ->
-                                    Text("$name · ${if (delta > 0) "+" else ""}$delta점 변화 · 현재 $current점", fontSize = 10.sp)
+                                    val direction = when { delta > 0 -> "유사도 상승"; delta < 0 -> "유사도 하락"; else -> "변화 없음" }
+                                    Text("$name · ${if (delta > 0) "+" else ""}$delta점 · $direction · 현재 $current점", fontSize = 10.sp)
                                 }
+                            }
+                            val latestFocus = snapshots[0].dimensions.optJSONObject(
+                                (0 until snapshots[0].dimensions.length()).minByOrNull { snapshots[0].dimensions.optJSONObject(it)?.optInt("alignment") ?: 100 } ?: -1)
+                            if (latestFocus != null) {
+                                Text("이번 기록에서 이어갈 대화", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(latestFocus.optString("explanation"), fontSize = 10.sp, lineHeight = 15.sp)
+                                Text("함께 나눠볼 질문: " + latestFocus.optString("conversation_prompt"), fontSize = 10.sp, lineHeight = 15.sp)
                             }
                             Text("점수 변화는 응답 경향의 차이일 뿐, 관계의 좋고 나쁨이나 성공 가능성을 뜻하지 않아요.",
                                 fontSize = 10.sp, lineHeight = 15.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
@@ -408,8 +428,14 @@ internal fun RelationshipNetworkPanel(
                     fontSize = 11.sp, lineHeight = 17.sp)
                 OutlinedTextField(value = growthTitle, onValueChange = { growthTitle = it.take(80) },
                     modifier = Modifier.fillMaxWidth(), label = { Text("기록 제목") }, singleLine = true)
-                OutlinedTextField(value = growthBody, onValueChange = { growthBody = it.take(2000) },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("오늘의 변화나 느낀 점") }, minLines = 3, maxLines = 5)
+                OutlinedTextField(value = growthInsight, onValueChange = { growthInsight = it.take(700) },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("오늘 새롭게 이해한 점") },
+                    placeholder = { Text("상대방의 방식과 내 방식에서 새롭게 알게 된 점은?") }, minLines = 2, maxLines = 4)
+                OutlinedTextField(value = growthAction, onValueChange = { growthAction = it.take(700) },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("다음 대화에서 시도할 작은 행동") },
+                    placeholder = { Text("예: 바로 조언하기보다 먼저 마음을 물어보기") }, minLines = 2, maxLines = 4)
+                OutlinedTextField(value = growthBody, onValueChange = { growthBody = it.take(500) },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("추가 메모 (선택)") }, minLines = 2, maxLines = 3)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = shareGrowth, onCheckedChange = { shareGrowth = it })
                     Text("연결된 상대에게 공유 요청하기", fontSize = 11.sp)
@@ -429,14 +455,20 @@ internal fun RelationshipNetworkPanel(
                         busy = true
                         val requestedShare = shareGrowth
                         try {
+                            val reflection = buildString {
+                                if (growthInsight.isNotBlank()) append("새롭게 이해한 점: ").append(growthInsight.trim()).append("\\n")
+                                if (growthAction.isNotBlank()) append("다음에 시도할 행동: ").append(growthAction.trim()).append("\\n")
+                                if (growthBody.isNotBlank()) append("추가 메모: ").append(growthBody.trim())
+                            }.trim().take(2000)
                             RelationshipNetworkApi.addGrowth(connection, if (requestedShare) selectedConnection.takeIf { it.isNotBlank() } else null,
-                                growthContext, growthTitle, growthBody, requestedShare)
-                            growthTitle = ""; growthBody = ""; shareGrowth = false
+                                growthContext, growthTitle, reflection, requestedShare)
+                            growthTitle = ""; growthBody = ""; growthInsight = ""; growthAction = ""; shareGrowth = false
                             refresh(); message = if (requestedShare) "성장 기록 공유 요청을 보냈어요." else "비공개 성장 기록을 저장했어요."
                         } catch (e: Exception) { message = e.message ?: "성장 기록을 저장하지 못했어요." }
                         finally { busy = false }
                     }
-                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && growthTitle.isNotBlank() && growthBody.isNotBlank() &&
+                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && growthTitle.isNotBlank() &&
+                    (growthInsight.isNotBlank() || growthAction.isNotBlank() || growthBody.isNotBlank()) &&
                     (!shareGrowth || selectedConnection.isNotBlank())) { Text(if (shareGrowth) "기록 저장 및 공유 요청" else "나만의 성장 기록 저장") }
             }
         }
