@@ -189,7 +189,7 @@ class ProfessionalRelationshipReportEngineTest {
             assertTrue(report.limitations.contains("상대방이 직접 응시한 결과가 아니며"))
             report
         }
-        assertEquals(4, reports.map { reportUnlockFingerprint(it) }.distinct().size)
+        assertEquals(4, reports.map { it.unlockScope }.distinct().size)
     }
 
 }
