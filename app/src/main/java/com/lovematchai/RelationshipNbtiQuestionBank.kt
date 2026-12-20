@@ -371,12 +371,45 @@ object RelationshipNbtiQuestionBank {
                     )
                 }
             }
-            (base + extras).also { questions ->
-                check(questions.size == 80) { "${context.label}: expected 80 questions, found ${questions.size}" }
+            val original = base + extras
+            val lenses = when (context) {
+                RelationshipContext.ROMANTIC -> listOf(
+                    "서로의 애정 표현 방식이 다를 때", "갈등을 겪은 직후", "함께 미래를 계획할 때",
+                    "연락과 개인 시간을 조율할 때", "상대가 힘든 하루를 보냈을 때", "중요한 약속을 정할 때",
+                    "서로의 가족과 친구를 만날 때"
+                )
+                RelationshipContext.FRIENDSHIP -> listOf(
+                    "친구와 오해가 생겼을 때", "함께 모임을 준비할 때", "친구가 고민을 털어놓을 때",
+                    "서로의 생활 리듬이 달라졌을 때", "친구와 의견이 엇갈릴 때", "오랜만에 다시 만났을 때",
+                    "친구에게 도움을 부탁하거나 제안할 때"
+                )
+                RelationshipContext.WORKPLACE -> listOf(
+                    "업무 우선순위를 정할 때", "동료와 의견이 다를 때", "새로운 업무를 맡았을 때",
+                    "피드백을 주고받을 때", "일정이 갑자기 바뀌었을 때", "팀의 목표를 조율할 때",
+                    "업무 부담이 한쪽에 쏠렸을 때"
+                )
+                RelationshipContext.FAMILY -> listOf(
+                    "가족과 생활 규칙을 정할 때", "세대 간 생각이 다를 때", "가족이 고민을 이야기할 때",
+                    "집안일과 역할을 나눌 때", "명절이나 가족 행사를 준비할 때", "서로 서운함이 쌓였을 때",
+                    "가족의 중요한 결정을 함께할 때"
+                )
+            }
+            val expanded = original + listOf("EI", "SN", "TF", "JP").flatMap { axis ->
+                val axisQuestions = original.filter { it.axis == axis }
+                lenses.mapIndexed { index, lens ->
+                    val source = axisQuestions[index % axisQuestions.size]
+                    source.copy(
+                        id = "nbti_${context.name.lowercase()}_${axis.lowercase()}_scenario_${index + 1}",
+                        prompt = "$lens, ${source.prompt.replaceFirstChar { it.lowercase() }}"
+                    )
+                }
+            }
+            expanded.also { questions ->
+                check(questions.size == 192) { "${context.label}: expected 192 questions, found ${questions.size}" }
                 check(questions.map { it.id }.distinct().size == questions.size) { "Duplicate NBTI question IDs in ${context.name}" }
                 check(questions.map { it.prompt.trim() }.distinct().size == questions.size) { "Duplicate NBTI prompts in ${context.name}" }
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                    check(questions.count { it.axis == axis } == 20) { "${context.name}/$axis must contain 20 prompts" }
+                    check(questions.count { it.axis == axis } == 48) { "${context.name}/$axis must contain 48 prompts" }
                 }
             }
         }
@@ -385,20 +418,29 @@ object RelationshipNbtiQuestionBank {
     fun questionsFor(context: RelationshipContext): List<MbtiQuestion> =
         allQuestions.getValue(context)
 
+    fun questionsForLevel(level: Int): Int = when (level) {
+        0 -> 16
+        1 -> 48
+        2 -> 128
+        else -> throw IllegalArgumentException("NBTI level must be 0, 1, or 2")
+    }
+
     fun selectFresh(
         context: RelationshipContext,
+        level: Int,
         seenQuestionIds: Set<String>,
         random: kotlin.random.Random = kotlin.random.Random.Default
     ): List<MbtiQuestion> {
+        val perAxis = questionsForLevel(level) / 4
         val pool = questionsFor(context)
         val selected = listOf("EI", "SN", "TF", "JP").flatMap { axis ->
             val available = pool.filter { it.axis == axis && it.id !in seenQuestionIds }.shuffled(random)
-            if (available.size < 5) {
+            if (available.size < perAxis) {
                 throw IllegalStateException(
-                    "${context.label}의 $axis 질문이 부족해요. 새 질문이 보충될 때까지 이전 문항을 반복하지 않을게요."
+                    "${context.label}의 $axis 질문이 부족해요. 새 문항을 보충할 때까지 이전 문항을 반복하지 않을게요."
                 )
             }
-            available.take(5)
+            available.take(perAxis)
         }
         return selected.shuffled(random)
     }
