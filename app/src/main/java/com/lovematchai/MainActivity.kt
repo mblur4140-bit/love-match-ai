@@ -1323,12 +1323,17 @@ private fun CompatibilityScreen(
     var nbtiRestoredAccountToken by remember { mutableStateOf("") }
     val context = LocalContext.current
     val nbtiScope = rememberCoroutineScope()
-    LaunchedEffect(accessToken, relationshipContext, nbtiLevel) {
-        nbtiRestoredAccountToken = ""
-        answers.clear()
+    // The guessed/guest partner is not an account. Keep their temporary answers
+    // independent from the signed-in user's NBTI level and relationship context.
+    // Clear them only when the active account changes.
+    LaunchedEffect(accessToken) {
         partnerAnswers.clear()
         partnerDepth = 0
         partnerType = ""
+    }
+    LaunchedEffect(accessToken, relationshipContext, nbtiLevel) {
+        nbtiRestoredAccountToken = ""
+        answers.clear()
         selectedNbtiQuestions = emptyList()
         nbtiCompletedLevel = 0
         showResult = false
