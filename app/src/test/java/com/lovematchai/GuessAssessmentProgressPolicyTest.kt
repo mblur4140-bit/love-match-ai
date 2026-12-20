@@ -8,8 +8,8 @@ import org.junit.Test
 class GuessAssessmentProgressPolicyTest {
     @Test
     fun levelQuestionCountsIncreaseSequentially() {
-        assertEquals(2, GuessAssessmentProgressPolicy.questionsPerAxis(1))
-        assertEquals(3, GuessAssessmentProgressPolicy.questionsPerAxis(2))
+        assertEquals(3, GuessAssessmentProgressPolicy.questionsPerAxis(1))
+        assertEquals(4, GuessAssessmentProgressPolicy.questionsPerAxis(2))
         assertEquals(5, GuessAssessmentProgressPolicy.questionsPerAxis(3))
     }
 
