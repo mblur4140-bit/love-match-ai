@@ -240,11 +240,13 @@ object LoveDnaEngine {
             }
             val insight = listOf(baseInsight, individualDetail).filter { it.isNotBlank() }.joinToString(" ")
             val need = when {
+                values.isEmpty() -> "아직 직접 응답이 없어 이 영역에서 필요한 지원이나 선호를 판단할 수 없습니다."
                 percent < 40 -> "상대가 당신의 속도와 경계를 존중해 주면 더 편안하게 마음을 열 수 있어요."
                 percent > 60 -> "상대가 당신의 기대를 알아차릴 수 있도록 구체적으로 표현하고 반응해 주면 안정감을 느낄 수 있어요."
                 else -> "상황에 따라 무엇이 필요한지 먼저 확인하고, 그때그때 솔직하게 나누는 것이 도움이 됩니다."
             }
             val tip = when {
+                values.isEmpty() -> "이 영역에 관한 질문에 답한 뒤, 실제로 편안한 방식과 필요한 점을 확인해 보세요."
                 percent < 40 -> "“나는 ${dimension.leftPole} 쪽이 조금 더 편해. 그렇다고 마음이 적다는 뜻은 아니야. 내 방식도 존중해 주면 고마워.”"
                 percent > 60 -> "“나는 ${dimension.rightPole} 쪽에서 사랑을 더 잘 느껴. 가능할 때 이런 방식으로 마음을 나눠줄 수 있을까?”"
                 else -> "“상황에 따라 내가 원하는 방식이 달라질 수 있어. 먼저 서로 어떤 상태인지 물어봐 주면 좋겠어.”"
