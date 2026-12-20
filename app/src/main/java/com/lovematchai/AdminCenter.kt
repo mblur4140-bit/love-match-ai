@@ -149,7 +149,7 @@ internal object CloudAdminApi {
     }
 }
 
-private data class CountryServiceRow(
+internal data class CountryServiceRow(
     val code: String, val name: String, val locale: String,
     val enabled: Boolean, val signupEnabled: Boolean,
     val romanticDiscoveryEnabled: Boolean, val adsEnabled: Boolean,
