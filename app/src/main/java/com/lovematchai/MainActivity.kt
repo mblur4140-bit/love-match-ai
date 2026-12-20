@@ -527,18 +527,54 @@ fun LoveMatchApp(initialTab: Int = 0) {
 }
 
 @Composable
+private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
+    val motion = rememberInfiniteTransition(label = "storybook_world")
+    val drift by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(5200), RepeatMode.Reverse), label = "firefly_drift")
+    val shimmer by motion.animateFloat(0.25f, 0.85f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "firefly_shimmer")
+    ComposeCanvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D9DF), Color(0xFFDDE8D0), Color(0xFFF4E5C8), Color(0xFFF8EBD5))))
+        val farHill = Path().apply {
+            moveTo(0f, h * .48f)
+            cubicTo(w * .18f, h * .30f, w * .34f, h * .39f, w * .49f, h * .47f)
+            cubicTo(w * .68f, h * .32f, w * .82f, h * .35f, w, h * .46f)
+            lineTo(w, h); lineTo(0f, h); close()
+        }
+        drawPath(farHill, Color(0xFF9CBDA0).copy(alpha = .55f))
+        val nearHill = Path().apply {
+            moveTo(0f, h * .64f)
+            cubicTo(w * .22f, h * .49f, w * .38f, h * .61f, w * .56f, h * .58f)
+            cubicTo(w * .76f, h * .48f, w * .88f, h * .55f, w, h * .62f)
+            lineTo(w, h); lineTo(0f, h); close()
+        }
+        drawPath(nearHill, Color(0xFF6F9876).copy(alpha = .62f))
+        drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF5C8).copy(alpha = .72f), Color.Transparent)), radius = w * .30f, center = Offset(w * .78f, h * .22f))
+        val treeSpots = listOf(Triple(w * .02f, h * .55f, w * .15f), Triple(w * .98f, h * .53f, w * .17f), Triple(w * .12f, h * .70f, w * .11f), Triple(w * .90f, h * .72f, w * .12f))
+        treeSpots.forEach { tree ->
+            val x = tree.first; val y = tree.second; val r = tree.third
+            drawRoundRect(color = Color(0xFF80694C).copy(alpha = .62f), topLeft = Offset(x - r * .10f, y), size = Size(r * .20f, h * .34f), cornerRadius = CornerRadius(r * .08f))
+            drawCircle(Color(0xFF527B5D).copy(alpha = .78f), r, Offset(x, y - r * .12f))
+            drawCircle(Color(0xFF789B6D).copy(alpha = .78f), r * .72f, Offset(x + r * .42f, y - r * .48f))
+            drawCircle(Color(0xFF91AD7B).copy(alpha = .62f), r * .56f, Offset(x - r * .38f, y - r * .50f))
+        }
+        val lights = listOf(Offset(w * .18f, h * (.22f + drift * .035f)), Offset(w * .31f, h * (.43f - drift * .025f)), Offset(w * .70f, h * (.29f + drift * .03f)), Offset(w * .84f, h * (.42f - drift * .02f)), Offset(w * .55f, h * (.72f + drift * .02f)))
+        lights.forEachIndexed { index, point ->
+            val alpha = shimmer * if (index % 2 == 0) .8f else .55f
+            drawCircle(Color(0xFFFFF2B8).copy(alpha = alpha * .22f), radius = 13.dp.toPx(), center = point)
+            drawCircle(Color(0xFFFFE9A0).copy(alpha = alpha), radius = 2.2.dp.toPx(), center = point)
+        }
+    }
+}
+
+@Composable
 private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean, seekingRomantic: Boolean, onGuessOther: () -> Unit) {
     var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     var attendanceRewardOpened by rememberSaveable { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
-    Box(
-        modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(Color(0xFFB7D7E7), Color(0xFFD8E8D0), Color(0xFFF6E5C8), Color(0xFFFFF8ED))
-            )
-        )
-    ) {
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 30.dp),
@@ -2379,7 +2415,8 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
     val transition = rememberInfiniteTransition(label = "forest_event")
     val glow by transition.animateFloat(0.25f, 0.95f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "glow")
     val drift by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "drift")
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF102A27),Color(0xFF244B3C),Color(0xFF67815B),Color(0xFFE7D9AC))))) {
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val fireflies = listOf(
                 Offset(size.width*.08f,size.height*(.16f+drift*.035f)), Offset(size.width*.19f,size.height*(.37f-drift*.025f)),
@@ -2416,7 +2453,7 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                         (1..7).forEach { day ->
                             Column(Modifier.weight(1f).background(if(day==1) Color(0xFFB58A45).copy(alpha=.35f+glow*.18f) else Color(0xFF102B26),RoundedCornerShape(12.dp)).padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                Text("$day일",color=Color(0xFFFFE6A8),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text("${day}일",color=Color(0xFFFFE6A8),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 Text(if(day==1 && claimed) "🌟" else if(day==1) "🎁" else "🔒",fontSize=17.sp)
                             }
                         }
@@ -2451,12 +2488,15 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
 
 @Composable
 private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, detail: String) {
-    Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(appText("LOVE MATCH AI"), color = Rose, fontWeight = FontWeight.Bold)
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(appText("LOVE MATCH AI"), color = Color(0xFF365B45), fontWeight = FontWeight.Bold)
         Text(title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
         Text(subtitle, fontSize = 17.sp)
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) { Text(detail, Modifier.padding(20.dp), lineHeight = 25.sp) }
-        Text(appText("이 기능은 다음 개발 단계에서 실제 분석·매칭 시스템과 연결됩니다."), color = LoveUi.MutedStrong, fontSize = 13.sp)
+        Text(appText("이 기능은 다음 개발 단계에서 실제 분석·매칭 시스템과 연결됩니다."), color = Color(0xFF526B59), fontSize = 13.sp)
+        }
     }
 }
 
