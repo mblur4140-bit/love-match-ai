@@ -277,3 +277,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Clarified the evidence text: the selected items are candidates for reflection, not rankings of ability, worth, or importance. Practical guidance now invites checking both when a need matters and when it does not.
 - Pair-report labels remain unchanged because their strongest-alignment and discussion areas are derived from the pair comparison.
 - Report content semantics were reviewed by source inspection; automated CI for these commits is pending. No device usability study has been performed.
+
+
+## 2026-12-20 · Report reading guidance and regression coverage
+
+- Added a compact three-step reading guide to the free professional report overview: understand the response tendency, check the evidence and response coverage, then try only the practical suggestions that fit real life.
+- The guide reinforces that results are self-reflection prompts rather than instructions or fixed labels. It appears before summary bullets so first-time readers have a clear interpretation path.
+- Updated the CORE DNA report test to assert the revised evidence-aligned “더 살펴볼 응답 경향” section title. This closes a stale assertion left behind by the earlier wording refinement.
+- No scoring, report fingerprint, entitlement, rewarded-ad, or saved-answer logic changed. Automated CI for this revision is pending; no device usability test has been claimed.
