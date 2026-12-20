@@ -349,7 +349,13 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
                                 TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("거절") }
                             }
                         } else if (item.status == "accepted") {
-                            Text("공유된 요약: " + item.summary.optJSONArray("dimensions")?.length().toString() + "개 분석 영역", fontSize = 10.sp)
+                            val dimensions = item.summary.optJSONArray("dimensions") ?: JSONArray()
+                            Text("공유된 요약 · " + dimensions.length() + "개 분석 영역", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            for (index in 0 until dimensions.length()) {
+                                val dimension = dimensions.optJSONObject(index) ?: continue
+                                Text(dimension.optString("dimension") + " · " + dimension.optString("tendency") +
+                                    " (" + dimension.optInt("percent") + "%)", fontSize = 10.sp)
+                            }
                         }
                         if (item.iAmOwner && item.status in listOf("pending", "accepted")) {
                             TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.revokeResultShare(connection,item.id); refresh() }.onFailure { message = it.message ?: "공유 해제 실패" } } }) { Text("공유 철회", fontSize = 10.sp) }
