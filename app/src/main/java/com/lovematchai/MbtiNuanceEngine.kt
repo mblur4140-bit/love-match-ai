@@ -48,7 +48,7 @@ object MbtiNuanceEngine {
             val axisCode = prefixes.getValue(axis.leftCode).uppercase()
             val values = selectedQuestions
                 .filter { it.axis == axisCode }
-                .mapNotNull { question -> answers[question.id]?.coerceIn(1, 5) }
+                .mapNotNull { question -> answers[question.id]?.takeIf { it in 1..5 } }
             val nonNeutral = values.filter { it != 3 }
             val dominantCount = nonNeutral.count { value ->
                 if (axis.preference == axis.rightCode) value > 3 else value < 3
