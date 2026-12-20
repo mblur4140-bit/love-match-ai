@@ -40,6 +40,8 @@ jobs:
           done
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/love-match-upload.jks"
           test -s "$RUNNER_TEMP/love-match-upload.jks"
+          keytool -list -keystore "$RUNNER_TEMP/love-match-upload.jks" \
+            -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" >/dev/null
       - name: Run relationship engine tests
         run: gradle testDebugUnitTest
       - name: Build signed Google Play AAB
@@ -59,3 +61,7 @@ jobs:
           name: love-match-ai-google-play-aab
           path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+          retention-days: 7
+      - name: Remove temporary upload keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/love-match-upload.jks"
