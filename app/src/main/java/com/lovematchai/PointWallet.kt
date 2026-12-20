@@ -188,7 +188,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
         }
     }
 
-    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
         Column(
             Modifier.fillMaxWidth().padding(17.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
