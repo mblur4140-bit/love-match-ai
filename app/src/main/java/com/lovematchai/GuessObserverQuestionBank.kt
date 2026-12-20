@@ -555,10 +555,10 @@ object GuessObserverQuestionBank {
                     axis = axisIndex,
                     prompt = "반복해서 관찰한 상황을 떠올려 보세요. $prompt",
                     options = listOf(
-                        "첫 번째 행동에 매우 가까워요",
-                        "첫 번째 행동에 조금 가까워요",
-                        "두 번째 행동에 조금 가까워요",
-                        "두 번째 행동에 매우 가까워요"
+                        "관찰한 행동은 ${axis.second} 성향 쪽에 매우 가까워요",
+                        "관찰한 행동은 ${axis.second} 성향 쪽에 조금 가까워요",
+                        "관찰한 행동은 ${axis.third} 성향 쪽에 조금 가까워요",
+                        "관찰한 행동은 ${axis.third} 성향 쪽에 매우 가까워요"
                     )
                 )
             }
