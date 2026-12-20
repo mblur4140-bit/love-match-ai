@@ -1,5 +1,9 @@
 package com.lovematchai
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 /**
  * Release switches for monetization.
  *
@@ -14,4 +18,27 @@ internal object AppFeatureFlags {
 
     const val pointsPerRewardedAd = 20
     const val maxRewardedAdsPerDay = 10
+
+    // Session-only preview control. It never changes the production-wide ad policy.
+    var adminSessionActive by mutableStateOf(false)
+        private set
+    var adminAdsEnabled by mutableStateOf(true)
+        private set
+
+    val adsEnabled: Boolean
+        get() = !adminSessionActive || adminAdsEnabled
+
+    fun beginSession() {
+        adminSessionActive = false
+        adminAdsEnabled = true
+    }
+
+    fun setAdminSession(isAdmin: Boolean) {
+        adminSessionActive = isAdmin
+        if (!isAdmin) adminAdsEnabled = true
+    }
+
+    fun setAdminAdsEnabled(enabled: Boolean) {
+        if (adminSessionActive) adminAdsEnabled = enabled
+    }
 }
