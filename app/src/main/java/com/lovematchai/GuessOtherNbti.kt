@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -76,65 +77,110 @@ object GuessOtherNbtiEngine {
         Triple("판단의 기준", "T", "F"),
         Triple("일과 생활의 리듬", "J", "P")
     )
-    private val templates = listOf(
-        listOf(
-            "사람들과 시간을 보낸 뒤 보통 어떻게 보이나요?",
-            "모임에서 자연스럽게 보이는 모습은 어떤가요?",
-            "새로운 사람을 만났을 때 먼저 보이는 반응은?",
-            "즐거운 일을 겪은 뒤 그 사람은 어떻게 하나요?",
-            "혼자만의 시간이 생기면 어떤 모습인가요?"
-        ),
-        listOf(
-            "새로운 일을 접했을 때 무엇부터 살피나요?",
-            "설명을 들을 때 더 관심을 보이는 부분은?",
-            "여행이나 외출을 준비할 때 무엇을 먼저 이야기하나요?",
-            "문제를 설명할 때 어떤 방식이 익숙해 보이나요?",
-            "흥미로운 주제를 이야기할 때 어디에 집중하나요?"
-        ),
-        listOf(
-            "의견이 다를 때 무엇을 가장 중요하게 보나요?",
-            "누군가 고민을 털어놓으면 먼저 어떤 반응을 하나요?",
-            "결정을 내려야 할 때 어떤 기준을 자주 말하나요?",
-            "실수를 지적해야 할 때 어떤 방식을 택하나요?",
-            "갈등이 생겼을 때 무엇부터 해결하려 하나요?"
-        ),
-        listOf(
-            "약속이나 일정을 정할 때 어떤 모습인가요?",
-            "계획이 갑자기 바뀌면 어떻게 반응하나요?",
-            "해야 할 일이 있을 때 어떤 방식으로 진행하나요?",
-            "여행이나 모임에서 일정은 어떻게 다루나요?",
-            "선택지가 여러 개일 때 어떻게 결정하나요?"
+    private val sourceContext = mapOf(
+        GuessRelationship.CRUSH to RelationshipContext.ROMANTIC,
+        GuessRelationship.ROMANTIC to RelationshipContext.ROMANTIC,
+        GuessRelationship.FRIEND to RelationshipContext.FRIENDSHIP,
+        GuessRelationship.WORKPLACE to RelationshipContext.WORKPLACE,
+        GuessRelationship.FAMILY to RelationshipContext.FAMILY
+    )
+
+    private fun observerPrompt(context: GuessRelationship, source: String): String {
+        var prompt = source
+        when (context) {
+            GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> {
+                prompt = prompt.replace("연인이", "내가")
+                    .replace("연인과", "나와").replace("연인의", "내")
+                    .replace("연인에게", "나에게")
+                    .replace("나는 어떤 역할을 하나요?", "어떤 역할을 하나요?")
+            }
+            GuessRelationship.FRIEND -> {
+                prompt = prompt.replace("친구가", "내가").replace("친구와", "나와")
+                    .replace("친구의", "내").replace("친구에게", "나에게")
+            }
+            GuessRelationship.WORKPLACE -> {
+                prompt = prompt.replace("동료가", "내가").replace("동료와", "나와")
+                    .replace("동료의", "내").replace("동료에게", "나에게")
+                    .replace("팀원과", "나와").replace("팀원의", "내")
+            }
+            GuessRelationship.FAMILY -> {
+                prompt = prompt.replace("가족이", "내가").replace("가족과", "나와")
+                    .replace("가족의", "내").replace("가족에게", "나에게")
+                    .replace("가족 구성원이", "내가")
+            }
+        }
+        return "그 사람은 $prompt"
+    }
+
+    private fun toGuessQuestion(context: GuessRelationship, question: MbtiQuestion): GuessQuestion {
+        val axis = listOf("EI", "SN", "TF", "JP").indexOf(question.axis)
+        require(axis >= 0) { "알 수 없는 NBTI 성향 축: ${question.axis}" }
+        return GuessQuestion(
+            id = "guess_${sourceContext.getValue(context).name.lowercase()}_${question.id}",
+            axis = axis,
+            prompt = observerPrompt(context, question.prompt),
+            options = options[axis]
         )
-    )
-    private val contextPhrases = mapOf(
-        GuessRelationship.CRUSH to listOf("함께 있을 때", "대화할 때", "데이트나 약속을 정할 때", "연락을 주고받을 때", "각자 시간을 보낼 때"),
-        GuessRelationship.ROMANTIC to listOf("둘이 함께 있을 때", "일상 대화에서", "데이트를 계획할 때", "서로 연락할 때", "각자의 시간을 보낼 때"),
-        GuessRelationship.FRIEND to listOf("친구들과 함께 있을 때", "일상 대화에서", "여행이나 약속을 정할 때", "모임을 준비할 때", "혼자 쉬는 시간에"),
-        GuessRelationship.WORKPLACE to listOf("팀원들과 함께 있을 때", "업무 대화에서", "업무 일정을 정할 때", "협업을 진행할 때", "업무가 끝난 뒤"),
-        GuessRelationship.FAMILY to listOf("가족과 함께 있을 때", "가족 대화에서", "가족 일정을 정할 때", "집안일을 나눌 때", "혼자 쉬는 시간에")
-    )
+    }
+
     private val options = listOf(
         listOf("먼저 말을 걸고 함께하며 에너지를 얻는 편", "대화에 참여하며 분위기를 살피는 편", "익숙해지면 적극적으로 어울리는 편", "조용히 관찰하고 혼자 정리하는 편"),
         listOf("구체적인 사실과 확인된 경험을 먼저 살핌", "실제 사례와 가능성을 함께 살핌", "큰 흐름과 의미를 먼저 생각함", "새로운 가능성과 숨은 연결을 먼저 떠올림"),
         listOf("기준과 논리를 분명히 따지는 편", "사실과 사람의 입장을 함께 고려함", "상대의 감정과 관계의 영향을 중요하게 봄", "공감과 배려를 먼저 표현하는 편"),
         listOf("미리 정하고 순서대로 진행하는 편", "큰 틀을 정하고 조정하는 편", "상황을 보며 유연하게 정하는 편", "가능성을 열어두고 즉흥적으로 움직이는 편")
     )
-    val allQuestions: List<GuessQuestion> = buildList {
-        for (axis in 0..3) for (index in 0..4) {
-            add(GuessQuestion("g${axis}_${index}", axis, templates[axis][index], options[axis]))
+
+    private val questionsByRelationship: Map<GuessRelationship, List<GuessQuestion>> by lazy {
+        GuessRelationship.values().associateWith { relationship ->
+            val source = RelationshipNbtiQuestionBank.questionsFor(sourceContext.getValue(relationship))
+            source.map { toGuessQuestion(relationship, it) }.also { questions ->
+                check(questions.size == 96) { "${relationship.label}: 관찰 질문은 96개여야 합니다." }
+                check(questions.map { it.id }.distinct().size == questions.size) { "${relationship.label}: 질문 ID가 중복됩니다." }
+                check(questions.map { it.prompt.trim() }.distinct().size == questions.size) { "${relationship.label}: 질문 문구가 중복됩니다." }
+                (0..3).forEach { axis ->
+                    check(questions.count { it.axis == axis } == 24) {
+                        "${relationship.label}: 성향 축별 질문은 24개여야 합니다."
+                    }
+                }
+            }
         }
     }
 
-    fun selectQuestions(context: GuessRelationship, seenIds: Set<String>): List<GuessQuestion> {
-        val chosen = (0..3).flatMap { axis ->
-            val pool = allQuestions.filter { it.axis == axis }
-            val fresh = pool.filterNot { it.id in seenIds }.shuffled()
-            (fresh + pool.filter { it.id in seenIds }.shuffled()).take(3)
+    val allQuestions: List<GuessQuestion> by lazy {
+        questionsByRelationship.values.flatten().distinctBy { it.id }
+    }
+
+    fun questionsFor(context: GuessRelationship): List<GuessQuestion> =
+        questionsByRelationship.getValue(context)
+
+    fun questionsForLevel(level: Int): Int = when (level) {
+        0 -> 16
+        1 -> 32
+        2 -> 48
+        else -> throw IllegalArgumentException("상대방 NBTI 단계는 0, 1, 2만 선택할 수 있습니다.")
+    }
+
+    fun historyScope(context: GuessRelationship): String =
+        sourceContext.getValue(context).name
+
+    fun selectQuestions(
+        context: GuessRelationship,
+        level: Int,
+        seenIds: Set<String>,
+        random: kotlin.random.Random = kotlin.random.Random.Default
+    ): List<GuessQuestion> {
+        val perAxis = questionsForLevel(level) / 4
+        val pool = questionsFor(context)
+        val selected = (0..3).flatMap { axis ->
+            val axisPool = pool.filter { it.axis == axis }
+            val unseen = axisPool.filterNot { it.id in seenIds }.shuffled(random)
+            val previouslySeen = axisPool.filter { it.id in seenIds }.shuffled(random)
+            (unseen + previouslySeen).take(perAxis)
         }
-        return chosen.map { question ->
-            val phrase = contextPhrases.getValue(context)[question.id.substringAfter('_').toInt()]
-            question.copy(prompt = "$phrase, ${question.prompt}")
-        }.shuffled()
+        check(selected.size == questionsForLevel(level)) {
+            "${context.label}의 질문 풀이 부족해 단계별 검사를 준비할 수 없습니다."
+        }
+        return selected.shuffled(random)
     }
 
     fun infer(answers: Map<String, Int>, relationship: GuessRelationship = GuessRelationship.CRUSH): GuessNbtiResult {
@@ -240,6 +286,7 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
     var relationship by rememberSaveable { mutableStateOf(GuessRelationship.CRUSH.name) }
     val selectedContext = GuessRelationship.valueOf(relationship)
     var questions by remember { mutableStateOf(emptyList<GuessQuestion>()) }
+    var selectedLevel by rememberSaveable { mutableIntStateOf(0) }
     val answers = remember { mutableStateMapOf<String, Int>() }
     var current by rememberSaveable { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<GuessNbtiResult?>(null) }
@@ -247,9 +294,9 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
     var sharedActualType by rememberSaveable { mutableStateOf("") }
     val prefs = remember(context) { context.getSharedPreferences("guess_other_nbti", Context.MODE_PRIVATE) }
     fun start() {
-        val key = "seen_${selectedContext.name}"
+        val key = "seen_${GuessOtherNbtiEngine.historyScope(selectedContext)}"
         val seen = prefs.getStringSet(key, emptySet()).orEmpty().toSet()
-        questions = GuessOtherNbtiEngine.selectQuestions(selectedContext, seen)
+        questions = GuessOtherNbtiEngine.selectQuestions(selectedContext, selectedLevel, seen)
         answers.clear()
         current = 0
         result = null
@@ -285,13 +332,26 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                             )
                         }
                     }
-                    Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
+                    Text(appText("검사 단계"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("LEVEL 1 · 16문항", "LEVEL 2 · 32문항", "LEVEL 3 · 48문항").forEachIndexed { index, label ->
+                            FilterChip(
+                                selected = selectedLevel == index,
+                                onClick = { selectedLevel = index },
+                                label = { Text(appText(label), fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    Text(appText("단계별 문항은 해당 관계의 관찰 질문 풀에서 새 질문을 우선 선택합니다. 이미 출제한 질문이 모두 소진되면 다시 출제될 수 있어요."),
+                        color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
+                    Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("LEVEL ${selectedLevel + 1} 관찰 질문 시작하기")) }
                 }
             }
             Text(appText("상대의 행동을 실제로 관찰한 경험만 답해 주세요. 모르는 항목은 반드시 ‘잘 모르겠어요’를 선택해도 괜찮아요. 모르는 답은 성향 계산에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
+                Text(appText("LEVEL ${selectedLevel + 1} · ${questions.size}문항"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
                 Text(appText("질문 ${current + 1} / ${questions.size} · 관찰 답변 ${answers.values.count { it in 0..3 }}개 · 모름 ${answers.values.count { it == GuessOtherNbtiEngine.UNKNOWN_ANSWER }}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val question = questions[current]
@@ -335,9 +395,9 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                         onClick = {
                             if (answers.values.count { it in 0..3 } >= 8 && coversAllAxes) {
                                 result = GuessOtherNbtiEngine.infer(answers.toMap(), selectedContext)
-                                val key = "seen_${selectedContext.name}"
-                                val observedIds = answers.filterValues { it in 0..3 }.keys
-                                val merged = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet().apply { addAll(observedIds) }
+                                val key = "seen_${GuessOtherNbtiEngine.historyScope(selectedContext)}"
+                                val presentedIds = questions.map { it.id }
+                                val merged = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet().apply { addAll(presentedIds) }
                                 prefs.edit().putStringSet(key, merged).apply()
                             }
                         },
@@ -404,7 +464,20 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(appText("💌 상대에게 결과 공유하고 직접 검사 초대하기")) }
-                Button(onClick = { started = false; result = null; answers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text(appText("다른 사람 / 다른 관계로 다시 추측하기")) }
+                if (selectedLevel < 2) {
+                    Button(onClick = {
+                        selectedLevel += 1
+                        started = false
+                        result = null
+                        answers.clear()
+                        sharedActualType = ""
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text(appText("다음 단계 LEVEL ${selectedLevel + 1} 진행하기"))
+                    }
+                }
+                OutlinedButton(onClick = { started = false; result = null; answers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) {
+                    Text(appText("다른 사람 / 다른 관계로 다시 추측하기"))
+                }
             }
         }
     }
