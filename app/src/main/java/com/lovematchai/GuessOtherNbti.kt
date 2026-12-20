@@ -135,15 +135,17 @@ object GuessOtherNbtiEngine {
     }
 
     fun infer(answers: Map<String, Int>): GuessNbtiResult {
-        require(answers.size >= 8) { "최소 8개 문항에 답해야 추측 결과를 볼 수 있어요." }
-        require(answers.values.all { it in 0..3 }) { "응답 값이 올바르지 않습니다." }
+        require(answers.values.all { it in 0..4 }) { "응답 값이 올바르지 않습니다." }
         val byId = allQuestions.associateBy { it.id }
         require(answers.keys.all { it in byId }) { "질문 데이터가 올바르지 않습니다." }
-        require((0..3).all { axis -> answers.keys.any { byId.getValue(it).axis == axis } }) {
+        val knownAnswers = answers.filterValues { it in 0..3 }
+        require(knownAnswers.size >= 8) { "잘 모르겠어요를 제외하고 최소 8개 문항에 답해 주세요." }
+        require((0..3).all { axis -> knownAnswers.keys.any { byId.getValue(it).axis == axis } }) {
             "네 가지 성향 축에 적어도 한 문항씩 답해 주세요."
         }
+        val unknownCount = answers.size - knownAnswers.size
         val axisResults = axes.mapIndexed { index, axis ->
-            val values = answers.filterKeys { byId.getValue(it).axis == index }.values
+            val values = knownAnswers.filterKeys { byId.getValue(it).axis == index }.values
             val average = values.average()
             val right = (average / 3.0 * 100).toInt().coerceIn(0, 100)
             GuessAxisResult(
@@ -168,8 +170,9 @@ object GuessOtherNbtiEngine {
         val ambiguous = axisResults.count { it.rightPercent in 41..59 }
         val answeredAxes = axisResults.count { result -> answers.keys.any { byId.getValue(it).let { q -> axes[q.axis].first == result.label } } }
         val confidence = when {
-            answers.size >= 12 && ambiguous <= 1 && answeredAxes == 4 -> "관찰 응답이 비교적 충분하지만 실제 유형을 확인한 결과는 아니에요."
-            answers.size >= 10 -> "중간 정도의 관찰 범위 · 일부 축은 더 알아볼 필요가 있어요."
+            knownAnswers.size >= 12 && ambiguous <= 1 && answeredAxes == 4 && unknownCount == 0 -> "관찰 응답이 비교적 충분하지만 실제 유형을 확인한 결과는 아니에요."
+            knownAnswers.size >= 10 -> "중간 정도의 관찰 범위 · 일부 축은 더 알아볼 필요가 있어요."
+            unknownCount > 0 -> "모르는 항목은 계산에서 제외했어요. 관찰 정보가 제한적이므로 결과를 가볍게 참고해 주세요."
             else -> "초기 추측 · 결과가 쉽게 달라질 수 있어요."
         }
         val alternatives = listOf(type) + axisResults.mapIndexed { index, result ->
@@ -188,7 +191,7 @@ object GuessOtherNbtiEngine {
             likelyType = type,
             alternatives = alternatives,
             axes = axisResults,
-            answeredCount = answers.size,
+            answeredCount = knownAnswers.size,
             coverage = confidence,
             summary = summary,
             conversationPrompts = listOf(
@@ -266,38 +269,75 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         Text(appText("Q${current + 1}"), color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
                         Text(appText(question.prompt), color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         question.options.forEachIndexed { index, option ->
+                            val selectedOption = answers[question.id] == index
                             Surface(
-                                color = if (answers[question.id] == index) Color(0xFFFFE7EF) else Color(0xFFF8F5F8),
-                                shape = RoundedCornerShape(14.dp),
+                                color = if (selectedOption) Color(0xFFF0E5FC) else Color(0xFFFFF8FB),
+                                shape = RoundedCornerShape(17.dp),
                                 modifier = Modifier.fillMaxWidth().clickable {
                                     answers[question.id] = index
                                     if (current < questions.lastIndex) current++
-                                }
+                                },
+                                border = androidx.compose.foundation.BorderStroke(
+                                    if (selectedOption) 2.dp else 1.dp,
+                                    if (selectedOption) Color(0xFF9B6AC2) else Color(0xFFF0E1EA)
+                                )
                             ) {
-                                Text(option, Modifier.padding(13.dp), color = Color(0xFF574B5B), fontSize = 13.sp, lineHeight = 19.sp)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text(if (selectedOption) "●" else "○", color = Color(0xFF9866B8), fontSize = 16.sp)
+                                    Text(option, Modifier.weight(1f), color = Color(0xFF403447), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = if (selectedOption) FontWeight.Bold else FontWeight.Medium)
+                                    if (selectedOption) Text("선택됨", color = Color(0xFF80539D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                        val unknownSelected = answers[question.id] == 4
+                        Surface(
+                            color = if (unknownSelected) Color(0xFFF0EDF3) else Color(0xFFF8F6F9),
+                            shape = RoundedCornerShape(17.dp),
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                answers[question.id] = 4
+                                if (current < questions.lastIndex) current++
+                            },
+                            border = androidx.compose.foundation.BorderStroke(
+                                if (unknownSelected) 2.dp else 1.dp,
+                                if (unknownSelected) Color(0xFF8C7B96) else Color(0xFFE8E1EA)
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(if (unknownSelected) "●" else "○", color = Color(0xFF88768F), fontSize = 16.sp)
+                                Text("잘 모르겠어요", Modifier.weight(1f), color = Color(0xFF554A5C), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text("점수 계산에서 제외", color = Color(0xFF85788A), fontSize = 10.sp)
                             }
                         }
                     }
                 }
+                val knownAnswers = answers.filterValues { it in 0..3 }
                 val coversAllAxes = (0..3).all { axis ->
-                    answers.keys.any { answerId -> GuessOtherNbtiEngine.allQuestions.firstOrNull { it.id == answerId }?.axis == axis }
+                    knownAnswers.keys.any { answerId -> GuessOtherNbtiEngine.allQuestions.firstOrNull { it.id == answerId }?.axis == axis }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { if (current > 0) current-- }) { Text(appText("이전")) }
                     Spacer(Modifier.weight(1f))
                     Button(
                         onClick = {
-                            if (answers.size >= 8) {
+                            if (knownAnswers.size >= 8) {
                                 result = GuessOtherNbtiEngine.infer(answers.toMap())
                                 val key = "seen_${selectedContext.name}"
                                 val merged = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet().apply { addAll(questions.map { it.id }) }
                                 prefs.edit().putStringSet(key, merged).apply()
                             }
                         },
-                        enabled = answers.size >= 8 && coversAllAxes
+                        enabled = knownAnswers.size >= 8 && coversAllAxes
                     ) { Text(appText("결과 보기")) }
                 }
-                Text(appText("최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요. 답하지 않은 질문은 결과 계산에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp)
+                Text(appText("‘잘 모르겠어요’와 미응답은 점수에서 제외돼요. 결과를 보려면 이를 제외한 8개 이상과 네 가지 축별 응답이 필요해요."), color = Color(0xFF756A7A), fontSize = 12.sp, lineHeight = 18.sp)
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
