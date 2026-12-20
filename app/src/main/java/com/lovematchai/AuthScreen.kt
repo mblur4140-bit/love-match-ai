@@ -153,7 +153,7 @@ private object SupabaseAuth {
                 .put("birth_date", birthDate)))
         val access = json.optString("access_token")
         if (access.isBlank()) {
-            throw IllegalStateException("비회원 이용을 시작하지 못했습니다. 서버의 비회원 로그인 설정과 이메일 확인 설정을 점검해 주세요.")
+            throw IllegalStateException("게스트로 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.")
         }
         return AuthSession(access, json.optString("refresh_token"), "비회원")
     }
@@ -511,7 +511,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Text(appText("비회원으로 먼저 체험하거나 계정을 만들어 시작할 수 있어요."),
+                        Text(appText("게스트로 먼저 둘러보거나 계정을 만들어 시작할 수 있어요."),
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             style = MaterialTheme.typography.bodySmall)
                     }
@@ -531,10 +531,10 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             ) {
-                Text(appText("비회원으로 먼저 둘러보기"), fontWeight = FontWeight.Bold)
+                Text(appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
             }
             Text(
-                appText("비회원 세션은 이 기기에 저장됩니다. 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있으며, 계정 전환 기능은 준비 중입니다."),
+                appText("게스트 이용 기록은 현재 기기에 저장됩니다. 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있으며, 계정 전환 기능은 준비 중입니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
@@ -552,7 +552,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                     try {
                                         storeSession(SupabaseAuth.signInAnonymously(baseUrl, anonKey, birthDateIso(selected)))
                                     } catch (error: Exception) {
-                                        message = appText(error.message ?: "비회원 이용을 시작하지 못했습니다.")
+                                        message = appText(error.message ?: "게스트로 시작하지 못했습니다.")
                                     } finally {
                                         busy = false
                                     }
