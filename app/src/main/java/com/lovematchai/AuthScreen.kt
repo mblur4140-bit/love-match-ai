@@ -57,8 +57,30 @@ private fun localeTagForCountry(countryCode: String): String = when (countryCode
     else -> "ko-KR"
 }
 
-private fun countryDisplayName(countryCode: String): String =
-    supportedCountryOptions.firstOrNull { it.first == countryCode }?.second ?: "국가 선택"
+private fun countryDisplayName(countryCode: String): String {
+    val names = when (AppLanguage.language) {
+        "en" -> mapOf(
+            "KR" to "South Korea · Korean", "US" to "United States · English",
+            "CA" to "Canada · English", "GB" to "United Kingdom · English",
+            "AU" to "Australia · English", "JP" to "Japan · Japanese",
+            "TW" to "Taiwan · Traditional Chinese"
+        )
+        "ja" -> mapOf(
+            "KR" to "韓国 · 韓国語", "US" to "アメリカ · 英語",
+            "CA" to "カナダ · 英語", "GB" to "イギリス · 英語",
+            "AU" to "オーストラリア · 英語", "JP" to "日本 · 日本語",
+            "TW" to "台湾 · 繁體中文"
+        )
+        "zh" -> mapOf(
+            "KR" to "韓國 · 韓語", "US" to "美國 · 英語",
+            "CA" to "加拿大 · 英語", "GB" to "英國 · 英語",
+            "AU" to "澳洲 · 英語", "JP" to "日本 · 日語",
+            "TW" to "台灣 · 繁體中文"
+        )
+        else -> supportedCountryOptions.toMap()
+    }
+    return names[countryCode] ?: "국가 선택"
+}
 
 internal val Context.authDataStore by preferencesDataStore(name = "love_match_auth")
 internal val AuthUrlKey = stringPreferencesKey("supabase_url")
@@ -372,7 +394,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
                         supportedCountryOptions.forEach { (code, label) ->
                             DropdownMenuItem(
-                                text = { Text(label) },
+                                text = { Text(countryDisplayName(code)) },
                                 onClick = { countryCode = code; AppLanguage.setCountry(code); countryMenuExpanded = false }
                             )
                         }
