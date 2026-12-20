@@ -213,9 +213,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("🌷", style = MaterialTheme.typography.headlineSmall) }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("LOVE MATCH AI  ·  CONTROL", color = Rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
-                        Text("운영 대시보드", color = Ink, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                        Text("회원의 안전과 서비스의 성장을 한눈에 관리하세요.", color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        LoveScreenHeading("CONTROL CENTER", "운영 대시보드", "회원의 안전과 서비스의 성장을 한눈에 관리하세요.")
+                        
+                        
                         Surface(color = LoveUi.SuccessSoft, shape = RoundedCornerShape(50.dp)) {
                             Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
@@ -230,19 +230,19 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Surface(onClick = {
                         page = navItem
                         if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항") { selectedSupportTicket = null; refresh() }
-                    }, color = if (selected) Ink else Color.White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Ink else LoveUi.Outline)) {
+                    }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
-                            color = if (selected) Color.White else Ink.copy(alpha = .78f), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.labelLarge)
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else Ink.copy(alpha = .78f), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(color = if (busy) LoveUi.WarningSoft else Color(0xFFE8F6ED), shape = RoundedCornerShape(50.dp)) {
-                        Text(if (busy) "처리 중" else "정상", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (busy) Color(0xFF946200) else LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Surface(color = if (busy) LoveUi.WarningSoft else LoveUi.SuccessSoft, shape = RoundedCornerShape(50.dp)) {
+                        Text(if (busy) "처리 중" else "정상", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (busy) LoveUi.Warning else LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                     Text(message, color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 2)
                     TextButton(onClick = { refresh() }, enabled = !busy) { Text("새로고침") }
