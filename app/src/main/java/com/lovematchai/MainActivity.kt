@@ -808,22 +808,24 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             val validIds = saved.questionIds.filter { id ->
                 AssessmentQuestionRotation.allQuestions.any { it.id == id }
             }
-            selectedQuestionIds = validIds
-            answers.clear()
-            answers.putAll(saved.answers.filterKeys { it in validIds })
-            depth = saved.depth
-            completedDepth = saved.completedDepth
-            scenarioMode = saved.scenarioMode
-            currentQuestionIndex = resumeQuestionIndex(validIds, saved.answers, saved.currentQuestionIndex)
-            started = saved.started && validIds.isNotEmpty()
-            showReport = saved.showReport && validIds.isNotEmpty()
-            if (validIds.isNotEmpty()) {
+            val validCheckpoint = isValidCoreAssessmentCheckpoint(
+                validIds, saved.answers, saved.depth, saved.started
+            )
+            if (validCheckpoint) {
+                selectedQuestionIds = validIds
+                answers.clear()
+                answers.putAll(saved.answers.filterKeys { it in validIds })
+                depth = saved.depth
+                completedDepth = saved.completedDepth
+                scenarioMode = saved.scenarioMode
+                currentQuestionIndex = resumeQuestionIndex(validIds, saved.answers, saved.currentQuestionIndex)
+                started = true
+                // A report is restored only when every question has a valid saved answer.
+                showReport = saved.showReport && saved.answers.size == validIds.size
                 restoredNotice = if (showReport) {
                     "이전에 완료한 검사 결과를 복구했어요. 아래에서 다시 확인할 수 있어요."
-                } else if (started) {
-                    "이전 검사 내용과 답변을 복구했어요. 이어서 진행할 수 있어요."
                 } else {
-                    null
+                    "이전 검사 내용과 답변을 복구했어요. 이어서 진행할 수 있어요."
                 }
             }
         }
