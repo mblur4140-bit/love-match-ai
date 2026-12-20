@@ -39,22 +39,10 @@ object ProfessionalRelationshipReportEngine {
         }
 
         val context = compatibility.context
-        val firstAxes = first.axisInsights.associateBy { it.axisLabel }
-        val secondAxes = second.axisInsights.associateBy { it.axisLabel }
-        val axisPairs = listOf("EI", "SN", "TF", "JP").mapNotNull { axis ->
-            val a = firstAxes[axis] ?: return@mapNotNull null
-            val b = secondAxes[axis] ?: return@mapNotNull null
-            axis to (a to b)
-        }
-
-        val sections = axisPairs.map { (axis, pair) ->
+        val axisTitles = listOf("교류와 에너지", "정보를 이해하는 방식", "판단과 배려의 균형", "계획과 변화에 대한 태도")
+        val sections = first.axisInsights.zip(second.axisInsights).take(4).mapIndexed { index, pair ->
             val (a, b) = pair
-            val title = when (axis) {
-                "EI" -> "교류와 에너지"
-                "SN" -> "정보를 이해하는 방식"
-                "TF" -> "판단과 배려의 균형"
-                else -> "계획과 변화에 대한 태도"
-            }
+            val title = axisTitles[index]
             val finding = if (a.pattern == b.pattern) {
                 "두 사람 모두 ${a.pattern} 경향을 보고했어요. 비슷한 방식이 편안함을 줄 수 있지만, 실제 필요는 상황마다 확인하는 것이 좋아요."
             } else {
