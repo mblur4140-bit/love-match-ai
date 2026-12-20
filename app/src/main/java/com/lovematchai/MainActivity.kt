@@ -1572,14 +1572,14 @@ private fun CompatibilityScreen(
             item {
                 Text(appText("상대방 MBTI"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 OutlinedTextField(value = partnerType, onValueChange = { partnerType = it.uppercase().filter { ch -> ch.isLetter() }.take(4) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("예: ENFP")) })
-                Text(appText("상대방의 유형을 알고 있다면 입력하세요. 아래 LOVE DNA 검사는 유형을 모르는 경우에도 진행할 수 있습니다."), color = LoveUi.MutedStrong, fontSize = 13.sp)
+                Text(appText("상대방의 유형을 알고 있다면 입력하세요. 아래 LOVE DNA 검사는 유형을 모르는 경우에도 진행할 수 있습니다."), color = LoveUi.MutedStrong, fontSize = 14.sp)
             }
             if (validPartner && analysis != null) {
                 item {
                     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(appText("${self.type} × ${partner}"), color = Rose, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(appText(analysis.summary), color = Ink, lineHeight = 22.sp)
+                            Text(appText(analysis.summary), color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
                             if (analysis.sharedStrengths.isNotEmpty()) {
                                 Text(appText("함께 편안할 수 있는 점"), fontWeight = FontWeight.Bold)
                                 analysis.sharedStrengths.forEach { Text(appText("• $it"), color = Ink, lineHeight = 20.sp) }
@@ -1597,10 +1597,10 @@ private fun CompatibilityScreen(
             item {
                 Divider(color = Color(0xFFEFE5EB))
                 Text(appText("상대방 LOVE DNA 검사"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text(appText("상대방도 같은 깊이의 검사를 진행하면 128개 세부 요소를 더 정밀하게 비교할 수 있습니다. 상대방이 내용을 이해하고 동의한 경우에만 답변을 입력해 주세요."), color = LoveUi.MutedSoft, lineHeight = 20.sp)
+                Text(appText("상대방도 같은 깊이의 검사를 진행하면 128개 세부 요소를 더 정밀하게 비교할 수 있습니다. 상대방이 내용을 이해하고 동의한 경우에만 답변을 입력해 주세요."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 22.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("LEVEL 1 · 16문항", "LEVEL 2 · 48문항", "LEVEL 3 · 128문항").forEachIndexed { index, label ->
-                        FilterChip(selected = partnerDepth == index, onClick = { partnerDepth = index; partnerAnswers.clear() }, label = { Text(label, fontSize = 11.sp) })
+                        FilterChip(selected = partnerDepth == index, onClick = { partnerDepth = index; partnerAnswers.clear() }, label = { Text(label, fontSize = 12.sp) })
                     }
                 }
                 Text(appText("상대방 진행률  ${partnerAnswers.size} / ${partnerQuestions.size}"), color = Rose, fontWeight = FontWeight.Bold)
@@ -1631,7 +1631,7 @@ private fun CompatibilityScreen(
                     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F3FC))) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(appText("관계 유형별 성향 비교"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-                            Text(appText("같은 두 사람도 연인·친구·직장·가족 관계에서는 중요하게 보는 성향이 달라질 수 있어요."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            Text(appText("같은 두 사람도 연인·친구·직장·가족 관계에서는 중요하게 보는 성향이 달라질 수 있어요."), color = LoveUi.Muted, fontSize = 13.sp, lineHeight = 21.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 RelationshipContext.values().forEach { context ->
                                     FilterChip(
@@ -1645,7 +1645,7 @@ private fun CompatibilityScreen(
                                 Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(appText("관계 성향 조율 지수 · ${report.context.label}"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
-                                Text(appText("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}"), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                                Text(appText("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}"), color = LoveUi.MutedStrong, fontSize = 14.sp)
                                 Text(appText(report.summary), color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
                                 Text(appText("비슷한 경향"), color = Ink, fontWeight = FontWeight.Bold)
                                 report.strongestAlignment.forEach { fit ->
@@ -1653,9 +1653,9 @@ private fun CompatibilityScreen(
                                 }
                                 Text(appText("대화로 조율할 부분"), color = Ink, fontWeight = FontWeight.Bold)
                                 report.areasToDiscuss.forEach { fit ->
-                                    Text(appText("• ${fit.title} · ${fit.alignmentPercent}% — ${fit.conversationPrompt}"), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text(appText("• ${fit.title} · ${fit.alignmentPercent}% — ${fit.conversationPrompt}"), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
                                 }
-                                Text(report.interpretationNote, color = Color(0xFF8A7885), fontSize = 10.sp, lineHeight = 16.sp)
+                                Text(report.interpretationNote, color = Color(0xFF8A7885), fontSize = 12.sp, lineHeight = 19.sp)
                             }
                         }
                     }
@@ -1671,20 +1671,20 @@ private fun CompatibilityScreen(
                             Text(appText("${facetComparison.averageSimilarity}%"), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
                             Text(appText("대화 참고 유사도"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             LinearProgressIndicator(progress = { facetComparison.averageSimilarity / 100f }, modifier = Modifier.fillMaxWidth().height(9.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
-                            Text(appText(facetComparison.summary), color = Ink, lineHeight = 22.sp, fontSize = 13.sp)
+                            Text(appText(facetComparison.summary), color = Ink, fontSize = 14.sp, lineHeight = 23.sp, fontSize = 14.sp)
                             Surface(color = Color(0xFFF7F3FC), shape = RoundedCornerShape(14.dp)) {
-                                Text(appText("이 수치는 대화를 시작하기 위한 참고값이에요. 낮은 유사도는 갈등을 뜻하지 않으며, 서로 다른 강점을 가질 수도 있습니다."), modifier = Modifier.padding(12.dp), color = Color(0xFF6F627B), fontSize = 12.sp, lineHeight = 18.sp)
+                                Text(appText("이 수치는 대화를 시작하기 위한 참고값이에요. 낮은 유사도는 갈등을 뜻하지 않으며, 서로 다른 강점을 가질 수도 있습니다."), modifier = Modifier.padding(12.dp), color = Color(0xFF6F627B), fontSize = 13.sp, lineHeight = 21.sp)
                             }
                             Divider(color = LoveUi.SurfaceTint)
                             Text(appText("서로 비슷한 부분"), fontWeight = FontWeight.ExtraBold, color = Ink)
                             facetComparison.strongestHarmony.forEach { item ->
-                                Text(appText("• ${item.dimensionTitle} · ${item.facetName}  (${item.similarityPercent}%)"), color = Ink, fontSize = 13.sp)
+                                Text(appText("• ${item.dimensionTitle} · ${item.facetName}  (${item.similarityPercent}%)"), color = Ink, fontSize = 14.sp)
                             }
                             Text(appText("서로 조율하면 좋은 부분"), fontWeight = FontWeight.ExtraBold, color = Ink)
                             facetComparison.biggestDifferences.forEach { item ->
-                                Text(appText("• ${item.dimensionTitle} · ${item.facetName}  (차이 ${100 - item.similarityPercent}%)"), color = Ink, fontSize = 13.sp)
+                                Text(appText("• ${item.dimensionTitle} · ${item.facetName}  (차이 ${100 - item.similarityPercent}%)"), color = Ink, fontSize = 14.sp)
                             }
-                            Text(appText("각 세부 요소의 수치는 실제로 측정된 답변을 우선 사용합니다. 선택한 깊이에서 직접 묻지 않은 요소는 상위 영역 점수로 추정하며, 결과에서 추정 여부를 구분합니다."), color = Color(0xFF8A7885), fontSize = 12.sp, lineHeight = 18.sp)
+                            Text(appText("각 세부 요소의 수치는 실제로 측정된 답변을 우선 사용합니다. 선택한 깊이에서 직접 묻지 않은 요소는 상위 영역 점수로 추정하며, 결과에서 추정 여부를 구분합니다."), color = Color(0xFF8A7885), fontSize = 13.sp, lineHeight = 21.sp)
                         }
                     }
                 }
