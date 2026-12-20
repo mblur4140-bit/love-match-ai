@@ -441,9 +441,37 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+private fun WorldQuickIcon(
+    symbol: String,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .width(39.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) Color(0xFF51436D) else Color(0x332F2944))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(1.dp)
+    ) {
+        Text(symbol, fontSize = 17.sp, color = Color(0xFFFFD6A5))
+        Text(
+            appText(label),
+            color = if (selected) Color(0xFFFFD6A5) else Color(0xFFE5D9EE),
+            fontSize = 8.sp,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
-        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 9)) }
+        var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
@@ -490,11 +518,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         Text("LOVE MATCH WORLD", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
                         Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 10.sp, maxLines = 1)
                     }
-                    TextButton(onClick = { playGameSound(); selectedTab = 5 }) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                            Text("✉", color = Color(0xFFFFD6A5), fontSize = 19.sp)
-                            Text("소식", color = Color(0xFFE5D9EE), fontSize = 9.sp)
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                        WorldQuickIcon("✉", "쪽지", selectedTab == 10) { playGameSound(); selectedTab = 10 }
+                        WorldQuickIcon("📜", "공지", selectedTab == 5) { playGameSound(); selectedTab = 5 }
+                        WorldQuickIcon("🎧", "고객센터", selectedTab == 4) { playGameSound(); selectedTab = 4 }
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
                         Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 17.sp)
@@ -580,6 +607,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
+                            10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
                             else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         }
                     }
