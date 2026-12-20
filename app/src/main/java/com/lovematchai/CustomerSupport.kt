@@ -48,6 +48,10 @@ internal object CustomerSupportApi {
 
     suspend fun create(c: SupabaseConnection, category: String, subject: String, body: String) =
         JSONObject(rpc(c, "support_create_ticket", JSONObject().put("p_category", category).put("p_subject", subject).put("p_body", body)))
+    suspend fun unreadCount(c: SupabaseConnection): Int {
+        val rows = myTickets(c)
+        return (0 until rows.length()).sumOf { rows.optJSONObject(it)?.optInt("unread_count", 0) ?: 0 }
+    }
     suspend fun myTickets(c: SupabaseConnection) = JSONArray(rpc(c, "support_list_my_tickets"))
     suspend fun myMessages(c: SupabaseConnection, id: String) =
         JSONArray(rpc(c, "support_get_my_messages", JSONObject().put("p_ticket_id", id)))
