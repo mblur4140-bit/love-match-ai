@@ -342,29 +342,84 @@ fun GuessOtherNbtiScreen(
                 }
                 Text(appText("잘 모르겠어요는 점수에서 제외됩니다. 최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요."), color = LoveUi.Muted, fontSize = 11.sp)
             } else if (completed != null) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(appText("가장 가까운 관찰 추측"), color = LoveUi.Rose, fontWeight = FontWeight.Bold)
-                        Text(completed.likelyType, fontSize = 36.sp, color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
-                        Text(appText(completed.summary), color = LoveUi.Ink, lineHeight = 21.sp)
-                        Text(appText("답변 ${completed.answeredCount}개 · 잘 모르겠어요 ${completed.unknownCount}개 (점수 계산 제외)"), color = LoveUi.Muted, fontSize = 12.sp)
-                        Text(appText(completed.coverage), color = LoveUi.Muted, fontSize = 12.sp)
-                        completed.axes.forEach { axis ->
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(appText(axis.label), color = LoveUi.Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
-                                Text(appText("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}"), color = LoveUi.Muted, fontSize = 11.sp)
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                    shape = RoundedCornerShape(26.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(50)) {
+                                Text(appText("관찰 기반 · 임시 가설"), Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Text(appText(selectedContext.label), color = LoveUi.Muted, fontSize = 11.sp)
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(appText("가장 가까운 관찰 추측"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(completed.likelyType, fontSize = 38.sp, color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                            Text(appText(completed.summary), color = LoveUi.Ink, lineHeight = 22.sp, fontSize = 13.sp)
+                        }
+                        Divider(color = LoveUi.Outline)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Surface(color = LoveUi.SurfaceSoft, shape = RoundedCornerShape(13.dp)) {
+                                Column(Modifier.weight(1f).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(appText("유효 답변"), color = LoveUi.Muted, fontSize = 10.sp)
+                                    Text("${completed.answeredCount}", color = LoveUi.Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                            }
+                            Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(13.dp)) {
+                                Column(Modifier.weight(1f).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(appText("모르는 항목"), color = LoveUi.LavenderInk, fontSize = 10.sp)
+                                    Text("${completed.unknownCount}", color = LoveUi.LavenderInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                            }
+                        }
+                        Text(appText(completed.coverage), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                        Text(appText("네 가지 관찰 축"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        completed.axes.forEachIndexed { index, axis ->
+                            Surface(color = if (index % 2 == 0) LoveUi.SurfaceSoft else LoveUi.RoseSoft, shape = RoundedCornerShape(15.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text(appText(axis.label), color = LoveUi.Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(appText(axis.leftPole), color = LoveUi.Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                        Text("${axis.rightPercent}%", color = LoveUi.RoseDark, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(appText(axis.rightPole), color = LoveUi.Muted, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                                    }
+                                    LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth(),
+                                        color = LoveUi.RoseAccent, trackColor = LoveUi.Outline)
+                                    Text(appText(axis.interpretation), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
+                                }
                             }
                         }
                         val alternativeTypes = completed.alternatives.joinToString(" · ")
-                        if (alternativeTypes.isNotEmpty()) Text(appText("함께 고려할 유형: $alternativeTypes"), color = LoveUi.LavenderInk, fontSize = 12.sp)
-                        Text(appText("더 알아가기 위한 대화 질문"), fontWeight = FontWeight.Bold, color = LoveUi.Ink)
-                        completed.conversationPrompts.forEach { Text(appText("• $it"), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 18.sp) }
+                        if (alternativeTypes.isNotEmpty()) {
+                            Text(appText("함께 살펴볼 수 있는 유형  ·  $alternativeTypes"), color = LoveUi.LavenderInk, fontSize = 11.sp)
+                        }
+                        Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(16.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(appText("더 알아가기 위한 대화 질문"), fontWeight = FontWeight.ExtraBold, color = LoveUi.LavenderInk, fontSize = 13.sp)
+                                completed.conversationPrompts.forEachIndexed { index, prompt ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                                        Text("${index + 1}.", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                                        Text(appText(prompt), modifier = Modifier.weight(1f), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                    shape = RoundedCornerShape(22.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+                ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = LoveUi.Ink, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("✦", color = LoveUi.LavenderAccent, fontSize = 17.sp)
+                            Text(appText("서로 동의했다면 실제 결과와 비교"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
+                        }
                         Text(appText("상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
                         OutlinedTextField(
                             value = sharedActualType,
