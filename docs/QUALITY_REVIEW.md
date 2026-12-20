@@ -57,3 +57,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - [ ] Automated build and tests for the latest UX, encryption, and IO-dispatcher changes.
 - [ ] Manual device lifecycle, Keystore, and account-switch verification.
 - [ ] Re-score all five reviewers after verification.
+
+
+## 2026-12-20 · Professional report visual hierarchy
+
+- UX review: the unlocked detailed report previously rendered findings, evidence, and practical guidance as one continuous text sequence. Long reports were difficult to scan.
+- Change: each report section is now a distinct rounded surface with a numbered heading; evidence and practical guidance use separate softly tinted panels; conversation prompts and weekly practices use consistent numbered/marked rows. Locked sections use compact numbered rows.
+- Content is unchanged: this is a presentation-only change and does not alter scores, report generation, reward rules, or unlock persistence.
+- Automated verification for this commit: pending.
