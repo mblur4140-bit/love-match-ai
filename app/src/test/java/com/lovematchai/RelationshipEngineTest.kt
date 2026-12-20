@@ -14,6 +14,60 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun expandedQuestionBankHas384UniquePromptsBalancedAcrossDimensions() {
+        val bank = AssessmentQuestionRotation.allQuestions
+        assertEquals(384, bank.size)
+        assertEquals(bank.size, bank.map { it.id }.distinct().size)
+        assertEquals(bank.size, bank.map { it.prompt.trim() }.distinct().size)
+        LoveDnaEngine.dimensions.forEach { dimension ->
+            assertEquals(24, bank.count { it.dimensionId == dimension.id })
+        }
+    }
+
+    @Test
+    fun repeatedDeepAssessmentsNeverReusePreviouslyIssuedQuestions() {
+        val first = AssessmentQuestionRotation.select(2, emptySet(), kotlin.random.Random(41))
+        val second = AssessmentQuestionRotation.select(2, first.map { it.id }.toSet(), kotlin.random.Random(42))
+
+        assertEquals(128, first.size)
+        assertEquals(128, second.size)
+        assertTrue(first.map { it.id }.toSet().intersect(second.map { it.id }.toSet()).isEmpty())
+        LoveDnaEngine.dimensions.forEach { dimension ->
+            assertEquals(8, first.count { it.dimensionId == dimension.id })
+            assertEquals(8, second.count { it.dimensionId == dimension.id })
+        }
+    }
+
+    @Test
+    fun assessmentLevelsSelectBalancedFreshQuestionsAndScoreSelectedSet() {
+        val levelOne = AssessmentQuestionRotation.select(0, emptySet(), kotlin.random.Random(1))
+        val levelTwo = AssessmentQuestionRotation.select(1, levelOne.map { it.id }.toSet(), kotlin.random.Random(2))
+        val levelThree = AssessmentQuestionRotation.select(
+            2, (levelOne + levelTwo).map { it.id }.toSet(), kotlin.random.Random(3)
+        )
+        val allIssued = (levelOne + levelTwo + levelThree).map { it.id }
+
+        assertEquals(16, levelOne.size)
+        assertEquals(48, levelTwo.size)
+        assertEquals(128, levelThree.size)
+        assertEquals(allIssued.size, allIssued.distinct().size)
+        val report = LoveDnaEngine.buildReport(
+            2, levelThree.map { LoveAnswer(it.id, 4) }, levelThree
+        )
+        assertEquals(128, report.answeredCount)
+        assertEquals(128, report.totalCount)
+    }
+
+    @Test
+    fun questionPoolExhaustionDoesNotSilentlyRepeatOldQuestions() {
+        val issued = AssessmentQuestionRotation.allQuestions.map { it.id }.toSet()
+        val result = runCatching {
+            AssessmentQuestionRotation.select(0, issued, kotlin.random.Random(9))
+        }
+        assertTrue(result.isFailure)
+    }
+
+    @Test
     fun completedReportsCompareAll128Facets() {
         val questions = LoveDnaEngine.questionsForDepth(2)
         val first = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 1) })
