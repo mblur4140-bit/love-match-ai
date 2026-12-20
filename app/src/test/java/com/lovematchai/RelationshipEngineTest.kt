@@ -68,6 +68,7 @@ class RelationshipEngineTest {
         assertTrue(report.dimensions.any { it.insight.contains("이번 답변에서 특히") })
         assertTrue(report.dimensions.all { it.facets.count { facet -> !facet.isEstimated } == 8 })
     }
+
     @Test
     fun compatibilityRejectsInvalidMbtiCodes() {
         val result = runCatching { RomanticMbtiEngine.analyzeCompatibility("XXXX", "ENFP") }
@@ -122,4 +123,33 @@ class RelationshipEngineTest {
         assertEquals(cards.map { it.title }, RelationshipKnowledgeLibrary.select(report.axes).map { it.title })
     }
 
+    @Test
+    fun contextCompatibilityUsesAllDimensionsAndExplainsItsMeaning() {
+        val questions = LoveDnaEngine.questionsForDepth(2)
+        val first = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 1) })
+        val second = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 5) })
+
+        val romantic = RelationshipCompatibilityEngine.analyze(first, second, RelationshipContext.ROMANTIC)
+        val workplace = RelationshipCompatibilityEngine.analyze(first, second, RelationshipContext.WORKPLACE)
+
+        assertEquals(16, romantic.dimensions.size)
+        assertEquals(0, romantic.alignmentIndex)
+        assertEquals(100, romantic.observedCoveragePercent)
+        assertEquals("응답 범위가 충분한 편", romantic.confidenceLabel)
+        assertTrue(romantic.areasToDiscuss.isNotEmpty())
+        assertTrue(romantic.interpretationNote.contains("관계 성공 가능성"))
+        assertTrue(workplace.context == RelationshipContext.WORKPLACE)
+    }
+
+    @Test
+    fun contextCompatibilityMarksPartialResultsAsProvisional() {
+        val first = LoveDnaEngine.buildReport(0, LoveDnaEngine.questionsForDepth(0).map { LoveAnswer(it.id, 2) })
+        val second = LoveDnaEngine.buildReport(0, LoveDnaEngine.questionsForDepth(0).map { LoveAnswer(it.id, 4) })
+
+        val report = RelationshipCompatibilityEngine.analyze(first, second, RelationshipContext.FRIENDSHIP)
+
+        assertTrue(report.observedCoveragePercent < 35)
+        assertTrue(report.confidenceLabel.contains("초기 참고"))
+        assertTrue(report.alignmentIndex in 0..100)
+    }
 }
