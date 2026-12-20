@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -314,6 +315,18 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     }
                 }
                 Text("중요한 안내: 이 결과는 질문에 답한 사람의 관찰을 바탕으로 한 추측일 뿐, 상대방이 직접 응시한 NBTI 결과가 아닙니다. 실제 유형·성격·속마음을 확정하거나 진단하지 않으며, 상대방의 자기표현과 동의를 우선해 주세요.", color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 17.sp)
+                OutlinedButton(
+                    onClick = {
+                        val shareText = "🌷 LOVE MATCH AI에서 ${selectedContext.label} 관계를 떠올리며 NBTI를 추측해 봤어요.\n관찰 추측: ${completed.likelyType}\n\n이건 실제 검사 결과가 아니라 제 관찰을 바탕으로 한 가설이에요. 직접 검사해 보고 서로의 생각을 비교해 보면 좋겠어요."
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "우리 서로의 성향 알아보기")
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(Intent.createChooser(send, "추측 결과 초대하기"))
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("💌 상대에게 결과 공유하고 직접 검사 초대하기") }
                 Button(onClick = { started = false; result = null; answers.clear() }, modifier = Modifier.fillMaxWidth()) { Text("다른 사람 / 다른 관계로 다시 추측하기") }
             }
         }
