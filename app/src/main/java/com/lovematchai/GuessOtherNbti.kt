@@ -312,7 +312,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                 Text(appText("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}"), color = Color(0xFF766B79), fontSize = 11.sp)
                             }
                         }
-                        if (completed.alternatives.isNotEmpty()) Text(appText("함께 고려할 유형: ${completed.alternatives.joinToString(") · ")}", color = Color(0xFF725D7B), fontSize = 12.sp)
+                        if (completed.alternatives.isNotEmpty()) Text(appText("함께 고려할 유형: ${completed.alternatives.joinToString(" · ")}"), color = Color(0xFF725D7B), fontSize = 12.sp)
                         Text(appText("더 알아가기 위한 대화 질문"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
                         completed.conversationPrompts.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
                     }
@@ -335,7 +335,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                             val matches = (0..3).count { completed.likelyType[it] == sharedActualType[it] }
                             Text(appText("관찰 추측과 공유받은 코드가 $matches / 4개 축에서 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
                             labels.forEachIndexed { index, label ->
-                                Text(appText("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · ${if (completed.likelyType[index] == sharedActualType[index]) ")일치" else "다름"}", color = Color(0xFF766B79), fontSize = 12.sp)
+                                Text(appText("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · ${if (completed.likelyType[index] == sharedActualType[index]) "일치" else "다름"}"), color = Color(0xFF766B79), fontSize = 12.sp)
                             }
                             Text(appText("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
                         }
