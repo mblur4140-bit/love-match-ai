@@ -118,7 +118,12 @@ class RelationshipEngineTest {
             val questions = RelationshipNbtiQuestionBank.questionsFor(context)
             assertEquals(192, questions.size)
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                assertEquals(48, questions.count { it.axis == axis })
+                val axisQuestions = questions.filter { it.axis == axis }
+                assertEquals(48, axisQuestions.size)
+                val scenarioItems = axisQuestions.filter { "_scenario_" in it.id }
+                assertEquals(28, scenarioItems.size)
+                assertEquals(28, scenarioItems.map { it.prompt.substringBefore(" — ") }.distinct().size)
+                assertTrue(scenarioItems.all { it.prompt.contains(" — ") })
             }
             assertEquals(16, RelationshipNbtiQuestionBank.selectFresh(context, 0, emptySet()).size)
             assertEquals(48, RelationshipNbtiQuestionBank.selectFresh(context, 1, emptySet()).size)
