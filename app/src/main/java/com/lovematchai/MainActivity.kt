@@ -2821,6 +2821,8 @@ private fun CharacterProfileOverviewCard(
 ) {
     val playerLevel = totalCharacterXp / 300 + 1
     val currentLevelXp = totalCharacterXp % 300
+    val nextAppearanceReward = CharacterAppearanceRewards.firstOrNull { it.first > playerLevel }
+    val nextTitleReward = CharacterLevelTitleRewards.firstOrNull { it.first > playerLevel }
     val avatars = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
         else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
     val topTraits = report?.dimensions?.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }?.take(3).orEmpty()
@@ -2880,10 +2882,23 @@ private fun CharacterProfileOverviewCard(
                     Text(nextTitle, color = Color(0xFFD4E5ED), fontSize = 10.sp, maxLines = 2)
                     Text("탐험 완료  $stageCount / 15", color = Color(0xFFFFE4A6), fontSize = 13.sp, fontWeight = FontWeight.Black)
                     Text("모험가 Lv.$playerLevel  ·  $currentLevelXp / 300 XP", color = Color(0xFFBFE0D0), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("다음 레벨까지 ${300 - currentLevelXp} XP", color = Color(0xFFD4E5ED), fontSize = 9.sp)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text("✧", color = Color(0xFFFFE4A6), fontSize = 25.sp)
                     Text("PROFILE", color = Color(0xFFB8CFDA), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            if (nextAppearanceReward != null || nextTitleReward != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    nextAppearanceReward?.let { (requiredLevel, name, icon) ->
+                        Text("$icon 다음 외형 보상 · Lv.$requiredLevel  $name",
+                            color = Color(0xFFFFE4A6), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    nextTitleReward?.let { (requiredLevel, name) ->
+                        Text("🏅 다음 칭호 · Lv.$requiredLevel  $name",
+                            color = Color(0xFFD4E5ED), fontSize = 10.sp)
+                    }
                 }
             }
             LinearProgressIndicator(
