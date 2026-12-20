@@ -268,12 +268,12 @@ fun GuessOtherNbtiScreen(
                     Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
                 }
             }
-            Text(appText("질문은 상대의 행동을 실제로 본 경험을 기준으로 답해 주세요. 모르는 항목은 추측하지 말고 가장 가까운 모습만 선택해도 됩니다."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText("질문은 실제로 관찰한 행동을 기준으로 답해 주세요. 모르는 항목은 ‘잘 모르겠어요’를 선택해도 괜찮아요."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
-                LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
-                Text(appText("질문 ${current + 1} / ${questions.size} · 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                LinearProgressIndicator(progress = { (answers.size + unknownAnswers.size) / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
+                Text(appText("질문 ${current + 1} / ${questions.size} · 완료 ${answers.size + unknownAnswers.size}개 · 유효 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val question = questions[current]
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
