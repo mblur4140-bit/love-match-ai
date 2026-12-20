@@ -76,6 +76,15 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Automated verification for this commit: pending.
 
 
+## 2026-12-20 · Guest-session recovery and durable checkpoint write
+
+- Engineering review: guest access is implemented as a Supabase anonymous-auth session, not a tokenless local mode. Its JWT carries a user subject, so the same account-scoped local checkpoint key can be used for guest and email-authenticated sessions without storing an email address.
+- Reliability change: checkpoint writes now use synchronous SharedPreferences `commit()` from the existing IO dispatcher and return the write result, rather than scheduling an asynchronous `apply()` write. This reduces the risk that the most recent answer is lost when the process is terminated immediately after a save.
+- UX/privacy change: the guest entry disclosure now explicitly says that signing out or starting a new guest session can make the previous guest checkpoint inaccessible, in addition to app deletion, data clearing, or device changes.
+- Limitation: guest-to-member account conversion/migration is not implemented. No claim is made that a guest checkpoint survives a new anonymous identity or device transfer.
+- Verification: latest-branch automated build and tests are pending; device checks for force-stop/reopen and guest sign-out/new-guest behavior remain pending.
+
+
 ## 2026-12-20 · CORE DNA welcome screen visual hierarchy
 
 - UX & visual design review: the assessment introduction was plain text and did not establish a distinctive, welcoming entry point for the product.
