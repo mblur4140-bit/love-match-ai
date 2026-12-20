@@ -94,7 +94,7 @@ internal object CloudProfileApi {
         val previous = if (rows.length() > 0) rows.getJSONObject(0).optInt("love_assessment_level", 0) else 0
         val highest = maxOf(previous, level.coerceIn(1, 3))
         request(connection, "PATCH", "/rest/v1/profiles?id=eq.$id",
-            JSONObject().put("love_assessment_level", highest).put("core_assessment_level", highest))
+            JSONObject().put("love_assessment_level", highest))
     }
 
     suspend fun getMyLoveAssessmentLevel(connection: SupabaseConnection): Int {
