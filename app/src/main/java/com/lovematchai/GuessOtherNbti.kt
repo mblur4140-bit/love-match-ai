@@ -67,6 +67,11 @@ data class GuessNbtiResult(
     val conversationPrompts: List<String>
 )
 
+data class ObservedNbtiMatch(
+    val relationship: GuessRelationship,
+    val result: GuessNbtiResult
+)
+
 object GuessOtherNbtiEngine {
     private val axes = listOf(
         Triple("에너지 충전", "E", "I"),
@@ -204,7 +209,11 @@ object GuessOtherNbtiEngine {
 }
 
 @Composable
-fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
+fun GuessOtherNbtiScreen(
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit,
+    onViewCompatibility: (ObservedNbtiMatch) -> Unit = {}
+) {
     val context = LocalContext.current
     var relationship by rememberSaveable { mutableStateOf(GuessRelationship.CRUSH.name) }
     val selectedContext = GuessRelationship.valueOf(relationship)
@@ -380,7 +389,8 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(appText("💌 상대에게 결과 공유하고 직접 검사 초대하기")) }
-                Button(onClick = { started = false; result = null; answers.clear(); unknownAnswers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text(appText("다른 사람 / 다른 관계로 다시 추측하기")) }
+                Button(onClick = { onViewCompatibility(ObservedNbtiMatch(selectedContext, completed)) }, modifier = Modifier.fillMaxWidth()) { Text(appText("내 성향과 관계별 궁합 리포트 보기")) }
+                OutlinedButton(onClick = { started = false; result = null; answers.clear(); unknownAnswers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text(appText("다른 사람 / 다른 관계로 다시 추측하기")) }
             }
         }
     }
