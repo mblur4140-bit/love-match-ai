@@ -192,11 +192,29 @@ object ProfessionalAssessmentReportEngine {
         val ranked = report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
         val stronglyTilted = ranked.filter { kotlin.math.abs(it.rightPercent - 50) >= 20 }
         val balanced = ranked.filter { kotlin.math.abs(it.rightPercent - 50) <= 10 }
+        val developing = ranked.filter { kotlin.math.abs(it.rightPercent - 50) in 11..19 }
+        val patternSummary = when {
+            ranked.isEmpty() -> "분석할 핵심 영역이 아직 충분하지 않습니다."
+            stronglyTilted.isEmpty() -> "현재 응답에서는 한쪽으로 뚜렷하게 기운 영역보다 균형에 가까운 영역이 많습니다."
+            else -> "현재 응답에서는 ${stronglyTilted.size}개 영역에서 한쪽 선호가 비교적 뚜렷하게 나타났습니다."
+        }
         val profileSection = ProfessionalReportSection(
             title = "영역 간 패턴과 해석",
-            finding = "16개 핵심 영역 중 ${stronglyTilted.size}개에서 한쪽 선호가 비교적 뚜렷했고, ${balanced.size}개는 양쪽을 비교적 균형 있게 선택했어요. 서로 다른 영역의 점수 차이는 모순이 아니라 관계 주제마다 편안한 방식이 다를 수 있음을 보여주는 단서입니다.",
-            evidence = "전체 응답 ${report.answeredCount}/${report.totalCount}개 · 직접 측정된 세부 요소 ${measuredFacets}/${totalFacets}개 · 영역별 점수는 각 영역 문항의 자기보고 응답으로 계산했습니다.",
-            practicalGuidance = "한 가지 유형으로 자신을 규정하기보다, 선호가 뚜렷한 영역에서는 그 필요를 구체적으로 표현하고 균형적인 영역에서는 상황에 맞춰 선택할 여지를 남겨보세요."
+            finding = "${report.dimensions.size}개 핵심 영역 중 ${stronglyTilted.size}개는 한쪽 선호가 비교적 뚜렷하고, ${balanced.size}개는 균형에 가까우며, ${developing.size}개는 중간 정도의 기울기를 보입니다. ${patternSummary} 영역별 차이는 모순이라기보다 주제와 상황에 따라 편안한 방식이 달라질 수 있다는 단서입니다.",
+            evidence = "전체 응답 ${report.answeredCount}/${report.totalCount}개 · 직접 측정된 세부 요소 ${measuredFacets}/${totalFacets}개 · 영역별 점수는 자기보고 응답으로 계산했습니다. 한쪽 선호 기준은 50%에서 20%p 이상, 균형 기준은 10%p 이내입니다.",
+            practicalGuidance = buildString {
+                append("선호가 뚜렷한 영역에서는 그 방식이 도움이 되는 상황과 불편해지는 상황을 각각 기록해 보세요. ")
+                append("균형에 가까운 영역은 고정된 장점으로 단정하지 말고 상황에 따라 선택할 수 있는 영역으로 살펴보세요.")
+            }
+        )
+        val prioritySection = ProfessionalReportSection(
+            title = "이번 달 자기이해 우선순위",
+            finding = ranked.take(2).joinToString(" · ") { "${it.dimension.title}: ${it.tendency}" }
+                .ifBlank { "현재 우선순위를 정할 만큼의 영역별 응답이 없습니다." },
+            evidence = "우선순위는 50%에서 벗어난 정도를 기준으로 선정했습니다. 이는 중요도나 능력의 순위가 아니라 응답 경향을 더 자세히 살펴볼 후보입니다.",
+            practicalGuidance = ranked.take(2).joinToString(" ") {
+                "${it.dimension.title}: ${it.possibleNeed} 실제 상황에서 이 필요가 언제 중요해지는지 한 번 기록해 보세요."
+            }.ifBlank { "검사를 더 완료한 뒤 관심 있는 영역부터 살펴보세요." }
         )
         val strengths = ranked.take(4).map { "${it.dimension.title}: ${it.insight}" }
         val adjustments = ranked.take(4).map { "${it.dimension.title}: ${it.possibleNeed}" }
@@ -210,15 +228,18 @@ object ProfessionalAssessmentReportEngine {
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
-            sections = listOf(profileSection) + sections,
+            sections = listOf(profileSection, prioritySection) + sections,
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },
-            weeklyPractice = listOf(
-                "이번 주 편안했던 관계 장면과 불편했던 장면을 하나씩 기록하고, 사람·목표·환경의 차이를 비교해 보세요.",
-                "익숙한 소통 방식 하나와 연습하고 싶은 대안 하나를 정해 작은 상황에서 시도해 보세요.",
-                "상대의 의도를 추측하기 전에 관찰한 사실과 내가 붙인 해석을 나누어 확인해 보세요."
-            ),
+            weeklyPractice = buildList {
+                ranked.take(2).forEach { item ->
+                    add("${item.dimension.title}: 이번 주 실제 상황 한 가지를 기록하고, ${item.possibleNeed}이 필요한 순간이었는지 돌아보세요.")
+                }
+                add("편안했던 관계 장면과 불편했던 장면을 하나씩 기록하고 사람·목표·환경의 차이를 비교해 보세요.")
+                add("익숙한 소통 방식 하나와 대안 하나를 정해 부담이 적은 상황에서 번갈아 시도해 보세요.")
+                add("상대의 의도를 추측하기 전에 관찰한 사실과 내가 붙인 해석을 나누어 확인해 보세요.")
+            }.distinct().take(5),
             limitations = "분석은 현재 검사에서 제출한 자기보고 응답과 측정된 세부 항목에 한정됩니다. 점수는 능력·가치·정신건강 상태를 측정하지 않으며 상대의 마음이나 실제 행동을 직접 확인한 결과도 아닙니다. 질문 수가 적거나 응답이 상황에 따라 달라질 수 있으므로 중요한 판단은 실제 경험과 대화를 함께 고려해 주세요.",
             unlockScope = "core"
         )
