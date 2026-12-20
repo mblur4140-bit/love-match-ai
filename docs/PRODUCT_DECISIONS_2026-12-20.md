@@ -75,3 +75,11 @@ This document records the product decisions agreed with the owner. It is a speci
 - Confirmed matches create an empty note thread only after both members accept. Updated the private inbox query to use a LEFT JOIN so that the new, not-yet-messaged match appears in the note inbox immediately.
 - Applied the queue, security, reciprocal-filter, discovery-avatar, and empty-thread inbox migrations to the live Supabase project. Verified the public RPC wrappers and private implementations exist; the generator is executable only by service_role.
 - Remaining automation setup: add GitHub repository secret `SUPABASE_SERVICE_ROLE_KEY` (Settings → Secrets and variables → Actions). The scheduled workflow already contains the Supabase project URL and runs every 15 minutes; without this secret it intentionally stops without creating introductions.
+
+## Monetization rollout policy — 2026-12-20
+- Prepare the paid-service catalog before launch, but seed every paid service as disabled. Initial release should prioritize trust, adoption, and repeat use over paywalls.
+- Authorized operations administrators can enable/disable each catalog item, update its planned KRW price, or switch all paid catalog items off at once. Changes are stored server-side and written to the admin audit log.
+- Initial catalog: ad-free pass, direct purchase of professional reports as an alternative to rewarded ads, profile customization, advanced matching filters, and optional premium subscription.
+- Core assessments, Level 1 results, basic reports, compatibility/matching discovery, mutual-consent match creation, and sharing remain free by product policy. Existing note/chat point charges and rewarded-ad options remain separate policies.
+- The current admin catalog is configuration only. It does not constitute a Google Play Billing integration or grant/revoke paid entitlements. Do not expose a real purchase flow until Play products, server-side purchase-token verification, acknowledgement, restore purchases, refund/revocation handling, and customer support workflows are implemented and tested.
+- Default state for all catalog entries is OFF. Admin toggles must never be treated as proof that payment processing is ready.
