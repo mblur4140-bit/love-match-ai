@@ -48,9 +48,10 @@ class RelationshipCompatibilityEngineTest {
             empty, complete, RelationshipContext.WORKPLACE
         )
 
-        assertTrue(report.observedCoveragePercent < 100)
+        assertEquals(0, report.observedCoveragePercent)
+        assertEquals(0, report.alignmentIndex)
         assertTrue(report.confidenceLabel.isNotBlank())
-        assertTrue(report.summary.contains("초기 참고값"))
-        assertTrue(report.alignmentIndex in 0..100)
+        assertTrue(report.summary.contains("비교할 수 없어요"))
+        assertTrue(report.dimensions.isEmpty())
     }
 }
