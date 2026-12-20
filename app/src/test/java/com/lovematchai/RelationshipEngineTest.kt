@@ -288,4 +288,52 @@ class RelationshipEngineTest {
         assertTrue(report.confidenceLabel.contains("초기 참고"))
         assertTrue(report.alignmentIndex in 0..100)
     }
+
+    @Test
+    fun loveDnaPoolSupportsThreeCompleteDeepRunsWithoutAnyReuse() {
+        var seen = emptySet<String>()
+        repeat(3) { runIndex ->
+            val selected = AssessmentQuestionRotation.select(
+                2, seen, kotlin.random.Random(700 + runIndex)
+            )
+            assertEquals(128, selected.size)
+            assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
+            LoveDnaEngine.dimensions.forEach { dimension ->
+                assertEquals(8, selected.count { it.dimensionId == dimension.id })
+                assertEquals((0 until 8).toSet(), selected.filter {
+                    it.dimensionId == dimension.id
+                }.map { it.facetIndex }.toSet())
+            }
+            seen = seen + selected.map { it.id }
+        }
+        assertEquals(384, seen.size)
+        assertTrue(runCatching {
+            AssessmentQuestionRotation.select(0, seen, kotlin.random.Random(704))
+        }.isFailure)
+    }
+
+    @Test
+    fun relationshipNbtiQuestionPoolsSupportThreeFullLevelProgressionsPerContext() {
+        RelationshipContext.values().forEach { context ->
+            val pool = RelationshipNbtiQuestionBank.questionsFor(context)
+            var seen = emptySet<String>()
+            repeat(3) { runIndex ->
+                val selected = RelationshipNbtiQuestionBank.selectFresh(
+                    context, 2, seen, kotlin.random.Random(800 + runIndex)
+                )
+                assertEquals(128, selected.size)
+                assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
+                listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                    assertEquals(32, selected.count { it.axis == axis })
+                }
+                seen = seen + selected.map { it.id }
+            }
+            assertEquals(192, seen.size)
+            assertEquals(192, pool.size)
+            assertTrue(runCatching {
+                RelationshipNbtiQuestionBank.selectFresh(context, 0, seen, kotlin.random.Random(804))
+            }.isFailure)
+        }
+    }
+
 }
