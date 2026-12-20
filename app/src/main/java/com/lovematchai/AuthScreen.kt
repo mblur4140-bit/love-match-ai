@@ -391,6 +391,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var pendingUpgradeEmail by remember { mutableStateOf("") }
     var pendingUpgradeUserId by remember { mutableStateOf("") }
     var guestUpgradeCompleted by remember { mutableStateOf(false) }
+    var signOutConfirmationOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         runCatching { ReferralInstallTracker.captureFromPlayInstall(context) }
@@ -553,7 +554,31 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         val showPasswordSetup = !isAnonymousSession && pendingUpgradeEmail.isNotBlank() && pendingBelongsToCurrentUser && !guestUpgradeCompleted
         val showUpgradeCard = showGuestUpgrade || showPasswordSetup
         Box(Modifier.fillMaxSize()) {
-            content(email, connection, ::signOut)
+            content(email, connection) { signOutConfirmationOpen = true }
+            if (signOutConfirmationOpen) {
+                AlertDialog(
+                    onDismissRequest = { if (!busy) signOutConfirmationOpen = false },
+                    title = { Text(if (isAnonymousSession) "게스트 로그아웃" else "로그아웃") },
+                    text = {
+                        Text(
+                            if (isAnonymousSession) {
+                                "현재 게스트 계정의 검사 기록은 이 세션에 연결되어 있어요. 로그아웃하면 다시 접근하지 못할 수 있습니다. 기록을 보존하려면 취소한 뒤 이메일 연결을 완료해 주세요."
+                            } else {
+                                "이 기기에서 로그아웃할까요?"
+                            }
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(enabled = !busy, onClick = {
+                            signOutConfirmationOpen = false
+                            signOut()
+                        }) { Text("로그아웃") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { signOutConfirmationOpen = false }) { Text("취소") }
+                    }
+                )
+            }
             if (showUpgradeCard) {
                 Card(
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
