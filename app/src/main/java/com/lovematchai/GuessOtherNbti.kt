@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -226,16 +228,16 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
         started = true
     }
     Column(
-        modifier.fillMaxSize().background(Color(0xFFFFF9FB)).padding(horizontal = 18.dp, vertical = 16.dp),
+        modifier.fillMaxSize().background(Color(0xFFFFF9FB)).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onBack) { Text(appText("← 홈")) }
             Spacer(Modifier.weight(1f))
-            Text(appText("OBSERVE · UNDERSTAND"), color = Color(0xFFB47796), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(appText("OBSERVE  ·  UNDERSTAND"), color = Color(0xFF9A6682), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
         }
         Text(appText("상대방 NBTI 추측하기"), style = MaterialTheme.typography.headlineMedium, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
-        Text(appText("그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 돌아보는 가벼운 탐색이에요."), color = Color(0xFF766B79), fontSize = 13.sp, lineHeight = 20.sp)
+        Text(appText("그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 차분히 돌아보는 탐색이에요."), color = Color(0xFF625767), fontSize = 14.sp, lineHeight = 22.sp)
         if (!started) {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -257,7 +259,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
                 }
             }
-            Text(appText("질문은 상대의 행동을 실제로 본 경험을 기준으로 답해 주세요. 모르는 항목은 추측하지 말고 가장 가까운 모습만 선택해도 됩니다."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText("질문은 상대의 행동을 실제로 본 경험을 기준으로 답해 주세요. 모르는 항목은 추측하지 말고 가장 가까운 모습만 선택해도 됩니다."), color = Color(0xFF887D89), fontSize = 13.sp, lineHeight = 20.sp)
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
@@ -283,12 +285,12 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                 )
                             ) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 16.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Text(if (selectedOption) "●" else "○", color = Color(0xFF9866B8), fontSize = 16.sp)
-                                    Text(option, Modifier.weight(1f), color = Color(0xFF403447), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = if (selectedOption) FontWeight.Bold else FontWeight.Medium)
+                                    Text(option, Modifier.weight(1f), color = Color(0xFF403447), fontSize = 15.sp, lineHeight = 22.sp, fontWeight = if (selectedOption) FontWeight.Bold else FontWeight.Medium)
                                     if (selectedOption) Text("선택됨", color = Color(0xFF80539D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
