@@ -32,7 +32,7 @@ internal fun OfflineConversationCoachPanel() {
             }
         }
         Text("대화 목표", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        ConversationGoal.values().chunked(2).forEach { group ->
+        ConversationGoal.values().asList().chunked(2).forEach { group ->
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 group.forEach { item ->
                     FilterChip(selected = goal == item, onClick = { goal = item; result = null }, label = { Text(item.label, fontSize = 10.sp) })
@@ -86,7 +86,7 @@ internal fun OfflineRelationshipGrowthPanel() {
                 FilterChip(selected = context == item, onClick = { context = item; plan = null }, label = { Text(item.label, fontSize = 10.sp) })
             }
         }
-        GrowthFocus.values().chunked(2).forEach { group ->
+        GrowthFocus.values().asList().chunked(2).forEach { group ->
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 group.forEach { item ->
                     FilterChip(selected = focus == item, onClick = { focus = item; plan = null }, label = { Text(item.label, fontSize = 10.sp) })
