@@ -2483,6 +2483,35 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 }
 
 
+
+private suspend fun loadCompletedCharacterStageCount(context: Context, accessToken: String): Int {
+    val earned = mutableSetOf<String>()
+    val core = CoreDnaProgressStore.load(context, accessToken)
+    if (core != null && core.questionIds.isNotEmpty() && core.questionIds.all { core.answers[it] != null }) {
+        val levels = when {
+            core.questionIds.size >= 128 -> 3
+            core.questionIds.size >= 48 -> 2
+            core.questionIds.size >= 16 -> 1
+            else -> 0
+        }
+        (1..levels).forEach { earned += "core_$it" }
+    }
+    RelationshipContext.values().forEach { relationship ->
+        (0..2).forEach { levelIndex ->
+            val progress = RelationshipNbtiProgressStore.load(context, accessToken, relationship, levelIndex)
+            val fullyAnswered = progress != null && progress.questionIds.isNotEmpty() &&
+                progress.answers.size == progress.questionIds.size
+            val isComplete = when (levelIndex) {
+                0 -> progress != null && (progress.completedLevel >= 1 || (progress.showResult && fullyAnswered))
+                1 -> progress != null && (progress.completedLevel >= 2 || (progress.showResult && fullyAnswered))
+                else -> progress != null && progress.showResult && fullyAnswered
+            }
+            if (isComplete) earned += "${relationship.name.lowercase()}_${levelIndex + 1}"
+        }
+    }
+    return earned.size.coerceIn(0, 15)
+}
+
 private fun characterTitleForStages(count: Int): String = when (count) {
     15 -> "마음의 마스터"
     in 13..14 -> "마음의 현자"
