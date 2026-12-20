@@ -465,7 +465,6 @@ internal fun appText(source: String): String {
             source.startsWith("함께 고려할 유형: ") -> "也可參考的類型：" + source.substringAfter("함께 고려할 유형: ")
             source.startsWith("읽지 않은 공지 ") -> "${count} 則未讀公告"
             source.startsWith("광고 보고 ") -> "觀看廣告可獲得 ${count} 點"
-            source.startsWith("새 답변 ") -> "${count} 則新回覆"
             source.startsWith("질문 ") -> "問題：${count} · 已回答"
             else -> traditionalChinese[source] ?: english[source] ?: source
         }
