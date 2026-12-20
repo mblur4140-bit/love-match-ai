@@ -20,7 +20,7 @@ internal object RelationshipNbtiProgressStore {
         context.getSharedPreferences("relationship_nbti_progress", Context.MODE_PRIVATE)
 
     // Use Supabase's stable JWT subject (user UUID), never an email address, as the account namespace.
-    private fun key(accessToken: String, relationship: RelationshipContext, level: Int): String {
+    private fun key(accessToken: String, relationship: RelationshipContext, level: Int): String? {
         val subject = runCatching {
             val payload = accessToken.split(".").getOrNull(1) ?: error("JWT payload missing")
             val decoded = android.util.Base64.decode(
@@ -28,16 +28,16 @@ internal object RelationshipNbtiProgressStore {
                 android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
             )
             JSONObject(String(decoded, Charsets.UTF_8)).optString("sub")
-        }.getOrDefault("")
-        val identity = subject.ifBlank { accessToken.trim() }
+        }.getOrDefault("").takeIf { it.isNotBlank() } ?: return null
         val digest = java.security.MessageDigest.getInstance("SHA-256")
-            .digest(identity.toByteArray(Charsets.UTF_8))
+            .digest(subject.toByteArray(Charsets.UTF_8))
         val accountHash = digest.take(12).joinToString("") { "%02x".format(it) }
         return "progress_${accountHash}_${relationship.name.lowercase()}_$level"
     }
 
     fun load(context: Context, accessToken: String, relationship: RelationshipContext, level: Int): Progress? {
-        val raw = preferences(context).getString(key(accessToken, relationship, level), null) ?: return null
+        val storageKey = key(accessToken, relationship, level) ?: return null
+        val raw = preferences(context).getString(storageKey, null) ?: return null
         return runCatching {
             val json = JSONObject(raw)
             val idsJson = json.optJSONArray("questionIds") ?: JSONArray()
@@ -70,6 +70,7 @@ internal object RelationshipNbtiProgressStore {
         showResult: Boolean
     ) {
         if (questionIds.isEmpty()) return
+        val storageKey = key(accountScope, relationship, level) ?: return
         val ids = JSONArray().apply { questionIds.forEach(::put) }
         val answerJson = JSONObject().apply {
             answers.forEach { (id, value) -> put(id, value.coerceIn(1, 5)) }
@@ -79,10 +80,11 @@ internal object RelationshipNbtiProgressStore {
             .put("answers", answerJson)
             .put("completedLevel", completedLevel.coerceIn(0, 3))
             .put("showResult", showResult)
-        preferences(context).edit().putString(key(accountScope, relationship, level), json.toString()).apply()
+        preferences(context).edit().putString(storageKey, json.toString()).apply()
     }
 
     fun clear(context: Context, accountScope: String, relationship: RelationshipContext, level: Int) {
-        preferences(context).edit().remove(key(accountScope, relationship, level)).apply()
+        val storageKey = key(accountScope, relationship, level) ?: return
+        preferences(context).edit().remove(storageKey).apply()
     }
 }
