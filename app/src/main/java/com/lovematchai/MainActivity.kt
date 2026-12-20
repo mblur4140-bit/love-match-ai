@@ -2734,11 +2734,17 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        Text("Lv.$level  +$questPoints", color = Color(0xFFFFD99C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Lv.$level  ·  성장 ${earned + questPoints}", color = Color(0xFFFFD99C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     }
                     Text(description, color = Color(0xFFC6D4DF), fontSize = 10.sp)
-                    LinearProgressIndicator(progress = { ((earned + questPoints) % 5) / 5f }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(5.dp)),
-                        color = Color(0xFFB9D9B2), trackColor = Color(0xFF52677A))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        LinearProgressIndicator(progress = { ((earned + questPoints) % 5) / 5f },
+                            modifier = Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(5.dp)),
+                            color = Color(0xFFB9D9B2), trackColor = Color(0xFF52677A))
+                        Spacer(Modifier.width(8.dp))
+                        Text("다음 이정표까지 ${5 - ((earned + questPoints) % 5)}회",
+                            color = Color(0xFFBFCED9), fontSize = 9.sp)
+                    }
                 }
             }
             Divider(color = Color(0xFF536779))
