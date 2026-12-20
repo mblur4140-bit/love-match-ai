@@ -226,7 +226,7 @@ internal fun RelationshipNetworkPanel(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("내 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Spacer(Modifier.width(9.dp))
-                    Text(inviteCode.ifBlank { "불러오는 중" }, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
+                    Text(appText(inviteCode.ifBlank { "불러오는 중" }), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
                         color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = {
@@ -242,7 +242,7 @@ internal fun RelationshipNetworkPanel(
                 Text(appText("어떤 관계인가요?"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf("friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "romantic" to "연인").forEach { (key,label) ->
-                        FilterChip(selected = requestType == key, onClick = { requestType = key }, label = { Text(label, fontSize = 10.sp) })
+                        FilterChip(selected = requestType == key, onClick = { requestType = key }, label = { Text(appText(label), fontSize = 10.sp) })
                     }
                 }
                 Button(onClick = {
@@ -272,9 +272,9 @@ internal fun RelationshipNetworkPanel(
                     val incoming = item.status == "pending" && !item.iAmRequester
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(item.nickname.ifBlank { "회원" }, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(appText(item.nickname.ifBlank { "회원" }), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(if (item.status == "accepted") relationshipLabel(if (item.iAmRequester) item.requesterType else item.recipientType)
-                                else if (incoming) "연결 요청을 보냈어요" else "상대방의 수락을 기다리고 있어요",
+                                else if (incoming) appText("연결 요청을 보냈어요") else appText("상대방의 수락을 기다리고 있어요"),
                                 fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
                         }
                         if (incoming) {
@@ -523,8 +523,8 @@ internal fun RelationshipNetworkPanel(
                             Text(item.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             Text(relationshipLabel(item.context), fontSize = 9.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
                         }
-                        Text(if (item.body.isBlank()) "상대방의 공유 수락을 기다리는 중입니다." else item.body, fontSize = 11.sp, lineHeight = 16.sp)
-                        Text(when(item.status) { "private" -> "나만 보기"; "pending" -> if (item.iAmOwner) "공유 수락 대기" else "공유 요청 도착"; "accepted" -> "함께 보는 기록"; else -> item.status },
+                        Text(appText(if (item.body.isBlank()) "상대방의 공유 수락을 기다리는 중입니다." else item.body), fontSize = 11.sp, lineHeight = 16.sp)
+                        Text(appText(when(item.status) { "private" -> "나만 보기"; "pending" -> if (item.iAmOwner) "공유 수락 대기" else "공유 요청 도착"; "accepted" -> "함께 보는 기록"; else -> item.status }),
                             fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
                         if (!item.iAmOwner && item.status == "pending") {
                             Row {
