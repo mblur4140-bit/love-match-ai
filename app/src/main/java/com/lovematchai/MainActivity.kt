@@ -191,6 +191,116 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referral
 }
 
 
+private fun createRelationshipSelfShareCard(
+    context: Context,
+    relationship: RelationshipContext,
+    result: MbtiResult,
+    insight: RelationshipContextInsightReport
+): Uri {
+    val width = 1080
+    val height = 1350
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.shader = android.graphics.LinearGradient(
+        0f, 0f, width.toFloat(), height.toFloat(),
+        intArrayOf(android.graphics.Color.rgb(255, 239, 245), android.graphics.Color.rgb(241, 237, 255), android.graphics.Color.rgb(255, 248, 240)),
+        null, android.graphics.Shader.TileMode.CLAMP
+    )
+    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+    paint.shader = null
+    paint.color = android.graphics.Color.WHITE
+    canvas.drawRoundRect(RectF(58f, 58f, 1022f, 1292f), 54f, 54f, paint)
+
+    fun text(value: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = false) {
+        paint.color = color
+        paint.textSize = size
+        paint.typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+        canvas.drawText(value, x, y, paint)
+    }
+    fun wrapped(value: String, x: Float, startY: Float, maxWidth: Float, size: Float, color: Int, maxLines: Int = 4): Float {
+        paint.textSize = size
+        paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        paint.color = color
+        val words = value.split(Regex("\\s+"))
+        val lines = mutableListOf<String>()
+        var line = ""
+        words.forEach { word ->
+            val candidate = if (line.isBlank()) word else "$line $word"
+            if (paint.measureText(candidate) > maxWidth && line.isNotBlank()) {
+                lines += line
+                line = word
+            } else line = candidate
+        }
+        if (line.isNotBlank()) lines += line
+        lines.take(maxLines).forEachIndexed { index, valueLine ->
+            canvas.drawText(valueLine, x, startY + index * (size + 22f), paint)
+        }
+        return startY + minOf(lines.size, maxLines) * (size + 22f)
+    }
+
+    text("LOVE MATCH AI", 112f, 150f, 36f, android.graphics.Color.rgb(205, 112, 147), true)
+    text("MY RELATIONSHIP STORY", 112f, 205f, 28f, android.graphics.Color.rgb(153, 120, 165))
+    text("관계 속 나를 발견하다", 112f, 340f, 62f, android.graphics.Color.rgb(53, 43, 58), true)
+    text(relationship.label + " NBTI", 112f, 410f, 34f, android.graphics.Color.rgb(181, 104, 145), true)
+    paint.color = android.graphics.Color.rgb(255, 244, 248)
+    canvas.drawRoundRect(RectF(100f, 465f, 980f, 690f), 30f, 30f, paint)
+    text("이번 응답에서 가까웠던 유형", 140f, 530f, 27f, android.graphics.Color.rgb(145, 110, 137), true)
+    text(result.type, 140f, 625f, 92f, android.graphics.Color.rgb(53, 43, 58), true)
+    text("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과", 140f, 670f, 23f, android.graphics.Color.rgb(130, 108, 139))
+    text("이 관계에서 나타난 나의 모습", 112f, 780f, 32f, android.graphics.Color.rgb(53, 43, 58), true)
+    wrapped(insight.overview, 112f, 840f, 850f, 29f, android.graphics.Color.rgb(100, 88, 108), 5)
+    text("성향은 나를 가두는 이름이 아니라,", 112f, 1135f, 27f, android.graphics.Color.rgb(130, 108, 139))
+    text("서로를 이해하는 대화의 시작입니다.", 112f, 1180f, 27f, android.graphics.Color.rgb(130, 108, 139))
+    text("당신의 관계 성향도 발견해 보세요", 112f, 1250f, 25f, android.graphics.Color.rgb(205, 112, 147), true)
+    text("LOVE MATCH AI · 마음을 이해하는 관계의 시작", 112f, 1300f, 20f, android.graphics.Color.rgb(160, 139, 164))
+
+    val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+    val output = File(directory, "relationship_story_${System.currentTimeMillis()}.png")
+    java.io.FileOutputStream(output).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    bitmap.recycle()
+    return androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", output)
+}
+
+private fun shareRelationshipSelfResult(
+    context: Context,
+    relationship: RelationshipContext,
+    result: MbtiResult,
+    insight: RelationshipContextInsightReport,
+    referralCode: String
+) {
+    val message = buildString {
+        appendLine("🌷 이번에는 ${relationship.label} 관계 속 나의 모습을 살펴봤어요.")
+        appendLine("나의 자기이해용 NBTI 결과는 ${result.type}이에요.")
+        appendLine(insight.overview)
+        appendLine()
+        appendLine("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이라고 생각해요.")
+        appendLine("나의 초대 코드: $referralCode")
+        appendLine(ReferralInstallTracker.playStoreInviteUrl(referralCode))
+        appendLine()
+        append("— LOVE MATCH AI · 마음을 이해하는 관계의 시작")
+    }
+    val sendIntent = runCatching {
+        val imageUri = createRelationshipSelfShareCard(context, relationship, result, insight)
+        Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_SUBJECT, "나의 ${relationship.label} 관계 성향")
+            putExtra(Intent.EXTRA_TEXT, message)
+            putExtra(Intent.EXTRA_STREAM, imageUri)
+            clipData = android.content.ClipData.newUri(context.contentResolver, "관계 성향 자기소개 카드", imageUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }.getOrElse {
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "나의 ${relationship.label} 관계 성향")
+            putExtra(Intent.EXTRA_TEXT, message)
+        }
+    }
+    context.startActivity(Intent.createChooser(sendIntent, "나의 관계 성향 공유하기"))
+}
+
+
 private const val MAX_PROFILE_PHOTO_BYTES = 300L * 1024L
 private const val TARGET_PROFILE_PHOTO_BYTES = 280L * 1024L
 private const val MAX_PROFILE_PHOTO_SIDE = 720
@@ -1324,6 +1434,28 @@ private fun CompatibilityScreen(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !nbtiPreparing
                 ) { Text("새로운 질문으로 다시 검사하기") }
+            }
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("나를 소개하는 관계 성향 카드", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("친구·가족·직장·연인 관계에서 내가 발견한 나의 모습을 공유해 보세요. 이 카드는 내 검사 결과만 담고, 상대방의 정보는 포함하지 않아요.", color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 19.sp)
+                        Button(
+                            onClick = {
+                                nbtiScope.launch {
+                                    try {
+                                        val code = CloudProfileApi.getMyReferralCode(connection)
+                                        shareRelationshipSelfResult(context, relationshipContext, self, contextInsight, code)
+                                    } catch (error: Exception) {
+                                        nbtiQuestionError = error.message ?: "공유 링크를 준비하지 못했어요."
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(15.dp)
+                        ) { Text("✉  내 ${relationshipContext.label} 성향 카드 공유하기") }
+                    }
+                }
             }
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)) {
