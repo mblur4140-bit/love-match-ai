@@ -506,7 +506,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                 scope.launch {
                                     busy = true
                                     try { saveCountryRow(draft) }
-                                    catch (e: Exception) { message = e.message ?: "국가 설정 저장 실패" }
+                                    catch (e: Exception) {
+                                        message = if (e.message.orEmpty().contains("romantic_discovery_release_safety_gate_incomplete"))
+                                            "연인 찾기는 안전 준비가 모두 끝날 때까지 국가별로도 켤 수 없습니다."
+                                        else e.message ?: "국가 설정 저장 실패"
+                                    }
                                     finally { busy = false }
                                 }
                             }, modifier = Modifier.fillMaxWidth(), enabled = !busy && draft != country) {
@@ -532,7 +536,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             "서비스 설정" -> {
                 item {
                     Text("서비스 노출 제어", fontWeight = FontWeight.Bold)
-                    Text("연인 찾기 기능의 전체 공개 여부를 관리합니다. OFF로 바꾸면 회원 화면과 프로필에서 관련 메뉴·설정·추천 영역을 모두 숨기고, 서버의 회원 탐색 및 자동 매칭도 차단합니다.", color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                    Text("한국 출시에서는 OFF로 유지합니다. 다시 공개하려면 성인 연령 확인, 커뮤니티 안전 기준, 신고·모더레이션, 아동 안전 담당자, Play 미성년자 접근 제한, 법무 검토가 모두 완료되어야 하며 서버가 미완료 상태의 ON 전환을 거부합니다.", color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                 }
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
@@ -555,7 +559,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                             AppFeatureFlags.updateRomanticDiscoveryEnabled(enabled)
                                             message = if (enabled) "연인 찾기를 다시 공개했습니다. 기존 회원의 개별 동의 설정은 그대로 유지됩니다."
                                                 else "연인 찾기를 전체 비공개로 전환했습니다. 회원 화면과 서버 탐색·자동 매칭이 차단됩니다."
-                                        } catch (e: Exception) { message = e.message ?: "서비스 설정을 저장하지 못했습니다." }
+                                        } catch (e: Exception) {
+                                            message = if (e.message.orEmpty().contains("romantic_discovery_release_safety_gate_incomplete"))
+                                                "연인 찾기는 아직 다시 공개할 수 없습니다. 연령 확인·안전 기준·신고 대응·담당자·Play 설정·법무 검토를 모두 완료한 뒤 진행해 주세요."
+                                            else e.message ?: "서비스 설정을 저장하지 못했습니다."
+                                        }
                                         finally { busy = false }
                                     }
                                 })
