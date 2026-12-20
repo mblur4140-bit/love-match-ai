@@ -383,7 +383,7 @@ internal fun RelationshipNetworkPanel(
                                 Text(appText("변화가 큰 분석 영역"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 dimensionChanges.forEach { (name, delta, current) ->
                                     val direction = when { delta > 0 -> "유사도 상승"; delta < 0 -> "유사도 하락"; else -> "변화 없음" }
-                                    Text(appText("$name · ${if (delta > 0) ")+" else ""}${delta}점 · $direction · 현재 ${current}점", fontSize = 10.sp)
+                                    Text(appText("$name · ${if (delta > 0) "+" else ""}${delta}점 · $direction · 현재 ${current}점"), fontSize = 10.sp)
                                 }
                             }
                             val latestFocus = snapshots[0].dimensions.optJSONObject(
