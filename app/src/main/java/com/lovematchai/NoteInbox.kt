@@ -25,7 +25,7 @@ import java.util.UUID
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-private data class NoteThreadSummary(
+internal data class NoteThreadSummary(
     val id: String,
     val partnerId: String,
     val partnerName: String,
@@ -33,7 +33,7 @@ private data class NoteThreadSummary(
     val unread: Int
 )
 
-private data class NoteMessageItem(
+internal data class NoteMessageItem(
     val id: String,
     val senderId: String,
     val body: String,
@@ -42,7 +42,7 @@ private data class NoteMessageItem(
     val readAt: String?
 )
 
-private data class BlockedMemberItem(val id: String, val nickname: String)
+internal data class BlockedMemberItem(val id: String, val nickname: String)
 
 internal object NoteInboxApi {
     private suspend fun rpc(session: SupabaseConnection, name: String, payload: JSONObject): String =
