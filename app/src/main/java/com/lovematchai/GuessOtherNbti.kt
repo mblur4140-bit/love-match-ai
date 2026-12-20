@@ -237,30 +237,33 @@ fun GuessOtherNbtiScreen(
         started = true
     }
     Column(
-        modifier.fillMaxSize().background(Color(0xFFFFF9FB)).padding(horizontal = 18.dp, vertical = 16.dp),
+        modifier.fillMaxSize().background(LoveUi.Canvas).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onBack) { Text(appText("← 홈")) }
             Spacer(Modifier.weight(1f))
-            Text(appText("OBSERVE · UNDERSTAND"), color = Color(0xFFB47796), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(appText("OBSERVE · UNDERSTAND"), color = LoveUi.RoseAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
-        Text(appText("상대방 NBTI 추측하기"), style = MaterialTheme.typography.headlineMedium, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
-        Text(appText("그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 돌아보는 가벼운 탐색이에요."), color = Color(0xFF766B79), fontSize = 13.sp, lineHeight = 20.sp)
+        LoveScreenHeading(
+            eyebrow = appText("관계 탐색"),
+            title = appText("상대방 NBTI 추측하기"),
+            description = appText("그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 돌아보는 가벼운 탐색이에요.")
+        )
         if (!started) {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(appText("어떤 관계의 사람을 떠올리나요?"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                    Text(appText("어떤 관계의 사람을 떠올리나요?"), fontWeight = FontWeight.Bold, color = LoveUi.Ink)
                     GuessRelationship.values().forEach { item ->
                         Surface(
-                            color = if (relationship == item.name) Color(0xFFFFE8F0) else Color(0xFFF8F5F8),
+                            color = if (relationship == item.name) LoveUi.RoseSoft else LoveUi.SurfaceSoft,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth().clickable { relationship = item.name }
                         ) {
                             Text(
                                 (if (relationship == item.name) "●  " else "○  ") + item.label,
                                 modifier = Modifier.padding(13.dp),
-                                color = Color(0xFF55495A),
+                                color = LoveUi.Ink,
                                 fontWeight = if (relationship == item.name) FontWeight.Bold else FontWeight.Normal
                             )
                         }
@@ -268,20 +271,20 @@ fun GuessOtherNbtiScreen(
                     Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
                 }
             }
-            Text(appText("질문은 실제로 관찰한 행동을 기준으로 답해 주세요. 모르는 항목은 ‘잘 모르겠어요’를 선택해도 괜찮아요."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText("질문은 실제로 관찰한 행동을 기준으로 답해 주세요. 모르는 항목은 ‘잘 모르겠어요’를 선택해도 괜찮아요."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
                 LinearProgressIndicator(progress = { (answers.size + unknownAnswers.size) / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
-                Text(appText("질문 ${current + 1} / ${questions.size} · 완료 ${answers.size + unknownAnswers.size}개 · 유효 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(appText("질문 ${current + 1} / ${questions.size} · 완료 ${answers.size + unknownAnswers.size}개 · 유효 답변 ${answers.size}개"), color = LoveUi.Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val question = questions[current]
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(appText("Q${current + 1}"), color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
-                        Text(appText(question.prompt), color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
+                        Text(appText("Q${current + 1}"), color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold)
+                        Text(appText(question.prompt), color = LoveUi.Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         question.options.forEachIndexed { index, option ->
                             Surface(
-                                color = if (answers[question.id] == index) Color(0xFFFFE7EF) else Color(0xFFF8F5F8),
+                                color = if (answers[question.id] == index) LoveUi.RoseSoft else LoveUi.SurfaceSoft,
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth().clickable {
                                     answers[question.id] = index
@@ -289,11 +292,11 @@ fun GuessOtherNbtiScreen(
                                     if (current < questions.lastIndex) current++
                                 }
                             ) {
-                                Text(option, Modifier.padding(13.dp), color = Color(0xFF574B5B), fontSize = 13.sp, lineHeight = 19.sp)
+                                Text(option, Modifier.padding(13.dp), color = LoveUi.Ink, fontSize = 13.sp, lineHeight = 19.sp)
                             }
                         }
                         Surface(
-                            color = if (unknownAnswers[question.id] == true) Color(0xFFEFEAF7) else Color(0xFFF8F5F8),
+                            color = if (unknownAnswers[question.id] == true) LoveUi.Lavender else LoveUi.SurfaceSoft,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth().clickable {
                                 answers.remove(question.id)
@@ -304,7 +307,7 @@ fun GuessOtherNbtiScreen(
                             Text(
                                 appText("잘 모르겠어요 · 추측하지 않을게요"),
                                 Modifier.padding(13.dp),
-                                color = Color(0xFF6F6280),
+                                color = LoveUi.LavenderInk,
                                 fontSize = 13.sp,
                                 lineHeight = 19.sp
                             )
@@ -329,32 +332,32 @@ fun GuessOtherNbtiScreen(
                         enabled = answers.size >= 8 && coversAllAxes
                     ) { Text(appText("결과 보기")) }
                 }
-                Text(appText("잘 모르겠어요는 점수에서 제외됩니다. 최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요."), color = Color(0xFF887D89), fontSize = 11.sp)
+                Text(appText("잘 모르겠어요는 점수에서 제외됩니다. 최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요."), color = LoveUi.Muted, fontSize = 11.sp)
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(appText("가장 가까운 관찰 추측"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
-                        Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
-                        Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
-                        Text(appText("답변 ${completed.answeredCount}개 · 잘 모르겠어요 ${completed.unknownCount}개 (점수 계산 제외)"), color = Color(0xFF8A6A7D), fontSize = 12.sp)
-                        Text(appText(completed.coverage), color = Color(0xFF8A6A7D), fontSize = 12.sp)
+                        Text(appText("가장 가까운 관찰 추측"), color = LoveUi.Rose, fontWeight = FontWeight.Bold)
+                        Text(completed.likelyType, fontSize = 36.sp, color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
+                        Text(appText(completed.summary), color = LoveUi.Ink, lineHeight = 21.sp)
+                        Text(appText("답변 ${completed.answeredCount}개 · 잘 모르겠어요 ${completed.unknownCount}개 (점수 계산 제외)"), color = LoveUi.Muted, fontSize = 12.sp)
+                        Text(appText(completed.coverage), color = LoveUi.Muted, fontSize = 12.sp)
                         completed.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(appText(axis.label), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(appText(axis.label), color = LoveUi.Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
-                                Text(appText("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}"), color = Color(0xFF766B79), fontSize = 11.sp)
+                                Text(appText("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}"), color = LoveUi.Muted, fontSize = 11.sp)
                             }
                         }
                         val alternativeTypes = completed.alternatives.joinToString(" · ")
-                        if (alternativeTypes.isNotEmpty()) Text(appText("함께 고려할 유형: $alternativeTypes"), color = Color(0xFF725D7B), fontSize = 12.sp)
-                        Text(appText("더 알아가기 위한 대화 질문"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
-                        completed.conversationPrompts.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
+                        if (alternativeTypes.isNotEmpty()) Text(appText("함께 고려할 유형: $alternativeTypes"), color = LoveUi.LavenderInk, fontSize = 12.sp)
+                        Text(appText("더 알아가기 위한 대화 질문"), fontWeight = FontWeight.Bold, color = LoveUi.Ink)
+                        completed.conversationPrompts.forEach { Text(appText("• $it"), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 18.sp) }
                     }
                 }
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
-                        Text(appText("상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요."), color = Color(0xFF766B79), fontSize = 11.sp, lineHeight = 17.sp)
+                        Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = LoveUi.Ink, fontWeight = FontWeight.Bold)
+                        Text(appText("상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
                         OutlinedTextField(
                             value = sharedActualType,
                             onValueChange = { sharedActualType = it.uppercase().filter { ch -> ch in "EISNTFJP" }.take(4) },
@@ -367,16 +370,16 @@ fun GuessOtherNbtiScreen(
                         if (validShared) {
                             val labels = listOf("에너지", "정보", "판단", "생활 리듬")
                             val matches = (0..3).count { completed.likelyType[it] == sharedActualType[it] }
-                            Text(appText("관찰 추측과 공유받은 코드가 $matches / 4개 축에서 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
+                            Text(appText("관찰 추측과 공유받은 코드가 $matches / 4개 축에서 일치해요."), color = LoveUi.LavenderInk, fontWeight = FontWeight.Bold)
                             labels.forEachIndexed { index, label ->
                                 val comparisonLabel = if (completed.likelyType[index] == sharedActualType[index]) "일치" else "다름"
-                                Text(appText("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · $comparisonLabel"), color = Color(0xFF766B79), fontSize = 12.sp)
+                                Text(appText("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · $comparisonLabel"), color = LoveUi.Muted, fontSize = 12.sp)
                             }
-                            Text(appText("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
+                            Text(appText("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요."), color = LoveUi.Muted, fontSize = 10.sp, lineHeight = 16.sp)
                         }
                     }
                 }
-                Text(appText("중요한 안내: 이 결과는 질문에 답한 사람의 관찰을 바탕으로 한 추측일 뿐, 상대방이 직접 응시한 NBTI 결과가 아닙니다. 실제 유형·성격·속마음을 확정하거나 진단하지 않으며, 상대방의 자기표현과 동의를 우선해 주세요."), color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 17.sp)
+                Text(appText("중요한 안내: 이 결과는 질문에 답한 사람의 관찰을 바탕으로 한 추측일 뿐, 상대방이 직접 응시한 NBTI 결과가 아닙니다. 실제 유형·성격·속마음을 확정하거나 진단하지 않으며, 상대방의 자기표현과 동의를 우선해 주세요."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
                 OutlinedButton(
                     onClick = {
                         val shareText = "🌷 LOVE MATCH AI에서 ${selectedContext.label} 관계를 떠올리며 NBTI를 추측해 봤어요.\n관찰 추측: ${completed.likelyType}\n\n이건 실제 검사 결과가 아니라 제 관찰을 바탕으로 한 가설이에요. 직접 검사해 보고 서로의 생각을 비교해 보면 좋겠어요."
