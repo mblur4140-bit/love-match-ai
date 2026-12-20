@@ -105,7 +105,12 @@ private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri
     paint.textSize = 34f
     paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     canvas.drawText("나를 이해하는 작은 발견 세 가지", 112f, 395f, paint)
-
+    paint.color = android.graphics.Color.rgb(226, 170, 190)
+    canvas.drawRoundRect(RectF(112f, 430f, 520f, 482f), 26f, 26f, paint)
+    paint.color = android.graphics.Color.rgb(128, 83, 112)
+    paint.textSize = 23f
+    paint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+    canvas.drawText("CORE DNA  ·  MY STORY", 138f, 465f, paint)
     val highlights = report.dimensions
         .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
         .take(3)
@@ -126,12 +131,16 @@ private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri
 
     paint.color = android.graphics.Color.rgb(130, 108, 139)
     paint.textSize = 28f
-    canvas.drawText("성향은 나를 가두는 이름이 아니라,", 112f, 1190f, paint)
-    canvas.drawText("서로를 이해하는 대화의 시작입니다.", 112f, 1235f, paint)
+    canvas.drawText("성향은 나를 가두는 이름이 아니라,", 112f, 1170f, paint)
+    canvas.drawText("서로를 이해하는 대화의 시작입니다.", 112f, 1215f, paint)
     paint.color = android.graphics.Color.rgb(205, 112, 147)
     paint.textSize = 25f
     paint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-    canvas.drawText("당신의 LOVE DNA도 발견해 보세요", 112f, 1280f, paint)
+    canvas.drawText("당신의 LOVE DNA도 발견해 보세요", 112f, 1260f, paint)
+    paint.color = android.graphics.Color.rgb(160, 139, 164)
+    paint.textSize = 20f
+    paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+    canvas.drawText("LOVE MATCH AI  ·  마음을 이해하는 관계의 시작", 112f, 1300f, paint)
 
     val directory = File(context.cacheDir, "shared").apply { mkdirs() }
     val output = File(directory, "love_dna_${System.currentTimeMillis()}.png")
@@ -148,14 +157,14 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referral
         .take(3)
         .joinToString("\n") { "• ${it.dimension.title}: ${it.tendency}" }
     val message = buildString {
-        appendLine("🌷 나의 LOVE DNA 결과")
-        appendLine("LOVE MATCH AI에서 나의 관계 성향을 발견했어요.")
+        appendLine("🌷 요즘의 나를 조금 더 알게 됐어요.")
+        appendLine("LOVE MATCH AI에서 발견한 나의 관계 성향이에요.")
         appendLine()
         appendLine(highlights)
         appendLine()
-        appendLine("이 결과는 나를 규정하는 판정이 아니라, 나와 서로를 이해하기 위한 작은 단서예요.")
+        appendLine("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이라고 생각해요.")
         appendLine()
-        appendLine("당신의 LOVE DNA도 함께 발견해 보세요.")
+        appendLine("궁금하다면 당신의 LOVE DNA도 발견해 봐요. 결과는 원하는 사람에게만 공유할 수 있어요.")
         appendLine("나의 초대 코드: $referralCode")
         appendLine(ReferralInstallTracker.playStoreInviteUrl(referralCode))
         appendLine()
@@ -956,7 +965,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text("이 발견을 소중한 사람과 나눠보세요", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("결과의 핵심 성향과 앱 초대 문구를 함께 전송할 수 있어요. 카카오톡, 문자, 이메일 또는 나에게 보내기를 선택하세요.",
+                        Text("나를 소개하는 카드와 초대 링크를 함께 만들어요. 카카오톡이나 인스타그램 등 원하는 곳에 직접 공유할 수 있고, 공유 여부는 언제든 자유롭게 선택할 수 있어요.",
                             color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 18.sp)
                         Button(
                             onClick = {
