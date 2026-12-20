@@ -22,6 +22,11 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.ui.geometry.CornerRadius
@@ -492,6 +497,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             NavigationBarItem(selectedTab == 2, { playGameSound(); selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계망")) }, colors = gameNavColors)
                             NavigationBarItem(selectedTab == 3, { playGameSound(); selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("내 캐릭터")) }, colors = gameNavColors)
                             NavigationBarItem(selectedTab == 4, { playGameSound(); selectedTab = 4 }, icon = { Text(appText("✉")) }, label = { Text(appText("도움말")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 9, { playGameSound(); selectedTab = 9 }, icon = { Text("🎁") }, label = { Text(appText("출석")) }, colors = gameNavColors)
                             if (premiumAvailable) {
                                 NavigationBarItem(selectedTab == 6, { playGameSound(); selectedTab = 6 }, icon = { Text(appText("✧")) }, label = { Text(appText("프리미엄")) }, colors = gameNavColors)
                             }
@@ -511,6 +517,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
                         8 -> GuessOtherNbtiScreen(Modifier.padding(padding)) { selectedTab = 0 }
+                        9 -> AttendanceEventScreen(Modifier.padding(padding), connection)
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                     }
                 }
@@ -2363,6 +2370,62 @@ private fun MatchSafetySettingsCard(
         }
     }
 }
+@Composable
+private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: SupabaseConnection) {
+    var busy by remember { mutableStateOf(false) }
+    var claimed by rememberSaveable { mutableStateOf(false) }
+    var rewardText by rememberSaveable { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val transition = rememberInfiniteTransition(label = "forest_event")
+    val glow by transition.animateFloat(0.25f, 0.95f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "glow")
+    val drift by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "drift")
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF102A27),Color(0xFF244B3C),Color(0xFF67815B),Color(0xFFE7D9AC))))) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            listOf(Offset(size.width*.12f,size.height*(.18f+drift*.03f)),Offset(size.width*.83f,size.height*(.24f-drift*.04f)),Offset(size.width*.28f,size.height*(.62f+drift*.02f)),Offset(size.width*.91f,size.height*(.77f-drift*.03f))).forEach { drawCircle(Color(0xFFFFE7A1).copy(alpha=.3f+glow*.5f),radius=3.dp.toPx()+glow*2.dp.toPx(),center=it) }
+        }
+        Column(Modifier.fillMaxSize().padding(17.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(11.dp)) {
+            Row(Modifier.fillMaxWidth()) {
+                Text("✦ FOREST FESTIVAL",color=Color(0xFFFFE6A8),fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp)
+                Spacer(Modifier.weight(1f))
+                Text("DAILY EVENT",color=Color(0xFFD4E5C9),fontSize=10.sp,fontWeight=FontWeight.Bold)
+            }
+            Text("별빛이 머무는 숲",color=Color(0xFFFFF4D7),fontSize=29.sp,fontWeight=FontWeight.Black)
+            Text("오늘도 찾아와 줘서 고마워요",color=Color(0xFFD6E7D0),fontSize=14.sp)
+            Box(Modifier.fillMaxWidth().weight(1f).background(Brush.verticalGradient(listOf(Color(0xFF355C49),Color(0xFF17362D))),RoundedCornerShape(30.dp)).padding(14.dp),contentAlignment=Alignment.Center) {
+                Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Text("🌙  숲의 보물 지도  🌙",color=Color(0xFFFFE7AE),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        (1..7).forEach { day ->
+                            Column(Modifier.weight(1f).background(if(day==1) Color(0xFFB58A45).copy(alpha=.35f+glow*.18f) else Color(0xFF102B26),RoundedCornerShape(12.dp)).padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                Text("$day일",color=Color(0xFFFFE6A8),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text(if(day==1 && claimed) "🌟" else if(day==1) "🎁" else "🔒",fontSize=17.sp)
+                            }
+                        }
+                    }
+                    Box(Modifier.size(176.dp).background(Color(0xFFFFD98C).copy(alpha=glow*.17f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) { Text(if(claimed) "✨🎉✨" else "🎁",fontSize=96.sp) }
+                    Text(if(claimed) "보물상자가 열렸어요!" else "오늘의 보물상자가 반짝이고 있어요",color=Color(0xFFFFE7AE),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                    if(rewardText.isNotBlank()) Text(rewardText,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Black) else Text("상자를 눌러 오늘의 선물을 받아보세요",color=Color(0xFFD3E4CF),fontSize=12.sp)
+                    Button(onClick={
+                        scope.launch {
+                            busy=true
+                            try {
+                                val result=CloudAdminApi.markAttendance(connection)
+                                val checked=result.optBoolean("checked_in")
+                                claimed=true
+                                rewardText=if(checked) "+ " + result.optInt("points_awarded") + " P 획득!" else "오늘의 보물은 이미 받았어요"
+                            } catch(e:Exception) { rewardText=e.message ?: "잠시 후 다시 시도해 주세요." }
+                            finally { busy=false }
+                        }
+                    },enabled=!busy && !claimed,modifier=Modifier.fillMaxWidth().height(56.dp),shape=RoundedCornerShape(19.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFD98C),contentColor=Color(0xFF30483A),disabledContainerColor=Color(0xFF7B927B))) {
+                        Text(if(busy) "✨ 마법이 펼쳐지는 중…" else if(claimed) "✓ 오늘의 보상 획득 완료" else "🎁  보물상자 열기!",fontSize=16.sp,fontWeight=FontWeight.Black)
+                    }
+                }
+            }
+            Text("내일 다시 찾아오면 새로운 이야기가 이어져요",color=Color(0xFFFFF3D4),fontSize=12.sp)
+        }
+    }
+}
+
 @Composable
 private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, detail: String) {
     Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
