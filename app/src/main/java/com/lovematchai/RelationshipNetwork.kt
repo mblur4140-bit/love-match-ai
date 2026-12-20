@@ -209,7 +209,8 @@ internal fun RelationshipNetworkPanel(
 
     suspend fun refresh() {
         myMemberId = RelationshipNetworkApi.myMemberId(connection)
-        inviteCode = RelationshipNetworkApi.inviteCode(connection)
+        // Guest accounts use the stable member ID; legacy invite codes remain for permanent accounts.
+        inviteCode = runCatching { RelationshipNetworkApi.inviteCode(connection) }.getOrDefault("")
         connections = RelationshipNetworkApi.connections(connection)
         shares = RelationshipNetworkApi.shares(connection)
         growthEntries = RelationshipNetworkApi.growth(connection)
