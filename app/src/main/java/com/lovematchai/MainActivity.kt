@@ -1647,18 +1647,27 @@ private fun CompatibilityScreen(
                                 }
                             }
                             contextCompatibility?.let { report ->
-                                Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(appText("관계 성향 조율 지수 · ${report.context.label}"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
                                 Text(appText("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}"), color = LoveUi.MutedSoft, fontSize = 11.sp)
                                 Text(appText(report.summary), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
-                                Text(appText("비슷한 경향"), color = Ink, fontWeight = FontWeight.Bold)
-                                report.strongestAlignment.forEach { fit ->
-                                    Text(appText("• ${fit.title} · ${fit.alignmentPercent}%"), color = Ink, fontSize = 12.sp)
-                                }
-                                Text(appText("대화로 조율할 부분"), color = Ink, fontWeight = FontWeight.Bold)
-                                report.areasToDiscuss.forEach { fit ->
-                                    Text(appText("• ${fit.title} · ${fit.alignmentPercent}% — ${fit.conversationPrompt}"), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                if (report.dimensions.isEmpty()) {
+                                    Text(
+                                        appText("아직 비교할 수 있는 공통 응답이 없어요. 두 사람이 해당 영역에 직접 답하면 점수 대신 실제 응답을 바탕으로 비교 내용을 보여드릴게요."),
+                                        color = LoveUi.Muted,
+                                        fontSize = 12.sp,
+                                        lineHeight = 19.sp
+                                    )
+                                } else {
+                                    Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                                    LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
+                                    Text(appText("비슷한 경향"), color = Ink, fontWeight = FontWeight.Bold)
+                                    report.strongestAlignment.forEach { fit ->
+                                        Text(appText("• ${fit.title} · ${fit.alignmentPercent}%"), color = Ink, fontSize = 12.sp)
+                                    }
+                                    Text(appText("대화로 조율할 부분"), color = Ink, fontWeight = FontWeight.Bold)
+                                    report.areasToDiscuss.forEach { fit ->
+                                        Text(appText("• ${fit.title} · ${fit.alignmentPercent}% — ${fit.conversationPrompt}"), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                    }
                                 }
                                 Text(report.interpretationNote, color = Color(0xFF8A7885), fontSize = 10.sp, lineHeight = 16.sp)
                             }
