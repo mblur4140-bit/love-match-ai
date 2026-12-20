@@ -1,0 +1,52 @@
+# LOVE MATCH AI — Five-Reviewer Quality Review
+
+This review is an evidence-based engineering log. Scores are provisional and apply only to the scope explicitly reviewed; they are not a claim that the whole app has passed a complete release audit.
+
+## Five reviewer roles and scoring rubric
+
+Each reviewer scores relevant items from 0–100 and records evidence, risk, corrective action, verification, and a re-score.
+
+1. **UX & visual design** — clarity, accessibility, navigation, consistency, emotional tone, and recovery feedback.
+2. **Product & service design** — user value, feature coherence, fairness of free/paid boundaries, and completion of key journeys.
+3. **Engineering & reliability** — correctness, lifecycle handling, persistence, performance, compatibility, and automated tests.
+4. **Security & privacy** — authentication boundaries, least privilege, local/cloud data separation, RLS, entitlement enforcement, and deletion.
+5. **Release & operations** — Google Play readiness, policy compliance, observability, support, localization, and operational controls.
+
+## Review 01 — CORE DNA assessment recovery
+
+**Scope:** CORE DNA question answers, in-progress checkpoint, and completed report recovery after the app is closed and reopened.
+
+### Baseline findings
+
+| Reviewer | Provisional score | Evidence and concern |
+|---|---:|---|
+| UX & visual design | 75/100 | The assessment has a clear question flow and progress feedback, but there was no durable recovery path after a full app restart. |
+| Product & service design | 70/100 | The question-history feature prevents repeat questions, but question history is not the same as retaining the user's answers and report. |
+| Engineering & reliability | 55/100 | Answers and report state were held in Compose state/rememberSaveable; that is not a durable app-owned recovery store. |
+| Security & privacy | 85/100 | Existing cloud-backup entitlement is checked by a private backend function and RLS policies. The new recovery path must remain local and must not bypass that gate. |
+| Release & operations | 60/100 | Full-restart recovery was not yet verified by an automated test or a device acceptance test. |
+
+**Baseline average: 69/100 (provisional, limited to this assessment-recovery scope).**
+
+### Corrective action
+
+- Add an account-scoped private on-device checkpoint for question IDs, numeric answers, depth, completion state, and current question.
+- Restore the checkpoint before writing state back, preventing the initial empty UI state from overwriting saved progress.
+- Rebuild the report from locally retained answers when the user returns.
+- Keep this feature strictly on-device. Do not send answers or full reports to Supabase.
+- Keep cloud backup separate and available only through the existing verified paid-entitlement path.
+
+### Verification required
+
+- Android unit tests and debug APK build must pass.
+- Manual device checks must cover: app force-stop/reopen mid-test, reopening a completed report, account switching, and sign-out/sign-in.
+- A future dedicated test should verify that a user's local checkpoint is never displayed under a different authenticated account.
+- This review does not certify the entire app or Google Play release readiness.
+
+## Review status
+
+- [x] Baseline risk identified from source inspection.
+- [x] Local account-scoped recovery implementation added on a review branch.
+- [ ] Automated build and tests for the recovery change.
+- [ ] Manual device lifecycle and account-switch verification.
+- [ ] Re-score all five reviewers after verification.
