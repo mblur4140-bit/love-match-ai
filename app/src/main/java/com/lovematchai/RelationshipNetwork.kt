@@ -474,6 +474,17 @@ internal fun RelationshipNetworkPanel(
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("관계별 NBTI 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("내가 직접 완료한 관계별 검사 결과 $relationshipNbtiType를 선택한 연결 상대에게 공유 요청합니다. 상대가 수락하기 전에는 결과가 공개되지 않으며, 상대도 자신의 결과를 별도로 공유하고 동의해야 두 사람의 비교가 완성됩니다."), fontSize = 11.sp, lineHeight = 17.sp)
+                    val shareTargets = connections.filter { it.status == "accepted" }
+                    if (shareTargets.isEmpty()) {
+                        Text(appText("먼저 상대방과 관계 연결을 완료해 주세요."), fontSize = 11.sp)
+                    } else {
+                        shareTargets.forEach { target ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = selectedConnection == target.id, onClick = { selectedConnection = target.id })
+                                Text(target.nickname + " · " + relationshipLabel(if (target.iAmRequester) target.requesterType else target.recipientType), fontSize = 11.sp)
+                            }
+                        }
+                    }
                     Button(onClick = {
                         scope.launch {
                             busy = true
@@ -563,7 +574,7 @@ internal fun RelationshipNetworkPanel(
                             if (sharedType.matches(Regex("[EI][SN][TF][JP]"))) {
                                 Text(appText("상대방이 직접 공유한 유형 · $sharedType"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 val ownType = relationshipNbtiType.orEmpty()
-                                if (ownType.matches(Regex("[EI][SN][TF][JP]")) && item.context == snapshotContext) {
+                                if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) && item.context == snapshotContext) {
                                     val match = runCatching { RomanticMbtiEngine.analyzeCompatibility(ownType, sharedType) }.getOrNull()
                                     if (match != null) {
                                         Text(appText("우리의 ${relationshipLabel(item.context)} 궁합"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
