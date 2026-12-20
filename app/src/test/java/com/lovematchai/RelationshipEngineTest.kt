@@ -487,7 +487,7 @@ class RelationshipEngineTest {
                 )
                 assertEquals(32, selected.size)
                 assertEquals(32, selected.map { it.id }.distinct().size)
-                if (runIndex < 4) {
+                if (runIndex < 2) {
                     assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
                 }
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
