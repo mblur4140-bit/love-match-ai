@@ -910,7 +910,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         QuestionIllustration(index)
                         Text(appText("${index + 1}. ${question.prompt}"), modifier = Modifier.padding(horizontal = 4.dp), fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
-                        Text(question.context, color = LoveUi.MutedSoft, fontSize = 13.sp, lineHeight = 19.sp)
+                        Text(appText(question.context), color = LoveUi.MutedSoft, fontSize = 13.sp, lineHeight = 19.sp)
                         Text(appText("평소의 나와 가까운 쪽을 선택해 주세요."), color = LoveUi.MutedStrong, fontSize = 12.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             (1..5).forEach { value ->
@@ -1009,9 +1009,9 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                 Spacer(Modifier.width(7.dp))
                                 Text(appText("오늘의 핵심 발견"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                             }
-                            Text(standout.dimension.title, color = Ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(appText(standout.dimension.title), color = Ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                             Text(appText("${standout.tendency} 경향이 이번 응답에서 비교적 두드러졌어요."), color = LoveUi.Muted, fontSize = 13.sp)
-                            Text(standout.insight, color = Ink, fontSize = 14.sp, lineHeight = 22.sp)
+                            Text(appText(standout.insight), color = Ink, fontSize = 14.sp, lineHeight = 22.sp)
                             Divider(color = LoveUi.SurfaceTint)
                             Text(appText("관계에서 기억할 한 가지"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             Text(standout.conversationTip, color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 21.sp)
@@ -1034,15 +1034,15 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                 Text(appText("${index + 1}"), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                             }
                             Spacer(Modifier.width(9.dp))
-                            Text(result.dimension.title, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            Text(appText(result.dimension.title), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                             Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(50.dp)) {
-                                Text(result.tendency, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.RoseAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(appText(result.tendency), modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.RoseAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(result.dimension.leftPole, color = LoveUi.MutedSoft, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                            Text(appText(result.dimension.leftPole), color = LoveUi.MutedSoft, fontSize = 10.sp, modifier = Modifier.weight(1f))
                             Text(appText("${result.rightPercent}%"), color = Rose, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(result.dimension.rightPole, color = LoveUi.MutedSoft, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            Text(appText(result.dimension.rightPole), color = LoveUi.MutedSoft, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                         }
                         LinearProgressIndicator(
                             progress = { result.rightPercent / 100f },
@@ -1050,20 +1050,20 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             color = Rose,
                             trackColor = Color(0xFFF5EAF0)
                         )
-                        Text(result.dimension.description, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(appText(result.dimension.description), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                         Surface(color = Color(0xFFFFF7F9), shape = RoundedCornerShape(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(appText("나를 발견하다"), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(result.insight, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                                Text(appText(result.insight), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
                             }
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(appText("내 마음에 숨어 있을 수 있는 필요"), color = LoveUi.LavenderAccent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(result.possibleNeed, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                            Text(appText(result.possibleNeed), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(appText("상대에게 이렇게 말해보세요"), color = LoveUi.LavenderAccent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(result.conversationTip, color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 21.sp)
+                            Text(appText(result.conversationTip), color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 21.sp)
                         }
                     }
                 }
@@ -1296,7 +1296,7 @@ private fun CompatibilityScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(50.dp)) {
-                    Text(relationshipContext.label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.RoseAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(appText(relationshipContext.label), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.RoseAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Surface(color = Lavender, shape = RoundedCornerShape(50.dp)) {
                     Text(appText("LEVEL 1–3"), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
@@ -1349,7 +1349,7 @@ private fun CompatibilityScreen(
                         selected = relationshipContext == contextOption,
                         onClick = { relationshipContext = contextOption; nbtiLevel = 0; nbtiCompletedLevel = 0 },
                         enabled = !nbtiPreparing,
-                        label = { Text(contextOption.label, fontSize = 11.sp) }
+                        label = { Text(appText(contextOption.label), fontSize = 11.sp) }
                     )
                 }
             }
@@ -1476,7 +1476,7 @@ private fun CompatibilityScreen(
                                     Text(appText("근접도 ") + match.similarityPercent + "%", color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                                 LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (rank == 0) Rose else Color(0xFFB99BC8), trackColor = Color(0xFFF5EAF0))
-                                Text(match.description, color = LoveUi.MutedStrong, fontSize = 11.sp)
+                                Text(appText(match.description), color = LoveUi.MutedStrong, fontSize = 11.sp)
                             }
                         }
                         Divider(color = LoveUi.SurfaceTint)
@@ -1527,7 +1527,7 @@ private fun CompatibilityScreen(
                             Surface(color = Color(0xFFFFF8F4), shape = RoundedCornerShape(15.dp)) {
                                 Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(knowledge.domain, color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                                    Text(knowledge.title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                    Text(appText(knowledge.title), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                                     Text(knowledge.explanation, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
                                     Text(appText("오늘의 적용"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                     Text(knowledge.practice, color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
@@ -1552,15 +1552,15 @@ private fun CompatibilityScreen(
                             Surface(color = Color(0xFFF8F5FC), shape = RoundedCornerShape(15.dp)) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(insight.axisLabel, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        Text(insight.pattern, color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text(appText(insight.axisLabel), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(appText(insight.pattern), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
-                                    Text(insight.tendency, color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text(appText(insight.tendency), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
                                     Text(appText("관계에서 도움이 되는 점"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                                    Text(insight.helpfulSide, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text(appText(insight.helpfulSide), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                                     Text(appText("살펴볼 점"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                                    Text(insight.watchPoint, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                    Text(insight.conversationPrompt, color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                    Text(appText(insight.watchPoint), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text(appText(insight.conversationPrompt), color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -1587,7 +1587,7 @@ private fun CompatibilityScreen(
                     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(appText("${self.type} × ${partner}"), color = Rose, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(analysis.summary, color = Ink, lineHeight = 22.sp)
+                            Text(appText(analysis.summary), color = Ink, lineHeight = 22.sp)
                             if (analysis.sharedStrengths.isNotEmpty()) {
                                 Text(appText("함께 편안할 수 있는 점"), fontWeight = FontWeight.Bold)
                                 analysis.sharedStrengths.forEach { Text(appText("• $it"), color = Ink, lineHeight = 20.sp) }
@@ -1651,7 +1651,7 @@ private fun CompatibilityScreen(
                                 Text(appText("관계 성향 조율 지수 · ${report.context.label}"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
                                 Text(appText("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}"), color = LoveUi.MutedSoft, fontSize = 11.sp)
-                                Text(report.summary, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                                Text(appText(report.summary), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
                                 Text(appText("비슷한 경향"), color = Ink, fontWeight = FontWeight.Bold)
                                 report.strongestAlignment.forEach { fit ->
                                     Text(appText("• ${fit.title} · ${fit.alignmentPercent}%"), color = Ink, fontSize = 12.sp)
@@ -1676,7 +1676,7 @@ private fun CompatibilityScreen(
                             Text(appText("${facetComparison.averageSimilarity}%"), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
                             Text(appText("대화 참고 유사도"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             LinearProgressIndicator(progress = { facetComparison.averageSimilarity / 100f }, modifier = Modifier.fillMaxWidth().height(9.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
-                            Text(facetComparison.summary, color = Ink, lineHeight = 22.sp, fontSize = 13.sp)
+                            Text(appText(facetComparison.summary), color = Ink, lineHeight = 22.sp, fontSize = 13.sp)
                             Surface(color = Color(0xFFF7F3FC), shape = RoundedCornerShape(14.dp)) {
                                 Text(appText("이 수치는 대화를 시작하기 위한 참고값이에요. 낮은 유사도는 갈등을 뜻하지 않으며, 서로 다른 강점을 가질 수도 있습니다."), modifier = Modifier.padding(12.dp), color = Color(0xFF6F627B), fontSize = 12.sp, lineHeight = 18.sp)
                             }
