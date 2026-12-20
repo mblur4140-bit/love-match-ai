@@ -213,8 +213,8 @@ class GuessOtherNbtiEngineTest {
             GuessOtherNbtiEngine.historyScope(GuessRelationship.CRUSH),
             GuessOtherNbtiEngine.historyScope(GuessRelationship.ROMANTIC)
         )
-        assertEquals(32, GuessOtherNbtiEngine.questionsFor(GuessRelationship.CRUSH).size)
-        assertEquals(32, GuessOtherNbtiEngine.questionsFor(GuessRelationship.ROMANTIC).size)
+        assertEquals(64, GuessOtherNbtiEngine.questionsFor(GuessRelationship.CRUSH).size)
+        assertEquals(64, GuessOtherNbtiEngine.questionsFor(GuessRelationship.ROMANTIC).size)
     }
 
     @Test
