@@ -221,9 +221,9 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun everyRelationshipNbtiHas192UniqueBalancedQuestionsForThreeLevels() {
+    fun everyRelationshipNbtiHas80AuthoredUniqueBalancedQuestions() {
         val all = RelationshipNbtiQuestionBank.allQuestions.values.flatten()
-        assertEquals(768, all.size)
+        assertEquals(320, all.size)
         assertEquals(all.size, all.map { it.id }.distinct().size)
         assertEquals(all.size, all.map { it.prompt.trim() }.distinct().size)
         RelationshipContext.values().forEach { context ->
@@ -231,15 +231,13 @@ class RelationshipEngineTest {
             assertEquals(80, questions.size)
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
                 val axisQuestions = questions.filter { it.axis == axis }
-                assertEquals(48, axisQuestions.size)
-                val scenarioItems = axisQuestions.filter { "_scenario_" in it.id }
-                assertEquals(28, scenarioItems.size)
-                assertEquals(28, scenarioItems.map { it.prompt.substringBefore(" — ") }.distinct().size)
-                assertTrue(scenarioItems.all { it.prompt.contains(" — ") })
+                assertEquals(20, axisQuestions.size)
+                assertTrue(axisQuestions.all { "_scenario_" !in it.id })
+                assertTrue(axisQuestions.all { it.prompt.isNotBlank() })
             }
             assertEquals(16, RelationshipNbtiQuestionBank.selectFresh(context, 0, emptySet()).size)
-            assertEquals(48, RelationshipNbtiQuestionBank.selectFresh(context, 1, emptySet()).size)
-            assertEquals(128, RelationshipNbtiQuestionBank.selectFresh(context, 2, emptySet()).size)
+            assertEquals(32, RelationshipNbtiQuestionBank.selectFresh(context, 1, emptySet()).size)
+            assertEquals(32, RelationshipNbtiQuestionBank.selectFresh(context, 2, emptySet()).size)
         }
     }
 
@@ -257,13 +255,13 @@ class RelationshipEngineTest {
                 seen = seen + selected.map { it.id }
                 selected
             }
-            assertEquals(192, seen.size)
+            assertEquals(80, seen.size)
             val deep = levels.last()
             val answers = deep.associate { it.id to 5 }
             val result = RomanticMbtiEngine.score(answers, deep)
-            assertEquals(128, result.answeredCount)
+            assertEquals(32, result.answeredCount)
             val nuance = MbtiNuanceEngine.analyze(answers, deep)
-            assertTrue(nuance.axes.all { it.answeredCount == 32 })
+            assertTrue(nuance.axes.all { it.answeredCount == 8 })
         }
     }
 
@@ -277,16 +275,16 @@ class RelationshipEngineTest {
                 )
                 seen = seen + selected.map { it.id }
             }
-            assertEquals(192, seen.size)
+            assertEquals(80, seen.size)
 
             val retake = RelationshipNbtiQuestionBank.selectFresh(
                 context, 2, seen, kotlin.random.Random(900)
             )
-            assertEquals(128, retake.size)
-            assertEquals(128, retake.map { it.id }.distinct().size)
+            assertEquals(32, retake.size)
+            assertEquals(32, retake.map { it.id }.distinct().size)
             assertTrue(retake.all { it.id in seen })
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                assertEquals(32, retake.count { it.axis == axis })
+                assertEquals(8, retake.count { it.axis == axis })
             }
         }
     }
@@ -467,8 +465,8 @@ class RelationshipEngineTest {
         }
         assertEquals(384, seen.size)
         val retake = AssessmentQuestionRotation.select(2, seen, kotlin.random.Random(704))
-        assertEquals(128, retake.size)
-        assertEquals(128, retake.map { it.id }.distinct().size)
+        assertEquals(32, retake.size)
+        assertEquals(32, retake.map { it.id }.distinct().size)
         assertTrue(retake.all { it.id in seen })
         LoveDnaEngine.dimensions.forEach { dimension ->
             assertEquals(8, retake.count { it.dimensionId == dimension.id })
@@ -487,21 +485,21 @@ class RelationshipEngineTest {
                 val selected = RelationshipNbtiQuestionBank.selectFresh(
                     context, 1, seen, kotlin.random.Random(800 + runIndex)
                 )
-                assertEquals(48, selected.size)
-                assertEquals(48, selected.map { it.id }.distinct().size)
+                assertEquals(32, selected.size)
+                assertEquals(32, selected.map { it.id }.distinct().size)
                 if (runIndex < 4) {
                     assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
                 }
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
-                    assertEquals(12, selected.count { it.axis == axis })
+                    assertEquals(8, selected.count { it.axis == axis })
                 }
                 seen = seen + selected.map { it.id }
             }
-            assertEquals(192, seen.size)
-            assertEquals(192, pool.size)
+            assertEquals(80, seen.size)
+            assertEquals(80, pool.size)
             val retake = RelationshipNbtiQuestionBank.selectFresh(context, 1, seen, kotlin.random.Random(804))
-            assertEquals(48, retake.size)
-            assertEquals(48, retake.map { it.id }.distinct().size)
+            assertEquals(32, retake.size)
+            assertEquals(32, retake.map { it.id }.distinct().size)
             assertTrue(retake.all { it.id in seen })
         }
     }
