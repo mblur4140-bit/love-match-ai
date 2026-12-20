@@ -26,8 +26,16 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     var activeId by rememberSaveable { mutableStateOf("") }
     var answer by rememberSaveable { mutableIntStateOf(-1) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
+    var rewardNotice by rememberSaveable { mutableStateOf<String?>(null) }
     val tabs=listOf("all" to "모든 세계","romantic" to "연인의 성","friendship" to "우정의 숲","workplace" to "일의 탑","family" to "가족의 정원")
     val q=RelationshipQuestBook.quests.firstOrNull{it.id==activeId}
+    if(rewardNotice!=null) AlertDialog(
+        onDismissRequest={rewardNotice=null},
+        containerColor=Color(0xFF2B3F51),
+        title={Text("✨ 모험 보상 획득!",color=Color(0xFFFFD99C),fontWeight=FontWeight.ExtraBold)},
+        text={Text(rewardNotice.orEmpty(),color=Color.White,lineHeight=23.sp)},
+        confirmButton={TextButton(onClick={rewardNotice=null}){Text("계속 모험하기",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold)}}
+    )
     LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
             Row(verticalAlignment=Alignment.CenterVertically){TextButton(onClick=onBack){Text("‹ 로비",color=Color(0xFFFFE4B0))};Spacer(Modifier.weight(1f));Text("✦ ${progress.totalXp} XP · ${progress.completedQuestIds.size}/${RelationshipQuestBook.quests.size}",color=Color(0xFFFFE4B0),fontSize=11.sp,fontWeight=FontWeight.Bold)}
@@ -39,7 +47,23 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                 val alreadyDone=q.id in progress.completedQuestIds
                 q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone)answer=i},color=if(answer==i)Color(0xFF84684C)else Color(0xFF263A49),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF7891A1))){Text(opt,Modifier.padding(12.dp),color=Color.White,fontSize=12.sp)}}
                 if(alreadyDone){Divider();Text("이미 완료한 이야기예요 · ${q.attributeLabel} 기록 반영 완료",color=Color(0xFFBFE3C0),fontWeight=FontWeight.Bold,fontSize=11.sp);Text(q.wisdom,color=Color(0xFFE0E9DE),fontSize=12.sp)}
-                else if(answer>=0){Divider();Text(if(answer==3)"모르는 상황은 성향 점수에서 제외돼요." else "선택을 확인한 뒤 능력치에 반영할 수 있어요.",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=11.sp);Button(onClick={progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,answer==q.thoughtfulOption,answer!=3)},modifier=Modifier.fillMaxWidth(),enabled=true){Text("선택 확정 · 모험 기록 저장")};Text("선택을 확정하기 전에는 경험치와 능력치가 변경되지 않아요.",color=Color(0xFFBFCFD8),fontSize=10.sp);Text(q.wisdom,color=Color(0xFFE0E9DE),fontSize=12.sp)}
+                else if(answer>=0){Divider();Text(if(answer==3)"모르는 상황은 성향 점수에서 제외돼요." else "선택을 확인한 뒤 능력치에 반영할 수 있어요.",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=11.sp);Button(onClick={
+                    val before=progress
+                    val gainedXp=60+if(answer==q.thoughtfulOption)20 else 0
+                    val oldCharacterLevel=before.totalXp/300+1
+                    val oldAttributeLevel=(before.attributePoints[q.attribute]?:0)+1
+                    progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,answer==q.thoughtfulOption,answer!=3)
+                    val newCharacterLevel=progress.totalXp/300+1
+                    val newAttributeLevel=(progress.attributePoints[q.attribute]?:0)+1
+                    rewardNotice=buildString {
+                        append("퀘스트 보상 +$gainedXp XP")
+                        if(newCharacterLevel>oldCharacterLevel) append("\\n✨ 모험가 레벨 업! Lv.$oldCharacterLevel → Lv.$newCharacterLevel")
+                        if(answer!=3) {
+                            append("\\n⭐ ${q.attributeLabel} +1")
+                            if(newAttributeLevel>oldAttributeLevel) append("\\n능력치 레벨 업! Lv.$oldAttributeLevel → Lv.$newAttributeLevel")
+                        } else append("\\n‘잘 모르겠어요’ 응답은 성향 점수에 반영하지 않았어요.")
+                    }
+                },modifier=Modifier.fillMaxWidth(),enabled=true){Text("선택 확정 · 모험 기록 저장")};Text("선택을 확정하기 전에는 경험치와 능력치가 변경되지 않아요.",color=Color(0xFFBFCFD8),fontSize=10.sp);Text(q.wisdom,color=Color(0xFFE0E9DE),fontSize=12.sp)}
                 Text("모든 상황에 정답 하나가 있는 것은 아니에요. 맥락·안전·동의가 중요합니다.",color=Color(0xFFBFCFD8),fontSize=10.sp)
                 TextButton(onClick={activeId="";answer=-1}){Text("퀘스트 목록으로",color=Color(0xFFFFE4B0))}
             }}
