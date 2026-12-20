@@ -192,6 +192,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf("login") }
+    var countryServiceLoaded by remember { mutableStateOf(false) }
+    var countryServiceAvailable by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         runCatching { ReferralInstallTracker.captureFromPlayInstall(context) }
@@ -252,15 +254,33 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     }
     LaunchedEffect(accessToken) {
         val activeToken = accessToken
+        countryServiceLoaded = false
         if (!activeToken.isNullOrBlank()) {
             val connection = SupabaseConnection(baseUrl, anonKey, activeToken)
+            val countrySettings = runCatching { CloudProfileApi.countryServiceSettings(connection) }.getOrNull()
+            countryServiceAvailable = countrySettings?.optBoolean("enabled", false) == true &&
+                countrySettings.optBoolean("signup_enabled", false).let { true } &&
+                !countrySettings.optBoolean("maintenance_mode", false)
             AppFeatureFlags.updateCountryAdsEnabled(
-                runCatching { CloudProfileApi.countryAdsEnabled(connection) }.getOrDefault(false)
+                countryServiceAvailable && countrySettings?.optBoolean("ads_enabled", false) == true
             )
+            AppFeatureFlags.updateCountryRomanticDiscoveryEnabled(
+                countryServiceAvailable && countrySettings?.optBoolean("romantic_discovery_enabled", false) == true
+            )
+            AppFeatureFlags.updateCountryPaidServicesEnabled(
+                countryServiceAvailable && countrySettings?.optBoolean("paid_services_enabled", false) == true
+            )
+            countryServiceLoaded = true
             runCatching { PushTokenManager.sync(context, connection) }
             if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+        } else {
+            countryServiceAvailable = false
+            AppFeatureFlags.updateCountryAdsEnabled(false)
+            AppFeatureFlags.updateCountryRomanticDiscoveryEnabled(false)
+            AppFeatureFlags.updateCountryPaidServicesEnabled(false)
+            countryServiceLoaded = false
         }
     }
 
@@ -277,7 +297,11 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 it.remove(AuthEmailKey)
             }
             accessToken = null
+            countryServiceLoaded = false
+            countryServiceAvailable = false
             AppFeatureFlags.updateCountryAdsEnabled(false)
+            AppFeatureFlags.updateCountryRomanticDiscoveryEnabled(false)
+            AppFeatureFlags.updateCountryPaidServicesEnabled(false)
             message = if (revoked) "로그아웃했고 서버 세션도 폐기했습니다."
                 else "기기에서 로그아웃했습니다. 서버 연결이 되지 않아 원격 세션 폐기는 확인하지 못했습니다."
         }
