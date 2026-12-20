@@ -160,8 +160,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Surface(color = Color.White.copy(alpha = .82f), shape = RoundedCornerShape(50.dp)) {
-                        Text(
-                            "✦  LOVE MATCH AI  PLUS",
+                        Text(appText("✦  LOVE MATCH AI  PLUS"),
                             Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                             color = LoveUi.RoseDark,
                             fontSize = 10.sp,
@@ -169,25 +168,23 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                             letterSpacing = 1.sp
                         )
                     }
-                    Text(
-                        "관계를 이해한 다음,\n함께 성장하는 경험으로.",
+                    Text(appText("관계를 이해한 다음,\n함께 성장하는 경험으로."),
                         color = LoveUi.Ink,
                         fontSize = 26.sp,
                         lineHeight = 35.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
-                    Text(
-                        "필요한 순간에 필요한 도구만 선택하세요.\n나와 소중한 사람을 더 잘 이해하도록 돕습니다.",
+                    Text(appText("필요한 순간에 필요한 도구만 선택하세요.\n나와 소중한 사람을 더 잘 이해하도록 돕습니다."),
                         color = LoveUi.Ink.copy(alpha = .72f),
                         fontSize = 13.sp,
                         lineHeight = 21.sp
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(50.dp)) {
-                            Text("선택형 서비스", Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.LavenderInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(appText("선택형 서비스"), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.LavenderInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                         Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(50.dp)) {
-                            Text("기본 기능은 계속 무료", Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(appText("기본 기능은 계속 무료"), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -201,11 +198,10 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             ) {
                 Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("🌷", fontSize = 20.sp)
-                        Text("무료로 지켜지는 것", color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text(appText("🌷"), fontSize = 20.sp)
+                        Text(appText("무료로 지켜지는 것"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     }
-                    Text(
-                        "기본 검사와 기본 결과, 기본 궁합 확인, 매칭 기회는 계속 무료입니다. 유료 이용 여부가 매칭 순위나 다른 사람의 선택에 영향을 주지 않습니다.",
+                    Text(appText("기본 검사와 기본 결과, 기본 궁합 확인, 매칭 기회는 계속 무료입니다. 유료 이용 여부가 매칭 순위나 다른 사람의 선택에 영향을 주지 않습니다."),
                         color = LoveUi.Muted,
                         fontSize = 12.sp,
                         lineHeight = 19.sp
@@ -216,30 +212,30 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
         if (loading) item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LinearProgressIndicator(Modifier.fillMaxWidth(), color = LoveUi.Rose)
-                Text("이용 가능한 도구를 확인하고 있어요.", color = LoveUi.Muted, fontSize = 11.sp)
+                Text(appText("이용 가능한 도구를 확인하고 있어요."), color = LoveUi.Muted, fontSize = 11.sp)
             }
         }
         if (error != null) item {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(error ?: "", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                    TextButton(onClick = { scope.launch { refresh() } }) { Text("다시 불러오기") }
+                    TextButton(onClick = { scope.launch { refresh() } }) { Text(appText("다시 불러오기")) }
                 }
             }
         }
         if (!loading && error == null && activeSpecs.isEmpty()) item {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("새로운 도구를 준비하고 있어요", color = LoveUi.Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("지금 이용 중인 기본 검사와 관계 기능은 그대로 사용할 수 있습니다.", color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
+                    Text(appText("새로운 도구를 준비하고 있어요"), color = LoveUi.Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("지금 이용 중인 기본 검사와 관계 기능은 그대로 사용할 수 있습니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
                 }
             }
         }
         if (activeSpecs.isNotEmpty()) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("나에게 필요한 관계 도구", color = LoveUi.Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("기능을 살펴보고 필요한 항목을 선택해 보세요.", color = LoveUi.Muted, fontSize = 12.sp)
+                    Text(appText("나에게 필요한 관계 도구"), color = LoveUi.Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("기능을 살펴보고 필요한 항목을 선택해 보세요."), color = LoveUi.Muted, fontSize = 12.sp)
                 }
             }
             item {
@@ -318,7 +314,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                             Text(if (salesReady) "포함 기능" else "제공 예정 기능", color = LoveUi.Ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                             spec.benefits.forEach { benefit ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                                    Text("✓", color = LoveUi.Rose, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                    Text(appText("✓"), color = LoveUi.Rose, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                                     Text(benefit, color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
                                 }
                             }
@@ -339,7 +335,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                                         lineHeight = 15.sp
                                     )
                                 }
-                                Text("상세 보기", color = LoveUi.RoseDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(appText("상세 보기"), color = LoveUi.RoseDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -347,8 +343,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             }
         }
         item {
-            Text(
-                "유료 기능은 기본 경험을 제한하기 위한 것이 아니라, 더 깊은 분석과 관계 성장을 원하는 분을 위한 선택 도구입니다. 실제 판매 전에는 제공 범위, 이용 한도, 결제·환불·구독 해지 조건을 구매 화면에서 명확히 안내합니다.",
+            Text(appText("유료 기능은 기본 경험을 제한하기 위한 것이 아니라, 더 깊은 분석과 관계 성장을 원하는 분을 위한 선택 도구입니다. 실제 판매 전에는 제공 범위, 이용 한도, 결제·환불·구독 해지 조건을 구매 화면에서 명확히 안내합니다."),
                 color = LoveUi.Muted,
                 fontSize = 10.sp,
                 lineHeight = 16.sp
