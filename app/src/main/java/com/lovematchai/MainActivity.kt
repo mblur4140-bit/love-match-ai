@@ -2098,8 +2098,8 @@ private fun ReportInventoryScreen(
 
     LaunchedEffect(connection.accessToken) {
         selectedIndex = -1
-        completedStageCount = loadCompletedCharacterStageCount(context, connection.accessToken)
         val completedCharacterStages = loadCompletedCharacterStages(context, connection.accessToken)
+        completedStageCount = completedCharacterStages.size.coerceIn(0, 15)
         val questProgress = CharacterQuestProgressStore.load(context, connection.accessToken)
         val attributeStageKeys = mapOf(
             "evidence" to listOf("core_1", "core_2", "core_3", "romantic_1", "friendship_1"),
@@ -2864,7 +2864,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
     }
 }
 
-private suspend fun loadCompletedCharacterStageCount(context: Context, accessToken: String): Int {
+private suspend fun loadCompletedCharacterStages(context: Context, accessToken: String): Set<String> {
     val earned = mutableSetOf<String>()
     val core = CoreDnaProgressStore.load(context, accessToken)
     if (core != null && core.questionIds.isNotEmpty() && core.questionIds.all { core.answers[it] != null }) {
@@ -2889,8 +2889,11 @@ private suspend fun loadCompletedCharacterStageCount(context: Context, accessTok
             if (isComplete) earned += "${relationship.name.lowercase()}_${levelIndex + 1}"
         }
     }
-    return earned.size.coerceIn(0, 15)
+    return earned
 }
+
+private suspend fun loadCompletedCharacterStageCount(context: Context, accessToken: String): Int =
+    loadCompletedCharacterStages(context, accessToken).size.coerceIn(0, 15)
 
 private fun characterTitleForStages(count: Int): String = when (count) {
     15 -> "마음의 마스터"
