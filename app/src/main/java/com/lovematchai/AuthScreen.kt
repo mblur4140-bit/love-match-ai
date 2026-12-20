@@ -210,19 +210,29 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var countryCode by remember { mutableStateOf(defaultCountryCode()) }
     var availableSignupCountryCodes by remember { mutableStateOf(emptySet<String>()) }
     var countryAvailabilityLoaded by remember { mutableStateOf(false) }
+    var countryMenuExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(baseUrl, anonKey) {
-        // Korea-first public launch: the client checks only KR and never exposes
-        // future market configuration or country choices to ordinary members.
-        val koreaEnabled = runCatching {
-            val status = SupabaseAuth.countryServiceStatus(baseUrl, anonKey, "KR")
-            status.optBoolean("enabled", false) &&
-                status.optBoolean("signup_enabled", false) &&
-                !status.optBoolean("maintenance_mode", false)
-        }.getOrDefault(false)
-        availableSignupCountryCodes = if (koreaEnabled) setOf("KR") else emptySet()
-        countryCode = "KR"
+        // Only countries explicitly opened by an administrator are discoverable.
+        // With Korea as the sole active market, no country selector is shown.
+        val enabledCountries = runCatching {
+            coroutineScope {
+                supportedCountryOptions.map { (code, _) ->
+                    async(Dispatchers.IO) {
+                        val status = runCatching {
+                            SupabaseAuth.countryServiceStatus(baseUrl, anonKey, code)
+                        }.getOrNull()
+                        code to (status?.optBoolean("enabled", false) == true &&
+                            status.optBoolean("signup_enabled", false) &&
+                            !status.optBoolean("maintenance_mode", false))
+                    }
+                }.awaitAll().filter { it.second }.map { it.first }.toSet()
+            }
+        }.getOrDefault(emptySet())
+        availableSignupCountryCodes = enabledCountries
         countryAvailabilityLoaded = true
-        AppLanguage.setCountry("KR")
+        countryCode = if ("KR" in enabledCountries) "KR"
+            else supportedCountryOptions.firstOrNull { it.first in enabledCountries }?.first ?: "KR"
+        AppLanguage.setCountry(countryCode)
     }
     var countryMenuExpanded by remember { mutableStateOf(false) }
     var accessToken by remember { mutableStateOf<String?>(null) }
@@ -400,12 +410,21 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) })
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
-            if (mode == "signup" && !countryAvailabilityLoaded) {
-                Text(
-                    appText("안전한 가입 환경을 확인하고 있어요."),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
+            if (mode == "signup" && countryAvailabilityLoaded && availableSignupCountryCodes.size > 1) {
+                Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Box {
+                    OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(countryDisplayName(countryCode))
+                    }
+                    DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
+                        supportedCountryOptions.filter { it.first in availableSignupCountryCodes }.forEach { (code, _) ->
+                            DropdownMenuItem(
+                                text = { Text(countryDisplayName(code)) },
+                                onClick = { countryCode = code; AppLanguage.setCountry(code); countryMenuExpanded = false }
+                            )
+                        }
+                    }
+                }
             }
             if (mode == "signup") {
                 OutlinedTextField(
