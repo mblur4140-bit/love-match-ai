@@ -615,7 +615,7 @@ internal fun RelationshipNetworkPanel(
                                 }
                                 if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) &&
                                     relationshipNbtiAnswers.isNotEmpty() && item.context == snapshotContext && myShareAccepted &&
-                                    sharedAnswers.length() > 0) {
+                                    item.summary.optInt("level", 0) == relationshipNbtiLevel && sharedAnswers.length() > 0) {
                                     val jointReport = runCatching {
                                         buildJointNbtiReport(
                                             context = when (item.context) {
