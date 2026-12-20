@@ -48,8 +48,8 @@ private object AnnouncementApi {
 
 @Composable
 internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    val rose = Color(0xFFCF7897)
-    val ink = Color(0xFF514653)
+    val rose = MaterialTheme.colorScheme.primary
+    val ink = MaterialTheme.colorScheme.onBackground
     var notices by remember { mutableStateOf(JSONArray()) }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -81,12 +81,10 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("LOVE MATCH AI  ·  LETTER", color = rose, fontWeight = FontWeight.ExtraBold)
-            Text(if (selected == null) "공지사항" else "소식 자세히 보기", color = ink, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-            Text(if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.", color = ink.copy(alpha = .7f))
+            LoveScreenHeading("LOVE LETTER", if (selected == null) "공지사항" else "소식 자세히 보기", if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.")
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(16.dp)) {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(if (unread > 0) "읽지 않은 공지 ${unread}개" else "모든 공지를 확인했어요 ✨", color = rose, fontWeight = FontWeight.Bold)
                     TextButton(onClick = { load() }, enabled = !busy) { Text("새로고침") }
@@ -120,7 +118,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                         }
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            if (isUnread) Surface(color = Color(0xFFFFEAF1), shape = RoundedCornerShape(30.dp)) {
+                            if (isUnread) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(30.dp)) {
                                 Text("NEW", Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelSmall)
                             }
                         }
