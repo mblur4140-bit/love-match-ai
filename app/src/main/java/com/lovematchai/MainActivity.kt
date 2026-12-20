@@ -1105,7 +1105,7 @@ private fun CompatibilityScreen(
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        item { RelationshipNetworkPanel(connection, selfReport) }
+        item { RelationshipNetworkPanel(connection, selfReport, contextCompatibility, relationshipContext) }
         item {
             Text("MY RELATIONSHIP NETWORK", color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.1.sp)
             Text("나와 주변 사람의 관계를\n더 깊이 이해하는 공간", fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
