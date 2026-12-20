@@ -33,6 +33,7 @@ import coil.compose.rememberAsyncImagePainter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -924,12 +925,23 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text(appText("LOVE DNA 검사"), color = Rose, fontWeight = FontWeight.Bold)
-            Text(appText("나의 사랑 방식은\n어떤 모습일까요?"), fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-            Text(appText("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다."),
-                color = LoveUi.MutedSoft, lineHeight = 21.sp)
-            Text(appText("총 384개 질문 풀에서 이전에 받은 문항은 제외하고, 영역별 균형을 맞춰 새 질문을 출제해요."),
-                color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
+            LoveScreenHeading(
+                eyebrow = appText("나를 알아가는 첫걸음"),
+                title = appText("나의 사랑 방식은\n어떤 모습일까요?"),
+                description = appText("관계 속에서 자연스럽게 드러나는 나의 마음과 소통 방식을 발견해 보세요.")
+            )
+            Surface(
+                color = LoveUi.Lavender,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Icon(Icons.Rounded.Insights, contentDescription = null, tint = LoveUi.LavenderAccent)
+                    Text(appText("이전 질문은 되도록 반복하지 않고, 영역별 균형을 고려해 새 문항을 준비합니다."),
+                        color = LoveUi.LavenderInk, fontSize = 12.sp, lineHeight = 18.sp)
+                }
+            }
         }
         if (!started && !showReport) {
             item {
@@ -990,23 +1002,47 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         Text(appText("${index + 1}. ${question.prompt}"), modifier = Modifier.padding(horizontal = 4.dp), fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
                         Text(appText(question.context), color = LoveUi.MutedSoft, fontSize = 13.sp, lineHeight = 19.sp)
                         Text(appText("평소의 나와 가까운 쪽을 선택해 주세요."), color = LoveUi.MutedStrong, fontSize = 12.sp)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(appText("나와 가까운 정도를 선택해 주세요"), color = LoveUi.Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             (1..5).forEach { value ->
                                 val label = when (value) {
-                                    1 -> "매우\n왼쪽"
-                                    2 -> "왼쪽"
-                                    3 -> "중간"
-                                    4 -> "오른쪽"
-                                    else -> "매우\n오른쪽"
+                                    1 -> appText("매우\n왼쪽")
+                                    2 -> appText("왼쪽")
+                                    3 -> appText("중간")
+                                    4 -> appText("오른쪽")
+                                    else -> appText("매우\n오른쪽")
                                 }
-                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    RadioButton(selected = selected == value, onClick = { answers[question.id] = value })
+                                val isSelected = selected == value
+                                Column(
+                                    Modifier.weight(1f).clickable { answers[question.id] = value }.padding(vertical = 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
+                                    Surface(
+                                        modifier = Modifier.size(44.dp),
+                                        shape = RoundedCornerShape(15.dp),
+                                        color = if (isSelected) LoveUi.Rose else LoveUi.SurfaceSoft,
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            width = if (isSelected) 0.dp else 1.dp,
+                                            color = if (isSelected) LoveUi.Rose else LoveUi.Outline
+                                        ),
+                                        shadowElevation = if (isSelected) 3.dp else 0.dp
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(value.toString(), color = if (isSelected) Color.White else LoveUi.Ink,
+                                                fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                                        }
+                                    }
                                     Text(label, fontSize = 10.sp, lineHeight = 12.sp,
-                                        color = if (selected == value) Rose else LoveUi.MutedStrong,
+                                        color = if (isSelected) LoveUi.RoseDark else LoveUi.Muted,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 }
                             }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(appText("← 전혀 그렇지 않아요"), color = LoveUi.MutedSoft, fontSize = 10.sp)
+                            Text(appText("매우 그래요 →"), color = LoveUi.MutedSoft, fontSize = 10.sp)
                         }
                         HorizontalDivider(color = LoveUi.SurfaceTint)
                         Text(appText("① ${question.leftChoice}"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
