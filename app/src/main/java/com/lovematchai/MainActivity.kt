@@ -1378,7 +1378,10 @@ private fun CompatibilityScreen(
                 compatibilityReport = contextCompatibility,
                 relationshipContext = relationshipContext,
                 relationshipNbtiType = if (showResult && answers.size == selectedNbtiQuestions.size) self.type else null,
-                relationshipNbtiLevel = nbtiLevel + 1
+                relationshipNbtiLevel = nbtiLevel + 1,
+                relationshipNbtiAnswers = if (showResult && answers.size == selectedNbtiQuestions.size) selectedNbtiQuestions.mapNotNull { q ->
+                    answers[q.id]?.let { value -> SharedNbtiAnswer(q.id, q.axis, q.prompt, q.leftLabel, q.rightLabel, value) }
+                } else emptyList()
             )
         }
         item {
