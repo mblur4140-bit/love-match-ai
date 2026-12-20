@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.sp
 
 /** Shared semantic palette. Screens should use these tokens or MaterialTheme, never invent local palettes. */
 internal object LoveUi {
-    val Rose = Color(0xFFC6537B)
-    val RoseDark = Color(0xFF963B60)
-    val RoseAccent = Color(0xFFB85F80)
+    val Rose = Color(0xFFA8456C)
+    val RoseDark = Color(0xFF7E2D4D)
+    val RoseAccent = Color(0xFFA54B70)
     val RoseSoft = Color(0xFFFBE8EF)
     val Lavender = Color(0xFFECE7F7)
     val LavenderInk = Color(0xFF51436D)
