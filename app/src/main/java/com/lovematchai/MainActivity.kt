@@ -996,7 +996,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     progress = { (index + if (selected > 0) 1 else 0).toFloat() / questions.size.toFloat() },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         QuestionIllustration(index)
                         Text(appText("${index + 1}. ${question.prompt}"), modifier = Modifier.padding(horizontal = 4.dp), fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
@@ -1761,7 +1761,7 @@ private fun CompatibilityScreen(
             }
             if (observedMatch == null && validPartner && analysis != null) {
                 item {
-                    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(appText("${self.type} × ${partner}"), color = Rose, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                             Text(appText(analysis.summary), color = Ink, lineHeight = 22.sp)
@@ -1975,9 +1975,15 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
     val depthLabel = when { selfReport == null -> "아직 검사 전"; selfReport.totalCount >= 96 -> "딥 레벨"; selfReport.totalCount >= 48 -> "스탠더드 레벨"; else -> "라이트 레벨" }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Text(appText("MY LOVE JOURNEY"), color = Rose, fontWeight = FontWeight.Bold); Text(appText("나의 성장 공간 ✨"), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(appText("나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다."), color = LoveUi.MutedSoft) }
         item {
-            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
+            LoveScreenHeading(
+                eyebrow = appText("MY LOVE JOURNEY"),
+                title = appText("나의 성장 공간"),
+                description = appText("나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다.")
+            )
+        }
+        item {
+            Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(appText("나의 성장 레벨"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
