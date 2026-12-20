@@ -1518,6 +1518,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
     var showAccountDeletionDialog by remember { mutableStateOf(false) }
     var accountDeletionBusy by remember { mutableStateOf(false) }
     var accountDeletionMessage by remember { mutableStateOf("") }
+    var accountDeletionPassword by remember { mutableStateOf("") }
     val accountDeletionScope = rememberCoroutineScope()
 
     var profileLoaded by remember { mutableStateOf(false) }
@@ -1725,7 +1726,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
             Text("LOVE MATCH AI 회원 탈퇴를 진행하면 로그인 계정과 계정에 연결된 서비스 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
             OutlinedButton(
                 onClick = { showAccountDeletionDialog = true },
-                enabled = !accountDeletionBusy,
+                enabled = !accountDeletionBusy && accountDeletionPassword.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB3264B))
             ) { Text(if (accountDeletionBusy) "계정 삭제 처리 중…" else "회원 탈퇴 · 계정 영구 삭제") }
@@ -1735,7 +1736,17 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                     onDismissRequest = { if (!accountDeletionBusy) showAccountDeletionDialog = false },
                     title = { Text("정말 탈퇴하시겠어요?") },
                     text = {
-                        Text("회원 계정과 계정에 연결된 프로필, 검사 이력, 매칭 및 메시지 등 데이터가 삭제됩니다. 일부 보안·법적 의무가 있는 거래 또는 신고 기록은 관련 정책에 따라 별도 보관될 수 있습니다. 삭제가 완료되면 다시 복구할 수 없습니다.")
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("회원 계정과 계정에 연결된 프로필, 검사 이력, 매칭 및 메시지 등 데이터가 삭제됩니다. 일부 보안·법적 의무가 있는 거래 또는 신고 기록은 관련 정책에 따라 별도 보관될 수 있습니다. 삭제가 완료되면 다시 복구할 수 없습니다.")
+                            OutlinedTextField(
+                                value = accountDeletionPassword,
+                                onValueChange = { accountDeletionPassword = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                label = { Text("본인 확인을 위해 비밀번호 입력") },
+                                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                            )
+                        }
                     },
                     confirmButton = {
                         TextButton(
@@ -1745,8 +1756,9 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                                 accountDeletionMessage = ""
                                 accountDeletionScope.launch {
                                     try {
-                                        val result = CloudProfileApi.deleteMyAccount(connection)
+                                        val result = CloudProfileApi.deleteMyAccount(connection, accountDeletionPassword)
                                         context.profileDataStore.edit { it.clear() }
+                                        accountDeletionPassword = ""
                                         accountDeletionMessage = if (result.optBoolean("cleanup_required")) {
                                             "계정은 삭제됐지만 사진 정리 확인이 필요합니다. 고객센터에 문의해 주세요."
                                         } else "회원 탈퇴가 완료됐습니다."
