@@ -585,6 +585,23 @@ private val english = mapOf(
     "서버 포인트 잔액을 다시 확인했습니다." to "Your server points balance has been checked again.",
     "포인트 확인에 실패했습니다." to "We couldn't verify your points.",
     "확인하고 잔액 새로고침" to "Check and refresh balance"
+,
+    "약속이 바뀐 순간" to "When plans change",
+    "기다림이 길어진 순간" to "When waiting takes longer",
+    "말없이 곁을 살피는 순간" to "Quietly checking in",
+    "함께와 혼자 사이의 균형" to "Balancing togetherness and time alone",
+    "오해를 풀어가는 순간" to "Working through a misunderstanding",
+    "각자의 친구를 만나는 날" to "Meeting each other's friends",
+    "기대와 표현이 만나는 날" to "When expectations meet expression",
+    "예상 밖의 여행" to "An unexpected trip",
+    "우리의 미래를 이야기할 때" to "Talking about our future",
+    "서로의 세계를 소개하는 날" to "Sharing our worlds",
+    "힘든 마음을 돌보는 순간" to "Caring for a difficult feeling",
+    "나도 위로가 필요한 날" to "When I need comfort, too",
+    "서로의 속도를 맞추는 순간" to "Finding a pace that works for both",
+    "다른 생각을 마주한 순간" to "Facing different opinions",
+    "사과 뒤에 남은 마음" to "What remains after an apology",
+    "평범한 저녁의 행복" to "The joy of an ordinary evening",
 
 )
 
