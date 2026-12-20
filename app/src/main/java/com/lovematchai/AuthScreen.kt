@@ -33,6 +33,10 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
+import java.util.Calendar
+import java.util.Date
+import java.util.TimeZone
+import java.text.SimpleDateFormat
 
 
 private val supportedCountryOptions = listOf(
@@ -46,6 +50,10 @@ private val supportedCountryOptions = listOf(
 )
 
 private fun defaultCountryCode(): String = "KR"
+
+private fun birthDateIso(utcMillis: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+    timeZone = TimeZone.getTimeZone("UTC")
+}.format(Date(utcMillis))
 
 private fun localeTagForCountry(countryCode: String): String = when (countryCode.uppercase()) {
     "US" -> "en-US"
@@ -157,13 +165,14 @@ private object SupabaseAuth {
         }
 
     suspend fun signUp(url: String, key: String, email: String, password: String, nickname: String,
-                       referralCode: String, countryCode: String, localeTag: String): JSONObject =
+                       referralCode: String, countryCode: String, localeTag: String, birthDate: String): JSONObject =
         request(url, key, "signup",
             JSONObject().put("email", email.trim()).put("password", password)
                 .put("data", JSONObject().put("nickname", nickname.trim())
                     .put("referral_code", referralCode.uppercase().takeIf { it.matches(Regex("[A-Z0-9]{8,16}")) } ?: "")
                     .put("country_code", countryCode.uppercase())
-                    .put("locale_tag", localeTag)))
+                    .put("locale_tag", localeTag)
+                    .put("birth_date", birthDate)))
 
     suspend fun refresh(url: String, key: String, refreshToken: String): AuthSession {
         val json = request(url, key, "token?grant_type=refresh_token", JSONObject().put("refresh_token", refreshToken))
@@ -174,6 +183,39 @@ private object SupabaseAuth {
 
     suspend fun resetPassword(url: String, key: String, email: String): JSONObject =
         request(url, key, "recover", JSONObject().put("email", email.trim()))
+
+    suspend fun ageStatus(connection: SupabaseConnection): JSONObject = withContext(Dispatchers.IO) {
+        val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/get_my_age_status").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; connectTimeout = 12000; readTimeout = 12000; doOutput = true
+            setRequestProperty("apikey", connection.anonKey)
+            setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+            setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            http.outputStream.use { it.write("{}".toByteArray(Charsets.UTF_8)) }
+            val code = http.responseCode
+            val body = (if (code in 200..299) http.inputStream else http.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IllegalStateException("연령 정보를 확인하지 못했습니다. ($code)")
+            JSONObject(body)
+        } finally { http.disconnect() }
+    }
+
+    suspend fun setBirthDate(connection: SupabaseConnection, birthDate: String) = withContext(Dispatchers.IO) {
+        val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/set_my_birth_date").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; connectTimeout = 12000; readTimeout = 12000; doOutput = true
+            setRequestProperty("apikey", connection.anonKey)
+            setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+            setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            http.outputStream.use { it.write(JSONObject().put("p_birth_date", birthDate).toString().toByteArray(Charsets.UTF_8)) }
+            val code = http.responseCode
+            if (code !in 200..299) {
+                val body = http.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                throw IllegalStateException(if (body.contains("birth_date_already_set")) "생년월일이 이미 등록되어 있습니다. 변경이 필요하면 고객센터에 문의해 주세요." else "생년월일을 저장하지 못했습니다. 입력을 확인해 주세요.")
+            }
+        } finally { http.disconnect() }
+    }
 
     suspend fun revokeSession(url: String, key: String, accessToken: String) =
         withContext(Dispatchers.IO) {
@@ -211,6 +253,13 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var availableSignupCountryCodes by remember { mutableStateOf(emptySet<String>()) }
     var countryAvailabilityLoaded by remember { mutableStateOf(false) }
     var countryMenuExpanded by remember { mutableStateOf(false) }
+    var birthDateMillis by remember { mutableStateOf<Long?>(null) }
+    var birthDatePickerOpen by remember { mutableStateOf(false) }
+    val birthDatePickerState = rememberDatePickerState(yearRange = 1900..Calendar.getInstance().get(Calendar.YEAR))
+    var needsBirthDate by remember { mutableStateOf(false) }
+    var ageGateDateMillis by remember { mutableStateOf<Long?>(null) }
+    var ageGatePickerOpen by remember { mutableStateOf(false) }
+    val ageGatePickerState = rememberDatePickerState(yearRange = 1900..Calendar.getInstance().get(Calendar.YEAR))
     LaunchedEffect(baseUrl, anonKey) {
         // Only countries explicitly opened by an administrator are discoverable.
         // With Korea as the sole active market, no country selector is shown.
@@ -305,6 +354,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         if (!activeToken.isNullOrBlank()) {
             val connection = SupabaseConnection(baseUrl, anonKey, activeToken)
             val countrySettings = runCatching { CloudProfileApi.countryServiceSettings(connection) }.getOrNull()
+            val ageStatus = runCatching { SupabaseAuth.ageStatus(connection) }.getOrNull()
+            needsBirthDate = ageStatus?.optBoolean("birth_date_set", false) != true
+            val romanticAgeEligible = ageStatus?.optBoolean("romantic_eligible", false) == true
             countryServiceAvailable = countrySettings?.let {
                 it.optBoolean("enabled", false) && !it.optBoolean("maintenance_mode", false)
             } == true
@@ -312,7 +364,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 countryServiceAvailable && countrySettings?.optBoolean("ads_enabled", false) == true
             )
             AppFeatureFlags.updateCountryRomanticDiscoveryEnabled(
-                countryServiceAvailable && countrySettings?.optBoolean("romantic_discovery_enabled", false) == true
+                countryServiceAvailable && countrySettings?.optBoolean("romantic_discovery_enabled", false) == true && romanticAgeEligible
             )
             AppFeatureFlags.updateCountryPaidServicesEnabled(
                 countryServiceAvailable && countrySettings?.optBoolean("paid_services_enabled", false) == true
@@ -357,7 +409,49 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     if (loading) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     } else if (!accessToken.isNullOrBlank()) {
-        content(email, SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty()), ::signOut)
+        val connection = SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty())
+        Box(Modifier.fillMaxSize()) {
+            content(email, connection, ::signOut)
+            if (needsBirthDate) {
+                AlertDialog(
+                    onDismissRequest = { },
+                    title = { Text(appText("생년월일을 등록해 주세요")) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(appText("안전한 연령별 서비스 제공을 위해 생년월일이 필요합니다. 생년월일은 공개 프로필에 표시되지 않습니다."))
+                            OutlinedButton(onClick = { ageGatePickerOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text(ageGateDateMillis?.let { birthDateIso(it) } ?: appText("생년월일 선택"))
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(enabled = ageGateDateMillis != null && !busy, onClick = {
+                            val selected = ageGateDateMillis ?: return@TextButton
+                            busy = true
+                            scope.launch {
+                                try {
+                                    SupabaseAuth.setBirthDate(connection, birthDateIso(selected))
+                                    val updated = SupabaseAuth.ageStatus(connection)
+                                    needsBirthDate = !updated.optBoolean("birth_date_set", false)
+                                    AppFeatureFlags.updateCountryRomanticDiscoveryEnabled(
+                                        countryServiceAvailable && updated.optBoolean("romantic_eligible", false)
+                                    )
+                                } catch (error: Exception) {
+                                    message = error.message ?: appText("생년월일을 저장하지 못했습니다.")
+                                } finally { busy = false }
+                            }
+                        }) { Text(appText("저장하고 계속하기")) }
+                    }
+                )
+            }
+            if (ageGatePickerOpen) {
+                DatePickerDialog(
+                    onDismissRequest = { ageGatePickerOpen = false },
+                    confirmButton = { TextButton(onClick = { ageGateDateMillis = ageGatePickerState.selectedDateMillis; ageGatePickerOpen = false }) { Text(appText("확인")) } },
+                    dismissButton = { TextButton(onClick = { ageGatePickerOpen = false }) { Text(appText("취소")) } }
+                ) { DatePicker(state = ageGatePickerState, showModeToggle = false) }
+            }
+        }
     } else {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
@@ -409,6 +503,13 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) })
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
+            if (mode == "signup") {
+                OutlinedButton(onClick = { birthDatePickerOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(birthDateMillis?.let { birthDateIso(it) } ?: appText("생년월일 선택"))
+                }
+                Text(appText("생년월일은 공개되지 않습니다. 만 18세 미만 회원은 연인 찾기 기능을 이용할 수 없으며, 다른 관계·자기이해 기능은 이용할 수 있습니다."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (mode == "signup" && countryAvailabilityLoaded && availableSignupCountryCodes.any { it != "KR" }) {
                 Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Box {
@@ -437,12 +538,21 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             }
             OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("이메일")) })
             if (mode != "reset") OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(), label = { Text(appText("비밀번호 (8자 이상)")) })
+            if (birthDatePickerOpen) {
+                DatePickerDialog(
+                    onDismissRequest = { birthDatePickerOpen = false },
+                    confirmButton = { TextButton(onClick = { birthDateMillis = birthDatePickerState.selectedDateMillis; birthDatePickerOpen = false }) { Text(appText("확인")) } },
+                    dismissButton = { TextButton(onClick = { birthDatePickerOpen = false }) { Text(appText("취소")) } }
+                ) { DatePicker(state = birthDatePickerState, showModeToggle = false) }
+            }
             Button(
                 onClick = {
                     if (!email.contains("@")) {
                         message = "올바른 이메일 주소를 입력해 주세요."
                     } else if (mode != "reset" && password.length < 8) {
                         message = "비밀번호는 8자 이상 입력해 주세요."
+                    } else if (mode == "signup" && birthDateMillis == null) {
+                        message = appText("회원가입을 위해 생년월일을 선택해 주세요.")
                     } else if (mode == "signup" && nickname.isBlank()) {
                         message = "사용할 닉네임을 입력해 주세요."
                     } else {
@@ -461,7 +571,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                         }
                                         val selectedLocale = countryStatus.optString("locale_tag").ifBlank { localeTagForCountry(countryCode) }
                                         val result = SupabaseAuth.signUp(baseUrl, anonKey, email, password, nickname,
-                                            referralCode, countryCode, selectedLocale)
+                                            referralCode, countryCode, selectedLocale, birthDateIso(birthDateMillis!!))
                                         ReferralInstallTracker.clearPendingCode(context)
                                         val token = result.optString("access_token")
                                         if (token.isNotBlank()) {
