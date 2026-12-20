@@ -210,3 +210,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Strengthened the LOVE DNA card heading and aligned the relationship-coaching heading scale with the profile hierarchy.
 - No account, assessment, wallet, or matching behavior changed.
 - Verification: source and review log updated; latest CI pending. Earlier intermediate navigation build reported missing callback arguments on a fallback profile route; that route was corrected in a subsequent commit. The newest head must pass before considering this change verified.
+
+
+## 2026-12-20 · Home brand emblem refinement
+
+- Replaced the two loosely placed hero decorations with one compact, softly surfaced heart-and-star emblem. This makes the first-screen brand mark feel intentional while preserving the existing pastel palette and content.
+- Reduced the hero text column slightly to reserve breathing room for the emblem on narrow devices.
+- No navigation, feature-flag, account, or assessment behavior changed.
+- Verification: source and review log updated; CI for this exact commit is pending. Narrow-device visual inspection still requires a real emulator/device pass.
