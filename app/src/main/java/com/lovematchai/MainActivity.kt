@@ -2200,146 +2200,165 @@ private fun ReportInventoryScreen(
     onOpenRelationship: (RelationshipContext) -> Unit
 ) {
     val context = LocalContext.current
-    var previewTitle by remember { mutableStateOf<String?>(null) }
-    var previewDescription by remember { mutableStateOf("") }
+    var selectedIndex by remember { mutableIntStateOf(-1) }
     var reports by remember { mutableStateOf<List<Triple<String, String, () -> Unit>>>(emptyList()) }
 
     LaunchedEffect(connection.accessToken) {
+        selectedIndex = -1
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
         val core = CoreDnaProgressStore.load(context, connection.accessToken)
         if (core != null && core.showReport && core.questionIds.isNotEmpty() &&
             core.questionIds.all { core.answers[it] != null }) {
-            found += Triple(
-                "CORE DNA · 나의 본질",
-                "나의 기본 성향과 생각·감정·행동을 살펴본 핵심 리포트",
-                onOpenCore
-            )
+            found += Triple("CORE DNA · 나의 본질", "나의 기본 성향과 생각·감정·행동을 살펴본 핵심 리포트", onOpenCore)
         }
         RelationshipContext.values().forEach { relationship ->
             for (level in 0..2) {
-                val saved = RelationshipNbtiProgressStore.load(
-                    context, connection.accessToken, relationship, level
-                ) ?: continue
+                val saved = RelationshipNbtiProgressStore.load(context, connection.accessToken, relationship, level)
+                    ?: continue
                 val expected = RelationshipNbtiQuestionBank.questionsForLevel(level)
-                if (saved.showResult && saved.questionIds.size == expected &&
-                    saved.questionIds.all { saved.answers[it] != null }) {
-                    found += Triple(
-                        "${relationship.label} NBTI · LEVEL ${level + 1}",
+                if (saved.showResult && saved.questionIds.size == expected && saved.questionIds.all { saved.answers[it] != null }) {
+                    found += Triple("${relationship.label} NBTI · LEVEL ${level + 1}",
                         "${relationship.label} 관계에서 발견한 나의 성향 리포트",
-                        { onOpenRelationship(relationship) }
-                    )
+                        { onOpenRelationship(relationship) })
                 }
             }
         }
         reports = found
     }
 
+    val selected = reports.getOrNull(selectedIndex)
     Column(
         modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFECE7F7), Color(0xFFFFF0E7), Color(0xFFFFF8EE))))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .background(Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7))))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(23.dp),
+            border = BorderStroke(1.dp, Color(0xFFB99B70)),
             colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(17.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(13.dp)
-            ) {
+            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(54.dp).background(Color(0xFF51436D), RoundedCornerShape(17.dp)),
+                    Modifier.size(58.dp).background(Color(0xFF59486F), RoundedCornerShape(18.dp))
+                        .border(1.dp, Color(0xFFD0AE78), RoundedCornerShape(18.dp)),
                     contentAlignment = Alignment.Center
-                ) { Text("🎒", fontSize = 29.sp) }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("MY REPORT INVENTORY", color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text("나의 발견을 보관하는 가방", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("완료한 검사 리포트가 두루마리로 차곡차곡 쌓여요.", color = Color(0xFFE1D8EB), fontSize = 12.sp)
+                ) { Text("🎒", fontSize = 32.sp) }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("ADVENTURER'S BAG", color = Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+                    Text("추억의 기록 보관함", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("검사로 발견한 나의 이야기를 수집하세요", color = Color(0xFFD8CEE5), fontSize = 11.sp)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("COLLECTION", color = Color(0xFFCFB98F), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Text("${reports.size}/15", color = Color(0xFFFFE3B5), fontSize = 17.sp, fontWeight = FontWeight.Black)
                 }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("📜  보관된 리포트", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            Text("✦  소중한 두루마리", color = Color(0xFFFFE8C8), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
-            Text("${reports.size}개", color = LoveUi.MutedStrong, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("터치하여 선택", color = Color(0xFFD8CEE5), fontSize = 10.sp)
         }
         if (reports.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().weight(1f),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = .92f))
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F0E4))
             ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(25.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    Text("📜", fontSize = 38.sp)
-                    Text("아직 보관된 리포트가 없어요", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                    Text("검사를 완료하면 이곳에 두루마리 리포트가 자동으로 추가됩니다.", color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
+                Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center) {
+                    Text("🗝️", fontSize = 42.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Text("아직 발견한 기록이 없어요", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text("검사를 완료하면 빛나는 두루마리가 이 가방에 들어옵니다.", color = LoveUi.MutedStrong,
+                        fontSize = 12.sp, lineHeight = 19.sp)
+                    Spacer(Modifier.height(18.dp))
+                    Text("빈 보관 칸  ·  15", color = Color(0xFF9C8265), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(9.dp),
-                contentPadding = PaddingValues(bottom = 18.dp)
+                contentPadding = PaddingValues(bottom = 10.dp)
             ) {
-                items(reports.size) { index ->
-                    val item = reports[index]
-                    val selected = previewTitle == item.first
-                    Card(
-                        modifier = Modifier.fillMaxWidth().clickable {
-                            previewTitle = item.first
-                            previewDescription = item.second
-                        },
-                        shape = RoundedCornerShape(17.dp),
-                        border = BorderStroke(1.dp, if (selected) Color(0xFFB78A56) else Color(0xFFD9C7AE)),
-                        colors = CardDefaults.cardColors(containerColor = if (selected) Color(0xFFFFF1D9) else Color(0xFFFFF9EF)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 5.dp else 2.dp)
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                Modifier.width(48.dp).height(58.dp)
-                                    .background(Color(0xFFB98A5B), RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 12.dp, bottomEnd = 12.dp))
-                                    .border(1.dp, Color(0xFF8E633E), RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 12.dp, bottomEnd = 12.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("✦", color = Color(0xFFFFE7B8), fontSize = 18.sp)
-                                    Box(Modifier.width(26.dp).height(2.dp).background(Color(0xFFFFE7B8)))
-                                    Text("📜", fontSize = 17.sp)
+                items((reports.size + 1) / 2) { rowIndex ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        for (columnIndex in 0..1) {
+                            val index = rowIndex * 2 + columnIndex
+                            val item = reports.getOrNull(index)
+                            if (item == null) {
+                                Box(Modifier.weight(1f).height(146.dp).border(
+                                    1.dp, Color(0x667E718C), RoundedCornerShape(16.dp)
+                                ).background(Color(0x1FFFFFFF), RoundedCornerShape(16.dp)))
+                            } else {
+                                val isSelected = selectedIndex == index
+                                val frame = if (item.first.startsWith("CORE")) Color(0xFFE4C17E)
+                                    else if (item.first.contains("LEVEL 3")) Color(0xFFB9A0E8)
+                                    else if (item.first.contains("LEVEL 2")) Color(0xFF9CC9D0)
+                                    else Color(0xFFCDA77A)
+                                Card(
+                                    modifier = Modifier.weight(1f).height(146.dp).clickable {
+                                        selectedIndex = if (isSelected) -1 else index
+                                    },
+                                    shape = RoundedCornerShape(17.dp),
+                                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, frame),
+                                    colors = CardDefaults.cardColors(containerColor = if (isSelected) Color(0xFFFFEAC5) else Color(0xFFF5E9D7)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 8.dp else 3.dp)
+                                ) {
+                                    Column(Modifier.fillMaxSize().padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.SpaceBetween) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically) {
+                                            Text(if (item.first.startsWith("CORE")) "LEGEND" else if (item.first.contains("LEVEL 3")) "EPIC" else "RARE",
+                                                color = Color(0xFF765A3D), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                            Text(if (isSelected) "✦" else "◇", color = Color(0xFF9C744B), fontSize = 13.sp)
+                                        }
+                                        Box(
+                                            Modifier.width(54.dp).height(61.dp)
+                                                .background(Brush.verticalGradient(listOf(Color(0xFFE5C58D), Color(0xFFAA794F))),
+                                                    RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 13.dp, bottomEnd = 13.dp))
+                                                .border(1.dp, Color(0xFF805837), RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 13.dp, bottomEnd = 13.dp)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                                Text("✧", color = Color(0xFFFFF0C8), fontSize = 18.sp)
+                                                Text("📜", fontSize = 23.sp)
+                                                Text("✧", color = Color(0xFFFFF0C8), fontSize = 12.sp)
+                                            }
+                                        }
+                                        Text(item.first, color = Color(0xFF45364A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                                            maxLines = 2, lineHeight = 13.sp)
+                                    }
                                 }
                             }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(item.first, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("검사 완료 · 리포트 보관 중", color = LoveUi.MutedStrong, fontSize = 10.sp)
-                                if (selected) Text(item.second, color = Color(0xFF775A3D), fontSize = 11.sp, lineHeight = 16.sp)
-                            }
-                            Text(if (selected) "⌄" else "›", color = Color(0xFF8D6849), fontSize = 23.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    if (selected) {
-                        Button(
-                            onClick = item.third,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF51436D))
-                        ) { Text("두루마리 펼쳐보기  ›", fontWeight = FontWeight.Bold) }
+                }
+            }
+            if (selected != null) {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, Color(0xFFD9B77E)),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF5E6))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("선택한 기록", color = Color(0xFF987248), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text(selected.first, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(selected.second, color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 16.sp)
+                        }
+                        Button(onClick = selected.third, shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF51436D))) {
+                            Text("펼치기", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
         }
-        Text(
-            "리포트는 현재 사용 중인 기기에 저장된 검사 기록을 기준으로 표시됩니다.",
-            color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 15.sp
-        )
+        Text("이 기기에 저장된 완료 리포트만 표시됩니다.", color = Color(0xFFE0D6E7), fontSize = 9.sp)
     }
 }
 
