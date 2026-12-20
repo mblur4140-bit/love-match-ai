@@ -202,7 +202,7 @@ object LoveDnaEngine {
             val values = related.mapNotNull { question ->
                 answers.firstOrNull { it.questionId == question.id }?.value?.takeIf { it in 1..5 }
             }
-            val enoughEvidence = values.size >= 3
+            val enoughEvidence = values.size >= minOf(3, related.size)
             val percent = if (values.isEmpty()) 50 else ((values.average() - 1.0) * 25).toInt().coerceIn(0, 100)
             val tendency = when {
                 !enoughEvidence -> "답변 더 필요 · 임시 참고"
