@@ -1372,7 +1372,7 @@ private fun CompatibilityScreen(
                     FilterChip(
                         selected = relationshipContext == contextOption,
                         onClick = { relationshipContext = contextOption; nbtiLevel = 0; nbtiCompletedLevel = 0 },
-                        enabled = !nbtiPreparing,
+                        enabled = !nbtiPreparing && observedMatch == null,
                         label = { Text(appText(contextOption.label), fontSize = 11.sp) }
                     )
                 }
