@@ -28,11 +28,14 @@ Audit date: 2026-12-20
 
 ## Korean onboarding: guest and social authentication
 
-- [x] Added a Korean onboarding entry point for anonymous guest sign-in in the Android client. It uses Supabase Auth anonymous signup and stores the returned refreshable session on-device.
-- [ ] Enable Supabase Auth Anonymous Sign-Ins in the project dashboard only after reviewing every authenticated RPC and RLS policy for `is_anonymous`; anonymous users receive the authenticated Postgres role.
-- [ ] Verify guest account creation, session refresh, app restart persistence, logout behavior, and rate-limit/CAPTCHA abuse protection on a real device.
+- [x] Added a Korean onboarding entry point for anonymous guest sign-in in the Android client. It collects date of birth privately because the existing account-creation trigger requires it, then uses Supabase Auth anonymous signup and stores the returned refreshable session on-device.
+- [x] Added and applied migration `20261221053000_require_permanent_account_for_relationship_network.sql`: all 15 relationship-network RPCs now reject anonymous sessions or return no relationship data. Verified with a simulated anonymous JWT in a rolled-back SQL test.
+- [ ] Enable Supabase Auth Anonymous Sign-Ins in the project dashboard only after the remaining app/data paths and RLS policies have been reviewed for `is_anonymous`; anonymous users receive the authenticated Postgres role.
+- [ ] Enable and verify Supabase Auth Anonymous Sign-Ins in the dashboard; this is not yet enabled in the project.
+- [ ] Configure invisible CAPTCHA or Cloudflare Turnstile for anonymous sign-ins, and verify rate limits and abuse protection.
+- [ ] Verify guest account creation, session refresh, app restart persistence, logout behavior, and age-gate behavior on a real device.
 - [ ] Implement and test a safe guest-to-permanent account conversion flow. Supabase identity linking requires manual linking to be enabled; merging a guest into an already-existing account needs explicit ownership checks and conflict handling. Do not promise recovery until this is implemented.
-- [ ] Configure and test Google OAuth provider credentials, Android deep-link callback, redirect allowlist, and account-linking behavior.
+- [ ] Configure and test Google OAuth provider credentials, Android deep-link callback, redirect allowlist, and account-linking behavior. Google OAuth client credentials are not currently configured.
 - [ ] Kakao and Naver are not wired into Supabase Auth yet; evaluate a supported OIDC/custom-auth bridge and configure provider credentials before showing those buttons.
 - [ ] Keep email/password login available as a fallback. Do not show social-provider buttons until each provider is fully configured and tested.
 
