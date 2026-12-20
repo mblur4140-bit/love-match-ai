@@ -188,7 +188,7 @@ object GuessOtherNbtiEngine {
         val summary = if (ambiguous >= 2) {
             "관찰한 모습에서 여러 성향이 함께 보여요. 지금은 하나의 유형보다 상황에 따라 달라지는 모습을 살펴보는 편이 더 정확해요."
         } else {
-            "현재 관찰에서는 $type에 가까운 단서가 상대적으로 많았어요. 다만 이 코드는 확정 결과가 아니라 대화를 위한 임시 가설이에요."
+            "현재 관찰에서는 ${type}에 가까운 단서가 상대적으로 많았어요. 다만 이 코드는 확정 결과가 아니라 대화를 위한 임시 가설이에요."
         }
         return GuessNbtiResult(
             likelyType = type,
