@@ -2446,13 +2446,17 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var claimedCharacterTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var equippedCharacterTitle by remember { mutableStateOf("") }
     var equippedAppearance by remember { mutableStateOf("") }
+    var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showTitlePicker by remember { mutableStateOf(false) }
+    var showAppearancePicker by remember { mutableStateOf(false) }
     LaunchedEffect(connection.accessToken) {
         val saved = context.profileDataStore.data.first()
         val titleKeys = characterTitleStorageKeys(connection.accessToken)
         claimedCharacterTitles = titleKeys?.let { saved[it.first] }.orEmpty()
             .split("|").filter { it.isNotBlank() }.toSet()
         equippedCharacterTitle = titleKeys?.let { saved[it.second] }.orEmpty()
+        claimedAppearances = saved[ClaimedAppearanceKey].orEmpty()
+            .split("|").filter { it.isNotBlank() }.toSet()
         equippedAppearance = saved[EquippedAppearanceKey].orEmpty()
     }
     LaunchedEffect(Unit) {
@@ -2525,6 +2529,62 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     }
                     Text("변경 ›", color = Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
+            }
+        }
+        item {
+            val appearance = CharacterAppearanceRewards.firstOrNull { it.second == equippedAppearance }
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
+                border = BorderStroke(1.dp, Color(0xFFB99B70))) {
+                Row(Modifier.fillMaxWidth().clickable { showAppearancePicker = true }.padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(appearance?.third ?: "✨", fontSize = 29.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("나의 캐릭터 장비", color = Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(appearance?.second ?: "장착한 외형 장식이 없습니다", color = Color.White,
+                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("수집한 외형 ${claimedAppearances.size}개 · 눌러서 옷장 열기", color = Color(0xFFD8CEE5), fontSize = 10.sp)
+                    }
+                    Text("옷장 ›", color = Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
+            }
+        }
+        if (showAppearancePicker) {
+            item {
+                AlertDialog(
+                    onDismissRequest = { showAppearancePicker = false },
+                    containerColor = Color(0xFFFFF3DF),
+                    title = { Text("✨ 캐릭터 옷장", color = Ink, fontWeight = FontWeight.ExtraBold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("획득한 장식을 다시 선택해 캐릭터 외형을 바꿀 수 있어요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
+                            TextButton(onClick = {
+                                equippedAppearance = ""
+                                showAppearancePicker = false
+                                titleScope.launch {
+                                    context.profileDataStore.edit { it[EquippedAppearanceKey] = "" }
+                                }
+                            }) { Text("장식 장착 해제") }
+                            CharacterAppearanceRewards.filter { claimedAppearances.contains(it.second) }
+                                .forEach { (_, name, emoji) ->
+                                    TextButton(onClick = {
+                                        equippedAppearance = name
+                                        showAppearancePicker = false
+                                        titleScope.launch {
+                                            context.profileDataStore.edit { it[EquippedAppearanceKey] = name }
+                                        }
+                                    }) {
+                                        Text("$emoji  $name" + if (equippedAppearance == name) "  ✓ 장착 중" else "  장착")
+                                    }
+                                }
+                            if (claimedAppearances.isEmpty()) {
+                                Text("아직 수집한 장식이 없습니다. 가방에서 레벨 보상을 획득해 보세요.",
+                                    color = LoveUi.MutedStrong, fontSize = 11.sp)
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showAppearancePicker = false }) { Text("닫기") } }
+                )
             }
         }
         if (showTitlePicker) {
