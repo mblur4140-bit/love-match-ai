@@ -167,3 +167,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Regular member sign-out uses a concise confirmation.
 - This is a preventive UX safeguard, not a backup or data migration feature. It does not guarantee recovery after sign-out.
 - Validation: CI pending for commit `1bcef32`; manual Android device testing required.
+
+
+## 2026-12-20 · Relationship NBTI account-switch isolation
+
+- Source review found that the relationship NBTI restore effect was keyed only by relationship type and level, not by the authenticated account token. If the active account changed while the screen remained composed, the previous account's in-memory answers/questions could remain visible and could be saved under the new account namespace.
+- Updated the restore effect to run on account-token changes, clear prior account's relationship answers and transient partner-comparison state, and load the checkpoint for the new account.
+- Added an account-specific restore gate: the save effect is allowed only after the matching account token has completed its restore attempt. This prevents a stale in-memory checkpoint from being written to the new account before its own data is loaded.
+- Scope: this protects in-memory relationship NBTI screen state and local encrypted checkpoint routing. It does not merge accounts or provide cloud backup.
+- Verification: source change committed; CI pending. Manual device test must keep the relationship screen open while switching from account A to account B, confirm A's answers disappear, confirm B's checkpoint loads (or a fresh test starts), then switch back and confirm A's checkpoint remains intact.
