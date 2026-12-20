@@ -42,7 +42,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             }}
         } else items(RelationshipQuestBook.quests.filter{realm=="all"||it.realm==realm}){quest->
             val done=quest.id in progress.completedQuestIds
-            Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=-1},color=Color(0xFF2B3F51),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)Color(0xFF8BBF8D)else Color(0xFFB99B70))){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if(done)"📜"else"✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("\${quest.label} · \${quest.title}",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("\${quest.attributeLabel} · \${if(done)"완료"else"새 이야기"}",color=Color(0xFFD4E2D7),fontSize=10.sp)};Text(if(done)"완료 ✓"else"탐험 ›",color=Color(0xFFFFD99C),fontSize=11.sp)}}
+            Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=-1},color=Color(0xFF2B3F51),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)Color(0xFF8BBF8D)else Color(0xFFB99B70))){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("\${quest.label} · \${quest.title}",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("\${quest.attributeLabel} · \${if (done) "완료" else "새 이야기"}",color=Color(0xFFD4E2D7),fontSize=10.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=Color(0xFFFFD99C),fontSize=11.sp)}}
         }
         item{OutlinedButton(onClick=onGuessOther,modifier=Modifier.fillMaxWidth()){Text("다른 사람의 NBTI 추측 검사",color=Color(0xFFFFE4B0))}}
     }
