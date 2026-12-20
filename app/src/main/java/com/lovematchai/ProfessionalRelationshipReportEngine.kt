@@ -75,7 +75,7 @@ object ProfessionalRelationshipReportEngine {
             headline = contextTitle,
             overview = "${compatibility.summary} 두 사람의 실제 LOVE DNA 응답에서 확인된 경향을 비교한 결과입니다.",
             confidence = coverage,
-            sections = sections,
+            sections = listOf(profileSection) + sections,
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = listOf(coach.nextConversation, coach.firstRequest, coach.secondRequest),
@@ -178,6 +178,14 @@ object ProfessionalAssessmentReportEngine {
             )
         }
         val ranked = report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
+        val stronglyTilted = ranked.filter { kotlin.math.abs(it.rightPercent - 50) >= 20 }
+        val balanced = ranked.filter { kotlin.math.abs(it.rightPercent - 50) <= 10 }
+        val profileSection = ProfessionalReportSection(
+            title = "영역 간 패턴과 해석",
+            finding = "16개 핵심 영역 중 ${stronglyTilted.size}개에서 한쪽 선호가 비교적 뚜렷했고, ${balanced.size}개는 양쪽을 비교적 균형 있게 선택했어요. 서로 다른 영역의 점수 차이는 모순이 아니라 관계 주제마다 편안한 방식이 다를 수 있음을 보여주는 단서입니다.",
+            evidence = "전체 응답 ${report.answeredCount}/${report.totalCount}개 · 직접 측정된 세부 요소 ${measuredFacets}/${totalFacets}개 · 영역별 점수는 각 영역 문항의 자기보고 응답으로 계산했습니다.",
+            practicalGuidance = "한 가지 유형으로 자신을 규정하기보다, 선호가 뚜렷한 영역에서는 그 필요를 구체적으로 표현하고 균형적인 영역에서는 상황에 맞춰 선택할 여지를 남겨보세요."
+        )
         val strengths = ranked.take(4).map { "${it.dimension.title}: ${it.insight}" }
         val adjustments = ranked.take(4).map { "${it.dimension.title}: ${it.possibleNeed}" }
         val confidence = when {
@@ -226,11 +234,19 @@ object ProfessionalAssessmentReportEngine {
             ProfessionalReportSection(
                 title = "${knowledge.domain} · ${knowledge.title}",
                 finding = knowledge.explanation,
-                evidence = "검사에서 관찰된 패턴을 이해하기 위한 교육 자료입니다. 개인의 심리 상태를 진단하는 근거는 아닙니다. 관련성: ${knowledge.relevance}",
+                evidence = "검사에서 관찰된 패턴을 이해하기 위한 교육 자료입니다. 개인의 심리 상태를 진단하는 근거는 아닙니다. 관련성: ${knowledge.relevance}. 참고 이론: ${knowledge.sourceNotes.joinToString("; ")}",
                 practicalGuidance = knowledge.practice
             )
         }
         val lowCoverage = nuance.axes.count { it.pattern == "응답 더 필요" }
+        val consistencySection = ProfessionalReportSection(
+            title = "응답 일관성과 상황별 변화",
+            finding = nuance.overallExplanation,
+            evidence = nuance.axes.joinToString(" · ") { axis ->
+                "${axis.axisLabel}: ${axis.answeredCount}개 응답, 방향 일관성 ${axis.directionalConsistencyPercent}%, ${axis.pattern}"
+            },
+            practicalGuidance = nuance.reflectionPrompt
+        )
         val confidence = when {
             lowCoverage == 0 && nuance.axes.all { it.answeredCount >= 8 } -> "네 축 모두 분석 가능한 응답 확보 · 축별 실제 응답 수와 일관성 반영"
             lowCoverage == 0 -> "기본 응답 확보 · 상황별 차이와 혼합 패턴을 함께 고려"
@@ -241,7 +257,7 @@ object ProfessionalAssessmentReportEngine {
             headline = "${context.label} 관계 NBTI 심층 분석",
             overview = "${report.overview} 네 가지 선호 축을 유형 코드 하나로 단정하지 않고, 응답 방향·일관성·상황에 따른 변화와 관계 맥락을 함께 해석합니다.",
             confidence = confidence,
-            sections = (axisSections + learningSections).take(8),
+            sections = (listOf(consistencySection) + axisSections + learningSections).take(9),
             sharedStrengths = report.sharedStrengths.take(4),
             adjustmentPoints = report.carePoints.take(4),
             conversationPlan = report.conversationExamples.take(4),
