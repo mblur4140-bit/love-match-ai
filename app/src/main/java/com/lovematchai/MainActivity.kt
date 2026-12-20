@@ -2094,20 +2094,49 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     }
     val coach = if (selfReport != null && partnerReport != null) RelationshipCoachEngine.create(selfReport, partnerReport) else null
     val completed = selfReport?.answeredCount ?: 0
-    val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
-    val depthLabel = when { selfReport == null -> "아직 검사 전"; selfReport.totalCount >= 96 -> "딥 레벨"; selfReport.totalCount >= 48 -> "스탠더드 레벨"; else -> "라이트 레벨" }
+    var completedAssessmentStages by remember { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(connection.accessToken, selfReport?.answeredCount, selfReport?.totalCount) {
+        val earned = mutableSetOf<String>()
+        val core = selfReport
+        if (core != null && core.answeredCount == core.totalCount && core.totalCount > 0) {
+            val coreLevels = when {
+                core.totalCount >= 128 -> 3
+                core.totalCount >= 48 -> 2
+                core.totalCount >= 16 -> 1
+                else -> 0
+            }
+            (1..coreLevels).forEach { earned += "core_$it" }
+        }
+        RelationshipContext.values().forEach { relationship ->
+            (0..2).forEach { levelIndex ->
+                val progress = RelationshipNbtiProgressStore.load(context, connection.accessToken, relationship, levelIndex)
+                val fullyAnswered = progress != null && progress.questionIds.isNotEmpty() &&
+                    progress.answers.size == progress.questionIds.size
+                val isComplete = when (levelIndex) {
+                    0 -> progress != null && (progress.completedLevel >= 1 || (progress.showResult && fullyAnswered))
+                    1 -> progress != null && (progress.completedLevel >= 2 || (progress.showResult && fullyAnswered))
+                    else -> progress != null && progress.showResult && fullyAnswered
+                }
+                if (isComplete) earned += "${relationship.name.lowercase()}_${levelIndex + 1}"
+            }
+        }
+        completedAssessmentStages = earned
+    }
+    val completedStageCount = completedAssessmentStages.size.coerceIn(0, 15)
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
-        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, level, completed, selfReport) }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages) }
         item {
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(appText("나의 성장 레벨"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+                    Text(appText("나의 성장 여정"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(appText("Lv.$level"), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(depthLabel, color = Ink); Spacer(Modifier.weight(1f)); Text(appText("성장 기록"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = LoveUi.LavenderAccent)
+                        Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                        Spacer(Modifier.weight(1f))
+                        Text(appText(if (completedStageCount == 15) "모든 탐험 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text(appText(if (AppFeatureFlags.pointsAdsEnabled) "검사 깊이와 완료한 학습을 바탕으로 성장 단계를 보여줍니다. 포인트 잔액은 아래 지갑에서 확인할 수 있어요." else "검사 깊이와 완료한 학습을 바탕으로 성장 단계를 보여줍니다."), color = LoveUi.MutedStrong, fontSize = 12.sp)
-                    LinearProgressIndicator(progress = { (level / 3f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                    Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                    LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
@@ -2139,24 +2168,57 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 }
 
 
+private fun characterTitleForStages(count: Int): String = when (count) {
+    15 -> "마음의 마스터"
+    in 13..14 -> "마음의 현자"
+    in 10..12 -> "마음의 통찰자"
+    in 7..9 -> "마음의 이해자"
+    in 4..6 -> "마음의 발견자"
+    in 2..3 -> "마음 탐험가"
+    1 -> "마음의 새싹"
+    else -> "칭호 미획득"
+}
+
+private fun nextCharacterTitleRemaining(count: Int): Int = when {
+    count >= 15 -> 0
+    count < 1 -> 1 - count
+    count < 3 -> 3 - count
+    count < 6 -> 6 - count
+    count < 9 -> 9 - count
+    count < 12 -> 12 - count
+    count < 14 -> 14 - count
+    else -> 15 - count
+}
+
 @Composable
 private fun CharacterProfileOverviewCard(
     nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
-    level: Int, completed: Int, report: LoveDnaReport?
+    completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>
 ) {
     val avatars = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
         else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
     val topTraits = report?.dimensions?.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }?.take(3).orEmpty()
-    val earnedTitle = when (level) {
-        3 -> "마음의 현자"
-        2 -> "마음 탐험가"
-        else -> "마음의 새싹"
+    val stageCount = completedStages.size.coerceIn(0, 15)
+    val earnedTitle = characterTitleForStages(stageCount)
+    val nextTitle = when {
+        stageCount >= 15 -> "모든 칭호를 획득했어요"
+        stageCount < 1 -> "첫 검사를 완료해 칭호를 획득해 보세요"
+        else -> "다음 칭호: " + characterTitleForStages(when {
+            stageCount < 3 -> 3
+            stageCount < 6 -> 6
+            stageCount < 9 -> 9
+            stageCount < 12 -> 12
+            stageCount < 14 -> 14
+            else -> 15
+        })
     }
-    val titleDescription = when (level) {
-        3 -> "심층 성향 검사 단계까지 탐험했어요"
-        2 -> "표준 성향 검사 단계를 완료했어요"
-        else -> "기본 성향 검사로 첫걸음을 시작했어요"
-    }
+    val stageGroups = listOf(
+        Triple("CORE DNA", "core", "나의 기본 성향"),
+        Triple("연인 NBTI", "romantic", "연인 관계"),
+        Triple("친구 NBTI", "friendship", "친구 관계"),
+        Triple("직장 NBTI", "workplace", "직장 관계"),
+        Triple("가족 NBTI", "family", "가족 관계")
+    )
     Card(
         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF243B50)),
@@ -2184,14 +2246,9 @@ private fun CharacterProfileOverviewCard(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(nickname, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("✦ $earnedTitle", color = Color(0xFFFFE4A6), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Text(titleDescription, color = Color(0xFFD4E5ED), fontSize = 10.sp, maxLines = 2)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Lv.$level", color = Color(0xFFFFE4A6), fontSize = 17.sp, fontWeight = FontWeight.Black)
-                        Text(if (level >= 3) "딥 레벨" else if (level == 2) "스탠더드" else "라이트", color = Color(0xFFE6EDF0), fontSize = 11.sp)
-                    }
+                    Text("✦ $earnedTitle", color = Color(0xFFFFE4A6), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(nextTitle, color = Color(0xFFD4E5ED), fontSize = 10.sp, maxLines = 2)
+                    Text("탐험 완료  $stageCount / 15", color = Color(0xFFFFE4A6), fontSize = 13.sp, fontWeight = FontWeight.Black)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text("✧", color = Color(0xFFFFE4A6), fontSize = 25.sp)
@@ -2200,26 +2257,51 @@ private fun CharacterProfileOverviewCard(
             }
             Divider(color = Color(0x667F9AA8))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CharacterStatTile("검사 문항", "$completed", "완료", Modifier.weight(1f))
-                CharacterStatTile("성향 레벨", "Lv.$level", "현재 단계", Modifier.weight(1f))
-                CharacterStatTile("핵심 성향", "\${topTraits.size}", "발견 항목", Modifier.weight(1f))
+                CharacterStatTile("검사 단계", "$stageCount / 15", "완료", Modifier.weight(1f))
+                CharacterStatTile("응답 문항", "$completedQuestions", "누적 응답", Modifier.weight(1f))
+                CharacterStatTile("핵심 성향", "${topTraits.size}", "발견 항목", Modifier.weight(1f))
             }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("나의 성장 진행도", color = Color(0xFFE7F0F3), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(if (report == null) "검사 전" else "\${report.completionPercent}%", color = Color(0xFFFFE4A6), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("${stageCount * 100 / 15}%", color = Color(0xFFFFE4A6), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 LinearProgressIndicator(
-                    progress = { if (report == null) 0f else (report.completionPercent / 100f).coerceIn(0f, 1f) },
+                    progress = { stageCount / 15f },
                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(20.dp)),
                     color = Color(0xFFFFD98C), trackColor = Color(0xFF60798A)
                 )
+            }
+            Text("✦  나의 15단계 탐험 지도", color = Color(0xFFFFE4A6), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            stageGroups.forEach { (label, prefix, description) ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(description, color = Color(0xFFE7F0F3), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(label, color = Color(0xFFBFD2DB), fontSize = 9.sp)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        (1..3).forEach { stage ->
+                            val isComplete = "$prefix_$stage" in completedStages
+                            Row(
+                                Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
+                                    .background(if (isComplete) Color(0xFF8D7447) else Color(0xFF344D60))
+                                    .padding(vertical = 7.dp, horizontal = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Text(if (isComplete) "✦" else "◇", color = if (isComplete) Color(0xFFFFE6A5) else Color(0xFF9DB2BE), fontSize = 10.sp)
+                                Spacer(Modifier.width(4.dp))
+                                Text("L$stage", color = if (isComplete) Color.White else Color(0xFFBFD0D8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
             }
             if (topTraits.isNotEmpty()) {
                 Text("✦  대표 성향", color = Color(0xFFFFE4A6), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 topTraits.forEachIndexed { index, trait ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("\${index + 1}", color = Color(0xFFFFE4A6), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                        Text("${index + 1}", color = Color(0xFFFFE4A6), fontSize = 11.sp, fontWeight = FontWeight.Black)
                         Text(appText(trait.dimension.title), color = Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f))
                         Text(appText(trait.tendency), color = Color(0xFFD9E8ED), fontSize = 11.sp, maxLines = 1)
                     }
