@@ -573,7 +573,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             ) {
                 LoveLetterMascot(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 2.dp))
                 Column(
-                    Modifier.fillMaxWidth(0.76f),
+                    Modifier.fillMaxWidth(0.70f),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Surface(color = Color.White.copy(alpha = .78f), shape = RoundedCornerShape(50.dp)) {
