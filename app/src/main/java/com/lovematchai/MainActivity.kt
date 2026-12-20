@@ -2147,6 +2147,16 @@ private fun CharacterProfileOverviewCard(
     val avatars = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
         else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
     val topTraits = report?.dimensions?.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }?.take(3).orEmpty()
+    val earnedTitle = when (level) {
+        3 -> "마음의 현자"
+        2 -> "마음 탐험가"
+        else -> "마음의 새싹"
+    }
+    val titleDescription = when (level) {
+        3 -> "심층 성향 검사 단계까지 탐험했어요"
+        2 -> "표준 성향 검사 단계를 완료했어요"
+        else -> "기본 성향 검사로 첫걸음을 시작했어요"
+    }
     Card(
         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF243B50)),
@@ -2174,7 +2184,10 @@ private fun CharacterProfileOverviewCard(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(nickname, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                    Text("나의 관계 모험가", color = Color(0xFFD4E5ED), fontSize = 12.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("✦ $earnedTitle", color = Color(0xFFFFE4A6), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(titleDescription, color = Color(0xFFD4E5ED), fontSize = 10.sp, maxLines = 2)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Lv.$level", color = Color(0xFFFFE4A6), fontSize = 17.sp, fontWeight = FontWeight.Black)
                         Text(if (level >= 3) "딥 레벨" else if (level == 2) "스탠더드" else "라이트", color = Color(0xFFE6EDF0), fontSize = 11.sp)
