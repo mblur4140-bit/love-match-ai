@@ -44,7 +44,9 @@ Audit date: 2026-12-20
 
 ### Social, dating and child safety
 - [ ] Decide and declare the correct Play category and whether romantic matching is core or incidental.
-- [ ] If core matchmaking/dating, configure Play Console's Restrict minors controls. The current signup code does not collect or verify date of birth.
+- [x] Added private birth-date storage, signup date selection, existing-account date registration, server-side 18+ checks, and guards on romantic opt-in, discovery, match queues, generated introductions, and acceptance.
+- [ ] Current birth-date entry is self-declared, not identity-verified. Before release, integrate Play Age Signals with a server-verifiable trust path or an appropriate age-assurance provider; do not describe this as verified identity.
+- [ ] Decide whether dating is incidental or core. If core, enable Play Console Restrict Minor Access for the whole app. If incidental, maintain robust safeguards that prevent minors from accessing only the dating feature.
 - [ ] Publish community/child-safety standards that explicitly prohibit CSAE/CSAM.
 - [ ] Confirm in-app report/feedback flow, moderator escalation, prompt content removal, and the process for reporting confirmed CSAM to the relevant Korean authority.
 - [ ] Designate a child-safety point of contact and publish the contact details. This is not yet supplied/configured.
