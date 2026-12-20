@@ -697,18 +697,19 @@ private fun IllustratedCharacter(isSecond: Boolean) {
     ComposeCanvas(Modifier.size(66.dp)) {
         val cx = size.width / 2f
         val faceY = size.height * .37f
+        // Shared brand palette keeps the two companion characters recognizable across screens.
         val skin = if (isSecond) Color(0xFFFFD8C7) else Color(0xFFFFE0CF)
-        val hair = if (isSecond) Color(0xFF76566A) else Color(0xFF493D58)
-        val clothes = if (isSecond) Color(0xFF9B8ACB) else Color(0xFFE58DAA)
+        val hair = if (isSecond) LoveUi.LavenderInk else LoveUi.Ink
+        val clothes = if (isSecond) LoveUi.LavenderAccent else LoveUi.RoseAccent
         drawRoundRect(color = clothes, topLeft = Offset(cx - size.width * .31f, size.height * .57f), size = Size(size.width * .62f, size.height * .48f), cornerRadius = CornerRadius(size.width * .2f))
         drawCircle(skin, radius = size.width * .27f, center = Offset(cx, faceY))
         drawArc(color = hair, startAngle = 180f, sweepAngle = 180f, useCenter = true, topLeft = Offset(cx - size.width * .28f, faceY - size.width * .29f), size = Size(size.width * .56f, size.width * .56f))
-        drawCircle(Color(0xFF493D58), radius = size.width * .025f, center = Offset(cx - size.width * .09f, faceY + size.width * .025f))
-        drawCircle(Color(0xFF493D58), radius = size.width * .025f, center = Offset(cx + size.width * .09f, faceY + size.width * .025f))
-        drawCircle(Color(0xFFF1A0A5), radius = size.width * .035f, center = Offset(cx - size.width * .15f, faceY + size.width * .12f))
-        drawCircle(Color(0xFFF1A0A5), radius = size.width * .035f, center = Offset(cx + size.width * .15f, faceY + size.width * .12f))
+        drawCircle(LoveUi.Ink, radius = size.width * .025f, center = Offset(cx - size.width * .09f, faceY + size.width * .025f))
+        drawCircle(LoveUi.Ink, radius = size.width * .025f, center = Offset(cx + size.width * .09f, faceY + size.width * .025f))
+        drawCircle(LoveUi.RoseAccent, radius = size.width * .035f, center = Offset(cx - size.width * .15f, faceY + size.width * .12f))
+        drawCircle(LoveUi.RoseAccent, radius = size.width * .035f, center = Offset(cx + size.width * .15f, faceY + size.width * .12f))
         val smile = Path().apply { moveTo(cx - size.width * .07f, faceY + size.width * .13f); quadraticTo(cx, faceY + size.width * .21f, cx + size.width * .07f, faceY + size.width * .13f) }
-        drawPath(smile, Color(0xFF9A5D68), style = Stroke(width = size.width * .025f))
+        drawPath(smile, LoveUi.RoseDark, style = Stroke(width = size.width * .025f))
     }
 }
 @Composable
