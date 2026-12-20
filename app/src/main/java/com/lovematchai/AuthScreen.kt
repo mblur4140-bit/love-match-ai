@@ -176,6 +176,19 @@ private object SupabaseAuth {
                             json.optString("error_description").ifBlank { json.optString("error") }
                         }
                     }
+                    val errorCode = json.optString("code")
+                    val normalizedDetail = detail.lowercase(Locale.ROOT)
+                    if (code == 422 && (
+                            errorCode.equals("email_exists", ignoreCase = true) ||
+                                normalizedDetail.contains("email_exists") ||
+                                normalizedDetail.contains("already registered") ||
+                                normalizedDetail.contains("already been registered")
+                        )
+                    ) {
+                        throw IllegalStateException(
+                            "이미 가입된 이메일이에요. 기존 회원 계정으로 로그인해 주세요. 게스트 기록을 기존 계정에 합치는 기능은 아직 제공하지 않으므로, 로그아웃하거나 새 계정을 만들지 말고 현재 게스트 계정을 유지해 주세요."
+                        )
+                    }
                     throw IllegalStateException(detail.ifBlank { "계정 정보를 변경하지 못했습니다. 입력과 인증 설정을 확인해 주세요." })
                 }
                 json
@@ -599,7 +612,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (showGuestUpgrade) {
-                                Text("새 계정을 만들지 않고 현재 게스트 계정에 이메일을 연결합니다. 사용자 ID가 유지되므로 검사 기록과 진행 상황도 그대로 이어집니다. Supabase 프로젝트에서 수동 계정 연결 기능이 켜져 있어야 합니다.")
+                                Text("새 계정을 만들지 않고 현재 게스트 계정에 이메일을 연결합니다. 사용자 ID가 유지되므로 검사 기록과 진행 상황도 그대로 이어집니다. 이미 가입된 이메일은 연결할 수 없으며, 그 경우 현재 게스트 계정을 유지해 주세요.")
                                 OutlinedTextField(
                                     value = upgradeEmail,
                                     onValueChange = { upgradeEmail = it.trim().take(254) },
