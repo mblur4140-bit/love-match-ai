@@ -429,6 +429,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var isAdmin by remember { mutableStateOf(false) }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
+        var selectedRelationshipContextName by rememberSaveable { mutableStateOf(RelationshipContext.ROMANTIC.name) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         LaunchedEffect(connection.accessToken) {
@@ -479,8 +480,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 ) { padding ->
                     when (selectedTab) {
                         0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
-                        1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
-                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
+                        1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context -> selectedRelationshipContextName = context.name; selectedTab = 2 })
+                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
@@ -766,7 +767,7 @@ private fun QuestionIllustration(index: Int) {
 }
 
 @Composable
-private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}) {
+private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext) -> Unit = {}) {
     var depth by rememberSaveable { mutableIntStateOf(0) }
     var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
     var started by rememberSaveable { mutableStateOf(false) }
@@ -846,8 +847,41 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        if (!started && !showReport) item {
+            Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Text(appText("나를 알아가는 다섯 가지 시선"), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text(appText("나의 본질부터 사랑·우정·일·가족 안에서의 모습까지, 관계마다 다른 나를 발견해 보세요."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
+                val discoveryMenus = listOf(
+                    Triple(null as RelationshipContext?, "✧  나의 본질 · CORE DNA", "관계와 상황을 넘어, 나의 가장 기본적인 성향과 생각·감정·행동 방식을 알아봐요."),
+                    Triple(RelationshipContext.ROMANTIC, "♡  사랑 속의 나 · LOVE NBTI", "애정 표현과 신뢰, 갈등을 풀어가는 연애 속 나를 알아봐요."),
+                    Triple(RelationshipContext.FRIENDSHIP, "✦  우정 속의 나 · FRIEND NBTI", "친구와 가까워지는 방식과 편안한 거리감, 우정을 이어가는 나를 알아봐요."),
+                    Triple(RelationshipContext.WORKPLACE, "◇  일하는 나 · WORK NBTI", "업무 소통과 협업, 책임감과 피드백 속에서 드러나는 나를 알아봐요."),
+                    Triple(RelationshipContext.FAMILY, "⌂  가족 속의 나 · FAMILY NBTI", "가족에게 마음을 표현하고 서로를 배려하는 나를 알아봐요.")
+                )
+                discoveryMenus.chunked(2).forEach { rowMenus ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        rowMenus.forEach { menu ->
+                            Card(
+                                onClick = { menu.first?.let(onOpenRelationship) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(17.dp),
+                                colors = CardDefaults.cardColors(containerColor = if (menu.first == null) LoveUi.RoseTint else Color.White),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, if (menu.first == null) Color(0xFFEBCBD8) else LoveUi.Outline)
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(appText(menu.second), color = if (menu.first == null) LoveUi.RoseAccent else Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 18.sp)
+                                    Text(appText(menu.third), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 16.sp)
+                                    Text(appText(if (menu.first == null) "현재 검사 화면" else "검사 시작하기  →"), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                        if (rowMenus.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
         item {
-            Text(appText("LOVE DNA 검사"), color = Rose, fontWeight = FontWeight.Bold)
+            Text(appText("나의 본질 검사 · CORE DNA"), color = Rose, fontWeight = FontWeight.Bold)
             Text(appText("나의 사랑 방식은\n어떤 모습일까요?"), fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text(appText("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다."),
                 color = LoveUi.MutedSoft, lineHeight = 21.sp)
@@ -1114,14 +1148,15 @@ private fun CompatibilityScreen(
     seekingRomantic: Boolean = false,
     onPartnerReportReady: (LoveDnaReport?) -> Unit = {},
     onGuessOther: () -> Unit = {},
-    onOpenProfile: () -> Unit = {}
+    onOpenProfile: () -> Unit = {},
+    initialContext: RelationshipContext = RelationshipContext.ROMANTIC
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
     var partnerDepth by remember { mutableIntStateOf(0) }
     val partnerQuestions = remember(partnerDepth) { LoveDnaEngine.questionsForDepth(partnerDepth) }
     var partnerType by remember { mutableStateOf("") }
-    var relationshipContext by remember { mutableStateOf(RelationshipContext.FRIENDSHIP) }
+    var relationshipContext by remember(initialContext) { mutableStateOf(initialContext) }
     var selectedNbtiQuestions by remember { mutableStateOf<List<MbtiQuestion>>(emptyList()) }
     var nbtiLevel by remember { mutableIntStateOf(0) }
     var nbtiCompletedLevel by remember { mutableIntStateOf(0) }
