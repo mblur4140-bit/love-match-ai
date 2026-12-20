@@ -319,3 +319,13 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Added unit tests for consecutive completion, gaps, incomplete answers, unshown results, duplicate IDs, missing answers, and invalid answer values.
 - Checkpoints remain AES-GCM encrypted and local-only. No cloud backup or account entitlement behavior changed.
 - CI for the latest code/test commits is pending; device-level interruption and level-switch tests remain to be performed.
+
+
+## 2026-12-20 · CORE DNA checkpoint integrity and report restoration
+
+- Review found that a saved report flag could be restored whenever question IDs remained valid, even if the checkpoint did not contain the full expected question set or every answer. This could expose a partial report after interrupted/corrupt restoration.
+- Added checkpoint validation against the selected depth (16 / 48 / 128 questions), unique question IDs, answer ownership, answer scale 1–5, and started state.
+- The report view is now restored only when every selected question has a saved valid answer. Valid partial checkpoints still resume at the next unanswered question.
+- Added unit tests for valid partial/full checkpoints, wrong question counts, duplicate IDs, invalid depth, unknown answer IDs, invalid answer scale, and unstarted state.
+- Account scoping remains based on JWT subject UUID, so same-user guest-to-member conversion retains the local namespace; switching to a different subject loads a different namespace. This is a source-level design check, not a live authentication integration test.
+- Latest CI and device validation are pending.
