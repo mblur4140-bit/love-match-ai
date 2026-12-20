@@ -28,7 +28,7 @@ import java.net.URL
 
 private const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
 
-private object RewardedAdsSdk {
+internal object RewardedAdsSdk {
     @Volatile private var initialized = false
 
     @Synchronized
