@@ -607,7 +607,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                     singleLine = true,
                                     enabled = !busy
                                 )
-                                Text("먼저 이메일 인증을 완료한 다음 비밀번호를 설정합니다.",
+                                Text("이메일 인증이 켜져 있으면 메일 링크를 누른 뒤 인증 상태를 확인해 주세요. 인증이 꺼져 있으면 바로 다음 단계로 진행할 수 있어요.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             } else {
