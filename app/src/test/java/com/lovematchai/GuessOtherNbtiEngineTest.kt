@@ -177,6 +177,9 @@ class GuessOtherNbtiEngineTest {
         }.toMap()
         val result = GuessOtherNbtiEngine.infer(answers, GuessRelationship.FAMILY)
         assertTrue(result.axes.all { it.rightPercent in 41..59 })
+        assertEquals("????", result.likelyType)
+        assertTrue(result.alternatives.isNotEmpty())
+        assertTrue(result.alternatives.all { it.length == 4 && '?' !in it })
         assertTrue(result.summary.contains("여러 성향이 함께 보여요"))
     }
 
