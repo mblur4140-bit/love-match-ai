@@ -18,6 +18,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -212,6 +213,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
     var current by rememberSaveable { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<GuessNbtiResult?>(null) }
     var started by rememberSaveable { mutableStateOf(false) }
+    var sharedActualType by rememberSaveable { mutableStateOf("") }
     val prefs = remember(context) { context.getSharedPreferences("guess_other_nbti", Context.MODE_PRIVATE) }
     fun start() {
         val key = "seen_${selectedContext.name}"
@@ -312,6 +314,30 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         if (completed.alternatives.isNotEmpty()) Text("함께 고려할 유형: ${completed.alternatives.joinToString(" · ")}", color = Color(0xFF725D7B), fontSize = 12.sp)
                         Text("더 알아가기 위한 대화 질문", fontWeight = FontWeight.Bold, color = Color(0xFF443849))
                         completed.conversationPrompts.forEach { Text("• $it", color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
+                    }
+                }
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("서로 동의했다면 실제 결과와 비교해 보기", color = Color(0xFF443849), fontWeight = FontWeight.Bold)
+                        Text("상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요.", color = Color(0xFF766B79), fontSize = 11.sp, lineHeight = 17.sp)
+                        OutlinedTextField(
+                            value = sharedActualType,
+                            onValueChange = { sharedActualType = it.uppercase().filter { ch -> ch in "EISNTFJP" }.take(4) },
+                            label = { Text("상대가 직접 공유한 NBTI 코드") },
+                            placeholder = { Text("예: INFP") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        val validShared = sharedActualType.matches(Regex("[EI][SN][TF][JP]"))
+                        if (validShared) {
+                            val labels = listOf("에너지", "정보", "판단", "생활 리듬")
+                            val matches = (0..3).count { completed.likelyType[it] == sharedActualType[it] }
+                            Text("관찰 추측과 공유받은 코드가 $matches / 4개 축에서 일치해요.", color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
+                            labels.forEachIndexed { index, label ->
+                                Text("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · ${if (completed.likelyType[index] == sharedActualType[index]) "일치" else "다름"}", color = Color(0xFF766B79), fontSize = 12.sp)
+                            }
+                            Text("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요.", color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
+                        }
                     }
                 }
                 Text("중요한 안내: 이 결과는 질문에 답한 사람의 관찰을 바탕으로 한 추측일 뿐, 상대방이 직접 응시한 NBTI 결과가 아닙니다. 실제 유형·성격·속마음을 확정하거나 진단하지 않으며, 상대방의 자기표현과 동의를 우선해 주세요.", color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 17.sp)
