@@ -92,6 +92,28 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun unansweredLoveDnaDimensionsAreNotPresentedAsBalancedPreferences() {
+        val report = LoveDnaEngine.buildReport(0, emptyList())
+
+        assertTrue(report.dimensions.all { it.tendency == "답변 부족 · 임시 참고" })
+        assertTrue(report.dimensions.all { it.insight.contains("답변이 충분하지 않아") })
+        assertTrue(report.dimensions.all { it.facets.all { facet -> facet.isEstimated } })
+    }
+
+    @Test
+    fun loveDnaComparisonDoesNotInventSimilarityForUnansweredDimensions() {
+        val empty = LoveDnaEngine.buildReport(0, emptyList())
+        val completeQuestions = LoveDnaEngine.questionsForDepth(2)
+        val complete = LoveDnaEngine.buildReport(
+            2, completeQuestions.map { LoveAnswer(it.id, 4) }
+        )
+
+        val comparison = LoveDnaEngine.compareReports(empty, complete)
+        assertTrue(comparison.facets.isEmpty())
+        assertEquals(0, comparison.averageSimilarity)
+    }
+
+    @Test
     fun completedReportsCompareAll128Facets() {
         val questions = LoveDnaEngine.questionsForDepth(2)
         val first = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 1) })
