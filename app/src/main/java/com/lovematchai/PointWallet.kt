@@ -154,7 +154,14 @@ fun PointWalletCard(connection: SupabaseConnection) {
     }
 
     LaunchedEffect(connection.accessToken, AppFeatureFlags.adsEnabled) {
+        // Never leave the previous account's balance or ad instance visible during account changes.
+        memberId = null
+        wallet = null
+        rewardedAd = null
+        adLoading = false
+        rewardPending = false
         loading = true
+        message = "서버 포인트를 확인하고 있습니다."
         try {
             memberId = PointWalletApi.memberId(connection)
             refreshWallet()
