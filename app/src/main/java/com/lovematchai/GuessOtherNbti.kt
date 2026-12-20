@@ -325,6 +325,10 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                             appText("상대가 직접 말하지 않은 생각·감정·선호는 추측하지 마세요. 반복해서 직접 본 말이나 행동으로 판단하기 어렵다면 ‘잘 모르겠어요’를 선택해 주세요."),
                             color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 16.sp
                         )
+                        Text(
+                            appText("성향 축 안내  ·  I 내향 ↔ E 외향  ·  S 구체 정보 ↔ N 패턴·가능성  ·  T 논리·기준 ↔ F 가치·관계  ·  J 계획·정리 ↔ P 유연·탐색"),
+                            color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 15.sp
+                        )
                         question.options.forEachIndexed { index, option ->
                             Surface(
                                 color = if (answers[question.id] == index) Color(0xFFFFE7EF) else Color(0xFFF8F5F8),
