@@ -1772,7 +1772,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("Lv.$level"), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(depthLabel, color = Ink); Spacer(Modifier.weight(1f)); Text(appText("성장 기록"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = LoveUi.LavenderAccent)
                     }
-                    Text(appText("검사 깊이와 완료한 학습을 바탕으로 성장 단계를 보여줍니다. 포인트 잔액은 아래 서버 지갑에서 별도로 관리합니다."), color = LoveUi.MutedStrong, fontSize = 12.sp)
+                    Text(appText(if (AppFeatureFlags.pointsAdsEnabled) "검사 깊이와 완료한 학습을 바탕으로 성장 단계를 보여줍니다. 포인트 잔액은 아래 지갑에서 확인할 수 있어요." else "검사 깊이와 완료한 학습을 바탕으로 성장 단계를 보여줍니다."), color = LoveUi.MutedStrong, fontSize = 12.sp)
                     LinearProgressIndicator(progress = { (level / 3f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                 }
             }
