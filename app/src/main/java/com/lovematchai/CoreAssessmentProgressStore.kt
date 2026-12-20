@@ -60,7 +60,10 @@ internal object CoreAssessmentProgressStore {
 
     private fun encrypt(plainText: String): String {
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, secretKey(createIfMissing = true))
+        cipher.init(
+            Cipher.ENCRYPT_MODE,
+            secretKey(createIfMissing = true) ?: error("Unable to create local encryption key")
+        )
         val encrypted = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
         return JSONObject()
             .put("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
