@@ -59,8 +59,8 @@ internal object CustomerSupportApi {
 
 @Composable
 internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    val rose = Color(0xFFCF7897)
-    val ink = Color(0xFF514653)
+    val rose = MaterialTheme.colorScheme.primary
+    val ink = MaterialTheme.colorScheme.onBackground
     var tickets by remember { mutableStateOf(JSONArray()) }
     var unreadTotal by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
@@ -110,17 +110,15 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("LOVE MATCH AI", color = rose, fontWeight = FontWeight.ExtraBold)
-            Text("고객센터", color = ink, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-            Text("작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.", color = ink.copy(alpha = .72f))
+            LoveScreenHeading("WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
             if (unreadTotal > 0) {
-                Surface(color = Color(0xFFFFEAF1), shape = RoundedCornerShape(14.dp)) {
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
                     Text("💌 관리자 답변이 도착했어요 · 확인하지 않은 답변 ${unreadTotal}건", Modifier.fillMaxWidth().padding(12.dp), color = rose, fontWeight = FontWeight.Bold)
                 }
             }
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(14.dp)) {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp)) {
                 Text(notice, Modifier.fillMaxWidth().padding(12.dp), color = ink, style = MaterialTheme.typography.bodySmall)
             }
         }
