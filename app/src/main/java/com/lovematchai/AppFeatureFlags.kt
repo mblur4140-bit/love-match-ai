@@ -16,6 +16,12 @@ internal object AppFeatureFlags {
     const val paidSubscriptionsEnabled = false
     const val rewardedAdsEnabled = true
 
+    // Loaded from the server; fail closed so hidden services never flash in the UI.
+    var romanticDiscoveryEnabled by mutableStateOf(false)
+        private set
+
+    fun setRomanticDiscoveryEnabled(enabled: Boolean) { romanticDiscoveryEnabled = enabled }
+
     const val pointsPerRewardedAd = 20
     const val maxRewardedAdsPerDay = 10
 
