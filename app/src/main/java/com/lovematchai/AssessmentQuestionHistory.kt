@@ -11,6 +11,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 private val Context.assessmentHistoryDataStore by preferencesDataStore(name = "assessment_question_history_local")
 
@@ -19,20 +20,29 @@ private val Context.assessmentHistoryDataStore by preferencesDataStore(name = "a
  * A question is marked seen when it is issued, so closing the app cannot make it repeat.
  */
 internal object AssessmentQuestionHistory {
-    private fun localKey(assessmentKey: String) = stringSetPreferencesKey("seen_$assessmentKey")
+    private suspend fun localKey(context: Context, assessmentKey: String) =
+        stringSetPreferencesKey("seen_${accountNamespace(context)}_$assessmentKey")
+
+    private suspend fun accountNamespace(context: Context): String {
+        val email = context.authDataStore.data.first()[AuthEmailKey].orEmpty().trim().lowercase()
+        if (email.isBlank()) return "signed_in"
+        val digest = MessageDigest.getInstance("SHA-256").digest(email.toByteArray(Charsets.UTF_8))
+        return digest.take(12).joinToString("") { "%02x".format(it) }
+    }
 
     suspend fun loadSeen(
         context: Context,
         connection: SupabaseConnection,
         assessmentKey: String
     ): Set<String> {
-        val local = context.assessmentHistoryDataStore.data.first()[localKey(assessmentKey)].orEmpty()
+        val key = localKey(context, assessmentKey)
+        val local = context.assessmentHistoryDataStore.data.first()[key].orEmpty()
         val remote = runCatching { fetchRemote(connection, assessmentKey) }.getOrNull()
         if (remote == null) return local
 
         val merged = local + remote
         if (merged != local) {
-            context.assessmentHistoryDataStore.edit { it[localKey(assessmentKey)] = merged }
+            context.assessmentHistoryDataStore.edit { it[key] = merged }
         }
         val missingOnServer = local - remote
         if (missingOnServer.isNotEmpty()) {
@@ -48,8 +58,8 @@ internal object AssessmentQuestionHistory {
         questionIds: Collection<String>
     ) {
         if (questionIds.isEmpty()) return
+        val key = localKey(context, assessmentKey)
         context.assessmentHistoryDataStore.edit { preferences ->
-            val key = localKey(assessmentKey)
             preferences[key] = preferences[key].orEmpty() + questionIds
         }
         runCatching { recordRemote(connection, assessmentKey, questionIds.toSet()) }
