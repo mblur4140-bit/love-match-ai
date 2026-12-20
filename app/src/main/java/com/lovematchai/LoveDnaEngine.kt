@@ -265,22 +265,25 @@ object LoveDnaEngine {
         val comparisons = dimensions.flatMap { dimension ->
             val a = firstById[dimension.id]
             val b = secondById[dimension.id]
-            dimension.facets.mapIndexedNotNull { index, name ->
-                val firstFacet = a?.facets?.getOrNull(index)
-                val secondFacet = b?.facets?.getOrNull(index)
-                // An unanswered dimension is not a neutral 50/50 preference.
-                // Exclude it rather than presenting a fabricated compatibility score.
-                if (firstFacet == null || secondFacet == null ||
-                    firstFacet.isEstimated || secondFacet.isEstimated &&
-                    a.facets.none { !it.isEstimated } || b.facets.none { !it.isEstimated }
-                ) return@mapIndexed null
-                val firstScore = firstFacet.rightPercent
-                val secondScore = secondFacet.rightPercent
-                FacetCompatibilityResult(
-                    dimension.title, name, firstScore, secondScore,
-                    (100 - kotlin.math.abs(firstScore - secondScore)).coerceIn(0, 100),
-                    firstFacet.isEstimated || secondFacet.isEstimated
-                )
+            // Only compare a dimension when both people have at least one direct answer.
+            // Within a measured dimension, unasked facets may still inherit an explicitly
+            // marked estimate from the parent dimension.
+            if (a == null || b == null ||
+                a.facets.none { !it.isEstimated } || b.facets.none { !it.isEstimated }
+            ) {
+                emptyList()
+            } else {
+                dimension.facets.mapIndexed { index, name ->
+                    val firstFacet = a.facets.getOrNull(index)
+                    val secondFacet = b.facets.getOrNull(index)
+                    val firstScore = firstFacet?.rightPercent ?: a.rightPercent
+                    val secondScore = secondFacet?.rightPercent ?: b.rightPercent
+                    FacetCompatibilityResult(
+                        dimension.title, name, firstScore, secondScore,
+                        (100 - kotlin.math.abs(firstScore - secondScore)).coerceIn(0, 100),
+                        firstFacet?.isEstimated != false || secondFacet?.isEstimated != false
+                    )
+                }
             }
         }
         val average = if (comparisons.isEmpty()) 0 else comparisons.map { it.similarityPercent }.average().toInt()
