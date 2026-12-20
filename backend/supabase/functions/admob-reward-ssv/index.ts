@@ -116,6 +116,46 @@ Deno.serve(async (request) => {
       return new Response("unexpected_report_ad_unit", { status: 403 });
     }
 
+    // Re-check country ad eligibility at reward time, including report unlocks.
+    // This prevents a previously loaded ad from granting rewards after an admin disables ads.
+    const profileResponse = await fetch(
+      `${supabaseUrl}/rest/v1/profiles?select=country_code&id=eq.${encodeURIComponent(userId)}&limit=1`,
+      {
+        headers: {
+          "apikey": serviceKey,
+          "Authorization": `Bearer ${serviceKey}`,
+        },
+      },
+    );
+    if (!profileResponse.ok) throw new Error("Unable to verify member country");
+    const profileRows = await profileResponse.json();
+    const countryCode = profileRows?.[0]?.country_code;
+    if (typeof countryCode !== "string" || !/^[A-Z]{2}$/.test(countryCode)) {
+      return new Response("member_country_unavailable", { status: 403 });
+    }
+
+    const countryStatusResponse = await fetch(
+      `${supabaseUrl}/rest/v1/rpc/get_country_service_status`,
+      {
+        method: "POST",
+        headers: {
+          "apikey": serviceKey,
+          "Authorization": `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ p_country_code: countryCode }),
+      },
+    );
+    if (!countryStatusResponse.ok) throw new Error("Unable to verify country ad policy");
+    const countryStatus = await countryStatusResponse.json();
+    if (
+      countryStatus?.enabled !== true ||
+      countryStatus?.ads_enabled !== true ||
+      countryStatus?.maintenance_mode === true
+    ) {
+      return new Response("country_ads_disabled", { status: 403 });
+    }
+
     const rpcName = isPoints ? "grant_rewarded_ad_points" : "grant_professional_report_unlock";
     const payload = isPoints ? {
       p_user_id: userId,
