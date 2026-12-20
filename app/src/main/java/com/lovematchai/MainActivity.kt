@@ -925,7 +925,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     RadioButton(selected = selected == value, onClick = { answers[question.id] = value })
-                                    Text(label, fontSize = 10.sp, lineHeight = 12.sp,
+                                    Text(label, fontSize = 12.sp, lineHeight = 16.sp,
                                         color = if (selected == value) Rose else LoveUi.MutedStrong,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 }
@@ -1383,15 +1383,15 @@ private fun CompatibilityScreen(
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("${index + 1}. ${q.prompt}"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text(appText("1은 왼쪽 설명에 가까운 답, 5는 오른쪽 설명에 가까운 답이에요."), color = LoveUi.MutedSoft, fontSize = 11.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(appText("1은 왼쪽 설명에 가까운 답, 5는 오른쪽 설명에 가까운 답이에요."), color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 19.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         (1..5).forEach { value ->
-                            FilterChip(selected = selected == value, onClick = { answers[q.id] = value; showResult = false }, label = { Text(value.toString(), fontSize = 12.sp) })
+                            FilterChip(selected = selected == value, onClick = { answers[q.id] = value; showResult = false }, label = { Text(value.toString(), fontSize = 15.sp, fontWeight = FontWeight.Bold) })
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(appText(q.leftLabel), color = LoveUi.MutedStrong, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                        Text(appText(q.rightLabel), color = LoveUi.MutedStrong, fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                        Text(appText(q.leftLabel), color = Color(0xFF59445A), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(appText(q.rightLabel), color = Color(0xFF59445A), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
                 }
             }
@@ -1622,15 +1622,15 @@ private fun CompatibilityScreen(
                 val selected = partnerAnswers[q.id] ?: 0
                 Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(appText("${index + 1}. ${q.prompt}"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(q.context, color = LoveUi.MutedSoft, fontSize = 12.sp)
+                        Text(appText("${index + 1}. ${q.prompt}"), color = Color(0xFF302638), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 25.sp)
+                        Text(q.context, color = Color(0xFF665A6B), fontSize = 14.sp, lineHeight = 20.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             (1..5).forEach { value ->
                                 FilterChip(selected = selected == value, onClick = { partnerAnswers[q.id] = value }, label = { Text(value.toString(), fontSize = 11.sp) })
                             }
                         }
-                        Text(appText("① 왼쪽 성향: ${q.leftChoice}"), color = LoveUi.MutedStrong, fontSize = 11.sp)
-                        Text(appText("⑤ 오른쪽 성향: ${q.rightChoice}"), color = LoveUi.MutedStrong, fontSize = 11.sp)
+                        Text(appText("① 왼쪽 성향: ${q.leftChoice}"), color = Color(0xFF59445A), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+                        Text(appText("⑤ 오른쪽 성향: ${q.rightChoice}"), color = Color(0xFF59445A), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
