@@ -428,6 +428,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
+        val context = androidx.compose.ui.platform.LocalContext.current
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 8)) }
         var isAdmin by remember { mutableStateOf(false) }
         var premiumAvailable by remember { mutableStateOf(false) }
