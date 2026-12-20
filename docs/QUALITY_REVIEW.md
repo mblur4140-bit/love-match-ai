@@ -361,3 +361,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Change: both the new-note composer and reply dialog capture the request's account token. They compare it with the latest active account token after the network call and stop account-specific UI updates if the account changed. The server request remains authenticated with the original token and is not silently reissued as the new account.
 - Idempotency: the existing server `send_note` RPC enforces uniqueness on sender ID plus idempotency key and returns the original note on retry, preventing a repeated request from charging twice. Rewarded-ad SSV also uses unique transaction IDs and replay checks.
 - Verification: source commits `da952af` (reply) and `e24d6b5` (new-note composer). CI and manual A→B in-flight send testing are pending.
+
+
+## Relationship network account-switch isolation and share-permission audit
+
+- Finding: relationship-network lists and selected private snapshots remained in Compose state while a different account's network was loading. A slow request from the previous account could also finish later and overwrite the newly signed-in account's visible state.
+- Change: on access-token change, clear invite code, connections, result-share requests, growth entries, private assessment snapshots, selected connection, and draft growth text before loading. Network refresh now collects results first and applies them only if the account token still matches. Snapshot loading is also keyed to the account token and clears the prior snapshot list before fetching.
+- Server authorization review: relationship tables have RLS enabled with direct table privileges revoked; RPCs require authenticated execution and check `auth.uid()` against connection owner/recipient. Result summaries and growth bodies are redacted for recipients until accepted. Revoking a connection revokes its pending/accepted result and growth shares. Assessment snapshots are private to `owner_id = auth.uid()`; saving requires an accepted connection.
+- Scope note: snapshots remain visible to their owner after connection revocation, but are never returned to the peer. This preserves the owner's private history without retaining shared access.
+- Verification: source commit `3004a7e`. Automated CI and manual account-switch / revocation integration tests are pending.
