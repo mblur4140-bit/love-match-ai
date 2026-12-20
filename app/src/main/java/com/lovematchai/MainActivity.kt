@@ -962,6 +962,9 @@ private fun CompatibilityScreen(
     val nuance = remember(answers.toMap(), selectedNbtiQuestions) {
         MbtiNuanceEngine.analyze(answers, selectedNbtiQuestions)
     }
+    val contextInsight = remember(relationshipContext, nuance) {
+        RelationshipContextInsightEngine.analyze(relationshipContext, nuance)
+    }
     val partner = partnerType.trim().uppercase()
     val validPartner = partner.matches(Regex("[EI][SN][TF][JP]"))
     val analysis = if (validPartner && selectedNbtiQuestions.isNotEmpty() && answers.size == selectedNbtiQuestions.size) runCatching {
@@ -1184,6 +1187,34 @@ private fun CompatibilityScreen(
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        Text(contextInsight.overview, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                        contextInsight.axisInsights.forEach { insight ->
+                            Surface(color = Color(0xFFF8F5FC), shape = RoundedCornerShape(15.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(insight.axisLabel, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(insight.pattern, color = Color(0xFF8066B0), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Text(insight.tendency, color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text("관계에서 도움이 되는 점", color = Color(0xFFB85F80), fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    Text(insight.helpfulSide, color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text("살펴볼 점", color = Color(0xFFB85F80), fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    Text(insight.watchPoint, color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text(insight.conversationPrompt, color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                        Text("이번 주 관계 연습", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        contextInsight.weeklyPractice.forEachIndexed { index, practice ->
+                            Text((index + 1).toString() + ". " + practice, color = Color(0xFF756B78), fontSize = 12.sp, lineHeight = 18.sp)
                         }
                     }
                 }
