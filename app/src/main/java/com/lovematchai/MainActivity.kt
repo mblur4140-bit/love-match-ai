@@ -605,10 +605,10 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     )) { mutableStateMapOf<String, Int>() }
     val context = LocalContext.current
     val questionScope = rememberCoroutineScope()
-    var selectedQuestions by rememberSaveable(saver = listSaver(
-        save = { state -> state.map { it.id } },
-        restore = { ids -> ids.mapNotNull { id -> AssessmentQuestionRotation.allQuestions.firstOrNull { it.id == id } } }
-    )) { mutableStateOf<List<LoveQuestion>>(emptyList()) }
+    var selectedQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val selectedQuestions = selectedQuestionIds.mapNotNull { id ->
+        AssessmentQuestionRotation.allQuestions.firstOrNull { it.id == id }
+    }
     var preparingQuestions by remember { mutableStateOf(false) }
     var questionLoadError by remember { mutableStateOf("") }
 
@@ -629,7 +629,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 )
                 depth = targetDepth
                 scenarioMode = useScenario
-                selectedQuestions = freshQuestions
+                selectedQuestionIds = freshQuestions.map { it.id }
                 answers.clear()
                 currentQuestionIndex = 0
                 showReport = false
