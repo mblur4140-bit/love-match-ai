@@ -74,8 +74,8 @@ data class ObservedNbtiMatch(
 
 object GuessAssessmentProgressPolicy {
     fun questionsPerAxis(level: Int): Int = when (level) {
-        1 -> 2
-        2 -> 3
+        1 -> 3
+        2 -> 4
         3 -> 5
         else -> throw IllegalArgumentException("지원하지 않는 추측 검사 레벨입니다: $level")
     }
@@ -311,7 +311,7 @@ fun GuessOtherNbtiScreen(
                         }
                     }
                     Text(
-                        appText("LEVEL 1은 기본 관찰(8문항), LEVEL 2는 관계 패턴(12문항), LEVEL 3은 심층 관찰(20문항)입니다. 이전 단계를 완료해야 다음 단계가 열립니다."),
+                        appText("LEVEL 1은 기본 관찰(12문항), LEVEL 2는 관계 패턴(16문항), LEVEL 3은 심층 관찰(20문항)입니다. 이전 단계를 완료해야 다음 단계가 열립니다."),
                         color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp
                     )
                     Button(onClick = { start(selectedLevel) }, modifier = Modifier.fillMaxWidth()) { Text(appText("LEVEL $selectedLevel 관찰 시작하기")) }
