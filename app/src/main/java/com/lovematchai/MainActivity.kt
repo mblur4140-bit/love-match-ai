@@ -307,6 +307,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 8)) }
         var isAdmin by remember { mutableStateOf(false) }
         var premiumAvailable by remember { mutableStateOf(false) }
+        var seekingRomantic by rememberSaveable { mutableStateOf(false) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         LaunchedEffect(connection.accessToken) {
@@ -318,6 +319,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
         LaunchedEffect(connection.accessToken, selectedTab) {
             premiumAvailable = runCatching { memberPremiumCatalogAvailable(connection) }.getOrDefault(false)
             if (!premiumAvailable && selectedTab == 6) selectedTab = 0
+        }
+        LaunchedEffect(connection.accessToken) {
+            seekingRomantic = runCatching { CloudProfileApi.load(connection).optBoolean("seeking_romantic", false) }.getOrDefault(false)
         }
         LoveMatchTheme {
             Column(Modifier.fillMaxSize()) {
@@ -335,7 +339,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 3.dp) {
                             NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text("홈") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text("나를 알기") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("관계 궁합") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
+                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text("관계망") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text("✉") }, label = { Text("고객센터") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text("📢") }, label = { Text("공지") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
@@ -349,16 +353,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     }
                 ) { padding ->
                     when (selectedTab) {
-                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onGuessOther = { selectedTab = 8 })
+                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
-                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 })
-                        3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
+                        2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
+                        3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
-                        6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, onGuessOther = { selectedTab = 8 })
+                        6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
                         7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
                         8 -> GuessOtherNbtiScreen(Modifier.padding(padding)) { selectedTab = 0 }
-                        else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
+                        else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                     }
                 }
             }
@@ -367,7 +371,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean, onGuessOther: () -> Unit) {
+private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean, seekingRomantic: Boolean, onGuessOther: () -> Unit) {
     var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
@@ -1576,7 +1580,7 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
 }
 
 @Composable
-private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection, onAccountDeleted: () -> Unit) {
+private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection, seekingRomantic: Boolean, onSeekingRomanticChange: (Boolean) -> Unit, onAccountDeleted: () -> Unit) {
     var minimumMatch by rememberSaveable { mutableIntStateOf(80) }
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
@@ -1633,14 +1637,14 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             else RelationshipCoachCard(coach)
         }
         item { NoteInboxCard(connection) }
-        item { MemberProfileEditor(minimumMatch, receiveMessages, connection, onAccountDeleted, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }) }
+        item { MemberProfileEditor(minimumMatch, receiveMessages, seekingRomantic, connection, onAccountDeleted, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }, onSeekingRomanticChange = onSeekingRomanticChange) }
         item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
     }
 }
 
 
 @Composable
-private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, connection: SupabaseConnection, onAccountDeleted: () -> Unit, onMinimumMatchChange: (Int) -> Unit, onReceiveMessagesChange: (Boolean) -> Unit) {
+private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, seekingRomantic: Boolean, connection: SupabaseConnection, onAccountDeleted: () -> Unit, onMinimumMatchChange: (Int) -> Unit, onReceiveMessagesChange: (Boolean) -> Unit, onSeekingRomanticChange: (Boolean) -> Unit) {
     val context = LocalContext.current
     var displayName by rememberSaveable { mutableStateOf("") }
     var introduction by rememberSaveable { mutableStateOf("") }
