@@ -158,6 +158,35 @@ private object SupabaseAuth {
         return AuthSession(access, json.optString("refresh_token"), "게스트")
     }
 
+
+    suspend fun upgradeAnonymousAccount(url: String, key: String, accessToken: String, email: String, password: String): JSONObject =
+        withContext(Dispatchers.IO) {
+            val http = (URL(url.trimEnd('/') + "/auth/v1/user").openConnection() as HttpURLConnection).apply {
+                requestMethod = "PUT"
+                connectTimeout = 15000
+                readTimeout = 15000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("apikey", key)
+                setRequestProperty("Authorization", "Bearer $accessToken")
+            }
+            try {
+                val body = JSONObject().put("email", email.trim()).put("password", password)
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = if (response.isBlank()) JSONObject() else JSONObject(response)
+                if (code !in 200..299) {
+                    val detail = json.optString("msg").ifBlank {
+                        json.optString("message").ifBlank { json.optString("error_description").ifBlank { json.optString("error") } }
+                    }
+                    throw IllegalStateException(detail.ifBlank { "회원 전환을 완료하지 못했습니다. 입력을 확인해 주세요." })
+                }
+                json
+            } finally { http.disconnect() }
+        }
+
     suspend fun countryServiceStatus(url: String, key: String, countryCode: String): JSONObject =
         withContext(Dispatchers.IO) {
             val http = (URL(url.trimEnd('/') + "/rest/v1/rpc/get_country_service_status").openConnection() as HttpURLConnection).apply {
@@ -257,7 +286,7 @@ private object SupabaseAuth {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit) -> Unit) {
+fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection, onSignOut: () -> Unit, onUpgrade: () -> Unit) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val scope = rememberCoroutineScope()
@@ -306,6 +335,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var accessToken by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
+    var showUpgradeDialog by remember { mutableStateOf(false) }
+    var upgradeEmail by remember { mutableStateOf("") }
+    var upgradePassword by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf("login") }
     var countryServiceLoaded by remember { mutableStateOf(false) }
@@ -431,7 +463,57 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     } else if (!accessToken.isNullOrBlank()) {
         val connection = SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty())
         Box(Modifier.fillMaxSize()) {
-            content(email, connection, ::signOut)
+            content(email, connection, ::signOut) { upgradeEmail = ""; upgradePassword = ""; showUpgradeDialog = true }
+            if (showUpgradeDialog) {
+                AlertDialog(
+                    onDismissRequest = { if (!busy) showUpgradeDialog = false },
+                    title = { Text(appText("게스트 계정을 일반회원으로 전환")) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(appText("기존 게스트 계정을 그대로 업그레이드합니다. 같은 계정 ID를 유지하므로 검사 기록과 진행 중인 데이터가 이어집니다."))
+                            OutlinedTextField(
+                                value = upgradeEmail,
+                                onValueChange = { upgradeEmail = it.take(254) },
+                                label = { Text(appText("이메일")) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = upgradePassword,
+                                onValueChange = { upgradePassword = it.take(128) },
+                                label = { Text(appText("비밀번호 (8자 이상)")) },
+                                visualTransformation = PasswordVisualTransformation(),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            enabled = !busy && upgradeEmail.contains("@") && upgradePassword.length >= 8,
+                            onClick = {
+                                busy = true
+                                scope.launch {
+                                    try {
+                                        val active = accessToken ?: throw IllegalStateException("로그인 세션이 만료되었습니다.")
+                                        SupabaseAuth.upgradeAnonymousAccount(baseUrl, anonKey, active, upgradeEmail, upgradePassword)
+                                        context.authDataStore.edit { it[AuthEmailKey] = upgradeEmail.trim() }
+                                        email = upgradeEmail.trim()
+                                        upgradePassword = ""
+                                        showUpgradeDialog = false
+                                        message = appText("기존 계정의 회원 전환 요청을 완료했습니다. 이메일 확인 안내가 표시되면 인증을 마쳐 주세요.")
+                                    } catch (error: Exception) {
+                                        message = appText(error.message ?: "회원 전환을 완료하지 못했습니다.")
+                                    } finally { busy = false }
+                                }
+                            }
+                        ) { Text(appText("기존 계정 유지하고 전환")) }
+                    },
+                    dismissButton = {
+                        TextButton(enabled = !busy, onClick = { showUpgradeDialog = false }) { Text(appText("나중에")) }
+                    }
+                )
+            }
             if (needsBirthDate) {
                 AlertDialog(
                     onDismissRequest = { },
