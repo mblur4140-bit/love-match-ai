@@ -1,7 +1,7 @@
 package com.lovematchai
 
 import android.app.Activity
-import android.content.Context
+import android.content.Context\nimport android.content.ContextWrapper
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -38,7 +38,12 @@ internal object AdsConsentManager {
         consentInformation?.privacyOptionsRequirementStatus ==
             ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
 
-    fun showPrivacyOptions(activity: Activity, onComplete: () -> Unit = {}) {
+    fun showPrivacyOptions(context: Context, onComplete: () -> Unit = {}) {
+        var current = context
+        while (current is ContextWrapper && current !is Activity) {
+            current = current.baseContext
+        }
+        val activity = current as? Activity ?: return
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { onComplete() }
     }
 }
