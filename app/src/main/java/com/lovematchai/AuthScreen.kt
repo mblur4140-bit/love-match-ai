@@ -690,13 +690,16 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                             // Validate the stable account identity before changing any server-side auth data.
                                             val currentUserId = SupabaseAuth.userIdFromToken(connection.accessToken)
                                             if (currentUserId.isBlank()) throw IllegalStateException("현재 게스트 계정을 확인할 수 없어 이메일을 연결하지 않았어요.")
-                                            SupabaseAuth.linkAnonymousEmail(connection, upgradeEmail)
+                                            // Persist the recovery checkpoint before the network request.
+                                            // If Android closes the app after Supabase accepts the link,
+                                            // the verified-email/password-setup step can still be resumed.
                                             context.authDataStore.edit { prefs ->
                                                 prefs[AuthPendingUpgradeEmailKey] = upgradeEmail.trim()
                                                 prefs[AuthPendingUpgradeUserIdKey] = currentUserId
                                             }
                                             pendingUpgradeEmail = upgradeEmail.trim()
                                             pendingUpgradeUserId = currentUserId
+                                            SupabaseAuth.linkAnonymousEmail(connection, upgradeEmail)
                                             upgradeDialogOpen = false
                                             upgradeEmail = ""
                                             message = "인증 메일을 보냈어요. 메일의 인증 링크를 누른 뒤 앱에서 ‘인증 완료 확인’을 눌러 주세요."
