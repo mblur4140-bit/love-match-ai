@@ -53,4 +53,22 @@ class RelationshipCompatibilityEngineTest {
         assertTrue(report.summary.contains("초기 참고값"))
         assertTrue(report.alignmentIndex in 0..100)
     }
+
+    @Test
+    fun conversationPromptsReflectTheSelectedRelationshipContext() {
+        val contexts = RelationshipContext.values()
+        val prompts = contexts.map { context ->
+            val questions = LoveDnaEngine.questionsForDepth(2)
+            val report = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 3) })
+            RelationshipCompatibilityEngine.analyze(report, report, context)
+                .dimensions.associate { it.dimensionId to it.conversationPrompt }
+        }
+        listOf("conflict", "communication", "trust", "care", "independence").forEach { dimension ->
+            assertEquals(
+                "관계 맥락별 대화 질문은 구분되어야 합니다: $dimension",
+                4,
+                prompts.mapNotNull { it[dimension] }.distinct().size
+            )
+        }
+    }
 }
