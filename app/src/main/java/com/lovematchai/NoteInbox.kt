@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -156,15 +157,23 @@ fun NoteInboxCard(connection: SupabaseConnection) {
         }
     }
 
-    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(appText("나의 쪽지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    Text(appText("마음이 오간 대화를 한곳에서"), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(color = Color(0xFF51436D), shape = RoundedCornerShape(14.dp)) {
+                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.titleLarge)
                 }
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
-                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFF29483C))
+                    Text(appText("마음이 오간 대화를 한곳에서"), color = Color(0xFF6E7968), style = MaterialTheme.typography.bodySmall)
+                }
+                Surface(shape = RoundedCornerShape(50), color = Color(0xFF51436D)) {
+                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.labelLarge)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
