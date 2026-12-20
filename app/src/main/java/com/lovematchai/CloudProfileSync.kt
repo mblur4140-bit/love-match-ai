@@ -58,15 +58,12 @@ internal object CloudProfileApi {
         return rows.getJSONObject(0)
     }
 
-    suspend fun countryAdsEnabled(connection: SupabaseConnection): Boolean {
+    suspend fun countryServiceSettings(connection: SupabaseConnection): JSONObject {
         val profile = load(connection)
         val countryCode = profile.optString("country_code", "KR").uppercase()
         val raw = request(connection, "POST", "/rest/v1/rpc/get_country_service_status",
             JSONObject().put("p_country_code", countryCode))
-        val status = JSONObject(raw)
-        return status.optBoolean("enabled", false) &&
-            status.optBoolean("ads_enabled", false) &&
-            !status.optBoolean("maintenance_mode", false)
+        return JSONObject(raw)
     }
 
     suspend fun updateSeekingRomantic(connection: SupabaseConnection, enabled: Boolean) {
