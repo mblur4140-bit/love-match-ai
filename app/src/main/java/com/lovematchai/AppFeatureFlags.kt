@@ -20,7 +20,7 @@ internal object AppFeatureFlags {
     var romanticDiscoveryEnabled by mutableStateOf(false)
         private set
 
-    fun setRomanticDiscoveryEnabled(enabled: Boolean) { romanticDiscoveryEnabled = enabled }
+    fun updateRomanticDiscoveryEnabled(enabled: Boolean) { romanticDiscoveryEnabled = enabled }
 
     const val pointsPerRewardedAd = 20
     const val maxRewardedAdsPerDay = 10
