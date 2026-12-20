@@ -600,7 +600,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     Triple(2, "♡", "관계망"),
                                     Triple(3, "♙", "내 캐릭터"),
                                     Triple(4, "☏", "도움말"),
-                                    Triple(9, "🎁", "출석")
+                                    Triple(9, "🎁", "출석"),
+                                    Triple(11, "🎒", "가방")
                                 )
                                 destinations.forEach { (tab, symbol, label) ->
                                     val selected = selectedTab == tab
@@ -650,6 +651,13 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
+                            11 -> ReportInventoryScreen(
+                                Modifier.fillMaxSize(), connection,
+                                onOpenCore = { playGameSound(); selectedTab = 1 },
+                                onOpenRelationship = { relationship ->
+                                    playGameSound(); selectedRelationshipContextName = relationship.name; selectedTab = 2
+                                }
+                            )
                             else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         }
                         FriendPresenceMonitor(connection, appForeground, Modifier.align(Alignment.TopCenter))
@@ -2180,6 +2188,157 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
             Text(plan.secondLetter, color = Ink, lineHeight = 22.sp)
             Text(appText("이 코칭은 두 사람의 자기보고 응답을 바탕으로 만든 대화 참고 자료입니다. 심리 진단이나 전문 상담을 대신하지 않으며, 실제 상황과 안전을 우선해 조정해 주세요."), color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
         }
+    }
+}
+
+@Composable
+private fun ReportInventoryScreen(
+    modifier: Modifier = Modifier,
+    connection: SupabaseConnection,
+    onOpenCore: () -> Unit,
+    onOpenRelationship: (RelationshipContext) -> Unit
+) {
+    val context = LocalContext.current
+    var previewTitle by remember { mutableStateOf<String?>(null) }
+    var previewDescription by remember { mutableStateOf("") }
+    var reports by remember { mutableStateOf<List<Triple<String, String, () -> Unit>>>(emptyList()) }
+
+    LaunchedEffect(connection.accessToken) {
+        val found = mutableListOf<Triple<String, String, () -> Unit>>()
+        val core = CoreDnaProgressStore.load(context, connection.accessToken)
+        if (core != null && core.showReport && core.questionIds.isNotEmpty() &&
+            core.questionIds.all { core.answers[it] != null }) {
+            found += Triple(
+                "CORE DNA · 나의 본질",
+                "나의 기본 성향과 생각·감정·행동을 살펴본 핵심 리포트",
+                onOpenCore
+            )
+        }
+        RelationshipContext.values().forEach { relationship ->
+            for (level in 0..2) {
+                val saved = RelationshipNbtiProgressStore.load(
+                    context, connection.accessToken, relationship, level
+                ) ?: continue
+                val expected = RelationshipNbtiQuestionBank.questionsForLevel(level)
+                if (saved.showResult && saved.questionIds.size == expected &&
+                    saved.questionIds.all { saved.answers[it] != null }) {
+                    found += Triple(
+                        "${relationship.label} NBTI · LEVEL ${level + 1}",
+                        "${relationship.label} 관계에서 발견한 나의 성향 리포트",
+                        { onOpenRelationship(relationship) }
+                    )
+                }
+            }
+        }
+        reports = found
+    }
+
+    Column(
+        modifier.fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color(0xFFECE7F7), Color(0xFFFFF0E7), Color(0xFFFFF8EE))))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(17.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                Box(
+                    Modifier.size(54.dp).background(Color(0xFF51436D), RoundedCornerShape(17.dp)),
+                    contentAlignment = Alignment.Center
+                ) { Text("🎒", fontSize = 29.sp) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("MY REPORT INVENTORY", color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    Text("나의 발견을 보관하는 가방", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("완료한 검사 리포트가 두루마리로 차곡차곡 쌓여요.", color = Color(0xFFE1D8EB), fontSize = 12.sp)
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("📜  보관된 리포트", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.weight(1f))
+            Text("${reports.size}개", color = LoveUi.MutedStrong, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+        if (reports.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = .92f))
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(25.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("📜", fontSize = 38.sp)
+                    Text("아직 보관된 리포트가 없어요", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text("검사를 완료하면 이곳에 두루마리 리포트가 자동으로 추가됩니다.", color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(9.dp),
+                contentPadding = PaddingValues(bottom = 18.dp)
+            ) {
+                items(reports.size) { index ->
+                    val item = reports[index]
+                    val selected = previewTitle == item.first
+                    Card(
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            previewTitle = item.first
+                            previewDescription = item.second
+                        },
+                        shape = RoundedCornerShape(17.dp),
+                        border = BorderStroke(1.dp, if (selected) Color(0xFFB78A56) else Color(0xFFD9C7AE)),
+                        colors = CardDefaults.cardColors(containerColor = if (selected) Color(0xFFFFF1D9) else Color(0xFFFFF9EF)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 5.dp else 2.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                Modifier.width(48.dp).height(58.dp)
+                                    .background(Color(0xFFB98A5B), RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 12.dp, bottomEnd = 12.dp))
+                                    .border(1.dp, Color(0xFF8E633E), RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 12.dp, bottomEnd = 12.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("✦", color = Color(0xFFFFE7B8), fontSize = 18.sp)
+                                    Box(Modifier.width(26.dp).height(2.dp).background(Color(0xFFFFE7B8)))
+                                    Text("📜", fontSize = 17.sp)
+                                }
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(item.first, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("검사 완료 · 리포트 보관 중", color = LoveUi.MutedStrong, fontSize = 10.sp)
+                                if (selected) Text(item.second, color = Color(0xFF775A3D), fontSize = 11.sp, lineHeight = 16.sp)
+                            }
+                            Text(if (selected) "⌄" else "›", color = Color(0xFF8D6849), fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (selected) {
+                        Button(
+                            onClick = item.third,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF51436D))
+                        ) { Text("두루마리 펼쳐보기  ›", fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
+        }
+        Text(
+            "리포트는 현재 사용 중인 기기에 저장된 검사 기록을 기준으로 표시됩니다.",
+            color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 15.sp
+        )
     }
 }
 
