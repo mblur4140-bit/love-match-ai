@@ -60,3 +60,13 @@ This document records the product decisions agreed with the owner. It is a speci
 - The five independent assessment flows, full server-side compatibility engine, automatic queue and mutual-introduction workflow, and consent-backed shared NBTI report are not yet all implemented end-to-end.
 - Apply and verify the Supabase migrations in the correct order before relying on server-side filters.
 - Run Android unit tests and debug build after each change. Do not distribute an APK until CI/build succeeds and the required Supabase migrations are applied.
+
+
+## Implementation progress — 2026-12-20 (matching queue phase)
+- Applied to the live Supabase project: partner assessment level filter, user-selected discovery filters, reciprocal match queue and introductions, private-schema RPC hardening, and secure discovery RPC/avatar fields.
+- Added Android "나의 인연 대기실" card with auto-match opt-in, minimum mutual compatibility threshold, minimum CORE and LOVE levels, eligible candidate count, candidate scores/levels, and incoming introduction accept/pass actions.
+- Added server-side match preferences, reciprocal candidate filtering, introduction records, mutual consent response RPC, and creation of a note thread plus confirmed match only after both members accept.
+- Daily introduction generator enforces up to two introductions per member per Korea-local day and skips previously introduced pairs, blocked members, ineligible levels/scores, and profiles that do not permit messages.
+- Added a GitHub Actions schedule to call the trusted generator every 15 minutes. It requires the repository secret `SUPABASE_SERVICE_ROLE_KEY`; until that secret is configured, scheduled introduction creation will fail closed and no automatic introductions will be generated.
+- Android build/test run for the matching queue UI: GitHub Actions run 50557525060 completed successfully (relationship engine tests, debug APK build, artifact upload).
+- Not yet complete: push notifications for newly generated introductions; gender / dating preference fields (avatar gender is not treated as dating identity); shared NBTI report in chat; server-persisted assessment answer/result records; five independent assessment flows. The current compatibility scores are consumed as stored data and this migration does not calculate new scores.
