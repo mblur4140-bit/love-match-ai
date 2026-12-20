@@ -37,7 +37,7 @@ Audit date: 2026-12-20
 - [ ] Produce and inspect a signed release AAB. Current GitHub workflow builds a debug APK only.
 
 ### Privacy and account deletion
-- [ ] Finalize and publish the Korean privacy policy. A code-informed legal-review draft now exists at `docs/PRIVACY_POLICY_KR_DRAFT.md`; operator name, phone, support email, and address are now filled in; Supabase Seoul primary region and Google AdMob SDK default collection details are now documented in the draft; exact overseas-processing/FCM details, actual consent and ad-ID configuration, retention facts, and final legal review remain open. Do not publish the draft with remaining placeholders. Do not publish the draft with placeholders.
+- [ ] Finalize and publish the Korean privacy policy. A code-informed legal-review draft now exists at `docs/PRIVACY_POLICY_KR_DRAFT.md`; operator name, phone, support email, and address are now filled in; Supabase Seoul primary region and Google AdMob SDK default collection details are now documented in the draft; exact overseas-processing/FCM details, actual consent and ad-ID configuration, retention facts, and final legal review remain open. Do not publish the draft with remaining placeholders.
 - [x] Verified the Android app has an in-app account deletion path in the profile/settings area; it requests the current password and calls `delete-account`.
 - [x] Verified the Supabase `delete-account` Edge Function is ACTIVE (version 2, JWT verification enabled); the deployed source checks the caller token and re-confirms the password before deleting.
 - [x] GitHub Pages deployment workflow completed successfully on 2026-12-20; Configure Pages, Upload site, and Deploy steps all succeeded. The account-deletion page source is present at `site/account-deletion.html`. [ ] Verify the exact public URL from a real browser/device and then replace the privacy-policy URL placeholder; do not treat workflow success alone as proof of public reachability.
@@ -57,6 +57,11 @@ Audit date: 2026-12-20
 - [ ] Publish community/child-safety standards that explicitly prohibit CSAE/CSAM.
 - [ ] Confirm in-app report/feedback flow, moderator escalation, prompt content removal, and the process for reporting confirmed CSAM to the relevant Korean authority.
 - [ ] Designate a child-safety point of contact and publish the contact details. This is not yet supplied/configured.
+
+### Supabase security and performance review
+- [ ] Review current Supabase advisor findings before production: 15 public SECURITY DEFINER relationship RPCs are executable by authenticated users. Database inspection confirmed they use an empty search_path and ownership/participant checks based on auth.uid(); retain negative authorization tests and consider moving wrappers to SECURITY INVOKER/private implementations where practical.
+- [x] Six public relationship/announcement tables flagged as RLS-enabled-without-policy are RPC-only at present; direct table access is blocked by RLS. Private-schema tables without policies are intentionally inaccessible directly. Recheck if any client begins querying these tables directly.
+- [ ] Review 14 foreign keys reported without covering indexes and add indexes only where query plans and expected production traffic justify them; do not drop unused indexes based only on a pre-launch, low-traffic advisor snapshot.
 
 ### Play Console setup and testing
 - [ ] Declare that the app contains ads. Google Play displays the "Contains ads" label when AdMob ads are integrated.
