@@ -79,4 +79,35 @@ class GuessOtherNbtiEngineTest {
         assertTrue(result.axes.all { it.rightPercent in 41..59 })
         assertTrue(result.summary.contains("여러 성향이 함께 보여요"))
     }
+
+    @Test
+    fun observedGuessReportsKeepEachRelationshipContextAndUnlockScopeSeparate() {
+        val answers = GuessOtherNbtiEngine.allQuestions
+            .filter { it.id.substringAfter('_').toInt() < 3 }
+            .associate { question -> question.id to if (question.axis % 2 == 0) 3 else 0 }
+
+        val cases = listOf(
+            GuessRelationship.CRUSH to "romantic",
+            GuessRelationship.ROMANTIC to "romantic",
+            GuessRelationship.FRIEND to "friendship",
+            GuessRelationship.WORKPLACE to "workplace",
+            GuessRelationship.FAMILY to "family"
+        )
+        cases.forEach { (relationship, expectedScope) ->
+            val result = GuessOtherNbtiEngine.infer(answers, relationship)
+            val report = ProfessionalAssessmentReportEngine.createObservedGuess(result)
+            assertEquals(expectedScope, report.unlockScope)
+            assertEquals(4, report.sections.size)
+            assertTrue(report.overview.contains("직접 응시한 검사가 아니"))
+            assertTrue(report.limitations.contains("관찰"))
+            assertEquals(3, report.conversationPlan.size)
+            assertTrue(report.sections.all { it.evidence.contains("관찰자가 답한 문항") })
+        }
+        assertTrue(GuessOtherNbtiEngine.infer(answers, GuessRelationship.WORKPLACE)
+            .conversationPrompts.first().contains("업무"))
+        assertTrue(GuessOtherNbtiEngine.infer(answers, GuessRelationship.FAMILY)
+            .conversationPrompts.first().contains("가족"))
+    }
+
+
 }
