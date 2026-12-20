@@ -315,10 +315,22 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (compatibilityReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.SurfaceSoft)) {
-                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(appText("관계 변화 추적"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text(appText("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요."), fontSize = 11.sp)
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Box(Modifier.size(34.dp).background(LoveUi.Lavender, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
+                            Text("↗", color = LoveUi.LavenderAccent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(appText("RELATIONSHIP JOURNAL"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                            Text(appText("관계 변화 추적"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        }
+                    }
+                    Text(appText("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요."), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 18.sp)
                     connections.filter { it.status == "accepted" }.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = selectedConnection == item.id, onClick = { selectedConnection = item.id })
@@ -326,11 +338,18 @@ internal fun RelationshipNetworkPanel(
                         }
                     }
                     if (connections.none { it.status == "accepted" }) Text(appText("먼저 상대방과 관계 연결을 완료해 주세요."), fontSize = 11.sp)
-                    Text(appText("현재 ${relationshipContext.label}의 응답 유사도는 ${compatibilityReport.alignmentIndex}점이에요. 저장하면 다음 검사와 비교할 수 있어요."),
-                        fontSize = 11.sp, lineHeight = 17.sp)
-                    Text(appText("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}"),
-                        fontSize = 10.sp, color = LoveUi.Muted)
-                    Text(appText(compatibilityReport.summary), fontSize = 10.sp, lineHeight = 15.sp)
+                    Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(15.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(appText("${relationshipContext.label} 관계 응답 유사도"), color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("${compatibilityReport.alignmentIndex}", color = LoveUi.RoseDark, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(appText("점 · 다음 검사와 변화 흐름 비교"), color = LoveUi.MutedStrong, fontSize = 10.sp)
+                            }
+                            Text(appText("응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}"),
+                                fontSize = 10.sp, color = LoveUi.MutedStrong)
+                        }
+                    }
+                    Text(appText(compatibilityReport.summary), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 18.sp)
                     compatibilityReport.strongestAlignment.firstOrNull()?.let { fit ->
                         Text(appText("자연스러운 공감대"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(appText("${fit.title} · ${fit.alignmentPercent}점"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
