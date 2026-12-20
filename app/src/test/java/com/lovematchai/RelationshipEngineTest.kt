@@ -313,6 +313,8 @@ class RelationshipEngineTest {
     fun mbtiNuanceMarksInsufficientAnswersAsProvisional() {
         val report = MbtiNuanceEngine.analyze(mapOf("ei1" to 5))
         assertEquals("응답 더 필요", report.axes.first().pattern)
+        assertEquals("????", report.suggestedType)
+        assertTrue(report.typeHeading.contains("응답 더 필요"))
         assertTrue(report.overallExplanation.contains("임시 참고값"))
     }
 
