@@ -100,11 +100,11 @@ private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri
     paint.color = android.graphics.Color.rgb(53, 43, 58)
     paint.textSize = 66f
     paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-    canvas.drawText("나의 관계 성향", 112f, 330f, paint)
+    canvas.drawText(appText("나의 관계 성향"), 112f, 330f, paint)
     paint.color = android.graphics.Color.rgb(119, 105, 124)
     paint.textSize = 34f
     paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-    canvas.drawText("나를 이해하는 작은 발견 세 가지", 112f, 395f, paint)
+    canvas.drawText(appText("나를 이해하는 작은 발견 세 가지"), 112f, 395f, paint)
     paint.color = android.graphics.Color.rgb(226, 170, 190)
     canvas.drawRoundRect(RectF(112f, 430f, 520f, 482f), 26f, 26f, paint)
     paint.color = android.graphics.Color.rgb(128, 83, 112)
@@ -121,26 +121,26 @@ private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri
         paint.color = android.graphics.Color.rgb(205, 112, 147)
         paint.textSize = 28f
         paint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-        canvas.drawText("0${index + 1}  ·  ${item.dimension.title}".take(34), 140f, y - 20f, paint)
+        canvas.drawText("0${index + 1}  ·  ${appText(item.dimension.title)}".take(34), 140f, y - 20f, paint)
         paint.color = android.graphics.Color.rgb(53, 43, 58)
         paint.textSize = 38f
         paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-        canvas.drawText(item.tendency.take(30), 140f, y + 48f, paint)
+        canvas.drawText(appText(item.tendency).take(30), 140f, y + 48f, paint)
         y += 225f
     }
 
     paint.color = android.graphics.Color.rgb(130, 108, 139)
     paint.textSize = 28f
-    canvas.drawText("성향은 나를 가두는 이름이 아니라,", 112f, 1170f, paint)
-    canvas.drawText("서로를 이해하는 대화의 시작입니다.", 112f, 1215f, paint)
+    canvas.drawText(appText("성향은 나를 가두는 이름이 아니라,"), 112f, 1170f, paint)
+    canvas.drawText(appText("서로를 이해하는 대화의 시작입니다."), 112f, 1215f, paint)
     paint.color = android.graphics.Color.rgb(205, 112, 147)
     paint.textSize = 25f
     paint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-    canvas.drawText("당신의 LOVE DNA도 발견해 보세요", 112f, 1260f, paint)
+    canvas.drawText(appText("당신의 LOVE DNA도 발견해 보세요"), 112f, 1260f, paint)
     paint.color = android.graphics.Color.rgb(160, 139, 164)
     paint.textSize = 20f
     paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-    canvas.drawText("LOVE MATCH AI  ·  마음을 이해하는 관계의 시작", 112f, 1300f, paint)
+    canvas.drawText(appText("LOVE MATCH AI  ·  마음을 이해하는 관계의 시작"), 112f, 1300f, paint)
 
     val directory = File(context.cacheDir, "shared").apply { mkdirs() }
     val output = File(directory, "love_dna_${System.currentTimeMillis()}.png")
@@ -241,21 +241,21 @@ private fun createRelationshipSelfShareCard(
     }
 
     text("LOVE MATCH AI", 112f, 150f, 36f, android.graphics.Color.rgb(205, 112, 147), true)
-    text("MY RELATIONSHIP STORY", 112f, 205f, 28f, android.graphics.Color.rgb(153, 120, 165))
-    text("관계 속 나를 발견하다", 112f, 340f, 62f, android.graphics.Color.rgb(53, 43, 58), true)
-    text(relationship.label + " NBTI", 112f, 410f, 34f, android.graphics.Color.rgb(181, 104, 145), true)
+    text(appText("MY RELATIONSHIP STORY"), 112f, 205f, 28f, android.graphics.Color.rgb(153, 120, 165))
+    text(appText("관계 속 나를 발견하다"), 112f, 340f, 62f, android.graphics.Color.rgb(53, 43, 58), true)
+    text(appText(relationship.label) + " NBTI", 112f, 410f, 34f, android.graphics.Color.rgb(181, 104, 145), true)
     paint.color = android.graphics.Color.rgb(255, 244, 248)
     canvas.drawRoundRect(RectF(100f, 465f, 980f, 690f), 30f, 30f, paint)
-    text("이번 응답에서 가까웠던 유형", 140f, 530f, 27f, android.graphics.Color.rgb(145, 110, 137), true)
+    text(appText("이번 응답에서 가까웠던 유형"), 140f, 530f, 27f, android.graphics.Color.rgb(145, 110, 137), true)
     text(result.type, 140f, 625f, 92f, android.graphics.Color.rgb(53, 43, 58), true)
-    text("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과", 140f, 670f, 23f, android.graphics.Color.rgb(130, 108, 139))
-    text("이 관계에서 나타난 나의 모습", 112f, 780f, 32f, android.graphics.Color.rgb(53, 43, 58), true)
-    wrapped(insight.overview, 112f, 840f, 850f, 29f, android.graphics.Color.rgb(100, 88, 108), 4)
-    text("초대 코드  $referralCode", 112f, 1085f, 27f, android.graphics.Color.rgb(181, 104, 145), true)
-    text("성향은 나를 가두는 이름이 아니라,", 112f, 1135f, 27f, android.graphics.Color.rgb(130, 108, 139))
-    text("서로를 이해하는 대화의 시작입니다.", 112f, 1180f, 27f, android.graphics.Color.rgb(130, 108, 139))
-    text("당신의 관계 성향도 발견해 보세요", 112f, 1250f, 25f, android.graphics.Color.rgb(205, 112, 147), true)
-    text("LOVE MATCH AI · 마음을 이해하는 관계의 시작", 112f, 1300f, 20f, android.graphics.Color.rgb(160, 139, 164))
+    text(appText("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과"), 140f, 670f, 23f, android.graphics.Color.rgb(130, 108, 139))
+    text(appText("이 관계에서 나타난 나의 모습"), 112f, 780f, 32f, android.graphics.Color.rgb(53, 43, 58), true)
+    wrapped(appText(insight.overview), 112f, 840f, 850f, 29f, android.graphics.Color.rgb(100, 88, 108), 4)
+    text(if (AppLanguage.language == "ko") "초대 코드  $referralCode" else "Invite code  $referralCode", 112f, 1085f, 27f, android.graphics.Color.rgb(181, 104, 145), true)
+    text(appText("성향은 나를 가두는 이름이 아니라,"), 112f, 1135f, 27f, android.graphics.Color.rgb(130, 108, 139))
+    text(appText("서로를 이해하는 대화의 시작입니다."), 112f, 1180f, 27f, android.graphics.Color.rgb(130, 108, 139))
+    text(appText("당신의 관계 성향도 발견해 보세요"), 112f, 1250f, 25f, android.graphics.Color.rgb(205, 112, 147), true)
+    text(appText("LOVE MATCH AI · 마음을 이해하는 관계의 시작"), 112f, 1300f, 20f, android.graphics.Color.rgb(160, 139, 164))
 
     val directory = File(context.cacheDir, "shared").apply { mkdirs() }
     val output = File(directory, "relationship_story_${System.currentTimeMillis()}.png")
