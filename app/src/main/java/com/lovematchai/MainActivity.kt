@@ -935,20 +935,22 @@ private fun CompatibilityScreen(
     var partnerType by remember { mutableStateOf("") }
     var relationshipContext by remember { mutableStateOf(RelationshipContext.ROMANTIC) }
     var selectedNbtiQuestions by remember { mutableStateOf<List<MbtiQuestion>>(emptyList()) }
+    var nbtiLevel by remember { mutableIntStateOf(0) }
+    var nbtiCompletedLevel by remember { mutableIntStateOf(0) }
     var nbtiPreparing by remember { mutableStateOf(false) }
     var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val nbtiScope = rememberCoroutineScope()
-    LaunchedEffect(relationshipContext) {
+    LaunchedEffect(relationshipContext, nbtiLevel) {
         answers.clear()
         showResult = false
         nbtiPreparing = true
         nbtiQuestionError = ""
         try {
-            val historyKey = "nbti_${relationshipContext.name.lowercase()}"
+            val historyKey = "nbti_${relationshipContext.name.lowercase()}_level_${nbtiLevel + 1}"
             val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
-            val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, seen)
+            val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, nbtiLevel, seen)
             AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
             selectedNbtiQuestions = fresh
         } catch (error: Exception) {
@@ -1046,7 +1048,18 @@ private fun CompatibilityScreen(
                     )
                 }
             }
-            Text("나의 ${relationshipContext.label} NBTI 검사  ${answers.size} / ${selectedNbtiQuestions.size}",
+            Text("검사 단계 선택", color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("LEVEL 1 · 16문항", "LEVEL 2 · 48문항", "LEVEL 3 · 128문항").forEachIndexed { level, label ->
+                    FilterChip(
+                        selected = nbtiLevel == level,
+                        enabled = level == 0 || level <= nbtiCompletedLevel + 1,
+                        onClick = { nbtiLevel = level; showResult = false },
+                        label = { Text(label, fontSize = 10.sp) }
+                    )
+                }
+            }
+            Text("나의 ${relationshipContext.label} NBTI · LEVEL ${nbtiLevel + 1}  ${answers.size} / ${selectedNbtiQuestions.size}",
                 color = Rose, fontWeight = FontWeight.Bold)
             LinearProgressIndicator(
                 progress = { if (selectedNbtiQuestions.isEmpty()) 0f else answers.size.toFloat() / selectedNbtiQuestions.size },
@@ -1054,7 +1067,7 @@ private fun CompatibilityScreen(
             )
             if (nbtiPreparing) Text("이전에 받은 질문을 확인하고 새 문항을 준비하고 있어요.", color = Color(0xFF807582), fontSize = 12.sp)
             if (nbtiQuestionError.isNotBlank()) Text(nbtiQuestionError, color = Color(0xFFB85F80), fontSize = 12.sp)
-            Text("관계 유형마다 48개 질문을 보유하고, 한 번에 20개를 영역별로 골라 출제합니다. 같은 계정에서는 이미 받은 문항을 다시 내지 않아요.",
+            Text("각 관계 검사는 3단계로 구성됩니다. LEVEL 1은 기본 성향, LEVEL 2는 관계 패턴, LEVEL 3은 심층 분석을 살펴봅니다. 단계마다 새 문항을 출제하며 이미 받은 질문은 다시 내지 않습니다.",
                 color = Color(0xFF9A7892), fontSize = 11.sp, lineHeight = 17.sp)
         }
         items(selectedNbtiQuestions.size) { index ->
@@ -1077,12 +1090,24 @@ private fun CompatibilityScreen(
         }
         item {
             Button(onClick = { showResult = true },
-                enabled = !nbtiPreparing && selectedNbtiQuestions.size == 20 && answers.size == selectedNbtiQuestions.size,
+                enabled = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size,
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Text("나의 ${relationshipContext.label} NBTI 결과 확인")
+                Text("LEVEL ${nbtiLevel + 1} 결과 확인")
             }
         }
         if (showResult) {
+            item {
+                Text("LEVEL ${nbtiLevel + 1} 분석을 완료했어요.", color = Rose, fontWeight = FontWeight.Bold)
+                if (nbtiLevel < 2) {
+                    Button(
+                        onClick = { nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1); nbtiLevel += 1; showResult = false },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !nbtiPreparing
+                    ) { Text("다음 단계로 이어가기") }
+                } else {
+                    Text("3단계 심층 검사를 모두 완료했어요. 관계의 변화에 따라 나중에 다시 살펴볼 수 있습니다.", color = Color(0xFF807582), fontSize = 12.sp)
+                }
+            }
             item {
                 OutlinedButton(
                     onClick = {
@@ -1090,9 +1115,9 @@ private fun CompatibilityScreen(
                         nbtiQuestionError = ""
                         nbtiScope.launch {
                             try {
-                                val historyKey = "nbti_${relationshipContext.name.lowercase()}"
+                                val historyKey = "nbti_${relationshipContext.name.lowercase()}_level_${nbtiLevel + 1}"
                                 val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
-                                val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, seen)
+                                val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, nbtiLevel, seen)
                                 AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
                                 answers.clear()
                                 selectedNbtiQuestions = fresh
