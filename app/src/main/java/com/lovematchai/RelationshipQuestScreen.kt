@@ -47,8 +47,10 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Text("모험가 · Lv.${progress.totalXp/300+1}",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
                         Text("HP",color=Color(0xFFFFD99C),fontSize=9.sp,fontWeight=FontWeight.Black)
-                        Text("♥ ♥ ♥",color=Color(0xFFFF6B78),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                        Text("3/3",color=Color(0xFFFFE4B0),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        Row(horizontalArrangement=Arrangement.spacedBy(2.dp)){
+                            repeat(3){index->Text(if(index<progress.hp)"♥" else "♡",color=if(index<progress.hp)Color(0xFFFF6B78)else Color(0xFF82909A),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)}
+                        }
+                        Text("${progress.hp}/3",color=Color(0xFFFFE4B0),fontSize=9.sp,fontWeight=FontWeight.Bold)
                     }
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
                         Text("XP",color=Color(0xFFFFD99C),fontSize=9.sp,fontWeight=FontWeight.Black)
@@ -66,6 +68,8 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                 }
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF2B3F51)),border=BorderStroke(1.dp,Color(0xFFB99B70)),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text("RELATIONSHIP ADVENTURE",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text("관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text("사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=Color(0xFFD5E0E8),fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 반복 플레이 XP 중복 없음",color=Color(0xFFFFE5B5),fontSize=10.sp)}}
+            if(progress.hp<3) OutlinedButton(onClick={progress=CharacterQuestProgressStore.recover(context,accessToken,1)},modifier=Modifier.fillMaxWidth(),border=BorderStroke(1.dp,Color(0xFFFF9AA4))){Text("♥ 휴식하기 · HP 1 회복",color=Color(0xFFFFC0C6),fontSize=11.sp)}
+            if(progress.hp==0) Text("생명력이 모두 소진됐어요. 휴식으로 HP를 회복한 뒤 다음 이야기를 시작해 주세요.",color=Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
         item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1},label={Text(label,fontSize=10.sp)})}}}
         if(q!=null)item {
@@ -78,19 +82,23 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     val gainedXp=60+if(q.thoughtfulOption>=0 && answer==q.thoughtfulOption)20 else 0
                     val oldCharacterLevel=before.totalXp/300+1
                     val oldAttributeLevel=(before.attributePoints[q.attribute]?:0)+1
-                    progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,q.thoughtfulOption>=0 && answer==q.thoughtfulOption,answer!=q.unsureOption,answer)
+                    val healthDamage=if(answer in q.healthRiskOptions && answer!=q.unsureOption)1 else 0
+                    progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,q.thoughtfulOption>=0 && answer==q.thoughtfulOption,answer!=q.unsureOption,answer,healthDamage)
                     val newCharacterLevel=progress.totalXp/300+1
                     val newAttributeLevel=(progress.attributePoints[q.attribute]?:0)+1
                     rewardNotice=buildString {
                         append("퀘스트 보상 +$gainedXp XP")
+                        if(healthDamage>0) append("\\n💔 위험한 선택으로 HP 1 감소 · 현재 ${progress.hp}/3")
+                        else append("\\n♥ HP 피해 없음")
                         if(newCharacterLevel>oldCharacterLevel) append("\n✨ 모험가 레벨 업! Lv.$oldCharacterLevel → Lv.$newCharacterLevel")
                         if(answer!=q.unsureOption) {
                             append("\n⭐ ${q.attributeLabel} +1")
                             if(newAttributeLevel>oldAttributeLevel) append("\n능력치 레벨 업! Lv.$oldAttributeLevel → Lv.$newAttributeLevel")
                         } else append("\n‘잘 모르겠어요’ 응답은 능력치 숙련 기록에 반영하지 않았어요.")
                     }
-                },modifier=Modifier.fillMaxWidth(),enabled=true){Text("선택 확정 · 모험 기록 저장")};Text("선택을 확정하기 전에는 경험치와 능력치가 변경되지 않아요.",color=Color(0xFFBFCFD8),fontSize=10.sp);q.choiceReflections.getOrNull(answer)?.let{Text("선택 해설",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=Color(0xFFE0E9DE),fontSize=12.sp)};q.practicalSteps.getOrNull(answer)?.let{Text("생활 속 실천",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=Color(0xFFE0E9DE),fontSize=12.sp)};Text(q.wisdom,color=Color(0xFFE0E9DE),fontSize=12.sp)}
-                Text("모든 상황에 정답 하나가 있는 것은 아니에요. 맥락·안전·동의가 중요합니다.",color=Color(0xFFBFCFD8),fontSize=10.sp)
+                },modifier=Modifier.fillMaxWidth(),enabled=progress.hp>0){Text("선택 확정 · 모험 기록 저장")};Text("선택을 확정하기 전에는 경험치와 능력치가 변경되지 않아요.",color=Color(0xFFBFCFD8),fontSize=10.sp);q.choiceReflections.getOrNull(answer)?.let{Text("선택 해설",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=Color(0xFFE0E9DE),fontSize=12.sp)};q.practicalSteps.getOrNull(answer)?.let{Text("생활 속 실천",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=Color(0xFFE0E9DE),fontSize=12.sp)};Text(q.wisdom,color=Color(0xFFE0E9DE),fontSize=12.sp)}
+                if(progress.hp==0) Text("HP가 0이면 휴식으로 회복하기 전까지 새로운 선택을 확정할 수 없어요.",color=Color(0xFFFFB8BE),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text("모든 상황에 정답 하나가 있는 것은 아니에요. 맥락·안전·동의가 중요합니다. ‘잘 모르겠어요’는 HP를 잃지 않아요.",color=Color(0xFFBFCFD8),fontSize=10.sp)
                 TextButton(onClick={activeId="";answer=-1}){Text("퀘스트 목록으로",color=Color(0xFFFFE4B0))}
             }}
         } else items(allQuests.filter{realm=="all"||it.realm==realm}){quest->
