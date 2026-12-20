@@ -197,8 +197,12 @@ object GuessOtherNbtiEngine {
 
     fun infer(answers: Map<String, Int>, relationship: GuessRelationship = GuessRelationship.CRUSH): GuessNbtiResult {
         require(answers.values.all { it == UNKNOWN_ANSWER || it in 0..3 }) { "응답 값이 올바르지 않습니다." }
-        val byId = allQuestions.associateBy { it.id }
-        require(answers.keys.all { it in byId }) { "질문 데이터가 올바르지 않습니다." }
+        // Only accept answers from the selected relationship's own question pool.
+        // The same ID from another relationship must never influence this result.
+        val byId = questionsFor(relationship).associateBy { it.id }
+        require(answers.keys.all { it in byId }) {
+            "선택한 관계 유형과 다른 질문이 포함되어 있어 결과를 계산할 수 없습니다."
+        }
         val observedAnswers = answers.filterValues { it in 0..3 }
         require(observedAnswers.size >= 8) { "잘 모르겠어요를 제외하고 최소 8개 문항에 답해야 추측 결과를 볼 수 있어요." }
         require((0..3).all { axis -> observedAnswers.keys.any { byId.getValue(it).axis == axis } }) {
@@ -397,7 +401,7 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                 }
                 val coversAllAxes = (0..3).all { axis ->
                     answers.any { (answerId, value) ->
-                        value in 0..3 && GuessOtherNbtiEngine.allQuestions.firstOrNull { it.id == answerId }?.axis == axis
+                        value in 0..3 && GuessOtherNbtiEngine.questionsFor(selectedContext).firstOrNull { it.id == answerId }?.axis == axis
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
