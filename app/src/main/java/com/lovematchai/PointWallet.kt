@@ -158,8 +158,11 @@ fun PointWalletCard(connection: SupabaseConnection) {
         try {
             memberId = PointWalletApi.memberId(connection)
             refreshWallet()
-            message = if (!AppFeatureFlags.adsEnabled) "관리자 테스트 모드: 광고가 꺼져 있습니다. 일반 회원에게는 영향을 주지 않습니다."
-                else "광고는 선택 사항입니다. 시청 완료 후 서버 검증을 거쳐 포인트가 적립됩니다."
+            message = when {
+                !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고가 제공되지 않습니다."
+                !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드: 광고가 꺼져 있습니다. 일반 회원에게는 영향을 주지 않습니다."
+                else -> "광고는 선택 사항입니다. 시청 완료 후 서버 검증을 거쳐 포인트가 적립됩니다."
+            }
             if (AppFeatureFlags.adsEnabled) {
                 MobileAds.initialize(context.applicationContext)
                 loadAd(memberId!!)
@@ -278,6 +281,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
             ) {
                 Text(
                     when {
+                        !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
                         !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드 · 광고 OFF"
                         loading -> "포인트 확인 중..."
                         rewardPending -> "보상 확인 중..."
@@ -305,7 +309,8 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 Text("보상은 광고 시청 완료만으로 즉시 확정되지 않을 수 있습니다. 구글 서버 검증이 끝나면 잔액에 반영됩니다.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
-            if (!AppFeatureFlags.adsEnabled) Text("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            if (!AppFeatureFlags.countryAdsEnabled) Text("현재 국가에서는 광고가 제공되지 않습니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            else if (!AppFeatureFlags.adsEnabled) Text("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             TextButton(
                 onClick = { showAdHelp = true },
