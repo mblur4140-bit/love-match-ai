@@ -468,7 +468,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             "국가 관리" -> {
                 item {
                     Text("국가별 서비스 운영", fontWeight = FontWeight.Bold)
-                    Text("국가별 공개·가입·연인 찾기·광고·유료서비스를 독립적으로 제어합니다. 기본은 한국만 운영 가능, 일본·대만은 비공개 준비 상태입니다.",
+                    Text("국가별 공개·가입·연인 찾기·광고·유료서비스를 독립적으로 제어합니다. 현재 한국만 운영 가능하며, 미국·캐나다·영국·호주·일본·대만은 현지화와 테스트가 끝날 때까지 비공개로 유지합니다.",
                         color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                 }
                 items(countryRows, key = { it.code }) { country ->
