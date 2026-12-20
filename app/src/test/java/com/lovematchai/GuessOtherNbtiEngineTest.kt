@@ -32,14 +32,14 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
-    fun observerQuestionsAreIndependentAndOptionsIdentifyObservedBehavior() {
+    fun observerQuestionsAreIndependentAndOptionsRepresentAxisPoles() {
         GuessRelationship.values().forEach { relationship ->
             GuessOtherNbtiEngine.questionsFor(relationship).forEach { question ->
                 assertTrue(question.id.startsWith("observer_"))
-                assertTrue(question.options[0].contains("첫 번째 행동") && question.options[0].contains("매우 가까워요"))
-                assertTrue(question.options[1].contains("첫 번째 행동") && question.options[1].contains("조금 가까워요"))
-                assertTrue(question.options[2].contains("두 번째 행동") && question.options[2].contains("조금 가까워요"))
-                assertTrue(question.options[3].contains("두 번째 행동") && question.options[3].contains("매우 가까워요"))
+                assertTrue(question.options[0].contains("매우 가까워요") && question.options[0].contains("성향 쪽"))
+                assertTrue(question.options[1].contains("조금 가까워요") && question.options[1].contains("성향 쪽"))
+                assertTrue(question.options[2].contains("조금 가까워요") && question.options[2].contains("성향 쪽"))
+                assertTrue(question.options[3].contains("매우 가까워요") && question.options[3].contains("성향 쪽"))
             }
         }
     }
