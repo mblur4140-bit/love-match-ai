@@ -28,7 +28,7 @@ class ObservedNbtiCompatibilityEngineTest {
         assertEquals(4, report.sharedAxisCount)
         assertTrue(report.axes.all { it.sameDirection })
         assertTrue(report.summary.contains("점수가 아니라"))
-        assertTrue(report.evidenceNote.contains("모름 2개"))
+        assertTrue(report.evidenceNote.contains("2개는 계산에서 제외했습니다"))
         assertFalse(report.evidenceNote.contains("상대방이 직접 응시한 결과입니다"))
     }
 
