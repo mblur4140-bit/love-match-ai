@@ -135,7 +135,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                         Text(when(selected?.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold)
                         Text(selected?.optString("title").orEmpty(), color = ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                         Text(selected?.optString("published_at").orEmpty().replace("T", " ").take(16), color = ink.copy(alpha = .5f), style = MaterialTheme.typography.labelSmall)
-                        HorizontalDivider(color = Color(0xFFF1E8ED))
+                        HorizontalDivider(color = LoveUi.SurfaceTint)
                         Text(selected?.optString("body").orEmpty().replace("\\n", "\n"), color = ink, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
