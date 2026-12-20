@@ -98,15 +98,25 @@ private object RelationshipNetworkApi {
         rpc(c, "create_relationship_result_share", JSONObject().put("p_connection_id", connectionId)
             .put("p_assessment_context", "core").put("p_result_summary", summary))
     }
-    suspend fun shareNbtiResult(c: SupabaseConnection, connectionId: String, context: String, type: String, level: Int) {
+    suspend fun shareNbtiResult(c: SupabaseConnection, connectionId: String, context: String, type: String, level: Int, answers: List<SharedNbtiAnswer>) {
         require(type.matches(Regex("[EI][SN][TF][JP]"))) { "유효한 NBTI 결과가 아니에요." }
         require(context in listOf("romantic", "friend", "family", "coworker")) { "관계 유형을 확인해 주세요." }
+        require(answers.isNotEmpty() && answers.size <= 20 && answers.all { it.value in 1..5 }) { "완료한 실제 답안이 필요해요." }
+        val answerData = JSONArray().apply {
+            answers.forEach { a ->
+                put(JSONObject().put("question_id", a.id).put("axis", a.axis)
+                    .put("prompt", a.prompt.take(300)).put("left_label", a.leftLabel.take(100))
+                    .put("right_label", a.rightLabel.take(100)).put("value", a.value))
+            }
+        }
         val summary = JSONObject()
-            .put("result_kind", "relationship_nbti")
-            .put("report_title", "관계별 NBTI")
+            .put("result_kind", "relationship_nbti_answers")
+            .put("report_title", "관계별 NBTI 실제 답안")
             .put("nbti_type", type)
             .put("level", level.coerceIn(1, 3))
-            .put("notice", "상대방이 직접 응시하고 공유에 동의한 관계별 NBTI 요약입니다. 진단이나 고정된 성격 판정이 아닙니다.")
+            .put("answers", answerData)
+            .put("answer_count", answers.size)
+            .put("notice", "본인이 직접 응시하고 답안 공유에 동의한 문항과 선택 응답입니다. 진단이나 고정된 성격 판정이 아닙니다.")
         rpc(c, "create_relationship_result_share", JSONObject()
             .put("p_connection_id", connectionId)
             .put("p_assessment_context", context)
@@ -233,7 +243,8 @@ internal fun RelationshipNetworkPanel(
     compatibilityReport: RelationshipCompatibilityReport? = null,
     relationshipContext: RelationshipContext = RelationshipContext.ROMANTIC,
     relationshipNbtiType: String? = null,
-    relationshipNbtiLevel: Int = 1
+    relationshipNbtiLevel: Int = 1,
+    relationshipNbtiAnswers: List<SharedNbtiAnswer> = emptyList()
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -534,7 +545,7 @@ internal fun RelationshipNetworkPanel(
                         scope.launch {
                             busy = true
                             try {
-                                RelationshipNetworkApi.shareNbtiResult(connection, selectedConnection, snapshotContext, relationshipNbtiType, relationshipNbtiLevel)
+                                RelationshipNetworkApi.shareNbtiResult(connection, selectedConnection, snapshotContext, relationshipNbtiType, relationshipNbtiLevel, relationshipNbtiAnswers)
                                 refresh()
                                 message = "관계별 NBTI 결과 공유 요청을 보냈어요. 상대방이 수락하면 요약이 공개됩니다."
                             } catch (e: Exception) { message = e.message ?: "NBTI 결과를 공유하지 못했어요." }
