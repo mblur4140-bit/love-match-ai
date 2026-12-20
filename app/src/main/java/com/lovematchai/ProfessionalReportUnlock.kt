@@ -125,6 +125,12 @@ fun ProfessionalReportOverviewCard(
 
     fun loadReportAd(userId: String) {
         if (!AppFeatureFlags.adsEnabled) { rewardedAd = null; adLoading = false; return }
+        if (!AdsConsentManager.canRequestAds(context)) {
+            rewardedAd = null
+            adLoading = false
+            message = "광고 개인정보 동의 상태를 확인할 수 없어 광고를 요청하지 않았어요. 무료 핵심 리포트는 계속 볼 수 있어요."
+            return
+        }
         if (adLoading || rewardedAd != null || adUnitId.isBlank()) return
         adLoading = true
         RewardedAdsSdk.initialize(context)
@@ -339,7 +345,7 @@ fun ProfessionalReportOverviewCard(
                         }
                         }
                     },
-                    enabled = AppFeatureFlags.adsEnabled && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
+                    enabled = AppFeatureFlags.adsEnabled && AdsConsentManager.canRequestAds(context) && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.small
                 ) {
