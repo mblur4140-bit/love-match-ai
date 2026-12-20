@@ -574,7 +574,11 @@ internal fun RelationshipNetworkPanel(
                             if (sharedType.matches(Regex("[EI][SN][TF][JP]"))) {
                                 Text(appText((if (item.iAmOwner) "내가 공유한 유형 · " else "상대방이 직접 공유한 유형 · ") + sharedType), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 val ownType = relationshipNbtiType.orEmpty()
-                                if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) && item.context == snapshotContext) {
+                                val myShareAccepted = shares.any { share ->
+                                    share.iAmOwner && share.status == "accepted" && share.context == item.context
+                                }
+                                if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) &&
+                                    item.context == snapshotContext && myShareAccepted) {
                                     val match = runCatching { RomanticMbtiEngine.analyzeCompatibility(ownType, sharedType) }.getOrNull()
                                     if (match != null) {
                                         Text(appText("우리의 ${relationshipLabel(item.context)} 궁합"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
@@ -584,6 +588,10 @@ internal fun RelationshipNetworkPanel(
                                         if (match.watchPoints.isNotEmpty()) Text(appText("조율할 점 · ") + match.watchPoints.joinToString(" "), fontSize = 10.sp, lineHeight = 16.sp)
                                         Text(appText("두 사람 모두 직접 응시하고 각자 공유에 동의한 요약을 비교한 결과예요."), color = LoveUi.Muted, fontSize = 10.sp)
                                     }
+                                } else if (item.iAmOwner && item.status == "accepted") {
+                                    Text(appText("내 결과 공유는 수락됐어요. 상대방도 자신의 결과를 공유하고 서로 동의하면 공동 비교가 열립니다."), fontSize = 10.sp, color = LoveUi.Muted)
+                                } else if (!myShareAccepted) {
+                                    Text(appText("공동 비교를 시작하려면 내 검사 결과도 별도로 공유하고 상대방의 동의를 받아야 해요."), fontSize = 10.sp, color = LoveUi.Muted)
                                 } else {
                                     Text(appText("같은 관계 유형의 내 검사 결과를 완료하면 공동 비교를 볼 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
                                 }
