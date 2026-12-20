@@ -86,50 +86,6 @@ object GuessOtherNbtiEngine {
         GuessRelationship.FAMILY to RelationshipContext.FAMILY
     )
 
-    private fun observerPrompt(context: GuessRelationship, source: String): String {
-        // Keep the source situation intact. Only repair the few stems that explicitly
-        // refer to the test-taker in first person; broad noun substitution corrupts perspective.
-        val prompt = when (context) {
-            GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> source
-                .replace("새로운 사람들과 함께하는 커플 모임에서 나는 어떤 역할을 하나요?",
-                    "새로운 사람들과 함께하는 커플 모임에서 그 사람은 어떤 역할을 하나요?")
-                .replace("기념일을 보낸 뒤 여운을 즐기는 나의 방식은 무엇인가요?",
-                    "기념일을 보낸 뒤 그 사람은 어떤 방식으로 여운을 즐기나요?")
-            GuessRelationship.FRIEND -> source
-                .replace("오랜만에 친구를 만나면 근황을 듣는 편인가요, 내 이야기를 먼저 나누나요?",
-                    "오랜만에 친구를 만나면 그 사람은 상대의 근황을 듣나요, 자신의 이야기를 먼저 나누나요?")
-                .replace("친구가 약속을 취소하면 이유와 내게 미친 영향 중 무엇을 더 중요하게 보나요?",
-                    "친구가 약속을 취소하면 그 사람은 취소 이유와 자신에게 미친 영향 중 무엇을 더 중요하게 보나요?")
-                .replace("친구가 어려운 부탁을 하면 내 상황과 친구의 필요를 어떤 순서로 판단하나요?",
-                    "그 사람이 친구에게 어려운 부탁을 받으면 자신의 상황과 부탁한 친구의 필요를 어떤 순서로 살피나요?")
-                .replace("친구에게 어려운 부탁을 거절해야 할 때 내 사정을 분명히 설명하는 것과 상대의 실망을 줄이는 것 중 무엇을 먼저 생각하나요?",
-                    "그 사람이 친구의 어려운 부탁을 거절해야 할 때 자신의 사정을 분명히 설명하는 것과 상대의 실망을 줄이는 것 중 무엇을 먼저 고려하나요?")
-            GuessRelationship.WORKPLACE -> source
-            GuessRelationship.FAMILY -> source
-                .replace("가족의 의견을 들을 때 대화를 주고받으며 내 생각도 정리되나요?",
-                    "가족의 의견을 들을 때 그 사람은 대화를 주고받으며 자신의 생각도 정리하나요?")
-                .replace("가족의 부탁이 내 계획과 충돌하면 약속의 원칙과 가족의 사정을 어떻게 비교하나요?",
-                    "가족의 부탁이 그 사람의 계획과 충돌하면 약속의 원칙과 가족의 사정을 어떻게 비교하나요?")
-        }
-        return "아래 상황에서 그 사람이 실제로 보이는 반응을 떠올려 보세요. $prompt"
-    }
-
-    private fun toGuessQuestion(context: GuessRelationship, question: MbtiQuestion): GuessQuestion {
-        val axis = listOf("EI", "SN", "TF", "JP").indexOf(question.axis)
-        require(axis >= 0) { "알 수 없는 NBTI 성향 축: ${question.axis}" }
-        return GuessQuestion(
-            id = "guess_${sourceContext.getValue(context).name.lowercase()}_${question.id}",
-            axis = axis,
-            prompt = observerPrompt(context, question.prompt),
-            options = listOf(
-                "관찰한 말·행동이 ‘${question.leftLabel}’ 쪽에 매우 가까워요",
-                "관찰한 말·행동이 ‘${question.leftLabel}’ 쪽에 조금 가까워요",
-                "관찰한 말·행동이 ‘${question.rightLabel}’ 쪽에 조금 가까워요",
-                "관찰한 말·행동이 ‘${question.rightLabel}’ 쪽에 매우 가까워요"
-            )
-        )
-    }
-
     private val questionsByRelationship: Map<GuessRelationship, List<GuessQuestion>> by lazy {
         GuessRelationship.values().associateWith { relationship ->
             GuessObserverQuestionBank.questionsFor(relationship)
