@@ -16,6 +16,19 @@ internal object AppFeatureFlags {
     const val paidSubscriptionsEnabled = false
     const val rewardedAdsEnabled = true
 
+    // Remote ad policy is fail-closed: ads and their entry points stay hidden until enabled.
+    var adRuntimeConfig by mutableStateOf(AdRuntimeConfig())
+        private set
+    fun updateAdRuntimeConfig(config: AdRuntimeConfig) { adRuntimeConfig = config }
+    val pointsAdsEnabled: Boolean
+        get() = adRuntimeConfig.globalEnabled && adRuntimeConfig.pointsEnabled && countryAdsEnabled && (!adminSessionActive || adminAdsEnabled)
+    val reportAdsEnabled: Boolean
+        get() = adRuntimeConfig.globalEnabled && adRuntimeConfig.reportsEnabled && countryAdsEnabled && (!adminSessionActive || adminAdsEnabled)
+    val pointsAdUnitId: String
+        get() = if (adRuntimeConfig.testMode) "ca-app-pub-3940256099942544/5224354917" else adRuntimeConfig.pointsAdUnitId
+    val reportAdUnitId: String
+        get() = if (adRuntimeConfig.testMode) "ca-app-pub-3940256099942544/5224354917" else adRuntimeConfig.reportAdUnitId
+
     // Loaded from the server; fail closed so hidden services never flash in the UI.
     var romanticDiscoveryEnabled by mutableStateOf(false)
         private set
@@ -46,7 +59,7 @@ internal object AppFeatureFlags {
         private set
 
     val adsEnabled: Boolean
-        get() = countryAdsEnabled && (!adminSessionActive || adminAdsEnabled)
+        get() = adRuntimeConfig.globalEnabled && countryAdsEnabled && (!adminSessionActive || adminAdsEnabled)
 
     fun beginSession() {
         adminSessionActive = false
