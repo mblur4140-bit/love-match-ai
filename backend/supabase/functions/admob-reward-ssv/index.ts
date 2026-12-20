@@ -107,13 +107,27 @@ Deno.serve(async (request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const expectedPointsAdUnit = Deno.env.get("ADMOB_REWARDED_AD_UNIT_ID");
-    const expectedReportAdUnit = Deno.env.get("ADMOB_REPORT_REWARDED_AD_UNIT_ID"); // Required: never accept rewards against a test/default ad unit in production.
-    if (!supabaseUrl || !serviceKey || !expectedAdUnit) throw new Error("Missing Supabase or AdMob server secrets");
-    if (params.get("ad_unit") !== expectedAdUnit) {
-      return new Response("unexpected_ad_unit", { status: 403 });
+    const expectedReportAdUnit = Deno.env.get("ADMOB_REPORT_REWARDED_AD_UNIT_ID");
+    if (!supabaseUrl || !serviceKey) throw new Error("Missing Supabase server secrets");
+    if (isPoints && (!expectedPointsAdUnit || params.get("ad_unit") !== expectedPointsAdUnit)) {
+      return new Response("unexpected_points_ad_unit", { status: 403 });
+    }
+    if (isReport && (!expectedReportAdUnit || params.get("ad_unit") !== expectedReportAdUnit)) {
+      return new Response("unexpected_report_ad_unit", { status: 403 });
     }
 
-    const grant = await fetch(`${supabaseUrl}/rest/v1/rpc/grant_rewarded_ad_points`, {
+    const rpcName = isPoints ? "grant_rewarded_ad_points" : "grant_professional_report_unlock";
+    const payload = isPoints ? {
+      p_user_id: userId,
+      p_ad_transaction_id: transactionId,
+    } : {
+      p_user_id: userId,
+      p_report_key: reportMatch![2],
+      p_relationship_context: reportMatch![1],
+      p_report_version: 1,
+      p_ad_transaction_id: transactionId,
+    };
+    const grant = await fetch(`${supabaseUrl}/rest/v1/rpc/${rpcName}`, {
       method: "POST",
       headers: {
         "apikey": serviceKey,
