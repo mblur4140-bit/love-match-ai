@@ -876,15 +876,25 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         }
     }
 
+    Box(
+        modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xFFECE7F7), Color(0xFFFFEEF3), Color(0xFFFFFAF7)))
+        )
+    ) {
     LazyColumn(
-        modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 17.dp, top = 18.dp, end = 17.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (!started && !showReport) item {
             Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                Text(appText("나를 알아가는 다섯 가지 시선"), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text(appText("나의 본질부터 사랑·우정·일·가족 안에서의 모습까지, 관계마다 다른 나를 발견해 보세요."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
+                Card(shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("✦  YOUR INNER UNIVERSE", color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                        Text(appText("나를 알아가는\n다섯 개의 별자리"), color = Color.White, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(appText("나의 본질부터 사랑·우정·일·가족 안의 모습까지, 각 스테이지를 탐험해 보세요."), color = Color(0xFFE1D8EB), fontSize = 13.sp, lineHeight = 20.sp)
+                    }
+                }
                 val discoveryMenus = listOf(
                     Triple(null as RelationshipContext?, "✧  나의 본질 · CORE DNA", "관계와 상황을 넘어, 나의 가장 기본적인 성향과 생각·감정·행동 방식을 알아봐요."),
                     Triple(RelationshipContext.ROMANTIC, "♡  사랑 속의 나 · LOVE NBTI", "애정 표현과 신뢰, 갈등을 풀어가는 연애 속 나를 알아봐요."),
@@ -1170,6 +1180,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
             }
         }
+    }
     }
 }
 
