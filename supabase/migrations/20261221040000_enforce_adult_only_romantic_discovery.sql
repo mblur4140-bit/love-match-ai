@@ -2,8 +2,7 @@
 create table if not exists private.member_age_verification (
   user_id uuid primary key references auth.users(id) on delete cascade,
   birth_date date not null,
-  created_at timestamptz not null default now(),
-  constraint member_age_birth_date_not_future check (birth_date <= current_date)
+  created_at timestamptz not null default now()
 );
 alter table private.member_age_verification enable row level security;
 revoke all on table private.member_age_verification from public, anon, authenticated;
