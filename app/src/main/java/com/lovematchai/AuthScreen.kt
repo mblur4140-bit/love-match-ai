@@ -478,29 +478,36 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = MaterialTheme.shapes.medium
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                )
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 26.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Text(appText("♡"), Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    Text("✦   ♡   ✦", color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.headlineMedium)
-                }
-                Spacer(Modifier.width(11.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText("LOVE MATCH AI"), color = MaterialTheme.colorScheme.onBackground,
-                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text(appText("마음을 이해하는 관계의 시작"),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelSmall)
+                    Text(appText("LOVE MATCH AI"),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp,
+                        style = MaterialTheme.typography.titleMedium)
+                    Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(appText("마음을 잇는 작은 편지 ✉"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
-            Text(appText("당신의 마음을\n안전하게 연결해요."), style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground)
-            Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
             Card(shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
