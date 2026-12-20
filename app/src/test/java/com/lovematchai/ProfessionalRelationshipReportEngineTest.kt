@@ -85,8 +85,8 @@ class ProfessionalRelationshipReportEngineTest {
     @Test
     fun contextProfessionalReportsRemainSpecificAndEvidenceBounded() {
         RelationshipContext.values().forEach { context ->
-            val questions = RelationshipNbtiQuestionBank.questionsFor(context).take(
-                RelationshipNbtiQuestionBank.questionsForLevel(0)
+            val questions = RelationshipNbtiQuestionBank.selectFresh(
+                context, 0, emptySet(), kotlin.random.Random(41)
             )
             val answers = questions.associate { it.id to 4 }
             val nuance = MbtiNuanceEngine.analyze(answers, questions)
