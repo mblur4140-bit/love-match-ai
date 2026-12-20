@@ -69,6 +69,8 @@ fun NoteComposerDialog(
     var body by remember { mutableStateOf("") }
     var noteType by remember { mutableStateOf("standard") }
     var sending by remember { mutableStateOf(false) }
+    var activeAccountToken by remember { mutableStateOf(connection.accessToken) }
+    LaunchedEffect(connection.accessToken) { activeAccountToken = connection.accessToken }
     var insufficient by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var idempotencyKey by remember { mutableStateOf(UUID.randomUUID().toString()) }
@@ -118,6 +120,7 @@ fun NoteComposerDialog(
             Button(
                 enabled = !sending && body.isNotBlank(),
                 onClick = {
+                    val requestAccountToken = connection.accessToken
                     sending = true
                     status = ""
                     scope.launch {
@@ -125,6 +128,7 @@ fun NoteComposerDialog(
                             val result = NoteSendApi.send(
                                 connection, recipientId, body.trim(), noteType, idempotencyKey
                             )
+                            if (activeAccountToken != requestAccountToken) return@launch
                             insufficient = false
                             idempotencyKey = UUID.randomUUID().toString()
                             status = "쪽지를 보냈습니다. 차감 포인트: ${result.first}P · 잔액: ${result.second}P"
