@@ -812,7 +812,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 Text(appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
             }
             Text(
-                appText("게스트 이용을 위해 생년월일을 확인합니다. 검사 기록은 이 게스트 세션과 현재 기기에 저장됩니다. 로그아웃하거나 새 게스트로 다시 시작하면 이전 기록에 접근하지 못할 수 있으며, 앱 삭제·데이터 초기화·기기 변경 시에도 복구할 수 없습니다. 계정 전환 기능은 아직 준비 중입니다."),
+                appText("게스트 이용을 위해 생년월일을 확인합니다. 검사 기록은 현재 게스트 계정과 기기에 저장됩니다. 기록을 계속 보존하려면 로그아웃하기 전에 이메일을 연결해 일반회원으로 전환해 주세요. 로그아웃·새 게스트 시작·앱 삭제·데이터 초기화·기기 변경 후에는 게스트 기록을 복구하지 못할 수 있습니다. 이메일이 이미 가입된 주소라면 현재 게스트 계정을 유지하고 로그아웃하지 마세요."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
