@@ -783,11 +783,13 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     val context = LocalContext.current
     val questionScope = rememberCoroutineScope()
     var progressRestored by remember { mutableStateOf(false) }
+    var restoredNotice by remember { mutableStateOf<String?>(null) }
     var selectedQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
     // Restore the current account's private on-device assessment checkpoint before saving state.
     LaunchedEffect(connection.accessToken) {
         progressRestored = false
+        restoredNotice = null
         // Clear the previous account's visible state before loading this account's checkpoint.
         selectedQuestionIds = emptyList()
         answers.clear()
@@ -811,6 +813,15 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             currentQuestionIndex = saved.currentQuestionIndex.coerceIn(0, (validIds.size - 1).coerceAtLeast(0))
             started = saved.started && validIds.isNotEmpty()
             showReport = saved.showReport && validIds.isNotEmpty()
+            if (validIds.isNotEmpty()) {
+                restoredNotice = if (showReport) {
+                    "이전에 완료한 검사 결과를 복구했어요. 아래에서 다시 확인할 수 있어요."
+                } else if (started) {
+                    "이전 검사 내용과 답변을 복구했어요. 이어서 진행할 수 있어요."
+                } else {
+                    null
+                }
+            }
         }
         progressRestored = true
     }
@@ -848,6 +859,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             preparingQuestions = true
             questionLoadError = ""
             try {
+                restoredNotice = null
                 val seen = AssessmentQuestionHistory.loadSeen(
                     context, connection, AssessmentQuestionRotation.ASSESSMENT_KEY
                 )
@@ -899,6 +911,23 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        if (restoredNotice != null) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)
+                ) {
+                    Text(
+                        appText(restoredNotice!!),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp),
+                        color = LoveUi.RoseAccent,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
         item {
             Text(appText("LOVE DNA 검사"), color = Rose, fontWeight = FontWeight.Bold)
             Text(appText("나의 사랑 방식은\n어떤 모습일까요?"), fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
