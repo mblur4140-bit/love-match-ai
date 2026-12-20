@@ -452,28 +452,39 @@ fun LoveMatchApp(initialTab: Int = 0) {
         LoveMatchTheme {
             Column(Modifier.fillMaxSize()) {
                 Row(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 20.dp, vertical = 9.dp),
+                    Modifier.fillMaxWidth().background(Color(0xFF17152F)).padding(horizontal = 18.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(signedInEmail, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                    TextButton(onClick = onSignOut) { Text(appText("로그아웃"), color = MaterialTheme.colorScheme.primary) }
+                    Text("✦", color = Color(0xFFFFD6A5), fontSize = 19.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("LOVE MATCH WORLD", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
+                        Text(signedInEmail, color = Color(0xFFCFC4DE), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    }
+                    TextButton(onClick = onSignOut) { Text(appText("나가기"), color = Color(0xFFFFD6A5)) }
                 }
                 Scaffold(
                     modifier = Modifier.weight(1f),
                     containerColor = Cream,
                     bottomBar = {
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 3.dp) {
-                            NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text(appText("홈")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text(appText("나를 알기")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계망")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("내 프로필")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text(appText("✉")) }, label = { Text(appText("고객센터")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text(appText("📢")) }, label = { Text(appText("공지")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
+                        NavigationBar(containerColor = Color(0xFF211B38), contentColor = Color.White, tonalElevation = 10.dp) {
+                            val gameNavColors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Color(0xFF302344),
+                                selectedTextColor = Color(0xFFFFD6A5),
+                                indicatorColor = Color(0xFFFFD6A5),
+                                unselectedIconColor = Color(0xFFC9BEDA),
+                                unselectedTextColor = Color(0xFFC9BEDA)
+                            )
+                            NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text(appText("홈")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Rounded.Insights, null) }, label = { Text(appText("탐험")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Rounded.Forum, null) }, label = { Text(appText("관계망")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text(appText("내 캐릭터")) }, colors = gameNavColors)
+                            NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text(appText("✉")) }, label = { Text(appText("도움말")) }, colors = gameNavColors)
                             if (premiumAvailable) {
-                                NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text(appText("✧")) }, label = { Text(appText("프리미엄")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
+                                NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text(appText("✧")) }, label = { Text(appText("프리미엄")) }, colors = gameNavColors)
                             }
                             if (isAdmin) {
-                                NavigationBarItem(selectedTab == 7, { selectedTab = 7 }, icon = { Text(appText("⚙")) }, label = { Text(appText("관리자")) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
+                                NavigationBarItem(selectedTab == 7, { selectedTab = 7 }, icon = { Text(appText("⚙")) }, label = { Text(appText("관리자")) }, colors = gameNavColors)
                             }
                         }
                     }
@@ -885,7 +896,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         rowMenus.forEach { menu ->
                             Card(
-                                onClick = { menu.first?.let(onOpenRelationship) },
+                                onClick = { if (menu.first == null) startAssessment(0, false) else menu.first?.let(onOpenRelationship) },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(17.dp),
                                 colors = CardDefaults.cardColors(containerColor = if (menu.first == null) LoveUi.RoseTint else Color.White),
@@ -894,7 +905,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(appText(menu.second), color = if (menu.first == null) LoveUi.RoseAccent else Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 18.sp)
                                     Text(appText(menu.third), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 16.sp)
-                                    Text(appText(if (menu.first == null) "현재 검사 화면" else "검사 시작하기  →"), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text(appText("스테이지 입장하기  →"), color = LoveUi.LavenderAccent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                                 }
                             }
                         }
