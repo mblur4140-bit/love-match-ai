@@ -643,17 +643,18 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 }, onInventory = { selectedTab = 11 })
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
-                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 8 })
+                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
                             7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
+                            12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onGuessOther = { selectedTab = 8 })
                             11 -> ReportInventoryScreen(
                                 Modifier.fillMaxSize(), connection,
                                 onOpenCore = { playGameSound(); selectedTab = 1 },
@@ -2437,7 +2438,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 }
             }
         }
-        item { CharacterGrowthStatsPanel(completedAssessmentStages) }
+        item { CharacterGrowthStatsPanel(completedAssessmentStages, context, connection.accessToken) }
         if (AppFeatureFlags.pointsAdsEnabled) item { PointWalletCard(connection) }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -2468,10 +2469,11 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 
 
 @Composable
-private fun CharacterGrowthStatsPanel(completedStages: Set<String>) {
+private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Context, accessToken: String) {
+    val questProgress = remember(accessToken) { CharacterQuestProgressStore.load(context, accessToken) }
     val stageCount = completedStages.size.coerceIn(0, 15)
     // 퀘스트 XP 연결 전에는 실제 완료된 검사 단계만 초기 성장 기록으로 반영한다.
-    val totalXp = stageCount * 100
+    val totalXp = stageCount * 100 + questProgress.totalXp
     val playerLevel = (totalXp / 300 + 1).coerceAtMost(100)
     val currentLevelXp = totalXp % 300
     val attributes = listOf(
@@ -2495,17 +2497,20 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>) {
             }
             LinearProgressIndicator(progress = { currentLevelXp / 300f }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(8.dp)),
                 color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
-            Text("다음 레벨까지 ${300 - currentLevelXp} XP · 검사 완료 단계 기반 성장 기록", color = Color(0xFFD5E0E8), fontSize = 10.sp)
+            Text("다음 레벨까지 ${300 - currentLevelXp} XP · 검사 + 관계 탐험 퀘스트 성장", color = Color(0xFFD5E0E8), fontSize = 10.sp)
+            Text("완료 퀘스트 ${questProgress.completedQuestIds.size}개 · 퀘스트 XP ${questProgress.totalXp}", color = Color(0xFFB9D9B2), fontSize = 10.sp)
             Divider(color = Color(0xFF536779))
             Text("전문 능력치", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             attributes.forEach { (name, keys, description) ->
                 val earned = keys.count { it in completedStages }
-                val level = (earned + 1).coerceAtMost(10)
+                val questKey = when(name) { "성향 탐지력" -> "evidence"; "패턴 감지력" -> "pattern"; "신뢰 판단력" -> "trust"; "공감 이해력" -> "empathy"; "경계 판단력" -> "boundaries"; else -> "insight" }
+                val questPoints = questProgress.attributePoints[questKey] ?: 0
+                val level = (earned + questPoints + 1).coerceAtMost(99)
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        Text("Lv.$level", color = Color(0xFFFFD99C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Lv.$level  +$questPoints", color = Color(0xFFFFD99C), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     }
                     Text(description, color = Color(0xFFC6D4DF), fontSize = 10.sp)
                     LinearProgressIndicator(progress = { (earned % 5) / 5f }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(5.dp)),
@@ -2515,7 +2520,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>) {
             Divider(color = Color(0xFF536779))
             Text("관계별 숙련도", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             mastery.forEach { (label, key) ->
-                val count = (1..3).count { "${key}_${it}" in completedStages }
+                val count = (1..3).count { "${key}_${it}" in completedStages } + (questProgress.realmPoints[key] ?: 0)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(label, color = Color.White, fontSize = 12.sp, modifier = Modifier.width(45.dp))
                     LinearProgressIndicator(progress = { count / 3f }, modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)),
@@ -2523,7 +2528,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>) {
                     Text("Lv.${count + 1}", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
                 }
             }
-            Text("현재 수치는 완료한 검사 단계로 산출한 초기 표시입니다. 퀘스트 경험치와 48개 세부 능력치 성장 시스템은 별도 구현이 필요합니다.",
+            Text("검사 완료 단계와 실제 플레이한 시나리오 퀘스트가 성장 수치에 반영됩니다. 능력치는 사람을 평가하는 점수가 아니라 이해·관찰·소통을 연습한 기록입니다.",
                 color = Color(0xFFC6D4DF), fontSize = 10.sp, lineHeight = 15.sp)
         }
     }
