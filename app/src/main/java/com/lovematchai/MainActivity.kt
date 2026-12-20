@@ -195,7 +195,8 @@ private fun createRelationshipSelfShareCard(
     context: Context,
     relationship: RelationshipContext,
     result: MbtiResult,
-    insight: RelationshipContextInsightReport
+    insight: RelationshipContextInsightReport,
+    referralCode: String
 ): Uri {
     val width = 1080
     val height = 1350
@@ -249,7 +250,8 @@ private fun createRelationshipSelfShareCard(
     text(result.type, 140f, 625f, 92f, android.graphics.Color.rgb(53, 43, 58), true)
     text("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과", 140f, 670f, 23f, android.graphics.Color.rgb(130, 108, 139))
     text("이 관계에서 나타난 나의 모습", 112f, 780f, 32f, android.graphics.Color.rgb(53, 43, 58), true)
-    wrapped(insight.overview, 112f, 840f, 850f, 29f, android.graphics.Color.rgb(100, 88, 108), 5)
+    wrapped(insight.overview, 112f, 840f, 850f, 29f, android.graphics.Color.rgb(100, 88, 108), 4)
+    text("초대 코드  $referralCode", 112f, 1085f, 27f, android.graphics.Color.rgb(181, 104, 145), true)
     text("성향은 나를 가두는 이름이 아니라,", 112f, 1135f, 27f, android.graphics.Color.rgb(130, 108, 139))
     text("서로를 이해하는 대화의 시작입니다.", 112f, 1180f, 27f, android.graphics.Color.rgb(130, 108, 139))
     text("당신의 관계 성향도 발견해 보세요", 112f, 1250f, 25f, android.graphics.Color.rgb(205, 112, 147), true)
@@ -281,7 +283,7 @@ private fun shareRelationshipSelfResult(
         append("— LOVE MATCH AI · 마음을 이해하는 관계의 시작")
     }
     val sendIntent = runCatching {
-        val imageUri = createRelationshipSelfShareCard(context, relationship, result, insight)
+        val imageUri = createRelationshipSelfShareCard(context, relationship, result, insight, referralCode)
         Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_SUBJECT, "나의 ${relationship.label} 관계 성향")
