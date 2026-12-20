@@ -550,9 +550,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
         LoveMatchTheme(selectedWorldTheme) {
             Column(Modifier.fillMaxSize()) {
                 Row(
-                    Modifier.fillMaxWidth().background(
-                        Brush.horizontalGradient(listOf(Color(0xFF17152F), Color(0xFF302344), Color(0xFF17152F)))
-                    ).padding(horizontal = 14.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().background(Color.Transparent)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
