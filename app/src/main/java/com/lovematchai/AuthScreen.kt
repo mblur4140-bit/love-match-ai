@@ -96,6 +96,7 @@ internal val AuthAnonKey = stringPreferencesKey("supabase_anon_key")
 internal val AuthAccessKey = stringPreferencesKey("access_token")
 private val AuthRefreshKey = stringPreferencesKey("refresh_token")
 internal val AuthEmailKey = stringPreferencesKey("email")
+private val AuthPendingUpgradeEmailKey = stringPreferencesKey("pending_upgrade_email")
 
 private data class AuthSession(val accessToken: String, val refreshToken: String, val email: String)
 
@@ -159,7 +160,13 @@ private object SupabaseAuth {
     }
 
 
-    suspend fun upgradeAnonymousAccount(url: String, key: String, accessToken: String, email: String, password: String): JSONObject =
+    suspend fun updateAnonymousEmail(url: String, key: String, accessToken: String, email: String): JSONObject =
+        updateAuthenticatedUser(url, key, accessToken, JSONObject().put("email", email.trim()))
+
+    suspend fun setAnonymousPassword(url: String, key: String, accessToken: String, password: String): JSONObject =
+        updateAuthenticatedUser(url, key, accessToken, JSONObject().put("password", password))
+
+    private suspend fun updateAuthenticatedUser(url: String, key: String, accessToken: String, body: JSONObject): JSONObject =
         withContext(Dispatchers.IO) {
             val http = (URL(url.trimEnd('/') + "/auth/v1/user").openConnection() as HttpURLConnection).apply {
                 requestMethod = "PUT"
@@ -171,22 +178,35 @@ private object SupabaseAuth {
                 setRequestProperty("Authorization", "Bearer $accessToken")
             }
             try {
-                val body = JSONObject().put("email", email.trim()).put("password", password)
                 http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
                 val code = http.responseCode
-                val response = (if (code in 200..299) http.inputStream else http.errorStream)
-                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
                 val json = if (response.isBlank()) JSONObject() else JSONObject(response)
                 if (code !in 200..299) {
-                    val detail = json.optString("msg").ifBlank {
-                        json.optString("message").ifBlank { json.optString("error_description").ifBlank { json.optString("error") } }
-                    }
-                    throw IllegalStateException(detail.ifBlank { "회원 전환을 완료하지 못했습니다. 입력을 확인해 주세요." })
+                    val detail = json.optString("msg").ifBlank { json.optString("message").ifBlank { json.optString("error_description").ifBlank { json.optString("error") } } }
+                    throw IllegalStateException(detail.ifBlank { "계정 전환을 완료하지 못했습니다. 입력과 인증 상태를 확인해 주세요." })
                 }
                 json
             } finally { http.disconnect() }
         }
 
+    suspend fun isEmailConfirmed(url: String, key: String, accessToken: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val http = (URL(url.trimEnd('/') + "/auth/v1/user").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 12000
+                readTimeout = 12000
+                setRequestProperty("apikey", key)
+                setRequestProperty("Authorization", "Bearer $accessToken")
+            }
+            try {
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("이메일 인증 상태를 확인하지 못했습니다. ($code)")
+                val user = JSONObject(response)
+                user.optString("email_confirmed_at").isNotBlank() && user.optString("email").isNotBlank()
+            } finally { http.disconnect() }
+        }
     suspend fun countryServiceStatus(url: String, key: String, countryCode: String): JSONObject =
         withContext(Dispatchers.IO) {
             val http = (URL(url.trimEnd('/') + "/rest/v1/rpc/get_country_service_status").openConnection() as HttpURLConnection).apply {
@@ -338,6 +358,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var showUpgradeDialog by remember { mutableStateOf(false) }
     var upgradeEmail by remember { mutableStateOf("") }
     var upgradePassword by remember { mutableStateOf("") }
+    var upgradeEmailConfirmed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf("login") }
     var countryServiceLoaded by remember { mutableStateOf(false) }
@@ -463,7 +484,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     } else if (!accessToken.isNullOrBlank()) {
         val connection = SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty())
         Box(Modifier.fillMaxSize()) {
-            content(email, connection, ::signOut) { upgradeEmail = ""; upgradePassword = ""; showUpgradeDialog = true }
+            content(email, connection, ::signOut) { upgradePassword = ""; upgradeEmailConfirmed = false; scope.launch { upgradeEmail = context.authDataStore.data.first()[AuthPendingUpgradeEmailKey].orEmpty(); showUpgradeDialog = true } }
             if (showUpgradeDialog) {
                 AlertDialog(
                     onDismissRequest = { if (!busy) showUpgradeDialog = false },
