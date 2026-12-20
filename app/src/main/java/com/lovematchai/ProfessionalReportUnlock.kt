@@ -187,24 +187,59 @@ fun ProfessionalReportOverviewCard(
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
             Text(appText(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             if (unlocked) {
-                report.sections.forEach { section ->
-                    Text(appText(section.title), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(appText(section.finding), color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
-                    Text(appText("응답 근거"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(appText(section.evidence), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
-                    Text(appText("실천 제안"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(appText(section.practicalGuidance), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                report.sections.forEachIndexed { index, section ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = if (index % 2 == 0) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFFFFF9FC),
+                        shape = RoundedCornerShape(18.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFF0E4EB))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(color = androidx.compose.ui.graphics.Color(0xFFF2EAF8), shape = RoundedCornerShape(9.dp)) {
+                                    Text((index + 1).toString().padStart(2, '0'), modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                                }
+                                Text(appText(section.title), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            }
+                            Text(appText(section.finding), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                            Surface(color = androidx.compose.ui.graphics.Color(0xFFFFF2F6), shape = RoundedCornerShape(13.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(appText("응답 근거"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                                    Text(appText(section.evidence), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                }
+                            }
+                            Surface(color = androidx.compose.ui.graphics.Color(0xFFF4F0FA), shape = RoundedCornerShape(13.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(appText("일상에서 시도해 볼 점"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                                    Text(appText(section.practicalGuidance), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                }
+                            }
+                        }
+                    }
                 }
-                Text(appText("대화 제안"), color = Ink, fontWeight = FontWeight.Bold)
-                report.conversationPlan.forEachIndexed { index, item -> Text(appText("${index + 1}. $item"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
-                Text(appText("이번 주 실천"), color = Ink, fontWeight = FontWeight.Bold)
-                report.weeklyPractice.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
-                Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp)
+                Text(appText("대화 제안"), color = Ink, fontWeight = FontWeight.ExtraBold)
+                report.conversationPlan.forEachIndexed { index, item ->
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text((index + 1).toString().padStart(2, '0'), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                        Text(appText(item), modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    }
+                }
+                Text(appText("이번 주 실천"), color = Ink, fontWeight = FontWeight.ExtraBold)
+                report.weeklyPractice.forEach { item ->
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("✦", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 12.sp)
+                        Text(appText(item), modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    }
+                }
+                Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
             } else {
-                report.sections.forEach { section ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(appText("🔒"), fontSize = 12.sp)
-                        Text(appText(section.title), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                report.sections.forEachIndexed { index, section ->
+                    Surface(color = androidx.compose.ui.graphics.Color(0xFFF8F4FA), shape = RoundedCornerShape(13.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text((index + 1).toString().padStart(2, '0'), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                            Text(appText(section.title), modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(appText("잠금"), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 10.sp)
+                        }
                     }
                 }
                 Text(appText(if (report.isPairReport) "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." else "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다."),
