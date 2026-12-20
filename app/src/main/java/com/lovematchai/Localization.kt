@@ -425,6 +425,18 @@ private val traditionalChinese = mapOf(
 
 internal fun appText(source: String): String {
     val count = source.filter { it.isDigit() }
+    val progress = Regex("^질문 ([0-9]+) / ([0-9]+) · 답변 ([0-9]+)개$").matchEntire(source)
+    if (progress != null) {
+        val current = progress.groupValues[1]
+        val total = progress.groupValues[2]
+        val answered = progress.groupValues[3]
+        return when (AppLanguage.language) {
+            "en" -> "Question $current of $total · $answered answered"
+            "ja" -> "質問 $current / $total · 回答 $answered 件"
+            "zh" -> "問題 $current / $total · 已回答 $answered 題"
+            else -> source
+        }
+    }
     return when (AppLanguage.language) {
         "en" -> when {
             source.startsWith("응답 ") && source.endsWith("개 · 자기이해를 위한 참고 결과") ->
@@ -441,6 +453,7 @@ internal fun appText(source: String): String {
         }
         "ja" -> when {
             source.startsWith("새 답변 ") -> "${count}件の新しい返信"
+            source.startsWith("함께 고려할 유형: ") -> "あわせて考えたいタイプ：" + source.substringAfter("함께 고려할 유형: ")
             source.startsWith("읽지 않은 공지 ") -> "${count}件の未読のお知らせ"
             source.startsWith("광고 보고 ") -> "広告を見て${count}ポイントを獲得"
             source.startsWith("새 답변 ") -> "${count}件の新しい返信"
@@ -449,6 +462,7 @@ internal fun appText(source: String): String {
         }
         "zh" -> when {
             source.startsWith("새 답변 ") -> "${count} 則新回覆"
+            source.startsWith("함께 고려할 유형: ") -> "也可參考的類型：" + source.substringAfter("함께 고려할 유형: ")
             source.startsWith("읽지 않은 공지 ") -> "${count} 則未讀公告"
             source.startsWith("광고 보고 ") -> "觀看廣告可獲得 ${count} 點"
             source.startsWith("새 답변 ") -> "${count} 則新回覆"
