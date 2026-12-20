@@ -2248,7 +2248,7 @@ private fun ReportInventoryScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("🏅  칭호 보상", color = Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("${claimedTitles.size}/7 수집", color = Color(0xFFD8C9E7), fontSize = 10.sp)
+                    Text("${claimedTitles.intersect(CharacterTitleRewards.map { it.second }.toSet()).size}/${CharacterTitleRewards.size} 수집", color = Color(0xFFD8C9E7), fontSize = 10.sp)
                 }
                 Text("검사 단계를 달성하면 봉인된 칭호가 나타납니다. 눌러서 획득하세요.", color = Color(0xFFE5D9EA), fontSize = 10.sp)
                 CharacterTitleRewards.forEach { (requiredStages, title) ->
@@ -2618,7 +2618,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                     }
                                 }
                             }) { Text("칭호 장착 해제") }
-                            claimedCharacterTitles.sortedBy { title -> CharacterTitleRewards.indexOfFirst { it.second == title } }
+                            claimedCharacterTitles.sortedBy { title -> (CharacterTitleRewards + CharacterLevelTitleRewards).indexOfFirst { it.second == title }.let { if (it < 0) Int.MAX_VALUE else it } }
                                 .forEach { title ->
                                     TextButton(onClick = {
                                         equippedCharacterTitle = title
