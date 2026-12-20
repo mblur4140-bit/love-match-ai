@@ -350,8 +350,7 @@ object AssessmentQuestionRotation {
                 )
             }
             val chosenFacets = nonEmptyFacets.entries
-                .sortedWith(compareByDescending<Map.Entry<Int, List<LoveQuestion>>> { it.value.size }
-                    .thenBy { random.nextInt() })
+                .shuffled(random).sortedByDescending { it.value.size }
                 .take(perDimension)
             chosenFacets.map { it.value.first() }
         }
