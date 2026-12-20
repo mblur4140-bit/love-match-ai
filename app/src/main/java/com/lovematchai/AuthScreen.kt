@@ -211,7 +211,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var nickname by remember { mutableStateOf("") }
     var referralCode by remember { mutableStateOf("") }
     var countryCode by remember { mutableStateOf(defaultCountryCode()) }
-    var availableSignupCountryCodes by remember { mutableStateOf(setOf("KR")) }
+    var availableSignupCountryCodes by remember { mutableStateOf(emptySet<String>()) }
+    var countryAvailabilityLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(baseUrl, anonKey) {
         val enabledCountries = runCatching {
             coroutineScope {
@@ -226,10 +227,11 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     }
                 }.awaitAll().filter { it.second }.map { it.first }.toSet()
             }
-        }.getOrDefault(setOf("KR"))
-        availableSignupCountryCodes = enabledCountries.ifEmpty { setOf("KR") }
-        if (countryCode !in availableSignupCountryCodes) {
-            countryCode = supportedCountryOptions.firstOrNull { it.first in availableSignupCountryCodes }?.first ?: "KR"
+        }.getOrDefault(emptySet())
+        availableSignupCountryCodes = enabledCountries
+        countryAvailabilityLoaded = true
+        if (availableSignupCountryCodes.isNotEmpty() && countryCode !in availableSignupCountryCodes) {
+            countryCode = supportedCountryOptions.firstOrNull { it.first in availableSignupCountryCodes }?.first ?: countryCode
         }
         AppLanguage.setCountry(countryCode)
     }
@@ -412,7 +414,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             if (mode == "signup") {
                 Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Box {
-                    OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { countryMenuExpanded = true }, enabled = availableSignupCountryCodes.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
                         Text(countryDisplayName(countryCode))
                     }
                     DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
@@ -425,9 +427,12 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     }
                 }
                 Text(
-                    appText(if (availableSignupCountryCodes.size == 1 && "KR" in availableSignupCountryCodes)
-                        "현재는 대한민국에서 회원가입할 수 있어요. 해외 국가는 준비가 끝나면 순차적으로 공개됩니다."
-                    else "현재 회원가입이 가능한 국가만 표시됩니다. 실제 거주 국가를 확인해 주세요."),
+                    appText(when {
+                        !countryAvailabilityLoaded -> "회원가입 가능 국가를 확인하고 있어요."
+                        availableSignupCountryCodes.isEmpty() -> "현재 회원가입 가능 국가를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요."
+                        availableSignupCountryCodes.size == 1 && "KR" in availableSignupCountryCodes -> "현재는 대한민국에서 회원가입할 수 있어요. 해외 국가는 준비가 끝나면 순차적으로 공개됩니다."
+                        else -> "현재 회원가입이 가능한 국가만 표시됩니다. 실제 거주 국가를 확인해 주세요."
+                    }),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -491,7 +496,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         }
                     }
                 },
-                enabled = !busy,
+                enabled = !busy && (mode != "signup" || (countryAvailabilityLoaded && availableSignupCountryCodes.isNotEmpty() && countryCode in availableSignupCountryCodes)),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp)
             ) {
