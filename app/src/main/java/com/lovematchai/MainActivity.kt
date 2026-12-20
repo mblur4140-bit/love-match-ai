@@ -2067,6 +2067,17 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    var characterName by rememberSaveable { mutableStateOf("나의 모험가") }
+    var characterAvatar by rememberSaveable { mutableStateOf("female") }
+    var characterAvatarStyle by rememberSaveable { mutableIntStateOf(0) }
+    var characterPhotoUri by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        val profile = context.profileDataStore.data.first()
+        characterName = profile[ProfileNameKey].orEmpty().ifBlank { "나의 모험가" }
+        characterAvatar = profile[ProfileAvatarGenderKey] ?: "female"
+        characterAvatarStyle = profile[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
+        characterPhotoUri = profile[ProfilePhotoUriKey]
+    }
     LaunchedEffect(Unit) {
         val saved = context.profileDataStore.data.first()
         minimumMatch = saved[MinimumMatchKey]?.toIntOrNull()?.coerceIn(60, 100) ?: 80
@@ -2086,7 +2097,8 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
     val depthLabel = when { selfReport == null -> "아직 검사 전"; selfReport.totalCount >= 96 -> "딥 레벨"; selfReport.totalCount >= 48 -> "스탠더드 레벨"; else -> "라이트 레벨" }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { LoveScreenHeading("MY LOVE JOURNEY", "나의 성장 공간", "나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다.") }
+        item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, level, completed, selfReport) }
         item {
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2126,6 +2138,96 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     }
 }
 
+
+@Composable
+private fun CharacterProfileOverviewCard(
+    nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
+    level: Int, completed: Int, report: LoveDnaReport?
+) {
+    val avatars = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
+        else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
+    val topTraits = report?.dimensions?.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }?.take(3).orEmpty()
+    Card(
+        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF243B50)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF7896A7))
+    ) {
+        Column(
+            Modifier.background(Brush.verticalGradient(listOf(Color(0xFF405E70), Color(0xFF243B50), Color(0xFF1B3042))))
+                .padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("✦  CHARACTER STATUS", color = Color(0xFFFFE4A6), fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                Spacer(Modifier.weight(1f))
+                Text("LOVE MATCH WORLD", color = Color(0xFFCBDFE8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(
+                    Modifier.size(82.dp).background(Color(0xFFFFE7B8), RoundedCornerShape(22.dp))
+                        .padding(4.dp).background(Color(0xFFFAF0D9), RoundedCornerShape(18.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!photoUri.isNullOrBlank()) {
+                        Image(painter = rememberAsyncImagePainter(photoUri), contentDescription = appText("내 프로필 사진"),
+                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
+                    } else Text(avatars.getOrElse(avatarStyle) { avatars.first() }, fontSize = 43.sp)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(nickname, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Text("나의 관계 모험가", color = Color(0xFFD4E5ED), fontSize = 12.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Lv.$level", color = Color(0xFFFFE4A6), fontSize = 17.sp, fontWeight = FontWeight.Black)
+                        Text(if (level >= 3) "딥 레벨" else if (level == 2) "스탠더드" else "라이트", color = Color(0xFFE6EDF0), fontSize = 11.sp)
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("✧", color = Color(0xFFFFE4A6), fontSize = 25.sp)
+                    Text("PROFILE", color = Color(0xFFB8CFDA), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Divider(color = Color(0x667F9AA8))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CharacterStatTile("검사 문항", "$completed", "완료", Modifier.weight(1f))
+                CharacterStatTile("성향 레벨", "Lv.$level", "현재 단계", Modifier.weight(1f))
+                CharacterStatTile("핵심 성향", "\${topTraits.size}", "발견 항목", Modifier.weight(1f))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("나의 성장 진행도", color = Color(0xFFE7F0F3), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(if (report == null) "검사 전" else "\${report.completionPercent}%", color = Color(0xFFFFE4A6), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                LinearProgressIndicator(
+                    progress = { if (report == null) 0f else (report.completionPercent / 100f).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(20.dp)),
+                    color = Color(0xFFFFD98C), trackColor = Color(0xFF60798A)
+                )
+            }
+            if (topTraits.isNotEmpty()) {
+                Text("✦  대표 성향", color = Color(0xFFFFE4A6), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                topTraits.forEachIndexed { index, trait ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("\${index + 1}", color = Color(0xFFFFE4A6), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                        Text(appText(trait.dimension.title), color = Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text(appText(trait.tendency), color = Color(0xFFD9E8ED), fontSize = 11.sp, maxLines = 1)
+                    }
+                }
+            } else {
+                Text("아직 성향 탐험을 시작하지 않았어요. 기본 검사를 완료하면 나만의 성향 정보가 여기에 표시됩니다.", color = Color(0xFFE1EBEF), fontSize = 12.sp, lineHeight = 18.sp)
+            }
+            Text("프로필 사진과 닉네임은 아래 ‘나의 회원 프로필’에서 바꿀 수 있어요.", color = Color(0xFFBFD2DB), fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+private fun CharacterStatTile(label: String, value: String, caption: String, modifier: Modifier = Modifier) {
+    Column(modifier.background(Color(0xFF3A5669), RoundedCornerShape(14.dp)).padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(label, color = Color(0xFFCFDFE5), fontSize = 9.sp, fontWeight = FontWeight.Medium)
+        Text(value, color = Color(0xFFFFE4A6), fontSize = 16.sp, fontWeight = FontWeight.Black)
+        Text(caption, color = Color(0xFFB9CED8), fontSize = 9.sp)
+    }
+}
 
 @Composable
 private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, seekingRomantic: Boolean, connection: SupabaseConnection, onAccountDeleted: () -> Unit, onMinimumMatchChange: (Int) -> Unit, onReceiveMessagesChange: (Boolean) -> Unit, onSeekingRomanticChange: (Boolean) -> Unit) {
