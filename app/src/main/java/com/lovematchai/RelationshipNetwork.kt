@@ -537,6 +537,26 @@ internal fun RelationshipNetworkPanel(
                     }, enabled = !busy && hasOwnNbtiResult && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                         Text(appText("내 문항·선택 답변 공유 요청"))
                     }
+                    val selectedNickname = connections.firstOrNull { it.id == selectedConnection }?.nickname
+                    val selectedPeerShares = shares.filter {
+                        it.context == snapshotContext && it.nickname == selectedNickname && !it.iAmOwner
+                    }
+                    val selectedOwnShares = shares.filter {
+                        it.context == snapshotContext && it.nickname == selectedNickname && it.iAmOwner
+                    }
+                    if (hasOwnNbtiResult && selectedConnection.isNotBlank()) {
+                        val statusText = when {
+                            selectedPeerShares.any { it.status == "accepted" } ->
+                                "상대방도 이 관계 검사 결과 공유에 동의했어요. 내 답안 공유 상태도 확인해 공동 분석을 진행할 수 있어요."
+                            selectedPeerShares.any { it.status == "pending" } ->
+                                "상대방의 검사 결과 공유 요청이 도착했어요. 아래 공유 내역에서 수락해야 상대 답안을 볼 수 있어요."
+                            selectedOwnShares.any { it.status == "pending" } ->
+                                "내 답안 공유 요청을 보냈어요. 상대방이 수락하면 공동 분석에 필요한 답안을 확인할 수 있어요."
+                            else ->
+                                "상대방의 이 관계 검사 결과는 아직 공유되지 않았어요. 상대방이 검사를 완료하고 공유 요청을 보내면, 수락 후 공동 분석할 수 있어요."
+                        }
+                        Text(appText(statusText), fontSize = 10.sp, color = LoveUi.Muted, lineHeight = 15.sp)
+                    }
                 }
             }
         }
