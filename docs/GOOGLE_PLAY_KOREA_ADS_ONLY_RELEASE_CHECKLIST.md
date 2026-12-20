@@ -37,8 +37,8 @@ Audit date: 2026-12-20
 - [ ] Produce and inspect a signed release AAB. Current GitHub workflow builds a debug APK only.
 
 ### Privacy and account deletion
-- [ ] Publish a complete Korean privacy policy on a public, stable, non-geofenced web URL and link it inside the app and Play Console. The repository currently contains only a retention-policy draft, not a published privacy policy.
-- [ ] Publish a separate web account-deletion request page/form. In-app deletion exists, but Google Play also requires an external web resource for apps that allow account creation.
+- [ ] Finalize and publish the Korean privacy policy. A code-informed legal-review draft now exists at `docs/PRIVACY_POLICY_KR_DRAFT.md`; operator identity, privacy contact, overseas processing details, AdMob data, and retention facts must be confirmed first.
+- [x] Implemented a separate external account-deletion request page at `site/account-deletion.html`; it authenticates the member and calls the existing `delete-account` Edge Function. **Not yet publicly deployed:** repository Pages must be enabled in Settings → Pages → Build and deployment → Source → GitHub Actions, then the Pages workflow must succeed.
 - [ ] Complete the Play Console Data safety and data-deletion forms, covering Supabase, Firebase Cloud Messaging, AdMob/Google Mobile Ads, profile data, assessment responses, relationship links, messages, push tokens, and advertising/diagnostic data as actually collected.
 - [ ] Confirm deletion propagation and backup expiry with the actual infrastructure and third-party processors.
 
