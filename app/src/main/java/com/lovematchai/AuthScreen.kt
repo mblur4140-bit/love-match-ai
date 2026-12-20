@@ -35,7 +35,7 @@ internal val AuthUrlKey = stringPreferencesKey("supabase_url")
 internal val AuthAnonKey = stringPreferencesKey("supabase_anon_key")
 internal val AuthAccessKey = stringPreferencesKey("access_token")
 private val AuthRefreshKey = stringPreferencesKey("refresh_token")
-private val AuthEmailKey = stringPreferencesKey("email")
+internal val AuthEmailKey = stringPreferencesKey("email")
 
 private data class AuthSession(val accessToken: String, val refreshToken: String, val email: String)
 
