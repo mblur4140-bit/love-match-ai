@@ -77,9 +77,9 @@ fun NoteComposerDialog(
         onDismissRequest = { if (!sending) onDismiss() },
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("마음을 전하는 편지", style = MaterialTheme.typography.titleLarge,
+                Text(appText("마음을 전하는 편지"), style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface)
-                Text("${recipientNickname}님에게 · 천천히, 진심을 담아",
+                Text(appText("${recipientNickname}님에게 · 천천히, 진심을 담아"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -90,9 +90,9 @@ fun NoteComposerDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = noteType == "standard", onClick = { noteType = "standard" }, label = { Text("일반 50P") })
-                    FilterChip(selected = noteType == "heart", onClick = { noteType = "heart" }, label = { Text("호감 30P") })
-                    FilterChip(selected = noteType == "special", onClick = { noteType = "special" }, label = { Text("특별 100P") })
+                    FilterChip(selected = noteType == "standard", onClick = { noteType = "standard" }, label = { Text(appText("일반 50P")) })
+                    FilterChip(selected = noteType == "heart", onClick = { noteType = "heart" }, label = { Text(appText("호감 30P")) })
+                    FilterChip(selected = noteType == "special", onClick = { noteType = "special" }, label = { Text(appText("특별 100P")) })
                 }
                 OutlinedTextField(
                     value = body,
@@ -100,13 +100,13 @@ fun NoteComposerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 4,
                     maxLines = 7,
-                    label = { Text("전하고 싶은 마음") },
-                    supportingText = { Text("${body.length}/1000자") }
+                    label = { Text(appText("전하고 싶은 마음")) },
+                    supportingText = { Text(appText("${body.length}/1000자")) }
                 )
-                Text("신규 대화는 하루 3회 무료이며, 이후 일반 50P · 호감 30P · 특별 100P가 적용됩니다. 기존 대화 답장도 하루 3회 무료이고, 이후에는 쪽지 종류와 관계없이 10P가 차감됩니다.", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .72f))
+                Text(appText("신규 대화는 하루 3회 무료이며, 이후 일반 50P · 호감 30P · 특별 100P가 적용됩니다. 기존 대화 답장도 하루 3회 무료이고, 이후에는 쪽지 종류와 관계없이 10P가 차감됩니다."), style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .72f))
                 if (insufficient) {
                     HorizontalDivider(color = Lavender)
-                    Text("포인트가 부족해요. 작성한 쪽지는 그대로 보관되니 광고를 보고 충전한 뒤 다시 보내세요.",
+                    Text(appText("포인트가 부족해요. 작성한 쪽지는 그대로 보관되니 광고를 보고 충전한 뒤 다시 보내세요."),
                         color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     PointWalletCard(connection)
                 }
@@ -151,7 +151,7 @@ fun NoteComposerDialog(
             ) { Text(if (sending) "전송 중..." else "쪽지 보내기") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !sending) { Text("닫기") }
+            TextButton(onClick = onDismiss, enabled = !sending) { Text(appText("닫기")) }
         }
     )
 }
