@@ -26,6 +26,62 @@ data class ProfessionalRelationshipReport(
 )
 
 object ProfessionalRelationshipReportEngine {
+    /**
+     * Pair report adapter for the current LOVE DNA comparison flow.
+     * Evidence is taken from each person's measured dimension results.
+     */
+    fun create(
+        compatibility: RelationshipCompatibilityReport,
+        first: LoveDnaReport,
+        second: LoveDnaReport,
+        coach: RelationshipCoachPlan
+    ): ProfessionalRelationshipReport {
+        val firstById = first.dimensions.associateBy { it.dimension.id }
+        val secondById = second.dimensions.associateBy { it.dimension.id }
+        val sections = compatibility.dimensions
+            .sortedByDescending { it.alignmentPercent }
+            .take(4)
+            .mapNotNull { fit ->
+                val a = firstById[fit.dimensionId] ?: return@mapNotNull null
+                val b = secondById[fit.dimensionId] ?: return@mapNotNull null
+                ProfessionalReportSection(
+                    title = fit.title,
+                    finding = fit.explanation,
+                    evidence = "첫 번째 응답 경향: ${a.tendency} (측정값 ${a.rightPercent}%) / 두 번째 응답 경향: ${b.tendency} (측정값 ${b.rightPercent}%).",
+                    practicalGuidance = "첫 번째 사람의 대화 제안: ${a.conversationTip} 두 번째 사람의 대화 제안: ${b.conversationTip}"
+                )
+            }
+        val contextTitle = when (compatibility.context) {
+            RelationshipContext.ROMANTIC -> "애정 표현과 친밀감, 갈등 회복을 살펴보는 연인 관계 리포트"
+            RelationshipContext.FRIENDSHIP -> "신뢰와 소통, 서로의 생활 리듬을 살펴보는 우정 리포트"
+            RelationshipContext.WORKPLACE -> "업무 소통과 판단, 협업 방식을 살펴보는 직장 관계 리포트"
+            RelationshipContext.FAMILY -> "돌봄과 기대, 역할과 경계를 살펴보는 가족 관계 리포트"
+        }
+        val strengths = compatibility.strongestAlignment.take(3).map {
+            "${it.title}: 응답 유사도 ${it.alignmentPercent}% — ${it.explanation}"
+        }
+        val adjustments = compatibility.areasToDiscuss.take(3).map {
+            "${it.title}: ${it.explanation} 대화 질문: ${it.conversationPrompt}"
+        }
+        val coverage = when {
+            compatibility.observedCoveragePercent >= 75 -> "비교적 충분한 응답 범위"
+            compatibility.observedCoveragePercent >= 35 -> "중간 응답 범위 · 더 깊은 검사를 권장"
+            else -> "초기 참고 단계 · 해석에 주의"
+        }
+        return ProfessionalRelationshipReport(
+            context = compatibility.context,
+            headline = contextTitle,
+            overview = "${compatibility.summary} 두 사람의 실제 LOVE DNA 응답에서 확인된 경향을 비교한 결과입니다.",
+            confidence = coverage,
+            sections = sections,
+            sharedStrengths = strengths,
+            adjustmentPoints = adjustments,
+            conversationPlan = listOf(coach.nextConversation, coach.firstRequest, coach.secondRequest),
+            weeklyPractice = coach.weeklyPractice,
+            limitations = "이 분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 측정되지 않은 행동이나 숨은 의도, 관계의 성공 여부를 판정하지 않습니다. 응답하지 않은 세부 요소는 추정치일 수 있으며, 중요한 결정은 실제 대화와 경험을 함께 고려해 주세요."
+        )
+    }
+
     fun create(
         compatibility: RelationshipCompatibilityReport,
         first: RelationshipContextInsightReport,
