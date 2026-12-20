@@ -193,7 +193,7 @@ private fun buildJointNbtiReport(
         context = context,
         headline = "두 사람의 ${context.label} 실제 답안 공동 분석",
         overview = insight.summary,
-        confidence = "양쪽 직접 응답 · 실제 문항 및 선택 답변 비교 · 분석 깊이 LEVEL $level (두 사람 중 낮은 레벨 기준)",
+        confidence = "양쪽 직접 응답 · 실제 문항 및 선택 답변 비교 · 분석 깊이 LEVEL $level (응답 정보 기준)",
         sections = insight.sections,
         sharedStrengths = insight.sharedStrengths,
         adjustmentPoints = insight.adjustmentPoints,
@@ -638,7 +638,7 @@ internal fun RelationshipNetworkPanel(
                                     if (jointReport != null) {
                                         Text(appText("두 사람의 실제 답안 공동 분석"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                                         ProfessionalReportOverviewCard(report = jointReport, connection = connection)
-                                        Text(appText("문항과 각자의 선택 응답을 바탕으로 분석했어요. 검사 레벨이 달라도 함께 분석하며, 분석 깊이는 두 사람 중 낮은 레벨을 기준으로 안내해요. 공유에 동의한 답안만 사용하고 유형 코드는 보조 정보예요."), color = LoveUi.Muted, fontSize = 10.sp)
+                                        Text(appText("문항과 각자의 선택 응답을 바탕으로 분석했어요. 검사 레벨이 달라도 공동 분석은 가능하지만, 분석의 정확도와 깊이는 응답 정보에 따라 달라질 수 있어요."), color = LoveUi.Muted, fontSize = 10.sp)
                                     }
                                 } else if (item.iAmOwner && item.status == "accepted") {
                                     Text(appText("내 답안 공유는 수락됐어요. 상대방도 직접 답안 공유에 동의하면 공동 분석이 열립니다."), fontSize = 10.sp, color = LoveUi.Muted)
