@@ -2483,10 +2483,15 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Context, accessToken: String) {
     val questProgress = remember(accessToken) { CharacterQuestProgressStore.load(context, accessToken) }
     val stageCount = completedStages.size.coerceIn(0, 15)
-    // 퀘스트 XP 연결 전에는 실제 완료된 검사 단계만 초기 성장 기록으로 반영한다.
+    // 검사 단계 보상과 최초 완료 퀘스트 XP를 합산해 캐릭터의 누적 경험치를 계산한다.
     val totalXp = stageCount * 100 + questProgress.totalXp
-    val playerLevel = (totalXp / 300 + 1).coerceAtMost(100)
-    val currentLevelXp = totalXp % 300
+    val maxLevel = 100
+    val xpPerLevel = 300
+    val maxLevelXp = (maxLevel - 1) * xpPerLevel
+    val playerLevel = (totalXp / xpPerLevel + 1).coerceAtMost(maxLevel)
+    val isMaxLevel = totalXp >= maxLevelXp
+    val currentLevelXp = if (isMaxLevel) xpPerLevel else totalXp % xpPerLevel
+    val remainingXp = (xpPerLevel - currentLevelXp).coerceAtLeast(0)
     val attributes = listOf(
         Triple("성향 탐지력", listOf("core_1", "core_2", "core_3", "romantic_1", "friendship_1"), "관찰한 성향의 단서를 이해하는 힘"),
         Triple("패턴 감지력", listOf("romantic_1", "romantic_2", "friendship_1", "friendship_2", "workplace_1", "family_1"), "반복되는 행동 흐름을 찾는 힘"),
@@ -2508,7 +2513,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
             }
             LinearProgressIndicator(progress = { currentLevelXp / 300f }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(8.dp)),
                 color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
-            Text("다음 레벨까지 ${300 - currentLevelXp} XP · 검사 + 관계 탐험 퀘스트 성장", color = Color(0xFFD5E0E8), fontSize = 10.sp)
+            Text(if (isMaxLevel) "최고 레벨 달성 · 새로운 모험 기록은 계속 누적됩니다" else "다음 레벨까지 $remainingXp XP · 검사 + 관계 탐험 퀘스트 성장", color = Color(0xFFD5E0E8), fontSize = 10.sp)
             Text("완료 퀘스트 ${questProgress.completedQuestIds.size}개 · 퀘스트 XP ${questProgress.totalXp}", color = Color(0xFFB9D9B2), fontSize = 10.sp)
             Divider(color = Color(0xFF536779))
             Text("전문 능력치", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
