@@ -71,6 +71,49 @@ object RelationshipCompatibilityEngine {
         )
     )
 
+    private fun contextPrompt(context: RelationshipContext, dimensionId: String): String {
+        val prompts = when (context) {
+            RelationshipContext.ROMANTIC -> mapOf(
+                "conflict" to "서운함이 생겼을 때 감정을 가라앉힐 시간과 다시 연결되는 방법을 어떻게 정하면 좋을까요?",
+                "communication" to "애정과 관심을 충분히 느끼는 연락·대화 방식은 서로 어떻게 다를까요?",
+                "trust" to "연인 사이에서 안심과 신뢰를 느끼게 하는 약속은 무엇인가요?",
+                "future" to "함께 결정하고 싶은 생활 방식이나 미래 계획은 무엇인가요?",
+                "care" to "힘든 날 상대에게 가장 받고 싶은 애정 표현이나 도움은 무엇인가요?",
+                "independence" to "둘만의 시간과 각자의 시간을 어떤 방식으로 조율하면 편안할까요?"
+            )
+            RelationshipContext.FRIENDSHIP -> mapOf(
+                "conflict" to "친구 사이에 서운함이 생기면 부담 없이 풀기 위해 어떤 대화가 필요할까요?",
+                "communication" to "연락 빈도와 만나는 방식에서 서로 편안한 기준은 무엇인가요?",
+                "trust" to "오래 가는 우정에서 서로 지키고 싶은 신뢰의 약속은 무엇인가요?",
+                "future" to "앞으로 함께 해보고 싶은 활동이나 경험은 무엇인가요?",
+                "care" to "힘든 일이 있을 때 조언·경청·실질적인 도움 중 무엇을 기대하나요?",
+                "independence" to "각자의 일정과 사생활을 존중하면서 우정을 이어가는 방법은 무엇인가요?"
+            )
+            RelationshipContext.WORKPLACE -> mapOf(
+                "conflict" to "업무 의견이 다를 때 쟁점을 정리하고 합의에 이르는 절차를 어떻게 정하면 좋을까요?",
+                "communication" to "업무 진행 상황과 피드백을 어떤 채널·주기로 공유하면 효율적일까요?",
+                "trust" to "협업에서 서로 믿고 맡길 수 있도록 역할과 완료 기준을 어떻게 합의할까요?",
+                "future" to "팀 목표와 개인 업무 우선순위를 어떤 기준으로 맞추면 좋을까요?",
+                "care" to "업무 부담이 커졌을 때 동료에게 어떤 지원이나 조정이 현실적으로 도움이 될까요?",
+                "independence" to "집중 업무 시간과 협업 시간을 어떻게 나누면 서로의 생산성을 지킬 수 있을까요?"
+            )
+            RelationshipContext.FAMILY -> mapOf(
+                "conflict" to "가족 간 갈등이 커지기 전에 대화를 멈추고 다시 이야기할 기준을 어떻게 정할까요?",
+                "communication" to "가족 구성원 모두가 존중받는다고 느끼려면 어떤 대화 습관이 필요할까요?",
+                "trust" to "가족 안에서 사생활과 서로의 약속을 존중하는 기준은 무엇인가요?",
+                "future" to "가족의 생활 계획이나 중요한 결정을 어떤 방식으로 함께 논의하면 좋을까요?",
+                "care" to "돌봄이나 도움이 필요할 때 각자가 감당할 수 있는 범위를 어떻게 나눌까요?",
+                "independence" to "가족의 유대와 각자의 공간·선택권을 어떻게 균형 있게 지킬까요?"
+            )
+        }
+        return prompts[dimensionId] ?: when (dimensionId) {
+            "decision" -> "중요한 선택을 할 때 어떤 기준과 절차를 함께 사용하면 좋을까요?"
+            "stress" -> "부담이 커질 때 서로 알아차리고 조정할 수 있는 신호는 무엇인가요?"
+            "repair" -> "오해가 생긴 뒤 신뢰를 회복하는 데 어떤 행동이 도움이 될까요?"
+            else -> "이 영역에서 서로에게 바라는 작고 구체적인 행동 한 가지는 무엇인가요?"
+        }
+    }
+
     fun analyze(
         first: LoveDnaReport,
         second: LoveDnaReport,
@@ -104,15 +147,7 @@ object RelationshipCompatibilityEngine {
                 alignment >= 60 -> "공통점과 차이가 함께 보여요. 상황별로 무엇이 편안한지 확인하면 서로의 방식을 맞춰갈 수 있어요."
                 else -> "이 영역에서는 선호 차이가 비교적 크게 나타났어요. 불일치 자체보다 서로의 필요를 어떻게 조율하는지가 중요해요."
             }
-            val prompt = when (definition.id) {
-                "conflict" -> "의견이 다를 때 잠시 쉬는 시간과 다시 대화할 시점을 어떻게 정하면 좋을까요?"
-                "communication" -> "내가 이해받았다고 느끼는 대화 방식은 무엇인가요?"
-                "trust" -> "서로 안심할 수 있도록 지키고 싶은 약속은 무엇인가요?"
-                "future" -> "함께 결정해야 할 미래의 주제 중 먼저 이야기하고 싶은 것은 무엇인가요?"
-                "care" -> "힘들 때 조언, 공감, 실제 도움 중 무엇이 가장 필요한가요?"
-                "independence" -> "함께하는 시간과 각자의 시간을 어떤 기준으로 나누면 편안할까요?"
-                else -> "이 영역에서 서로에게 바라는 작은 행동 한 가지는 무엇인가요?"
-            }
+            val prompt = contextPrompt(context, definition.id)
             RelationshipDimensionFit(
                 definition.id, definition.title, alignment, observedCount,
                 definition.facets.size, explanation, prompt
