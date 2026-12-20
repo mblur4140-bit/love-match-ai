@@ -179,11 +179,15 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
 
     suspend fun loadMonetizationRows() {
         val labels = mapOf(
-            "ad_free_pass" to ("광고 제거 이용권" to "보상형 광고 외 일반 광고 제거"),
-            "premium_report" to ("전문 리포트 구매" to "광고 대신 직접 구매해 전문 리포트 열기"),
-            "premium_profile" to ("프로필 꾸미기" to "프로필 테마와 장식 아이템"),
-            "advanced_filters" to ("고급 매칭 필터" to "추가 탐색·필터 옵션"),
-            "premium_subscription" to ("프리미엄 구독" to "향후 선택형 월간 구독")
+            "ad_free_pass" to ("광고 제거 이용권" to "일반 광고 제거 · 기간형"),
+            "premium_report" to ("전문 관계 리포트" to "광고 또는 직접 구매 방식 · 결제 연동 전"),
+            "premium_profile" to ("프로필 꾸미기" to "테마·배경·장식 아이템"),
+            "advanced_filters" to ("고급 매칭 필터" to "추가 탐색 기준 · 매칭 우선권은 제공하지 않음"),
+            "premium_subscription" to ("프리미엄 멤버십" to "선택형 월간 구독"),
+            "relationship_coach" to ("AI 관계 성장 코치" to "7일·30일 개인별 관계 성장 계획"),
+            "conversation_coach" to ("AI 대화·갈등 해결 도우미" to "상황별 표현과 갈등 대화 가이드"),
+            "relationship_journal" to ("관계 성장 기록실" to "상호 동의 기반 공동 기록과 월간 회고"),
+            "date_activity_planner" to ("맞춤 데이트·활동 플래너" to "취향·시간·예산을 반영한 활동 제안")
         )
         val rows = CloudAdminApi.monetizationServices(connection)
         monetizationRows = (0 until rows.length()).mapNotNull { index ->
