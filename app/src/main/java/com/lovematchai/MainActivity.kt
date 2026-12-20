@@ -119,6 +119,16 @@ private val CharacterLevelTitleRewards = listOf(
     150 to "별들의 전설",
     200 to "세계의 창조자"
 )
+private val CharacterAppearanceRewards = listOf(
+    Triple(10, "별빛 머리장식", "✨"),
+    Triple(25, "숲의 꽃관", "🌸"),
+    Triple(40, "달빛 오라", "🌙"),
+    Triple(60, "인연의 날개", "🪽"),
+    Triple(100, "은하의 왕관", "👑")
+)
+private val ClaimedAppearanceKey = stringPreferencesKey("claimed_character_appearances")
+private val EquippedAppearanceKey = stringPreferencesKey("equipped_character_appearance")
+
 
 
 
@@ -2043,6 +2053,9 @@ private fun ReportInventoryScreen(
     var completedStageCount by remember { mutableIntStateOf(0) }
     var playerLevel by remember { mutableIntStateOf(1) }
     var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var pendingAppearance by remember { mutableStateOf<Triple<Int, String, String>?>(null) }
+    var celebrationAppearance by remember { mutableStateOf<String?>(null) }
     var pendingTitle by remember { mutableStateOf<String?>(null) }
     var celebrationTitle by remember { mutableStateOf<String?>(null) }
     val titleCelebration = rememberInfiniteTransition(label = "title_celebration")
@@ -2063,6 +2076,7 @@ private fun ReportInventoryScreen(
         val titlePrefs = context.profileDataStore.data.first()
         claimedTitles = titleKeys?.let { titlePrefs[it.first] }.orEmpty()
             .split("|").filter { it.isNotBlank() }.toSet()
+        claimedAppearances = titlePrefs[ClaimedAppearanceKey].orEmpty().split("|").filter { it.isNotBlank() }.toSet()
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
         val core = CoreDnaProgressStore.load(context, connection.accessToken)
         if (core != null && core.showReport && core.questionIds.isNotEmpty() &&
@@ -2291,7 +2305,75 @@ private fun ReportInventoryScreen(
                 }
             }
         }
-        Text("리포트와 칭호는 현재 기기에 저장됩니다.", color = Color(0xFFE0D6E7), fontSize = 9.sp)
+        Card(
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, Color(0xFFD6B77F)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("✧  캐릭터 꾸미기 보상", color = Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("${claimedAppearances.size}/${CharacterAppearanceRewards.size} 수집", color = Color(0xFFD8C9E7), fontSize = 10.sp)
+                }
+                Text("레벨 달성으로 장식 아이템을 해금하고 획득하세요. 획득한 장식은 캐릭터 프로필에 표시됩니다.", color = Color(0xFFE5D9EA), fontSize = 10.sp)
+                CharacterAppearanceRewards.forEach { (requiredLevel, itemName, icon) ->
+                    val isClaimed = itemName in claimedAppearances
+                    val isUnlocked = playerLevel >= requiredLevel
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .then(if (isUnlocked && !isClaimed) Modifier.clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFFEACB)).clickable { pendingAppearance = Triple(requiredLevel, itemName, icon) }.padding(10.dp)
+                            else Modifier.padding(horizontal = 5.dp, vertical = 5.dp)),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(if (isClaimed) "✓" else if (isUnlocked) icon else "🔒", fontSize = 19.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(itemName, color = if (isClaimed) Color(0xFFFFE5B2) else if (isUnlocked) Color(0xFF49374A) else Color(0xFFB9AEC5),
+                            modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(if (isClaimed) "보관 중" else if (isUnlocked) "획득 ›" else "Lv.$requiredLevel",
+                            color = if (isUnlocked && !isClaimed) Color(0xFF735039) else Color(0xFFCFC2D7), fontSize = 9.sp)
+                    }
+                }
+            }
+        }
+        if (pendingAppearance != null) {
+            AlertDialog(
+                onDismissRequest = { pendingAppearance = null },
+                containerColor = Color(0xFFFFF3DF),
+                title = { Text("장식 아이템 획득", color = Ink, fontWeight = FontWeight.ExtraBold) },
+                text = { Text("${pendingAppearance?.third}  ${pendingAppearance?.second}을(를) 획득해 캐릭터 프로필에 장착합니다.", color = Ink) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val reward = pendingAppearance ?: return@TextButton
+                        val updated = claimedAppearances + reward.second
+                        titleScope.launch {
+                            runCatching {
+                                context.profileDataStore.edit { prefs ->
+                                    prefs[ClaimedAppearanceKey] = updated.joinToString("|")
+                                    prefs[EquippedAppearanceKey] = reward.second
+                                }
+                            }.onSuccess {
+                                claimedAppearances = updated
+                                celebrationAppearance = reward.second
+                            }
+                        }
+                        pendingAppearance = null
+                    }) { Text("획득 및 장착", color = Color(0xFF76523A), fontWeight = FontWeight.Bold) }
+                },
+                dismissButton = { TextButton(onClick = { pendingAppearance = null }) { Text("나중에") } }
+            )
+        }
+        if (celebrationAppearance != null) {
+            AlertDialog(
+                onDismissRequest = { celebrationAppearance = null },
+                containerColor = Color(0xFF302747),
+                title = { Text("✦  새로운 장식 장착 완료  ✦", color = Color(0xFFFFE5B2), fontWeight = FontWeight.Black) },
+                text = { Text("${celebrationAppearance} 아이템이 캐릭터 프로필에 장착되었습니다.", color = Color.White) },
+                confirmButton = { TextButton(onClick = { celebrationAppearance = null }) { Text("확인", color = Color(0xFFFFE5B2)) } }
+            )
+        }
+        Text("리포트와 칭호·장식은 현재 기기에 저장됩니다.", color = Color(0xFFE0D6E7), fontSize = 9.sp)
         if (pendingTitle != null) {
             AlertDialog(
                 onDismissRequest = { pendingTitle = null },
@@ -2363,6 +2445,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var characterPhotoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var claimedCharacterTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var equippedCharacterTitle by remember { mutableStateOf("") }
+    var equippedAppearance by remember { mutableStateOf("") }
     var showTitlePicker by remember { mutableStateOf(false) }
     LaunchedEffect(connection.accessToken) {
         val saved = context.profileDataStore.data.first()
@@ -2370,6 +2453,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         claimedCharacterTitles = titleKeys?.let { saved[it.first] }.orEmpty()
             .split("|").filter { it.isNotBlank() }.toSet()
         equippedCharacterTitle = titleKeys?.let { saved[it.second] }.orEmpty()
+        equippedAppearance = saved[EquippedAppearanceKey].orEmpty()
     }
     LaunchedEffect(Unit) {
         val profile = context.profileDataStore.data.first()
@@ -2425,7 +2509,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val completedStageCount = completedAssessmentStages.size.coerceIn(0, 15)
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
-        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle) }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance) }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
                 border = BorderStroke(1.dp, Color(0xFFB99B70))) {
@@ -2646,7 +2730,8 @@ private fun nextCharacterTitleRemaining(count: Int): Int = when {
 @Composable
 private fun CharacterProfileOverviewCard(
     nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
-    completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>, equippedTitle: String
+    completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>, equippedTitle: String,
+    equippedAppearance: String
 ) {
     val avatars = if (avatarGender == "female") listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
         else listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
@@ -2696,6 +2781,10 @@ private fun CharacterProfileOverviewCard(
                         Image(painter = rememberAsyncImagePainter(photoUri), contentDescription = appText("내 프로필 사진"),
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
                     } else Text(avatars.getOrElse(avatarStyle) { avatars.first() }, fontSize = 43.sp)
+                    if (equippedAppearance.isNotBlank()) {
+                        val appearanceIcon = CharacterAppearanceRewards.firstOrNull { it.second == equippedAppearance }?.third
+                        if (appearanceIcon != null) Text(appearanceIcon, modifier = Modifier.align(Alignment.TopEnd).padding(2.dp), fontSize = 19.sp)
+                    }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(nickname, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
