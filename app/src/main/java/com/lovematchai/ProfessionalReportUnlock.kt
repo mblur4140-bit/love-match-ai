@@ -124,6 +124,7 @@ fun ProfessionalReportOverviewCard(
     }
 
     fun loadReportAd(userId: String) {
+        if (!AppFeatureFlags.adsEnabled) { rewardedAd = null; adLoading = false; return }
         if (adLoading || rewardedAd != null || adUnitId.isBlank()) return
         adLoading = true
         RewardedAd.load(context, adUnitId, AdRequest.Builder().build(),
@@ -147,8 +148,11 @@ fun ProfessionalReportOverviewCard(
             })
     }
 
-    LaunchedEffect(memberId, reportKey, unlocked, accessChecked) {
-        if (accessChecked && memberId != null && !unlocked && adUnitId.isNotBlank()) loadReportAd(memberId!!)
+    LaunchedEffect(memberId, reportKey, unlocked, accessChecked, AppFeatureFlags.adsEnabled) {
+        if (!AppFeatureFlags.adsEnabled) {
+            rewardedAd = null
+            adLoading = false
+        } else if (accessChecked && memberId != null && !unlocked && adUnitId.isNotBlank()) loadReportAd(memberId!!)
     }
 
     LaunchedEffect(adLoading) {
@@ -281,11 +285,12 @@ fun ProfessionalReportOverviewCard(
                         }
                         }
                     },
-                    enabled = !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
+                    enabled = AppFeatureFlags.adsEnabled && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(when {
+                        !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드 · 광고 OFF"
                         loading -> "이용 권한 확인 중..."
                         rewardPending -> "해제 확인 중..."
                         adLoading -> "광고 준비 중..."
@@ -296,6 +301,7 @@ fun ProfessionalReportOverviewCard(
                     })
                 }
             }
+            if (!AppFeatureFlags.adsEnabled) Text("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다.", color = Ink.copy(alpha = .7f), fontSize = 11.sp)
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(message, color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
             Text(report.limitations, color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
