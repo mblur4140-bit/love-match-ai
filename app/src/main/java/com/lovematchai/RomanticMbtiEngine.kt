@@ -101,8 +101,11 @@ object RomanticMbtiEngine {
      * not probabilities, diagnostic accuracy, or population norms.
      */
     fun topThreeTypes(result: MbtiResult): List<MbtiTypeMatch> {
-        // Do not rank 16 types from neutral fallback values on unanswered axes.
-        if (result.axes.any { it.answeredCount < 4 }) return emptyList()
+        // Do not rank types when an axis is unanswered or effectively balanced.
+        // A near-50/50 score cannot support a defensible letter preference.
+        if (result.axes.any { it.answeredCount < 4 || kotlin.math.abs(it.rightPercent - 50) <= 7 }) {
+            return emptyList()
+        }
         val codes = listOf('I','E').flatMap { e ->
             listOf('S','N').flatMap { s ->
                 listOf('T','F').flatMap { t ->
