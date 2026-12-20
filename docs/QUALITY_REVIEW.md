@@ -260,3 +260,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Confirmed the home relationship-network entry remains available independently of the romantic-discovery feature flag; romantic member discovery remains separately gated.
 - No server policy, database RPC, sharing permission, or relationship scoring behavior changed.
 - Device-level narrow-screen visual QA and CI for this source change remain pending.
+
+
+## 2026-12-20 · Professional report palette consistency
+
+- Replaced remaining report-card local rose, lavender, white, outline, and muted text colors with the shared `LoveUi` semantic tokens.
+- Preserved report content, report fingerprinting, server-side rewarded-ad verification, unlock persistence, and free core-report access behavior.
+- Source inspection confirms the unlock path continues polling the server for the server-verified entitlement before displaying paid-depth sections; a client reward callback alone does not unlock content.
+- CI for this change and device-level typography/contrast review remain pending.
