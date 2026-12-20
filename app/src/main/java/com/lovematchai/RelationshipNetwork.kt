@@ -349,6 +349,22 @@ internal fun RelationshipNetworkPanel(
                             val changeText = when { change > 0 -> "이전 기록보다 ${change}점 높아졌어요."; change < 0 -> "이전 기록보다 ${-change}점 낮아졌어요."; else -> "이전 기록과 같은 점수예요." }
                             Text(changeText, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                                 color = androidx.compose.ui.graphics.Color(0xFF6C6590))
+                            val previousByName = (0 until snapshots[1].dimensions.length()).mapNotNull { i ->
+                                snapshots[1].dimensions.optJSONObject(i)?.let { it.optString("dimension") to it.optInt("alignment") }
+                            }.toMap()
+                            val dimensionChanges = (0 until snapshots[0].dimensions.length()).mapNotNull { i ->
+                                snapshots[0].dimensions.optJSONObject(i)?.let { current ->
+                                    val name = current.optString("dimension")
+                                    val previous = previousByName[name] ?: return@let null
+                                    Triple(name, current.optInt("alignment") - previous, current.optInt("alignment"))
+                                }
+                            }.sortedByDescending { kotlin.math.abs(it.second) }.take(3)
+                            if (dimensionChanges.isNotEmpty()) {
+                                Text("변화가 큰 분석 영역", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                dimensionChanges.forEach { (name, delta, current) ->
+                                    Text("$name · ${if (delta > 0) "+" else ""}$delta점 변화 · 현재 $current점", fontSize = 10.sp)
+                                }
+                            }
                             Text("점수 변화는 응답 경향의 차이일 뿐, 관계의 좋고 나쁨이나 성공 가능성을 뜻하지 않아요.",
                                 fontSize = 10.sp, lineHeight = 15.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
                         }
