@@ -1101,6 +1101,22 @@ private fun CompatibilityScreen(
             Text("RELATIONSHIP COMPATIBILITY", color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.1.sp)
             Text("우리의 관계를\n더 깊이 이해하는 시간", fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
             Text("연인, 친구, 직장 동료, 가족. 관계에 따라 달라지는 서로의 모습을 살펴보고 더 편안한 관계의 방법을 찾아보세요.", color = LoveUi.MutedSoft, lineHeight = 21.sp)
+            Card(
+                onClick = onGuessOther,
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF3D5E1))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🔎", fontSize = 25.sp)
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("상대방 NBTI 추측하기", color = Ink, fontWeight = FontWeight.Bold)
+                        Text("상대가 검사를 하지 않아도, 내가 관찰한 행동으로 가볍게 알아봐요.", color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 16.sp)
+                    }
+                    Text("→", color = Rose, fontWeight = FontWeight.Bold)
+                }
+            }
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Text("어떤 관계를 알아볼까요?", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
