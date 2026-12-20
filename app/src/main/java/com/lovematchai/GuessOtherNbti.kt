@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.abs
 
 enum class GuessRelationship(val label: String) {
     CRUSH("호감 있는 사람"), ROMANTIC("연인"), FRIEND("친구"), WORKPLACE("직장 동료"), FAMILY("가족")
@@ -147,11 +146,6 @@ object GuessOtherNbtiEngine {
             val values = answers.filterKeys { byId.getValue(it).axis == index }.values
             val average = values.average()
             val right = (average / 3.0 * 100).toInt().coerceIn(0, 100)
-            val pole = when {
-                right >= 60 -> axis.third
-                right <= 40 -> axis.second
-                else -> "혼합"
-            }
             GuessAxisResult(
                 label = axis.first,
                 leftPole = axis.second,
