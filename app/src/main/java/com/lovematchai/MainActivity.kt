@@ -342,11 +342,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 })
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
-                        3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
+                        3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
                         6 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
-                        else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection)
+                        else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
                     }
                 }
             }
@@ -1441,7 +1441,7 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
 }
 
 @Composable
-private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection) {
+private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection, onAccountDeleted: () -> Unit) {
     var minimumMatch by rememberSaveable { mutableIntStateOf(80) }
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
@@ -1498,14 +1498,14 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             else RelationshipCoachCard(coach)
         }
         item { NoteInboxCard(connection) }
-        item { MemberProfileEditor(minimumMatch, receiveMessages, connection, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }) }
+        item { MemberProfileEditor(minimumMatch, receiveMessages, connection, onAccountDeleted, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }) }
         item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
     }
 }
 
 
 @Composable
-private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, connection: SupabaseConnection, onMinimumMatchChange: (Int) -> Unit, onReceiveMessagesChange: (Boolean) -> Unit) {
+private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, connection: SupabaseConnection, onAccountDeleted: () -> Unit, onMinimumMatchChange: (Int) -> Unit, onReceiveMessagesChange: (Boolean) -> Unit) {
     val context = LocalContext.current
     var displayName by rememberSaveable { mutableStateOf("") }
     var introduction by rememberSaveable { mutableStateOf("") }
@@ -1515,6 +1515,11 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
+    var showAccountDeletionDialog by remember { mutableStateOf(false) }
+    var accountDeletionBusy by remember { mutableStateOf(false) }
+    var accountDeletionMessage by remember { mutableStateOf("") }
+    val accountDeletionScope = rememberCoroutineScope()
+
     var profileLoaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -1714,6 +1719,54 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, con
                 }
             }
             Text("선택한 관심사: ${selectedInterests.joinToString().ifBlank { "없음" }}", color = Color(0xFF807582), fontSize = 12.sp)
+
+            Divider(color = Color(0xFFF0E7ED))
+            Text("계정 및 개인정보", fontWeight = FontWeight.Bold, color = Ink)
+            Text("LOVE MATCH AI 회원 탈퇴를 진행하면 로그인 계정과 계정에 연결된 서비스 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.", color = Color(0xFF807582), fontSize = 12.sp, lineHeight = 18.sp)
+            OutlinedButton(
+                onClick = { showAccountDeletionDialog = true },
+                enabled = !accountDeletionBusy,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB3264B))
+            ) { Text(if (accountDeletionBusy) "계정 삭제 처리 중…" else "회원 탈퇴 · 계정 영구 삭제") }
+            if (accountDeletionMessage.isNotBlank()) Text(accountDeletionMessage, color = Color(0xFFB3264B), fontSize = 12.sp)
+            if (showAccountDeletionDialog) {
+                AlertDialog(
+                    onDismissRequest = { if (!accountDeletionBusy) showAccountDeletionDialog = false },
+                    title = { Text("정말 탈퇴하시겠어요?") },
+                    text = {
+                        Text("회원 계정과 계정에 연결된 프로필, 검사 이력, 매칭 및 메시지 등 데이터가 삭제됩니다. 일부 보안·법적 의무가 있는 거래 또는 신고 기록은 관련 정책에 따라 별도 보관될 수 있습니다. 삭제가 완료되면 다시 복구할 수 없습니다.")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            enabled = !accountDeletionBusy,
+                            onClick = {
+                                accountDeletionBusy = true
+                                accountDeletionMessage = ""
+                                accountDeletionScope.launch {
+                                    try {
+                                        val result = CloudProfileApi.deleteMyAccount(connection)
+                                        context.profileDataStore.edit { it.clear() }
+                                        accountDeletionMessage = if (result.optBoolean("cleanup_required")) {
+                                            "계정은 삭제됐지만 사진 정리 확인이 필요합니다. 고객센터에 문의해 주세요."
+                                        } else "회원 탈퇴가 완료됐습니다."
+                                        showAccountDeletionDialog = false
+                                        onAccountDeleted()
+                                    } catch (error: Exception) {
+                                        accountDeletionMessage = error.message ?: "계정 삭제에 실패했습니다."
+                                    } finally {
+                                        accountDeletionBusy = false
+                                    }
+                                }
+                            }
+                        ) { Text("영구 삭제", color = Color(0xFFB3264B)) }
+                    },
+                    dismissButton = {
+                        TextButton(enabled = !accountDeletionBusy, onClick = { showAccountDeletionDialog = false }) { Text("취소") }
+                    }
+                )
+            }
+
             OutlinedButton(
                 onClick = { showDeleteProfileDialog = true },
                 modifier = Modifier.fillMaxWidth(),
