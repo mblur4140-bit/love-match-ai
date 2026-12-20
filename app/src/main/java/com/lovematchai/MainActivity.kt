@@ -370,7 +370,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(42.dp).background(
-                        Brush.linearGradient(listOf(Color(0xFFFFDCE7), Lavender)),
+                        Brush.linearGradient(listOf(LoveUi.RoseSoft, Lavender)),
                         RoundedCornerShape(15.dp)
                     ),
                     contentAlignment = Alignment.Center
@@ -384,15 +384,15 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text("더 깊이 이해할수록,\n사랑은 더 다정해집니다.", color = Ink, fontSize = 29.sp, lineHeight = 37.sp, fontWeight = FontWeight.ExtraBold)
-                Text("나의 마음을 발견하고, 서로의 다름을 이해하는 특별한 여정.", color = Color(0xFF766D79), fontSize = 14.sp, lineHeight = 22.sp)
+                Text("더 깊이 이해할수록,\n사랑은 더 다정해집니다.", color = Ink, style = MaterialTheme.typography.headlineLarge)
+                Text("나의 마음을 발견하고, 서로의 다름을 이해하는 특별한 여정.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
         }
         item {
             Box(
                 Modifier.fillMaxWidth()
                     .background(
-                        Brush.linearGradient(listOf(Color(0xFFFFE7EE), Color(0xFFF0EAFE), Color(0xFFFFF0E9))),
+                        Brush.linearGradient(listOf(LoveUi.RoseSoft, LoveUi.Lavender, LoveUi.Canvas)),
                         RoundedCornerShape(30.dp)
                     )
                     .padding(20.dp)
@@ -406,8 +406,8 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                     Surface(color = Color.White.copy(alpha = .78f), shape = RoundedCornerShape(50.dp)) {
                         Text("MY LOVE DNA  ·  SELF DISCOVERY", modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = Rose, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
                     }
-                    Text("내 안의 사랑을\n읽어보는 시간", color = Ink, fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("성격 유형을 넘어, 관계에서 드러나는 나만의 감정과 소통 방식을 발견해 보세요.", color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
+                    Text("내 안의 사랑을\n읽어보는 시간", color = Ink, style = MaterialTheme.typography.headlineMedium)
+                    Text("성격 유형을 넘어, 관계에서 드러나는 나만의 감정과 소통 방식을 발견해 보세요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     Button(
                         onClick = onStart,
                         shape = RoundedCornerShape(16.dp),
@@ -423,7 +423,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         item {
             Box(
                 Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(Color(0xFFECE8FA), Color(0xFFFFE9F0))),
+                    Brush.linearGradient(listOf(LoveUi.Lavender, LoveUi.RoseSoft)),
                     RoundedCornerShape(28.dp)
                 ).padding(20.dp)
             ) {
