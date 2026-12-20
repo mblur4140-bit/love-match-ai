@@ -88,14 +88,14 @@ private object MemberDiscoveryApi {
 }
 
 @Composable
-private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMember, fallback: String) {
+private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMember) {
     var signedUrl by remember(member.id, member.photoPath) { mutableStateOf<String?>(null) }
     LaunchedEffect(connection.accessToken, member.id, member.photoPath) {
         signedUrl = if (member.photoPath == null) null else
             runCatching { CloudProfileApi.signedPhotoUrl(connection, member.id) }.getOrNull()
     }
     Box(
-        Modifier.size(60.dp).clip(RoundedCornerShape(18.dp))
+        Modifier.size(60.dp).clip(CircleShape)
             .background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
@@ -107,7 +107,7 @@ private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMem
                 contentScale = ContentScale.Crop
             )
         } else {
-            Text(fallback, style = MaterialTheme.typography.headlineMedium)
+            Text(member.nickname.take(1).uppercase(), color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -206,10 +206,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            val faces = if (member.avatarGender == "male")
-                                listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
-                            else listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
-                            MemberAvatar(connection, member, faces[member.avatarStyle])
+                            MemberAvatar(connection, member)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium)
                                 Text(appText("자기이해 LEVEL ${member.selfKnowledgeLevel} 완료"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
