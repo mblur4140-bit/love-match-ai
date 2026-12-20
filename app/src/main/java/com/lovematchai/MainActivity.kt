@@ -2520,8 +2520,11 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         completedAssessmentStages = earned
     }
     val completedStageCount = completedAssessmentStages.size.coerceIn(0, 15)
-    val characterQuestProgress = remember(connection.accessToken) {
-        CharacterQuestProgressStore.load(context, connection.accessToken)
+    var characterQuestProgress by remember(connection.accessToken) {
+        mutableStateOf(CharacterQuestProgressStore.load(context, connection.accessToken))
+    }
+    LaunchedEffect(connection.accessToken, completedAssessmentStages) {
+        characterQuestProgress = CharacterQuestProgressStore.load(context, connection.accessToken)
     }
     val totalCharacterXp = completedStageCount * 100 + characterQuestProgress.totalXp
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
