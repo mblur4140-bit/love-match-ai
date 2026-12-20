@@ -897,6 +897,8 @@ private val traditionalChinese = mapOf(
 internal fun appText(source: String): String {
     val count = source.filter { it.isDigit() }
     val progress = Regex("^질문 ([0-9]+) / ([0-9]+) · 답변 ([0-9]+)개$").matchEntire(source)
+    if (AppLanguage.language == "en" && Regex("^[0-9]+점$").matches(source)) return "$count pts"
+    if (AppLanguage.language == "en" && Regex("^[0-9]+명$").matches(source)) return "$count people"
     if (progress != null) {
         val current = progress.groupValues[1]
         val total = progress.groupValues[2]
