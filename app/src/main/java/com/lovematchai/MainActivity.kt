@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -590,14 +591,24 @@ private fun QuestionIllustration(index: Int) {
 private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}) {
     var depth by rememberSaveable { mutableIntStateOf(0) }
     var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
-    var started by remember { mutableStateOf(false) }
-    var showReport by remember { mutableStateOf(false) }
+    var started by rememberSaveable { mutableStateOf(false) }
+    var showReport by rememberSaveable { mutableStateOf(false) }
     var scenarioMode by rememberSaveable { mutableStateOf(false) }
     var currentQuestionIndex by rememberSaveable { mutableIntStateOf(0) }
-    val answers = remember { mutableStateMapOf<String, Int>() }
+    val answers = rememberSaveable(saver = listSaver(
+        save = { state -> state.entries.flatMap { listOf(it.key, it.value) } },
+        restore = { saved -> mutableStateMapOf<String, Int>().apply {
+            saved.chunked(2).forEach { pair ->
+                if (pair.size == 2 && pair[0] is String && pair[1] is Int) put(pair[0] as String, pair[1] as Int)
+            }
+        } }
+    )) { mutableStateMapOf<String, Int>() }
     val context = LocalContext.current
     val questionScope = rememberCoroutineScope()
-    var selectedQuestions by remember { mutableStateOf<List<LoveQuestion>>(emptyList()) }
+    var selectedQuestions by rememberSaveable(saver = listSaver(
+        save = { state -> state.map { it.id } },
+        restore = { ids -> ids.mapNotNull { id -> AssessmentQuestionRotation.allQuestions.firstOrNull { it.id == id } } }
+    )) { mutableStateOf<List<LoveQuestion>>(emptyList()) }
     var preparingQuestions by remember { mutableStateOf(false) }
     var questionLoadError by remember { mutableStateOf("") }
 
