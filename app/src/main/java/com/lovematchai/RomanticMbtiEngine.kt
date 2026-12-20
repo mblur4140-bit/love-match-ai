@@ -70,17 +70,21 @@ object RomanticMbtiEngine {
         MbtiQuestion("jp5","JP","연인과 공동 목표를 세울 때 나는?","구체적인 단계와 일정을 정한다","진행하며 함께 방향을 조정한다")
     )
 
-    fun score(answers: Map<String, Int>): MbtiResult {
+    fun score(
+        answers: Map<String, Int>,
+        selectedQuestions: List<MbtiQuestion> = questions
+    ): MbtiResult {
         val axes = axisDefinitions.map { (label, left, right) ->
-            val prefix = when (left) { 'I' -> "ei"; 'S' -> "sn"; 'T' -> "tf"; else -> "jp" }
-            val values = questions.filter { it.id.startsWith(prefix) }
+            val axisCode = when (left) { 'I' -> "EI"; 'S' -> "SN"; 'T' -> "TF"; else -> "JP" }
+            val values = selectedQuestions.filter { it.axis == axisCode }
                 .mapNotNull { q -> answers[q.id]?.coerceIn(1,5) }
             val average = if (values.isEmpty()) 3.0 else values.average()
             val percent = ((average - 1.0) * 25).toInt().coerceIn(0,100)
             val preference = if (percent >= 50) right else left
             MbtiAxisResult(label,left,right,percent,preference)
         }
-        return MbtiResult(axes.joinToString("") { it.preference.toString() },axes,answers.size)
+        val answeredCount = selectedQuestions.count { answers.containsKey(it.id) }
+        return MbtiResult(axes.joinToString("") { it.preference.toString() }, axes, answeredCount)
     }
 
     /**
