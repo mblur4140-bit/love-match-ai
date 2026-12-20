@@ -8,12 +8,12 @@ import kotlin.random.Random
 
 class GuessOtherNbtiEngineTest {
     @Test
-    fun everyRelationshipHasSixtyFourObserverQuestionsBalancedAcrossAxes() {
+    fun everyRelationshipHasNinetySixObserverQuestionsBalancedAcrossAxes() {
         GuessRelationship.values().forEach { relationship ->
             val questions = GuessOtherNbtiEngine.questionsFor(relationship)
-            assertEquals(64, questions.size)
-            assertEquals(64, questions.map { it.id }.distinct().size)
-            assertEquals(64, questions.map { it.prompt }.distinct().size)
+            assertEquals(96, questions.size)
+            assertEquals(96, questions.map { it.id }.distinct().size)
+            assertEquals(96, questions.map { it.prompt }.distinct().size)
             assertTrue((0..3).all { axis -> questions.count { it.axis == axis } == 8 })
             assertTrue(questions.all { it.options.size == 4 })
         }
@@ -60,11 +60,11 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
-    fun threeLevelsContainEightSixteenAndTwentyFourQuestions() {
-        assertEquals(8, GuessOtherNbtiEngine.questionsForLevel(0))
-        assertEquals(16, GuessOtherNbtiEngine.questionsForLevel(1))
-        assertEquals(24, GuessOtherNbtiEngine.questionsForLevel(2))
-        listOf(0 to 2, 1 to 4, 2 to 6).forEach { (level, perAxis) ->
+    fun threeLevelsContainSixteenThirtyTwoAndFortyEightQuestions() {
+        assertEquals(16, GuessOtherNbtiEngine.questionsForLevel(0))
+        assertEquals(32, GuessOtherNbtiEngine.questionsForLevel(1))
+        assertEquals(48, GuessOtherNbtiEngine.questionsForLevel(2))
+        listOf(0 to 4, 1 to 8, 2 to 12).forEach { (level, perAxis) ->
             GuessRelationship.values().forEach { relationship ->
                 val selected = GuessOtherNbtiEngine.selectQuestions(relationship, level, emptySet(), Random(100 + level))
                 assertEquals(GuessOtherNbtiEngine.questionsForLevel(level), selected.size)
@@ -75,19 +75,19 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
-    fun consecutiveLevelsPreferUnseenQuestionsWithinTheSixtyFourItemPool() {
+    fun consecutiveLevelsPreferUnseenQuestionsWithinTheNinetySixItemPool() {
         val context = GuessRelationship.FRIEND
         val first = GuessOtherNbtiEngine.selectQuestions(context, 0, emptySet(), Random(1))
         val second = GuessOtherNbtiEngine.selectQuestions(context, 1, first.map { it.id }.toSet(), Random(2))
         val seenAfterTwo = (first + second).map { it.id }.toSet()
         val third = GuessOtherNbtiEngine.selectQuestions(context, 2, seenAfterTwo, Random(3))
 
-        assertEquals(8, first.size)
-        assertEquals(16, second.size)
-        assertEquals(24, third.size)
+        assertEquals(16, first.size)
+        assertEquals(32, second.size)
+        assertEquals(48, third.size)
         assertTrue(first.map { it.id }.toSet().intersect(second.map { it.id }.toSet()).isEmpty())
         assertEquals(0, seenAfterTwo.intersect(third.map { it.id }.toSet()).size)
-        assertEquals(48, (first + second + third).map { it.id }.distinct().size)
+        assertEquals(96, (first + second + third).map { it.id }.distinct().size)
     }
 
     @Test
@@ -95,8 +95,8 @@ class GuessOtherNbtiEngineTest {
         val context = GuessRelationship.WORKPLACE
         val allIds = GuessOtherNbtiEngine.questionsFor(context).map { it.id }.toSet()
         val refill = GuessOtherNbtiEngine.selectQuestions(context, 2, allIds, Random(6))
-        assertEquals(24, refill.size)
-        assertEquals(24, refill.map { it.id }.distinct().size)
+        assertEquals(48, refill.size)
+        assertEquals(48, refill.map { it.id }.distinct().size)
         assertTrue(refill.all { it.id in allIds })
     }
 
@@ -213,8 +213,8 @@ class GuessOtherNbtiEngineTest {
             GuessOtherNbtiEngine.historyScope(GuessRelationship.CRUSH),
             GuessOtherNbtiEngine.historyScope(GuessRelationship.ROMANTIC)
         )
-        assertEquals(64, GuessOtherNbtiEngine.questionsFor(GuessRelationship.CRUSH).size)
-        assertEquals(64, GuessOtherNbtiEngine.questionsFor(GuessRelationship.ROMANTIC).size)
+        assertEquals(96, GuessOtherNbtiEngine.questionsFor(GuessRelationship.CRUSH).size)
+        assertEquals(96, GuessOtherNbtiEngine.questionsFor(GuessRelationship.ROMANTIC).size)
     }
 
     @Test
