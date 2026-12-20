@@ -1371,7 +1371,16 @@ private fun CompatibilityScreen(
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        item { RelationshipNetworkPanel(connection, selfReport, contextCompatibility, relationshipContext) }
+        item {
+            RelationshipNetworkPanel(
+                connection = connection,
+                selfReport = selfReport,
+                compatibilityReport = contextCompatibility,
+                relationshipContext = relationshipContext,
+                relationshipNbtiType = if (showResult && answers.size == selectedNbtiQuestions.size) self.type else null,
+                relationshipNbtiLevel = nbtiLevel + 1
+            )
+        }
         item {
             Text(appText("MY RELATIONSHIP NETWORK"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.1.sp)
             Text(appText("나와 주변 사람의 관계를\n더 깊이 이해하는 공간"), fontSize = 27.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
