@@ -641,7 +641,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(appText("LOVE MATCH AI가 함께하는 관계의 여정"), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                FeatureCard("✧", "자기이해", "CORE DNA와 관계별 NBTI로 나의 감정과 소통 방식을 발견합니다.", Color(0xFFFFF0F4))
+                FeatureCard("✧", "자기이해", "CORE DNA와 관계별 NBTI로 나의 감정과 소통 방식을 발견합니다.", LoveUi.RoseSoft)
                 FeatureCard("♡", "관계 이해", "연인·친구·가족·직장동료와의 차이와 공통점을 살펴봅니다.", LoveUi.Lavender)
                 FeatureCard("✉", "관계 성장", "결과 공유, 대화 코칭, 성장 기록으로 실제 관계의 변화를 돕습니다.", LoveUi.WarningSoft)
             }
