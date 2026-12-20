@@ -227,7 +227,7 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
                             TextButton(onClick = {
                                 scope.launch {
                                     busy = true
-                                    try { RelationshipNetworkApi.respondConnection(connection, item.id, true, "friend"); refresh(); message = "관계 연결이 완료됐어요." }
+                                    try { RelationshipNetworkApi.respondConnection(connection, item.id, true, item.requesterType); refresh(); message = "관계 연결이 완료됐어요." }
                                     catch (e: Exception) { message = e.message ?: "요청을 수락하지 못했어요." }
                                     finally { busy = false }
                                 }
@@ -295,14 +295,20 @@ internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport
                         fontSize = 10.sp)
                     Text("공유는 상대방이 수락해야 공개됩니다.", fontSize = 10.sp)
                 }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    listOf("romantic" to "연인", "friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "self" to "나 자신").forEach { (key, label) ->
+                        FilterChip(selected = growthContext == key, onClick = { growthContext = key }, label = { Text(label, fontSize = 10.sp) })
+                    }
+                }
                 Button(onClick = {
                     scope.launch {
                         busy = true
+                        val requestedShare = shareGrowth
                         try {
-                            RelationshipNetworkApi.addGrowth(connection, if (shareGrowth) selectedConnection.takeIf { it.isNotBlank() } else null,
-                                growthContext, growthTitle, growthBody, shareGrowth)
+                            RelationshipNetworkApi.addGrowth(connection, if (requestedShare) selectedConnection.takeIf { it.isNotBlank() } else null,
+                                growthContext, growthTitle, growthBody, requestedShare)
                             growthTitle = ""; growthBody = ""; shareGrowth = false
-                            refresh(); message = if (shareGrowth) "성장 기록 공유 요청을 보냈어요." else "비공개 성장 기록을 저장했어요."
+                            refresh(); message = if (requestedShare) "성장 기록 공유 요청을 보냈어요." else "비공개 성장 기록을 저장했어요."
                         } catch (e: Exception) { message = e.message ?: "성장 기록을 저장하지 못했어요." }
                         finally { busy = false }
                     }
