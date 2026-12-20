@@ -89,7 +89,6 @@ private val english = mapOf(
     "나의 관계 성향" to "My relationship style",
     "관계 속 나를 발견하다" to "Discover yourself in relationships",
     "이번 응답에서 가까웠던 유형" to "Closest pattern in this assessment",
-    "응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과" to "${result.answeredCount} responses · An insight for self-understanding",
     "이 관계에서 나타난 나의 모습" to "How I show up in this relationship",
     "나의 LOVE DNA 결과" to "My LOVE DNA results",
     "LOVE DNA 결과 카드" to "LOVE DNA result card",
@@ -200,7 +199,6 @@ private val english = mapOf(
     "소식 자세히 보기" to "Read more",
     "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." to "Find service news and important updates here.",
     "놓치지 않도록 소중한 안내를 이곳에 모았습니다." to "We've gathered important updates so you won't miss them.",
-    "읽지 않은 공지 ${unread}개" to "${unread} unread announcements",
     "모든 공지를 확인했어요 ✨" to "You're all caught up ✨",
     "업데이트" to "Update",
     "이벤트" to "Event",
@@ -280,7 +278,6 @@ private val english = mapOf(
     "기록 저장 및 공유 요청" to "Save entry and request sharing",
     "나만의 성장 기록 저장" to "Save private journal entry",
     "오늘 광고 적립 완료" to "Today's ad rewards completed",
-    "광고 보고 ${AppFeatureFlags.pointsPerRewardedAd}P 적립하기" to "Watch an ad to earn ${AppFeatureFlags.pointsPerRewardedAd} points",
     "포인트 확인 중..." to "Checking points...",
     "보상 확인 중..." to "Verifying reward...",
     "광고 준비 중..." to "Preparing ad...",
@@ -354,7 +351,15 @@ private val traditionalChinese = mapOf(
 )
 
 internal fun appText(source: String): String = when (AppLanguage.language) {
-    "en" -> english[source] ?: source
+    "en" -> when {
+        Regex("^응답 ([0-9]+)개 · 자기이해를 위한 참고 결과$").matches(source) ->
+            "${Regex("[0-9]+").find(source)?.value.orEmpty()} responses · An insight for self-understanding"
+        Regex("^읽지 않은 공지 ([0-9]+)개$").matches(source) ->
+            "${Regex("[0-9]+").find(source)?.value.orEmpty()} unread announcements"
+        Regex("^광고 보고 ([0-9]+)P 적립하기$").matches(source) ->
+            "Watch an ad to earn ${Regex("[0-9]+").find(source)?.value.orEmpty()} points"
+        else -> english[source] ?: source
+    }
     "ja" -> japanese[source] ?: source
     "zh" -> traditionalChinese[source] ?: source
     else -> source
