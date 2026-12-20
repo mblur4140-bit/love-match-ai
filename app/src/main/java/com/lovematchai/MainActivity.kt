@@ -1760,8 +1760,13 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     }
     val coach = if (selfReport != null && partnerReport != null) RelationshipCoachEngine.create(selfReport, partnerReport) else null
     val completed = selfReport?.answeredCount ?: 0
-    val level = when { selfReport == null -> 1; selfReport.totalCount >= 96 -> 3; selfReport.totalCount >= 48 -> 2; else -> 1 }
-    val depthLabel = when { selfReport == null -> "아직 검사 전"; selfReport.totalCount >= 96 -> "딥 레벨"; selfReport.totalCount >= 48 -> "스탠더드 레벨"; else -> "라이트 레벨" }
+    val level = selfReport?.let { assessmentLevelForQuestionCount(it.totalCount) } ?: 0
+    val depthLabel = when (level) {
+        3 -> "딥 레벨"
+        2 -> "스탠더드 레벨"
+        1 -> "라이트 레벨"
+        else -> "아직 검사 전"
+    }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(appText("MY LOVE JOURNEY"), color = Rose, fontWeight = FontWeight.Bold); Text(appText("나의 성장 공간 ✨"), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text(appText("나를 이해하는 만큼, 관계를 바라보는 시야도 넓어집니다."), color = LoveUi.MutedSoft) }
         item {
