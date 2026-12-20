@@ -301,3 +301,12 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Locked section titles now use the same readable body scale as the report content; lock-state labels are clearer, and the report limitations notice is no longer rendered at 10sp.
 - The change is presentation-only. Unlock entitlement checks, rewarded-ad flow, report data, report keys, and persisted progress are unchanged.
 - Automated CI is still running for the preceding report-reading and typography commits; this latest consistency commit also requires its own CI result. No physical-device visual check has been performed.
+
+
+## 2026-12-20 · CORE DNA interrupted-test resume correction
+
+- Review found that a process could be stopped after an answer was selected but before the user pressed Next. The saved question pointer could then reopen that already answered item after restoration, even though the answer itself was preserved.
+- Added a pure resume-index helper: keep the saved position if it is unanswered; otherwise move to the first unanswered question. If all questions are answered, preserve the bounded saved position so the existing completion/report flow remains unchanged.
+- Added unit coverage for preferred unanswered position, answered saved position, all-answered state, empty question list, and out-of-range saved index.
+- CORE DNA answers remain encrypted local-only checkpoints; no cloud backup, account identity, assessment scoring, or question selection policy changed.
+- CI for the latest source/test commits is pending. This is code-level review; device interruption testing has not yet been performed.
