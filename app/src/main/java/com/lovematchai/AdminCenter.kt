@@ -225,7 +225,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "광고 테스트") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
@@ -341,6 +341,34 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy && adPoints.isNotBlank() && adLimit.isNotBlank() && attendancePoints.isNotBlank()) { Text("광고·출석 정책 저장") }
                 }
                 item { Text("회원별 포인트 지급·회수는 회원 검색에서 해당 회원을 선택해 진행합니다. 모든 변경은 관리자 이력에 기록됩니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall) }
+            }
+            "광고 테스트" -> {
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0E8EF))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("광고 표시 테스트", color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                            Text("관리자 본인의 현재 로그인 세션에서만 광고를 숨기거나 다시 표시합니다. 일반 회원과 실제 서비스의 광고 설정에는 영향을 주지 않습니다.", color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(if (AppFeatureFlags.adminAdsEnabled) "광고 표시 ON" else "광고 표시 OFF", color = if (AppFeatureFlags.adminAdsEnabled) Color(0xFF28734B) else Rose, fontWeight = FontWeight.Bold)
+                                    Text(if (AppFeatureFlags.adminAdsEnabled) "포인트 광고와 전문 리포트 광고를 표시합니다." else "광고 SDK 호출과 광고 노출을 중단합니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                                }
+                                Switch(
+                                    checked = AppFeatureFlags.adminAdsEnabled,
+                                    onCheckedChange = { AppFeatureFlags.setAdminAdsEnabled(it) }
+                                )
+                            }
+                            Surface(color = Color(0xFFFFF4DB), shape = RoundedCornerShape(12.dp)) {
+                                Text("주의: OFF 상태에서는 실제 광고 시청·보상 흐름을 테스트할 수 없습니다. 광고 보상 검증 테스트 전에는 ON으로 바꿔 주세요.", modifier = Modifier.padding(12.dp), color = Color(0xFF795500), style = MaterialTheme.typography.bodySmall)
+                            }
+                            Text("현재 적용 범위: 관리자 계정의 포인트 광고 · 전문 리포트 해제 광고", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
             }
             "권한" -> {
                 item {
