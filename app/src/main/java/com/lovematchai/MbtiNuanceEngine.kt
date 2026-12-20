@@ -39,12 +39,15 @@ data class MbtiNuanceReport(
 object MbtiNuanceEngine {
     private val prefixes = mapOf('I' to "ei", 'S' to "sn", 'T' to "tf", 'J' to "jp")
 
-    fun analyze(answers: Map<String, Int>): MbtiNuanceReport {
-        val scored = RomanticMbtiEngine.score(answers)
+    fun analyze(
+        answers: Map<String, Int>,
+        selectedQuestions: List<MbtiQuestion> = RomanticMbtiEngine.questions
+    ): MbtiNuanceReport {
+        val scored = RomanticMbtiEngine.score(answers, selectedQuestions)
         val axes = scored.axes.map { axis ->
-            val prefix = prefixes.getValue(axis.leftCode)
-            val values = RomanticMbtiEngine.questions
-                .filter { it.id.startsWith(prefix) }
+            val axisCode = prefixes.getValue(axis.leftCode).uppercase()
+            val values = selectedQuestions
+                .filter { it.axis == axisCode }
                 .mapNotNull { question -> answers[question.id]?.coerceIn(1, 5) }
             val nonNeutral = values.filter { it != 3 }
             val dominantCount = nonNeutral.count { value ->
