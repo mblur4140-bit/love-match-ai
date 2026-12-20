@@ -562,17 +562,36 @@ private val traditionalChinese = mapOf(
     "확인 중..." to "確認中..."
 )
 
-internal fun appText(source: String): String = when (AppLanguage.language) {
-    "en" -> when {
-        Regex("^응답 ([0-9]+)개 · 자기이해를 위한 참고 결과$").matches(source) ->
-            "${Regex("[0-9]+").find(source)?.value.orEmpty()} responses · An insight for self-understanding"
-        Regex("^읽지 않은 공지 ([0-9]+)개$").matches(source) ->
-            "${Regex("[0-9]+").find(source)?.value.orEmpty()} unread announcements"
-        Regex("^광고 보고 ([0-9]+)P 적립하기$").matches(source) ->
-            "Watch an ad to earn ${Regex("[0-9]+").find(source)?.value.orEmpty()} points"
-        else -> english[source] ?: source
+internal fun appText(source: String): String {
+    val count = Regex("[0-9]+").find(source)?.value.orEmpty()
+    return when (AppLanguage.language) {
+        "en" -> when {
+            Regex("^응답 ([0-9]+)개 · 자기이해를 위한 참고 결과$").matches(source) ->
+                "$count responses · An insight for self-understanding"
+            Regex("^읽지 않은 공지 ([0-9]+)개$").matches(source) ->
+                "$count unread announcements"
+            Regex("^광고 보고 ([0-9]+)P 적립하기$").matches(source) ->
+                "Watch an ad to earn $count points"
+            else -> english[source] ?: source
+        }
+        "ja" -> when {
+            Regex("^응답 ([0-9]+)개 · 자기이해를 위한 참고 결과$").matches(source) ->
+                "$count件の回答 · 自己理解のための参考結果"
+            Regex("^읽지 않은 공지 ([0-9]+)개$").matches(source) ->
+                "未読のお知らせ $count件"
+            Regex("^광고 보고 ([0-9]+)P 적립하기$").matches(source) ->
+                "広告を見て$countポイントを獲得"
+            else -> japanese[source] ?: english[source] ?: source
+        }
+        "zh" -> when {
+            Regex("^응답 ([0-9]+)개 · 자기이해를 위한 참고 결과$").matches(source) ->
+                "$count 份回答 · 自我理解參考結果"
+            Regex("^읽지 않은 공지 ([0-9]+)개$").matches(source) ->
+                "$count 則未讀公告"
+            Regex("^광고 보고 ([0-9]+)P 적립하기$").matches(source) ->
+                "觀看廣告即可獲得 $count 點"
+            else -> traditionalChinese[source] ?: english[source] ?: source
+        }
+        else -> source
     }
-    "ja" -> japanese[source] ?: english[source] ?: source
-    "zh" -> traditionalChinese[source] ?: english[source] ?: source
-    else -> source
 }
