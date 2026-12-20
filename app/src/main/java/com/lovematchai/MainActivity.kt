@@ -892,6 +892,12 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
             }
             item {
+                ProfessionalReportOverviewCard(
+                    ProfessionalAssessmentReportEngine.createCore(report),
+                    connection
+                )
+            }
+            item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text("이 발견을 소중한 사람과 나눠보세요", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -1335,6 +1341,12 @@ private fun CompatibilityScreen(
                         }
                     }
                 }
+            }
+            item {
+                ProfessionalReportOverviewCard(
+                    ProfessionalAssessmentReportEngine.createContext(contextInsight, nuance),
+                    connection
+                )
             }
             item {
                 Text("상대방 MBTI", fontWeight = FontWeight.Bold, fontSize = 18.sp)
