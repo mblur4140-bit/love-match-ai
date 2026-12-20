@@ -97,7 +97,7 @@ fun ProfessionalReportOverviewCard(
     val scope = rememberCoroutineScope()
     val reportKey = remember(report) { reportUnlockFingerprint(report) }
     val customData = "$REPORT_UNLOCK_CUSTOM_PREFIX:${report.context.name.lowercase()}:$reportKey"
-    val adUnitId = BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.takeIf { it.isNotBlank() }
+    val adUnitId = BuildConfig.ADMOB_REPORT_REWARDED_AD_UNIT_ID.takeIf { it.isNotBlank() }
         ?: if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/5224354917" else ""
 
     var memberId by remember(connection.accessToken) { mutableStateOf<String?>(null) }
