@@ -228,8 +228,6 @@ object RelationshipNbtiQuestionBank {
         )
     )
 
-    private val extraRomantic = extraPrompts.getValue(RelationshipContext.ROMANTIC)
-
     val allQuestions: Map<RelationshipContext, List<MbtiQuestion>> by lazy {
         RelationshipContext.values().associateWith { context ->
             val base = if (context == RelationshipContext.ROMANTIC) RomanticMbtiEngine.questions else emptyList()
