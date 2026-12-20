@@ -149,7 +149,7 @@ private object SupabaseAuth {
         if (access.isBlank()) {
             throw IllegalStateException("비회원 이용을 시작하지 못했습니다. 서버의 비회원 로그인 설정을 확인해 주세요.")
         }
-        return AuthSession(access, json.optString("refresh_token"), "")
+        return AuthSession(access, json.optString("refresh_token"), "비회원")
     }
 
     suspend fun countryServiceStatus(url: String, key: String, countryCode: String): JSONObject =
@@ -503,7 +503,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Text(appText("회원 인증 후 나만의 공간이 열립니다."),
+                        Text(appText("비회원으로 먼저 체험하거나 계정을 만들어 시작할 수 있어요."),
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             style = MaterialTheme.typography.bodySmall)
                     }
@@ -534,7 +534,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 Text(appText("비회원으로 먼저 둘러보기"), fontWeight = FontWeight.Bold)
             }
             Text(
-                appText("비회원은 계정 정보 없이 시작할 수 있지만, 이 기기에서만 이용할 수 있습니다. 앱 삭제나 기기 변경 전에 계정을 연결해 주세요."),
+                appText("비회원 세션은 이 기기에 저장됩니다. 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있으며, 계정 전환 기능은 준비 중입니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
