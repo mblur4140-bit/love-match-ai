@@ -122,3 +122,19 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Scope: this confirms the workflow's automated test/build steps only. It does not verify live Supabase email-confirmation configuration, real email delivery, Android device lifecycle behavior, Keystore recovery, account switching, or Google Play policy readiness.
 - Remaining acceptance checks: test email already registered, confirmation enabled and disabled, password setup after verification, same Supabase user UUID before/after conversion, preserved CORE DNA and Relationship NBTI records, and isolation after changing accounts.
 - Five-reviewer scores remain provisional until the outstanding device and live-backend checks are completed.
+
+
+## 2026-12-20 · Existing-email conflict safety
+
+- UX correction: removed an incorrect instruction that email conversion requires Supabase manual identity linking. The current email/password flow uses the authenticated user's update endpoint; the manual-linking setting is relevant to OAuth identity linking, not this email flow.
+- Error handling: when Supabase reports an already-registered email conflict (HTTP 422 / recognized duplicate-email response), the app now gives a clear Korean explanation and tells the user to keep the current guest session. It does not sign out, create another account, or attempt an automatic merge.
+- Data-safety decision: an existing member account and a guest account have different Supabase UUIDs and different local encryption namespaces. A safe merge cannot be implemented by simply changing a token or copying client-supplied rows.
+- Required future merge design before implementation:
+  1. Require the user to authenticate explicitly to the existing member account while retaining a recoverable guest-session checkpoint.
+  2. Export only the guest-owned records that the user has consented to merge; validate each record's schema and ownership on the server.
+  3. Merge server records through a narrowly scoped authenticated RPC/transaction that derives both identities from verified server-side state, enforces RLS/ownership, and rejects cross-user IDs supplied by the client.
+  4. For local encrypted checkpoints, decrypt only while the guest Keystore key is available, then re-encrypt under the member namespace; never upload raw Keystore keys or plaintext assessment answers to logs.
+  5. Verify counts, record IDs, and successful reads under the destination account before marking migration complete. Retain the guest copy until explicit success; provide rollback/retry behavior for partial failures.
+  6. Do not merge purchases, paid entitlements, age-verification data, blocks/reports, or security-sensitive account state automatically; each needs an explicit server-side policy.
+- Current limitation: duplicate-email migration remains unsupported. The safest behavior is to preserve the active guest session and clearly explain the limitation.
+- Verification: automated build/test for commit `696e6ef` pending; live duplicate-email behavior and device tests remain pending.
