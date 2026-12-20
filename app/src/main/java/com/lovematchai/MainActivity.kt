@@ -1563,6 +1563,9 @@ private fun CompatibilityScreen(
         nbtiPreparing = true
         nbtiQuestionError = ""
         try {
+            nbtiCompletedLevel = RelationshipNbtiProgressStore.loadCompletedLevel(
+                context, accessToken, relationshipContext
+            )
             val saved = RelationshipNbtiProgressStore.load(context, accessToken, relationshipContext, nbtiLevel)
             val poolById = RelationshipNbtiQuestionBank.questionsFor(relationshipContext).associateBy { it.id }
             val restoredQuestions = saved?.questionIds.orEmpty().mapNotNull { poolById[it] }
@@ -1815,7 +1818,13 @@ private fun CompatibilityScreen(
             }
         }
         item {
-            Button(onClick = { showResult = true },
+            Button(onClick = {
+                nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1)
+                RelationshipNbtiProgressStore.saveCompletedLevel(
+                    context, accessToken, relationshipContext, nbtiCompletedLevel
+                )
+                showResult = true
+            },
                 enabled = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size,
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                 Text(appText("LEVEL ${nbtiLevel + 1} 결과 확인"))
@@ -1826,7 +1835,14 @@ private fun CompatibilityScreen(
                 Text(appText("LEVEL ${nbtiLevel + 1} 분석을 완료했어요."), color = Rose, fontWeight = FontWeight.Bold)
                 if (nbtiLevel < 2) {
                     Button(
-                        onClick = { nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1); nbtiLevel += 1; showResult = false },
+                        onClick = {
+                            nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1)
+                            RelationshipNbtiProgressStore.saveCompletedLevel(
+                                context, accessToken, relationshipContext, nbtiCompletedLevel
+                            )
+                            nbtiLevel += 1
+                            showResult = false
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !nbtiPreparing
                     ) { Text(appText("다음 단계로 이어가기")) }
