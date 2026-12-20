@@ -113,7 +113,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             LoveScreenHeading("WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
             if (unreadTotal > 0) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
-                    Text("💌 관리자 답변이 도착했어요 · 확인하지 않은 답변 ${unreadTotal}건", Modifier.fillMaxWidth().padding(12.dp), color = rose, fontWeight = FontWeight.Bold)
+                    Text(appText("💌 관리자 답변이 도착했어요 · 확인하지 않은 답변 ${unreadTotal}건"), Modifier.fillMaxWidth().padding(12.dp), color = rose, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -126,8 +126,8 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("새 문의 작성", color = ink, fontWeight = FontWeight.Bold)
-                        Text("문의 유형", color = ink.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
+                        Text(appText("새 문의 작성"), color = ink, fontWeight = FontWeight.Bold)
+                        Text(appText("문의 유형"), color = ink.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             listOf("other" to "일반", "account" to "계정", "points" to "포인트", "matching" to "매칭", "report" to "신고", "safety" to "안전", "payment" to "결제").take(4).forEach { (value,label) ->
                                 FilterChip(selected = category == value, onClick = { category = value }, label = { Text(label) })
@@ -138,8 +138,8 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                                 FilterChip(selected = category == value, onClick = { category = value }, label = { Text(label) })
                             }
                         }
-                        OutlinedTextField(value = subject, onValueChange = { subject = it.take(80) }, modifier = Modifier.fillMaxWidth(), label = { Text("제목") }, singleLine = true)
-                        OutlinedTextField(value = body, onValueChange = { body = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text("문의 내용") }, minLines = 4)
+                        OutlinedTextField(value = subject, onValueChange = { subject = it.take(80) }, modifier = Modifier.fillMaxWidth(), label = { Text(appText("제목")) }, singleLine = true)
+                        OutlinedTextField(value = body, onValueChange = { body = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text(appText("문의 내용")) }, minLines = 4)
                         Button(onClick = {
                             scope.launch {
                                 busy = true
@@ -158,7 +158,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     }
                 }
             }
-            item { Text("내 문의 내역", color = ink, fontWeight = FontWeight.Bold) }
+            item { Text(appText("내 문의 내역"), color = ink, fontWeight = FontWeight.Bold) }
             items((0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }) { ticket ->
                 Card(onClick = { openTicket(ticket) }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
                     Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -168,17 +168,17 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = ink.copy(alpha=.55f), style = MaterialTheme.typography.labelSmall)
-                            if (ticket.optInt("unread_count") > 0) Text("새 답변 ${ticket.optInt("unread_count")}", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                            if (ticket.optInt("unread_count") > 0) Text(appText("새 답변 ${ticket.optInt(")unread_count")}", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
             }
-            if (tickets.length() == 0) item { Text("아직 접수한 문의가 없습니다.", color = ink.copy(alpha=.6f)) }
+            if (tickets.length() == 0) item { Text(appText("아직 접수한 문의가 없습니다."), color = ink.copy(alpha=.6f)) }
         } else {
             item {
-                TextButton(onClick = { selected = null; loadTickets() }) { Text("← 문의 목록으로", color = rose) }
+                TextButton(onClick = { selected = null; loadTickets() }) { Text(appText("← 문의 목록으로"), color = rose) }
                 Text(selected?.optString("subject").orEmpty(), color = ink, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-                Text("답변은 고객센터에서만 확인되며, 회원 간 쪽지와 별도로 관리됩니다.", color = ink.copy(alpha=.65f), style = MaterialTheme.typography.bodySmall)
+                Text(appText("답변은 고객센터에서만 확인되며, 회원 간 쪽지와 별도로 관리됩니다."), color = ink.copy(alpha=.65f), style = MaterialTheme.typography.bodySmall)
             }
             items((0 until messages.length()).mapNotNull { messages.optJSONObject(it) }) { msg ->
                 val isAdmin = msg.optString("sender_role") == "admin"
@@ -192,7 +192,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             if (selected?.optString("status") != "closed") {
                 item {
-                    OutlinedTextField(value = reply, onValueChange = { reply = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text("추가 메시지") }, minLines = 2)
+                    OutlinedTextField(value = reply, onValueChange = { reply = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text(appText("추가 메시지")) }, minLines = 2)
                     Button(onClick = {
                         scope.launch {
                             busy = true
@@ -206,9 +206,9 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                             } catch (e: Exception) { notice = e.message ?: "메시지를 보내지 못했습니다." }
                             finally { busy = false }
                         }
-                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && reply.trim().isNotEmpty()) { Text("메시지 보내기") }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && reply.trim().isNotEmpty()) { Text(appText("메시지 보내기")) }
                 }
-            } else item { Text("종료된 문의입니다. 새 문의를 작성해 주세요.", color = ink.copy(alpha=.6f)) }
+            } else item { Text(appText("종료된 문의입니다. 새 문의를 작성해 주세요."), color = ink.copy(alpha=.6f)) }
         }
     }
 }
