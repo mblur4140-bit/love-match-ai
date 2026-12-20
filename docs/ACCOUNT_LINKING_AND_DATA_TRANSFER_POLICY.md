@@ -59,3 +59,20 @@ This is a separate, high-risk flow. It must prove control of both accounts. A cl
 - Destination profile preferences are never silently overwritten.
 - The source account remains usable unless the user separately chooses account deletion.
 - Every transferred category is previewed, explicitly approved, audited, and reported.
+
+## 6. Preview endpoint implementation status
+
+A preview-only Supabase Edge Function now exists at `supabase/functions/account-link-preview/index.ts`.
+
+- Source account: supplied through the normal `Authorization: Bearer <source access token>` header.
+- Destination account: supplied through `X-Destination-Authorization: Bearer <destination access token>`.
+- The function independently validates both sessions against Supabase Auth. It does not accept user IDs or email addresses as proof of ownership.
+- The destination must be a permanent account with a confirmed email. The source may be an anonymous guest account.
+- It returns minimal account labels and counts for assessment-question history only. It does not return email addresses or question contents.
+- It reports categories that are excluded from transfer.
+- It is strictly read-only: it does not insert, update, delete, or move any data. Responses are marked `preview_only: true` and `transfer_performed: false`.
+- To avoid unbounded reads, the preview currently refuses accounts with more than 5,000 question-history rows.
+
+Deployment requires the Supabase project secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to be configured in the Edge Function environment, then deploy `account-link-preview`. The service-role key remains server-side.
+
+**Not yet implemented:** Android UI to obtain both sessions and display this preview; fresh reauthentication UX; explicit user approval; transactional transfer of even the eligible question-history rows; idempotency/audit table; and integration tests against a Supabase project. Do not describe account merging as available until those steps are complete.
