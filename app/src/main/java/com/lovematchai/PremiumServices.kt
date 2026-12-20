@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -98,6 +99,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
     var catalog by remember { mutableStateOf<Map<String, Pair<Boolean, Boolean>>>(emptyMap()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     suspend fun refresh() {
         loading = true
@@ -150,7 +152,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(error ?: "", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                    TextButton(onClick = { kotlinx.coroutines.MainScope().launch { refresh() } }) { Text("다시 불러오기") }
+                    TextButton(onClick = { scope.launch { refresh() } }) { Text("다시 불러오기") }
                 }
             }
         }
