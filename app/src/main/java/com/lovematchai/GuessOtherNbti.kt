@@ -174,10 +174,18 @@ object GuessOtherNbtiEngine {
         }.joinToString("")
         val ambiguous = axisResults.count { it.rightPercent in 41..59 }
         val answeredAxes = axisResults.count { result -> answers.keys.any { byId.getValue(it).let { q -> axes[q.axis].first == result.label } } }
+        val axisAnswerCounts = (0..3).map { axis ->
+            answers.keys.count { byId.getValue(it).axis == axis }
+        }
+        val minAxisAnswers = axisAnswerCounts.minOrNull() ?: 0
+        val unknownRatio = unknownCount.toFloat() / (answers.size + unknownCount).coerceAtLeast(1)
         val confidence = when {
-            answers.size >= 12 && ambiguous <= 1 && answeredAxes == 4 -> "관찰 응답이 비교적 충분하지만 실제 유형을 확인한 결과는 아니에요."
-            answers.size >= 10 -> "중간 정도의 관찰 범위 · 일부 축은 더 알아볼 필요가 있어요."
-            else -> "초기 추측 · 결과가 쉽게 달라질 수 있어요."
+            minAxisAnswers == 1 || unknownRatio >= 0.40f ->
+                "관찰 근거가 제한적이에요 · 모르는 항목이 많거나 일부 축의 답변이 적어 결과가 쉽게 달라질 수 있어요."
+            minAxisAnswers >= 3 && ambiguous <= 1 && unknownRatio < 0.20f ->
+                "네 가지 축을 고르게 관찰했어요 · 그래도 실제 유형을 확인한 결과는 아니에요."
+            else ->
+                "중간 정도의 관찰 범위 · 답변이 적은 축이나 모르는 항목은 추가 대화로 확인해 주세요."
         }
         val alternatives = listOf(type) + axisResults.mapIndexed { index, result ->
             if (result.rightPercent in 41..59) {
