@@ -1459,7 +1459,7 @@ private fun CompatibilityScreen(
                 }
                 if (professionalReport != null) {
                     item {
-                        ProfessionalReportOverviewCard(professionalReport)
+                        ProfessionalReportOverviewCard(professionalReport, connection)
                     }
                 }
             }
