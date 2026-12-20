@@ -125,6 +125,10 @@ internal object RelationshipNbtiProgressStore {
         val encryptedProgress = runCatching { parseProgress(decrypt(raw)) }.getOrNull()
         if (encryptedProgress != null) return@withContext encryptedProgress
 
+        // The encrypted envelope is also JSON, so only treat data with the legacy
+        // questionIds field as plaintext. Never overwrite an undecryptable ciphertext.
+        val isLegacyPayload = runCatching { JSONObject(raw).has("questionIds") }.getOrDefault(false)
+        if (!isLegacyPayload) return@withContext null
         val legacyProgress = runCatching { parseProgress(raw) }.getOrNull()
             ?: return@withContext null
         val migrated = runCatching { encrypt(raw) }.getOrNull()
