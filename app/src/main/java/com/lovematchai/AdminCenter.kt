@@ -135,7 +135,26 @@ internal object CloudAdminApi {
         rpc(c, "member_get_romantic_discovery_enabled").trim().trim('"').toBooleanStrictOrNull() ?: false
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
+    suspend fun countrySettings(c: SupabaseConnection): JSONArray =
+        JSONArray(rpc(c, "admin_list_country_service_settings"))
+    suspend fun updateCountrySettings(c: SupabaseConnection, row: CountryServiceRow) {
+        rpc(c, "admin_update_country_service_settings", JSONObject()
+            .put("p_country_code", row.code)
+            .put("p_enabled", row.enabled)
+            .put("p_signup_enabled", row.signupEnabled)
+            .put("p_romantic_discovery_enabled", row.romanticDiscoveryEnabled)
+            .put("p_ads_enabled", row.adsEnabled)
+            .put("p_paid_services_enabled", row.paidServicesEnabled)
+            .put("p_maintenance_mode", row.maintenanceMode))
+    }
 }
+
+private data class CountryServiceRow(
+    val code: String, val name: String, val locale: String,
+    val enabled: Boolean, val signupEnabled: Boolean,
+    val romanticDiscoveryEnabled: Boolean, val adsEnabled: Boolean,
+    val paidServicesEnabled: Boolean, val maintenanceMode: Boolean
+)
 
 private data class MonetizationRow(
     val key: String, val title: String, val description: String,
@@ -175,12 +194,37 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var adLimit by remember { mutableStateOf("10") }
     var attendancePoints by remember { mutableStateOf("10") }
     var monetizationRows by remember { mutableStateOf<List<MonetizationRow>>(emptyList()) }
+    var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("운영 데이터를 불러오는 중입니다.") }
     val scope = rememberCoroutineScope()
+
+    suspend fun loadCountryRows() {
+        val rows = CloudAdminApi.countrySettings(connection)
+        countryRows = (0 until rows.length()).mapNotNull { index ->
+            val row = rows.optJSONObject(index) ?: return@mapNotNull null
+            CountryServiceRow(
+                code = row.optString("country_code"),
+                name = row.optString("country_name"),
+                locale = row.optString("locale_tag"),
+                enabled = row.optBoolean("enabled"),
+                signupEnabled = row.optBoolean("signup_enabled"),
+                romanticDiscoveryEnabled = row.optBoolean("romantic_discovery_enabled"),
+                adsEnabled = row.optBoolean("ads_enabled", true),
+                paidServicesEnabled = row.optBoolean("paid_services_enabled"),
+                maintenanceMode = row.optBoolean("maintenance_mode")
+            )
+        }
+    }
+
+    suspend fun saveCountryRow(updated: CountryServiceRow) {
+        CloudAdminApi.updateCountrySettings(connection, updated)
+        loadCountryRows()
+        message = "${updated.name} 국가 운영 설정을 저장했습니다."
+    }
 
     suspend fun loadMonetizationRows() {
         val labels = mapOf(
@@ -218,6 +262,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "고객센터") supportTickets = CloudAdminApi.supportTickets(connection)
                 if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
                 if (page == "유료서비스") loadMonetizationRows()
+                if (page == "국가 관리") loadCountryRows()
                 if (page == "서비스 설정") {
                     romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                     AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
@@ -242,6 +287,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 adLimit = policy.optString("ad_daily_limit", "10")
                 attendancePoints = policy.optString("attendance_points", "10")
                 loadMonetizationRows()
+                loadCountryRows()
                 romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                 AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
             }
@@ -274,11 +320,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 테스트").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 테스트").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정", "국가 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
-                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정") { selectedSupportTicket = null; refresh() }
+                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리") { selectedSupportTicket = null; refresh() }
                     }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
@@ -417,6 +463,70 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             Text("현재 적용 범위: 관리자 계정의 포인트 광고 · 전문 리포트 해제 광고", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
                         }
                     }
+                }
+            }
+            "국가 관리" -> {
+                item {
+                    Text("국가별 서비스 운영", fontWeight = FontWeight.Bold)
+                    Text("국가별 공개·가입·연인 찾기·광고·유료서비스를 독립적으로 제어합니다. 기본은 한국만 운영 가능, 일본·대만은 비공개 준비 상태입니다.",
+                        color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                }
+                items(countryRows, key = { it.code }) { country ->
+                    var draft by remember(country) { mutableStateOf(country) }
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(country.name, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                                    Text("${country.code} · ${country.locale}", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.labelSmall)
+                                }
+                                Surface(color = if (draft.enabled && !draft.maintenanceMode) LoveUi.SuccessSoft else LoveUi.WarningSoft,
+                                    shape = RoundedCornerShape(50.dp)) {
+                                    Text(if (draft.maintenanceMode) "점검 중" else if (draft.enabled) "운영 공개" else "비공개",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        color = if (draft.enabled && !draft.maintenanceMode) LoveUi.Success else LoveUi.Warning,
+                                        style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            Divider(color = LoveUi.Outline)
+                            @Composable fun settingRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Text(label, color = Ink, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                    Switch(checked = checked, onCheckedChange = onChange, enabled = !busy)
+                                }
+                            }
+                            settingRow("국가 서비스 공개", draft.enabled) { draft = draft.copy(enabled = it) }
+                            settingRow("신규 회원가입 허용", draft.signupEnabled) { draft = draft.copy(signupEnabled = it) }
+                            settingRow("연인 찾기 공개", draft.romanticDiscoveryEnabled) { draft = draft.copy(romanticDiscoveryEnabled = it) }
+                            settingRow("광고 서비스 허용", draft.adsEnabled) { draft = draft.copy(adsEnabled = it) }
+                            settingRow("유료서비스 허용", draft.paidServicesEnabled) { draft = draft.copy(paidServicesEnabled = it) }
+                            settingRow("점검 모드", draft.maintenanceMode) { draft = draft.copy(maintenanceMode = it) }
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try { saveCountryRow(draft) }
+                                    catch (e: Exception) { message = e.message ?: "국가 설정 저장 실패" }
+                                    finally { busy = false }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = !busy && draft != country) {
+                                Text("변경사항 저장")
+                            }
+                            Text("국가 전체를 비공개로 전환하면 신규 가입과 국가별 기능 공개 설정도 함께 차단됩니다. 점검 모드는 별도 운영 공지와 연결할 수 있습니다.",
+                                color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        }
+                    }
+                }
+                if (countryRows.isEmpty() && !busy) item { Text("국가 설정을 불러오지 못했습니다. 새로고침을 눌러 주세요.", color = Ink.copy(alpha = .65f)) }
+                item {
+                    OutlinedButton(onClick = {
+                        scope.launch {
+                            busy = true
+                            try { loadCountryRows(); message = "국가 설정을 새로 불러왔습니다." }
+                            catch (e: Exception) { message = e.message ?: "국가 설정 조회 실패" }
+                            finally { busy = false }
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("국가 설정 새로고침") }
                 }
             }
             "서비스 설정" -> {
