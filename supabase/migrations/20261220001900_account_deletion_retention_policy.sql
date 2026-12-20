@@ -20,7 +20,6 @@ create index if not exists account_deletion_retention_archive_expiry_idx
 
 alter table private.account_deletion_retention_archive enable row level security;
 revoke all on private.account_deletion_retention_archive from public, anon, authenticated;
-revoke all on sequence private.account_deletion_retention_archive_id_seq from public, anon, authenticated;
 
 comment on table private.account_deletion_retention_archive is
   'Restricted, identifier-minimized evidence retained only for applicable legal periods after account deletion.';
