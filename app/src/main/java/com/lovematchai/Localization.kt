@@ -314,7 +314,7 @@ private val english = mapOf(
     "나의 자기소개" to "About me",
     "계정 및 개인정보" to "Account and privacy",
     "여성 캐릭터" to "Feminine character",
-    "남성 캐릭터" to "Masculine character",,
+    "남성 캐릭터" to "Masculine character",
     "이 영역에서는 두 사람의 응답 경향이 비교적 비슷해 자연스러운 공감대를 만들 여지가 있어요." to "Your responses are relatively similar in this area, which may create a natural sense of understanding.",
     "공통점과 차이가 함께 보여요. 상황별로 무엇이 편안한지 확인하면 서로의 방식을 맞춰갈 수 있어요." to "You share some preferences and differ in others. Talk about what feels comfortable in different situations and find an approach that works for both of you.",
     "이 영역에서는 선호 차이가 비교적 크게 나타났어요. 불일치 자체보다 서로의 필요를 어떻게 조율하는지가 중요해요." to "Your preferences differ more in this area. The difference itself is not the issue; what matters is how you understand and accommodate each other's needs.",
