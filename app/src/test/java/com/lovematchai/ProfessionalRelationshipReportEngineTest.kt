@@ -97,7 +97,7 @@ class ProfessionalRelationshipReportEngineTest {
             assertTrue(professional.sections.isNotEmpty())
             assertTrue(professional.sections.all { it.evidence.isNotBlank() })
             assertTrue(professional.confidence.contains("응답"))
-            assertTrue(professional.limitations.contains("진단"))
+            assertTrue(professional.limitations.contains("자기보고"))
         }
     }
 
