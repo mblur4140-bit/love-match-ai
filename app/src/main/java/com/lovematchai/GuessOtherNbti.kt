@@ -193,8 +193,10 @@ object GuessOtherNbtiEngine {
         }
         val observedAnswers = answers.filterValues { it in 0..3 }
         require(observedAnswers.size >= 8) { "잘 모르겠어요를 제외하고 최소 8개 문항에 답해야 추측 결과를 볼 수 있어요." }
-        require((0..3).all { axis -> observedAnswers.keys.any { byId.getValue(it).axis == axis } }) {
-            "네 가지 성향 축마다 관찰한 답변이 하나 이상 필요해요. 모르는 축은 추측하지 않아도 됩니다."
+        // A single observation must not determine an entire personality axis.
+        // Require at least two independently answered items on every axis.
+        require((0..3).all { axis -> observedAnswers.keys.count { byId.getValue(it).axis == axis } >= 2 }) {
+            "네 가지 성향 축마다 관찰 가능한 답변이 두 개 이상 필요해요. 근거가 부족한 항목은 억지로 추측하지 않아도 됩니다."
         }
         val axisResults = axes.mapIndexed { index, axis ->
             val values = observedAnswers.filterKeys { byId.getValue(it).axis == index }.values
@@ -398,9 +400,9 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                     }
                 }
                 val coversAllAxes = (0..3).all { axis ->
-                    answers.any { (answerId, value) ->
+                    answers.count { (answerId, value) ->
                         value in 0..3 && GuessOtherNbtiEngine.questionsFor(selectedContext).firstOrNull { it.id == answerId }?.axis == axis
-                    }
+                    } >= 2
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { if (current > 0) current-- }) { Text(appText("이전")) }
@@ -418,7 +420,7 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                         enabled = answers.size == questions.size && answers.values.count { it in 0..3 } >= 8 && coversAllAxes
                     ) { Text(appText("결과 보기")) }
                 }
-                Text(appText("모든 문항에 답하거나 ‘잘 모르겠어요’를 선택해 주세요. 결과에는 관찰 가능한 답변이 최소 8개 필요하며, 네 가지 축마다 하나 이상 관찰되어야 해요. ‘잘 모르겠어요’는 점수에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp)
+                Text(appText("모든 문항에 답하거나 ‘잘 모르겠어요’를 선택해 주세요. 결과에는 관찰 가능한 답변이 최소 8개 필요하며, 한 가지 답만으로 성향을 단정하지 않도록 네 가지 축마다 관찰 답변이 두 개 이상 있어야 해요. ‘잘 모르겠어요’는 점수에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp)
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
