@@ -189,8 +189,12 @@ object LoveDnaEngine {
         }
     }
 
-    fun buildReport(depth: Int, answers: List<LoveAnswer>): LoveDnaReport {
-        val questions = questionsForDepth(depth)
+    fun buildReport(
+        depth: Int,
+        answers: List<LoveAnswer>,
+        selectedQuestions: List<LoveQuestion> = questionsForDepth(depth)
+    ): LoveDnaReport {
+        val questions = selectedQuestions
         val results = dimensions.map { dimension ->
             val related = questions.filter { it.dimensionId == dimension.id }
             val values = related.mapNotNull { question ->
