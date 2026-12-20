@@ -285,7 +285,23 @@ private val english = mapOf(
     "어떤 관계의 사람을 떠올리나요?" to "Who are you thinking of?",
     "가장 가까운 관찰 추측" to "Closest observed pattern",
     "더 알아가기 위한 대화 질문" to "Questions to help you learn more",
-    "서로 동의했다면 실제 결과와 비교해 보기" to "Compare results only if both people agree"
+    "서로 동의했다면 실제 결과와 비교해 보기" to "Compare results only if both people agree",
+    "나를 이해하는 작은 발견 세 가지" to "Three small discoveries about me",
+    "성향은 나를 가두는 이름이 아니라," to "Your traits are not labels that define you,",
+    "서로를 이해하는 대화의 시작입니다." to "They are a starting point for understanding each other.",
+    "당신의 LOVE DNA도 발견해 보세요" to "Discover your LOVE DNA, too",
+    "LOVE MATCH AI  ·  마음을 이해하는 관계의 시작" to "LOVE MATCH AI · Where understanding brings us closer",
+    "LOVE MATCH AI · 마음을 이해하는 관계의 시작" to "LOVE MATCH AI · Where understanding brings us closer",
+    "🌷 요즘의 나를 조금 더 알게 됐어요." to "🌷 I learned a little more about myself today.",
+    "LOVE MATCH AI에서 발견한 나의 관계 성향이에요." to "This is what I discovered about my relationship style with LOVE MATCH AI.",
+    "성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이라고 생각해요." to "I believe personality is not a label that defines us, but a starting point for understanding each other.",
+    "궁금하다면 당신의 LOVE DNA도 발견해 봐요. 결과는 원하는 사람에게만 공유할 수 있어요." to "Discover your LOVE DNA, too. You choose who gets to see your results.",
+    "나의 LOVE DNA 결과" to "My LOVE DNA results",
+    "LOVE DNA 결과 공유하기" to "Share LOVE DNA results",
+    "나의 관계 성향 공유하기" to "Share my relationship style",
+    "관계 속 나를 발견하다" to "Discover yourself in relationships",
+    "이번 응답에서 가까웠던 유형" to "Closest pattern in this assessment",
+    "이 관계에서 나타난 나의 모습" to "How I show up in this relationship",
 )
 
 private val japanese = mapOf(
