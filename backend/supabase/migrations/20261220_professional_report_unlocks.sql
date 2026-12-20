@@ -5,7 +5,7 @@ create table if not exists public.professional_report_unlocks (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   report_key text not null check (report_key ~ '^[0-9a-f]{64}$'),
-  relationship_context text not null check (relationship_context in ('romantic','friendship','workplace','family')),
+  relationship_context text not null check (relationship_context in ('core','romantic','friendship','workplace','family')),
   report_version integer not null default 1 check (report_version > 0),
   ad_transaction_id text not null unique,
   unlocked_at timestamptz not null default now(),
@@ -45,7 +45,7 @@ begin
      or p_report_key is null
      or p_relationship_context is null
      or p_report_key !~ '^[0-9a-f]{64}$'
-     or p_relationship_context not in ('romantic','friendship','workplace','family')
+     or p_relationship_context not in ('core','romantic','friendship','workplace','family')
      or p_report_version is null or p_report_version < 1
      or length(coalesce(p_ad_transaction_id, '')) < 8 then
     raise exception 'invalid_report_unlock';
