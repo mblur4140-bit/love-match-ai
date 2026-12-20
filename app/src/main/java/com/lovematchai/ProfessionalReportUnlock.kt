@@ -289,7 +289,7 @@ fun ProfessionalReportOverviewCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(15.dp)
                 ) {
-                    Text(when {
+                    Text(appText(when {
                         !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
                         !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드 · 광고 OFF"
                         loading -> "이용 권한 확인 중..."
@@ -299,7 +299,7 @@ fun ProfessionalReportOverviewCard(
                         adUnitId.isBlank() -> "광고 설정 준비 중"
                         rewardedAd == null -> "광고 다시 준비하기"
                         else -> "광고 보고 심층 리포트 무료 해제"
-                    })
+                    }))
                 }
             }
             if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
