@@ -322,48 +322,48 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Text("♡", Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                    Text(appText("♡"), Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.headlineMedium)
                 }
                 Spacer(Modifier.width(11.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("LOVE MATCH AI", color = MaterialTheme.colorScheme.onBackground,
+                    Text(appText("LOVE MATCH AI"), color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text("마음을 이해하는 관계의 시작",
+                    Text(appText("마음을 이해하는 관계의 시작"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelSmall)
                 }
             }
-            Text("당신의 마음을\n안전하게 연결해요.", style = MaterialTheme.typography.headlineLarge,
+            Text(appText("당신의 마음을\n안전하게 연결해요."), style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground)
-            Text("나를 발견하고, 서로의 다름을 이해하는 따뜻한 공간입니다.",
+            Text(appText("나를 발견하고, 서로의 다름을 이해하는 따뜻한 공간입니다."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Card(shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text("✦", color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    Text(appText("✦"), color = MaterialTheme.colorScheme.onSecondaryContainer,
                         style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("안전한 연결", fontWeight = FontWeight.Bold,
+                        Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Text("회원 인증 후 나만의 공간이 열립니다.",
+                        Text(appText("회원 인증 후 나만의 공간이 열립니다."),
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text("로그인") })
-                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text("회원가입") })
-                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text("비밀번호 재설정") })
+                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text(appText("로그인")) })
+                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text(appText("회원가입")) })
+                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) })
             }
-            if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("닉네임 (최대 20자)") })
+            if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
             if (mode == "signup") {
-                Text("서비스 이용 국가", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Box {
                     OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(countryDisplayName(countryCode))
@@ -377,7 +377,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         }
                     }
                 }
-                Text("기기 언어를 기준으로 국가를 미리 선택했어요. 실제 거주 국가를 확인해 주세요.",
+                Text(appText("기기 언어를 기준으로 국가를 미리 선택했어요. 실제 거주 국가를 확인해 주세요."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
             }
@@ -387,12 +387,12 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     onValueChange = { referralCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(16) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text("초대 코드 (선택)") },
+                    label = { Text(appText("초대 코드 (선택)")) },
                     supportingText = { Text(if (referralCode.isBlank()) "초대 링크로 설치했다면 자동으로 입력됩니다." else "초대 코드가 가입 정보에 함께 등록됩니다.") }
                 )
             }
-            OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("이메일") })
-            if (mode != "reset") OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(), label = { Text("비밀번호 (8자 이상)") })
+            OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("이메일")) })
+            if (mode != "reset") OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(), label = { Text(appText("비밀번호 (8자 이상)")) })
             Button(
                 onClick = {
                     if (!email.contains("@")) {
@@ -449,7 +449,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             }
             if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodySmall)
-            Text("회원가입은 이메일 인증 설정을 따릅니다. 인증이 필요한 경우 받은편지함에서 확인을 마친 뒤 로그인해 주세요.",
+            Text(appText("회원가입은 이메일 인증 설정을 따릅니다. 인증이 필요한 경우 받은편지함에서 확인을 마친 뒤 로그인해 주세요."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall)
         }
