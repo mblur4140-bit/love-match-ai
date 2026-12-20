@@ -272,7 +272,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             email = session.email
             accessToken = session.accessToken
             password = ""
-            message = "로그인되었습니다."
+            message = appText("로그인되었습니다.")
         }
     }
     LaunchedEffect(accessToken) {
@@ -436,7 +436,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                         if (!countryStatus.optBoolean("enabled", false) ||
                                             !countryStatus.optBoolean("signup_enabled", false) ||
                                             countryStatus.optBoolean("maintenance_mode", false)) {
-                                            throw IllegalStateException("선택한 국가에서는 아직 회원가입을 시작할 수 없습니다. 서비스 준비가 끝나면 국가별로 공개할 예정입니다.")
+                                            throw IllegalStateException(appText("선택한 국가에서는 아직 회원가입을 시작할 수 없습니다. 서비스 준비가 끝나면 국가별로 공개할 예정입니다."))
                                         }
                                         val selectedLocale = countryStatus.optString("locale_tag").ifBlank { localeTagForCountry(countryCode) }
                                         val result = SupabaseAuth.signUp(baseUrl, anonKey, email, password, nickname,
@@ -446,17 +446,17 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                         if (token.isNotBlank()) {
                                             storeSession(AuthSession(token, result.optString("refresh_token"), email))
                                         } else {
-                                            message = "가입 요청이 접수됐습니다. 이메일 인증 링크를 확인한 뒤 로그인해 주세요."
+                                            message = appText("가입 요청이 접수됐습니다. 이메일 인증 링크를 확인한 뒤 로그인해 주세요.")
                                             mode = "login"
                                         }
                                     }
                                     else -> {
                                         SupabaseAuth.resetPassword(baseUrl, anonKey, email)
-                                        message = "비밀번호 재설정 안내 메일을 요청했습니다. 받은편지함을 확인해 주세요."
+                                        message = appText("비밀번호 재설정 안내 메일을 요청했습니다. 받은편지함을 확인해 주세요.")
                                     }
                                 }
                             } catch (error: Exception) {
-                                message = error.message ?: "요청 중 오류가 발생했습니다."
+                                message = appText(error.message ?: "요청 중 오류가 발생했습니다.")
                             } finally {
                                 busy = false
                             }
