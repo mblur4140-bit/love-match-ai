@@ -2072,7 +2072,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         "👨🏻" to "부드러운 미소", "👨🏼" to "차분한 분위기", "👨🏽" to "따뜻한 미소", "👨🏻‍🦱" to "자유로운 매력",
         "👨🏻‍🦰" to "활기찬 느낌", "👨🏼‍🦰" to "밝은 에너지", "👨🏾" to "든든한 분위기", "👨🏿" to "세련된 매력"
     )
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Surface)) {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("나의 회원 프로필"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text(appText("사진이나 캐릭터로 나를 표현하고, 나의 이야기를 소개해 보세요."), color = LoveUi.MutedSoft, fontSize = 13.sp)
@@ -2210,8 +2210,8 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     }
                 }
                 Text(appText("마음에 드는 캐릭터를 골라보세요"), fontWeight = FontWeight.Bold, color = Ink)
-                avatarOptions.chunked(4).forEachIndexed { rowIndex, options ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                avatarOptions.chunked(2).forEachIndexed { rowIndex, options ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         options.forEachIndexed { columnIndex, option ->
                             val index = rowIndex * 4 + columnIndex
                             FilterChip(
@@ -2221,13 +2221,13 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                                 label = {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(option.first, fontSize = 25.sp)
-                                        Text(option.second, fontSize = 9.sp, maxLines = 1)
+                                        Text(option.first, fontSize = 29.sp)
+                                        Text(option.second, fontSize = 10.sp, maxLines = 1)
                                     }
                                 }
                             )
                         }
-                        repeat(4 - options.size) { Spacer(Modifier.weight(1f)) }
+                        repeat(2 - options.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
                 Text(appText("${avatarOptions.size} character styles available"),
