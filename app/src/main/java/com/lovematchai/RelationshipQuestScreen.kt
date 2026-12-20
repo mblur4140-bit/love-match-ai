@@ -39,7 +39,32 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     )
     LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
-            Row(verticalAlignment=Alignment.CenterVertically){TextButton(onClick=onBack){Text("‹ 로비",color=Color(0xFFFFE4B0))};Spacer(Modifier.weight(1f));Text("✦ ${progress.totalXp} XP · ${progress.completedQuestIds.size}/${allQuests.size}",color=Color(0xFFFFE4B0),fontSize=11.sp,fontWeight=FontWeight.Bold)}
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(2.dp,Color(0xFFFFD99C)),modifier=Modifier.size(58.dp)){
+                    Box(contentAlignment=Alignment.Center){Text("🧝🏻‍♀️",fontSize=30.sp)}
+                }
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text("모험가 · Lv.${progress.totalXp/300+1}",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
+                        Text("HP",color=Color(0xFFFFD99C),fontSize=9.sp,fontWeight=FontWeight.Black)
+                        Text("♥ ♥ ♥",color=Color(0xFFFF6B78),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("3/3",color=Color(0xFFFFE4B0),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                    }
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                        Text("XP",color=Color(0xFFFFD99C),fontSize=9.sp,fontWeight=FontWeight.Black)
+                        Box(Modifier.weight(1f).height(6.dp).padding(end=2.dp)){
+                            Surface(Modifier.fillMaxSize(),color=Color(0xFF526575),shape=RoundedCornerShape(8.dp)){}
+                            Surface(Modifier.fillMaxWidth((progress.totalXp%300)/300f).fillMaxHeight(),color=Color(0xFFFFD16D),shape=RoundedCornerShape(8.dp)){}
+                        }
+                        Text("${progress.totalXp%300}/300",color=Color(0xFFD5E0E8),fontSize=8.sp)
+                    }
+                }
+                Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)){
+                    TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=7.dp,vertical=2.dp)){Text("‹ 로비",color=Color(0xFFFFE4B0),fontSize=11.sp)}
+                    Text("✦ ${progress.totalXp} XP",color=Color(0xFFFFE4B0),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    Text("${progress.completedQuestIds.size}/${allQuests.size} 완료",color=Color(0xFFD5E0E8),fontSize=9.sp)
+                }
+            }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF2B3F51)),border=BorderStroke(1.dp,Color(0xFFB99B70)),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text("RELATIONSHIP ADVENTURE",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text("관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text("사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=Color(0xFFD5E0E8),fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 반복 플레이 XP 중복 없음",color=Color(0xFFFFE5B5),fontSize=10.sp)}}
         }
         item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1},label={Text(label,fontSize=10.sp)})}}}
