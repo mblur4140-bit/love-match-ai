@@ -952,9 +952,15 @@ private fun CompatibilityScreen(
             val saved = RelationshipNbtiProgressStore.load(context, accountScope, relationshipContext, nbtiLevel)
             val poolById = RelationshipNbtiQuestionBank.questionsFor(relationshipContext).associateBy { it.id }
             val restoredQuestions = saved?.questionIds.orEmpty().mapNotNull { poolById[it] }
+            val restoredIdsAreUnique =
+                restoredQuestions.map { it.id }.distinct().size == restoredQuestions.size
+            val restoredAnswersAreValid =
+                saved?.answers?.keys?.all { id -> restoredQuestions.any { it.id == id } } == true
             if (saved != null &&
                 restoredQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) &&
-                saved.answers.keys.all { id -> restoredQuestions.any { it.id == id } }
+                restoredIdsAreUnique &&
+                restoredAnswersAreValid &&
+                saved.answers.size <= restoredQuestions.size
             ) {
                 selectedNbtiQuestions = restoredQuestions
                 answers.putAll(saved.answers)
