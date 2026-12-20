@@ -361,6 +361,7 @@ class RelationshipEngineTest {
         val energyAxis = report.axes.first()
 
         assertEquals("상황에 따라 달라짐", energyAxis.pattern)
+        assertEquals('?', report.suggestedType[0])
         assertTrue(energyAxis.explanation.contains("상황"))
         assertTrue(report.typeHeading.contains("이번 응답"))
         assertTrue(report.overallExplanation.contains("유연함") || report.overallExplanation.contains("출발점"))
@@ -373,6 +374,7 @@ class RelationshipEngineTest {
 
         assertTrue(report.axes.all { it.pattern == "비교적 일관된 경향" })
         assertTrue(report.axes.all { it.directionalConsistencyPercent == 100 })
+        assertTrue(report.suggestedType.none { it == '?' })
         assertTrue(report.reflectionPrompt.contains("실제 나"))
     }
 
