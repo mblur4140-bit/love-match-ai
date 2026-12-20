@@ -64,6 +64,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ProcessLifecycleOwner
 
 internal val Rose = LoveUi.Rose
 internal val Ink = LoveUi.Ink
@@ -497,6 +500,19 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var selectedRelationshipContextName by rememberSaveable { mutableStateOf(RelationshipContext.ROMANTIC.name) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
+        val processLifecycle = remember { ProcessLifecycleOwner.get().lifecycle }
+        var appForeground by remember { mutableStateOf(processLifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
+        DisposableEffect(processLifecycle) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_START -> appForeground = true
+                    Lifecycle.Event.ON_STOP -> appForeground = false
+                    else -> Unit
+                }
+            }
+            processLifecycle.addObserver(observer)
+            onDispose { processLifecycle.removeObserver(observer) }
+        }
         LaunchedEffect(connection.accessToken) {
             if (connection.accessToken.isNotBlank()) {
                 unreadNoteCount = runCatching { NoteInboxApi.unreadCount(connection) }.getOrDefault(0)
@@ -636,6 +652,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
                             else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         }
+                        FriendPresenceMonitor(connection, appForeground, Modifier.align(Alignment.TopCenter))
                     }
                 }
             }
