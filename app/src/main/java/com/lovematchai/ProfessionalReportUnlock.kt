@@ -170,7 +170,7 @@ fun ProfessionalReportOverviewCard(
             Text("✦ PROFESSIONAL REPORT", color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
             Text(report.headline, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
             Text("분석 범위 · ${report.confidence}", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("무료 핵심 리포트", color = Ink, fontWeight = FontWeight.ExtraBold)
+            Text("일반 리포트 · 무료", color = Ink, fontWeight = FontWeight.ExtraBold)
             Text(report.overview, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
             if (report.sharedStrengths.isNotEmpty()) {
                 Text("함께 살릴 강점", color = Ink, fontWeight = FontWeight.Bold)
@@ -181,7 +181,7 @@ fun ProfessionalReportOverviewCard(
                 report.adjustmentPoints.forEach { Text("• $it", color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
-            Text(if (report.unlockScope == "core") "CORE DNA 전문 리포트" else "관계별 전문 리포트", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
+            Text(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             if (unlocked) {
                 report.sections.forEach { section ->
                     Text(section.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
