@@ -306,6 +306,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 7)) }
         var isAdmin by remember { mutableStateOf(false) }
+        var premiumAvailable by remember { mutableStateOf(false) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         LaunchedEffect(connection.accessToken) {
@@ -313,6 +314,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
             isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
             AppFeatureFlags.setAdminSession(isAdmin)
             if (!isAdmin && selectedTab == 7) selectedTab = 0
+        }
+        LaunchedEffect(connection.accessToken, selectedTab) {
+            premiumAvailable = runCatching { memberPremiumCatalogAvailable(connection) }.getOrDefault(false)
+            if (!premiumAvailable && selectedTab == 6) selectedTab = 0
         }
         LoveMatchTheme {
             Column(Modifier.fillMaxSize()) {
@@ -334,7 +339,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, icon = { Icon(Icons.Rounded.Person, null) }, label = { Text("내 프로필") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, icon = { Text("✉") }, label = { Text("고객센터") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             NavigationBarItem(selectedTab == 5, { selectedTab = 5 }, icon = { Text("📢") }, label = { Text("공지") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
-                            NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text("✧") }, label = { Text("프리미엄") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
+                            if (premiumAvailable) {
+                                NavigationBarItem(selectedTab == 6, { selectedTab = 6 }, icon = { Text("✧") }, label = { Text("프리미엄") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
+                            }
                             if (isAdmin) {
                                 NavigationBarItem(selectedTab == 7, { selectedTab = 7 }, icon = { Text("⚙") }, label = { Text("관리자") }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer))
                             }
@@ -342,13 +349,13 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     }
                 ) { padding ->
                     when (selectedTab) {
-                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 })
+                        0 -> HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable)
                         1 -> AssessmentScreen(Modifier.padding(padding), connection, onReportReady = { latestLoveReport = it })
                         2 -> CompatibilityScreen(Modifier.padding(padding), connection, connection.accessToken, latestLoveReport, onPartnerReportReady = { latestPartnerReport = it })
                         3 -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
                         4 -> CustomerSupportScreen(connection, Modifier.padding(padding))
                         5 -> AnnouncementScreen(connection, Modifier.padding(padding))
-                        6 -> PremiumServicesScreen(connection, Modifier.padding(padding))
+                        6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.padding(padding)) else HomeScreen(Modifier.padding(padding), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false)
                         7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.padding(padding)) else CustomerSupportScreen(connection, Modifier.padding(padding))
                         else -> PersonalProfileScreen(Modifier.padding(padding), latestLoveReport, latestPartnerReport, connection, onAccountDeleted = onSignOut)
                     }
@@ -359,7 +366,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit) {
+private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit, onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean) {
     var attendanceMessage by remember { mutableStateOf("오늘의 마음 출석을 체크해 보세요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
@@ -455,7 +462,7 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 FeatureCard("✉", "만남을 이해로 이어가기", "궁합과 대화 코칭으로 서로 다른 두 사람이 함께 성장하도록 돕습니다.", Color(0xFFFFF3EA))
             }
         }
-        item {
+        if (showPremium) item {
             Card(onClick = onPremium, colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
