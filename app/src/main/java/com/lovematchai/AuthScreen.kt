@@ -142,49 +142,47 @@ private object SupabaseAuth {
         JSONObject(String(decoded, Charsets.UTF_8)).optBoolean("is_anonymous", false)
     }.getOrDefault(false)
 
-    /**
-     * Converts the current anonymous Supabase user in place.
-     * Updating /user preserves the auth user UUID, so account-scoped local and cloud
-     * records remain attached to the same identity instead of being copied to a new one.
-     */
-    suspend fun upgradeAnonymousUser(
-        connection: SupabaseConnection,
-        email: String,
-        password: String,
-        nickname: String
-    ): JSONObject = withContext(Dispatchers.IO) {
-        val http = (URL(connection.baseUrl.trimEnd('/') + "/auth/v1/user").openConnection() as HttpURLConnection).apply {
-            requestMethod = "PUT"
-            connectTimeout = 15000
-            readTimeout = 15000
-            doOutput = true
-            setRequestProperty("Content-Type", "application/json")
-            setRequestProperty("apikey", connection.anonKey)
-            setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
-        }
-        try {
-            val body = JSONObject()
-                .put("email", email.trim())
-                .put("password", password)
-                .put("data", JSONObject().put("nickname", nickname.trim().take(20).ifBlank { "회원" }))
-            http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            val code = http.responseCode
-            val response = (if (code in 200..299) http.inputStream else http.errorStream)
-                ?.bufferedReader()?.use { it.readText() }.orEmpty()
-            val json = if (response.isBlank()) JSONObject() else JSONObject(response)
-            if (code !in 200..299) {
-                val detail = json.optString("msg").ifBlank {
-                    json.optString("message").ifBlank {
-                        json.optString("error_description").ifBlank { json.optString("error") }
-                    }
-                }
-                throw IllegalStateException(detail.ifBlank { "회원 계정으로 전환하지 못했습니다. 입력한 이메일과 비밀번호를 확인해 주세요." })
+    private suspend fun updateCurrentUser(connection: SupabaseConnection, body: JSONObject): JSONObject =
+        withContext(Dispatchers.IO) {
+            val http = (URL(connection.baseUrl.trimEnd('/') + "/auth/v1/user").openConnection() as HttpURLConnection).apply {
+                requestMethod = "PUT"
+                connectTimeout = 15000
+                readTimeout = 15000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("apikey", connection.anonKey)
+                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
             }
-            json
-        } finally {
-            http.disconnect()
+            try {
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = if (response.isBlank()) JSONObject() else JSONObject(response)
+                if (code !in 200..299) {
+                    val detail = json.optString("msg").ifBlank {
+                        json.optString("message").ifBlank {
+                            json.optString("error_description").ifBlank { json.optString("error") }
+                        }
+                    }
+                    throw IllegalStateException(detail.ifBlank { "계정 정보를 변경하지 못했습니다. 입력과 인증 설정을 확인해 주세요." })
+                }
+                json
+            } finally {
+                http.disconnect()
+            }
         }
-    }
+
+    /**
+     * Supabase requires an anonymous user to link and verify email first.
+     * The account UUID stays unchanged, preserving all records tied to auth.uid().
+     */
+    suspend fun linkAnonymousEmail(connection: SupabaseConnection, email: String): JSONObject =
+        updateCurrentUser(connection, JSONObject().put("email", email.trim()))
+
+    /** Password can be added only after the linked email has been verified. */
+    suspend fun setPasswordForLinkedEmail(connection: SupabaseConnection, password: String): JSONObject =
+        updateCurrentUser(connection, JSONObject().put("password", password))
 
     suspend fun signIn(url: String, key: String, email: String, password: String): AuthSession {
         val json = request(url, key, "token?grant_type=password",
