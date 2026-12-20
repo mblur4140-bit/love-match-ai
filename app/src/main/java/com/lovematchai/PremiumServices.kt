@@ -96,6 +96,9 @@ private suspend fun loadMemberPremiumCatalog(connection: SupabaseConnection): JS
         } finally { http.disconnect() }
     }
 
+internal suspend fun memberPremiumCatalogAvailable(connection: SupabaseConnection): Boolean =
+    loadMemberPremiumCatalog(connection).length() > 0
+
 @Composable
 internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
     var catalog by remember { mutableStateOf<Map<String, PremiumCatalogStatus>>(emptyMap()) }
@@ -158,7 +161,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             }
         }
         item { Text("나에게 필요한 관계 도구", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold) }
-        items(premiumSpecs, key = { it.key }) { spec ->
+        items(premiumSpecs.filter { catalog[it.key]?.enabled == true }, key = { it.key }) { spec ->
             val state = catalog[spec.key]
             val enabled = state?.enabled == true
             val salesReady = state?.salesReady == true
