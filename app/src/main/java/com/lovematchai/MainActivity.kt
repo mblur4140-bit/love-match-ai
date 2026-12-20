@@ -2748,14 +2748,21 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                 }
             }
             Divider(color = Color(0xFF536779))
-            Text("관계별 숙련도", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("관계별 숙련도", color = Color(0xFFFFE5B5), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Text("관계 탐험과 시나리오 퀘스트를 통해 쌓이는 숙련 기록 · 5회마다 레벨 상승",
+                    color = Color(0xFFBFCED9), fontSize = 9.sp)
+            }
             mastery.forEach { (label, key) ->
                 val count = (1..3).count { "${key}_${it}" in completedStages } + (questProgress.realmPoints[key] ?: 0)
                 val realmLevel = count / 5 + 1
                 val realmProgress = (count % 5) / 5f
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(45.dp))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFF30485D)).padding(horizontal = 10.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text((when (key) { "family" -> "🏡"; "romantic" -> "💗"; "friendship" -> "🤝"; else -> "🌿" }) + " " + label,
+                        color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.width(66.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         LinearProgressIndicator(progress = { realmProgress },
                             modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
