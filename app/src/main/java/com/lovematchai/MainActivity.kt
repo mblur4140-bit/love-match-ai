@@ -599,13 +599,13 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("MY RELATIONSHIP NETWORK"), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
                     Text(appText("나의 관계망"), color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(appText("친구 · 가족 · 직장 동료. 내 주변의 소중한 관계를 이해하고 더 좋은 소통 방법을 찾아보세요."), color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 20.sp)
+                    Text(appText("친구 · 가족 · 직장 동료. 내 주변의 소중한 관계를 이해하고 더 좋은 소통 방법을 찾아보세요."), color = LoveUi.Muted, fontSize = 13.sp, lineHeight = 20.sp)
                     Text(appText("관계망 살펴보기  →"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                 }
             }
         }
         if (AppFeatureFlags.romanticDiscoveryAvailable && seekingRomantic) item {
-            Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5))) {
+            Card(onClick = onFindPartner, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft)) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("♡"), fontSize = 25.sp, color = Rose)
                     Spacer(Modifier.width(10.dp))
@@ -642,8 +642,8 @@ private fun HomeScreen(modifier: Modifier = Modifier, connection: SupabaseConnec
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(appText("LOVE MATCH AI가 함께하는 관계의 여정"), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                 FeatureCard("✧", "자기이해", "CORE DNA와 관계별 NBTI로 나의 감정과 소통 방식을 발견합니다.", Color(0xFFFFF0F4))
-                FeatureCard("♡", "관계 이해", "연인·친구·가족·직장동료와의 차이와 공통점을 살펴봅니다.", Color(0xFFF1EDFA))
-                FeatureCard("✉", "관계 성장", "결과 공유, 대화 코칭, 성장 기록으로 실제 관계의 변화를 돕습니다.", Color(0xFFFFF3EA))
+                FeatureCard("♡", "관계 이해", "연인·친구·가족·직장동료와의 차이와 공통점을 살펴봅니다.", LoveUi.Lavender)
+                FeatureCard("✉", "관계 성장", "결과 공유, 대화 코칭, 성장 기록으로 실제 관계의 변화를 돕습니다.", LoveUi.WarningSoft)
             }
         }
         if (showPremium) item {
@@ -728,18 +728,18 @@ private fun IllustratedCharacter(isSecond: Boolean) {
     ComposeCanvas(Modifier.size(66.dp)) {
         val cx = size.width / 2f
         val faceY = size.height * .37f
-        val skin = if (isSecond) Color(0xFFFFD8C7) else Color(0xFFFFE0CF)
-        val hair = if (isSecond) Color(0xFF76566A) else Color(0xFF493D58)
-        val clothes = if (isSecond) Color(0xFF9B8ACB) else Color(0xFFE58DAA)
+        val skin = if (isSecond) LoveUi.WarningSoft else LoveUi.WarningSoft
+        val hair = if (isSecond) LoveUi.RoseDark else LoveUi.Ink
+        val clothes = if (isSecond) LoveUi.LavenderAccent else LoveUi.RoseAccent
         drawRoundRect(color = clothes, topLeft = Offset(cx - size.width * .31f, size.height * .57f), size = Size(size.width * .62f, size.height * .48f), cornerRadius = CornerRadius(size.width * .2f))
         drawCircle(skin, radius = size.width * .27f, center = Offset(cx, faceY))
         drawArc(color = hair, startAngle = 180f, sweepAngle = 180f, useCenter = true, topLeft = Offset(cx - size.width * .28f, faceY - size.width * .29f), size = Size(size.width * .56f, size.width * .56f))
-        drawCircle(Color(0xFF493D58), radius = size.width * .025f, center = Offset(cx - size.width * .09f, faceY + size.width * .025f))
-        drawCircle(Color(0xFF493D58), radius = size.width * .025f, center = Offset(cx + size.width * .09f, faceY + size.width * .025f))
-        drawCircle(Color(0xFFF1A0A5), radius = size.width * .035f, center = Offset(cx - size.width * .15f, faceY + size.width * .12f))
-        drawCircle(Color(0xFFF1A0A5), radius = size.width * .035f, center = Offset(cx + size.width * .15f, faceY + size.width * .12f))
+        drawCircle(LoveUi.Ink, radius = size.width * .025f, center = Offset(cx - size.width * .09f, faceY + size.width * .025f))
+        drawCircle(LoveUi.Ink, radius = size.width * .025f, center = Offset(cx + size.width * .09f, faceY + size.width * .025f))
+        drawCircle(LoveUi.RoseAccent, radius = size.width * .035f, center = Offset(cx - size.width * .15f, faceY + size.width * .12f))
+        drawCircle(LoveUi.RoseAccent, radius = size.width * .035f, center = Offset(cx + size.width * .15f, faceY + size.width * .12f))
         val smile = Path().apply { moveTo(cx - size.width * .07f, faceY + size.width * .13f); quadraticTo(cx, faceY + size.width * .21f, cx + size.width * .07f, faceY + size.width * .13f) }
-        drawPath(smile, Color(0xFF9A5D68), style = Stroke(width = size.width * .025f))
+        drawPath(smile, LoveUi.Rose, style = Stroke(width = size.width * .025f))
     }
 }
 @Composable
@@ -766,14 +766,14 @@ private fun QuestionIllustration(index: Int) {
     Box(
         Modifier.fillMaxWidth().height(174.dp)
             .background(
-                Brush.linearGradient(listOf(Color(0xFFFFE6EE), Color(0xFFF1EAFE), Color(0xFFFFF1E6))),
+                Brush.linearGradient(listOf(LoveUi.RoseSoft, LoveUi.Lavender, LoveUi.WarningSoft)),
                 RoundedCornerShape(22.dp)
             )
     ) {
         Text(appText("✦"), Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 15.dp),
-            color = Color(0xFFB99BC8), fontSize = 19.sp)
+            color = LoveUi.LavenderAccent, fontSize = 19.sp)
         Text(appText("✧"), Modifier.align(Alignment.TopEnd).padding(end = 28.dp, top = 24.dp),
-            color = Color(0xFFE6A1B7), fontSize = 23.sp)
+            color = LoveUi.RoseAccent, fontSize = 23.sp)
         Row(
             Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -784,7 +784,7 @@ private fun QuestionIllustration(index: Int) {
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(scene.first, fontSize = 42.sp)
-                Text(appText("마음의 장면"), color = Color(0xFF9B7894), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(appText("마음의 장면"), color = LoveUi.Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
             Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
                 contentAlignment = Alignment.Center) { IllustratedCharacter(true) }
@@ -792,8 +792,8 @@ private fun QuestionIllustration(index: Int) {
         Text(scene.third, Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp), fontSize = 22.sp)
         Column(Modifier.align(Alignment.BottomStart).padding(start = 17.dp, bottom = 13.dp)) {
             Text(appText("SCENE ") + (index.mod(scenes.size) + 1),
-                color = Color(0xFFB66F91), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-            Text(appText(scene.second), color = Color(0xFF62546A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                color = LoveUi.Rose, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+            Text(appText(scene.second), color = LoveUi.Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -802,7 +802,7 @@ private fun QuestionIllustration(index: Int) {
 private fun LoveLetterMascot(modifier: Modifier = Modifier) {
     Box(
         modifier.size(88.dp).background(
-            Brush.linearGradient(listOf(Color(0xFFFFE4ED), Color(0xFFECE6FA))),
+            Brush.linearGradient(listOf(LoveUi.RoseSoft, LoveUi.Lavender)),
             RoundedCornerShape(50)
         ),
         contentAlignment = Alignment.Center
@@ -822,11 +822,11 @@ private fun LoveLetterMascot(modifier: Modifier = Modifier) {
                 lineTo(w * .86f, h * .29f)
                 close()
             }
-            drawPath(flap, color = Color(0xFFFFD8E5))
-            drawCircle(Color(0xFF554452), radius = w * .026f, center = Offset(w * .39f, h * .64f))
-            drawCircle(Color(0xFF554452), radius = w * .026f, center = Offset(w * .61f, h * .64f))
+            drawPath(flap, color = LoveUi.RoseSoft)
+            drawCircle(LoveUi.Ink, radius = w * .026f, center = Offset(w * .39f, h * .64f))
+            drawCircle(LoveUi.Ink, radius = w * .026f, center = Offset(w * .61f, h * .64f))
             drawArc(
-                color = Color(0xFF554452),
+                color = LoveUi.Ink,
                 startAngle = 15f,
                 sweepAngle = 150f,
                 useCenter = false,
@@ -834,8 +834,8 @@ private fun LoveLetterMascot(modifier: Modifier = Modifier) {
                 size = Size(w * .14f, h * .10f),
                 style = Stroke(width = w * .018f)
             )
-            drawCircle(Color(0xFFF1A9BD), radius = w * .035f, center = Offset(w * .29f, h * .70f))
-            drawCircle(Color(0xFFF1A9BD), radius = w * .035f, center = Offset(w * .71f, h * .70f))
+            drawCircle(LoveUi.RoseAccent, radius = w * .035f, center = Offset(w * .29f, h * .70f))
+            drawCircle(LoveUi.RoseAccent, radius = w * .035f, center = Offset(w * .71f, h * .70f))
         }
         Text("✦", modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 3.dp),
             color = LoveUi.RoseDark, fontSize = 15.sp)
@@ -929,7 +929,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             Text(appText("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다."),
                 color = LoveUi.MutedSoft, lineHeight = 21.sp)
             Text(appText("총 384개 질문 풀에서 이전에 받은 문항은 제외하고, 영역별 균형을 맞춰 새 질문을 출제해요."),
-                color = Color(0xFF9A7892), fontSize = 12.sp, lineHeight = 18.sp)
+                color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
         }
         if (!started && !showReport) {
             item {
@@ -1070,7 +1070,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             Text(appText("이번 응답에서는 ‘${standout.dimension.title}’ 영역에서 ‘${standout.tendency}’ 경향이 비교적 두드러졌어요. 이것은 당신의 전부가 아니라, 관계에서 중요하게 여기는 한 가지 단서입니다."), color = Ink, lineHeight = 23.sp)
                         }
                         Text(appText("때로는 나의 방식이 누군가에게 낯설 수 있고, 나 역시 상대의 방식을 이해하기 어려울 수 있어요. 그 차이는 누가 옳고 그른지 가르는 기준이 아니라, 서로에게 마음을 전하는 방법을 찾아가는 출발점입니다."), color = Ink, lineHeight = 23.sp)
-                        Text(appText("당신은 고쳐야 할 사람이 아니라, 더 깊이 이해받고 이해할 가치가 있는 사람입니다. 오늘 발견한 작은 단서를 자신을 다정하게 대하는 시작으로 삼아보세요."), color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
+                        Text(appText("당신은 고쳐야 할 사람이 아니라, 더 깊이 이해받고 이해할 가치가 있는 사람입니다. 오늘 발견한 작은 단서를 자신을 다정하게 대하는 시작으로 삼아보세요."), color = LoveUi.RoseDark, fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
                     }
                 }
             }
@@ -1092,7 +1092,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             Text(appText(standout.insight), color = Ink, fontSize = 14.sp, lineHeight = 22.sp)
                             Divider(color = LoveUi.SurfaceTint)
                             Text(appText("관계에서 기억할 한 가지"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(appText(standout.conversationTip), color = Color(0xFF655B69), fontSize = 13.sp, lineHeight = 21.sp)
+                            Text(appText(standout.conversationTip), color = LoveUi.Muted, fontSize = 13.sp, lineHeight = 21.sp)
                         }
                     }
                 }
@@ -1126,10 +1126,10 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             progress = { result.rightPercent / 100f },
                             modifier = Modifier.fillMaxWidth().height(8.dp),
                             color = Rose,
-                            trackColor = Color(0xFFF5EAF0)
+                            trackColor = LoveUi.SurfaceSoft
                         )
                         Text(appText(result.dimension.description), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                        Surface(color = Color(0xFFFFF7F9), shape = RoundedCornerShape(14.dp)) {
+                        Surface(color = LoveUi.Canvas, shape = RoundedCornerShape(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(appText("나를 발견하다"), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(appText(result.insight), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
@@ -1335,8 +1335,8 @@ private fun CompatibilityScreen(
             Card(
                 onClick = onGuessOther,
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF0F5)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF3D5E1))
+                colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
             ) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("🔎"), fontSize = 25.sp)
@@ -1366,7 +1366,7 @@ private fun CompatibilityScreen(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(16.dp),
                                     colors = CardDefaults.cardColors(
-                                        containerColor = if (selected) LoveUi.RoseTint else Color(0xFFF8F5FA)
+                                        containerColor = if (selected) LoveUi.RoseTint else LoveUi.SurfaceSoft
                                     ),
                                     border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, Rose) else null
                                 ) {
@@ -1377,7 +1377,7 @@ private fun CompatibilityScreen(
                                     ) {
                                         Text(option.second, color = if (selected) Rose else LoveUi.LavenderAccent, fontSize = 23.sp)
                                         Text(option.third, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                        Text(appText(if (selected) "선택됨" else "궁합 알아보기"), color = Color(0xFF8A7D88), fontSize = 10.sp)
+                                        Text(appText(if (selected) "선택됨" else "궁합 알아보기"), color = LoveUi.Muted, fontSize = 10.sp)
                                     }
                                 }
                             }
@@ -1409,14 +1409,14 @@ private fun CompatibilityScreen(
                     Text(appText("궁합 점수는 관계의 우열이나 성공 가능성이 아니라, 두 사람의 응답에서 나타난 공통점과 조율할 부분을 이해하기 위한 참고 지표입니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
                 }
             }
-            Text(appText("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 상대방의 결과와 리포트는 본인의 동의가 있을 때만 확인하고 공유할 수 있습니다."), color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 상대방의 결과와 리포트는 본인의 동의가 있을 때만 확인하고 공유할 수 있습니다."), color = LoveUi.Rose, fontSize = 11.sp, lineHeight = 17.sp)
         }
         if (relationshipContext == RelationshipContext.ROMANTIC && AppFeatureFlags.romanticDiscoveryAvailable) {
             if (seekingRomantic) {
                 item { MatchQueueCard(connection) }
                 item { MemberDiscoveryCard(connection) }
             } else item {
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F3FC))) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("연인 찾기는 현재 꺼져 있어요"), color = Ink, fontWeight = FontWeight.Bold)
                         Text(appText("연인 추천과 회원 탐색은 중단되어 있지만, 연인 관계 NBTI 검사와 두 사람의 궁합 분석은 계속 이용할 수 있어요."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -1473,7 +1473,7 @@ private fun CompatibilityScreen(
             if (nbtiPreparing) Text(appText("이전에 받은 질문을 확인하고 새 문항을 준비하고 있어요."), color = LoveUi.MutedSoft, fontSize = 12.sp)
             if (nbtiQuestionError.isNotBlank()) Text(appText(nbtiQuestionError), color = LoveUi.RoseAccent, fontSize = 12.sp)
             Text(appText("각 관계 검사는 3단계로 구성됩니다. LEVEL 1은 기본 성향, LEVEL 2는 관계 패턴, LEVEL 3은 심층 분석을 살펴봅니다. 단계마다 새 문항을 출제하며 이미 받은 질문은 다시 내지 않습니다."),
-                color = Color(0xFF9A7892), fontSize = 11.sp, lineHeight = 17.sp)
+                color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
         }
         items(selectedNbtiQuestions.size) { index ->
             val q = selectedNbtiQuestions[index]
@@ -1575,7 +1575,7 @@ private fun CompatibilityScreen(
                                     Text((rank + 1).toString() + "위  " + match.type, modifier = Modifier.weight(1f), color = if (rank == 0) Rose else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                                     Text(appText("근접도 ") + match.similarityPercent + "%", color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
-                                LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (rank == 0) Rose else Color(0xFFB99BC8), trackColor = Color(0xFFF5EAF0))
+                                LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (rank == 0) Rose else LoveUi.LavenderAccent, trackColor = LoveUi.SurfaceSoft)
                                 Text(appText(match.description), color = LoveUi.MutedStrong, fontSize = 11.sp)
                             }
                         }
@@ -1587,7 +1587,7 @@ private fun CompatibilityScreen(
                                     Text(appText(axis.axis), modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     Text(appText("${axis.preference} · ${axis.rightPercent}%"), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
-                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
+                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = LoveUi.SurfaceSoft)
                             }
                         }
                     }
@@ -1602,7 +1602,7 @@ private fun CompatibilityScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(axis.axisLabel, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Surface(color = Color(0xFFF1ECFF), shape = RoundedCornerShape(50.dp)) {
+                                    Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(50.dp)) {
                                         Text(axis.pattern, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
@@ -1610,9 +1610,9 @@ private fun CompatibilityScreen(
                             }
                         }
                         Divider(color = LoveUi.SurfaceTint)
-                        Text(nuance.reflectionPrompt, color = Color(0xFF8E4F69), fontSize = 12.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+                        Text(nuance.reflectionPrompt, color = LoveUi.RoseDark, fontSize = 12.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
                         nuance.insightLenses.forEach { lens ->
-                            Surface(color = Color(0xFFF8F5FC), shape = RoundedCornerShape(15.dp)) {
+                            Surface(color = LoveUi.SurfaceSoft, shape = RoundedCornerShape(15.dp)) {
                                 Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(lens.field + " · " + lens.title, color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                                     Text(lens.explanation, color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
@@ -1624,7 +1624,7 @@ private fun CompatibilityScreen(
                         Text(appText("나에게 연결된 관계 지식"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         Text(appText("답변 패턴과 연결되는 심리·대화·행동 지식을 골랐어요."), color = LoveUi.MutedSoft, fontSize = 11.sp)
                         nuance.knowledgeCards.forEach { knowledge ->
-                            Surface(color = Color(0xFFFFF8F4), shape = RoundedCornerShape(15.dp)) {
+                            Surface(color = LoveUi.Canvas, shape = RoundedCornerShape(15.dp)) {
                                 Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(knowledge.domain, color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                                     Text(appText(knowledge.title), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
@@ -1634,7 +1634,7 @@ private fun CompatibilityScreen(
                                     if (knowledge.sourceNotes.isNotEmpty()) {
                                         Text(appText("참고한 이론과 자료"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                                         knowledge.sourceNotes.forEach { source ->
-                                            Text(source, color = Color(0xFF8A808D), fontSize = 10.sp, lineHeight = 15.sp)
+                                            Text(source, color = LoveUi.Muted, fontSize = 10.sp, lineHeight = 15.sp)
                                         }
                                     }
                                 }
@@ -1649,7 +1649,7 @@ private fun CompatibilityScreen(
                         Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                         Text(contextInsight.overview, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
                         contextInsight.axisInsights.forEach { insight ->
-                            Surface(color = Color(0xFFF8F5FC), shape = RoundedCornerShape(15.dp)) {
+                            Surface(color = LoveUi.SurfaceSoft, shape = RoundedCornerShape(15.dp)) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(appText(insight.axisLabel), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -1660,7 +1660,7 @@ private fun CompatibilityScreen(
                                     Text(appText(insight.helpfulSide), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                                     Text(appText("살펴볼 점"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                                     Text(appText(insight.watchPoint), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                    Text(appText(insight.conversationPrompt), color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                    Text(appText(insight.conversationPrompt), color = LoveUi.RoseDark, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -1749,7 +1749,7 @@ private fun CompatibilityScreen(
                 }
             }
             item {
-                Divider(color = Color(0xFFEFE5EB))
+                Divider(color = LoveUi.SurfaceSoft)
                 Text(appText("상대방 LOVE DNA 검사"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                 Text(appText("상대방도 같은 깊이의 검사를 진행하면 128개 세부 요소를 더 정밀하게 비교할 수 있습니다. 상대방이 내용을 이해하고 동의한 경우에만 답변을 입력해 주세요."), color = LoveUi.MutedSoft, lineHeight = 20.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1779,7 +1779,7 @@ private fun CompatibilityScreen(
             }
             if (facetComparison != null) {
                 item {
-                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F3FC))) {
+                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(appText("관계 유형별 성향 비교"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                             Text(appText("같은 두 사람도 연인·친구·직장·가족 관계에서는 중요하게 보는 성향이 달라질 수 있어요."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -1795,7 +1795,7 @@ private fun CompatibilityScreen(
                             contextCompatibility?.let { report ->
                                 Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(appText("관계 성향 조율 지수 · ${report.context.label}"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
+                                LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = LoveUi.LavenderAccent)
                                 Text(appText("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}"), color = LoveUi.MutedSoft, fontSize = 11.sp)
                                 Text(appText(report.summary), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
                                 Text(appText("비슷한 경향"), color = Ink, fontWeight = FontWeight.Bold)
@@ -1806,7 +1806,7 @@ private fun CompatibilityScreen(
                                 report.areasToDiscuss.forEach { fit ->
                                     Text(appText("• ${fit.title} · ${fit.alignmentPercent}% — ${fit.conversationPrompt}"), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
                                 }
-                                Text(report.interpretationNote, color = Color(0xFF8A7885), fontSize = 10.sp, lineHeight = 16.sp)
+                                Text(report.interpretationNote, color = LoveUi.Muted, fontSize = 10.sp, lineHeight = 16.sp)
                             }
                         }
                     }
@@ -1821,10 +1821,10 @@ private fun CompatibilityScreen(
                             }
                             Text(appText("${facetComparison.averageSimilarity}%"), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
                             Text(appText("대화 참고 유사도"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            LinearProgressIndicator(progress = { facetComparison.averageSimilarity / 100f }, modifier = Modifier.fillMaxWidth().height(9.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
+                            LinearProgressIndicator(progress = { facetComparison.averageSimilarity / 100f }, modifier = Modifier.fillMaxWidth().height(9.dp), color = Rose, trackColor = LoveUi.SurfaceSoft)
                             Text(appText(facetComparison.summary), color = Ink, lineHeight = 22.sp, fontSize = 13.sp)
-                            Surface(color = Color(0xFFF7F3FC), shape = RoundedCornerShape(14.dp)) {
-                                Text(appText("이 수치는 대화를 시작하기 위한 참고값이에요. 낮은 유사도는 갈등을 뜻하지 않으며, 서로 다른 강점을 가질 수도 있습니다."), modifier = Modifier.padding(12.dp), color = Color(0xFF6F627B), fontSize = 12.sp, lineHeight = 18.sp)
+                            Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(14.dp)) {
+                                Text(appText("이 수치는 대화를 시작하기 위한 참고값이에요. 낮은 유사도는 갈등을 뜻하지 않으며, 서로 다른 강점을 가질 수도 있습니다."), modifier = Modifier.padding(12.dp), color = LoveUi.LavenderInk, fontSize = 12.sp, lineHeight = 18.sp)
                             }
                             Divider(color = LoveUi.SurfaceTint)
                             Text(appText("서로 비슷한 부분"), fontWeight = FontWeight.ExtraBold, color = Ink)
@@ -1835,7 +1835,7 @@ private fun CompatibilityScreen(
                             facetComparison.biggestDifferences.forEach { item ->
                                 Text(appText("• ${item.dimensionTitle} · ${item.facetName}  (차이 ${100 - item.similarityPercent}%)"), color = Ink, fontSize = 13.sp)
                             }
-                            Text(appText("각 세부 요소의 수치는 실제로 측정된 답변을 우선 사용합니다. 선택한 깊이에서 직접 묻지 않은 요소는 상위 영역 점수로 추정하며, 결과에서 추정 여부를 구분합니다."), color = Color(0xFF8A7885), fontSize = 12.sp, lineHeight = 18.sp)
+                            Text(appText("각 세부 요소의 수치는 실제로 측정된 답변을 우선 사용합니다. 선택한 깊이에서 직접 묻지 않은 요소는 상위 영역 점수로 추정하며, 결과에서 추정 여부를 구분합니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
                         }
                     }
                 }
@@ -1856,25 +1856,25 @@ private fun CompatibilityScreen(
 
 @Composable
 private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
-    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF1ECFF))) {
+    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("🧭 두 사람의 관계 개선 코치"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
             Text(appText("이번 대화의 핵심: ${plan.focusTitle}"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
             Text(appText("먼저 이해할 마음"), fontWeight = FontWeight.Bold)
             Text(plan.sharedUnderstanding, color = Ink, lineHeight = 22.sp)
-            Divider(color = Color(0xFFDCD2EF))
+            Divider(color = LoveUi.Outline)
             Text(appText("첫 번째 사람에게 도움이 될 표현"), fontWeight = FontWeight.Bold)
             Text(plan.firstRequest, color = Ink, lineHeight = 21.sp)
             Text(appText("두 번째 사람에게 도움이 될 표현"), fontWeight = FontWeight.Bold)
             Text(plan.secondRequest, color = Ink, lineHeight = 21.sp)
             Text(appText("다음 대화에서 이렇게 시작해 보세요"), fontWeight = FontWeight.Bold)
-            Text(plan.nextConversation, color = Color(0xFF6F579D), fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
-            Divider(color = Color(0xFFDCD2EF))
+            Text(plan.nextConversation, color = LoveUi.LavenderAccent, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
+            Divider(color = LoveUi.Outline)
             Text(appText("💗 이번 주 관계 실험"), fontWeight = FontWeight.Bold)
             plan.weeklyPractice.forEachIndexed { index, action ->
                 Text(appText("${index + 1}. $action"), color = Ink, lineHeight = 21.sp)
             }
-            Divider(color = Color(0xFFDCD2EF))
+            Divider(color = LoveUi.Outline)
             Text(appText("💌 첫 번째 사람에게 보내는 편지"), fontWeight = FontWeight.Bold)
             Text(plan.firstLetter, color = Ink, lineHeight = 22.sp)
             Text(appText("💌 두 번째 사람에게 보내는 편지"), fontWeight = FontWeight.Bold)
@@ -2052,7 +2052,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 }
             )
             CloudReferralCard(connection)
-            if (AppFeatureFlags.romanticDiscoveryAvailable) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4F7))) {
+            if (AppFeatureFlags.romanticDiscoveryAvailable) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(appText("연인 찾기"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -2211,16 +2211,16 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
             }
             Text(appText("선택한 관심사: ${selectedInterests.joinToString().ifBlank { "없음" }}"), color = LoveUi.MutedSoft, fontSize = 12.sp)
 
-            Divider(color = Color(0xFFF0E7ED))
+            Divider(color = LoveUi.SurfaceSoft)
             Text(appText("계정 및 개인정보"), fontWeight = FontWeight.Bold, color = Ink)
             Text(appText("회원 탈퇴 시 프로필·검사·매칭·회원 간 쪽지 등 일반 데이터는 삭제됩니다. 고객센터 문의·답변은 마지막 갱신일부터 3년간 계정 식별정보와 분리 보관 후 자동 삭제되며, 관리자 감사기록은 식별 참조를 제거해 최대 3년 보관 후 삭제됩니다."), color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 18.sp)
             OutlinedButton(
                 onClick = { showAccountDeletionDialog = true },
                 enabled = !accountDeletionBusy,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB3264B))
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = LoveUi.Error)
             ) { Text(if (accountDeletionBusy) "계정 삭제 처리 중…" else "회원 탈퇴 · 계정 영구 삭제") }
-            if (accountDeletionMessage.isNotBlank()) Text(appText(accountDeletionMessage), color = Color(0xFFB3264B), fontSize = 12.sp)
+            if (accountDeletionMessage.isNotBlank()) Text(appText(accountDeletionMessage), color = LoveUi.Error, fontSize = 12.sp)
             if (showAccountDeletionDialog) {
                 AlertDialog(
                     onDismissRequest = { if (!accountDeletionBusy) showAccountDeletionDialog = false },
@@ -2261,7 +2261,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                                     }
                                 }
                             }
-                        ) { Text(appText("영구 삭제"), color = Color(0xFFB3264B)) }
+                        ) { Text(appText("영구 삭제"), color = LoveUi.Error) }
                     },
                     dismissButton = {
                         TextButton(enabled = !accountDeletionBusy, onClick = { accountDeletionPassword = ""; showAccountDeletionDialog = false }) { Text(appText("취소")) }
@@ -2313,7 +2313,7 @@ private fun MatchSafetySettingsCard(
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("🛡️ 매칭 및 쪽지 안전 설정"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text(appText("내가 원하는 관계의 기준과 연락받을 범위를 직접 정할 수 있어요."), color = LoveUi.MutedSoft, fontSize = 13.sp)
-            Divider(color = Color(0xFFEFE5EB))
+            Divider(color = LoveUi.SurfaceSoft)
             Text(appText("최소 매칭 유사도"), fontWeight = FontWeight.Bold)
             Text(appText("선택한 기준보다 낮은 회원은 추천 및 쪽지 대상에서 제외하는 정책입니다. 변경 후에는 위 프로필의 서버에 저장하기를 눌러 실제 서비스에 반영해 주세요."), color = LoveUi.MutedSoft, fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -2322,7 +2322,7 @@ private fun MatchSafetySettingsCard(
                 }
             }
             Text(appText("현재 기준: $minimumMatch% 이상"), color = Rose, fontWeight = FontWeight.Bold)
-            Divider(color = Color(0xFFEFE5EB))
+            Divider(color = LoveUi.SurfaceSoft)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(appText("쪽지 수신 허용"), fontWeight = FontWeight.Bold)
@@ -2330,7 +2330,7 @@ private fun MatchSafetySettingsCard(
                 }
                 Switch(checked = receiveMessages, onCheckedChange = onReceiveMessagesChange)
             }
-            Divider(color = Color(0xFFEFE5EB))
+            Divider(color = LoveUi.SurfaceSoft)
             Text(appText("회원 차단 및 신고"), fontWeight = FontWeight.Bold)
             Text(appText("차단은 쪽지함에서 해당 회원과의 대화를 열고 차단을 누르면 서버에 즉시 적용됩니다. 차단한 회원은 서로의 프로필 탐색과 쪽지 이용이 제한됩니다. 신고도 같은 대화 화면에서 접수할 수 있습니다."), color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 19.sp)
         }
