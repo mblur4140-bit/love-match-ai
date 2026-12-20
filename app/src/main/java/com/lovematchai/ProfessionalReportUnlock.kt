@@ -125,8 +125,15 @@ fun ProfessionalReportOverviewCard(
 
     fun loadReportAd(userId: String) {
         if (!AppFeatureFlags.adsEnabled) { rewardedAd = null; adLoading = false; return }
+        if (!AdsConsentManager.canRequestAds(context)) {
+            rewardedAd = null
+            adLoading = false
+            message = "광고 개인정보 동의 상태를 확인할 수 없어 광고를 요청하지 않았어요. 무료 핵심 리포트는 계속 볼 수 있어요."
+            return
+        }
         if (adLoading || rewardedAd != null || adUnitId.isBlank()) return
         adLoading = true
+        RewardedAdsSdk.initialize(context)
         RewardedAd.load(context, adUnitId, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
@@ -166,17 +173,31 @@ fun ProfessionalReportOverviewCard(
     }
 
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF8FB)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFF0DDE7))
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = LoveUi.Canvas),
+        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText(if (report.isObservationBased) "✦ OBSERVATION-BASED REPORT" else "✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
             Text(appText(report.headline), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
-            Text(appText("분석 범위 · ${report.confidence}"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            if (report.isObservationBased) Text(appText("상대방은 직접 응시하지 않은 관찰 추측입니다. 실제 자기보고 결과와 구분해 해석해 주세요."), color = androidx.compose.ui.graphics.Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 17.sp)
-            Text(appText("일반 리포트 · 무료"), color = Ink, fontWeight = FontWeight.ExtraBold)
-            Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+            Text(appText("분석 범위 · ${report.confidence}"), color = LoveUi.LavenderAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            if (report.isObservationBased) Text(appText("상대방은 직접 응시하지 않은 관찰 추측입니다. 실제 자기보고 결과와 구분해 해석해 주세요."), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+            Card(
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(appText("일반 리포트"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        Surface(shape = RoundedCornerShape(50), color = LoveUi.SuccessSoft) {
+                            Text(appText("무료"), Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                color = LoveUi.Success, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 22.sp)
+                }
+            }
             if (report.sharedStrengths.isNotEmpty()) {
                 Text(appText(when { report.isObservationBased -> "관찰에서 함께 보인 방향"; report.isPairReport -> "함께 살릴 강점"; else -> "나의 강점으로 활용할 점" }), color = Ink, fontWeight = FontWeight.Bold)
                 report.sharedStrengths.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
@@ -185,31 +206,69 @@ fun ProfessionalReportOverviewCard(
                 Text(appText(when { report.isObservationBased -> "직접 대화로 확인할 차이"; report.isPairReport -> "대화로 조율할 부분"; else -> "내가 연습해 볼 부분" }), color = Ink, fontWeight = FontWeight.Bold)
                 report.adjustmentPoints.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
-            Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
-            Text(appText(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
+            Divider(color = LoveUi.Outline)
+            Text(appText(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold)
             if (unlocked) {
-                report.sections.forEach { section ->
-                    Text(appText(section.title), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(appText(section.finding), color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
-                    Text(appText("응답 근거"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(appText(section.evidence), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
-                    Text(appText("실천 제안"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(appText(section.practicalGuidance), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                report.sections.forEachIndexed { index, section ->
+                    Card(
+                        shape = MaterialTheme.shapes.medium,
+                        colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(shape = MaterialTheme.shapes.extraSmall, color = LoveUi.RoseSoft) {
+                                    Text("${(index + 1).toString().padStart(2, '0')}", Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                        color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                                Text(appText(section.title), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            }
+                            Text(appText(section.finding), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                            Divider(color = LoveUi.Outline)
+                            Text(appText("응답 근거"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text(appText(section.evidence), color = Ink, fontSize = 12.sp, lineHeight = 20.sp)
+                            Text(appText("실천 제안"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text(appText(section.practicalGuidance), color = Ink, fontSize = 12.sp, lineHeight = 20.sp)
+                        }
+                    }
                 }
-                Text(appText("대화 제안"), color = Ink, fontWeight = FontWeight.Bold)
-                report.conversationPlan.forEachIndexed { index, item -> Text(appText("${index + 1}. $item"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
-                Text(appText("이번 주 실천"), color = Ink, fontWeight = FontWeight.Bold)
-                report.weeklyPractice.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
-                Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp)
+                Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(appText("대화 제안"), color = LoveUi.LavenderInk, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        report.conversationPlan.forEachIndexed { index, item ->
+                            Text(appText("${index + 1}. $item"), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 20.sp)
+                        }
+                    }
+                }
+                Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft)) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(appText("이번 주 실천"), color = LoveUi.RoseDark, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        report.weeklyPractice.forEach { Text(appText("• $it"), color = LoveUi.Ink, fontSize = 12.sp, lineHeight = 20.sp) }
+                    }
+                }
+                Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = LoveUi.MutedSoft, fontSize = 11.sp)
             } else {
-                report.sections.forEach { section ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(appText("🔒"), fontSize = 12.sp)
-                        Text(appText(section.title), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        report.sections.forEachIndexed { index, section ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Surface(shape = MaterialTheme.shapes.extraSmall, color = LoveUi.Lavender) {
+                                    Text("${(index + 1).toString().padStart(2, '0')}", Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                        color = LoveUi.LavenderInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(appText(section.title), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(appText("응답 근거 · 실천 제안 포함"), color = LoveUi.Muted, fontSize = 10.sp)
+                                }
+                                Text("🔒", fontSize = 12.sp)
+                            }
+                            if (index != report.sections.lastIndex) Divider(color = LoveUi.Outline)
+                        }
                     }
                 }
                 Text(appText(if (report.isPairReport) "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." else "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다."),
-                    color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
+                    color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
                 Button(
                     onClick = {
                         if (!accessChecked) {
@@ -286,9 +345,9 @@ fun ProfessionalReportOverviewCard(
                         }
                         }
                     },
-                    enabled = AppFeatureFlags.adsEnabled && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
+                    enabled = AppFeatureFlags.adsEnabled && AdsConsentManager.canRequestAds(context) && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(15.dp)
+                    shape = MaterialTheme.shapes.small
                 ) {
                     Text(appText(when {
                         !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
@@ -306,8 +365,8 @@ fun ProfessionalReportOverviewCard(
             if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
             else if (!AppFeatureFlags.adsEnabled) Text(appText("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(appText(message), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
-            Text(appText(report.limitations), color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
+            Text(appText(message), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText(report.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
         }
     }
 }

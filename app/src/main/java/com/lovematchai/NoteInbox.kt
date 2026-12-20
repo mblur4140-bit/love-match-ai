@@ -156,15 +156,15 @@ fun NoteInboxCard(connection: SupabaseConnection) {
         }
     }
 
-    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(appText("나의 쪽지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     Text(appText("마음이 오간 대화를 한곳에서"), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
-                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
+                Surface(shape = RoundedCornerShape(50), color = LoveUi.RoseSoft) {
+                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = LoveUi.RoseDark, style = MaterialTheme.typography.labelLarge)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -327,7 +327,7 @@ private fun NoteThreadDialog(
                         color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Text(thread.partnerName.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                            Text(thread.partnerName.take(1), color = LoveUi.LavenderInk, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -410,11 +410,11 @@ private fun NoteThreadDialog(
                                             bottomEnd = if (mine) 5.dp else 18.dp
                                         ),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                                            containerColor = if (mine) LoveUi.RoseSoft else LoveUi.Lavender
                                         )
                                     ) {
                                         Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            Text(note.body, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                                            Text(note.body, color = LoveUi.Ink, style = MaterialTheme.typography.bodyLarge)
                                             Text(note.createdAt.replace("T", " ").take(16), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                                         }
                                     }

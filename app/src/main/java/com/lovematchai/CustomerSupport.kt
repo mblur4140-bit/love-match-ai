@@ -183,7 +183,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             items((0 until messages.length()).mapNotNull { messages.optJSONObject(it) }) { msg ->
                 val isAdmin = msg.optString("sender_role") == "admin"
-                Card(colors = CardDefaults.cardColors(containerColor = if (isAdmin) Color(0xFFFFEAF1) else Color.White), shape = RoundedCornerShape(14.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = if (isAdmin) LoveUi.RoseSoft else Color.White), shape = RoundedCornerShape(14.dp)) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(if (isAdmin) "LOVE MATCH AI 고객센터" else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         Text(msg.optString("body"), color = ink)

@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -98,6 +99,31 @@ private object RelationshipNetworkApi {
         rpc(c, "create_relationship_result_share", JSONObject().put("p_connection_id", connectionId)
             .put("p_assessment_context", "core").put("p_result_summary", summary))
     }
+    suspend fun shareNbtiResult(c: SupabaseConnection, connectionId: String, context: String, type: String, level: Int, answers: List<SharedNbtiAnswer>) {
+        require(type.matches(Regex("[EI][SN][TF][JP]"))) { "유효한 NBTI 결과가 아니에요." }
+        require(context in listOf("romantic", "friend", "family", "coworker")) { "관계 유형을 확인해 주세요." }
+        require(answers.isNotEmpty() && answers.size <= 20 && answers.all { it.value in 1..5 }) { "완료한 실제 답안이 필요해요." }
+        val answerData = JSONArray().apply {
+            answers.forEach { a ->
+                put(JSONObject().put("question_id", a.id).put("axis", a.axis)
+                    .put("prompt", a.prompt.take(300)).put("left_label", a.leftLabel.take(100))
+                    .put("right_label", a.rightLabel.take(100)).put("value", a.value))
+            }
+        }
+        val summary = JSONObject()
+            .put("result_kind", "relationship_nbti_answers")
+            .put("report_title", "관계별 NBTI 실제 답안")
+            .put("nbti_type", type)
+            .put("level", level.coerceIn(1, 3))
+            .put("answers", answerData)
+            .put("answer_count", answers.size)
+            .put("notice", "본인이 직접 응시하고 답안 공유에 동의한 문항과 선택 응답입니다. 진단이나 고정된 성격 판정이 아닙니다.")
+        rpc(c, "create_relationship_result_share", JSONObject()
+            .put("p_connection_id", connectionId)
+            .put("p_assessment_context", context)
+            .put("p_result_summary", summary))
+    }
+
     suspend fun shares(c: SupabaseConnection): List<NetworkShare> {
         val rows = JSONArray(rpc(c, "list_my_relationship_result_shares"))
         return (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i)?.let { o ->
@@ -157,6 +183,29 @@ private object RelationshipNetworkApi {
     }
 }
 
+private fun buildJointNbtiReport(
+    context: RelationshipContext,
+    firstAnswers: List<SharedNbtiAnswer>,
+    secondAnswers: JSONArray,
+    level: Int
+): ProfessionalRelationshipReport {
+    val insight = PairAnswerAnalysisEngine.analyze(context, firstAnswers, secondAnswers)
+    return ProfessionalRelationshipReport(
+        context = context,
+        headline = "두 사람의 ${context.label} 실제 답안 공동 분석",
+        overview = insight.summary,
+        confidence = "양쪽 직접 응답 · 실제 문항 및 선택 답변 비교 · 분석 깊이 LEVEL $level (응답 정보 기준)",
+        sections = insight.sections,
+        sharedStrengths = insight.sharedStrengths,
+        adjustmentPoints = insight.adjustmentPoints,
+        conversationPlan = insight.conversationPlan,
+        weeklyPractice = insight.weeklyPractice,
+        limitations = "이 리포트는 두 사람이 직접 선택하고 공유에 동의한 답안만 분석합니다. 질문 상황과 선택은 자기보고 자료이며 실제 행동이나 숨은 의도, 관계의 성공 여부를 확정하지 않습니다. 서로 다른 문항의 응답은 같은 상황에 대한 직접 대답처럼 단정하지 않고 성향 축별 경향으로 비교합니다.",
+        unlockScope = "pair_${context.name.lowercase()}_level_$level",
+        isPairReport = true
+    )
+}
+
 private fun relationshipLabel(type: String): String = appText(when (type) {
     "romantic" -> "연인"
     "friend" -> "친구"
@@ -171,7 +220,10 @@ internal fun RelationshipNetworkPanel(
     connection: SupabaseConnection,
     selfReport: LoveDnaReport?,
     compatibilityReport: RelationshipCompatibilityReport? = null,
-    relationshipContext: RelationshipContext = RelationshipContext.ROMANTIC
+    relationshipContext: RelationshipContext = RelationshipContext.ROMANTIC,
+    relationshipNbtiType: String? = null,
+    relationshipNbtiLevel: Int = 1,
+    relationshipNbtiAnswers: List<SharedNbtiAnswer> = emptyList()
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -218,16 +270,20 @@ internal fun RelationshipNetworkPanel(
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7F3FF))) {
+        LoveScreenHeading(
+            eyebrow = appText("RELATIONSHIPS"),
+            title = appText("나의 관계망"),
+            description = appText("서로 동의한 연결과 관계의 성장 기록을 안전하게 관리해요.")
+        )
+        Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text(appText("나의 관계망"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                 Text(appText("친구·가족·직장 동료와 연결하고, 서로 동의한 검사 결과와 성장 기록을 안전하게 나눠요."),
                     fontSize = 11.sp, lineHeight = 17.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("내 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Spacer(Modifier.width(9.dp))
                     Text(appText(inviteCode.ifBlank { "불러오는 중" }), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
-                        color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
+                        color = LoveUi.LavenderAccent)
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = {
                         if (inviteCode.isNotBlank()) {
@@ -258,9 +314,8 @@ internal fun RelationshipNetworkPanel(
                     }
                 }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inputCode.length >= 8) { Text(appText("관계 연결 요청 보내기")) }
             }
-        }
 
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("연결된 사람"), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -275,7 +330,7 @@ internal fun RelationshipNetworkPanel(
                             Text(appText(item.nickname.ifBlank { "회원" }), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(if (item.status == "accepted") relationshipLabel(if (item.iAmRequester) item.requesterType else item.recipientType)
                                 else if (incoming) appText("연결 요청을 보냈어요") else appText("상대방의 수락을 기다리고 있어요"),
-                                fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                                fontSize = 10.sp, color = LoveUi.Muted)
                         }
                         if (incoming) {
                             TextButton(onClick = {
@@ -311,10 +366,22 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (compatibilityReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F7FF))) {
-                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(appText("관계 변화 추적"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text(appText("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요."), fontSize = 11.sp)
+            Card(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Box(Modifier.size(34.dp).background(LoveUi.Lavender, MaterialTheme.shapes.extraSmall), contentAlignment = Alignment.Center) {
+                            Text("↗", color = LoveUi.LavenderAccent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(appText("RELATIONSHIP JOURNAL"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                            Text(appText("관계 변화 추적"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        }
+                    }
+                    Text(appText("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요."), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 18.sp)
                     connections.filter { it.status == "accepted" }.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = selectedConnection == item.id, onClick = { selectedConnection = item.id })
@@ -322,11 +389,18 @@ internal fun RelationshipNetworkPanel(
                         }
                     }
                     if (connections.none { it.status == "accepted" }) Text(appText("먼저 상대방과 관계 연결을 완료해 주세요."), fontSize = 11.sp)
-                    Text(appText("현재 ${relationshipContext.label}의 응답 유사도는 ${compatibilityReport.alignmentIndex}점이에요. 저장하면 다음 검사와 비교할 수 있어요."),
-                        fontSize = 11.sp, lineHeight = 17.sp)
-                    Text(appText("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}"),
-                        fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
-                    Text(appText(compatibilityReport.summary), fontSize = 10.sp, lineHeight = 15.sp)
+                    Surface(color = LoveUi.RoseSoft, shape = MaterialTheme.shapes.small) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(appText("${relationshipContext.label} 관계 응답 유사도"), color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("${compatibilityReport.alignmentIndex}", color = LoveUi.RoseDark, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(appText("점 · 다음 검사와 변화 흐름 비교"), color = LoveUi.MutedStrong, fontSize = 10.sp)
+                            }
+                            Text(appText("응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}"),
+                                fontSize = 10.sp, color = LoveUi.MutedStrong)
+                        }
+                    }
+                    Text(appText(compatibilityReport.summary), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 18.sp)
                     compatibilityReport.strongestAlignment.firstOrNull()?.let { fit ->
                         Text(appText("자연스러운 공감대"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(appText("${fit.title} · ${fit.alignmentPercent}점"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -358,7 +432,7 @@ internal fun RelationshipNetworkPanel(
                         snapshots.take(6).forEachIndexed { index, snap ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(if (index == 0) "최근 기록" else "이전 기록 ${index}", fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                                    Text(if (index == 0) "최근 기록" else "이전 기록 ${index}", fontSize = 10.sp, color = LoveUi.Muted)
                                     Text(snap.createdAt.take(10) + " · ${snap.coverage}% 응답 범위", fontSize = 10.sp)
                                 }
                                 Text(appText("${snap.score}점"), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
@@ -368,7 +442,7 @@ internal fun RelationshipNetworkPanel(
                             val change = snapshots[0].score - snapshots[1].score
                             val changeText = when { change > 0 -> "이전 기록보다 ${change}점 높아졌어요."; change < 0 -> "이전 기록보다 ${-change}점 낮아졌어요."; else -> "이전 기록과 같은 점수예요." }
                             Text(changeText, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                                color = androidx.compose.ui.graphics.Color(0xFF6C6590))
+                                color = LoveUi.LavenderInk)
                             val previousByName = (0 until snapshots[1].dimensions.length()).mapNotNull { i ->
                                 snapshots[1].dimensions.optJSONObject(i)?.let { it.optString("dimension") to it.optInt("alignment") }
                             }.toMap()
@@ -394,7 +468,7 @@ internal fun RelationshipNetworkPanel(
                                 Text(appText("함께 나눠볼 질문: ") + latestFocus.optString("conversation_prompt"), fontSize = 10.sp, lineHeight = 15.sp)
                             }
                             Text(appText("점수 변화는 응답 경향의 차이일 뿐, 관계의 좋고 나쁨이나 성공 가능성을 뜻하지 않아요."),
-                                fontSize = 10.sp, lineHeight = 15.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                                fontSize = 10.sp, lineHeight = 15.sp, color = LoveUi.Muted)
                         }
                     }
                 }
@@ -402,7 +476,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (selfReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF5F8))) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("검사 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("내 CORE DNA 요약을 선택한 상대에게 공유 요청할 수 있어요. 상대가 수락하기 전에는 결과 내용이 공개되지 않아요."),
@@ -429,7 +503,65 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(appText("관계별 NBTI 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text(appText("공유하면 검사 유형뿐 아니라 내가 답한 문항과 선택한 답변(최대 20문항)이 상대에게 전달됩니다. 상대가 수락하기 전에는 공개되지 않으며, 나중에 공유를 철회할 수 있어요. 실제 답안 비교 공동 리포트를 위해 필요한 정보이니 확인 후 동의해 주세요."), fontSize = 11.sp, lineHeight = 17.sp)
+                    val hasOwnNbtiResult = !relationshipNbtiType.isNullOrBlank() &&
+                        relationshipNbtiType.matches(Regex("[EI][SN][TF][JP]")) && relationshipNbtiAnswers.isNotEmpty()
+                    if (!hasOwnNbtiResult) {
+                        Text(appText("아직 이 관계 유형의 검사를 완료하지 않았어요. 먼저 검사를 완료하면 내 실제 답안을 공유할 수 있어요."),
+                            fontSize = 11.sp, color = LoveUi.Muted, lineHeight = 16.sp)
+                    }
+                    val shareTargets = connections.filter { it.status == "accepted" }
+                    if (shareTargets.isEmpty()) {
+                        Text(appText("먼저 상대방과 관계 연결을 완료해 주세요."), fontSize = 11.sp)
+                    } else {
+                        shareTargets.forEach { target ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = selectedConnection == target.id, onClick = { selectedConnection = target.id })
+                                Text(target.nickname + " · " + relationshipLabel(if (target.iAmRequester) target.requesterType else target.recipientType), fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            try {
+                                RelationshipNetworkApi.shareNbtiResult(connection, selectedConnection, snapshotContext, relationshipNbtiType.orEmpty(), relationshipNbtiLevel, relationshipNbtiAnswers)
+                                refresh()
+                                message = "관계별 NBTI 결과 공유 요청을 보냈어요. 상대방이 수락하면 요약이 공개됩니다."
+                            } catch (e: Exception) { message = e.message ?: "NBTI 결과를 공유하지 못했어요." }
+                            finally { busy = false }
+                        }
+                    }, enabled = !busy && hasOwnNbtiResult && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                        Text(appText("내 문항·선택 답변 공유 요청"))
+                    }
+                    val selectedNickname = connections.firstOrNull { it.id == selectedConnection }?.nickname
+                    val selectedPeerShares = shares.filter {
+                        it.context == snapshotContext && it.nickname == selectedNickname && !it.iAmOwner
+                    }
+                    val selectedOwnShares = shares.filter {
+                        it.context == snapshotContext && it.nickname == selectedNickname && it.iAmOwner
+                    }
+                    if (hasOwnNbtiResult && selectedConnection.isNotBlank()) {
+                        val statusText = when {
+                            selectedPeerShares.any { it.status == "accepted" } ->
+                                "상대방도 이 관계 검사 결과 공유에 동의했어요. 내 답안 공유 상태도 확인해 공동 분석을 진행할 수 있어요."
+                            selectedPeerShares.any { it.status == "pending" } ->
+                                "상대방의 검사 결과 공유 요청이 도착했어요. 아래 공유 내역에서 수락해야 상대 답안을 볼 수 있어요."
+                            selectedOwnShares.any { it.status == "pending" } ->
+                                "내 답안 공유 요청을 보냈어요. 상대방이 수락하면 공동 분석에 필요한 답안을 확인할 수 있어요."
+                            else ->
+                                "상대방의 이 관계 검사 결과는 아직 공유되지 않았어요. 상대방이 검사를 완료하고 공유 요청을 보내면, 수락 후 공동 분석할 수 있어요."
+                        }
+                        Text(appText(statusText), fontSize = 10.sp, color = LoveUi.Muted, lineHeight = 15.sp)
+                    }
+                }
+            }
+        }
+
+        Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(appText("관계 성장 기록"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 Text(appText("작은 변화와 대화의 순간을 기록해 보세요. 기본은 나만 볼 수 있는 비공개 기록입니다."),
@@ -482,7 +614,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (shares.isNotEmpty()) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("검사 결과 공유 내역"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     shares.forEach { item ->
@@ -497,12 +629,55 @@ internal fun RelationshipNetworkPanel(
                                 TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text(appText("거절")) }
                             }
                         } else if (item.status == "accepted") {
-                            val dimensions = item.summary.optJSONArray("dimensions") ?: JSONArray()
-                            Text(appText("공유된 요약 · ") + dimensions.length() + "개 분석 영역", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            for (index in 0 until dimensions.length()) {
-                                val dimension = dimensions.optJSONObject(index) ?: continue
-                                Text(dimension.optString("dimension") + " · " + dimension.optString("tendency") +
-                                    " (" + dimension.optInt("percent") + "%)", fontSize = 10.sp)
+                            val sharedType = item.summary.optString("nbti_type")
+                            val sharedAnswers = item.summary.optJSONArray("answers")
+                            if (sharedType.matches(Regex("[EI][SN][TF][JP]")) && sharedAnswers != null) {
+                                Text(appText((if (item.iAmOwner) "내가 공유한 실제 답안 · " else "상대방이 직접 공유한 실제 답안 · ") + sharedType + " · " + sharedAnswers.length() + "문항"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                val ownType = relationshipNbtiType.orEmpty()
+                                val myShareAccepted = shares.any { share ->
+                                    share.iAmOwner && share.status == "accepted" && share.context == item.context &&
+                                        share.summary.optJSONArray("answers") != null
+                                }
+                                if (!item.iAmOwner && ownType.matches(Regex("[EI][SN][TF][JP]")) &&
+                                    relationshipNbtiAnswers.isNotEmpty() && item.context == snapshotContext && myShareAccepted &&
+                                    sharedAnswers.length() > 0) {
+                                    val jointReport = runCatching {
+                                        buildJointNbtiReport(
+                                            context = when (item.context) {
+                                                "romantic" -> RelationshipContext.ROMANTIC
+                                                "friend" -> RelationshipContext.FRIENDSHIP
+                                                "family" -> RelationshipContext.FAMILY
+                                                else -> RelationshipContext.WORKPLACE
+                                            },
+                                            firstAnswers = relationshipNbtiAnswers,
+                                            secondAnswers = sharedAnswers,
+                                            level = minOf(relationshipNbtiLevel, item.summary.optInt("level", 1)).coerceIn(1, 3)
+                                        )
+                                    }.getOrNull()
+                                    if (jointReport != null) {
+                                        Text(appText("두 사람의 실제 답안 공동 분석"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                        ProfessionalReportOverviewCard(report = jointReport, connection = connection)
+                                        Text(appText("문항과 각자의 선택 응답을 바탕으로 분석했어요. 검사 레벨이 달라도 공동 분석은 가능하지만, 분석의 정확도와 깊이는 응답 정보에 따라 달라질 수 있어요."), color = LoveUi.Muted, fontSize = 10.sp)
+                                    }
+                                } else if (item.iAmOwner && item.status == "accepted") {
+                                    Text(appText("내 답안 공유는 수락됐어요. 상대방도 직접 답안 공유에 동의하면 공동 분석이 열립니다."), fontSize = 10.sp, color = LoveUi.Muted)
+                                } else if (!myShareAccepted) {
+                                    Text(appText("상대방의 답안은 확인됐어요. 내 실제 답안이 아직 공유되지 않았거나 상대방의 동의를 기다리고 있어요. 내 검사도 완료한 뒤 답안을 공유해 주세요."), fontSize = 10.sp, color = LoveUi.Muted)
+                                } else if (item.context != snapshotContext) {
+                                    Text(appText("검사 관계 유형이 서로 달라요. 같은 관계 유형(연인·친구·가족·직장 동료)의 답안을 공유해야 공동 분석할 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
+                                } else {
+                                    Text(appText("내 답안 공유는 확인됐지만, 상대방의 해당 검사 답안 공유는 아직 확인되지 않았어요. 상대방이 검사를 완료하고 답안 공유에 동의하면 공동 분석을 볼 수 있어요."), fontSize = 10.sp, color = LoveUi.Muted)
+                                }
+                            } else if (sharedType.matches(Regex("[EI][SN][TF][JP]"))) {
+                                Text(appText("이전 형식의 NBTI 유형 요약만 공유되어 있어 실제 답안 공동 분석은 제공되지 않습니다. 답안을 다시 공유해 주세요."), fontSize = 10.sp, color = LoveUi.Muted)
+                            } else {
+                                val dimensions = item.summary.optJSONArray("dimensions") ?: JSONArray()
+                                Text(appText("공유된 요약 · ") + dimensions.length() + "개 분석 영역", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                for (index in 0 until dimensions.length()) {
+                                    val dimension = dimensions.optJSONObject(index) ?: continue
+                                    Text(dimension.optString("dimension") + " · " + dimension.optString("tendency") +
+                                        " (" + dimension.optInt("percent") + "%)", fontSize = 10.sp)
+                                }
                             }
                         }
                         if (item.iAmOwner && item.status in listOf("pending", "accepted")) {
@@ -515,17 +690,17 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (growthEntries.isNotEmpty()) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+            Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("성장 기록 타임라인"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     growthEntries.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(item.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(relationshipLabel(item.context), fontSize = 9.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                            Text(relationshipLabel(item.context), fontSize = 9.sp, color = LoveUi.Muted)
                         }
                         Text(appText(if (item.body.isBlank()) "상대방의 공유 수락을 기다리는 중입니다." else item.body), fontSize = 11.sp, lineHeight = 16.sp)
                         Text(appText(when(item.status) { "private" -> "나만 보기"; "pending" -> if (item.iAmOwner) "공유 수락 대기" else "공유 요청 도착"; "accepted" -> "함께 보는 기록"; else -> item.status }),
-                            fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                            fontSize = 10.sp, color = LoveUi.Muted)
                         if (!item.iAmOwner && item.status == "pending") {
                             Row {
                                 TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text(appText("공유 수락")) }

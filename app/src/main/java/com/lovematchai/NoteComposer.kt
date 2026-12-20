@@ -74,6 +74,8 @@ fun NoteComposerDialog(
     var idempotencyKey by remember { mutableStateOf(UUID.randomUUID().toString()) }
 
     AlertDialog(
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = LoveUi.Surface,
         onDismissRequest = { if (!sending) onDismiss() },
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -90,9 +92,9 @@ fun NoteComposerDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = noteType == "standard", onClick = { noteType = "standard" }, label = { Text(appText("일반 50P")) })
-                    FilterChip(selected = noteType == "heart", onClick = { noteType = "heart" }, label = { Text(appText("호감 30P")) })
-                    FilterChip(selected = noteType == "special", onClick = { noteType = "special" }, label = { Text(appText("특별 100P")) })
+                    FilterChip(selected = noteType == "standard", onClick = { noteType = "standard" }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = LoveUi.RoseSoft, selectedLabelColor = LoveUi.RoseDark), label = { Text(appText("일반 50P")) })
+                    FilterChip(selected = noteType == "heart", onClick = { noteType = "heart" }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = LoveUi.RoseSoft, selectedLabelColor = LoveUi.RoseDark), label = { Text(appText("호감 30P")) })
+                    FilterChip(selected = noteType == "special", onClick = { noteType = "special" }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = LoveUi.RoseSoft, selectedLabelColor = LoveUi.RoseDark), label = { Text(appText("특별 100P")) })
                 }
                 OutlinedTextField(
                     value = body,
@@ -103,7 +105,9 @@ fun NoteComposerDialog(
                     label = { Text(appText("전하고 싶은 마음")) },
                     supportingText = { Text(appText("${body.length}/1000자")) }
                 )
-                Text(appText("신규 대화는 하루 3회 무료이며, 이후 일반 50P · 호감 30P · 특별 100P가 적용됩니다. 기존 대화 답장도 하루 3회 무료이고, 이후에는 쪽지 종류와 관계없이 10P가 차감됩니다."), style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .72f))
+                Surface(color = LoveUi.Lavender.copy(alpha = .62f), shape = MaterialTheme.shapes.medium) {
+                    Text(appText("신규 대화는 하루 3회 무료이며, 이후 일반 50P · 호감 30P · 특별 100P가 적용됩니다. 기존 대화 답장도 하루 3회 무료이고, 이후에는 쪽지 종류와 관계없이 10P가 차감됩니다."), modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = LoveUi.LavenderInk)
+                }
                 if (insufficient) {
                     HorizontalDivider(color = Lavender)
                     Text(appText("포인트가 부족해요. 작성한 쪽지는 그대로 보관되니 광고를 보고 충전한 뒤 다시 보내세요."),

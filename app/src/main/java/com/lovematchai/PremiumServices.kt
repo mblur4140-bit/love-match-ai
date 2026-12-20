@@ -154,7 +154,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
         item {
             Box(
                 Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(Color(0xFFFFE7EF), Color(0xFFECE7FA), Color(0xFFFFF3E9))),
+                    Brush.linearGradient(listOf(LoveUi.RoseSoft, LoveUi.Lavender, LoveUi.WarningSoft)),
                     RoundedCornerShape(30.dp)
                 ).padding(22.dp)
             ) {
@@ -264,11 +264,11 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                 val category = premiumCategory(spec.key)
                 val price = state?.priceKrw?.takeIf { it > 0 }?.let { String.format("%,d원", it) }
                 val accent = when (category) {
-                    "분석" -> Color(0xFFF8E8EF)
-                    "성장" -> Color(0xFFE9F3E9)
-                    "소통" -> Color(0xFFE9EFFB)
-                    "함께하는 경험" -> Color(0xFFFFF0E2)
-                    else -> Color(0xFFF0EAF8)
+                    "분석" -> LoveUi.RoseSoft
+                    "성장" -> LoveUi.SuccessSoft
+                    "소통" -> LoveUi.Lavender
+                    "함께하는 경험" -> LoveUi.WarningSoft
+                    else -> LoveUi.Lavender
                 }
                 Card(
                     modifier = Modifier.fillMaxWidth().clickable {

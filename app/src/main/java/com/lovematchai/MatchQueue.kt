@@ -1,6 +1,8 @@
 package com.lovematchai
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -173,9 +175,9 @@ fun MatchQueueCard(connection: SupabaseConnection) {
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(14.dp)) {
+                Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(16.dp)) {
                     Text(appText("✦"), Modifier.padding(horizontal = 13.dp, vertical = 9.dp), style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        color = LoveUi.LavenderInk)
                 }
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -186,28 +188,28 @@ fun MatchQueueCard(connection: SupabaseConnection) {
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText(if (enabled) "자동 매칭 켜짐" else "자동 매칭 꺼짐"), fontWeight = FontWeight.Bold)
+                    Text(appText(if (enabled) "자동 매칭 켜짐" else "자동 매칭 꺼짐"), fontWeight = FontWeight.Bold, color = if (enabled) LoveUi.Success else LoveUi.Muted)
                     Text(appText("언제든지 중지하거나 다시 시작할 수 있어요."), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = enabled, onCheckedChange = { enabled = it; loaded = false })
             }
             Text(appText("최소 궁합 점수"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(60, 70, 80, 90, 95).forEach { score ->
                     FilterChip(selected = minimumScore == score, onClick = { minimumScore = score; loaded = false },
                         label = { Text(appText("${score}점")) })
                 }
             }
             Text(appText("상대방의 자기이해 최소 레벨"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..3).forEach { level ->
                     FilterChip(selected = minimumCore == level, onClick = { minimumCore = level; loaded = false },
                         label = { Text(appText("CORE L$level")) })
                 }
             }
             Text(appText("상대방의 연인 성향 최소 레벨"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..3).forEach { level ->
                     FilterChip(selected = minimumLove == level, onClick = { minimumLove = level; loaded = false },
                         label = { Text(appText("LOVE L$level")) })
@@ -281,7 +283,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                 }
             }
             if (loaded && enabled) {
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(16.dp)) {
+                Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("내 조건에 맞는 후보"), style = MaterialTheme.typography.labelLarge)
                         Text(appText("${eligibleCount}명"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold,

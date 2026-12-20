@@ -336,4 +336,32 @@ class RelationshipEngineTest {
         }
     }
 
+    @Test
+    fun guessedNbtiConfidenceRequiresBalancedEvidenceAcrossAllAxes() {
+        val balanced = GuessOtherNbtiEngine.allQuestions
+            .groupBy { it.axis }
+            .values
+            .flatMap { it.take(3) }
+            .associate { it.id to 1 }
+
+        val result = GuessOtherNbtiEngine.infer(balanced, unknownCount = 0)
+
+        assertEquals(12, result.answeredCount)
+        assertTrue(result.coverage.contains("고르게 관찰"))
+    }
+
+    @Test
+    fun guessedNbtiConfidenceIsReducedWhenManyAnswersAreUnknown() {
+        val sparse = GuessOtherNbtiEngine.allQuestions
+            .groupBy { it.axis }
+            .values
+            .flatMap { it.take(2) }
+            .associate { it.id to 1 }
+
+        val result = GuessOtherNbtiEngine.infer(sparse, unknownCount = 8)
+
+        assertTrue(result.coverage.contains("제한적"))
+        assertEquals(8, result.unknownCount)
+    }
+
 }
