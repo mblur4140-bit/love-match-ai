@@ -29,9 +29,9 @@ import java.security.MessageDigest
 
 private const val REPORT_UNLOCK_CUSTOM_PREFIX = "love-match-ai-report-v1"
 
-private fun reportUnlockFingerprint(report: ProfessionalRelationshipReport): String {
+internal fun reportUnlockFingerprint(report: ProfessionalRelationshipReport): String {
     val canonical = buildString {
-        append(report.context.name).append('|').append(report.headline).append('|').append(report.overview)
+        append(report.context.name).append('|').append(report.headline).append('|').append(report.overview).append('|').append(report.confidence)
         report.sections.forEach { append('|').append(it.title).append('|').append(it.finding).append('|').append(it.evidence).append('|').append(it.practicalGuidance) }
         report.sharedStrengths.forEach { append('|').append(it) }
         report.adjustmentPoints.forEach { append('|').append(it) }
@@ -73,10 +73,10 @@ private object ProfessionalReportUnlockApi {
         } finally { http.disconnect() }
     }
 
-    suspend fun isUnlocked(session: SupabaseConnection, reportKey: String): Boolean {
+    suspend fun isUnlocked(session: SupabaseConnection, reportKey: String, relationshipContext: String): Boolean {
         val encoded = URLEncoder.encode(reportKey, "UTF-8")
         val url = session.baseUrl.trimEnd('/') +
-            "/rest/v1/professional_report_unlocks?select=report_key&report_key=eq.$encoded&limit=1"
+            "/rest/v1/professional_report_unlocks?select=report_key&report_key=eq.$encoded&relationship_context=eq.$relationshipContext&report_version=eq.1&limit=1"
         val http = connection(url, "GET", session)
         try {
             val status = http.responseCode
@@ -114,7 +114,7 @@ fun ProfessionalReportOverviewCard(
         accessChecked = false
         try {
             memberId = ProfessionalReportUnlockApi.memberId(connection)
-            unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey)
+            unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.context.name.lowercase())
             accessChecked = true
             message = if (unlocked) "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
                 else "광고는 선택 사항이며, 해제 후에는 이 리포트를 계속 무료로 다시 볼 수 있어요."
