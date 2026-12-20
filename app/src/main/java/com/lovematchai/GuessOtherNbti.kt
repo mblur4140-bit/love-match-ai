@@ -278,13 +278,13 @@ fun GuessOtherNbtiScreen(
             description = appText("그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 돌아보는 가벼운 탐색이에요.")
         )
         if (!started) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = MaterialTheme.shapes.large) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(appText("어떤 관계의 사람을 떠올리나요?"), fontWeight = FontWeight.Bold, color = LoveUi.Ink)
                     GuessRelationship.values().forEach { item ->
                         Surface(
                             color = if (relationship == item.name) LoveUi.RoseSoft else LoveUi.SurfaceSoft,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = MaterialTheme.shapes.small,
                             modifier = Modifier.fillMaxWidth().clickable {
                                 relationship = item.name
                                 completedLevel = prefs.getInt("completed_level_${item.name}", 0)
@@ -324,14 +324,14 @@ fun GuessOtherNbtiScreen(
                 LinearProgressIndicator(progress = { (answers.size + unknownAnswers.size) / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
                 Text(appText("질문 ${current + 1} / ${questions.size} · 완료 ${answers.size + unknownAnswers.size}개 · 유효 답변 ${answers.size}개"), color = LoveUi.Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val question = questions[current]
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = MaterialTheme.shapes.large) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(appText("Q${current + 1}"), color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold)
                         Text(appText(question.prompt), color = LoveUi.Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         question.options.forEachIndexed { index, option ->
                             Surface(
                                 color = if (answers[question.id] == index) LoveUi.RoseSoft else LoveUi.SurfaceSoft,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = MaterialTheme.shapes.small,
                                 modifier = Modifier.fillMaxWidth().clickable {
                                     answers[question.id] = index
                                     unknownAnswers.remove(question.id)
@@ -343,7 +343,7 @@ fun GuessOtherNbtiScreen(
                         }
                         Surface(
                             color = if (unknownAnswers[question.id] == true) LoveUi.Lavender else LoveUi.SurfaceSoft,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = MaterialTheme.shapes.small,
                             modifier = Modifier.fillMaxWidth().clickable {
                                 answers.remove(question.id)
                                 unknownAnswers[question.id] = true
@@ -384,7 +384,7 @@ fun GuessOtherNbtiScreen(
             } else if (completed != null) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
-                    shape = RoundedCornerShape(26.dp),
+                    shape = MaterialTheme.shapes.large,
                     border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -403,13 +403,13 @@ fun GuessOtherNbtiScreen(
                         }
                         Divider(color = LoveUi.Outline)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Surface(color = LoveUi.SurfaceSoft, shape = RoundedCornerShape(13.dp)) {
+                            Surface(color = LoveUi.SurfaceSoft, shape = MaterialTheme.shapes.small) {
                                 Column(Modifier.weight(1f).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(appText("유효 답변"), color = LoveUi.Muted, fontSize = 10.sp)
                                     Text("${completed.answeredCount}", color = LoveUi.Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                                 }
                             }
-                            Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(13.dp)) {
+                            Surface(color = LoveUi.Lavender, shape = MaterialTheme.shapes.small) {
                                 Column(Modifier.weight(1f).padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(appText("모르는 항목"), color = LoveUi.LavenderInk, fontSize = 10.sp)
                                     Text("${completed.unknownCount}", color = LoveUi.LavenderInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
@@ -419,7 +419,7 @@ fun GuessOtherNbtiScreen(
                         Text(appText(completed.coverage), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
                         Text(appText("네 가지 관찰 축"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         completed.axes.forEachIndexed { index, axis ->
-                            Surface(color = if (index % 2 == 0) LoveUi.SurfaceSoft else LoveUi.RoseSoft, shape = RoundedCornerShape(15.dp)) {
+                            Surface(color = if (index % 2 == 0) LoveUi.SurfaceSoft else LoveUi.RoseSoft, shape = MaterialTheme.shapes.small) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                     Text(appText(axis.label), color = LoveUi.Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -437,7 +437,7 @@ fun GuessOtherNbtiScreen(
                         if (alternativeTypes.isNotEmpty()) {
                             Text(appText("함께 살펴볼 수 있는 유형  ·  $alternativeTypes"), color = LoveUi.LavenderInk, fontSize = 11.sp)
                         }
-                        Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(16.dp)) {
+                        Surface(color = LoveUi.Lavender, shape = MaterialTheme.shapes.small) {
                             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(appText("더 알아가기 위한 대화 질문"), fontWeight = FontWeight.ExtraBold, color = LoveUi.LavenderInk, fontSize = 13.sp)
                                 completed.conversationPrompts.forEachIndexed { index, prompt ->
@@ -452,7 +452,7 @@ fun GuessOtherNbtiScreen(
                 }
                 Card(
                     colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.large,
                     border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
