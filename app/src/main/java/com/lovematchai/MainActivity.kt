@@ -2690,7 +2690,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                     }
                                 }
                             }) { Text("칭호 장착 해제") }
-                            claimedCharacterTitles.sortedBy { title -> (CharacterTitleRewards + CharacterLevelTitleRewards).indexOfFirst { it.second == title }.let { if (it < 0) Int.MAX_VALUE else it } }
+                            claimedCharacterTitles.sortedBy { title -> (CharacterTitleRewards + CharacterLevelTitleRewards + CharacterAttributeTitleRewards.map { it.second to it.third }).indexOfFirst { it.second == title }.let { if (it < 0) Int.MAX_VALUE else it } }
                                 .forEach { title ->
                                     TextButton(onClick = {
                                         equippedCharacterTitle = title
