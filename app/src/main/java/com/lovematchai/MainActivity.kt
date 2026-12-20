@@ -1475,8 +1475,8 @@ private fun CompatibilityScreen(
                         Text(appText("이번 응답에서 확인된 방향만 표시한 자기이해용 참고 결과예요. 물음표는 아직 답변이 충분하지 않은 축입니다."), color = LoveUi.Muted, lineHeight = 21.sp, fontSize = 13.sp)
                         Divider(color = LoveUi.SurfaceTint)
                         Text(appText("나와 가까운 MBTI 유형 TOP 3"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        if (nuance.axes.all { it.answeredCount >= 4 }) {
-                            Text(appText("네 가지 선호 축에서 각각 충분한 응답이 확인되어 유형 조합의 근접도를 비교했어요. 확률이나 성격의 정확도를 뜻하지는 않습니다."), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
+                        if (nuance.axes.all { it.answeredCount >= 4 && kotlin.math.abs(it.rightPercent - 50) > 7 }) {
+                            Text(appText("네 가지 선호 축에서 각각 구분 가능한 응답 경향이 확인되어 유형 조합의 근접도를 비교했어요. 확률이나 성격의 정확도를 뜻하지는 않습니다."), color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp)
                             RomanticMbtiEngine.topThreeTypes(self).forEachIndexed { rank, match ->
                                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1488,7 +1488,7 @@ private fun CompatibilityScreen(
                                 }
                             }
                         } else {
-                            Text(appText("네 가지 축 모두에 답변이 충분히 모이면 TOP 3를 보여드릴게요. 아직은 일부 축을 임의의 글자로 채우지 않겠습니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
+                            Text(appText("네 가지 축의 응답 수가 충분하고 각 축에서 구분 가능한 경향이 확인되면 TOP 3를 보여드릴게요. 균형에 가깝거나 답변이 엇갈리는 축은 임의의 글자로 채우지 않겠습니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
                         }
                         Divider(color = LoveUi.SurfaceTint)
                         Text(appText("나의 관계 선호 네 가지 축"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
