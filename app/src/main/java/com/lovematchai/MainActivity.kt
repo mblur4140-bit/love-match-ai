@@ -782,7 +782,52 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     )) { mutableStateMapOf<String, Int>() }
     val context = LocalContext.current
     val questionScope = rememberCoroutineScope()
+    var progressRestored by remember { mutableStateOf(false) }
     var selectedQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
+
+    // Restore the current account's private on-device assessment checkpoint before saving state.
+    LaunchedEffect(connection.accessToken) {
+        progressRestored = false
+        val saved = CoreAssessmentProgressStore.load(context, connection.accessToken)
+        if (saved != null) {
+            val validIds = saved.questionIds.filter { id ->
+                AssessmentQuestionRotation.allQuestions.any { it.id == id }
+            }
+            selectedQuestionIds = validIds
+            answers.clear()
+            answers.putAll(saved.answers.filterKeys { it in validIds })
+            depth = saved.depth
+            completedDepth = saved.completedDepth
+            scenarioMode = saved.scenarioMode
+            currentQuestionIndex = saved.currentQuestionIndex.coerceIn(0, (validIds.size - 1).coerceAtLeast(0))
+            started = saved.started && validIds.isNotEmpty()
+            showReport = saved.showReport && validIds.isNotEmpty()
+        }
+        progressRestored = true
+    }
+
+    // Persist answers and report state locally only. This is not the paid cloud-backup feature.
+    LaunchedEffect(
+        progressRestored, connection.accessToken, depth, completedDepth, started,
+        showReport, scenarioMode, currentQuestionIndex, selectedQuestionIds, answers.toMap()
+    ) {
+        if (progressRestored) {
+            CoreAssessmentProgressStore.save(
+                context,
+                connection.accessToken,
+                CoreAssessmentProgressStore.Progress(
+                    questionIds = selectedQuestionIds,
+                    answers = answers.toMap(),
+                    depth = depth,
+                    completedDepth = completedDepth,
+                    started = started,
+                    showReport = showReport,
+                    scenarioMode = scenarioMode,
+                    currentQuestionIndex = currentQuestionIndex
+                )
+            )
+        }
+    }
     val selectedQuestions = selectedQuestionIds.mapNotNull { id ->
         AssessmentQuestionRotation.allQuestions.firstOrNull { it.id == id }
     }
