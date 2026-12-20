@@ -142,6 +142,14 @@ fun NoteInboxCard(connection: SupabaseConnection) {
     // Load the inbox as soon as the signed-in member opens the home screen.
     // The explicit refresh button remains available for subsequent updates.
     LaunchedEffect(connection.baseUrl, connection.accessToken) {
+        // Clear all account-specific inbox UI before requesting the next account's data.
+        threads = emptyList()
+        selected = null
+        blockedMembers = emptyList()
+        showBlockedMembers = false
+        blockedStatus = ""
+        loaded = false
+        message = "쪽지함을 불러오고 있습니다."
         if (connection.accessToken.isNotBlank()) {
             loading = true
             try {
