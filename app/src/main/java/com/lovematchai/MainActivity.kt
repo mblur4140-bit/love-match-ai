@@ -959,7 +959,9 @@ private fun CompatibilityScreen(
         }
     }
     val self = RomanticMbtiEngine.score(answers, selectedNbtiQuestions)
-    val nuance = remember(answers.toMap()) { MbtiNuanceEngine.analyze(answers) }
+    val nuance = remember(answers.toMap(), selectedNbtiQuestions) {
+        MbtiNuanceEngine.analyze(answers, selectedNbtiQuestions)
+    }
     val partner = partnerType.trim().uppercase()
     val validPartner = partner.matches(Regex("[EI][SN][TF][JP]"))
     val analysis = if (validPartner && selectedNbtiQuestions.isNotEmpty() && answers.size == selectedNbtiQuestions.size) runCatching {
