@@ -97,8 +97,7 @@ fun ProfessionalReportOverviewCard(
     val scope = rememberCoroutineScope()
     val reportKey = remember(report) { reportUnlockFingerprint(report) }
     val customData = "$REPORT_UNLOCK_CUSTOM_PREFIX:${report.unlockScope}:$reportKey"
-    val adUnitId = BuildConfig.ADMOB_REPORT_REWARDED_AD_UNIT_ID.takeIf { it.isNotBlank() }
-        ?: if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/5224354917" else ""
+    val adUnitId = AppFeatureFlags.reportAdUnitId
 
     var memberId by remember(connection.accessToken) { mutableStateOf<String?>(null) }
     var rewardedAd by remember(reportKey, connection.accessToken) { mutableStateOf<RewardedAd?>(null) }
@@ -124,7 +123,7 @@ fun ProfessionalReportOverviewCard(
     }
 
     fun loadReportAd(userId: String) {
-        if (!AppFeatureFlags.adsEnabled) { rewardedAd = null; adLoading = false; return }
+        if (!AppFeatureFlags.reportAdsEnabled) { rewardedAd = null; adLoading = false; return }
         if (adLoading || rewardedAd != null || adUnitId.isBlank()) return
         adLoading = true
         RewardedAd.load(context, adUnitId, AdRequest.Builder().build(),
@@ -148,8 +147,8 @@ fun ProfessionalReportOverviewCard(
             })
     }
 
-    LaunchedEffect(memberId, reportKey, unlocked, accessChecked, AppFeatureFlags.adsEnabled) {
-        if (!AppFeatureFlags.adsEnabled) {
+    LaunchedEffect(memberId, reportKey, unlocked, accessChecked, AppFeatureFlags.reportAdsEnabled) {
+        if (!AppFeatureFlags.reportAdsEnabled) {
             rewardedAd = null
             adLoading = false
         } else if (accessChecked && memberId != null && !unlocked && adUnitId.isNotBlank()) loadReportAd(memberId!!)
@@ -285,13 +284,13 @@ fun ProfessionalReportOverviewCard(
                         }
                         }
                     },
-                    enabled = AppFeatureFlags.adsEnabled && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
+                    enabled = AppFeatureFlags.reportAdsEnabled && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(appText(when {
                         !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
-                        !AppFeatureFlags.adsEnabled -> "관리자 테스트 모드 · 광고 OFF"
+                        !AppFeatureFlags.reportAdsEnabled -> "관리자 테스트 모드 · 광고 OFF"
                         loading -> "이용 권한 확인 중..."
                         rewardPending -> "해제 확인 중..."
                         adLoading -> "광고 준비 중..."
@@ -303,7 +302,7 @@ fun ProfessionalReportOverviewCard(
                 }
             }
             if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
-            else if (!AppFeatureFlags.adsEnabled) Text(appText("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
+            else if (!AppFeatureFlags.reportAdsEnabled) Text(appText("관리자 테스트 모드에서는 광고가 표시되지 않습니다. 일반 회원에게는 영향을 주지 않습니다."), color = Ink.copy(alpha = .7f), fontSize = 11.sp)
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(appText(message), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
             Text(appText(report.limitations), color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
