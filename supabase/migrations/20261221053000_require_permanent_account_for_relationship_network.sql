@@ -34,12 +34,13 @@ BEGIN
     END IF;
 
     v_definition := pg_get_functiondef(v_oid);
-    IF position(v_old IN v_definition) = 0 THEN
-      RAISE EXCEPTION 'expected_auth_guard_not_found: %', v_name;
+    IF position('permanent_account_required' IN v_definition) = 0 THEN
+      IF position(v_old IN v_definition) = 0 THEN
+        RAISE EXCEPTION 'expected_auth_guard_not_found: %', v_name;
+      END IF;
+      v_definition := replace(v_definition, v_old, v_new);
+      EXECUTE v_definition;
     END IF;
-
-    v_definition := replace(v_definition, v_old, v_new);
-    EXECUTE v_definition;
   END LOOP;
 END $$;
 
