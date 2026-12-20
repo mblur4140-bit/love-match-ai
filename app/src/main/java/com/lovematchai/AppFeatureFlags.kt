@@ -26,13 +26,18 @@ internal object AppFeatureFlags {
     const val maxRewardedAdsPerDay = 10
 
     // Session-only preview control. It never changes the production-wide ad policy.
+    var countryAdsEnabled by mutableStateOf(false)
+        private set
+
+    fun updateCountryAdsEnabled(enabled: Boolean) { countryAdsEnabled = enabled }
+
     var adminSessionActive by mutableStateOf(false)
         private set
     var adminAdsEnabled by mutableStateOf(true)
         private set
 
     val adsEnabled: Boolean
-        get() = !adminSessionActive || adminAdsEnabled
+        get() = countryAdsEnabled && (!adminSessionActive || adminAdsEnabled)
 
     fun beginSession() {
         adminSessionActive = false
