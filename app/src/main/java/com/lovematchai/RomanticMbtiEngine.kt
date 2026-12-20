@@ -13,7 +13,8 @@ data class MbtiAxisResult(
     val leftCode: Char,
     val rightCode: Char,
     val rightPercent: Int,
-    val preference: Char
+    val preference: Char,
+    val answeredCount: Int = 0
 )
 
 data class MbtiTypeMatch(
@@ -76,15 +77,22 @@ object RomanticMbtiEngine {
     ): MbtiResult {
         val axes = axisDefinitions.map { (label, left, right) ->
             val axisCode = when (left) { 'I' -> "EI"; 'S' -> "SN"; 'T' -> "TF"; else -> "JP" }
+            // Ignore missing and out-of-range values; invalid input must not become evidence.
             val values = selectedQuestions.filter { it.axis == axisCode }
-                .mapNotNull { q -> answers[q.id]?.coerceIn(1,5) }
+                .mapNotNull { q -> answers[q.id]?.takeIf { it in 1..5 } }
             val average = if (values.isEmpty()) 3.0 else values.average()
             val percent = ((average - 1.0) * 25).toInt().coerceIn(0,100)
-            val preference = if (percent >= 50) right else left
-            MbtiAxisResult(label,left,right,percent,preference)
+            val preference = if (percent > 50) right else left
+            MbtiAxisResult(label,left,right,percent,preference,values.size)
         }
-        val answeredCount = selectedQuestions.count { answers.containsKey(it.id) }
-        return MbtiResult(axes.joinToString("") { it.preference.toString() }, axes, answeredCount)
+        val answeredCount = selectedQuestions.count { question ->
+            answers[question.id]?.let { it in 1..5 } == true
+        }
+        // Four valid answers per axis are required before assigning a letter.
+        val type = axes.joinToString("") { axis ->
+            if (axis.answeredCount < 4) '?' else axis.preference.toString()
+        }
+        return MbtiResult(type, axes, answeredCount)
     }
 
     /**
@@ -93,6 +101,8 @@ object RomanticMbtiEngine {
      * not probabilities, diagnostic accuracy, or population norms.
      */
     fun topThreeTypes(result: MbtiResult): List<MbtiTypeMatch> {
+        // Do not rank 16 types from neutral fallback values on unanswered axes.
+        if (result.axes.any { it.answeredCount < 4 }) return emptyList()
         val codes = listOf('I','E').flatMap { e ->
             listOf('S','N').flatMap { s ->
                 listOf('T','F').flatMap { t ->
