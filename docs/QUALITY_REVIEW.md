@@ -34,6 +34,7 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Restore the checkpoint before writing state back, preventing the initial empty UI state from overwriting saved progress.
 - Rebuild the report from locally retained answers when the user returns.
 - Encrypt the local checkpoint with an AES-256-GCM key protected by Android Keystore.
+- Perform checkpoint reads, encryption, and writes on the IO dispatcher to avoid blocking the Compose main thread.
 - Show a concise in-app notice when an interrupted assessment or completed report has been restored.
 - Keep this feature strictly on-device. Do not send answers or full reports to Supabase.
 - Keep cloud backup separate and available only through the existing verified paid-entitlement path.
@@ -52,6 +53,7 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - [x] Initial local-recovery implementation passed relationship-engine tests and debug APK build.
 - [x] Added an in-app restoration notice for resumed assessments and restored reports.
 - [x] Added AES-256-GCM encryption for the local checkpoint using Android Keystore.
-- [ ] Automated build and tests for the latest UX and encryption changes.
+- [x] Moved encrypted checkpoint reads and writes off the main thread.
+- [ ] Automated build and tests for the latest UX, encryption, and IO-dispatcher changes.
 - [ ] Manual device lifecycle, Keystore, and account-switch verification.
 - [ ] Re-score all five reviewers after verification.
