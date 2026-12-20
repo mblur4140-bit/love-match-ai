@@ -53,4 +53,21 @@ class ProfessionalRelationshipReportEngineTest {
             ProfessionalRelationshipReportEngine.create(compatibility, wrongContext, wrongContext)
         }.isFailure)
     }
+    @Test
+    fun createsPairedLoveDnaReportForEachRelationshipContext() {
+        val questions = LoveDnaEngine.questionsForDepth(2)
+        val first = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 2) })
+        val second = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 4) })
+        RelationshipContext.values().forEach { context ->
+            val compatibility = RelationshipCompatibilityEngine.analyze(first, second, context)
+            val coach = RelationshipCoachEngine.create(first, second)
+            val report = ProfessionalRelationshipReportEngine.create(compatibility, first, second, coach)
+            assertEquals(context, report.context)
+            assertTrue(report.sections.isNotEmpty())
+            assertTrue(report.sections.all { it.evidence.contains("첫 번째 응답 경향") })
+            assertTrue(report.weeklyPractice.isNotEmpty())
+            assertTrue(report.limitations.contains("숨은 의도"))
+        }
+    }
+
 }
