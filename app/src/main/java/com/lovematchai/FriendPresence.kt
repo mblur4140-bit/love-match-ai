@@ -103,21 +103,25 @@ internal fun FriendPresenceMonitor(
         var lastHeartbeat = 0L
         try {
             while (isActive) {
-                val now = SystemClock.elapsedRealtime()
-                if (now - lastHeartbeat >= 30_000L) {
-                    FriendPresenceApi.setOnline(connection, true)
-                    lastHeartbeat = now
-                }
-                val current = FriendPresenceApi.friends(connection)
-                val old = previous
-                if (old != null) {
-                    current.filter { it.online && old[it.id] == false }.forEach { friend ->
-                        if (queue.size < 10 && friend.nickname !in queue && friend.nickname != visibleName) {
-                            queue.add(friend.nickname)
+                try {
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastHeartbeat >= 30_000L) {
+                        FriendPresenceApi.setOnline(connection, true)
+                        lastHeartbeat = now
+                    }
+                    val current = FriendPresenceApi.friends(connection)
+                    val old = previous
+                    if (old != null) {
+                        current.filter { it.online && old[it.id] == false }.forEach { friend ->
+                            if (queue.size < 10 && friend.nickname !in queue && friend.nickname != visibleName) {
+                                queue.add(friend.nickname)
+                            }
                         }
                     }
+                    previous = current.associate { it.id to it.online }
+                } catch (_: Exception) {
+                    // Keep polling after a temporary timeout or network interruption.
                 }
-                previous = current.associate { it.id to it.online }
                 delay(15_000)
             }
         } catch (_: Exception) {
