@@ -353,3 +353,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 
 
 - CI correction: the first profile-key implementation attempted to call the file-private `SupabaseAuth` object from `MainActivity.kt`, and CI correctly rejected the visibility violation. Replaced that cross-file call with local JWT subject extraction using Android's URL-safe Base64 decoder and JSON parsing. The raw subject remains transient and only its SHA-256-derived prefix is used in preference keys. Corrective source commit: `972a1d3`. The corrected source still requires a fresh CI result.
+
+
+## In-flight note-send account-switch callback guard
+
+- Finding: a note or reply request already sent with account A's valid session may complete after the UI switches to account B. The server correctly attributes the request to A, but the old coroutine could still update the currently visible UI with A's success, wallet, or inbox state.
+- Change: both the new-note composer and reply dialog capture the request's account token. They compare it with the latest active account token after the network call and stop account-specific UI updates if the account changed. The server request remains authenticated with the original token and is not silently reissued as the new account.
+- Idempotency: the existing server `send_note` RPC enforces uniqueness on sender ID plus idempotency key and returns the original note on retry, preventing a repeated request from charging twice. Rewarded-ad SSV also uses unique transaction IDs and replay checks.
+- Verification: source commits `da952af` (reply) and `e24d6b5` (new-note composer). CI and manual A→B in-flight send testing are pending.
