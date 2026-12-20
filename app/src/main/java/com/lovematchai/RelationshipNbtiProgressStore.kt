@@ -169,3 +169,23 @@ internal object RelationshipNbtiProgressStore {
         preferences(context).edit().remove(storageKey).commit()
     }
 }
+
+/** Returns the number of consecutively completed levels (1-based completion count). */
+internal fun completedRelationshipNbtiLevels(
+    progressByLevel: Map<Int, RelationshipNbtiProgressStore.Progress>,
+    expectedQuestionCount: (Int) -> Int
+): Int {
+    val completed = progressByLevel.filter { (level, progress) ->
+        val ids = progress.questionIds
+        level in 0..2 &&
+            ids.size == expectedQuestionCount(level) &&
+            ids.distinct().size == ids.size &&
+            progress.answers.size == ids.size &&
+            progress.answers.keys.all { it in ids } &&
+            progress.answers.values.all { it in 1..5 } &&
+            progress.showResult
+    }.keys
+    var count = 0
+    while (count in completed) count++
+    return count
+}
