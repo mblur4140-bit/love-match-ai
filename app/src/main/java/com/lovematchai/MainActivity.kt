@@ -69,6 +69,7 @@ private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
 private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
+private val ProfileSeekingRomanticKey = stringPreferencesKey("seeking_romantic")
 
 
 private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri {
@@ -1672,10 +1673,11 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         selectedInterests = saved[ProfileInterestsKey]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
+        if (saved[ProfileSeekingRomanticKey] != null) onSeekingRomanticChange(saved[ProfileSeekingRomanticKey] == "true")
         profileLoaded = true
     }
 
-    LaunchedEffect(profileLoaded, displayName, introduction, avatarGender, avatarStyle, photoUri, selectedInterests, profileVisibility) {
+    LaunchedEffect(profileLoaded, displayName, introduction, avatarGender, avatarStyle, photoUri, selectedInterests, profileVisibility, seekingRomantic) {
         if (profileLoaded) {
             context.profileDataStore.edit { saved ->
                 saved[ProfileNameKey] = displayName
@@ -1685,6 +1687,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 if (photoUri == null) saved.remove(ProfilePhotoUriKey) else saved[ProfilePhotoUriKey] = photoUri!!
                 saved[ProfileInterestsKey] = selectedInterests.joinToString("|")
                 saved[ProfileVisibilityKey] = profileVisibility
+                saved[ProfileSeekingRomanticKey] = seekingRomantic.toString()
             }
         }
     }
@@ -1725,11 +1728,12 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 visibility = profileVisibility,
                 minimumMatch = minimumMatch,
                 allowMessages = receiveMessages,
+                seekingRomantic = seekingRomantic,
                 photoUri = photoUri,
                 avatarGender = avatarGender,
                 avatarStyle = avatarStyle,
                 context = context,
-                onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedGender, savedStyle ->
+                onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedSeekingRomantic, savedGender, savedStyle ->
                     displayName = name
                     introduction = intro
                     selectedInterests = interests
@@ -1738,9 +1742,28 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     profileVisibility = visibility
                     onMinimumMatchChange(threshold)
                     onReceiveMessagesChange(allowMessages)
+                    onSeekingRomanticChange(savedSeekingRomantic)
                 }
             )
             CloudReferralCard(connection)
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4F7))) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("연인 찾기", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(
+                            if (seekingRomantic) "연애 상대 추천과 회원 탐색에 프로필이 노출될 수 있어요."
+                            else "연애 상대 추천과 회원 탐색에 노출되지 않아요. 관계 분석 기능은 계속 이용할 수 있어요.",
+                            color = LoveUi.MutedSoft, fontSize = 11.sp, lineHeight = 17.sp
+                        )
+                    }
+                    Switch(checked = seekingRomantic, onCheckedChange = onSeekingRomanticChange)
+                }
+                Text(
+                    "현재 상태: ${if (seekingRomantic) "연인 찾기 사용 중" else "연인 찾기 꺼짐"} · 변경 후 서버에 저장하기를 눌러 주세요.",
+                    modifier = Modifier.padding(start = 15.dp, end = 15.dp, bottom = 13.dp),
+                    color = Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold
+                )
+            }
             Text("프로필 공개 범위", fontWeight = FontWeight.Bold)
             Text("공개 대상을 직접 선택하세요. 높은 궁합 회원만 선택하면 아래에서 설정한 최소 유사도 기준을 충족하는 회원에게만 프로필을 노출하는 방식입니다.", color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 18.sp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
