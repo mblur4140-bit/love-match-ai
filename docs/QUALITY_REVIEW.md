@@ -138,3 +138,13 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
   6. Do not merge purchases, paid entitlements, age-verification data, blocks/reports, or security-sensitive account state automatically; each needs an explicit server-side policy.
 - Current limitation: duplicate-email migration remains unsupported. The safest behavior is to preserve the active guest session and clearly explain the limitation.
 - Verification: automated build/test for commit `696e6ef` pending; live duplicate-email behavior and device tests remain pending.
+
+
+## 2026-12-20 · Account-switch and sign-out isolation review
+
+- Found a state-isolation edge case during source review: pending guest email-upgrade UI state could remain in Compose memory after a sign-out and a different account sign-in, even though the persisted pending owner ID was cleared.
+- Fixed `storeSession`: when the incoming JWT subject differs from the pending guest owner UUID, clear the pending email, owner UUID, dialog inputs, and open dialog in memory as well as DataStore.
+- Fixed `signOut`: clear the pending conversion email/owner keys and their in-memory UI state together with the active access/refresh tokens. This prevents a later account from seeing or acting on the previous guest's pending conversion flow.
+- Reset the one-session completion flag when a new session is stored or the current session signs out.
+- Scope: this isolates pending conversion UI metadata. It does not erase encrypted local assessment files, migrate guest data, or guarantee recovery after guest sign-out; the guest disclosure still warns that records may become inaccessible after sign-out/new guest session.
+- Validation: source-level review completed; automated CI for the new commit pending. Manual multi-account/device testing remains required.
