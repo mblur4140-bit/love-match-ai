@@ -20,6 +20,38 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
+    fun observerChoicesAreDerivedFromEachQuestionSpecificLeftAndRightLabels() {
+        GuessRelationship.values().forEach { relationship ->
+            val sourceContext = when (relationship) {
+                GuessRelationship.CRUSH, GuessRelationship.ROMANTIC -> RelationshipContext.ROMANTIC
+                GuessRelationship.FRIEND -> RelationshipContext.FRIENDSHIP
+                GuessRelationship.WORKPLACE -> RelationshipContext.WORKPLACE
+                GuessRelationship.FAMILY -> RelationshipContext.FAMILY
+            }
+            val sourceById = RelationshipNbtiQuestionBank.questionsFor(sourceContext).associateBy { it.id }
+            GuessOtherNbtiEngine.questionsFor(relationship).forEach { question ->
+                val sourceId = question.id.substringAfterLast("_")
+                val source = sourceById.getValue(sourceId)
+                assertTrue(question.options[0].contains(source.leftLabel))
+                assertTrue(question.options[1].contains(source.leftLabel))
+                assertTrue(question.options[2].contains(source.rightLabel))
+                assertTrue(question.options[3].contains(source.rightLabel))
+            }
+        }
+    }
+
+    @Test
+    fun observerPromptsDoNotCreateMixedFirstAndThirdPersonSubjects() {
+        GuessRelationship.values().forEach { relationship ->
+            GuessOtherNbtiEngine.questionsFor(relationship).forEach { question ->
+                assertFalse(question.prompt.contains("그 사람은 내가"))
+                assertFalse(question.prompt.contains("그 사람의 내"))
+                assertFalse(question.prompt.contains("그 사람은 나의"))
+            }
+        }
+    }
+
+    @Test
     fun threeLevelsContainSixteenThirtyTwoAndFortyEightQuestions() {
         assertEquals(16, GuessOtherNbtiEngine.questionsForLevel(0))
         assertEquals(32, GuessOtherNbtiEngine.questionsForLevel(1))
