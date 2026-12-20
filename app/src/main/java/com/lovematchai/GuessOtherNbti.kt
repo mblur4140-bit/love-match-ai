@@ -100,9 +100,9 @@ object GuessOtherNbtiEngine {
         questionsByRelationship.getValue(context)
 
     fun questionsForLevel(level: Int): Int = when (level) {
-        0 -> 8
-        1 -> 16
-        2 -> 24
+        0 -> 16
+        1 -> 32
+        2 -> 48
         else -> throw IllegalArgumentException("상대방 NBTI 단계는 0, 1, 2만 선택할 수 있습니다.")
     }
 
@@ -292,7 +292,7 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                     }
                     Text(appText("검사 단계"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("LEVEL 1 · 8문항", "LEVEL 2 · 16문항", "LEVEL 3 · 24문항").forEachIndexed { index, label ->
+                        listOf("LEVEL 1 · 16문항", "LEVEL 2 · 32문항", "LEVEL 3 · 48문항").forEachIndexed { index, label ->
                             FilterChip(
                                 selected = selectedLevel == index,
                                 onClick = { selectedLevel = index },
