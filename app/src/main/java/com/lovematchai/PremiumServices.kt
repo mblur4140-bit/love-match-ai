@@ -322,6 +322,8 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                                     Text(benefit, color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
                                 }
                             }
+                            if (salesReady && spec.key == "conversation_coach") OfflineConversationCoachPanel()
+                            if (salesReady && spec.key == "relationship_coach") OfflineRelationshipGrowthPanel()
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(
