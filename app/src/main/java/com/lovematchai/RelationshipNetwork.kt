@@ -1,0 +1,361 @@
+package com.lovematchai
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private data class NetworkConnection(
+    val id: String, val peerId: String, val nickname: String,
+    val requesterType: String, val recipientType: String,
+    val status: String, val iAmRequester: Boolean
+)
+private data class NetworkShare(
+    val id: String, val nickname: String, val context: String,
+    val summary: JSONObject, val status: String, val iAmOwner: Boolean
+)
+private data class NetworkGrowthEntry(
+    val id: String, val title: String, val body: String,
+    val context: String, val status: String, val iAmOwner: Boolean
+)
+
+private object RelationshipNetworkApi {
+    private suspend fun rpc(c: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
+        withContext(Dispatchers.IO) {
+            val http = (URL(c.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 15000
+                doOutput = true
+                setRequestProperty("apikey", c.anonKey)
+                setRequestProperty("Authorization", "Bearer ${c.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+            }
+            try {
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("관계망 서버 오류 ($code): " + response.take(180))
+                response
+            } finally { http.disconnect() }
+        }
+
+    private fun scalar(raw: String): String =
+        runCatching { org.json.JSONTokener(raw).nextValue()?.toString().orEmpty() }.getOrDefault(raw.trim().trim('"'))
+
+    suspend fun inviteCode(c: SupabaseConnection): String = scalar(rpc(c, "get_my_relationship_invite_code"))
+    suspend fun request(c: SupabaseConnection, code: String, type: String) {
+        rpc(c, "create_relationship_request", JSONObject().put("p_invite_code", code).put("p_relationship_type", type))
+    }
+    suspend fun respondConnection(c: SupabaseConnection, id: String, accept: Boolean, type: String = "friend") {
+        rpc(c, "respond_relationship_request", JSONObject().put("p_connection_id", id)
+            .put("p_accept", accept).put("p_relationship_type", type))
+    }
+    suspend fun connections(c: SupabaseConnection): List<NetworkConnection> {
+        val rows = JSONArray(rpc(c, "list_my_relationship_connections"))
+        return (0 until rows.length()).mapNotNull { i ->
+            rows.optJSONObject(i)?.let { o ->
+                NetworkConnection(o.optString("connection_id"), o.optString("peer_id"), o.optString("peer_nickname"),
+                    o.optString("requester_relationship_type"), o.optString("recipient_relationship_type"),
+                    o.optString("status"), o.optBoolean("i_am_requester"))
+            }
+        }
+    }
+    suspend fun shareResult(c: SupabaseConnection, connectionId: String, report: LoveDnaReport) {
+        val dimensions = JSONArray()
+        report.dimensions.forEach { d ->
+            dimensions.put(JSONObject().put("dimension", d.dimension.title)
+                .put("tendency", d.tendency).put("percent", d.rightPercent).put("insight", d.insight.take(350)))
+        }
+        val summary = JSONObject().put("report_title", "CORE DNA")
+            .put("completion_percent", report.completionPercent)
+            .put("dimensions", dimensions)
+            .put("notice", "사용자가 직접 공유한 검사 요약입니다. 진단이나 고정된 성격 판정이 아닙니다.")
+        rpc(c, "create_relationship_result_share", JSONObject().put("p_connection_id", connectionId)
+            .put("p_assessment_context", "core").put("p_result_summary", summary))
+    }
+    suspend fun shares(c: SupabaseConnection): List<NetworkShare> {
+        val rows = JSONArray(rpc(c, "list_my_relationship_result_shares"))
+        return (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i)?.let { o ->
+            NetworkShare(o.optString("share_id"), o.optString("peer_nickname"), o.optString("assessment_context"),
+                o.optJSONObject("result_summary") ?: JSONObject(), o.optString("status"), o.optBoolean("i_am_owner"))
+        } }
+    }
+    suspend fun respondShare(c: SupabaseConnection, id: String, accept: Boolean) {
+        rpc(c, "respond_relationship_result_share", JSONObject().put("p_share_id", id).put("p_accept", accept))
+    }
+    suspend fun addGrowth(c: SupabaseConnection, connectionId: String?, context: String, title: String, body: String, share: Boolean) {
+        rpc(c, "create_relationship_growth_entry", JSONObject()
+            .put("p_connection_id", connectionId ?: JSONObject.NULL)
+            .put("p_relationship_context", context).put("p_title", title).put("p_body", body)
+            .put("p_share", share))
+    }
+    suspend fun growth(c: SupabaseConnection): List<NetworkGrowthEntry> {
+        val rows = JSONArray(rpc(c, "list_my_relationship_growth_entries"))
+        return (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i)?.let { o ->
+            NetworkGrowthEntry(o.optString("entry_id"), o.optString("title"), o.optString("body"),
+                o.optString("relationship_context"), o.optString("share_status"), o.optBoolean("i_am_owner"))
+        } }
+    }
+    suspend fun respondGrowth(c: SupabaseConnection, id: String, accept: Boolean) {
+        rpc(c, "respond_relationship_growth_share", JSONObject().put("p_entry_id", id).put("p_accept", accept))
+    }
+}
+
+private fun relationshipLabel(type: String): String = when (type) {
+    "romantic" -> "연인"
+    "friend" -> "친구"
+    "family" -> "가족"
+    "coworker" -> "직장 동료"
+    else -> "관계"
+}
+
+@Composable
+internal fun RelationshipNetworkPanel(connection: SupabaseConnection, selfReport: LoveDnaReport?) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var inviteCode by remember { mutableStateOf("") }
+    var inputCode by remember { mutableStateOf("") }
+    var requestType by remember { mutableStateOf("friend") }
+    var connections by remember { mutableStateOf<List<NetworkConnection>>(emptyList()) }
+    var shares by remember { mutableStateOf<List<NetworkShare>>(emptyList()) }
+    var growthEntries by remember { mutableStateOf<List<NetworkGrowthEntry>>(emptyList()) }
+    var selectedConnection by remember { mutableStateOf("") }
+    var growthContext by remember { mutableStateOf("friend") }
+    var growthTitle by remember { mutableStateOf("") }
+    var growthBody by remember { mutableStateOf("") }
+    var shareGrowth by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("초대 코드로 서로 연결하고, 동의한 정보만 함께 살펴볼 수 있어요.") }
+
+    suspend fun refresh() {
+        inviteCode = RelationshipNetworkApi.inviteCode(connection)
+        connections = RelationshipNetworkApi.connections(connection)
+        shares = RelationshipNetworkApi.shares(connection)
+        growthEntries = RelationshipNetworkApi.growth(connection)
+        if (selectedConnection !in connections.filter { it.status == "accepted" }.map { it.id }) {
+            selectedConnection = connections.firstOrNull { it.status == "accepted" }?.id.orEmpty()
+        }
+    }
+    LaunchedEffect(connection.accessToken) {
+        busy = true
+        try { refresh() } catch (e: Exception) { message = e.message ?: "관계망을 불러오지 못했어요." }
+        finally { busy = false }
+    }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7F3FF))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("나의 관계망", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("연인뿐 아니라 친구·가족·직장 동료와 연결하고, 서로 허락한 검사 결과와 성장 기록만 함께 나눠요.",
+                    fontSize = 11.sp, lineHeight = 17.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("내 초대 코드", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Spacer(Modifier.width(9.dp))
+                    Text(inviteCode.ifBlank { "불러오는 중" }, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
+                        color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = {
+                        if (inviteCode.isNotBlank()) {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 초대 코드", inviteCode))
+                            message = "초대 코드를 복사했어요."
+                        }
+                    }, enabled = inviteCode.isNotBlank()) { Text("복사") }
+                }
+                OutlinedTextField(value = inputCode, onValueChange = { inputCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(10) },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("상대방 초대 코드") }, singleLine = true)
+                Text("어떤 관계인가요?", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    listOf("friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "romantic" to "연인").forEach { (key,label) ->
+                        FilterChip(selected = requestType == key, onClick = { requestType = key }, label = { Text(label, fontSize = 10.sp) })
+                    }
+                }
+                Button(onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            RelationshipNetworkApi.request(connection, inputCode, requestType)
+                            inputCode = ""
+                            refresh()
+                            message = "연결 요청을 보냈어요. 상대방이 수락하면 관계망에 연결됩니다."
+                        } catch (e: Exception) { message = e.message ?: "연결 요청을 보내지 못했어요." }
+                        finally { busy = false }
+                    }
+                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inputCode.length >= 8) { Text("관계 연결 요청 보내기") }
+            }
+        }
+
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("연결된 사람", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { scope.launch { runCatching { refresh() }.onFailure { message = it.message ?: "새로고침 실패" } } }) { Text("새로고침") }
+                }
+                if (connections.isEmpty()) Text("아직 연결된 사람이 없어요. 초대 코드를 나누어 첫 관계망을 만들어 보세요.", fontSize = 11.sp)
+                connections.forEach { item ->
+                    val incoming = item.status == "pending" && !item.iAmRequester
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(item.nickname.ifBlank { "회원" }, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(if (item.status == "accepted") relationshipLabel(if (item.iAmRequester) item.requesterType else item.recipientType)
+                                else if (incoming) "연결 요청을 보냈어요" else "상대방의 수락을 기다리고 있어요",
+                                fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                        }
+                        if (incoming) {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try { RelationshipNetworkApi.respondConnection(connection, item.id, true, "friend"); refresh(); message = "관계 연결이 완료됐어요." }
+                                    catch (e: Exception) { message = e.message ?: "요청을 수락하지 못했어요." }
+                                    finally { busy = false }
+                                }
+                            }, enabled = !busy) { Text("수락") }
+                            TextButton(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try { RelationshipNetworkApi.respondConnection(connection, item.id, false); refresh(); message = "요청을 거절했어요." }
+                                    catch (e: Exception) { message = e.message ?: "요청을 처리하지 못했어요." }
+                                    finally { busy = false }
+                                }
+                            }, enabled = !busy) { Text("거절") }
+                        } else if (item.status == "accepted") {
+                            Text("연결됨", color = androidx.compose.ui.graphics.Color(0xFF548A73), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    HorizontalDivider()
+                }
+            }
+        }
+
+        if (selfReport != null) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF5F8))) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("검사 결과 함께 보기", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    Text("내 CORE DNA 요약을 선택한 상대에게 공유 요청할 수 있어요. 상대가 수락하기 전에는 결과 내용이 공개되지 않아요.",
+                        fontSize = 11.sp, lineHeight = 17.sp)
+                    val accepted = connections.filter { it.status == "accepted" }
+                    if (accepted.isEmpty()) Text("먼저 서로 관계 연결을 완료해 주세요.", fontSize = 11.sp)
+                    else {
+                        accepted.forEach { item ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = selectedConnection == item.id, onClick = { selectedConnection = item.id })
+                                Text(item.nickname + " · " + relationshipLabel(if (item.iAmRequester) item.requesterType else item.recipientType), fontSize = 11.sp)
+                            }
+                        }
+                        Button(onClick = {
+                            scope.launch {
+                                busy = true
+                                try { RelationshipNetworkApi.shareResult(connection, selectedConnection, selfReport); refresh(); message = "검사 결과 공유 요청을 보냈어요." }
+                                catch (e: Exception) { message = e.message ?: "검사 결과를 공유하지 못했어요." }
+                                finally { busy = false }
+                            }
+                        }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("CORE DNA 결과 공유 요청") }
+                    }
+                }
+            }
+        }
+
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("관계 성장 기록", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                Text("작은 변화와 대화의 순간을 기록해 보세요. 기본은 나만 볼 수 있는 비공개 기록입니다.",
+                    fontSize = 11.sp, lineHeight = 17.sp)
+                OutlinedTextField(value = growthTitle, onValueChange = { growthTitle = it.take(80) },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("기록 제목") }, singleLine = true)
+                OutlinedTextField(value = growthBody, onValueChange = { growthBody = it.take(2000) },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("오늘의 변화나 느낀 점") }, minLines = 3, maxLines = 5)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = shareGrowth, onCheckedChange = { shareGrowth = it })
+                    Text("연결된 상대에게 공유 요청하기", fontSize = 11.sp)
+                }
+                if (shareGrowth) {
+                    Text("공유 대상: " + (connections.firstOrNull { it.id == selectedConnection }?.nickname ?: "위에서 연결된 상대를 선택하세요."),
+                        fontSize = 10.sp)
+                    Text("공유는 상대방이 수락해야 공개됩니다.", fontSize = 10.sp)
+                }
+                Button(onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            RelationshipNetworkApi.addGrowth(connection, if (shareGrowth) selectedConnection.takeIf { it.isNotBlank() } else null,
+                                growthContext, growthTitle, growthBody, shareGrowth)
+                            growthTitle = ""; growthBody = ""; shareGrowth = false
+                            refresh(); message = if (shareGrowth) "성장 기록 공유 요청을 보냈어요." else "비공개 성장 기록을 저장했어요."
+                        } catch (e: Exception) { message = e.message ?: "성장 기록을 저장하지 못했어요." }
+                        finally { busy = false }
+                    }
+                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && growthTitle.isNotBlank() && growthBody.isNotBlank() &&
+                    (!shareGrowth || selectedConnection.isNotBlank())) { Text(if (shareGrowth) "기록 저장 및 공유 요청" else "나만의 성장 기록 저장") }
+            }
+        }
+
+        if (shares.isNotEmpty()) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("검사 결과 공유 내역", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    shares.forEach { item ->
+                        Text(item.nickname + " · " + item.context.uppercase() + " · " + when(item.status) {
+                            "pending" -> if (item.iAmOwner) "상대 수락 대기" else "공유 요청 도착"
+                            "accepted" -> "서로 동의함"
+                            else -> item.status
+                        }, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        if (!item.iAmOwner && item.status == "pending") {
+                            Row {
+                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("결과 보기 동의") }
+                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondShare(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("거절") }
+                            }
+                        } else if (item.status == "accepted") {
+                            Text("공유된 요약: " + item.summary.optJSONArray("dimensions")?.length().toString() + "개 분석 영역", fontSize = 10.sp)
+                        }
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+
+        if (growthEntries.isNotEmpty()) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("성장 기록 타임라인", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    growthEntries.forEach { item ->
+                        Text(item.title, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(if (item.body.isBlank()) "상대방의 공유 수락을 기다리는 중입니다." else item.body, fontSize = 11.sp)
+                        Text(when(item.status) { "private" -> "나만 보기"; "pending" -> if (item.iAmOwner) "공유 수락 대기" else "공유 요청 도착"; "accepted" -> "함께 보는 기록"; else -> item.status },
+                            fontSize = 10.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                        if (!item.iAmOwner && item.status == "pending") {
+                            Row {
+                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("공유 수락") }
+                                TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,false); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text("거절") }
+                            }
+                        }
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+        Text(message, color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+    }
+}
