@@ -216,12 +216,16 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun relationshipNbtiQuestionPoolsNeverRepeatAfterExhaustion() {
+    fun relationshipNbtiQuestionPoolsRefillFromPreviouslySeenQuestionsAfterExhaustion() {
         RelationshipContext.values().forEach { context ->
             val allIds = RelationshipNbtiQuestionBank.questionsFor(context).map { it.id }.toSet()
-            assertTrue(runCatching {
-                RelationshipNbtiQuestionBank.selectFresh(context, 0, allIds, kotlin.random.Random(9))
-            }.isFailure)
+            val retake = RelationshipNbtiQuestionBank.selectFresh(context, 0, allIds, kotlin.random.Random(9))
+            assertEquals(16, retake.size)
+            assertEquals(16, retake.map { it.id }.distinct().size)
+            assertTrue(retake.all { it.id in allIds })
+            listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                assertEquals(4, retake.count { it.axis == axis })
+            }
         }
     }
 
@@ -353,7 +357,7 @@ class RelationshipEngineTest {
     }
 
     @Test
-    fun relationshipNbtiQuestionPoolsSupportThreeFullLevelProgressionsPerContext() {
+    fun relationshipNbtiQuestionPoolsSupportRepeatedLevelRunsAfterFreshPoolExhaustion() {
         RelationshipContext.values().forEach { context ->
             val pool = RelationshipNbtiQuestionBank.questionsFor(context)
             var seen = emptySet<String>()
@@ -362,7 +366,10 @@ class RelationshipEngineTest {
                     context, 1, seen, kotlin.random.Random(800 + runIndex)
                 )
                 assertEquals(48, selected.size)
-                assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
+                assertEquals(48, selected.map { it.id }.distinct().size)
+                if (runIndex < 4) {
+                    assertTrue(seen.intersect(selected.map { it.id }.toSet()).isEmpty())
+                }
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
                     assertEquals(12, selected.count { it.axis == axis })
                 }
@@ -370,9 +377,10 @@ class RelationshipEngineTest {
             }
             assertEquals(192, seen.size)
             assertEquals(192, pool.size)
-            assertTrue(runCatching {
-                RelationshipNbtiQuestionBank.selectFresh(context, 1, seen, kotlin.random.Random(804))
-            }.isFailure)
+            val retake = RelationshipNbtiQuestionBank.selectFresh(context, 1, seen, kotlin.random.Random(804))
+            assertEquals(48, retake.size)
+            assertEquals(48, retake.map { it.id }.distinct().size)
+            assertTrue(retake.all { it.id in seen })
         }
     }
 
