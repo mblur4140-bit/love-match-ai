@@ -8,12 +8,12 @@ import kotlin.random.Random
 
 class GuessOtherNbtiEngineTest {
     @Test
-    fun everyRelationshipHasThirtyTwoObserverQuestionsBalancedAcrossAxes() {
+    fun everyRelationshipHasSixtyFourObserverQuestionsBalancedAcrossAxes() {
         GuessRelationship.values().forEach { relationship ->
             val questions = GuessOtherNbtiEngine.questionsFor(relationship)
-            assertEquals(32, questions.size)
-            assertEquals(32, questions.map { it.id }.distinct().size)
-            assertEquals(32, questions.map { it.prompt }.distinct().size)
+            assertEquals(64, questions.size)
+            assertEquals(64, questions.map { it.id }.distinct().size)
+            assertEquals(64, questions.map { it.prompt }.distinct().size)
             assertTrue((0..3).all { axis -> questions.count { it.axis == axis } == 8 })
             assertTrue(questions.all { it.options.size == 4 })
         }
@@ -75,7 +75,7 @@ class GuessOtherNbtiEngineTest {
     }
 
     @Test
-    fun consecutiveLevelsPreferUnseenQuestionsUntilTheThirtyTwoItemPoolIsUsed() {
+    fun consecutiveLevelsPreferUnseenQuestionsWithinTheSixtyFourItemPool() {
         val context = GuessRelationship.FRIEND
         val first = GuessOtherNbtiEngine.selectQuestions(context, 0, emptySet(), Random(1))
         val second = GuessOtherNbtiEngine.selectQuestions(context, 1, first.map { it.id }.toSet(), Random(2))
@@ -86,8 +86,8 @@ class GuessOtherNbtiEngineTest {
         assertEquals(16, second.size)
         assertEquals(24, third.size)
         assertTrue(first.map { it.id }.toSet().intersect(second.map { it.id }.toSet()).isEmpty())
-        assertEquals(16, seenAfterTwo.intersect(third.map { it.id }.toSet()).size)
-        assertEquals(32, (first + second + third).map { it.id }.distinct().size)
+        assertEquals(0, seenAfterTwo.intersect(third.map { it.id }.toSet()).size)
+        assertEquals(48, (first + second + third).map { it.id }.distinct().size)
     }
 
     @Test
