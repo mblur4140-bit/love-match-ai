@@ -280,8 +280,8 @@ class RelationshipEngineTest {
             val retake = RelationshipNbtiQuestionBank.selectFresh(
                 context, 2, seen, kotlin.random.Random(900)
             )
-            assertEquals(32, retake.size)
-            assertEquals(32, retake.map { it.id }.distinct().size)
+            assertEquals(48, retake.size)
+            assertEquals(48, retake.map { it.id }.distinct().size)
             assertTrue(retake.all { it.id in seen })
             listOf("EI", "SN", "TF", "JP").forEach { axis ->
                 assertEquals(12, retake.count { it.axis == axis })
@@ -464,8 +464,8 @@ class RelationshipEngineTest {
         }
         assertEquals(384, seen.size)
         val retake = AssessmentQuestionRotation.select(2, seen, kotlin.random.Random(704))
-        assertEquals(48, retake.size)
-        assertEquals(48, retake.map { it.id }.distinct().size)
+        assertEquals(128, retake.size)
+        assertEquals(128, retake.map { it.id }.distinct().size)
         assertTrue(retake.all { it.id in seen })
         LoveDnaEngine.dimensions.forEach { dimension ->
             assertEquals(8, retake.count { it.dimensionId == dimension.id })
@@ -497,8 +497,8 @@ class RelationshipEngineTest {
             assertEquals(96, seen.size)
             assertEquals(96, pool.size)
             val retake = RelationshipNbtiQuestionBank.selectFresh(context, 1, seen, kotlin.random.Random(804))
-            assertEquals(48, retake.size)
-            assertEquals(48, retake.map { it.id }.distinct().size)
+            assertEquals(32, retake.size)
+            assertEquals(32, retake.map { it.id }.distinct().size)
             assertTrue(retake.all { it.id in seen })
         }
     }
