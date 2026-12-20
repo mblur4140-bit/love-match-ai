@@ -212,7 +212,7 @@ fun ProfessionalReportOverviewCard(
                                 loading = true
                                 try {
                                     memberId = ProfessionalReportUnlockApi.memberId(connection)
-                                    unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.context.name.lowercase())
+                                    unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)
                                     accessChecked = true
                                     message = if (unlocked) "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
                                         else "해제 기록이 확인되었습니다. 원할 때 심층 리포트를 열 수 있어요."
@@ -259,7 +259,7 @@ fun ProfessionalReportOverviewCard(
                                             for (attempt in 1..20) {
                                                 delay(1500)
                                                 runCatching {
-                                                    if (ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.context.name.lowercase())) {
+                                                    if (ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)) {
                                                         verified = true
                                                         unlocked = true
                                                     }
