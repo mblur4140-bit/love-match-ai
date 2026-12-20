@@ -6,8 +6,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,10 +77,13 @@ fun NoteComposerDialog(
 
     AlertDialog(
         onDismissRequest = { if (!sending) onDismiss() },
+        shape = RoundedCornerShape(28.dp),
+        containerColor = Color(0xFFFFF4DD),
+        tonalElevation = 10.dp,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(appText("마음을 전하는 편지"), style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface)
+                Text(appText("✉  마음을 전하는 편지"), style = MaterialTheme.typography.titleLarge,
+                    color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
                 Text(appText("${recipientNickname}님에게 · 천천히, 진심을 담아"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
