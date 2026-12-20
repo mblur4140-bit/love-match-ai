@@ -226,3 +226,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 - Kept the existing question controls, progress behavior, report content, and unlock behavior unchanged; this is a presentation-only consistency pass.
 - Source inspection confirms the five answer choices remain equal-weight flexible-width controls inside the question card. Actual narrow-device rendering still needs emulator/device verification.
 - Verification: latest earlier workflow for commit `4da5f35` passed relationship engine tests, debug APK build, and artifact upload. Workflow for the newest changes is pending; no claim of verification for this commit until its own CI passes.
+
+
+## 2026-12-20 · Compatibility and relationship comparison palette alignment
+
+- Replaced scattered one-off pastel, neutral, and text colors across the compatibility and relationship comparison screen with the shared `LoveUi` semantic tokens.
+- Kept compatibility calculations, similarity interpretation, consent wording, safety controls, navigation, and report content unchanged.
+- This is a presentation consistency pass; actual device-level narrow-screen visual review remains outstanding.
+- Verification: previous completed workflow on `729e2fa` passed; CI for the new source commit and following review-log commit is pending.
