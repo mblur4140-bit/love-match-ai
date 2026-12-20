@@ -191,13 +191,19 @@ internal fun RelationshipNetworkPanel(
     var shareGrowth by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("소중한 사람과 연결하고, 서로 허락한 내용만 함께 살펴보세요.") }
+    var activeAccountToken by remember { mutableStateOf(connection.accessToken) }
 
-    suspend fun refresh() {
-        inviteCode = RelationshipNetworkApi.inviteCode(connection)
-        connections = RelationshipNetworkApi.connections(connection)
-        shares = RelationshipNetworkApi.shares(connection)
-        growthEntries = RelationshipNetworkApi.growth(connection)
-        if (selectedConnection !in connections.filter { it.status == "accepted" }.map { it.id }) {
+    suspend fun refresh(requestAccountToken: String = connection.accessToken) {
+        val nextInviteCode = RelationshipNetworkApi.inviteCode(connection)
+        val nextConnections = RelationshipNetworkApi.connections(connection)
+        val nextShares = RelationshipNetworkApi.shares(connection)
+        val nextGrowthEntries = RelationshipNetworkApi.growth(connection)
+        if (activeAccountToken != requestAccountToken) return
+        inviteCode = nextInviteCode
+        connections = nextConnections
+        shares = nextShares
+        growthEntries = nextGrowthEntries
+        if (selectedConnection !in nextConnections.filter { it.status == "accepted" }.map { it.id }) {
             selectedConnection = ""
         }
     }
@@ -207,14 +213,44 @@ internal fun RelationshipNetworkPanel(
         RelationshipContext.FAMILY -> "family"
         RelationshipContext.WORKPLACE -> "coworker"
     }
-    LaunchedEffect(selectedConnection, snapshotContext) {
-        snapshots = if (selectedConnection.isBlank()) emptyList() else
-            runCatching { RelationshipNetworkApi.snapshots(connection, selectedConnection, snapshotContext) }.getOrDefault(emptyList())
+    LaunchedEffect(connection.accessToken, selectedConnection, snapshotContext) {
+        val requestAccountToken = connection.accessToken
+        snapshots = emptyList()
+        if (selectedConnection.isNotBlank() && activeAccountToken == requestAccountToken) {
+            val loaded = runCatching {
+                RelationshipNetworkApi.snapshots(connection, selectedConnection, snapshotContext)
+            }.getOrDefault(emptyList())
+            if (activeAccountToken == requestAccountToken && selectedConnection.isNotBlank()) {
+                snapshots = loaded
+            }
+        }
     }
     LaunchedEffect(connection.accessToken) {
+        activeAccountToken = connection.accessToken
+        inviteCode = ""
+        inputCode = ""
+        connections = emptyList()
+        shares = emptyList()
+        growthEntries = emptyList()
+        snapshots = emptyList()
+        selectedConnection = ""
+        growthTitle = ""
+        growthBody = ""
+        growthInsight = ""
+        growthAction = ""
+        shareGrowth = false
+        message = "관계망을 불러오고 있어요."
         busy = true
-        try { refresh() } catch (e: Exception) { message = e.message ?: "관계망을 불러오지 못했어요." }
-        finally { busy = false }
+        val requestAccountToken = connection.accessToken
+        try {
+            refresh(requestAccountToken)
+        } catch (e: Exception) {
+            if (activeAccountToken == requestAccountToken) {
+                message = e.message ?: "관계망을 불러오지 못했어요."
+            }
+        } finally {
+            if (activeAccountToken == requestAccountToken) busy = false
+        }
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
