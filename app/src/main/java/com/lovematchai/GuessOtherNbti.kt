@@ -318,6 +318,10 @@ fun GuessOtherNbtiScreen(connection: SupabaseConnection, modifier: Modifier = Mo
                         Text(appText("Q${current + 1}"), color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
                         Text(appText(question.prompt), color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         Text(
+                            appText("이 문항은 예/아니오로 답하는 질문이 아니에요. 아래 선택지에서 네 가지 성향 방향 중 실제로 반복 관찰한 모습에 더 가까운 쪽을 골라 주세요."),
+                            color = Color(0xFF9A7188), fontSize = 11.sp, lineHeight = 16.sp
+                        )
+                        Text(
                             appText("상대가 직접 말하지 않은 생각·감정·선호는 추측하지 마세요. 반복해서 직접 본 말이나 행동으로 판단하기 어렵다면 ‘잘 모르겠어요’를 선택해 주세요."),
                             color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 16.sp
                         )
