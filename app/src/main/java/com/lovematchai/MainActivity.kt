@@ -424,7 +424,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun LoveMatchApp(initialTab: Int = 0) {
-    AuthGate { signedInEmail, connection, onSignOut ->
+    AuthGate { signedInEmail, connection, onSignOut, onUpgrade ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 8)) }
         var isAdmin by remember { mutableStateOf(false) }
         var premiumAvailable by remember { mutableStateOf(false) }
@@ -454,6 +454,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(signedInEmail, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    if (signedInEmail == "게스트") {
+                        TextButton(onClick = onUpgrade) { Text(appText("회원 전환"), color = MaterialTheme.colorScheme.primary) }
+                    }
                     TextButton(onClick = onSignOut) { Text(appText("로그아웃"), color = MaterialTheme.colorScheme.primary) }
                 }
                 Scaffold(
