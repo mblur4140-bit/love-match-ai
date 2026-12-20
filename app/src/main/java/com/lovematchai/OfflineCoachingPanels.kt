@@ -42,7 +42,7 @@ internal fun OfflineConversationCoachPanel() {
     }
     Column(Modifier.fillMaxWidth().background(Color(0xFFFFF7FA), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text("오프라인 대화 코치", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-        Text("입력 내용은 이 기기에서 규칙 기반으로 분석하며 서버로 전송하거나 저장하지 않습니다. 상대를 알아볼 수 있는 개인정보는 입력하지 마세요.", fontSize = 10.sp, lineHeight = 15.sp)
+        Text("입력 내용과 결과는 현재 이 기기에 저장되며 서버로 전송되지 않습니다. 상대를 알아볼 수 있는 개인정보는 입력하지 마세요.", fontSize = 10.sp, lineHeight = 15.sp)
         Text("관계 유형", fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             RelationshipContext.values().forEach { item ->
@@ -116,7 +116,7 @@ internal fun OfflineRelationshipGrowthPanel() {
     }
     Column(Modifier.fillMaxWidth().background(Color(0xFFF5FAF4), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text("오프라인 관계 성장 플래너", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-        Text("관계 유형과 성장 목표에 따라 7일 또는 30일 실천 계획을 기기 안에서 생성합니다. 입력 내용은 전송·저장하지 않습니다.", fontSize = 10.sp)
+        Text("관계 유형과 성장 목표에 따라 7일 또는 30일 실천 계획을 기기 안에서 생성하고 저장합니다. 서버로 전송하지 않으며, 상대 개인정보는 입력하지 마세요.", fontSize = 10.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             RelationshipContext.values().forEach { item ->
                 FilterChip(selected = context == item, onClick = { context = item; plan = null }, label = { Text(item.label, fontSize = 10.sp) })
