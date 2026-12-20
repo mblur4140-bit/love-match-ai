@@ -227,16 +227,16 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = onBack) { Text("← 홈") }
+            OutlinedButton(onClick = onBack) { Text(appText("← 홈")) }
             Spacer(Modifier.weight(1f))
-            Text("OBSERVE · UNDERSTAND", color = Color(0xFFB47796), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(appText("OBSERVE · UNDERSTAND"), color = Color(0xFFB47796), fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
-        Text("상대방 NBTI 추측하기", style = MaterialTheme.typography.headlineMedium, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
-        Text("그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 돌아보는 가벼운 탐색이에요.", color = Color(0xFF766B79), fontSize = 13.sp, lineHeight = 20.sp)
+        Text(appText("상대방 NBTI 추측하기"), style = MaterialTheme.typography.headlineMedium, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
+        Text(appText("그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 돌아보는 가벼운 탐색이에요."), color = Color(0xFF766B79), fontSize = 13.sp, lineHeight = 20.sp)
         if (!started) {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("어떤 관계의 사람을 떠올리나요?", fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                    Text(appText("어떤 관계의 사람을 떠올리나요?"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
                     GuessRelationship.values().forEach { item ->
                         Surface(
                             color = if (relationship == item.name) Color(0xFFFFE8F0) else Color(0xFFF8F5F8),
@@ -251,19 +251,19 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                             )
                         }
                     }
-                    Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text("관찰 질문 시작하기") }
+                    Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
                 }
             }
-            Text("질문은 상대의 행동을 실제로 본 경험을 기준으로 답해 주세요. 모르는 항목은 추측하지 말고 가장 가까운 모습만 선택해도 됩니다.", color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText("질문은 상대의 행동을 실제로 본 경험을 기준으로 답해 주세요. 모르는 항목은 추측하지 말고 가장 가까운 모습만 선택해도 됩니다."), color = Color(0xFF887D89), fontSize = 11.sp, lineHeight = 17.sp)
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
                 LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
-                Text("질문 ${current + 1} / ${questions.size} · 답변 ${answers.size}개", color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(appText("질문 ${current + 1} / ${questions.size} · 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val question = questions[current]
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Q${current + 1}", color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
+                        Text(appText("Q${current + 1}"), color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
                         Text(appText(question.prompt), color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         question.options.forEachIndexed { index, option ->
                             Surface(
@@ -283,7 +283,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     answers.keys.any { answerId -> GuessOtherNbtiEngine.allQuestions.firstOrNull { it.id == answerId }?.axis == axis }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { if (current > 0) current-- }) { Text("이전") }
+                    OutlinedButton(onClick = { if (current > 0) current-- }) { Text(appText("이전")) }
                     Spacer(Modifier.weight(1f))
                     Button(
                         onClick = {
@@ -295,13 +295,13 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                             }
                         },
                         enabled = answers.size >= 8 && coversAllAxes
-                    ) { Text("결과 보기") }
+                    ) { Text(appText("결과 보기")) }
                 }
-                Text("최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요. 답하지 않은 질문은 결과 계산에서 제외됩니다.", color = Color(0xFF887D89), fontSize = 11.sp)
+                Text(appText("최소 8개 답변과 네 가지 축별 1개 이상의 응답이 필요해요. 답하지 않은 질문은 결과 계산에서 제외됩니다."), color = Color(0xFF887D89), fontSize = 11.sp)
             } else if (completed != null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("가장 가까운 관찰 추측", color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
+                        Text(appText("가장 가까운 관찰 추측"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
                         Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
                         Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
                         Text(completed.coverage, color = Color(0xFF8A6A7D), fontSize = 12.sp)
@@ -309,23 +309,23 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(appText(axis.label), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
-                                Text("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}", color = Color(0xFF766B79), fontSize = 11.sp)
+                                Text(appText("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}"), color = Color(0xFF766B79), fontSize = 11.sp)
                             }
                         }
-                        if (completed.alternatives.isNotEmpty()) Text("함께 고려할 유형: ${completed.alternatives.joinToString(" · ")}", color = Color(0xFF725D7B), fontSize = 12.sp)
-                        Text("더 알아가기 위한 대화 질문", fontWeight = FontWeight.Bold, color = Color(0xFF443849))
-                        completed.conversationPrompts.forEach { Text("• $it", color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
+                        if (completed.alternatives.isNotEmpty()) Text(appText("함께 고려할 유형: ${completed.alternatives.joinToString(") · ")}", color = Color(0xFF725D7B), fontSize = 12.sp)
+                        Text(appText("더 알아가기 위한 대화 질문"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
+                        completed.conversationPrompts.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
                     }
                 }
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("서로 동의했다면 실제 결과와 비교해 보기", color = Color(0xFF443849), fontWeight = FontWeight.Bold)
-                        Text("상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요.", color = Color(0xFF766B79), fontSize = 11.sp, lineHeight = 17.sp)
+                        Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
+                        Text(appText("상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요."), color = Color(0xFF766B79), fontSize = 11.sp, lineHeight = 17.sp)
                         OutlinedTextField(
                             value = sharedActualType,
                             onValueChange = { sharedActualType = it.uppercase().filter { ch -> ch in "EISNTFJP" }.take(4) },
-                            label = { Text("상대가 직접 공유한 NBTI 코드") },
-                            placeholder = { Text("예: INFP") },
+                            label = { Text(appText("상대가 직접 공유한 NBTI 코드")) },
+                            placeholder = { Text(appText("예: INFP")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -333,15 +333,15 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         if (validShared) {
                             val labels = listOf("에너지", "정보", "판단", "생활 리듬")
                             val matches = (0..3).count { completed.likelyType[it] == sharedActualType[it] }
-                            Text("관찰 추측과 공유받은 코드가 $matches / 4개 축에서 일치해요.", color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
+                            Text(appText("관찰 추측과 공유받은 코드가 $matches / 4개 축에서 일치해요."), color = Color(0xFF725D7B), fontWeight = FontWeight.Bold)
                             labels.forEachIndexed { index, label ->
-                                Text("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · ${if (completed.likelyType[index] == sharedActualType[index]) "일치" else "다름"}", color = Color(0xFF766B79), fontSize = 12.sp)
+                                Text(appText("$label: 추측 ${completed.likelyType[index]} · 공유 결과 ${sharedActualType[index]} · ${if (completed.likelyType[index] == sharedActualType[index]) ")일치" else "다름"}", color = Color(0xFF766B79), fontSize = 12.sp)
                             }
-                            Text("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요.", color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
+                            Text(appText("이 비교는 입력한 코드와의 문자 일치만 계산합니다. 상대의 성격을 얼마나 정확히 이해했는지 과학적으로 검증하는 점수는 아니에요."), color = Color(0xFF8A707F), fontSize = 10.sp, lineHeight = 16.sp)
                         }
                     }
                 }
-                Text("중요한 안내: 이 결과는 질문에 답한 사람의 관찰을 바탕으로 한 추측일 뿐, 상대방이 직접 응시한 NBTI 결과가 아닙니다. 실제 유형·성격·속마음을 확정하거나 진단하지 않으며, 상대방의 자기표현과 동의를 우선해 주세요.", color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 17.sp)
+                Text(appText("중요한 안내: 이 결과는 질문에 답한 사람의 관찰을 바탕으로 한 추측일 뿐, 상대방이 직접 응시한 NBTI 결과가 아닙니다. 실제 유형·성격·속마음을 확정하거나 진단하지 않으며, 상대방의 자기표현과 동의를 우선해 주세요."), color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 17.sp)
                 OutlinedButton(
                     onClick = {
                         val shareText = "🌷 LOVE MATCH AI에서 ${selectedContext.label} 관계를 떠올리며 NBTI를 추측해 봤어요.\n관찰 추측: ${completed.likelyType}\n\n이건 실제 검사 결과가 아니라 제 관찰을 바탕으로 한 가설이에요. 직접 검사해 보고 서로의 생각을 비교해 보면 좋겠어요."
@@ -353,8 +353,8 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         context.startActivity(Intent.createChooser(send, "추측 결과 초대하기"))
                     },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("💌 상대에게 결과 공유하고 직접 검사 초대하기") }
-                Button(onClick = { started = false; result = null; answers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text("다른 사람 / 다른 관계로 다시 추측하기") }
+                ) { Text(appText("💌 상대에게 결과 공유하고 직접 검사 초대하기")) }
+                Button(onClick = { started = false; result = null; answers.clear(); sharedActualType = "" }, modifier = Modifier.fillMaxWidth()) { Text(appText("다른 사람 / 다른 관계로 다시 추측하기")) }
             }
         }
     }
