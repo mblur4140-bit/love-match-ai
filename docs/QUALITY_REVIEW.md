@@ -342,3 +342,11 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 
 - Follow-up safeguard: account deletion now removes only the active account's scoped local profile keys instead of clearing the entire shared profile DataStore, so deleting account B cannot erase locally cached preferences belonging to account A.
 - Follow-up source commits: account-key scoping `d17b34c`; explicit Preferences import `0439f28`; account-only cleanup `bc73e82` / `41dcf23`. CI is required to confirm the final source state.
+
+
+## Wallet and inbox account-switch presentation isolation
+
+- Finding: wallet balance and rewarded-ad objects, inbox threads, selected conversation, and blocked-member UI were held in Compose state. Requests were authenticated with the supplied session, but the UI did not explicitly clear those account-specific values at the start of an account change.
+- Change: wallet state (member ID, balance, ad instance, ad-loading/reward-pending flags) is reset before loading the next authenticated account. Inbox threads, selected thread, blocked members, blocked-list visibility/status, and loaded state are cleared before fetching the next account's inbox.
+- Server ownership: wallet and inbox data continue to be retrieved through authenticated Supabase RPCs; this UI change does not replace or weaken server-side authorization.
+- Verification: source commits `085ad17` (wallet) and `de8fe84` (inbox). Latest CI and account-switch manual testing remain pending. Test plan: switch A→B and verify no A balance, ad state, thread, selected conversation, or blocked-member entry flashes or remains in B's UI; switch B→A and verify A's server data reloads.
