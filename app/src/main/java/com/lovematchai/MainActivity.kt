@@ -2059,7 +2059,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     }, label = { Text(interest, fontSize = 11.sp) })
                 }
             }
-            Text(appText("선택한 관심사: ${selectedInterests.joinToString().ifBlank { ")없음" }}", color = LoveUi.MutedSoft, fontSize = 12.sp)
+            Text(appText("선택한 관심사: ${selectedInterests.joinToString().ifBlank { "없음" }}"), color = LoveUi.MutedSoft, fontSize = 12.sp)
 
             Divider(color = Color(0xFFF0E7ED))
             Text(appText("계정 및 개인정보"), fontWeight = FontWeight.Bold, color = Ink)
