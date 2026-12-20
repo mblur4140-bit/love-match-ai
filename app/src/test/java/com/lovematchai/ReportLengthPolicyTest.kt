@@ -8,9 +8,9 @@ class ReportLengthPolicyTest {
     @Test
     fun everyAssessmentLevelUsesTheSameGeneralAndProfessionalRanges() {
         val expected = mapOf(
-            1 to (700..1_000 to 2_000..2_500),
-            2 to (1_200..1_600 to 3_500..4_500),
-            3 to (1_800..2_400 to 5_500..7_000)
+            1 to Pair(700..1_000, 2_000..2_500),
+            2 to Pair(1_200..1_600, 3_500..4_500),
+            3 to Pair(1_800..2_400, 5_500..7_000)
         )
 
         (1..3).forEach { level ->
@@ -37,6 +37,6 @@ class ReportLengthPolicyTest {
 
     @Test
     fun visibleCharacterCountIncludesSpacesAndPunctuation() {
-        assertEquals(7, ReportLengthPolicy.visibleCharacterCount("가 나! abc"))
+        assertEquals(8, ReportLengthPolicy.visibleCharacterCount("가 나! abc"))
     }
 }
