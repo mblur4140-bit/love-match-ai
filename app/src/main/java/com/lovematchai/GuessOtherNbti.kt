@@ -93,20 +93,31 @@ object GuessOtherNbtiEngine {
                     .replace("연인과", "나와").replace("연인의", "내")
                     .replace("연인에게", "나에게")
                     .replace("나는 어떤 역할을 하나요?", "어떤 역할을 하나요?")
+                    .replace("나의 ", "그 사람의 ")
             }
             GuessRelationship.FRIEND -> {
                 prompt = prompt.replace("친구가", "내가").replace("친구와", "나와")
                     .replace("친구의", "내").replace("친구에게", "나에게")
+                    .replace("친구를", "나를")
+                    .replace("내 이야기", "그 사람 자신의 이야기")
+                    .replace("내 사정", "그 사람의 사정")
             }
             GuessRelationship.WORKPLACE -> {
-                prompt = prompt.replace("동료가", "내가").replace("동료와", "나와")
+                prompt = prompt.replace("익숙한 동료와", "나와")
+                    .replace("동료가", "내가").replace("동료와", "나와")
                     .replace("동료의", "내").replace("동료에게", "나에게")
                     .replace("팀원과", "나와").replace("팀원의", "내")
+                    .replace("팀 내", "팀 안에서")
             }
             GuessRelationship.FAMILY -> {
-                prompt = prompt.replace("가족이", "내가").replace("가족과", "나와")
+                prompt = prompt.replace("가족의 의견", "내 의견")
+                    .replace("가족의 부탁", "내 부탁")
+                    .replace("가족이", "내가").replace("가족과", "나와")
                     .replace("가족의", "내").replace("가족에게", "나에게")
                     .replace("가족 구성원이", "내가")
+                    .replace("가족 내", "가족 안에서")
+                    .replace("내 생각", "그 사람의 생각")
+                    .replace("내 계획", "그 사람의 계획")
             }
         }
         return "그 사람은 $prompt"
