@@ -394,9 +394,17 @@ object RelationshipNbtiQuestionBank {
                     "가족의 중요한 결정을 함께할 때"
                 )
             }
+            val expandedLenses = lenses.flatMap { lens ->
+                listOf(
+                    "$lens, 평소의 나는",
+                    "$lens, 예상과 다른 일이 생기면 나는",
+                    "$lens, 상대가 먼저 의견을 물으면 나는",
+                    "$lens, 감정이 복잡한 상황에서도 나는"
+                )
+            }
             val expanded = original + listOf("EI", "SN", "TF", "JP").flatMap { axis ->
                 val axisQuestions = original.filter { it.axis == axis }
-                lenses.mapIndexed { index, lens ->
+                expandedLenses.mapIndexed { index, lens ->
                     val source = axisQuestions[index % axisQuestions.size]
                     source.copy(
                         id = "nbti_${context.name.lowercase()}_${axis.lowercase()}_scenario_${index + 1}",
