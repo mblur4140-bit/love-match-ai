@@ -392,8 +392,8 @@ object RelationshipNbtiQuestionBank {
 
     fun questionsForLevel(level: Int): Int = when (level) {
         0 -> 16
-        1 -> 48
-        2 -> 80
+        1 -> 32
+        2 -> 32
         else -> throw IllegalArgumentException("NBTI level must be 0, 1, or 2")
     }
 
