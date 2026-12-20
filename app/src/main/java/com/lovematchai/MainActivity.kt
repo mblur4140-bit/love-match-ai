@@ -483,7 +483,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         DropdownMenu(expanded = utilityMenuExpanded, onDismissRequest = { utilityMenuExpanded = false }) {
                             DropdownMenuItem(
                                 text = { Column { Text(appText("내 계정"), fontWeight = FontWeight.SemiBold); Text(signedInEmail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) } },
-                                onClick = { utilityMenuExpanded = false }
+                                enabled = false,
+                                onClick = { }
                             )
                             HorizontalDivider()
                             DropdownMenuItem(text = { Text(appText("고객센터")) }, onClick = { utilityMenuExpanded = false; selectedTab = 4 })
@@ -505,7 +506,12 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             contentColor = MaterialTheme.colorScheme.onSurface,
                             tonalElevation = 0.dp
                         ) {
-                            val activeNavTab = when (selectedTab) { 0 -> 0; 1 -> 1; 2 -> 2; else -> 3 }
+                            val activeNavTab = when (selectedTab) {
+                                0 -> 0
+                                1 -> 1
+                                2, 8 -> 2
+                                else -> 3
+                            }
                             NavigationBarItem(activeNavTab == 0, { selectedTab = 0 },
                                 icon = { Icon(Icons.Rounded.Favorite, null) }, label = { Text(appText("홈")) })
                             NavigationBarItem(activeNavTab == 1, { selectedTab = 1 },
