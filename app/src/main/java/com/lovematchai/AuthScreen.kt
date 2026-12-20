@@ -482,7 +482,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = LoveUi.RoseSoft
                 )
             ) {
                 Column(
@@ -490,10 +490,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Text("✦   ♡   ✦", color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.headlineMedium)
+                    LoveLetterMascot()
                     Text(appText("LOVE MATCH AI"),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = LoveUi.RoseDark,
                         fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp,
                         style = MaterialTheme.typography.titleMedium)
                     Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
@@ -509,10 +508,10 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 }
             }
             Card(shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                colors = CardDefaults.cardColors(containerColor = LoveUi.Lavender)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(appText("✦"), color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    Text(appText("✦"), color = LoveUi.LavenderInk,
                         style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -575,9 +574,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text(appText("로그인")) })
-                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text(appText("회원가입")) })
-                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) })
+                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = LoveUi.RoseSoft, selectedLabelColor = LoveUi.RoseDark), label = { Text(appText("로그인")) })
+                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = LoveUi.RoseSoft, selectedLabelColor = LoveUi.RoseDark), label = { Text(appText("회원가입")) })
+                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = LoveUi.RoseSoft, selectedLabelColor = LoveUi.RoseDark), label = { Text(appText("비밀번호 재설정")) })
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
             if (mode == "signup") {
