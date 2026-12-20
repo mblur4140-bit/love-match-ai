@@ -2214,6 +2214,7 @@ private fun ReportInventoryScreen(
     onOpenRelationship: (RelationshipContext) -> Unit
 ) {
     val context = LocalContext.current
+    val titleScope = rememberCoroutineScope()
     var selectedIndex by remember { mutableIntStateOf(-1) }
     var reports by remember { mutableStateOf<List<Triple<String, String, () -> Unit>>>(emptyList()) }
     var completedStageCount by remember { mutableIntStateOf(0) }
@@ -2434,7 +2435,7 @@ private fun ReportInventoryScreen(
                         val updated = claimedTitles + title
                         claimedTitles = updated
                         pendingTitle = null
-                        kotlinx.coroutines.MainScope().launch {
+                        titleScope.launch {
                             context.profileDataStore.edit { prefs ->
                                 prefs[ClaimedCharacterTitlesKey] = updated.joinToString("|")
                             }
@@ -2453,6 +2454,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val titleScope = rememberCoroutineScope()
     var characterName by rememberSaveable { mutableStateOf("나의 모험가") }
     var characterAvatar by rememberSaveable { mutableStateOf("female") }
     var characterAvatarStyle by rememberSaveable { mutableIntStateOf(0) }
