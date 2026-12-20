@@ -759,7 +759,7 @@ private fun QuestionIllustration(index: Int) {
         Column(Modifier.align(Alignment.BottomStart).padding(start = 17.dp, bottom = 13.dp)) {
             Text(appText("SCENE ") + (index.mod(scenes.size) + 1),
                 color = Color(0xFFB66F91), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-            Text(scene.second, color = Color(0xFF62546A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text(appText(scene.second), color = Color(0xFF62546A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
