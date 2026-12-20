@@ -169,9 +169,8 @@ declare v_created integer := 0;
 begin
   if coalesce(auth.role(),'') <> 'service_role' then raise exception 'service_role_required'; end if;
 
-  with eligible as (
-    select least(a.user_id,b.user_id) user_a,
-      greatest(a.user_id,b.user_id) user_b,
+  with base as (
+    select a.user_id user_a, b.user_id user_b,
       least(sa.similarity_percent,sb.similarity_percent)::integer score
     from public.match_preferences a
     join public.match_preferences b on a.user_id < b.user_id
@@ -195,12 +194,21 @@ begin
       and not exists(select 1 from public.match_introductions i where i.user_a=a.user_id and i.user_b=b.user_id)
       and not exists(select 1 from public.matches mt where mt.status in ('pending','confirmed')
         and mt.user_a=a.user_id and mt.user_b=b.user_id)
-      and (select count(*) from public.match_introductions i
-        where (i.user_a in (a.user_id,b.user_id) or i.user_b in (a.user_id,b.user_id))
-          and (i.introduced_at at time zone 'Asia/Seoul')::date=(now() at time zone 'Asia/Seoul')::date) < 2
+  ), ranked as (
+    select base.*,
+      row_number() over(partition by user_a order by score desc, user_b) rank_a,
+      row_number() over(partition by user_b order by score desc, user_a) rank_b,
+      (select count(*)::integer from public.match_introductions i
+        where (i.user_a=base.user_a or i.user_b=base.user_a)
+          and (i.introduced_at at time zone 'Asia/Seoul')::date=(now() at time zone 'Asia/Seoul')::date) used_a,
+      (select count(*)::integer from public.match_introductions i
+        where (i.user_a=base.user_b or i.user_b=base.user_b)
+          and (i.introduced_at at time zone 'Asia/Seoul')::date=(now() at time zone 'Asia/Seoul')::date) used_b
+    from base
   ), inserted as (
     insert into public.match_introductions(user_a,user_b,compatibility_score)
-    select user_a,user_b,score from eligible
+    select user_a,user_b,score from ranked
+    where rank_a <= greatest(0,2-used_a) and rank_b <= greatest(0,2-used_b)
     order by score desc
     on conflict(user_a,user_b) do nothing
     returning id
@@ -209,6 +217,29 @@ begin
   return v_created;
 end;
 $$;
+
+
+create or replace function public.get_my_match_introductions()
+returns table(introduction_id uuid, partner_id uuid, partner_nickname text, compatibility_score integer,
+  status text, my_response boolean, other_response boolean, introduced_at timestamptz)
+language sql
+stable
+security definer
+set search_path = public, auth
+as $
+  select i.id, p.id, p.nickname, i.compatibility_score, i.status,
+    case when i.user_a=auth.uid() then i.user_a_accepted else i.user_b_accepted end,
+    case when i.user_a=auth.uid() then i.user_b_accepted else i.user_a_accepted end,
+    i.introduced_at
+  from public.match_introductions i
+  join public.profiles p on p.id=case when i.user_a=auth.uid() then i.user_b else i.user_a end
+  where auth.uid() in (i.user_a,i.user_b)
+  order by i.introduced_at desc
+  limit 20;
+$;
+
+revoke all on function public.get_my_match_introductions() from public,anon;
+grant execute on function public.get_my_match_introductions() to authenticated;
 
 create or replace function public.respond_to_match_introduction(
   p_introduction_id uuid,
