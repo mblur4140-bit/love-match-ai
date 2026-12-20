@@ -177,15 +177,15 @@ fun ProfessionalReportOverviewCard(
             Text(appText("일반 리포트 · 무료"), color = Ink, fontWeight = FontWeight.ExtraBold)
             Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
             if (report.sharedStrengths.isNotEmpty()) {
-                Text(if (report.isPairReport) "함께 살릴 강점" else "나의 강점으로 활용할 점", color = Ink, fontWeight = FontWeight.Bold)
+                Text(appText(if (report.isPairReport) "함께 살릴 강점" else "나의 강점으로 활용할 점"), color = Ink, fontWeight = FontWeight.Bold)
                 report.sharedStrengths.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             if (report.adjustmentPoints.isNotEmpty()) {
-                Text(if (report.isPairReport) "대화로 조율할 부분" else "내가 연습해 볼 부분", color = Ink, fontWeight = FontWeight.Bold)
+                Text(appText(if (report.isPairReport) "대화로 조율할 부분" else "내가 연습해 볼 부분"), color = Ink, fontWeight = FontWeight.Bold)
                 report.adjustmentPoints.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
-            Text(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제", color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
+            Text(appText(if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             if (unlocked) {
                 report.sections.forEach { section ->
                     Text(appText(section.title), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -207,7 +207,7 @@ fun ProfessionalReportOverviewCard(
                         Text(appText(section.title), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
-                Text(if (report.isPairReport) "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." else "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다.",
+                Text(appText(if (report.isPairReport) "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." else "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다."),
                     color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
                 Button(
                     onClick = {
