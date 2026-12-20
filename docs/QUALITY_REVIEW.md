@@ -89,7 +89,7 @@ Each reviewer scores relevant items from 0–100 and records evidence, risk, cor
 
 - Security review: relationship NBTI checkpoints previously stored numeric answers as plaintext JSON in private app preferences. App-private storage limits exposure but does not provide at-rest encryption.
 - Change: relationship NBTI checkpoints now use AES-256-GCM with a separate Android Keystore key alias, a fresh IV per encryption, and the same hashed JWT-subject account namespace. Reads, encryption, and durable writes run on `Dispatchers.IO`; writes use `commit()` and return the persistence result.
-- Compatibility: existing plaintext checkpoints are parsed once and migrated to encrypted storage on successful read, so this change does not intentionally discard already-saved NBTI progress.
+- Compatibility: existing plaintext checkpoints are parsed once and migrated to encrypted storage on successful read, so this change does not intentionally discard already-saved NBTI progress. Migration only accepts the legacy `questionIds` payload shape, preventing an undecryptable AES envelope from being mistaken for plaintext and overwritten.
 - Validation: malformed/invalid answer values are excluded, and answers are retained only for question IDs in the saved checkpoint.
 - Verification: latest Android build and tests pending; manual migration, Keystore-loss, and account-isolation checks remain required.
 
