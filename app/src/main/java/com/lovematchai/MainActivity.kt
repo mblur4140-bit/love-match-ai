@@ -814,7 +814,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             depth = saved.depth
             completedDepth = saved.completedDepth
             scenarioMode = saved.scenarioMode
-            currentQuestionIndex = saved.currentQuestionIndex.coerceIn(0, (validIds.size - 1).coerceAtLeast(0))
+            currentQuestionIndex = resumeQuestionIndex(validIds, saved.answers, saved.currentQuestionIndex)
             started = saved.started && validIds.isNotEmpty()
             showReport = saved.showReport && validIds.isNotEmpty()
             if (validIds.isNotEmpty()) {
