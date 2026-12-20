@@ -37,8 +37,11 @@ Audit date: 2026-12-20
 - [ ] Produce and inspect a signed release AAB. Current GitHub workflow builds a debug APK only.
 
 ### Privacy and account deletion
-- [ ] Finalize and publish the Korean privacy policy. A code-informed legal-review draft now exists at `docs/PRIVACY_POLICY_KR_DRAFT.md`; operator identity, privacy contact, overseas processing details, AdMob data, and retention facts must be confirmed first.
-- [x] Implemented a separate external account-deletion request page at `site/account-deletion.html`; it authenticates the member and calls the existing `delete-account` Edge Function. **Not yet publicly deployed:** repository Pages must be enabled in Settings → Pages → Build and deployment → Source → GitHub Actions, then the Pages workflow must succeed.
+- [ ] Finalize and publish the Korean privacy policy. A code-informed legal-review draft now exists at `docs/PRIVACY_POLICY_KR_DRAFT.md`; operator name and phone are filled in, but support email, legally required address, overseas processing details, AdMob data, retention facts, and final legal review remain open. Do not publish the draft with placeholders.
+- [x] Verified the Android app has an in-app account deletion path in the profile/settings area; it requests the current password and calls `delete-account`.
+- [x] Verified the Supabase `delete-account` Edge Function is ACTIVE (version 2, JWT verification enabled); the deployed source checks the caller token and re-confirms the password before deleting.
+- [ ] Publish the external account-deletion page at `site/account-deletion.html`. The GitHub Pages workflow exists, but its latest runs failed at the **Configure Pages** step before upload/deploy. Resolve repository Pages setup/permissions in Settings → Pages → Build and deployment → Source → GitHub Actions, then rerun and verify the live URL.
+- [ ] Add an accessible privacy-policy link inside the app and in Play Console after the final policy is published.
 - [ ] Complete the Play Console Data safety and data-deletion forms, covering Supabase, Firebase Cloud Messaging, AdMob/Google Mobile Ads, profile data, assessment responses, relationship links, messages, push tokens, and advertising/diagnostic data as actually collected.
 - [ ] Confirm deletion propagation and backup expiry with the actual infrastructure and third-party processors.
 
