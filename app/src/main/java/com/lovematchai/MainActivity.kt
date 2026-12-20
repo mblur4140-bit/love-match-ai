@@ -961,6 +961,9 @@ private fun CompatibilityScreen(
             Text("공식 MBTI 검사가 아닌 자기이해용 참고 도구입니다. 궁합 지표는 관계의 성공을 예측하거나 사람의 가치를 평가하지 않습니다.", color = Color(0xFF9A7183), fontSize = 11.sp, lineHeight = 17.sp)
         }
         item {
+            MatchQueueCard(connection)
+        }
+        item {
             MemberDiscoveryCard(connection)
         }
         item {
