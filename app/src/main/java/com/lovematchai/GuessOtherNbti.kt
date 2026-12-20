@@ -269,7 +269,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
                 }
             }
-            Text(appText("질문은 상대의 행동을 실제로 본 경험을 기준으로 답해 주세요. 모르는 항목은 추측하지 말고 가장 가까운 모습만 선택해도 됩니다."), color = Color(0xFF887D89), fontSize = 13.sp, lineHeight = 20.sp)
+            Text(appText("질문은 실제로 관찰한 행동을 기준으로 답해 주세요. 확실히 모르는 항목은 억지로 추측하지 말고 ‘잘 모르겠어요’를 선택해 주세요."), color = Color(0xFF887D89), fontSize = 13.sp, lineHeight = 20.sp)
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
