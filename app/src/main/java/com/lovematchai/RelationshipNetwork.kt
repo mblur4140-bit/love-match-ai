@@ -314,7 +314,6 @@ internal fun RelationshipNetworkPanel(
                     }
                 }, modifier = Modifier.fillMaxWidth(), enabled = !busy && inputCode.length >= 8) { Text(appText("관계 연결 요청 보내기")) }
             }
-        }
 
         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
