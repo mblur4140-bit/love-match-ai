@@ -445,3 +445,45 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         )
     }
 }
+
+
+@Composable
+internal fun MemberDiscoveryScreen(
+    connection: SupabaseConnection,
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier.fillMaxSize()
+            .background(Color(0xFF202B38))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onBack) {
+                Text("‹ 로맨스 가든", color = Color(0xFFFFDDAA), fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.weight(1f))
+            Text("✦ 인연 탐색", color = Color(0xFFFFE8C5), fontWeight = FontWeight.ExtraBold)
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFF3A344D),
+            shape = RoundedCornerShape(22.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("나와 잘 맞는 인연을 천천히 찾아보세요", color = Color(0xFFFFE7B2),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text("기준을 정하고, 추천된 프로필을 살펴보고, 서로 동의하면 친구로 연결됩니다.",
+                    color = Color(0xFFE2D8E9), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        MemberDiscoveryCard(connection)
+        Spacer(Modifier.height(18.dp))
+    }
+}
