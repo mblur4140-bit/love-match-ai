@@ -1115,7 +1115,7 @@ private fun HomeScreen(
         }
     }
     LaunchedEffect(
-        connection.accessToken, sharedNickname, worldCharacterLevel.level,
+        connection.accessToken, sharedNickname,
         sharedAppearance.avatarGender, sharedAppearance.avatarStyle
     ) {
         val playerId = worldPlayerIdFromAccessToken(connection.accessToken)
@@ -1138,7 +1138,6 @@ private fun HomeScreen(
                 val initial = WorldPlayerStateWire(
                     playerId = playerId,
                     nickname = sharedNickname.take(20).ifBlank { "모험가" },
-                    level = worldCharacterLevel.level.coerceAtLeast(1),
                     avatarGender = sharedAppearance.avatarGender,
                     avatarStyle = sharedAppearance.avatarStyle.coerceIn(0, 7),
                     x = playerX, y = playerY,
