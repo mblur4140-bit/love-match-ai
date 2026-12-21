@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -2315,6 +2316,8 @@ private fun CompatibilityScreen(
     initialNbtiLevel: Int = 0
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
+    val responseTiming = remember { mutableStateMapOf<String, ResponseTimingObservation>() }
+    val responseStartTimes = remember { mutableStateMapOf<String, Long>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
     var partnerDepth by remember { mutableIntStateOf(0) }
     val partnerQuestions = remember(partnerDepth) { LoveDnaEngine.questionsForDepth(partnerDepth) }
@@ -2673,6 +2676,8 @@ private fun CompatibilityScreen(
         items(selectedNbtiQuestions.size) { index ->
             val q = selectedNbtiQuestions[index]
             val selected = answers[q.id] ?: 0
+            val questionShownAt = remember(q.id) { SystemClock.elapsedRealtime() }
+            SideEffect { if (!responseStartTimes.containsKey(q.id)) responseStartTimes[q.id] = questionShownAt }
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     AssessmentQuestionPrompt(
@@ -2685,7 +2690,18 @@ private fun CompatibilityScreen(
                         selected = selected,
                         leftLabel = q.leftLabel,
                         rightLabel = q.rightLabel,
-                        onSelect = { answers[q.id] = it; showResult = false }
+                        onSelect = {
+                            val previous = answers[q.id]
+                            val startedAt = responseStartTimes[q.id] ?: questionShownAt
+                            responseTiming[q.id] = ResponseTimingObservation(
+                                questionId = q.id,
+                                category = q.axis,
+                                elapsedMillis = (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L),
+                                answerChanged = previous != null && previous != it
+                            )
+                            answers[q.id] = it
+                            showResult = false
+                        }
                     )
                 }
             }
@@ -2704,6 +2720,40 @@ private fun CompatibilityScreen(
             }
         }
         if (showResult) {
+            item {
+                val responseReport = remember(responseTiming.values.toList()) {
+                    ResponsePatternAnalyzer.analyze(responseTiming.values.toList())
+                }
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F2FC))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("RESPONSE DNA · 응답 패턴", color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                        Text(
+                            responseReport.interpretation,
+                            color = LoveUi.MutedStrong,
+                            fontSize = 12.sp,
+                            lineHeight = 18.sp
+                        )
+                        if (responseReport.personalMedianMillis != null) {
+                            Text("나의 평소 응답 중앙값 · ${responseReport.personalMedianMillis / 1000.0}초", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            responseReport.categories.forEach { insight ->
+                                val label = when (insight.tempo) {
+                                    ResponseTempoPattern.FASTER_THAN_PERSONAL_BASELINE -> "평소보다 빠른 응답"
+                                    ResponseTempoPattern.SLOWER_THAN_PERSONAL_BASELINE -> "평소보다 숙고한 응답"
+                                    ResponseTempoPattern.TYPICAL_FOR_PERSON -> "평소와 비슷한 응답"
+                                    ResponseTempoPattern.INSUFFICIENT_DATA -> "데이터 부족"
+                                }
+                                Text("${insight.category} · $label · 답변 변경 ${insight.answerChangeRatePercent}%", color = Ink, fontSize = 12.sp)
+                            }
+                        } else {
+                            Text("응답 시간 표본이 부족해 이번 검사에서는 해석하지 않아요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
+                        }
+                        Text("이 결과는 보조 참고자료이며 NBTI 성향 점수에는 반영되지 않습니다.", color = LoveUi.MutedStrong, fontSize = 11.sp)
+                    }
+                }
+            }
             item {
                 AdaptiveFollowUpPanel(
                     accessToken = accessToken,
