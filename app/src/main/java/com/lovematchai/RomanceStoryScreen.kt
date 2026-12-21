@@ -126,7 +126,6 @@ internal fun RomanceStoryScreen(
     var story by remember { mutableStateOf(RomanceStoryState()) }
     var latestReply by remember { mutableStateOf("먼저 친구가 직접 공유하고 수락한 검사결과를 선택해 주세요.") }
     var evidenceNote by remember { mutableStateOf("") }
-    var messageDraft by rememberSaveable { mutableStateOf("") }
     var showEnding by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(connection.accessToken) {
@@ -183,7 +182,7 @@ internal fun RomanceStoryScreen(
                     ) {
                         Text("🌹", fontSize = 38.sp)
                         Text("연인 시나리오", color = Color(0xFFFFF0F6), fontSize = 23.sp, fontWeight = FontWeight.Black)
-                        Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 선택에 따라 둘만의 이야기를 이어가요.", color = Color(0xFFFFDCEB), fontSize = 11.sp, lineHeight = 17.sp)
+                        Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = Color(0xFFFFDCEB), fontSize = 11.sp, lineHeight = 17.sp)
                         Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -292,34 +291,7 @@ internal fun RomanceStoryScreen(
                         }
                     }
                 }
-                item {
-                    OutlinedTextField(
-                        value = messageDraft,
-                        onValueChange = { messageDraft = it.take(240) },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("하고 싶은 말을 직접 입력해 보세요.") },
-                        label = { Text("나의 대화") },
-                        minLines = 2,
-                        maxLines = 4,
-                        enabled = !showEnding
-                    )
-                    Button(
-                        onClick = {
-                            val message = messageDraft.trim()
-                            if (message.isNotEmpty()) {
-                                val turn = RomanceStoryEngine.respondToText(character!!, story, message)
-                                story = turn.state
-                                scope.launch { runCatching { saveRomanceStory(context, character!!.sourceMemberId, turn.state) } }
-                                latestReply = turn.reply
-                                evidenceNote = turn.explanation + " · 입력 문장을 규칙으로 분류해 반응했어요."
-                                messageDraft = ""
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = messageDraft.isNotBlank() && !showEnding
-                    ) { Text("대화 보내기") }
-                }
-                item { Text("③ 빠른 선택 대화", color = Color(0xFFFFF0D2), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
+                item { Text("③ 상황에 맞는 대화 선택", color = Color(0xFFFFF0D2), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
                 items(actions) { option ->
                     Surface(
                         Modifier.fillMaxWidth().clickable(enabled = !showEnding) {
@@ -334,7 +306,7 @@ internal fun RomanceStoryScreen(
                         border = BorderStroke(1.dp, Color(0xFFFFD7E6))
                     ) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(option.label, color = Color(0xFF493244), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text("▶  ${option.label}", color = Color(0xFF493244), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             Text(option.description, color = Color(0xFF796675), fontSize = 10.sp)
                         }
                     }
