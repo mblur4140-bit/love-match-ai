@@ -2355,7 +2355,42 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         }
                     }
                 }
-            } else {
+            } else if (WorldThemeState.selectedId == "theme1") {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Theme1Palette.Primary)) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("DISCOVER YOUR DNA", color = Color.White.copy(alpha = .78f), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+                        Text("나를 이해하는\n다섯 가지 관계의 시선", color = Color.White, fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("나의 본질부터 사랑·우정·일·가족 안에서의 모습까지 차근차근 살펴봅니다.", color = Color.White.copy(alpha = .88f), fontSize = 13.sp, lineHeight = 20.sp)
+                    }
+                }
+                val theme1Menus = listOf(
+                    Triple(null as RelationshipContext?, "CORE DNA", "나의 본질과 기본 성향"),
+                    Triple(RelationshipContext.FRIENDSHIP, "FRIEND DNA", "친구와 소통하고 신뢰하는 방식"),
+                    Triple(RelationshipContext.WORKPLACE, "WORK DNA", "일과 협업에서 드러나는 모습"),
+                    Triple(RelationshipContext.FAMILY, "FAMILY DNA", "가족 안에서 마음을 나누는 방식")
+                )
+                theme1Menus.chunked(2).forEach { rowMenus ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        rowMenus.forEach { menu ->
+                            Card(
+                                onClick = { if (menu.first == null) startAssessment(0, false) else menu.first?.let { onOpenRelationship(it, 0) } },
+                                modifier = Modifier.weight(1f).heightIn(min = 132.dp),
+                                shape = RoundedCornerShape(Theme1Corners.card),
+                                colors = CardDefaults.cardColors(containerColor = Theme1Palette.Surface),
+                                border = BorderStroke(1.dp, Theme1Palette.Outline)
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(menu.second, color = Theme1Palette.Primary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
+                                    Text(menu.third, color = Theme1Palette.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp)
+                                    Text("검사 시작  →", color = Theme1Palette.Primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
             Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Card(shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
