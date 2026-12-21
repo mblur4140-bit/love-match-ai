@@ -2337,6 +2337,8 @@ private fun CompatibilityScreen(
     LaunchedEffect(progressIdentity) {
         progressLoadedFor = ""
         answers.clear()
+        responseTiming.clear()
+        responseStartTimes.clear()
         showResult = false
         nbtiPreparing = true
         nbtiQuestionError = ""
@@ -2758,7 +2760,8 @@ private fun CompatibilityScreen(
                 AdaptiveFollowUpPanel(
                     accessToken = accessToken,
                     relationshipContext = relationshipContext,
-                    nuanceReport = nuance
+                    nuanceReport = nuance,
+                    responseInsights = ResponsePatternAnalyzer.analyze(responseTiming.values.toList()).categories
                 )
             }
             item {
