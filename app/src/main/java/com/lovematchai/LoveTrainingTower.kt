@@ -204,6 +204,8 @@ internal fun loveTrainingCharacterOpeningLine(type:String, stage:String, partner
     return "$partnerName: $letter$stageLine"
 }
 
+internal fun loveTrainingChatPracticeReply(partnerName:String):String = "$partnerName: 메시지 고마워요. 서로 편한 속도로 이야기 나눠요. 답장은 준비될 때 해도 괜찮아요."
+
 internal fun loveTrainingLetterReply(type:String, choiceIndex:Int, partnerName:String):String {
     val response=when(type) {
         "ENFP" -> listOf("와, 답장을 기다렸어요! 다음엔 서로의 취향을 하나씩 공유해요.","좋아요! 부담 없이 즐거운 이야기를 계속 만들어가요.","당신의 이야기도 듣고 싶어요. 편한 만큼 들려주세요.","물론이죠. 답장은 천천히 해도 괜찮아요.")[choiceIndex.coerceIn(0,3)]
@@ -1191,6 +1193,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
                                     Surface(color=Color(0xFFDDF3D8),shape=RoundedCornerShape(topStart=15.dp,topEnd=4.dp,bottomEnd=15.dp,bottomStart=15.dp)) {
                                         Text(chatDraft.trim(),Modifier.widthIn(max=260.dp).padding(11.dp),color=Color(0xFF263A2B),fontSize=12.sp,lineHeight=18.sp)
+                                    }
+                                }
+                            }
+                            if(chatDraftSent) {
+                                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Start) {
+                                    Surface(color=Color(0xFFE5EAF4),shape=RoundedCornerShape(topStart=4.dp,topEnd=15.dp,bottomEnd=15.dp,bottomStart=15.dp)) {
+                                        Column(Modifier.widthIn(max=280.dp).padding(11.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                            Text("상대의 연습용 답장",color=Color(0xFF66718B),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                            Text(loveTrainingChatPracticeReply(character.name),color=Color(0xFF30364B),fontSize=12.sp,lineHeight=18.sp)
+                                        }
                                     }
                                 }
                             }
