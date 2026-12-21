@@ -90,30 +90,30 @@ internal class WorldLobbyRealtimeSession private constructor(
      */
     private suspend fun refreshRoster() {
         val members = WorldLobbyApi.profiles(connection)
-        val next = members.asSequence()
-            .filter { it.playerId != localPlayerId }
-            .associate { member ->
-                val previous = synchronized(rosterLock) { remote[member.playerId] }
-                member.playerId to (previous?.copy(
-                    nickname = member.nickname,
-                    appearance = SharedCharacterAppearance(
-                        avatarGender = member.avatarGender,
-                        avatarStyle = member.avatarStyle
-                    )
-                ) ?: WorldRemotePlayer(
-                    playerId = member.playerId,
-                    nickname = member.nickname,
-                    x = 120f,
-                    y = 140f,
-                    facing = WorldFacing.DOWN,
-                    appearance = SharedCharacterAppearance(
-                        avatarGender = member.avatarGender,
-                        avatarStyle = member.avatarStyle
-                    ),
-                    sequence = 0L
-                ))
-            }
         synchronized(rosterLock) {
+            val next = members.asSequence()
+                .filter { it.playerId != localPlayerId }
+                .associate { member ->
+                    val previous = remote[member.playerId]
+                    member.playerId to (previous?.copy(
+                        nickname = member.nickname,
+                        appearance = SharedCharacterAppearance(
+                            avatarGender = member.avatarGender,
+                            avatarStyle = member.avatarStyle
+                        )
+                    ) ?: WorldRemotePlayer(
+                        playerId = member.playerId,
+                        nickname = member.nickname,
+                        x = 120f,
+                        y = 140f,
+                        facing = WorldFacing.DOWN,
+                        appearance = SharedCharacterAppearance(
+                            avatarGender = member.avatarGender,
+                            avatarStyle = member.avatarStyle
+                        ),
+                        sequence = 0L
+                    ))
+                }
             remote.keys.toList().filterNot { it in next }.forEach(reducer::forget)
             remote.clear()
             remote.putAll(next)
