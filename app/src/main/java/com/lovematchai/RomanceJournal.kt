@@ -68,7 +68,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 Row(Modifier.fillMaxWidth()) {
                     TextButton(onClick=onBack) { Text("‹ 로맨스 가든",color=Color(0xFFFFE5C2),fontWeight=FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
-                    Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Color(0xFFFFD7E7),fontSize=10.sp,fontWeight=FontWeight.Black)
+                    Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Color(0xFFFFD7E7),fontSize=11.sp,fontWeight=FontWeight.Black)
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE84B304F)),shape=RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
@@ -92,7 +92,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                         Text("오늘의 감정",color=Color(0xFF624D63),fontWeight=FontWeight.Bold,fontSize=12.sp)
                         moods.chunked(3).forEach { group ->
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                                group.forEach { v -> FilterChip(selected=mood==v,onClick={mood=v},label={Text(v,fontSize=10.sp)},modifier=Modifier.weight(1f)) }
+                                group.forEach { v -> FilterChip(selected=mood==v,onClick={mood=v},label={Text(v,fontSize=11.sp)},modifier=Modifier.weight(1f)) }
                             }
                         }
                         OutlinedTextField(value=body,onValueChange={body=it.take(2000)},modifier=Modifier.fillMaxWidth(),minLines=4,maxLines=7,label={Text("나의 이야기")},placeholder={Text("무슨 일이 있었나요? 어떤 감정을 느꼈고, 무엇을 알게 되었나요?")})
@@ -125,19 +125,19 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xF8FFF9FC)),shape=RoundedCornerShape(17.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row {
-                            Text(e.mood,color=Color(0xFF895A79),fontWeight=FontWeight.Bold,fontSize=10.sp)
-                            Spacer(Modifier.weight(1f));Text(e.date,color=Color(0xFF9A8798),fontSize=10.sp)
+                            Text(e.mood,color=Color(0xFF895A79),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                            Spacer(Modifier.weight(1f));Text(e.date,color=Color(0xFF9A8798),fontSize=11.sp)
                         }
                         Text(e.title,color=Color(0xFF493649),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
                         Text(e.body,color=Color(0xFF655565),fontSize=12.sp,lineHeight=18.sp)
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
-                            TextButton(onClick={deletingId=e.id}) { Text("기록 삭제",color=Color(0xFFAD718A),fontSize=10.sp) }
+                            TextButton(onClick={deletingId=e.id}) { Text("기록 삭제",color=Color(0xFFAD718A),fontSize=11.sp) }
                         }
                     }
                 }
             }
             item {
-                Text("개인 기록은 현재 이 기기에만 저장됩니다. 앱을 삭제하거나 기기를 변경하면 기록이 사라질 수 있으니 중요한 내용은 별도로 보관해 주세요.",color=Color(0xFFFFE8F0),fontSize=10.sp,lineHeight=15.sp)
+                Text("개인 기록은 현재 이 기기에만 저장됩니다. 앱을 삭제하거나 기기를 변경하면 기록이 사라질 수 있으니 중요한 내용은 별도로 보관해 주세요.",color=Color(0xFFFFE8F0),fontSize=11.sp,lineHeight=15.sp)
             }
         }
     }
