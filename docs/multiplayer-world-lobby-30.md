@@ -140,3 +140,12 @@ Android protocol contract:
 - Remote character interpolation and live HomeScreen rendering are still pending; no live multiplayer UI is claimed.
 
 The SQL remains a draft only. No database policy or table has been applied, and no Realtime dashboard setting has been changed.
+
+
+## Remote character rendering component (prepared)
+
+- Added a sanitized `WorldRemotePlayer` snapshot model with nickname, bounded world coordinates, facing, sequence, and safe appearance fields. The model intentionally does not carry a private photo URI.
+- Added a linear interpolation helper for smoothing remote movement snapshots.
+- Added `WorldRemoteCharacter.kt`, a Compose component that renders another member with the existing `SharedCharacterAvatar` style and a nickname label.
+- Unit tests cover remote snapshot validation and interpolation endpoints/midpoint.
+- This rendering component is prepared but not yet wired to live Presence/Broadcast events. It must remain absent from the live scene until the server allocator and Realtime policies are deployed and a real authenticated channel session is established.
