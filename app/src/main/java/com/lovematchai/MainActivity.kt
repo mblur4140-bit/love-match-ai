@@ -4459,7 +4459,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     LinearProgressIndicator(progress = { selfKnowledgeLevels.total / 18f }, modifier = Modifier.fillMaxWidth(), color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD28D), trackColor = if (theme1) Theme1Palette.SurfaceMuted else Color(0xFF574B68))
                     domains.forEach { (label, level) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text(label, color = if (theme1) Theme1Palette.Ink else Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             repeat(3) { index ->
                                 Box(Modifier.padding(start = 4.dp).size(width = 23.dp, height = 7.dp).background(if (index < level) Theme1Palette.Primary else if (theme1) Theme1Palette.SurfaceMuted else Color(0xFF5A5068), RoundedCornerShape(8.dp)))
                             }
@@ -4479,7 +4479,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("나의 칭호", color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text(equippedCharacterTitle.ifBlank { "장착한 칭호가 없습니다" }, color = Color.White,
+                        Text(equippedCharacterTitle.ifBlank { "장착한 칭호가 없습니다" }, color = if (theme1) Theme1Palette.Ink else Color.White,
                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         Text("칭호 도감 ${claimedCharacterTitles.size.coerceAtMost(totalCharacterTitleCount)}/$totalCharacterTitleCount · 눌러서 변경", color = if (theme1) Theme1Palette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
                     }
@@ -4497,7 +4497,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("나의 캐릭터 장비", color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text(appearance?.second ?: "장착한 외형 장식이 없습니다", color = Color.White,
+                        Text(appearance?.second ?: "장착한 외형 장식이 없습니다", color = if (theme1) Theme1Palette.Ink else Color.White,
                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         Text("수집한 외형 ${claimedAppearances.size}개 · 눌러서 옷장 열기", color = if (theme1) Theme1Palette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
                     }
@@ -4605,25 +4605,25 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             }
         }
         item {
-            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
+            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.AccentSoft else Lavender), border = if (theme1) BorderStroke(1.dp, Theme1Palette.Border) else null) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(appText("나의 성장 여정"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+                    Text(appText("나의 성장 여정"), color = if (theme1) Theme1Palette.Primary else LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                        Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = if (theme1) Theme1Palette.Ink else Ink)
                         Spacer(Modifier.weight(1f))
-                        Text(appText(if (completedStageCount == 15) "모든 탐험 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(appText(if (completedStageCount == 15) "모든 탐험 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = if (theme1) Theme1Palette.Primary else LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                    LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth())
+                    Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = if (theme1) Theme1Palette.InkMuted else LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                    LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth(), color = if (theme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary, trackColor = if (theme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant)
                 }
             }
         }
         item { CharacterGrowthStatsPanel(completedAssessmentStages, context, connection.accessToken) }
         if (AppFeatureFlags.pointsAdsEnabled) item { PointWalletCard(connection) }
         item {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.Surface else Color.White), border = if (theme1) BorderStroke(1.dp, Theme1Palette.Border) else null) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(appText("나의 LOVE DNA"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(appText("나의 LOVE DNA"), color = if (theme1) Theme1Palette.Ink else Color.Unspecified, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     if (selfReport == null) Text(appText("아직 나의 성향검사 결과가 없어요. 검사를 완료하면 이곳에서 나의 성향과 성장 레벨을 확인할 수 있습니다."), color = LoveUi.MutedSoft, lineHeight = 21.sp)
                     else {
                         Text(appText("$completed / ${selfReport.totalCount}문항 완료 · ${selfReport.completionPercent}%"), color = Rose, fontWeight = FontWeight.Bold)
@@ -4635,7 +4635,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         }
         item {
             Text(appText("나의 관계 개선 코칭"), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-            if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text(appText("두 사람의 코칭 리포트를 준비해 보세요."), fontWeight = FontWeight.Bold); Text(appText("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요."), color = LoveUi.MutedSoft, lineHeight = 21.sp) } }
+            if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.Surface else Color.White), border = if (theme1) BorderStroke(1.dp, Theme1Palette.Border) else null) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text(appText("두 사람의 코칭 리포트를 준비해 보세요."), fontWeight = FontWeight.Bold); Text(appText("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요."), color = LoveUi.MutedSoft, lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
         item { NoteInboxCard(connection) }
