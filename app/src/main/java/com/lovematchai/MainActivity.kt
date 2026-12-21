@@ -1216,36 +1216,74 @@ private fun HomeScreen(
             // Storybook-inspired forest valley: layered hills, distant mountains and a warm evening sky.
             Box(
                 Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF91C9D0), Color(0xFFB8D9C4), Color(0xFFE8D8A9), Color(0xFF6E9A70))))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF9ACBC4), Color(0xFFC6DCC0), Color(0xFFEAD8A9), Color(0xFF6D9668))))
                     .border(1.5.dp, Color(0xFFFFE6B0).copy(alpha = .9f), RoundedCornerShape(24.dp))
             ) {
                 ComposeCanvas(Modifier.fillMaxSize()) {
                     val w = size.width
                     val h = size.height
-                    val mountains = Path().apply {
-                        moveTo(0f, h * .53f)
-                        cubicTo(w * .16f, h * .27f, w * .22f, h * .36f, w * .38f, h * .49f)
-                        cubicTo(w * .52f, h * .22f, w * .68f, h * .31f, w * .82f, h * .48f)
-                        cubicTo(w * .9f, h * .39f, w * .96f, h * .42f, w, h * .48f)
+                    // Warm, hand-painted storybook valley with layered foliage and a winding stone path.
+                    drawRect(Brush.verticalGradient(listOf(Color(0xFF8BC5C6), Color(0xFFC9DCC0), Color(0xFFE9D9AE), Color(0xFF7DA477))))
+                    drawCircle(Color(0xFFFFF2C9).copy(alpha = .78f), h * .075f, Offset(w * .78f, h * .17f))
+                    drawCircle(Color(0xFFFFF6D9).copy(alpha = .20f), h * .13f, Offset(w * .78f, h * .17f))
+                    val distantMountains = Path().apply {
+                        moveTo(0f, h * .55f)
+                        cubicTo(w * .12f, h * .28f, w * .23f, h * .34f, w * .39f, h * .50f)
+                        cubicTo(w * .54f, h * .22f, w * .68f, h * .31f, w * .82f, h * .48f)
+                        cubicTo(w * .91f, h * .37f, w * .96f, h * .40f, w, h * .48f)
                         lineTo(w, h); lineTo(0f, h); close()
                     }
-                    drawPath(mountains, Color(0xFF779D8A).copy(alpha = .58f))
+                    drawPath(distantMountains, Color(0xFF789D91).copy(alpha = .68f))
                     val farHill = Path().apply {
                         moveTo(0f, h * .66f)
-                        cubicTo(w * .24f, h * .48f, w * .37f, h * .65f, w * .55f, h * .62f)
-                        cubicTo(w * .76f, h * .51f, w * .87f, h * .55f, w, h * .64f)
+                        cubicTo(w * .20f, h * .48f, w * .38f, h * .65f, w * .55f, h * .62f)
+                        cubicTo(w * .76f, h * .50f, w * .88f, h * .56f, w, h * .64f)
                         lineTo(w, h); lineTo(0f, h); close()
                     }
-                    drawPath(farHill, Color(0xFF6F9A72).copy(alpha = .75f))
+                    drawPath(farHill, Color(0xFF79A477))
                     val nearHill = Path().apply {
-                        moveTo(0f, h * .79f)
-                        cubicTo(w * .2f, h * .63f, w * .38f, h * .79f, w * .57f, h * .74f)
-                        cubicTo(w * .77f, h * .65f, w * .9f, h * .72f, w, h * .77f)
+                        moveTo(0f, h * .80f)
+                        cubicTo(w * .18f, h * .64f, w * .37f, h * .79f, w * .56f, h * .74f)
+                        cubicTo(w * .77f, h * .64f, w * .90f, h * .71f, w, h * .77f)
                         lineTo(w, h); lineTo(0f, h); close()
                     }
-                    drawPath(nearHill, Color(0xFF477B5C).copy(alpha = .72f))
-                    drawCircle(Color(0xFFFFF0C2).copy(alpha = .72f), radius = h * .075f, center = Offset(w * .78f, h * .17f))
-                    drawCircle(Color(0xFFFFF6D9).copy(alpha = .18f), radius = h * .12f, center = Offset(w * .78f, h * .17f))
+                    drawPath(nearHill, Color(0xFF4E805C))
+                    // Winding pale path visually connects the four existing destination portals.
+                    val path = Path().apply {
+                        moveTo(w * .49f, h * 1.04f)
+                        cubicTo(w * .38f, h * .91f, w * .60f, h * .84f, w * .49f, h * .73f)
+                        cubicTo(w * .37f, h * .61f, w * .62f, h * .56f, w * .51f, h * .45f)
+                        cubicTo(w * .42f, h * .36f, w * .60f, h * .31f, w * .52f, h * .22f)
+                    }
+                    drawPath(path, Color(0xFFBFAE82).copy(alpha = .82f),
+                        style = Stroke(width = w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                    drawPath(path, Color(0xFFE7D8B3).copy(alpha = .55f),
+                        style = Stroke(width = w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                    // Rounded tree canopies and trunks along the forest edges.
+                    for (n in 0..6) {
+                        val y = h * (.48f + (n % 3) * .105f)
+                        val leftX = w * (.035f + (n % 4) * .045f)
+                        val rightX = w * (.965f - (n % 4) * .045f)
+                        val radius = w * (.047f + (n % 2) * .012f)
+                        drawRoundRect(Color(0xFF755B43), Offset(leftX - radius * .10f, y + radius * .35f),
+                            Size(radius * .20f, radius * .78f), CornerRadius(radius * .08f))
+                        drawCircle(Color(0xFF315E43), radius, Offset(leftX, y))
+                        drawCircle(Color(0xFF477B50), radius * .72f, Offset(leftX - radius * .32f, y - radius * .28f))
+                        drawCircle(Color(0xFF5C8A58), radius * .66f, Offset(leftX + radius * .30f, y - radius * .22f))
+                        drawRoundRect(Color(0xFF755B43), Offset(rightX - radius * .10f, y + radius * .35f),
+                            Size(radius * .20f, radius * .78f), CornerRadius(radius * .08f))
+                        drawCircle(Color(0xFF315E43), radius, Offset(rightX, y))
+                        drawCircle(Color(0xFF477B50), radius * .72f, Offset(rightX - radius * .32f, y - radius * .28f))
+                        drawCircle(Color(0xFF5C8A58), radius * .66f, Offset(rightX + radius * .30f, y - radius * .22f))
+                    }
+                    // Tiny meadow flowers and drifting firefly-like lights.
+                    for (n in 0..34) {
+                        val x = w * ((n * 29 % 97) / 100f)
+                        val y = h * (.69f + (n * 17 % 27) / 100f)
+                        val petal = if (n % 3 == 0) Color(0xFFFFE8C0) else Color(0xFFFFD6D8)
+                        drawCircle(petal.copy(alpha = .82f), if (n % 4 == 0) 3.2f else 2.1f, Offset(x, y))
+                        if (n % 5 == 0) drawCircle(Color(0xFFFFF5C8).copy(alpha = .48f), 5.5f, Offset(x + 4f, y - 4f))
+                    }
                     listOf(Offset(w * .18f, h * .18f), Offset(w * .48f, h * .12f), Offset(w * .91f, h * .29f)).forEach { p ->
                         drawCircle(Color.White.copy(alpha = .34f), h * .025f, p)
                         drawCircle(Color.White.copy(alpha = .30f), h * .032f, Offset(p.x + h * .025f, p.y + h * .006f))
@@ -1324,19 +1362,28 @@ private fun HomeScreen(
                 // Player avatar is independently movable over the world scene.
                 Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                        Text(playerFacing,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
-                        Box(Modifier.size(52.dp).offset(y=if(playerMoving) walkBounce.dp else 0.dp)
-                            .background(worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) .20f else .08f),RoundedCornerShape(26.dp))
-                            .border((if(worldBadgeTier>=4) 3.dp else 2.dp),worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) 1f else .75f),RoundedCornerShape(26.dp)),
+                        // Soft ground shadow and alternating body lean create a readable walk cycle.
+                        ComposeCanvas(Modifier.width(42.dp).height(10.dp)) {
+                            drawOval(Color(0x660F2B20), topLeft=Offset(size.width*.12f,size.height*.25f),
+                                size=Size(size.width*.76f,size.height*.62f))
+                        }
+                        Box(Modifier.size(56.dp)
+                            .graphicsLayer {
+                                translationY = if (playerMoving) walkBounce * 1.8f else 0f
+                                rotationZ = if (playerMoving) walkBounce * 1.25f else 0f
+                                scaleY = if (playerMoving) 1f + (walkBounce / 70f) else 1f
+                            }
+                            .background(worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) .22f else .10f),RoundedCornerShape(28.dp))
+                            .border((if(worldBadgeTier>=4) 3.dp else 2.dp),worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) 1f else .75f),RoundedCornerShape(28.dp)),
                             contentAlignment=Alignment.Center) {
-                            Box(Modifier.size(46.dp).background(Color(0xCC243B36),RoundedCornerShape(23.dp))
-                                .border(1.dp,Color(0xFFFFE0A0).copy(alpha=.8f),RoundedCornerShape(23.dp)),contentAlignment=Alignment.Center) {
+                            Box(Modifier.size(48.dp).background(Color(0xCC29483A),RoundedCornerShape(24.dp))
+                                .border(1.dp,Color(0xFFFFE7B5).copy(alpha=.9f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
                                 SharedCharacterAvatar(
                                     avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
                                     photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
                                     outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
                                     accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
-                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=32.sp
+                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=33.sp
                                 )
                             }
                             if (worldBadgeTier >= 3) {
