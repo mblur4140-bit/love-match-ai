@@ -585,9 +585,9 @@ private fun NoteThreadDialog(
 @Composable
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    Box(modifier.fillMaxSize().background(
-        if (isTheme1) Theme1Palette.Canvas
-        else Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38)))
+    Box(modifier.fillMaxSize().then(
+        if (isTheme1) Modifier.background(Theme1Palette.Canvas)
+        else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38))))
     )) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
