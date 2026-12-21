@@ -4843,9 +4843,9 @@ private fun CharacterProfileOverviewCard(
                     color = Theme1Palette.Primary, trackColor = Theme1Palette.SurfaceMuted
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Theme1ProfileMetric("검사 단계", "$stageCount / 15")
-                    Theme1ProfileMetric("누적 응답", "$completedQuestions")
-                    Theme1ProfileMetric("발견 성향", "${topTraits.size}")
+                    Theme1ProfileMetric("검사 단계", "$stageCount / 15", Modifier.weight(1f))
+                    Theme1ProfileMetric("누적 응답", "$completedQuestions", Modifier.weight(1f))
+                    Theme1ProfileMetric("발견 성향", "${topTraits.size}", Modifier.weight(1f))
                 }
             }
         }
