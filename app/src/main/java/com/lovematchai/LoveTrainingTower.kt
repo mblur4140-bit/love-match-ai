@@ -124,6 +124,7 @@ internal fun loveTrainingPartnerExpression(playerGender: String, mood: String): 
 }
 
 internal fun loveTrainingPartnerMoodCaption(mood: String): String = when (mood) {
+    "happy" -> "기분이 좋아요"
     "warm" -> "마음이 따뜻해요"
     "thinking" -> "조금 더 생각 중"
     else -> "편안하게 듣고 있어요"
