@@ -901,9 +901,11 @@ private fun HomeScreen(
             }
         }
     }
+    var worldNickname by remember { mutableStateOf("나의 모험가") }
     var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
+            worldNickname = prefs[ProfileNameKey].orEmpty().trim().ifBlank { "나의 모험가" }
             sharedAppearance = SharedCharacterAppearance(
                 avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
                 avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
@@ -976,7 +978,7 @@ private fun HomeScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.width(112.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("모험가  Lv. 1",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text("$worldNickname  Lv. 1",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black, maxLines=1)
                             Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF452B32),RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFFE45B68),RoundedCornerShape(8.dp)))
                             }
@@ -1034,7 +1036,14 @@ private fun HomeScreen(
                             )
                         }
                         Surface(color=Color(0xDD24332F),shape=RoundedCornerShape(8.dp)) {
-                            Text("나",Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
+                            androidx.compose.foundation.layout.Row(
+                                Modifier.padding(horizontal=6.dp, vertical=2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Lv.1", color=Color(0xFFFFD99C), fontSize=8.sp, fontWeight=FontWeight.Black)
+                                Text(worldNickname, color=Color.White, fontSize=8.sp, fontWeight=FontWeight.Bold, maxLines=1)
+                            }
                         }
                     }
                 }
