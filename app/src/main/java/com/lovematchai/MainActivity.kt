@@ -1311,7 +1311,7 @@ private fun HomeScreen(
         3 -> Color(0xFFE7A8C8)
         4 -> Color(0xFFE7A96F)
         5 -> Color(0xFFFFD66F)
-        else -> hudAccentColor.copy(alpha = .85f)
+        else -> Color(0xFFFFD995)
     }
     val titleSigil = when {
         sharedEquippedTitle.contains("별") || sharedEquippedTitle.contains("은하") -> "✦"
