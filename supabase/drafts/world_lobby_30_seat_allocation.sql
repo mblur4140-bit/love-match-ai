@@ -34,7 +34,8 @@ create index if not exists world_lobby_members_lobby_lease_idx
 alter table private.world_lobbies enable row level security;
 alter table private.world_lobby_members enable row level security;
 
-revoke all on schema private from public, anon, authenticated;
+-- Do not change schema-wide privileges: this project already uses private
+-- for other protected services. Revoke access only to the new tables below.
 revoke all on all tables in schema private from public, anon, authenticated;
 
 -- All allocation requests for the same region serialize on one transaction lock.
@@ -185,7 +186,6 @@ grant execute on function public.release_world_lobby() to authenticated;
 create or replace function private.is_current_world_lobby_member(p_topic text)
 returns boolean
 language sql
-stable
 security definer
 set search_path = pg_catalog, private, auth
 as $$
