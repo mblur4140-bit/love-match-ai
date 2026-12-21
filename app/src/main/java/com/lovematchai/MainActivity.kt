@@ -973,9 +973,6 @@ private fun HomeScreen(
             connected = WorldLobbyRealtimeSession.connect(
                 connection = connection,
                 assignment = assignment,
-                nickname = worldNickname,
-                avatarGender = sharedAppearance.avatarGender,
-                avatarStyle = sharedAppearance.avatarStyle,
                 x = playerX + 120f,
                 y = playerY + 140f,
                 facing = playerFacing
