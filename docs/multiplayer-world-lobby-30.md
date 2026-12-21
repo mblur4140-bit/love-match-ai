@@ -183,3 +183,24 @@ The SQL remains a draft only. No database policy or table has been applied, and 
 - A column-only revoke would not override the broader table-level grant. Any profile grant hardening must inventory all current profile write paths to avoid breaking profile editing/upserts.
 - The current quest XP and assessment completion evidence are locally stored; a client-submitted XP total or level cannot be trusted.
 - Recommended path: server-owned progression ledger, server-owned valid completion catalog, idempotent authenticated completion RPCs that verify canonical answer sets, and a membership-scoped read-only world snapshot. This remains a design only; no production database change has been made.
+
+
+## 2026-12-22 production-state verification and adapter correction
+
+A read-only inspection of the connected Supabase project confirmed that the server-side 30-seat allocator is already deployed under migration `20261221172651_world_lobby_30_seat_auto_scaling`:
+- `private.world_lobbies` and `private.world_lobby_members` exist.
+- The allocation, heartbeat, and release RPCs exist.
+- Two `realtime.messages` policies named `world_lobby_member_read_realtime` and `world_lobby_member_write_realtime` are active.
+- The deployed RPC contract is newer than the original Android draft: allocation returns `session_id`; heartbeat and release require `p_session_id`; a membership-scoped `world_lobby_profiles()` RPC returns safe profile display fields.
+- Broadcast writes are constrained to the authenticated `player_id`, the current lobby topic, a valid per-session token, and an allowlist of world events. The Android client must therefore include its own authenticated player ID and session ID in outgoing Broadcast envelopes; it must never use another member's session ID.
+- The existing server lease is 90 seconds. Client heartbeat should renew it well before expiry and release must be scoped to the locally held session ID.
+
+The initial client adapter in this branch was stale and did not match the deployed RPC signatures. It is being corrected to retain the returned session ID, pass it to heartbeat/release, and read member display data through the server RPC. The member profile parser intentionally discards session IDs returned for other members.
+
+Important remaining work:
+- The current `HomeScreen` movement is still Compose-local only; it does not yet publish movement or render remote Presence members.
+- The isolated Realtime client factory is not yet wired into the HomeScreen lifecycle.
+- The deployed database policies were confirmed read-only; no production SQL was executed during this verification.
+- The Supabase dashboard private-channel setting and end-to-end authenticated Realtime joins still need verification.
+- The server returns nickname and base avatar style; it does not yet return a server-authoritative character level or the full locally equipped outfit. Do not display a guessed remote level or private photo.
+- The current deployment does not implement atomic friend-party seat reservations; party IDs are rejected by the allocator.
