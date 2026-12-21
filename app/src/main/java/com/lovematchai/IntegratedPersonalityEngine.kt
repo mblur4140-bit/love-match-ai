@@ -68,7 +68,8 @@ data class IntegratedPersonalityReport(
     val contextualPatterns: List<CrossContextPatternFinding> = emptyList(),
     val discoveryCandidates: List<String> = emptyList(),
     val dataReadinessLabel: String = "초기 참고 단계",
-    val innerMindIndicator: InnerMindAuxiliaryIndicator? = null
+    val innerMindIndicator: InnerMindAuxiliaryIndicator? = null,
+    val innerMindCrossReferences: List<String> = emptyList()
 )
 
 /**
@@ -195,6 +196,26 @@ object IntegratedPersonalityEngine {
             }
         }
 
+        val innerMindIndicator = InnerMindAuxiliaryIndicatorEngine.analyze(innerMindAnswers)
+        val innerMindCrossReferences = innerMindIndicator.domains
+            .filter { it.answerCount > 0 }
+            .flatMap { domain ->
+                val relatedAxes = when (domain.domain) {
+                    InnerMindDomain.EMOTIONAL_ROOTS -> setOf("TF")
+                    InnerMindDomain.ATTACHMENT_SECURITY -> setOf("EI")
+                    InnerMindDomain.RELATIONSHIP_REPETITION -> setOf("EI", "TF", "JP")
+                    InnerMindDomain.LOVE_NEEDS -> setOf("TF", "EI")
+                    InnerMindDomain.PROTECTIVE_PATTERNS -> setOf("EI", "TF")
+                    InnerMindDomain.INNER_CONFLICT -> setOf("EI", "TF", "JP")
+                }
+                (stablePatterns + contextualPatterns)
+                    .filter { it.axisCode in relatedAxes }
+                    .map { finding ->
+                        "${domain.domain.title} 보조지표와 ${finding.title}의 관계별 응답 차이를 함께 참고합니다. 심층분석은 사용자의 자기보고 맥락이며, 두 결과 사이의 인과관계를 뜻하지 않습니다."
+                    }
+            }
+            .distinct()
+
         return IntegratedPersonalityReport(
             coreEvidence = coreEvidence,
             coreAnchors = anchors,
@@ -205,7 +226,8 @@ object IntegratedPersonalityEngine {
             stablePatterns = stablePatterns,
             contextualPatterns = contextualPatterns,
             discoveryCandidates = (stablePatterns + contextualPatterns).map { "${it.title}: ${it.interpretation}" },
-            innerMindIndicator = InnerMindAuxiliaryIndicatorEngine.analyze(innerMindAnswers),
+            innerMindIndicator = innerMindIndicator,
+            innerMindCrossReferences = innerMindCrossReferences,
             dataReadinessLabel = when {
                 uniqueProfiles.size < 2 -> "관계별 비교 자료 부족"
                 dynamics.isEmpty() && stablePatterns.isEmpty() -> "비교 가능한 관계별 응답 부족"
