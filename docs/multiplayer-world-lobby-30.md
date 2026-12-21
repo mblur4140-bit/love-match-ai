@@ -1,0 +1,86 @@
+# Multiplayer World Lobby (30 real players per instance)
+
+## Product requirement
+
+- Each lobby instance admits at most 30 authenticated Supabase users.
+- The 31st concurrent entrant is assigned to another instance.
+- Every occupied seat represents a real user session, never an NPC or decorative placeholder.
+- A member sees the other members in the same instance with their profile nickname and saved character appearance.
+- Movement and facing are synchronized live; the database is not written for every movement packet.
+- Friend-party entry should reserve seats together when possible.
+- On disconnect, a lease expires and the seat is reclaimed. A returning user may rejoin the same instance if it still has capacity.
+
+## Existing app integration points
+
+- The world lobby is `HomeScreen` in `app/src/main/java/com/lovematchai/MainActivity.kt`.
+- Current `playerX`, `playerY`, and `playerFacing` are Compose-local state; they are not multiplayer state.
+- `SupabaseConnection` carries the current base URL, publishable/anon key, and access token. The existing AuthGate owns refresh-token persistence and refresh.
+- `public.profiles` currently exposes nickname, avatar_gender, and avatar_style. Character equipment is stored locally today, so a profile-safe cloud representation must be added before other clients can reproduce the full outfit.
+- `FriendPresence.kt` implements a separate friend online/offline feature and must remain unchanged.
+
+## Server-authoritative allocation (required)
+
+Presence alone must not enforce capacity: Presence is a connection signal, not a transactional seat counter.
+
+Proposed private schema objects (exact names may be adjusted in the migration review):
+
+- `world_lobbies`: lobby UUID, region/realm key, creation time, and lifecycle state.
+- `world_lobby_members`: lobby UUID, user UUID, lease expiry, last heartbeat, and reserved party ID; unique active membership per user.
+- A server-side allocator RPC that serializes allocation for the selected region, reclaims expired leases, chooses the least-filled lobby with fewer than 30 seats, or creates a new one.
+- A heartbeat/release RPC pair. All operations derive the caller from `auth.uid()`; clients cannot submit another user's identity.
+- A party allocator RPC reserves all requested seats in one transaction or returns a clear full-capacity result. It must not split a party silently.
+
+The allocator must lock the regional allocation row (or use a transaction-scoped advisory lock) before counting seats and inserting memberships. A database constraint and transactional checks must make it impossible for concurrent requests to create seat 31.
+
+Do not expose membership table writes directly to clients. Enable RLS and grant only the required RPC execution rights. Keep privileged functions in a non-exposed schema where possible, set a fixed safe search_path, check `auth.uid()`, and revoke default PUBLIC execution.
+
+## Realtime protocol
+
+- Topic: one private channel per lobby UUID, e.g. `world:lobby:<uuid>`.
+- Presence key: authenticated user UUID. Track only stable profile/character identity and the allocated lobby; never use Presence updates for movement.
+- Presence `sync/join/leave` drives the list of real connected members and UI count.
+- Broadcast event `player_move`: bounded normalized x/y, facing enum, and a monotonically increasing per-session sequence number. Validate ranges and ignore stale sequence numbers.
+- Throttle movement packets (target 8-12 updates/second while moving), interpolate remote positions on the client, and send a final stationary state on stop.
+- Broadcast authorization must ensure the user can publish/receive only on their currently allocated lobby topic. The server allocation is authoritative; a client-supplied topic name is not proof of membership.
+
+## Client lifecycle
+
+1. After AuthGate provides a valid access token, call the allocator RPC.
+2. Subscribe to the assigned private Realtime channel and wait for subscription success.
+3. Track Presence only after subscription; then publish the local initial position.
+4. On local movement, update Compose state immediately and send throttled Broadcast events.
+5. On app background / logout, release the lease and untrack/unsubscribe. If process death prevents release, lease expiry cleans it up.
+6. On access-token refresh, update Realtime auth before reconnecting; never persist the publishable key as a secret or use a service-role key in the APK.
+7. If Realtime disconnects, reconnect with bounded backoff and renew the lease; if the lease is lost, request a new allocation.
+
+## Character data
+
+- Read nickname, avatar_gender, and avatar_style from the existing profile row.
+- Add cloud-synced equipped outfit/hair/hat/accessory/wings/aura fields through a reviewed profile migration or a dedicated character table.
+- Do not publish private photo URLs or personal profile fields in Presence. Use a safe avatar identifier or a signed/public avatar asset only after checking the profile's visibility and photo policy.
+- Keep local-only character customizations intact while cloud sync is introduced; resolve conflicts by updated_at/version.
+
+## Acceptance and load tests
+
+- 30 simultaneous users: all receive one lobby UUID and all 30 appear as real Presence members.
+- 31 simultaneous users: exactly two lobby UUIDs are returned; neither has more than 30 active leases.
+- 60/150/300/500 users: expected lobby counts 2/5/10/17, with the final lobby partially filled.
+- Burst test concurrent allocation to detect oversubscription and duplicate active membership.
+- Disconnect/crash test: expired leases are reclaimed without manual cleanup.
+- Reconnect/token-refresh test: no duplicate avatar and no stale channel authorization.
+- Movement test: 30 clients can move simultaneously without using database writes per movement.
+- Party test: group reservations are atomic and never exceed 30.
+
+## Implementation order
+
+1. Create and review the Supabase migration using the Supabase CLI migration workflow.
+2. Add allocator/heartbeat/release SQL functions, RLS, grants, and Realtime authorization.
+3. Verify the allocator with concurrent database calls before wiring the Android client.
+4. Add a dedicated Kotlin multiplayer repository using the already pinned Supabase Kotlin BOM 3.9.0 and existing auth token lifecycle.
+5. Render remote members in the world scene using the existing `SharedCharacterAvatar` component.
+6. Add movement interpolation, disconnect cleanup, and automated/load tests.
+7. Only then enable the feature in production behind a remote feature flag.
+
+## Current implementation status
+
+This document records the reviewed design only. No production schema, RPC, Realtime policy, or Android multiplayer client has been changed by this commit. The production database must not be modified until the migration is generated through the required CLI workflow and its SQL has been reviewed.
