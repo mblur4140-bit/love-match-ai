@@ -162,7 +162,7 @@ begin
 
     return found;
 end;
-$;
+$$;
 
 create or replace function private.release_world_lobby_impl(p_session_id uuid)
 returns boolean
