@@ -174,3 +174,12 @@ The SQL remains a draft only. No database policy or table has been applied, and 
 - Updated `CloudProfileApi.save` so the explicit profile cloud-save action normalizes the nickname (trim + maximum 20 characters), refuses blank values, and performs a read-after-write check against the authenticated user's own `profiles.nickname`.
 - The profile card reports success only after the server value matches the submitted nickname. This does not automatically publish a nickname to other lobby members; the authenticated Presence/member snapshot integration is still pending.
 - Character level remains calculated from the app's current progress stores. Those stores are local-device data, so they are not yet a trusted server source for multiplayer nameplates.
+
+
+## Server-authoritative progression security review
+
+- Added `docs/world-character-progression-security-review.md` after read-only inspection of the current Supabase schema and grants.
+- Existing `profiles.core_assessment_level` and `profiles.love_assessment_level` columns are not safe to treat as authoritative: authenticated users currently have both column-level and table-level INSERT/UPDATE grants, and the profile row RLS policy only enforces row ownership.
+- A column-only revoke would not override the broader table-level grant. Any profile grant hardening must inventory all current profile write paths to avoid breaking profile editing/upserts.
+- The current quest XP and assessment completion evidence are locally stored; a client-submitted XP total or level cannot be trusted.
+- Recommended path: server-owned progression ledger, server-owned valid completion catalog, idempotent authenticated completion RPCs that verify canonical answer sets, and a membership-scoped read-only world snapshot. This remains a design only; no production database change has been made.
