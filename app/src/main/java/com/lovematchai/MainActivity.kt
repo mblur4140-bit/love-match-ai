@@ -614,7 +614,7 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
                         badge,
                         Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
                         color = Color.White,
-                        fontSize = 8.sp,
+                        fontSize=9.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1
                     )
@@ -624,7 +624,7 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
         Text(
             appText(label),
             color = if (selected) jewel else Color(0xFFFFF0D0),
-            fontSize = 8.sp,
+            fontSize=9.sp,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
             maxLines = 1
         )
@@ -1306,14 +1306,14 @@ private fun HomeScreen(
                                             Modifier.align(Alignment.TopEnd).offset(x=3.dp,y=(-3).dp),
                                             color=Color(0xFF493B5D), shape=RoundedCornerShape(50),
                                             border=BorderStroke(1.dp,Color(0xFFFFD995))
-                                        ) { Text(visitor.badgeIcon,Modifier.padding(horizontal=3.dp,vertical=1.dp),fontSize=8.sp) }
+                                        ) { Text(visitor.badgeIcon,Modifier.padding(horizontal=3.dp,vertical=1.dp),fontSize=9.sp) }
                                     }
                                 }
                                 Surface(color=Color(0xD923302F),shape=RoundedCornerShape(6.dp)) {
                                     Column(Modifier.padding(horizontal=5.dp,vertical=2.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                        Text(visitor.nickname, color=Color(0xFFFFE8B5), fontSize=7.sp, fontWeight=FontWeight.Bold, maxLines=1)
-                                        if (visitor.badgeName.isNotBlank()) Text(visitor.badgeName,color=Color(0xFFBFE6D1),fontSize=8.sp,maxLines=1)
-                                        if (visitor.equippedTitle.isNotBlank()) Text("✦ ${visitor.equippedTitle}",color=Color(0xFFFFD995),fontSize=8.sp,maxLines=1)
+                                        Text(visitor.nickname, color=Color(0xFFFFE8B5), fontSize=9.sp, fontWeight=FontWeight.Bold, maxLines=1)
+                                        if (visitor.badgeName.isNotBlank()) Text(visitor.badgeName,color=Color(0xFFBFE6D1),fontSize=9.sp,maxLines=1)
+                                        if (visitor.equippedTitle.isNotBlank()) Text("✦ ${visitor.equippedTitle}",color=Color(0xFFFFD995),fontSize=9.sp,maxLines=1)
                                     }
                                 }
                             }
@@ -1360,8 +1360,8 @@ private fun HomeScreen(
                         Surface(color=Color(0xDD24332F),shape=RoundedCornerShape(8.dp)) {
                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {
                                 Text(sharedNickname,Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                if (sharedEquippedTitle.isNotBlank()) Text("✦ $sharedEquippedTitle",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFFFD995),fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                                if (sharedMemoryBadgeName.isNotBlank()) Text("🏅 $sharedMemoryBadgeName",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFBFE6D1),fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                if (sharedEquippedTitle.isNotBlank()) Text("✦ $sharedEquippedTitle",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFFFD995),fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                if (sharedMemoryBadgeName.isNotBlank()) Text("🏅 $sharedMemoryBadgeName",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFBFE6D1),fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=1)
                             }
                         }
                     }
@@ -1405,7 +1405,7 @@ private fun HomeScreen(
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                         Text(if(attendanceRewardOpened) "오늘의 출석 보물 획득 완료" else "숲의 출석 보물",color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                        Text(attendanceMessage,color=Color(0xFFD9E6D2),fontSize=8.sp,maxLines=1)
+                        Text(attendanceMessage,color=Color(0xFFD9E6D2),fontSize=9.sp,maxLines=1)
                     }
                     TextButton(onClick={
                         attendanceScope.launch {
@@ -1498,7 +1498,7 @@ private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
         shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.7f)),shadowElevation=5.dp) {
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Text(symbol,fontSize=17.sp)
-            Text(label,color=Color(0xFFFFEBC1),fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)
+            Text(label,color=Color(0xFFFFEBC1),fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=1)
         }
     }
 }
@@ -1525,7 +1525,7 @@ private fun WorldZoomControls(
             TextButton(onClick = onZoomOut, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp)) {
                 Text("−", color = Color(0xFFFFE8B5), fontSize = 18.sp, fontWeight = FontWeight.Black)
             }
-            Text("${(scale * 100).toInt()}%", color = Color(0xFFFFE8B5), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            Text("${(scale * 100).toInt()}%", color = Color(0xFFFFE8B5), fontSize=9.sp, fontWeight = FontWeight.Bold)
             TextButton(onClick = onZoomIn, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp)) {
                 Text("+", color = Color(0xFFFFE8B5), fontSize = 18.sp, fontWeight = FontWeight.Black)
             }
@@ -1615,8 +1615,8 @@ private fun WorkplaceCastleLandmark(modifier: Modifier = Modifier, onClick: () -
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text("직장인의 캐슬", color = Color(0xFFFFEBC3), fontSize = 9.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                Text("협업과 소통의 성", color = Color(0xFFE0E9FF), fontSize = 8.sp, maxLines = 1)
-                Text("탭하여 입장  ›", color = Color(0xFFB9D0FF), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                Text("협업과 소통의 성", color = Color(0xFFE0E9FF), fontSize=9.sp, maxLines = 1)
+                Text("탭하여 입장  ›", color = Color(0xFFB9D0FF), fontSize=9.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1786,8 +1786,8 @@ private fun WorldMapLandmark(
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Text(title, color=Color(0xFFFFF0CF), fontSize=11.sp, fontWeight=FontWeight.ExtraBold, maxLines=1)
-                Text(subtitle, color=Color(0xFFD9DED5), fontSize=8.sp, lineHeight=10.sp, maxLines=2)
-                Text("탐험 정보 보기  ›", color=tint, fontSize=8.sp, fontWeight=FontWeight.Bold)
+                Text(subtitle, color=Color(0xFFD9DED5), fontSize=9.sp, lineHeight=10.sp, maxLines=2)
+                Text("탐험 정보 보기  ›", color=tint, fontSize=9.sp, fontWeight=FontWeight.Bold)
             }
         }
     }
@@ -1811,7 +1811,7 @@ private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:C
                 Text(title,color=Color(0xFFFFF0CF),fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
                 Text(subtitle,color=Color(0xFFD6D3D9),fontSize=9.sp,lineHeight=12.sp,maxLines=2)
             }
-            if(special) Text("SPECIAL",color=Color(0xFFFFB8D9),fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
+            if(special) Text("SPECIAL",color=Color(0xFFFFB8D9),fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
             Text("›",color=if(special) Color(0xFFFFB8D9) else Color(0xFFFFD995),fontSize=18.sp,fontWeight=FontWeight.Black)
         }
     }
@@ -3647,7 +3647,7 @@ private fun ReportInventoryScreen(
                     Text("검사로 발견한 나의 이야기를 수집하세요", color = Color(0xFFD8CEE5), fontSize = 11.sp)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("COLLECTION", color = Color(0xFFCFB98F), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Text("COLLECTION", color = Color(0xFFCFB98F), fontSize=9.sp, fontWeight = FontWeight.Bold)
                     Text("${reports.size}/15", color = Color(0xFFFFE3B5), fontSize = 17.sp, fontWeight = FontWeight.Black)
                 }
             }
@@ -3709,7 +3709,7 @@ private fun ReportInventoryScreen(
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically) {
                                             Text(if (item.first.startsWith("CORE")) "LEGEND" else if (item.first.contains("LEVEL 3")) "EPIC" else "RARE",
-                                                color = Color(0xFF765A3D), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                                color = Color(0xFF765A3D), fontSize=9.sp, fontWeight = FontWeight.Black)
                                             Text(if (isSelected) "✦" else "◇", color = Color(0xFF9C744B), fontSize = 13.sp)
                                         }
                                         Box(
