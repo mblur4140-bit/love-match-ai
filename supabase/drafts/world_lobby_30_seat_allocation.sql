@@ -21,6 +21,7 @@ create index if not exists world_lobbies_region_open_idx
 create table if not exists private.world_lobby_members (
     user_id uuid primary key references auth.users(id) on delete cascade,
     lobby_id uuid not null references private.world_lobbies(id) on delete cascade,
+    session_id uuid not null default gen_random_uuid(),
     joined_at timestamptz not null default clock_timestamp(),
     last_heartbeat_at timestamptz not null default clock_timestamp(),
     lease_expires_at timestamptz not null,
@@ -45,7 +46,7 @@ revoke all on table private.world_lobbies, private.world_lobby_members
 -- All allocation requests for the same region serialize on one transaction lock.
 -- The count + insert happens while holding that lock, preventing seat 31.
 create or replace function private.allocate_world_lobby_impl(p_party_id uuid default null)
-returns table (lobby_id uuid, member_count integer, capacity integer)
+returns table (lobby_id uuid, member_count integer, capacity integer, session_id uuid)
 language plpgsql
 security definer
 set search_path = pg_catalog, private, auth
@@ -54,6 +55,7 @@ declare
     v_user_id uuid := auth.uid();
     v_region text := 'global';
     v_lobby_id uuid;
+    v_session_id uuid := gen_random_uuid();
     v_count integer;
 begin
     if v_user_id is null then
@@ -104,10 +106,10 @@ begin
         end if;
 
         insert into private.world_lobby_members(
-            user_id, lobby_id, joined_at, last_heartbeat_at, lease_expires_at
+            user_id, lobby_id, session_id, joined_at, last_heartbeat_at, lease_expires_at
         )
         values (
-            v_user_id, v_lobby_id, clock_timestamp(), clock_timestamp(),
+            v_user_id, v_lobby_id, v_session_id, clock_timestamp(), clock_timestamp(),
             clock_timestamp() + interval '90 seconds'
         )
         on conflict (user_id) do update
@@ -117,7 +119,8 @@ begin
                 lease_expires_at = excluded.lease_expires_at;
     else
         update private.world_lobby_members
-           set last_heartbeat_at = clock_timestamp(),
+           set session_id = v_session_id,
+               last_heartbeat_at = clock_timestamp(),
                lease_expires_at = clock_timestamp() + interval '90 seconds'
          where user_id = v_user_id;
     end if;
@@ -132,11 +135,11 @@ begin
         raise exception 'lobby capacity invariant violated' using errcode = '23514';
     end if;
 
-    return query select v_lobby_id, v_count, 30;
+    return query select v_lobby_id, v_count, 30, v_session_id;
 end;
 $$;
 
-create or replace function private.heartbeat_world_lobby_impl()
+create or replace function private.heartbeat_world_lobby_impl(p_session_id uuid)
 returns boolean
 language plpgsql
 security definer
@@ -153,13 +156,14 @@ begin
        set last_heartbeat_at = clock_timestamp(),
            lease_expires_at = clock_timestamp() + interval '90 seconds'
      where user_id = v_user_id
+       and session_id = p_session_id
        and lease_expires_at > clock_timestamp();
 
     return found;
 end;
-$$;
+$;
 
-create or replace function private.release_world_lobby_impl()
+create or replace function private.release_world_lobby_impl(p_session_id uuid)
 returns boolean
 language plpgsql
 security definer
@@ -173,7 +177,8 @@ begin
     end if;
 
     delete from private.world_lobby_members
-     where user_id = v_user_id;
+     where user_id = v_user_id
+       and session_id = p_session_id;
 
     return found;
 end;
@@ -190,37 +195,37 @@ as $function$
     select * from private.allocate_world_lobby_impl(p_party_id);
 $function$;
 
-create or replace function public.heartbeat_world_lobby()
+create or replace function public.heartbeat_world_lobby(p_session_id uuid)
 returns boolean
 language sql
 security invoker
 set search_path = pg_catalog, private
 as $function$
-    select private.heartbeat_world_lobby_impl();
+    select private.heartbeat_world_lobby_impl(p_session_id);
 $function$;
 
-create or replace function public.release_world_lobby()
+create or replace function public.release_world_lobby(p_session_id uuid)
 returns boolean
 language sql
 security invoker
 set search_path = pg_catalog, private
 as $function$
-    select private.release_world_lobby_impl();
+    select private.release_world_lobby_impl(p_session_id);
 $function$;
 
 revoke all on function private.allocate_world_lobby_impl(uuid) from public, anon;
-revoke all on function private.heartbeat_world_lobby_impl() from public, anon;
-revoke all on function private.release_world_lobby_impl() from public, anon;
+revoke all on function private.heartbeat_world_lobby_impl(uuid) from public, anon;
+revoke all on function private.release_world_lobby_impl(uuid) from public, anon;
 grant execute on function private.allocate_world_lobby_impl(uuid) to authenticated;
-grant execute on function private.heartbeat_world_lobby_impl() to authenticated;
-grant execute on function private.release_world_lobby_impl() to authenticated;
+grant execute on function private.heartbeat_world_lobby_impl(uuid) to authenticated;
+grant execute on function private.release_world_lobby_impl(uuid) to authenticated;
 
 revoke all on function public.allocate_world_lobby(uuid) from public, anon;
-revoke all on function public.heartbeat_world_lobby() from public, anon;
-revoke all on function public.release_world_lobby() from public, anon;
+revoke all on function public.heartbeat_world_lobby(uuid) from public, anon;
+revoke all on function public.release_world_lobby(uuid) from public, anon;
 grant execute on function public.allocate_world_lobby(uuid) to authenticated;
-grant execute on function public.heartbeat_world_lobby() to authenticated;
-grant execute on function public.release_world_lobby() to authenticated;
+grant execute on function public.heartbeat_world_lobby(uuid) to authenticated;
+grant execute on function public.release_world_lobby(uuid) to authenticated;
 
 -- Realtime authorization helper. Topic must be exactly world:lobby:<uuid>.
 create or replace function private.is_current_world_lobby_member(p_topic text)
