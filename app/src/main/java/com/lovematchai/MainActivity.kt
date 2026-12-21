@@ -1376,7 +1376,7 @@ private fun HomeScreen(
         "garden" -> Color(0xE94A5140)
         "atelier" -> Color(0xE92D4147)
         "afterglow" -> Color(0xE94B303F)
-        else -> hudPanelColor
+        else -> Color(0xE923302F)
     }
     val hudAccentColor = when (activeWorldTheme) {
         "pixel" -> Color(0xFFFFC56B)
@@ -1386,7 +1386,7 @@ private fun HomeScreen(
         "garden" -> Color(0xFFFFD6C9)
         "atelier" -> Color(0xFFE4C59C)
         "afterglow" -> Color(0xFFFFC2C8)
-        else -> hudAccentColor
+        else -> Color(0xFFFFD995)
     }
     val worldSceneTitle = when (activeWorldTheme) {
         "pixel" -> "픽셀 어드벤처 마을"
