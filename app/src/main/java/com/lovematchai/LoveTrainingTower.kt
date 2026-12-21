@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 
 private data class LoveTrainingMode(
     val id:String,
@@ -72,6 +73,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     onBack:()->Unit
 ) {
     val context= LocalContext.current
+    val scope = rememberCoroutineScope()
     var playerAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(accessToken) {
         context.profileDataStore.data.collect { prefs ->
@@ -510,12 +512,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                                             Triple(5, "마음 기록가", "💌"), Triple(10, "사랑 이야기 작가", "🌹"),
                                             Triple(20, "추억 앨범 마스터", "👑")
                                         ).lastOrNull { dateMemories.size >= it.first }
-                                        context.profileDataStore.edit { prefs ->
-                                            val current = prefs[titleKey].orEmpty().split("|").filter { it.isNotBlank() }.toSet()
-                                            prefs[titleKey] = (current + earnedTitles).joinToString("|")
-                                            if (highestBadge != null) {
-                                                prefs[RomanceMemoryBadgeIconKey] = highestBadge.third
-                                                prefs[RomanceMemoryBadgeNameKey] = highestBadge.second
+                                        scope.launch {
+                                            context.profileDataStore.edit { prefs ->
+                                                val current = prefs[titleKey].orEmpty().split("|").filter { it.isNotBlank() }.toSet()
+                                                prefs[titleKey] = (current + earnedTitles).joinToString("|")
+                                                if (highestBadge != null) {
+                                                    prefs[RomanceMemoryBadgeIconKey] = highestBadge.third
+                                                    prefs[RomanceMemoryBadgeNameKey] = highestBadge.second
+                                                }
                                             }
                                         }
                                     }
