@@ -2705,6 +2705,13 @@ private fun CompatibilityScreen(
         }
         if (showResult) {
             item {
+                AdaptiveFollowUpPanel(
+                    accessToken = accessToken,
+                    relationshipContext = relationshipContext,
+                    nuanceReport = nuance
+                )
+            }
+            item {
                 Text(appText("LEVEL ${nbtiLevel + 1} 분석을 완료했어요."), color = Rose, fontWeight = FontWeight.Bold)
                 if (nbtiLevel < 2) {
                     Button(
