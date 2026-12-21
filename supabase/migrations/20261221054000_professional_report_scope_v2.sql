@@ -13,7 +13,7 @@ alter table public.professional_report_unlocks
 create or replace function public.grant_professional_report_unlock(
   p_user_id uuid,
   p_report_key text,
-  p_report_scope text,
+  p_relationship_context text,
   p_report_version integer,
   p_ad_transaction_id text
 )
@@ -33,9 +33,9 @@ begin
 
   if p_user_id is null
      or p_report_key is null
-     or p_report_scope is null
+     or p_relationship_context is null
      or p_report_key !~ '^[0-9a-f]{64}$'
-     or p_report_scope not in ('core','romantic','friendship','workplace','family')
+     or p_relationship_context not in ('core','romantic','friendship','workplace','family')
      or p_report_version is null or p_report_version < 1
      or pg_catalog.length(coalesce(p_ad_transaction_id, '')) < 8 then
     raise exception 'invalid_report_unlock';
@@ -61,7 +61,7 @@ begin
   if found then
     if v_existing.user_id <> p_user_id
        or v_existing.report_key <> p_report_key
-       or v_existing.report_scope <> p_report_scope
+       or v_existing.report_scope <> p_relationship_context
        or v_existing.report_version <> p_report_version then
       raise exception 'ad_transaction_already_used';
     end if;
@@ -87,7 +87,7 @@ begin
   insert into public.professional_report_unlocks(
     user_id, report_key, report_scope, report_version, ad_transaction_id
   ) values (
-    p_user_id, p_report_key, p_report_scope, p_report_version, p_ad_transaction_id
+    p_user_id, p_report_key, p_relationship_context, p_report_version, p_ad_transaction_id
   ) on conflict (user_id, report_key) do nothing;
 
   return true;
