@@ -256,6 +256,13 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(true,thinkingChatSafe(gentle))
     }
 
+    @Test fun loveTalkShowsAnExplicitSimulatedPartnerReplyAfterSending() {
+        val reply=loveTrainingChatPracticeReply("하린")
+        assertEquals(true,reply.startsWith("하린:"))
+        assertEquals(true,reply.contains("서로 편한 속도"))
+        assertEquals(true,reply.contains("답장은 준비될 때"))
+    }
+
     private fun thinkingChatSafe(value:String):Boolean =
         value.contains("억지로 정하지 말고") && value.startsWith("하린:")
 
