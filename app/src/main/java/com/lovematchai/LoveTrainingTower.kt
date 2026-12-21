@@ -36,6 +36,10 @@ private data class LoveTrainingMode(
     val questIds:Set<String>
 )
 
+internal val loveTrainingTalkQuestIds=setOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")
+internal val loveTrainingChatQuestIds=setOf("rom_chat_01","rom_chat_02","rom_chat_03","rom_chat_04","rom_chat_05","rom_chat_06")
+internal val loveTrainingStoryQuestIds=setOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08")
+
 private data class LoveTrainingCharacter(
     val name:String,
     val title:String,
@@ -272,9 +276,9 @@ internal fun LoveTrainingTowerExperienceScreen(
         }
     }
     val modes=listOf(
-        LoveTrainingMode("talk","NBTI 관계 대화 훈련","16가지 성향의 상대를 만나 생각과 감정을 이해하고 관계를 쌓아요.","💗",setOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")),
-        LoveTrainingMode("chat","카톡 연애 훈련 · LOVE TALK","메신저 화면에서 첫 메시지, 답장, 연락 흐름과 호감 표현을 연습해요.","💬",setOf("rom_01","rom_04","rom_06","rom_13","rom_14","rom_07")),
-        LoveTrainingMode("story","연애 상황극","첫 데이트부터 갈등과 화해까지 장면을 경험해요.","🌹",setOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08")),
+        LoveTrainingMode("talk","NBTI 관계 대화 훈련","16가지 성향의 상대를 만나 생각과 감정을 이해하고 관계를 쌓아요.","💗",loveTrainingTalkQuestIds),
+        LoveTrainingMode("chat","카톡 연애 훈련 · LOVE TALK","메신저 화면에서 첫 메시지, 답장, 연락 흐름과 호감 표현을 연습해요.","💬",loveTrainingChatQuestIds),
+        LoveTrainingMode("story","연애 상황극","첫 데이트부터 갈등과 화해까지 장면을 경험해요.","🌹",loveTrainingStoryQuestIds),
         LoveTrainingMode("growth","연애 능력 성장실","공감·경계 존중·신뢰·관계 통찰 능력의 성장을 확인해요.","✨",emptySet())
     )
     val nbtiTypes=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
