@@ -1362,53 +1362,58 @@ private fun HomeScreen(
                 // Player avatar is independently movable over the world scene.
                 Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                        // Full-body, hand-drawn-style adventurer sprite; legs alternate while walking.
-                        ComposeCanvas(Modifier.width(62.dp).height(66.dp)) {
-                            val stride = if (playerMoving) walkBounce / 2.5f * 3.2f else 0f
-                            drawOval(Color(0x77304735), Offset(size.width*.18f,size.height*.82f),
-                                Size(size.width*.64f,size.height*.13f))
-                            drawRoundRect(Color(0xFF493C35), Offset(size.width*.34f,size.height*.66f + stride),
-                                Size(size.width*.13f,size.height*.25f), CornerRadius(7.dp.toPx()))
-                            drawRoundRect(Color(0xFF493C35), Offset(size.width*.53f,size.height*.66f - stride),
-                                Size(size.width*.13f,size.height*.25f), CornerRadius(7.dp.toPx()))
-                            drawRoundRect(Color(0xFF8B6048), Offset(size.width*.29f,size.height*.86f + stride),
-                                Size(size.width*.22f,size.height*.09f), CornerRadius(5.dp.toPx()))
-                            drawRoundRect(Color(0xFF8B6048), Offset(size.width*.49f,size.height*.86f - stride),
-                                Size(size.width*.22f,size.height*.09f), CornerRadius(5.dp.toPx()))
-                            val cloak = Path().apply {
-                                moveTo(size.width*.31f,size.height*.34f)
-                                cubicTo(size.width*.18f,size.height*.46f,size.width*.23f,size.height*.70f,size.width*.30f,size.height*.77f)
-                                lineTo(size.width*.70f,size.height*.77f)
-                                cubicTo(size.width*.78f,size.height*.62f,size.width*.81f,size.height*.45f,size.width*.68f,size.height*.34f)
-                                close()
+                        // Full-body adventurer sprite with a layered head, cloak and alternating steps.
+                        Box(Modifier.size(62.dp,76.dp).graphicsLayer {
+                            scaleX = if (playerFacing == "←") -1f else 1f
+                        }, contentAlignment=Alignment.TopCenter) {
+                            ComposeCanvas(Modifier.fillMaxSize()) {
+                                val stride = if (playerMoving) walkBounce / 2.5f * 3.2f else 0f
+                                drawOval(Color(0x77304735), Offset(size.width*.18f,size.height*.84f),
+                                    Size(size.width*.64f,size.height*.11f))
+                                drawRoundRect(Color(0xFF493C35), Offset(size.width*.34f,size.height*.67f + stride),
+                                    Size(size.width*.13f,size.height*.23f), CornerRadius(7.dp.toPx()))
+                                drawRoundRect(Color(0xFF493C35), Offset(size.width*.53f,size.height*.67f - stride),
+                                    Size(size.width*.13f,size.height*.23f), CornerRadius(7.dp.toPx()))
+                                drawRoundRect(Color(0xFF8B6048), Offset(size.width*.29f,size.height*.87f + stride),
+                                    Size(size.width*.22f,size.height*.08f), CornerRadius(5.dp.toPx()))
+                                drawRoundRect(Color(0xFF8B6048), Offset(size.width*.49f,size.height*.87f - stride),
+                                    Size(size.width*.22f,size.height*.08f), CornerRadius(5.dp.toPx()))
+                                val cloak = Path().apply {
+                                    moveTo(size.width*.31f,size.height*.35f)
+                                    cubicTo(size.width*.18f,size.height*.47f,size.width*.23f,size.height*.70f,size.width*.30f,size.height*.78f)
+                                    lineTo(size.width*.70f,size.height*.78f)
+                                    cubicTo(size.width*.78f,size.height*.63f,size.width*.81f,size.height*.46f,size.width*.68f,size.height*.35f)
+                                    close()
+                                }
+                                drawPath(cloak,Color(0xFF527B59))
+                                drawRoundRect(Color(0xFFB98258), Offset(size.width*.27f,size.height*.41f),
+                                    Size(size.width*.15f,size.height*.25f), CornerRadius(8.dp.toPx()))
+                                drawRoundRect(Color(0xFFB98258), Offset(size.width*.58f,size.height*.41f),
+                                    Size(size.width*.15f,size.height*.25f), CornerRadius(8.dp.toPx()))
+                                drawRoundRect(Color(0xFFE1B77D), Offset(size.width*.30f,size.height*.34f),
+                                    Size(size.width*.40f,size.height*.38f), CornerRadius(12.dp.toPx()))
+                                drawRoundRect(Color(0xFF8C5D45), Offset(size.width*.46f,size.height*.36f),
+                                    Size(size.width*.08f,size.height*.32f), CornerRadius(4.dp.toPx()))
+                                drawCircle(Color(0xFFFFDDAA), size.width*.055f, Offset(size.width*.50f,size.height*.52f))
                             }
-                            drawPath(cloak,Color(0xFF527B59))
-                            drawRoundRect(Color(0xFFB98258), Offset(size.width*.27f,size.height*.39f),
-                                Size(size.width*.15f,size.height*.27f), CornerRadius(8.dp.toPx()))
-                            drawRoundRect(Color(0xFFB98258), Offset(size.width*.58f,size.height*.39f),
-                                Size(size.width*.15f,size.height*.27f), CornerRadius(8.dp.toPx()))
-                            drawRoundRect(Color(0xFFE1B77D), Offset(size.width*.30f,size.height*.32f),
-                                Size(size.width*.40f,size.height*.38f), CornerRadius(12.dp.toPx()))
-                            drawRoundRect(Color(0xFF8C5D45), Offset(size.width*.46f,size.height*.34f),
-                                Size(size.width*.08f,size.height*.34f), CornerRadius(4.dp.toPx()))
-                            drawCircle(Color(0xFFFFDDAA), size.width*.055f, Offset(size.width*.50f,size.height*.50f))
+                            Box(Modifier.align(Alignment.TopCenter).padding(top=0.dp).size(36.dp)
+                                .offset(y=(-1).dp)
+                                .graphicsLayer {
+                                    translationY = if (playerMoving) walkBounce * 1.4f else 0f
+                                    rotationZ = if (playerMoving) walkBounce * .55f else 0f
+                                }
+                                .background(worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) .22f else .10f),RoundedCornerShape(20.dp))
+                                .border((if(worldBadgeTier>=4) 3.dp else 2.dp),worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) 1f else .75f),RoundedCornerShape(20.dp)),
+                                contentAlignment=Alignment.Center) {
+                                SharedCharacterAvatar(
+                                    avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
+                                    photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
+                                    outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
+                                    accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
+                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=27.sp
+                                )
+                            }
                         }
-                        Box(Modifier.size(42.dp)
-                            .offset(y=(-8).dp)
-                            .graphicsLayer {
-                                translationY = if (playerMoving) walkBounce * 1.5f else 0f
-                                rotationZ = if (playerMoving) walkBounce * .65f else 0f
-                            }
-                            .background(worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) .22f else .10f),RoundedCornerShape(22.dp))
-                            .border((if(worldBadgeTier>=4) 3.dp else 2.dp),worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) 1f else .75f),RoundedCornerShape(22.dp)),
-                            contentAlignment=Alignment.Center) {
-                            SharedCharacterAvatar(
-                                avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
-                                photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
-                                outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
-                                accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
-                                modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=29.sp
-                            )
                             if (worldBadgeTier >= 3) {
                                 Text(if(worldBadgeTier==5) "✧" else "✦",
                                     modifier=Modifier.align(Alignment.TopStart).offset(x=(-2).dp,y=(-3).dp),
