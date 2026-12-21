@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import android.util.Base64
+import java.security.MessageDigest
 
 private data class LoveTrainingMode(
     val id:String,
@@ -39,6 +41,49 @@ private data class LoveTrainingMode(
 internal val loveTrainingTalkQuestIds=listOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")
 internal val loveTrainingChatQuestIds=listOf("rom_chat_01","rom_chat_02","rom_chat_03","rom_chat_04","rom_chat_05","rom_chat_06")
 internal val loveTrainingStoryQuestIds=listOf("rom_11","rom_12","rom_13","rom_08","rom_15","rom_16")
+
+/** Stable per-account storage identity; access tokens rotate, Supabase user IDs do not. */
+internal fun loveTrainingAccountStorageId(accessToken:String):String {
+    val userId=runCatching {
+        val payload=accessToken.split(".").getOrNull(1) ?: error("Missing JWT payload")
+        org.json.JSONObject(String(Base64.decode(payload,Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP),Charsets.UTF_8))
+            .optString("sub").takeIf { it.isNotBlank() } ?: error("Missing JWT subject")
+    }.getOrElse {
+        // Invalid/non-JWT sessions must not share a common account key.
+        "session:" + accessToken
+    }
+    return MessageDigest.getInstance("SHA-256").digest(userId.toByteArray(Charsets.UTF_8))
+        .take(12).joinToString("") { "%02x".format(it) }
+}
+
+/** Preserve relationship memories created by older builds that keyed them to token.hashCode(). */
+internal fun migrateLoveTrainingStorageKeys(
+    prefs:android.content.SharedPreferences,
+    accessToken:String,
+    stableAccountId:String
+) {
+    val legacySuffix="_"+storageId+"_"
+    val editor=prefs.edit()
+    var changed=false
+    prefs.all.keys.filter { it.contains(legacySuffix) }.forEach { oldKey ->
+        val newKey=oldKey.replace(legacySuffix,"_"+stableAccountId+"_")
+        if (!prefs.contains(newKey)) {
+            when (val value=prefs.all[oldKey]) {
+                is String -> editor.putString(newKey,value)
+                is Int -> editor.putInt(newKey,value)
+                is Long -> editor.putLong(newKey,value)
+                is Boolean -> editor.putBoolean(newKey,value)
+                is Float -> editor.putFloat(newKey,value)
+                else -> Unit
+            }
+            changed=true
+        }
+    }
+    if(changed) editor.apply()
+}
+
+internal fun loveTrainingNextAffinity(current:Int,gain:Int):Int =
+    (current.coerceIn(0,10)+gain.coerceAtLeast(0)).coerceIn(0,10)
 
 internal fun loveTrainingUnlockedEpisodeCount(affinity:Int):Int = when {
     affinity>=10 -> 4
@@ -372,8 +417,9 @@ internal fun LoveTrainingTowerExperienceScreen(
     var chatDraft by rememberSaveable(selectedMode,selectedType,questionIndex) { mutableStateOf("") }
     var chatDraftSent by rememberSaveable(selectedMode,selectedType,questionIndex) { mutableStateOf(false) }
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
+    val storageId=remember(accessToken) { loveTrainingAccountStorageId(accessToken).also { migrateLoveTrainingStorageKeys(affinityPrefs,accessToken,it) } }
     val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
-    var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0)) }
+    var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0).coerceIn(0,10)) }
     val character=loveTrainingCharacter(selectedType).copy(name=loveTrainingPartnerName(selectedType,playerAppearance.avatarGender))
     val encounterKey="encounters_"+accessToken.hashCode()+"_"+selectedType
     val encounterDateKey="last_encounter_"+accessToken.hashCode()+"_"+selectedType
@@ -501,7 +547,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         rewardAffinity=(progress.romanceAffinity-previousAffinity).coerceAtLeast(0)
         completedCount+=if(wasCompleted) 0 else 1
         if (!wasCompleted && thoughtful) {
-            sessionAffinity += 2
+            sessionAffinity = loveTrainingNextAffinity(sessionAffinity,2)
             affinityPrefs.edit().putInt(affinityKey,sessionAffinity).apply()
             // Save a meaningful training moment to the same illustrated memory album as dates.
             val sceneDate=java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())
@@ -788,7 +834,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             val episodeRewardKey="episode_reward_"+accessToken.hashCode()+"_"+selectedType+"_"+episodeStageId
                             val firstClear=!affinityPrefs.getBoolean(episodeRewardKey,false)
                             if(firstClear) {
-                                sessionAffinity+=1
+                                sessionAffinity=loveTrainingNextAffinity(sessionAffinity,1)
                                 affinityPrefs.edit().putInt(affinityKey,sessionAffinity).putBoolean(episodeRewardKey,true).apply()
                             }
                             val episodeMemoryKey="episode_memory_"+accessToken.hashCode()+"_"+selectedType+"_"+episodeStageId
