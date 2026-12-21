@@ -52,11 +52,11 @@ class LoveTrainingPartnerGenderTest {
         }
     }
 
-    @Test fun everyNbtiTypeHasDistinctInitiatedLetter() {
+    @Test fun everyNbtiTypeHasDistinctCharacterOpeningLine() {
         val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
-        val letters=types.map { loveTrainingCharacterLetter(it,"spark","상대") }
+        val letters=types.map { loveTrainingCharacterOpeningLine(it,"spark","상대") }
         assertEquals(16,letters.toSet().size)
-        letters.forEach { assertEquals(true,it.contains("상대의 편지")) }
+        letters.forEach { assertEquals(true,it.startsWith("상대:")) }
     }
 
     @Test fun letterRepliesArePersonalizedAndRespectSlowPace() {
