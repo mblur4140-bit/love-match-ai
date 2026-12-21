@@ -322,7 +322,11 @@ internal object CloudProfileApi {
         allowMessages: Boolean,
         seekingRomantic: Boolean,
         avatarGender: String,
-        avatarStyle: Int
+        avatarStyle: Int,
+        romanceBadgeIcon: String = "",
+        romanceBadgeName: String = "",
+        equippedCharacterTitle: String = "",
+        showGrowthBadgePublic: Boolean = false
     ) {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
@@ -343,7 +347,11 @@ internal object CloudProfileApi {
             .put("allow_messages", allowMessages)
             .put("seeking_romantic", seekingRomantic)
             .put("avatar_gender", if (avatarGender == "male") "male" else "female")
-            .put("avatar_style", avatarStyle.coerceIn(0, 7))\n            .put("romance_badge_icon", romanceBadgeIcon.take(12))\n            .put("romance_badge_name", romanceBadgeName.take(40))\n            .put("equipped_character_title", equippedCharacterTitle.take(40))\n            .put("show_growth_badge_public", showGrowthBadgePublic)
+            .put("avatar_style", avatarStyle.coerceIn(0, 7))
+            .put("romance_badge_icon", romanceBadgeIcon.take(12))
+            .put("romance_badge_name", romanceBadgeName.take(40))
+            .put("equipped_character_title", equippedCharacterTitle.take(40))
+            .put("show_growth_badge_public", showGrowthBadgePublic)
         request(connection, "POST", "/rest/v1/profiles?on_conflict=id", body)
     }
 }
@@ -361,8 +369,12 @@ fun CloudProfileSyncCard(
     photoUri: String?,
     avatarGender: String,
     avatarStyle: Int,
+    growthBadgeIcon: String = "",
+    growthBadgeName: String = "",
+    equippedCharacterTitle: String = "",
+    showGrowthBadgePublic: Boolean = false,
     context: Context,
-    onLoaded: (String, String, Set<String>, String, Int, Boolean, Boolean, String, Int) -> Unit
+    onLoaded: (String, String, Set<String>, String, Int, Boolean, Boolean, String, Int, Boolean) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
@@ -417,7 +429,8 @@ fun CloudProfileSyncCard(
                                     row.optBoolean("allow_messages", true),
                                     row.optBoolean("seeking_romantic", false),
                                     row.optString("avatar_gender", "female"),
-                                    row.optInt("avatar_style", 0).coerceIn(0, 7)
+                                    row.optInt("avatar_style", 0).coerceIn(0, 7),
+                                    row.optBoolean("show_growth_badge_public", false)
                                 )
                                 message = "서버 프로필을 불러왔습니다."
                             } catch (e: Exception) { message = e.message ?: "불러오기에 실패했습니다." }
