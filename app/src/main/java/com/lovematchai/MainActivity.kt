@@ -93,7 +93,7 @@ private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
 private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
-private fun characterTitleStorageKeys(accessToken: String): Pair<androidx.datastore.preferences.core.Preferences.Key<String>, androidx.datastore.preferences.core.Preferences.Key<String>>? {
+internal fun characterTitleStorageKeys(accessToken: String): Pair<androidx.datastore.preferences.core.Preferences.Key<String>, androidx.datastore.preferences.core.Preferences.Key<String>>? {
     val subject = runCatching {
         val payload = accessToken.split(".").getOrNull(1) ?: error("JWT payload missing")
         val decoded = android.util.Base64.decode(
@@ -115,7 +115,12 @@ private val CharacterTitleRewards = listOf(
     9 to "마음의 이해자",
     12 to "마음의 통찰자",
     14 to "마음의 현자",
-    15 to "마음의 마스터"
+    15 to "마음의 마스터",
+    101 to "첫 설렘",
+    103 to "추억 수집가",
+    105 to "마음 기록가",
+    110 to "사랑 이야기 작가",
+    120 to "추억 앨범 마스터"
 )
 private val CharacterLevelTitleRewards = listOf(
     20 to "별빛의 길잡이",
@@ -966,9 +971,11 @@ private fun HomeScreen(
     }
     var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
     var sharedNickname by remember { mutableStateOf("모험가") }
+    var sharedEquippedTitle by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
             sharedNickname = prefs[ProfileNameKey].orEmpty().ifBlank { "모험가" }
+            sharedEquippedTitle = characterTitleStorageKeys(connection.accessToken)?.let { prefs[it.second] }.orEmpty()
             sharedAppearance = SharedCharacterAppearance(
                 avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
                 avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
@@ -1100,7 +1107,10 @@ private fun HomeScreen(
                             )
                         }
                         Surface(color=Color(0xDD24332F),shape=RoundedCornerShape(8.dp)) {
-                            Text(sharedNickname,Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
+                            Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                                Text(sharedNickname,Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
+                                if (sharedEquippedTitle.isNotBlank()) Text("✦ $sharedEquippedTitle",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFFFD995),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                            }
                         }
                     }
                 }
