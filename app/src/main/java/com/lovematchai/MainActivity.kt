@@ -821,6 +821,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
                             17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onOpenReports = { selectedTab = 11 })
                             18 -> LoveTrainingTowerScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, coreReport = latestLoveReport)
+                            19 -> RomanceStoryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onGuessOther = { selectedTab = 8 }, initialRealm = "romantic")
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
@@ -853,6 +854,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         }
                                     }
                                 },
+                                onRomanceScenario = { selectedTab = 19 },
                                 onBack = { selectedTab = 0 }
                             )
                             11 -> ReportInventoryScreen(
@@ -1789,6 +1791,7 @@ private fun RomanceGardenScreen(
     modifier: Modifier = Modifier,
     onDiscover: () -> Unit,
     onCompatibility: () -> Unit,
+    onRomanceScenario: () -> Unit,
     onBack: () -> Unit
 ) {
     val transition = rememberInfiniteTransition(label = "romance_garden_menu")
@@ -1838,7 +1841,7 @@ private fun RomanceGardenScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("🌸  정원에서 시작하기", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                Text("2개의 핵심 포털", color = Color(0xFFFFD5E5), fontSize = 9.sp)
+                Text("3개의 핵심 포털", color = Color(0xFFFFD5E5), fontSize = 9.sp)
             }
             RomanceGardenStage(
                 number = "01", symbol = "🔎", title = "인연 탐색",
@@ -1849,6 +1852,11 @@ private fun RomanceGardenScreen(
                 number = "02", symbol = "💞", title = "궁합의 별자리",
                 subtitle = "서로 다른 마음이 만나는 지점 알아보기",
                 detail = "연인 궁합 분석", tint = Color(0xFFC17B91), onClick = onCompatibility
+            )
+            RomanceGardenStage(
+                number = "03", symbol = "🌹", title = "연인 시나리오",
+                subtitle = "친구의 공유된 검사 특성으로 가상 주인공을 만들고 연애 이야기 펼치기",
+                detail = "외부 AI API 없이 작동하는 가상 연애게임", tint = Color(0xFFB875A2), onClick = onRomanceScenario
             )
             Text(
                 "서로를 점수로 판단하기보다, 마음을 이해하는 모험을 시작해 보세요.",
