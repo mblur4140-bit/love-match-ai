@@ -2027,28 +2027,42 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
             items(report.dimensions.size) { index ->
                 val result = report.dimensions[index]
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0E5EE))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(29.dp).background(Lavender, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                                Text(appText("${index + 1}"), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Box(
+                                Modifier.size(38.dp).background(
+                                    Brush.linearGradient(listOf(Color(0xFFFFE5EF), Color(0xFFEDE7FA))),
+                                    RoundedCornerShape(13.dp)
+                                ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("✧", color = LoveUi.RoseAccent, fontSize = 21.sp, fontWeight = FontWeight.Black)
                             }
-                            Spacer(Modifier.width(9.dp))
-                            Text(appText(result.dimension.title), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(appText("DISCOVERY ${(index + 1).toString().padStart(2, '0')}"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                Text(appText(result.dimension.title), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            }
                             Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(50.dp)) {
                                 Text(appText(result.tendency), modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.RoseAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(appText(result.dimension.leftPole), color = LoveUi.MutedSoft, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text(appText(result.dimension.leftPole), color = LoveUi.MutedSoft, fontSize = 11.sp, modifier = Modifier.weight(1f))
                             Text(appText("${result.rightPercent}%"), color = Rose, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(appText(result.dimension.rightPole), color = LoveUi.MutedSoft, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            Text(appText(result.dimension.rightPole), color = LoveUi.MutedSoft, fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                         }
                         LinearProgressIndicator(
-                            progress = { result.rightPercent / 100f },
-                            modifier = Modifier.fillMaxWidth().height(8.dp),
+                            progress = { result.rightPercent.coerceIn(0, 100) / 100f },
+                            modifier = Modifier.fillMaxWidth().height(9.dp),
                             color = Rose,
-                            trackColor = Color(0xFFF5EAF0)
+                            trackColor = Color(0xFFF3EAF2)
                         )
                         Text(appText(result.dimension.description), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                         Surface(color = Color(0xFFFFF7F9), shape = RoundedCornerShape(14.dp)) {
