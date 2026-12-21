@@ -1039,14 +1039,20 @@ private fun HomeScreen(
                     }
                 }
                 // Four-way touch controller; each press advances the avatar along that direction.
-                Column(Modifier.align(Alignment.BottomEnd).padding(end=4.dp,bottom=48.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    WorldMoveButton("▲", onMovingChange={ playerMoving=it }) { movePlayer(0f,-22f,"↑") }
-                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                        WorldMoveButton("◀", onMovingChange={ playerMoving=it }) { movePlayer(-22f,0f,"←") }
-                        WorldMoveButton("●") { playerFacing="↓" }
-                        WorldMoveButton("▶", onMovingChange={ playerMoving=it }) { movePlayer(22f,0f,"→") }
+                Surface(
+                    Modifier.align(Alignment.BottomEnd).padding(end=4.dp,bottom=48.dp),
+                    color=Color(0xB923302F),shape=RoundedCornerShape(17.dp),
+                    border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.72f)),shadowElevation=7.dp
+                ) {
+                    Column(Modifier.padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        WorldMoveButton("▲", onMovingChange={ playerMoving=it }) { movePlayer(0f,-22f,"↑") }
+                        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                            WorldMoveButton("◀", onMovingChange={ playerMoving=it }) { movePlayer(-22f,0f,"←") }
+                            WorldMoveButton("●") { playerFacing="↓" }
+                            WorldMoveButton("▶", onMovingChange={ playerMoving=it }) { movePlayer(22f,0f,"→") }
+                        }
+                        WorldMoveButton("▼", onMovingChange={ playerMoving=it }) { movePlayer(0f,22f,"↓") }
                     }
-                    WorldMoveButton("▼", onMovingChange={ playerMoving=it }) { movePlayer(0f,22f,"↓") }
                 }
                 Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
                     Text("길을 따라 포털과 동굴을 찾아보세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
