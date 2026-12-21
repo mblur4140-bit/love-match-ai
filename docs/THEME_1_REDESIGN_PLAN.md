@@ -3,7 +3,7 @@
 Date: 2026-12-22
 Branch: design/theme-1-redesign
 Base: main
-Status: Phase 1 design audit and implementation charter
+Status: Theme 1 shell foundation and first home hub implemented; feature-screen redesign and Android build verification remain pending
 
 ## Product decision
 
@@ -101,3 +101,20 @@ Each progress report must distinguish:
 - remaining work.
 
 Never describe planned work as completed work.
+
+
+## Implementation log — 2026-12-22
+
+### Implemented and committed on `design/theme-1-redesign`
+- Added Theme 1 to the administrator theme catalog and the shared theme palette/state.
+- Added a server migration allowing the existing theme IDs plus `theme1`; the migration was applied to the connected Supabase project and verified by inspecting the database constraint and function definition.
+- Kept the private admin theme-update function restricted from `anon`; the public wrapper remains SECURITY INVOKER and requires authenticated execution.
+- Added `Theme1Screens.kt` with a photo-led home hub, consistent Material outlined icon family, compact utility top bar, and five-item bottom navigation.
+- Connected Theme 1 home actions and menu entries to existing route IDs; retained legacy home, legacy navigation, and legacy world-map presentation for all other themes.
+- Confirmed the bundled `world_theme1_game_background.jpg` resource exists and is referenced by the new home hero.
+
+### Still pending
+- Restyle the existing feature destinations individually; current feature screens are routed unchanged and have not all received the Theme 1 visual treatment.
+- Verify all small-screen, accessibility, loading, empty, and error states.
+- Android unit tests and APK build are not yet verified for the current design branch; no successful workflow run was found for the current branch head.
+- Do not call Theme 1 complete until those checks pass.
