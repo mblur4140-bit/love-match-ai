@@ -282,7 +282,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         LoveTrainingMode("talk","NBTI 관계 대화 훈련","16가지 성향의 상대를 만나 생각과 감정을 이해하고 관계를 쌓아요.","💗",loveTrainingTalkQuestIds),
         LoveTrainingMode("chat","카톡 연애 훈련 · LOVE TALK","메신저 화면에서 첫 메시지, 답장, 연락 흐름과 호감 표현을 연습해요.","💬",loveTrainingChatQuestIds),
         LoveTrainingMode("story","연애 상황극","첫 데이트부터 갈등과 화해까지 장면을 경험해요.","🌹",loveTrainingStoryQuestIds),
-        LoveTrainingMode("growth","연애 능력 성장실","공감·경계 존중·신뢰·관계 통찰 능력의 성장을 확인해요.","✨",emptySet())
+        LoveTrainingMode("growth","연애 능력 성장실","공감·경계 존중·신뢰·관계 통찰 능력의 성장을 확인해요.","✨",emptyList())
     )
     val nbtiTypes=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
     var selectedType by rememberSaveable { mutableStateOf("INFP") }
