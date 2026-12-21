@@ -114,6 +114,13 @@ class LoveTrainingPartnerGenderTest {
     @Test fun growthSnapshotNeverAcceptsNegativePoints() {
         assertEquals(loveTrainingGrowthSnapshot(0),loveTrainingGrowthSnapshot(-20))
     }
+    @Test fun relationshipSkillScoreRequiresAReflectiveKnownAnswer() {
+        assertEquals(true,loveTrainingGrowthScore(thoughtful=true,unsure=false))
+        assertEquals(false,loveTrainingGrowthScore(thoughtful=false,unsure=false))
+        assertEquals(false,loveTrainingGrowthScore(thoughtful=true,unsure=true))
+        assertEquals(false,loveTrainingGrowthScore(thoughtful=false,unsure=true))
+    }
+
 
     @Test fun everyRelationshipSkillHasPracticalGrowthGuidance() {
         listOf("empathy","boundaries","trust","insight","pattern","evidence").forEach { key ->
