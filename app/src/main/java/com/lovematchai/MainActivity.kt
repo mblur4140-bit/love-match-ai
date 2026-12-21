@@ -2650,20 +2650,57 @@ private fun CompatibilityScreen(
                                     color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
                             }
                             else -> {
-                                Text("궁합 지수  ${selectedPairCompatibility.alignmentIndex}점",
-                                    color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-                                Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
-                                Text("응답 확인 범위 ${selectedPairCompatibility.observedCoveragePercent}% · ${selectedPairCompatibility.confidenceLabel}",
-                                    color = LoveUi.Muted, fontSize = 11.sp)
-                                selectedPairCompatibility.strongestAlignment.forEach {
-                                    Text("✦ ${it.title} · ${it.alignmentPercent}% — ${it.explanation}",
-                                        color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                Text("두 사람의 성향 유사도", color = LoveUi.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("${selectedPairCompatibility.alignmentIndex}",
+                                        color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 38.sp)
+                                    Text(" / 100", color = LoveUi.Muted, fontSize = 13.sp)
                                 }
-                                Text("함께 대화해 볼 주제", color = Ink, fontWeight = FontWeight.Bold)
-                                selectedPairCompatibility.areasToDiscuss.forEach {
-                                    Text("• ${it.title}: ${it.conversationPrompt}",
-                                        color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                LinearProgressIndicator(
+                                    progress = { selectedPairCompatibility.alignmentIndex / 100f },
+                                    modifier = Modifier.fillMaxWidth().height(8.dp),
+                                    color = Rose,
+                                    trackColor = Color(0xFFF5EAF0)
+                                )
+                                Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                                Surface(color = Color(0xFFF8F3FA), shape = RoundedCornerShape(14.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text("분석 신뢰도와 응답 범위", color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text("실제 응답 확인 범위 ${selectedPairCompatibility.observedCoveragePercent}% · ${selectedPairCompatibility.confidenceLabel}",
+                                            color = LoveUi.MutedStrong, fontSize = 12.sp)
+                                        Text("응답이 적은 영역은 결과가 달라질 수 있어요. 두 사람의 검사 범위가 넓어질수록 비교가 더 구체적이 됩니다.",
+                                            color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                                    }
                                 }
+                                Text("두 사람이 자연스럽게 맞는 부분", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                                selectedPairCompatibility.strongestAlignment.forEach { fit ->
+                                    Card(shape = RoundedCornerShape(15.dp),
+                                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F8F2))) {
+                                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically) {
+                                                Text(fit.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                                Text("유사도 ${fit.alignmentPercent}%", color = Color(0xFF66866A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                            Text(fit.explanation, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                        }
+                                    }
+                                }
+                                Text("서로 이해를 넓힐 대화 주제", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                                selectedPairCompatibility.areasToDiscuss.forEach { fit ->
+                                    Card(shape = RoundedCornerShape(15.dp),
+                                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF5F8))) {
+                                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Text(fit.title, color = Rose, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                            Text(fit.explanation, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                            Text("함께 이야기해 보기 · ${fit.conversationPrompt}",
+                                                color = Ink, fontSize = 12.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
+                                        }
+                                    }
+                                }
+                                Text(selectedPairCompatibility.interpretationNote,
+                                    color = Color(0xFF8A7885), fontSize = 11.sp, lineHeight = 17.sp)
                             }
                         }
                     }
