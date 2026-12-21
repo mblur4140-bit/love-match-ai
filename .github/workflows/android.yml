@@ -7,7 +7,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [ main, feature/multiplayer-world-lobby-30, feature/second-world-theme-garden ]
+    branches: [ main, feature/multiplayer-world-lobby-30, feature/second-world-theme-garden, feature/third-world-theme-aurora ]
 
 jobs:
   build:
