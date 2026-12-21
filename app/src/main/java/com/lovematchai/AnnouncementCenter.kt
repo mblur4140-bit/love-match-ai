@@ -97,7 +97,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         }
         if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         if (selected == null) {
-            item { Text(message, color = ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall) }
+            item { Text(message, color = ink.copy(alpha = .65f), style = MaterialTheme.typography.bodyMedium) }
             items((0 until notices.length()).mapNotNull { notices.optJSONObject(it) }, key = { it.optString("id") }) { notice ->
                 val isUnread = notice.isNull("read_at")
                 Card(
@@ -118,16 +118,16 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                            if (notice.optBoolean("is_pinned")) Text(appText("📌 중요 공지"), color = rose, style = MaterialTheme.typography.labelSmall)
+                            if (notice.optBoolean("is_pinned")) Text(appText("📌 중요 공지"), color = rose, style = MaterialTheme.typography.labelMedium)
                         }
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             if (isUnread) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(30.dp)) {
-                                Text(appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelSmall)
+                                Text(appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
                             }
                         }
-                        Text(notice.optString("body").replace("\\n", "\n"), color = ink.copy(alpha = .72f), maxLines = 2, style = MaterialTheme.typography.bodySmall)
-                        Text(notice.optString("published_at").replace("T", " ").take(16), color = ink.copy(alpha = .48f), style = MaterialTheme.typography.labelSmall)
+                        Text(notice.optString("body").replace("\\n", "\n"), color = ink.copy(alpha = .72f), maxLines = 2, style = MaterialTheme.typography.bodyMedium)
+                        Text(notice.optString("published_at").replace("T", " ").take(16), color = ink.copy(alpha = .48f), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -138,7 +138,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(when(selected?.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold)
                         Text(selected?.optString("title").orEmpty(), color = ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                        Text(selected?.optString("published_at").orEmpty().replace("T", " ").take(16), color = ink.copy(alpha = .5f), style = MaterialTheme.typography.labelSmall)
+                        Text(selected?.optString("published_at").orEmpty().replace("T", " ").take(16), color = ink.copy(alpha = .5f), style = MaterialTheme.typography.labelMedium)
                         HorizontalDivider(color = LoveUi.SurfaceTint)
                         Text(selected?.optString("body").orEmpty().replace("\\n", "\n"), color = ink, style = MaterialTheme.typography.bodyLarge)
                     }
