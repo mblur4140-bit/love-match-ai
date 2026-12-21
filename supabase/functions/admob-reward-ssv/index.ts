@@ -124,7 +124,7 @@ Deno.serve(async (request) => {
       p_user_id: userId,
       p_report_key: reportMatch![2],
       p_relationship_context: reportMatch![1],
-      p_report_version: 1,
+      p_report_version: 2,
       p_ad_transaction_id: transactionId,
     };
     const grant = await fetch(`${supabaseUrl}/rest/v1/rpc/${rpcName}`, {
