@@ -57,7 +57,10 @@ Deno.serve(async (request: Request) => {
   });
 
   // Run the permission function with the caller's JWT so auth.uid() is the viewer.
-  const { data: allowed, error: permissionError } = await userClient.rpc("can_view_profile", {
+  // Discovery-only consent is separate from general profile visibility.
+  // This RPC also checks age, romantic-discovery availability, mutual opt-in,
+  // compatibility eligibility, country scope, and blocks.
+  const { data: allowed, error: permissionError } = await userClient.rpc("can_view_profile_for_discovery", {
     target_profile_id: profileId,
   });
 
