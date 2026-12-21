@@ -4360,7 +4360,8 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         selectedInterests = saved[ProfileInterestsKey]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
-        profileDiscoveryAllowed = saved[ProfileDiscoveryAllowedKey]?.toBooleanStrictOrNull() ?: true
+        profileDiscoveryAllowed = saved[ProfileDiscoveryAllowedKey]?.toBooleanStrictOrNull()
+            ?: (saved[ProfileNameKey].isNullOrBlank() && saved[ProfileIntroKey].isNullOrBlank())
         profileLoaded = true
     }
 
@@ -4782,7 +4783,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             avatarStyle = 0
                             selectedInterests = emptySet()
                             profileVisibility = "매칭 회원만"
-                            profileDiscoveryAllowed = true
+                            profileDiscoveryAllowed = false
                             showDeleteProfileDialog = false
                         }) { Text(appText("기기 입력 초기화"), color = LoveUi.RoseAccent) }
                     },
