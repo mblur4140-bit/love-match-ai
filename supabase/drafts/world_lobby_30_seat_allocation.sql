@@ -216,16 +216,7 @@ for select
 to authenticated
 using (
     (select private.is_current_world_lobby_member((select realtime.topic())))
-    and (
-        (
-            realtime.messages.extension = 'presence'
-        )
-        or (
-            realtime.messages.extension = 'broadcast'
-            and realtime.messages.payload ->> 'player_id' = (select auth.uid())::text
-            and realtime.messages.event in ('player_state', 'player_move', 'player_leave')
-        )
-    )
+    and realtime.messages.extension in ('broadcast', 'presence')
 );
 
 create policy world_lobby_member_write_realtime
@@ -234,7 +225,14 @@ for insert
 to authenticated
 with check (
     (select private.is_current_world_lobby_member((select realtime.topic())))
-    and realtime.messages.extension in ('broadcast', 'presence')
+    and (
+        realtime.messages.extension = 'presence'
+        or (
+            realtime.messages.extension = 'broadcast'
+            and realtime.messages.payload ->> 'player_id' = (select auth.uid())::text
+            and realtime.messages.event in ('player_state', 'player_move', 'player_leave')
+        )
+    )
 );
 
 -- Dashboard prerequisite: disable Realtime "Allow public access" so clients
