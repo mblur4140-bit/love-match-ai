@@ -592,7 +592,7 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
                 Text(badge, Modifier.padding(horizontal = 4.dp, vertical = 1.dp), color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
-        Text(appText(label), color = Color(0xFFFFF3D7), fontSize = 7.sp,
+        Text(appText(label), color = visual.title, fontSize = 7.sp,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
     }
 }
@@ -1412,7 +1412,7 @@ private fun RomanceGardenScreen(
             Text(
                 "서로를 점수로 판단하기보다, 마음을 이해하는 모험을 시작해 보세요.",
                 Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                color = Color(0xFFFFE7F0), fontSize = 11.sp, lineHeight = 17.sp
+                color = visual.romanceText, fontSize = 11.sp, lineHeight = 17.sp
             )
         }
     }
@@ -1487,6 +1487,7 @@ private fun WorldMapLandmark(
 @Composable
 private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:Color,onClick:()->Unit,modifier:Modifier=Modifier,special:Boolean=false) {
     val visual = WorldVisuals.palette
+    val visual = WorldVisuals.palette
     Surface(
         modifier=modifier.height(62.dp).clickable(onClick=onClick),
         color=if(special) visual.portalRomance else visual.hudPanel,
@@ -1504,7 +1505,7 @@ private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:C
                 Text(subtitle,color=visual.questMuted,fontSize=8.sp,lineHeight=10.sp,maxLines=2)
             }
             if(special) Text("SPECIAL",color=visual.accentAlt,fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
-            Text("›",color=if(special) Color(0xFFFFB8D9) else Color(0xFFFFD995),fontSize=18.sp,fontWeight=FontWeight.Black)
+            Text("›",color=if(special) visual.accentAlt else visual.hudBorder,fontSize=18.sp,fontWeight=FontWeight.Black)
         }
     }
 }
@@ -1537,17 +1538,18 @@ private fun FeatureCard(emoji: String, title: String, description: String, tint:
 
 @Composable
 private fun IllustratedCharacter(isSecond: Boolean) {
+    val visual = WorldVisuals.palette
     ComposeCanvas(Modifier.size(66.dp)) {
         val cx = size.width / 2f
         val faceY = size.height * .37f
         val skin = if (isSecond) Color(0xFFFFD8C7) else Color(0xFFFFE0CF)
-        val hair = if (isSecond) Color(0xFF76566A) else Color(0xFF493D58)
-        val clothes = if (isSecond) Color(0xFF9B8ACB) else Color(0xFFE58DAA)
+        val hair = if (isSecond) visual.accentAlt else visual.questPanel
+        val clothes = if (isSecond) visual.portalLab else visual.portalRomance
         drawRoundRect(color = clothes, topLeft = Offset(cx - size.width * .31f, size.height * .57f), size = Size(size.width * .62f, size.height * .48f), cornerRadius = CornerRadius(size.width * .2f))
         drawCircle(skin, radius = size.width * .27f, center = Offset(cx, faceY))
         drawArc(color = hair, startAngle = 180f, sweepAngle = 180f, useCenter = true, topLeft = Offset(cx - size.width * .28f, faceY - size.width * .29f), size = Size(size.width * .56f, size.width * .56f))
-        drawCircle(Color(0xFF493D58), radius = size.width * .025f, center = Offset(cx - size.width * .09f, faceY + size.width * .025f))
-        drawCircle(Color(0xFF493D58), radius = size.width * .025f, center = Offset(cx + size.width * .09f, faceY + size.width * .025f))
+        drawCircle(visual.questPanel, radius = size.width * .025f, center = Offset(cx - size.width * .09f, faceY + size.width * .025f))
+        drawCircle(visual.questPanel, radius = size.width * .025f, center = Offset(cx + size.width * .09f, faceY + size.width * .025f))
         drawCircle(Color(0xFFF1A0A5), radius = size.width * .035f, center = Offset(cx - size.width * .15f, faceY + size.width * .12f))
         drawCircle(Color(0xFFF1A0A5), radius = size.width * .035f, center = Offset(cx + size.width * .15f, faceY + size.width * .12f))
         val smile = Path().apply { moveTo(cx - size.width * .07f, faceY + size.width * .13f); quadraticTo(cx, faceY + size.width * .21f, cx + size.width * .07f, faceY + size.width * .13f) }
@@ -1597,7 +1599,7 @@ private fun QuestionIllustration(index: Int, answered: Boolean = false) {
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(scene.first, fontSize = 42.sp)
-                Text(appText("마음의 장면"), color = Color(0xFF9B7894), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(appText("마음의 장면"), color = visual.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
             Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
                 contentAlignment = Alignment.Center) { IllustratedCharacter(true) }
@@ -2093,7 +2095,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                 Surface(
                                     color = visual.questPanelAlt,
                                     shape = RoundedCornerShape(15.dp),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x55FFE0B2))
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, visual.questBorder.copy(alpha = .35f))
                                 ) {
                                     Row(
                                         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
@@ -2749,9 +2751,9 @@ private fun CompatibilityScreen(
                                 Text(appText("확정된 성격 판정이 아닌, 현재 응답을 바탕으로 한 자기이해용 추정이에요."), color = visual.questMuted, fontSize = 11.sp, lineHeight = 17.sp)
                             }
                             Surface(
-                                color = Color(0x66594B6A),
+                                color = visual.questBorder.copy(alpha = .4f),
                                 shape = RoundedCornerShape(50.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x66FFE0B2))
+                                border = androidx.compose.foundation.BorderStroke(1.dp, visual.questBorder.copy(alpha = .4f))
                             ) {
                                 Row(
                                     Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
@@ -3059,7 +3061,7 @@ private fun CompatibilityScreen(
                             Surface(
                                 color = LoveUi.SurfaceSoft,
                                 shape = RoundedCornerShape(18.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF1DFD5))
+                                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3255,25 +3257,26 @@ private fun CompatibilityScreen(
 @Composable
 private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
     val visual = WorldVisuals.palette
+    val visual = WorldVisuals.palette
     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.SurfaceSoft)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("🧭 두 사람의 관계 개선 코치"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
             Text(appText("이번 대화의 핵심: ${plan.focusTitle}"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
             Text(appText("먼저 이해할 마음"), fontWeight = FontWeight.Bold)
             Text(plan.sharedUnderstanding, color = Ink, lineHeight = 22.sp)
-            Divider(color = Color(0xFFDCD2EF))
+            Divider(color = LoveUi.Outline)
             Text(appText("첫 번째 사람에게 도움이 될 표현"), fontWeight = FontWeight.Bold)
             Text(plan.firstRequest, color = Ink, lineHeight = 21.sp)
             Text(appText("두 번째 사람에게 도움이 될 표현"), fontWeight = FontWeight.Bold)
             Text(plan.secondRequest, color = Ink, lineHeight = 21.sp)
             Text(appText("다음 대화에서 이렇게 시작해 보세요"), fontWeight = FontWeight.Bold)
-            Text(plan.nextConversation, color = Color(0xFF6F579D), fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
-            Divider(color = Color(0xFFDCD2EF))
+            Text(plan.nextConversation, color = LoveUi.Rose, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
+            Divider(color = LoveUi.Outline)
             Text(appText("💗 이번 주 관계 실험"), fontWeight = FontWeight.Bold)
             plan.weeklyPractice.forEachIndexed { index, action ->
                 Text(appText("${index + 1}. $action"), color = Ink, lineHeight = 21.sp)
             }
-            Divider(color = Color(0xFFDCD2EF))
+            Divider(color = LoveUi.Outline)
             Text(appText("💌 첫 번째 사람에게 보내는 편지"), fontWeight = FontWeight.Bold)
             Text(plan.firstLetter, color = Ink, lineHeight = 22.sp)
             Text(appText("💌 두 번째 사람에게 보내는 편지"), fontWeight = FontWeight.Bold)
@@ -3892,7 +3895,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                 }
                             }) { Text("장식 장착 해제") }
                             AppearanceSlotLabels.forEach { (slot, label) ->
-                                Text(label, color = Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(label, color = LoveUi.Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 CharacterAppearanceRewards.filter { claimedAppearances.contains(it.second) && appearanceSlot(it.second) == slot }
                                     .forEach { (_, name, emoji) ->
                                         TextButton(onClick = {
@@ -4326,11 +4329,11 @@ private fun CharacterProfileOverviewCard(
 
 @Composable
 private fun CharacterStatTile(label: String, value: String, caption: String, modifier: Modifier = Modifier) {
-    Column(modifier.background(Color(0xFF3A5669), RoundedCornerShape(14.dp)).padding(vertical = 10.dp, horizontal = 6.dp),
+    Column(modifier.background(WorldVisuals.palette.questPanelAlt, RoundedCornerShape(14.dp)).padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label, color = Color(0xFFCFDFE5), fontSize = 9.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = WorldVisuals.palette.questMuted, fontSize = 9.sp, fontWeight = FontWeight.Medium)
         Text(value, color = visual.accentAlt, fontSize = 16.sp, fontWeight = FontWeight.Black)
-        Text(caption, color = Color(0xFFB9CED8), fontSize = 9.sp)
+        Text(caption, color = WorldVisuals.palette.questMuted, fontSize = 9.sp)
     }
 }
 
@@ -4822,7 +4825,7 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                         }
                     }
                     Text(if(claimed) "✨ 보물상자가 열렸어요! ✨" else "✧ 오늘의 보물상자가 반짝이고 있어요 ✧",color=visual.accentAlt,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
-                    if(rewardText.isNotBlank()) Text(rewardText,color=visual.title,fontSize=19.sp,fontWeight=FontWeight.Black) else Text("상자를 눌러 오늘의 선물을 받아보세요",color=Color(0xFFD3E4CF),fontSize=12.sp)
+                    if(rewardText.isNotBlank()) Text(rewardText,color=visual.title,fontSize=19.sp,fontWeight=FontWeight.Black) else Text("상자를 눌러 오늘의 선물을 받아보세요",color=visual.questMuted,fontSize=12.sp)
                     Button(onClick={
                         scope.launch {
                             busy=true
@@ -4839,7 +4842,7 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                     }
                 }
             }
-            Text("내일 다시 찾아오면 새로운 이야기가 이어져요",color=Color(0xFFFFF3D4),fontSize=12.sp)
+            Text("내일 다시 찾아오면 새로운 이야기가 이어져요",color=visual.title,fontSize=12.sp)
         }
     }
 }
@@ -4849,11 +4852,11 @@ private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, d
     Box(modifier.fillMaxSize()) {
         FantasyStorybookBackdrop(Modifier.matchParentSize())
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(appText("LOVE MATCH AI"), color = Color(0xFF365B45), fontWeight = FontWeight.Bold)
+        Text(appText("LOVE MATCH AI"), color = LoveUi.Rose, fontWeight = FontWeight.Bold)
         Text(title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
         Text(subtitle, fontSize = 17.sp)
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) { Text(detail, Modifier.padding(20.dp), lineHeight = 25.sp) }
-        Text(appText("이 기능은 다음 개발 단계에서 실제 분석·매칭 시스템과 연결됩니다."), color = Color(0xFF526B59), fontSize = 13.sp)
+        Text(appText("이 기능은 다음 개발 단계에서 실제 분석·매칭 시스템과 연결됩니다."), color = LoveUi.Muted, fontSize = 13.sp)
         }
     }
 }
