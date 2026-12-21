@@ -57,6 +57,97 @@ private fun worldPalette(id: String) = when (id) {
         Color(0xFFF0F0E7), Color(0xFF343A34), Color(0xFF6C746B), Color(0xFFE0E1D6))
 }
 
+
+/**
+ * Semantic art direction for every game-world visualization.
+ * Screen components consume roles, never another theme's raw hex values.
+ */
+internal data class WorldVisualPalette(
+    val skyTop: Color, val skyMid: Color, val horizon: Color,
+    val farLand: Color, val nearLand: Color, val canopy: Color, val canopyDeep: Color,
+    val trail: Color, val cave: Color, val caveRim: Color, val glowA: Color, val glowB: Color,
+    val hudPanel: Color, val hudPanelAlt: Color, val hudBorder: Color,
+    val title: Color, val body: Color, val accent: Color, val accentAlt: Color,
+    val hpTrack: Color, val hpFill: Color, val xpTrack: Color, val xpFill: Color,
+    val portalCave: Color, val portalRomance: Color, val portalLab: Color, val portalArchive: Color,
+    val questPanel: Color, val questPanelAlt: Color, val questBorder: Color,
+    val questText: Color, val questMuted: Color, val questOption: Color, val questOptionSelected: Color,
+    val success: Color, val warning: Color, val heart: Color, val heartMuted: Color,
+    val romancePanel: Color, val romanceCard: Color, val romanceBorder: Color,
+    val romanceText: Color, val romanceMuted: Color
+)
+
+internal object WorldVisuals {
+    val palette: WorldVisualPalette
+        get() = when (WorldThemeState.selectedId) {
+            "garden" -> WorldVisualPalette(
+                Color(0xFF344A45), Color(0xFF718A76), Color(0xFFC8AD91),
+                Color(0xFF718A76), Color(0xFF405C4B), Color(0xFF294A3A), Color(0xFF203C31),
+                Color(0xFFD9BE9B), Color(0xFF263B3A), Color(0xFFB5C7B1), Color(0xFFFFD9B4), Color(0xFFF4B7C3),
+                Color(0xE94A373C), Color(0xD95A4845), Color(0xFFE5C8B9),
+                Color(0xFFFFF0E8), Color(0xFFE9DCD4), Color(0xFFFFC2CF), Color(0xFFC3D7B8),
+                Color(0xFF593B45), Color(0xFFE45B70), Color(0xFF40564D), Color(0xFF9DBB91),
+                Color(0xFF9C8A78), Color(0xFFE79BAE), Color(0xFF9EBB8D), Color(0xFFD8B58B),
+                Color(0xFF3F4B45), Color(0xFF536458), Color(0xFFE3C4B2),
+                Color(0xFFFFF4E9), Color(0xFFE4D9D0), Color(0xFF465A4C), Color(0xFF8C6570),
+                Color(0xFFB5D7B2), Color(0xFFE6A65F), Color(0xFFE96D82), Color(0xFF89968A),
+                Color(0xE96B4656), Color(0xFFF9ECE7), Color(0xFFFFC5D1), Color(0xFFFFF3EC), Color(0xFFE8D5D0)
+            )
+            "moon" -> WorldVisualPalette(
+                Color(0xFF171C45), Color(0xFF394A86), Color(0xFF778AB8),
+                Color(0xFF465B88), Color(0xFF26365E), Color(0xFF1B2B51), Color(0xFF111E3F),
+                Color(0xFFB7A9D9), Color(0xFF171D35), Color(0xFF7B9DBB), Color(0xFF9CE8F0), Color(0xFFC9B8FF),
+                Color(0xE91C2348), Color(0xD92A3561), Color(0xFF899CCB),
+                Color(0xFFF0F2FF), Color(0xFFD4DCF4), Color(0xFFB9DFFF), Color(0xFFA7F0E6),
+                Color(0xFF542D55), Color(0xFFFF6C91), Color(0xFF243A68), Color(0xFF70D7E8),
+                Color(0xFF8DC9E8), Color(0xFFE3A6F5), Color(0xFF70D7D0), Color(0xFFFFD58A),
+                Color(0xFF202A55), Color(0xFF2B3968), Color(0xFF9DADE0),
+                Color(0xFFF0F3FF), Color(0xFFCFD9F2), Color(0xFF27365F), Color(0xFF5365A1),
+                Color(0xFF91E3C2), Color(0xFFFFC078), Color(0xFFFF739F), Color(0xFF64749C),
+                Color(0xE92B2A62), Color(0xFFEBEDFF), Color(0xFFA8B7F0), Color(0xFFF5F3FF), Color(0xFFD5D5EF)
+            )
+            "atelier" -> WorldVisualPalette(
+                Color(0xFF24262B), Color(0xFF55565A), Color(0xFF9B9488),
+                Color(0xFF77756F), Color(0xFF45464A), Color(0xFF303136), Color(0xFF202125),
+                Color(0xFFD0C5B2), Color(0xFF1D2025), Color(0xFFB7AEA0), Color(0xFFE5D8C3), Color(0xFFCE604B),
+                Color(0xE927282B), Color(0xD93A3B3F), Color(0xFFC4513D),
+                Color(0xFFFFFCF5), Color(0xFFE0DDD5), Color(0xFFE16A53), Color(0xFFD1C6B5),
+                Color(0xFF552C2B), Color(0xFFE05A4A), Color(0xFF414247), Color(0xFFB9B5AC),
+                Color(0xFF8D9699), Color(0xFFC4513D), Color(0xFF9A9B91), Color(0xFFB6A58B),
+                Color(0xFF292A2E), Color(0xFF393A3F), Color(0xFFC4513D),
+                Color(0xFFFFFCF7), Color(0xFFD8D4CC), Color(0xFF3C3D42), Color(0xFF6B443E),
+                Color(0xFF8AA58F), Color(0xFFD5A15E), Color(0xFFD75B55), Color(0xFF777A7C),
+                Color(0xE9343438), Color(0xFFF6F3ED), Color(0xFFC4513D), Color(0xFF292A2E), Color(0xFF77736D)
+            )
+            "afterglow" -> WorldVisualPalette(
+                Color(0xFF292039), Color(0xFF65506C), Color(0xFFB18B8A),
+                Color(0xFF715C70), Color(0xFF49394F), Color(0xFF35283D), Color(0xFF281E32),
+                Color(0xFFD0B39A), Color(0xFF241D2C), Color(0xFFB49BAF), Color(0xFFF2C6A4), Color(0xFFE7A5B5),
+                Color(0xE9342938), Color(0xD94B3849), Color(0xFFC69A8B),
+                Color(0xFFFFF2E9), Color(0xFFE4D4D6), Color(0xFFF0BEA0), Color(0xFFD7B7D6),
+                Color(0xFF58313D), Color(0xFFE46A78), Color(0xFF403448), Color(0xFFD0A184),
+                Color(0xFF9A829B), Color(0xFFE5A0B8), Color(0xFFC19A9E), Color(0xFFE9C49B),
+                Color(0xFF3B2E43), Color(0xFF514052), Color(0xFFC99A8B),
+                Color(0xFFFFF3ED), Color(0xFFE3D4D8), Color(0xFF49384F), Color(0xFF79566D),
+                Color(0xFFA8C7AE), Color(0xFFE6AD72), Color(0xFFE36E83), Color(0xFF827384),
+                Color(0xE94D3548), Color(0xFFF8ECE9), Color(0xFFE3B0B5), Color(0xFFFFF3EF), Color(0xFFE2D2D8)
+            )
+            else -> WorldVisualPalette(
+                Color(0xFF182F42), Color(0xFF496B68), Color(0xFF9A9A78),
+                Color(0xFF405C57), Color(0xFF294A3C), Color(0xFF18382F), Color(0xFF1D4034),
+                Color(0xFFC8B58A), Color(0xFF17242B), Color(0xFF8CA4A0), Color(0xFFB7D8F4), Color(0xFFFFD2E6),
+                Color(0xE923302F), Color(0xB92A3C36), Color(0xFFFFD995),
+                Color(0xFFFFF0C8), Color(0xFFE3EAD8), Color(0xFFFFD99C), Color(0xFFB7D8F4),
+                Color(0xFF452B32), Color(0xFFE45B68), Color(0xFF263B55), Color(0xFF63BDE0),
+                Color(0xFF9FC5DB), Color(0xFFFFA9D0), Color(0xFFB8D9A7), Color(0xFFFFD28D),
+                Color(0xFF2B3F51), Color(0xFF354C5C), Color(0xFFFFD99C),
+                Color(0xFFFFE5B5), Color(0xFFD5E0E8), Color(0xFF263A49), Color(0xFF84684C),
+                Color(0xFFBFE3C0), Color(0xFFFFB8BE), Color(0xFFFF6B78), Color(0xFF82909A),
+                Color(0xE64B294B), Color(0xFFEAFBF4F8), Color(0xFFFFC1DC), Color(0xFFFFF0F6), Color(0xFFECC5D9)
+            )
+        }
+}
+
 internal object LoveUi {
     private val palette get() = worldPalette(WorldThemeState.selectedId)
     val Rose get() = palette.primary
