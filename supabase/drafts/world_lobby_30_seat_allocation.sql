@@ -1,0 +1,235 @@
+-- DRAFT ONLY: do not apply to production.
+-- This is a review artifact, not a Supabase migration.
+-- Generated against the current project contract; validate with the Supabase CLI
+-- migration workflow and advisors before any deployment.
+
+begin;
+
+create schema if not exists private;
+
+create table if not exists private.world_lobbies (
+    id uuid primary key default gen_random_uuid(),
+    region_key text not null default 'global',
+    created_at timestamptz not null default clock_timestamp(),
+    closed_at timestamptz
+);
+
+create index if not exists world_lobbies_region_open_idx
+    on private.world_lobbies (region_key, created_at)
+    where closed_at is null;
+
+create table if not exists private.world_lobby_members (
+    user_id uuid primary key references auth.users(id) on delete cascade,
+    lobby_id uuid not null references private.world_lobbies(id) on delete cascade,
+    joined_at timestamptz not null default clock_timestamp(),
+    last_heartbeat_at timestamptz not null default clock_timestamp(),
+    lease_expires_at timestamptz not null,
+    constraint world_lobby_member_lease_valid
+        check (lease_expires_at > joined_at)
+);
+
+create index if not exists world_lobby_members_lobby_lease_idx
+    on private.world_lobby_members (lobby_id, lease_expires_at);
+
+alter table private.world_lobbies enable row level security;
+alter table private.world_lobby_members enable row level security;
+
+-- Do not change schema-wide privileges: this project already uses private
+-- for other protected services. Revoke access only to the new tables below.
+
+-- Revoke direct access only to these new tables; do not alter grants on other
+-- tables already present in the shared private schema.
+revoke all on table private.world_lobbies, private.world_lobby_members
+    from public, anon, authenticated;
+
+-- All allocation requests for the same region serialize on one transaction lock.
+-- The count + insert happens while holding that lock, preventing seat 31.
+create or replace function public.allocate_world_lobby(p_party_id uuid default null)
+returns table (lobby_id uuid, member_count integer, capacity integer)
+language plpgsql
+security definer
+set search_path = pg_catalog, private, auth
+as $$
+declare
+    v_user_id uuid := auth.uid();
+    v_region text := 'global';
+    v_lobby_id uuid;
+    v_count integer;
+begin
+    if v_user_id is null then
+        raise exception 'authentication required' using errcode = '28000';
+    end if;
+
+    -- Party allocation is intentionally disabled until a trusted party
+    -- membership model exists. Never trust a client-supplied party ID alone.
+    if p_party_id is not null then
+        raise exception 'party allocation is not enabled yet' using errcode = '0A000';
+    end if;
+
+    perform pg_advisory_xact_lock(hashtextextended('world-lobby:' || v_region, 0));
+
+    -- Reclaim expired membership for this user and any expired seats.
+    delete from private.world_lobby_members
+    where lease_expires_at <= clock_timestamp();
+
+    -- Idempotent re-entry: keep the existing live assignment.
+    select m.lobby_id
+      into v_lobby_id
+      from private.world_lobby_members m
+     where m.user_id = v_user_id
+       and m.lease_expires_at > clock_timestamp();
+
+    if v_lobby_id is null then
+        select l.id
+          into v_lobby_id
+          from private.world_lobbies l
+         where l.region_key = v_region
+           and l.closed_at is null
+           and (
+               select count(*) from private.world_lobby_members m
+               where m.lobby_id = l.id
+                 and m.lease_expires_at > clock_timestamp()
+           ) < 30
+         order by (
+               select count(*) from private.world_lobby_members m
+               where m.lobby_id = l.id
+                 and m.lease_expires_at > clock_timestamp()
+           ), l.created_at
+         limit 1;
+
+        if v_lobby_id is null then
+            insert into private.world_lobbies(region_key)
+            values (v_region)
+            returning id into v_lobby_id;
+        end if;
+
+        insert into private.world_lobby_members(
+            user_id, lobby_id, joined_at, last_heartbeat_at, lease_expires_at
+        )
+        values (
+            v_user_id, v_lobby_id, clock_timestamp(), clock_timestamp(),
+            clock_timestamp() + interval '90 seconds'
+        )
+        on conflict (user_id) do update
+            set lobby_id = excluded.lobby_id,
+                joined_at = excluded.joined_at,
+                last_heartbeat_at = excluded.last_heartbeat_at,
+                lease_expires_at = excluded.lease_expires_at;
+    else
+        update private.world_lobby_members
+           set last_heartbeat_at = clock_timestamp(),
+               lease_expires_at = clock_timestamp() + interval '90 seconds'
+         where user_id = v_user_id;
+    end if;
+
+    select count(*)::integer
+      into v_count
+      from private.world_lobby_members m
+     where m.lobby_id = v_lobby_id
+       and m.lease_expires_at > clock_timestamp();
+
+    if v_count > 30 then
+        raise exception 'lobby capacity invariant violated' using errcode = '23514';
+    end if;
+
+    return query select v_lobby_id, v_count, 30;
+end;
+$$;
+
+create or replace function public.heartbeat_world_lobby()
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, private, auth
+as $$
+declare
+    v_user_id uuid := auth.uid();
+begin
+    if v_user_id is null then
+        raise exception 'authentication required' using errcode = '28000';
+    end if;
+
+    update private.world_lobby_members
+       set last_heartbeat_at = clock_timestamp(),
+           lease_expires_at = clock_timestamp() + interval '90 seconds'
+     where user_id = v_user_id
+       and lease_expires_at > clock_timestamp();
+
+    return found;
+end;
+$$;
+
+create or replace function public.release_world_lobby()
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, private, auth
+as $$
+declare
+    v_user_id uuid := auth.uid();
+begin
+    if v_user_id is null then
+        raise exception 'authentication required' using errcode = '28000';
+    end if;
+
+    delete from private.world_lobby_members
+     where user_id = v_user_id;
+
+    return found;
+end;
+$$;
+
+revoke all on function public.allocate_world_lobby(uuid) from public, anon;
+revoke all on function public.heartbeat_world_lobby() from public, anon;
+revoke all on function public.release_world_lobby() from public, anon;
+grant execute on function public.allocate_world_lobby(uuid) to authenticated;
+grant execute on function public.heartbeat_world_lobby() to authenticated;
+grant execute on function public.release_world_lobby() to authenticated;
+
+-- Realtime authorization helper. Topic must be exactly world:lobby:<uuid>.
+create or replace function private.is_current_world_lobby_member(p_topic text)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, private, auth
+as $$
+    select exists (
+        select 1
+          from private.world_lobby_members m
+         where m.user_id = auth.uid()
+           and m.lease_expires_at > clock_timestamp()
+           and p_topic = 'world:lobby:' || m.lobby_id::text
+    );
+$$;
+
+revoke all on function private.is_current_world_lobby_member(text) from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_current_world_lobby_member(text) to authenticated;
+
+-- The existing realtime.messages policy inventory was empty at draft time.
+-- These policies authorize only authenticated members with a live lease on
+-- the exact topic assigned by the allocator. Presence and Broadcast share the
+-- same membership gate; no client-supplied user ID is trusted by this helper.
+create policy world_lobby_member_read_realtime
+on realtime.messages
+for select
+to authenticated
+using (
+    (select private.is_current_world_lobby_member((select realtime.topic())))
+    and realtime.messages.extension in ('broadcast', 'presence')
+);
+
+create policy world_lobby_member_write_realtime
+on realtime.messages
+for insert
+to authenticated
+with check (
+    (select private.is_current_world_lobby_member((select realtime.topic())))
+    and realtime.messages.extension in ('broadcast', 'presence')
+);
+
+-- Dashboard prerequisite: disable Realtime "Allow public access" so clients
+-- must join these channels as private channels. This setting is not changed
+-- by SQL. The Android client must use private = true for this topic.
+
+commit;
