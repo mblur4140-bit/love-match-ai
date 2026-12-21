@@ -20,7 +20,13 @@ internal data class SharedCharacterAppearance(
     val avatarGender: String = "female",
     val avatarStyle: Int = 0,
     val photoUri: String? = null,
-    val equippedAppearance: String = ""
+    val equippedAppearance: String = "",
+    val outfit: String = "",
+    val hairstyle: String = "",
+    val hat: String = "",
+    val accessory: String = "",
+    val wings: String = "",
+    val aura: String = ""
 )
 
 @Composable
@@ -30,35 +36,34 @@ internal fun SharedCharacterAvatar(
     photoUri: String?,
     equippedAppearance: String,
     modifier: Modifier = Modifier,
-    fontSize: TextUnit = 43.sp
+    fontSize: TextUnit = 43.sp,
+    outfit: String = "",
+    hairstyle: String = "",
+    hat: String = "",
+    accessory: String = "",
+    wings: String = "",
+    aura: String = ""
 ) {
     val avatars = if (avatarGender == "female") {
         listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
     } else {
         listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
     }
-    val accessory = CharacterAppearanceRewards.firstOrNull { it.second == equippedAppearance }?.third
+    fun icon(name: String): String? = CharacterAppearanceRewards.firstOrNull { it.second == name }?.third
+    val legacyAccessory = icon(equippedAppearance)
     Box(modifier, contentAlignment = Alignment.Center) {
+        if (aura.isNotBlank()) Text(icon(aura) ?: "✨", modifier = Modifier.align(Alignment.Center), fontSize = (fontSize.value * 1.12f).sp)
+        if (wings.isNotBlank()) Text(icon(wings) ?: "🪽", modifier = Modifier.align(Alignment.Center), fontSize = (fontSize.value * 0.88f).sp)
         if (!photoUri.isNullOrBlank()) {
-            Image(
-                painter = rememberAsyncImagePainter(photoUri),
-                contentDescription = "나의 캐릭터",
+            Image(painter = rememberAsyncImagePainter(photoUri), contentDescription = "나의 캐릭터",
                 modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(50)),
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop
-            )
-        } else {
-            Text(
-                avatars.getOrElse(avatarStyle) { avatars.first() },
-                fontSize = fontSize,
-                fontWeight = FontWeight.Normal
-            )
-        }
-        if (accessory != null) {
-            Text(
-                accessory,
-                modifier = Modifier.align(Alignment.TopEnd).padding(1.dp),
-                fontSize = (fontSize.value * 0.45f).sp
-            )
-        }
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        } else Text(avatars.getOrElse(avatarStyle) { avatars.first() }, fontSize = fontSize, fontWeight = FontWeight.Normal)
+        if (outfit.isNotBlank()) Text(icon(outfit) ?: "👗", modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp), fontSize = (fontSize.value * 0.48f).sp)
+        if (hairstyle.isNotBlank()) Text(icon(hairstyle) ?: "💇", modifier = Modifier.align(Alignment.TopCenter), fontSize = (fontSize.value * 0.42f).sp)
+        if (hat.isNotBlank()) Text(icon(hat) ?: "👑", modifier = Modifier.align(Alignment.TopEnd).padding(1.dp), fontSize = (fontSize.value * 0.48f).sp)
+        val visibleAccessory = accessory.ifBlank { if (outfit.isBlank() && hairstyle.isBlank() && hat.isBlank() && wings.isBlank() && aura.isBlank()) equippedAppearance else "" }
+        if (visibleAccessory.isNotBlank() || legacyAccessory != null) Text(icon(visibleAccessory).orEmpty().ifBlank { legacyAccessory.orEmpty() },
+            modifier = Modifier.align(Alignment.CenterEnd).padding(1.dp), fontSize = (fontSize.value * 0.38f).sp)
     }
 }
