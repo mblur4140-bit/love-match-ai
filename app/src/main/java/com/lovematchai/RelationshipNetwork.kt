@@ -254,6 +254,7 @@ internal fun RelationshipNetworkPanel(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var inviteCode by remember { mutableStateOf("") }
+    var isGuestAccount by remember { mutableStateOf(false) }
     var myMemberId by remember { mutableStateOf("") }
     var memberIdQuery by remember { mutableStateOf("") }
     var memberSearchResult by remember { mutableStateOf<MemberIdSearchResult?>(null) }
@@ -275,9 +276,18 @@ internal fun RelationshipNetworkPanel(
     var message by remember { mutableStateOf("소중한 사람과 연결하고, 서로 허락한 내용만 함께 살펴보세요.") }
 
     suspend fun refresh() {
+        isGuestAccount = runCatching {
+            val payload = connection.accessToken.split(".").getOrNull(1) ?: error("JWT payload missing")
+            val decoded = android.util.Base64.decode(
+                payload,
+                android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP
+            )
+            JSONObject(String(decoded, Charsets.UTF_8)).optBoolean("is_anonymous", false)
+        }.getOrDefault(false)
         myMemberId = RelationshipNetworkApi.myMemberId(connection)
-        // Guest accounts use the stable member ID; legacy invite codes remain for permanent accounts.
-        inviteCode = runCatching { RelationshipNetworkApi.inviteCode(connection) }.getOrDefault("")
+        // Guest accounts use the stable member ID; legacy invite codes are permanent-account only.
+        inviteCode = if (isGuestAccount) "" else
+            runCatching { RelationshipNetworkApi.inviteCode(connection) }.getOrDefault("")
         connections = RelationshipNetworkApi.connections(connection)
         shares = RelationshipNetworkApi.shares(connection)
         growthEntries = RelationshipNetworkApi.growth(connection)
@@ -455,7 +465,7 @@ internal fun RelationshipNetworkPanel(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(appText("내 기존 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         Spacer(Modifier.width(8.dp))
-                        Text(inviteCode.ifBlank { "불러오는 중" }, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                        Text(inviteCode.ifBlank { if (isGuestAccount) "정식 계정에서 이용 가능" else "불러오는 중" }, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                             color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = {
