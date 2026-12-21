@@ -663,7 +663,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                             when (option.id) {
                                                 "forest" -> "구름 사이로 스며드는 저녁 햇살\n고요한 숲과 반딧불의 빛"
                                                 "garden" -> "바람이 지나가는 꽃의 언덕\n따뜻한 햇살과 봄의 향기"
-                                                "atelier" -> "절제된 선과 빛이 만나는 공간\n버밀리언 한 점으로 완성한 아틀리에",
+                                                "atelier" -> "절제된 선과 빛이 만나는 공간\n버밀리언 한 점으로 완성한 아틀리에"
                                                 "afterglow" -> "하루의 끝에 마음이 머무는 순간\n자주빛 여운과 따뜻한 종이의 온기"
                                                 else -> "오로라가 유리 첨탑 사이로 흐르고\n청록빛 별의 정원이 깨어나는 도시"
                                             },
