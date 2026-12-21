@@ -2562,7 +2562,7 @@ private fun CompatibilityScreen(
     val selectedFriend = compatibilityFriends.firstOrNull { it.id == selectedFriendConnectionId }
     val selectedFriendShare = compatibilityShares.firstOrNull {
         !it.iAmOwner && it.status == "accepted" && it.context == "romantic" &&
-            it.nickname == selectedFriend?.nickname &&
+            it.ownerId == selectedFriend?.peerId &&
             it.summary.optString("report_title") == "LOVE DNA · ROMANTIC"
     }
     val selectedFriendLoveReport = remember(selectedFriendShare?.id, selectedFriendShare?.summary?.toString()) {
