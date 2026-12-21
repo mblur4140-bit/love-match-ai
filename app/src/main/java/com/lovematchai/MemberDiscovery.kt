@@ -108,7 +108,7 @@ private object MemberDiscoveryApi {
             }
             try {
                 http.outputStream.use {
-                    it.write(JSONObject().put("result_limit", 30).put("minimum_core_level", minimumCoreLevel.coerceIn(1, 16)).put("minimum_match_score", minimumMatchScore.coerceIn(60, 100)).toString().toByteArray(Charsets.UTF_8))
+                    it.write(JSONObject().put("result_limit", 30).put("minimum_core_level", minimumCoreLevel.coerceIn(1, 18)).put("minimum_match_score", minimumMatchScore.coerceIn(60, 100)).toString().toByteArray(Charsets.UTF_8))
                 }
                 val status = http.responseCode
                 val response = (if (status in 200..299) http.inputStream else http.errorStream)
@@ -229,7 +229,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             Divider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(appText("✧ 탐험 조건  02 · 자기이해 레벨"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
             Text(appText("CORE·LOVE·FRIEND·WORK·FAMILY DNA와 심층분석의 완료 단계를 합산한 레벨입니다. 선택한 단계 이상인 회원을 탐색합니다. 사람의 우열이 아닌 자기탐색의 누적 깊이를 뜻합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            (1..16).toList().chunked(4).forEach { levels ->
+            (1..18).toList().chunked(6).forEach { levels ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     levels.forEach { level ->
                         FilterChip(
@@ -241,7 +241,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     }
                 }
             }
-            Text(appText("탐색 기준 LEVEL 1~16 · 프로필의 전체 자기이해 진행도는 최대 18레벨"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(appText("탐색 기준 LEVEL 1~18 · 프로필의 전체 자기이해 진행도는 최대 18레벨"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color(0xFFFFEAF1),
