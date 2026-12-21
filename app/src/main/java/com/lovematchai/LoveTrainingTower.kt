@@ -365,7 +365,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val assessmentStageCount=remember(accessToken,coreReport?.answeredCount,coreReport?.totalCount) {
         completedCharacterAssessmentStages(context,accessToken,coreReport).size.coerceIn(0,15)
     }
-    val totalCharacterXp=assessmentStageCount*100+progress.totalXp
+    val totalCharacterXp=characterTotalXp(assessmentStageCount,progress.totalXp)
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var rewardXp by rememberSaveable { mutableIntStateOf(0) }
     var rewardAffinity by rememberSaveable { mutableIntStateOf(0) }
