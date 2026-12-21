@@ -81,6 +81,25 @@ Do not expose membership table writes directly to clients. Enable RLS and grant 
 6. Add movement interpolation, disconnect cleanup, and automated/load tests.
 7. Only then enable the feature in production behind a remote feature flag.
 
+## Android RPC contract (client adapter prepared; server pending)
+
+The cost-free Android branch now contains `WorldLobbyApi.kt`. It is deliberately not wired into `HomeScreen` until the server contract exists and has been reviewed. It uses the current authenticated `SupabaseConnection` token and the existing REST RPC pattern; it does not create a second auth/session system.
+
+Expected RPC interface:
+
+- `allocate_world_lobby(p_party_id uuid default null)` returns one row with `lobby_id uuid`, `member_count integer`, and `capacity integer`.
+- `heartbeat_world_lobby()` renews only the caller's active membership lease.
+- `release_world_lobby()` releases only the caller's active membership.
+
+The allocation RPC must derive the member from `auth.uid()` and validate party membership server-side. `p_party_id` is only a party reference, never a user ID list. The client rejects responses unless capacity is exactly 30, the lobby ID is nonblank, and member_count is between 1 and 30.
+
 ## Current implementation status
 
-This document records the reviewed design only. No production schema, RPC, Realtime policy, or Android multiplayer client has been changed by this commit. The production database must not be modified until the migration is generated through the required CLI workflow and its SQL has been reviewed.
+- Added `WorldLobbyContract.kt`: 30-seat constants, lobby-count calculation, movement payload validation, sequence reduction, and a 10 Hz client rate gate.
+- Added `WorldLobbyContractTest.kt` cases for 30/31/60/150/300/500 scaling, movement validation, stale packets, rate limiting, and assignment-capacity validation.
+- Added `WorldRealtimeClient.kt` as an isolated Realtime client factory using the current access token; token refresh integration is still pending.
+- Added `WorldLobbyApi.kt` as a prepared RPC adapter for allocate/heartbeat/release. It is not called by the live UI because the matching server RPCs do not exist yet.
+- No production schema, RPC, Realtime policy, or production Android UI behavior has been changed.
+- No Supabase development branch or additional paid compute resource has been created.
+
+The production database must not be modified until the migration is generated through the required CLI workflow and its SQL has been reviewed. Android compilation and unit tests have not yet been run in this environment, so the new code remains unverified by a local build.
