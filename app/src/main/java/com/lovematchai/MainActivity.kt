@@ -2396,6 +2396,23 @@ private fun CompatibilityScreen(
     val progressIdentity = "${connection.accessToken}:${relationshipContext.name}:${nbtiLevel}"
     val context = LocalContext.current
     val nbtiScope = rememberCoroutineScope()
+    var compatibilityFriends by remember { mutableStateOf<List<NetworkConnection>>(emptyList()) }
+    var compatibilityShares by remember { mutableStateOf<List<NetworkShare>>(emptyList()) }
+    var selectedFriendConnectionId by rememberSaveable { mutableStateOf("") }
+    var showFriendPicker by remember { mutableStateOf(false) }
+    var showPairReportPicker by remember { mutableStateOf(false) }
+    var selectedPairReportKind by rememberSaveable { mutableStateOf("") }
+    var pairReportMessage by remember { mutableStateOf("") }
+    LaunchedEffect(connection.accessToken) {
+        runCatching {
+            val all = RelationshipNetworkApi.connections(connection)
+            compatibilityFriends = all.filter { item ->
+                item.status == "accepted" &&
+                    (item.requesterType == "friend" || item.recipientType == "friend")
+            }.distinctBy { it.peerId }
+            compatibilityShares = RelationshipNetworkApi.shares(connection)
+        }.onFailure { pairReportMessage = "친구 및 공유된 검사 결과를 불러오지 못했습니다: ${it.message ?: "잠시 후 다시 시도해 주세요."}" }
+    }
     LaunchedEffect(progressIdentity) {
         progressLoadedFor = ""
         answers.clear()
@@ -2541,12 +2558,143 @@ private fun CompatibilityScreen(
             contextCompatibility, selfReport, partnerLoveReport, coachPlan
         )
     } else null
+    val selectedFriend = compatibilityFriends.firstOrNull { it.id == selectedFriendConnectionId }
+    val selectedFriendShare = compatibilityShares.firstOrNull {
+        !it.iAmOwner && it.status == "accepted" && it.context == "romantic" &&
+            it.nickname == selectedFriend?.nickname &&
+            it.summary.optString("report_title") == "LOVE DNA · ROMANTIC"
+    }
+    val selectedFriendLoveReport = remember(selectedFriendShare?.id, selectedFriendShare?.summary?.toString()) {
+        val summary = selectedFriendShare?.summary
+        if (summary == null) null else runCatching {
+            val dimensionsJson = summary.optJSONArray("dimensions") ?: JSONArray()
+            val definitions = LoveDnaEngine.dimensions.associateBy { it.id }
+            val parsed = (0 until dimensionsJson.length()).mapNotNull { index ->
+                val item = dimensionsJson.optJSONObject(index) ?: return@mapNotNull null
+                val definition = definitions[item.optString("id")] ?: return@mapNotNull null
+                val facetsJson = item.optJSONArray("facets") ?: JSONArray()
+                val facets = (0 until facetsJson.length()).mapNotNull { facetIndex ->
+                    val facet = facetsJson.optJSONObject(facetIndex) ?: return@mapNotNull null
+                    FacetResult(facet.optString("name"), facet.optInt("percent"),
+                        facet.optBoolean("estimated", true))
+                }
+                DimensionResult(definition, item.optInt("percent"), item.optString("tendency"),
+                    "상대방이 공유한 LOVE DNA 응답 요약입니다.", "공유된 자료 범위에서만 해석합니다.",
+                    "실제 대화로 서로의 필요를 확인해 보세요.", facets)
+            }
+            if (parsed.isEmpty()) null else LoveDnaReport(parsed,
+                (summary.optInt("completion_percent") * 128 / 100).coerceIn(0, 128), 128)
+        }.getOrNull()
+    }
+    val selectedPairCompatibility = if (selfReport != null && selectedFriendLoveReport != null) {
+        RelationshipCompatibilityEngine.analyze(selfReport, selectedFriendLoveReport, RelationshipContext.ROMANTIC)
+    } else null
+    val selectedPairCoach = if (selfReport != null && selectedFriendLoveReport != null) {
+        RelationshipCoachEngine.create(selfReport, selectedFriendLoveReport)
+    } else null
+    val selectedPairProfessional = if (
+        selectedPairCompatibility != null && selfReport != null &&
+        selectedFriendLoveReport != null && selectedPairCoach != null
+    ) ProfessionalReportPublisher.publishPair(
+        selectedPairCompatibility, selfReport, selectedFriendLoveReport, selectedPairCoach
+    ) else null
 
     LazyColumn(
         modifier.fillMaxSize(),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
+        if (relationshipContext == RelationshipContext.ROMANTIC) {
+            item {
+                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF30264D)),
+                    border = BorderStroke(1.dp, Color(0xFFD8B5E8))) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("✦  ROMANCE CONSTELLATION", color = Color(0xFFFFDDA8), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                        Text("두 사람의 별자리 궁합", color = Color(0xFFFFF1F7), fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = Color(0xFF514267)),
+                                shape = RoundedCornerShape(18.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text("🧑‍🚀", fontSize = 31.sp)
+                                    Text("나의 프로필", color = Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(if (selfReport == null) "LOVE DNA 미완료" else "검사 완료 · ${selfReport.completionPercent}%",
+                                        color = Color(0xFFE6D9F0), fontSize = 10.sp)
+                                }
+                            }
+                            Card(Modifier.weight(1f).clickable { showFriendPicker = true },
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFF514267)),
+                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Color(0xFFFFDDA8))) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(if (selectedFriend == null) "＋" else "🧑‍🚀", color = Color(0xFFFFDDA8), fontSize = 31.sp)
+                                    Text(selectedFriend?.nickname ?: "친구를 추가하세요", color = Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(if (selectedFriend == null) "클릭하여 친구 선택" else "친구 프로필 선택됨",
+                                        color = Color(0xFFE6D9F0), fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        if (compatibilityFriends.isEmpty()) {
+                            Text("친구로 연결된 상대가 없습니다. 인연 탐색에서 친구 연결을 완료해 주세요.",
+                                color = Color(0xFFFFDDE8), fontSize = 12.sp, lineHeight = 18.sp)
+                        } else {
+                            Text("친구 카드의 빈칸을 눌러 궁합을 볼 상대를 선택하세요.",
+                                color = Color(0xFFE6D9F0), fontSize = 11.sp)
+                        }
+                        Button(onClick = { showPairReportPicker = true },
+                            enabled = selfReport != null && selectedFriend != null,
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
+                            Text("✦  궁합 보기")
+                        }
+                        if (selfReport == null) Text("먼저 나의 LOVE DNA 검사를 완료해 주세요.",
+                            color = Color(0xFFFFDDA8), fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+        if (selectedPairReportKind.isNotBlank() && selectedPairCompatibility != null) {
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FC)),
+                    border = BorderStroke(1.dp, Color(0xFFE8C6D8))) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text(if (selectedPairReportKind == "professional") "PROFESSIONAL PAIR REPORT" else "LOVE MATCH PAIR REPORT",
+                            color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                        Text("${selectedFriend?.nickname ?: "선택한 친구"}와의 궁합 결과", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                        if (selectedFriendLoveReport == null) {
+                            Text("상대방이 연인 LOVE DNA 상세 결과를 공유하고 수락해야 정확한 두 사람 비교 리포트를 만들 수 있습니다. 친구에게 관계망에서 ‘연인 LOVE DNA 상세 결과 공유 요청’을 보내 달라고 안내해 주세요.",
+                                color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                        } else if (selectedPairReportKind == "professional" && selectedPairProfessional != null) {
+                            Text(selectedPairProfessional.headline, color = Ink, fontWeight = FontWeight.Bold)
+                            Text(selectedPairProfessional.overview, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                            Text("분석 신뢰도 · ${selectedPairProfessional.confidence}", color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            selectedPairProfessional.sections.forEach { section ->
+                                Text(section.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(section.finding, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                Text("근거: ${section.evidence}", color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                                Text("실천 제안: ${section.practicalGuidance}", color = Ink, fontSize = 11.sp, lineHeight = 17.sp)
+                            }
+                            Text("함께 키울 강점", color = Ink, fontWeight = FontWeight.Bold)
+                            selectedPairProfessional.sharedStrengths.forEach { Text("• $it", color = LoveUi.MutedStrong, fontSize = 11.sp) }
+                            Text("조율하면 좋을 부분", color = Ink, fontWeight = FontWeight.Bold)
+                            selectedPairProfessional.adjustmentPoints.forEach { Text("• $it", color = LoveUi.MutedStrong, fontSize = 11.sp) }
+                            Text(selectedPairProfessional.limitations, color = LoveUi.Muted, fontSize = 10.sp, lineHeight = 16.sp)
+                        } else {
+                            Text("궁합 지수  ${selectedPairCompatibility.alignmentIndex}점", color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+                            Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
+                            Text("응답 확인 범위 ${selectedPairCompatibility.observedCoveragePercent}% · ${selectedPairCompatibility.confidenceLabel}",
+                                color = LoveUi.Muted, fontSize = 11.sp)
+                            selectedPairCompatibility.strongestAlignment.forEach {
+                                Text("✦ ${it.title} · ${it.alignmentPercent}% — ${it.explanation}", color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                            Text("함께 대화해 볼 주제", color = Ink, fontWeight = FontWeight.Bold)
+                            selectedPairCompatibility.areasToDiscuss.forEach {
+                                Text("• ${it.title}: ${it.conversationPrompt}", color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
         item { RelationshipNetworkPanel(connection, selfReport, contextCompatibility, relationshipContext) }
         if (relationshipContext == RelationshipContext.ROMANTIC) {
             item {
