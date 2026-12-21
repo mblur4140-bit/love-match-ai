@@ -119,7 +119,10 @@ object RelationshipCompatibilityEngine {
             )
         }
 
-        val weighted = fits.mapNotNull { fit ->
+        // Only dimensions with at least one facet directly answered by BOTH people
+        // contribute to the headline score. Estimated or inherited values remain visible
+        // as context, but must not silently inflate the measured comparison.
+        val weighted = fits.filter { it.observedFacetCount > 0 }.mapNotNull { fit ->
             contextWeights[fit.dimensionId]?.let { fit.alignmentPercent * it to it }
         }
         val score = if (weighted.isEmpty()) 0 else
