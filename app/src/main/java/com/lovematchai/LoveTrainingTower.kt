@@ -96,6 +96,14 @@ internal fun LoveTrainingTowerExperienceScreen(
     var encounterMessage by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     var selectedDatePlace by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     var dateStoryResult by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
+    val memoryKey="date_memories_"+accessToken.hashCode()+"_"+selectedType
+    var dateMemories by remember(selectedType,accessToken) {
+        mutableStateOf(runCatching {
+            val saved=affinityPrefs.getString(memoryKey,"[]") ?: "[]"
+            val array=org.json.JSONArray(saved)
+            (0 until array.length()).map { array.getString(it) }
+        }.getOrDefault(emptyList()))
+    }
     val hasMetToday=lastEncounterDate==todayKey
     val encounterScenes=listOf(
         "첫 만남의 인사" to "${character.name}: 오늘은 서로의 취향을 하나씩 알아가 볼까요? 좋아하는 작은 행복이 무엇인지 궁금해요.",
@@ -325,6 +333,15 @@ internal fun LoveTrainingTowerExperienceScreen(
                     },enabled=!hasMetToday,modifier=Modifier.fillMaxWidth()) {
                         Text(if(hasMetToday) "오늘의 만남 완료" else "오늘의 만남 시작하기")
                     }
+                    if(dateMemories.isNotEmpty()) {
+                        Divider(color=Color(0x668F789D))
+                        Text("📖 우리들의 추억 앨범 · ${dateMemories.size}",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        dateMemories.takeLast(3).asReversed().forEachIndexed { index,memory ->
+                            Surface(color=Color(0x882D3549),shape=RoundedCornerShape(10.dp),border=BorderStroke(1.dp,Color(0x668F789D))) {
+                                Text(memory,modifier=Modifier.fillMaxWidth().padding(9.dp),color=Color(0xFFEADFF0),fontSize=9.sp,lineHeight=14.sp)
+                            }
+                        }
+                    }
                     if(sessionAffinity>=6) {
                         Text("💐 데이트 스테이지",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         Text("장소를 고르고, 그곳에서 어떤 시간을 보낼지 함께 결정해 보세요.",color=Color(0xFFEADFF0),fontSize=10.sp)
@@ -361,6 +378,11 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         1 -> "${character.name}: 당신이 좋아하는 걸 알게 되어 기뻐요. 제 취향도 나눠볼게요!"
                                         else -> "${character.name}: 괜찮아요. 어색함도 자연스러운 과정이죠. 서두르지 말고 천천히 이야기해요."
                                     }
+                                    val memory="${java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())} · ${chosenPlace.first}\n나의 선택: $choice\n${dateStoryResult.orEmpty()}"
+                                    dateMemories=(dateMemories+memory).takeLast(20)
+                                    val savedMemories=org.json.JSONArray()
+                                    dateMemories.forEach { savedMemories.put(it) }
+                                    affinityPrefs.edit().putString(memoryKey,savedMemories.toString()).apply()
                                 },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
                             }
                             if(dateStoryResult!=null) {
