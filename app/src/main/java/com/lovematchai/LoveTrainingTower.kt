@@ -138,7 +138,13 @@ internal fun loveTrainingEpisodeReply(type:String, stage:String, choiceIndex:Int
         "spark" -> " 오늘의 작은 설렘을 소중히 간직할게요."
         else -> " 이렇게 인사하게 되어 반가워요."
     }
-    return "$partnerName: $style$stageLine"
+    val nextQuestion=when(stage) {
+        "promise" -> if(choiceIndex==0) " 당신에게 꼭 지키고 싶은 작은 약속은 무엇인가요?" else " 서로 부담 없이 실천할 수 있는 방법은 무엇일까요?"
+        "understanding" -> if(choiceIndex==0) " 그 이유를 조금 더 들려줄 수 있나요?" else " 우리 둘 다 편안해지려면 무엇을 조율하면 좋을까요?"
+        "spark" -> if(choiceIndex==0) " 요즘 당신을 웃게 만드는 작은 즐거움은 무엇인가요?" else " 다음에는 어떤 편안한 시간을 함께 나누고 싶나요?"
+        else -> if(choiceIndex==0) " 요즘 가장 관심이 가는 일은 무엇인가요?" else " 편하게 이야기 나누기 좋은 주제는 무엇일까요?"
+    }
+    return "$partnerName: $style$stageLine\n$nextQuestion"
 }
 
 internal fun loveTrainingCharacterOpeningLine(type:String, stage:String, partnerName:String):String {
