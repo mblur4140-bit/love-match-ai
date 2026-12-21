@@ -46,6 +46,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -66,6 +67,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -935,6 +937,12 @@ private fun HomeScreen(
     var playerFacing by remember { mutableStateOf("↓") }
     var playerStep by remember { mutableIntStateOf(0) }
     var playerMoving by remember { mutableStateOf(false) }
+    var worldMapScale by remember { mutableFloatStateOf(1f) }
+    var worldMapPanX by remember { mutableFloatStateOf(0f) }
+    var worldMapPanY by remember { mutableFloatStateOf(0f) }
+    val gestureMapScale by rememberUpdatedState(worldMapScale)
+    val gestureMapPanX by rememberUpdatedState(worldMapPanX)
+    val gestureMapPanY by rememberUpdatedState(worldMapPanY)
     var lastProximityPlace by remember { mutableStateOf<String?>(null) }
     val walkTransition = rememberInfiniteTransition(label = "world_player_walk")
     val walkBounce by walkTransition.animateFloat(
@@ -1038,7 +1046,7 @@ private fun HomeScreen(
 
     Box(modifier.fillMaxSize()) {
         // The lobby is a continuous fantasy world, not a menu of cards.
-        ComposeCanvas(Modifier.fillMaxSize()) {
+        ComposeCanvas(Modifier.fillMaxSize().graphicsLayer { scaleX = worldMapScale; scaleY = worldMapScale; translationX = worldMapPanX; translationY = worldMapPanY }) {
             val w = size.width
             val h = size.height
             drawRect(Brush.verticalGradient(listOf(Color(0xFF182F42), Color(0xFF496B68), Color(0xFF9A9A78), Color(0xFF344B3C))))
@@ -1126,7 +1134,25 @@ private fun HomeScreen(
             }
 
             // Full-scene landmarks are placed directly in the world.
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(
+                Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        val nextScale = (gestureMapScale * zoom).coerceIn(1f, 1.75f)
+                        worldMapScale = nextScale
+                        val maxPanX = size.width * (nextScale - 1f) / 2f
+                        val maxPanY = size.height * (nextScale - 1f) / 2f
+                        worldMapPanX = (gestureMapPanX + pan.x).coerceIn(-maxPanX, maxPanX)
+                        worldMapPanY = (gestureMapPanY + pan.y).coerceIn(-maxPanY, maxPanY)
+                    }
+                }
+            ) {
+                // Only the world scenery and landmarks transform; HUD and movement controls stay fixed.
+                Box(Modifier.fillMaxSize().graphicsLayer {
+                    scaleX = worldMapScale
+                    scaleY = worldMapScale
+                    translationX = worldMapPanX
+                    translationY = worldMapPanY
+                }) {
                 WorldPortal("🕯️","마음의 동굴","상대의 성향과 숨은 마음을 살펴보는 탐험",Modifier.align(Alignment.CenterStart).padding(start=2.dp,top=20.dp),Color(0xFF9FC5DB)) { selectedWorldPlace="cave" }
                 WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
                 WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
@@ -1217,6 +1243,14 @@ private fun HomeScreen(
                         }
                     }
                 }
+                }
+                WorldZoomControls(
+                    scale = worldMapScale,
+                    onZoomIn = { worldMapScale = (worldMapScale * 1.15f).coerceAtMost(1.75f) },
+                    onZoomOut = { worldMapScale = (worldMapScale / 1.15f).coerceAtLeast(1f) },
+                    onReset = { worldMapScale = 1f; worldMapPanX = 0f; worldMapPanY = 0f },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 4.dp)
+                )
                 // Four-way touch controller; each press advances the avatar along that direction.
                 Surface(
                     Modifier.align(Alignment.BottomEnd).padding(end=4.dp,bottom=48.dp),
@@ -1330,6 +1364,39 @@ private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Text(symbol,fontSize=17.sp)
             Text(label,color=Color(0xFFFFEBC1),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
+        }
+    }
+}
+
+@Composable
+private fun WorldZoomControls(
+    scale: Float,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    onReset: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier,
+        color = Color(0xD923302F),
+        shape = RoundedCornerShape(13.dp),
+        border = BorderStroke(1.dp, Color(0xFFFFD995).copy(alpha = .75f))
+    ) {
+        Row(
+            Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            TextButton(onClick = onZoomOut, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp)) {
+                Text("−", color = Color(0xFFFFE8B5), fontSize = 18.sp, fontWeight = FontWeight.Black)
+            }
+            Text("${(scale * 100).toInt()}%", color = Color(0xFFFFE8B5), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            TextButton(onClick = onZoomIn, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp)) {
+                Text("+", color = Color(0xFFFFE8B5), fontSize = 18.sp, fontWeight = FontWeight.Black)
+            }
+            TextButton(onClick = onReset, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 2.dp)) {
+                Text("↺", color = Color(0xFFFFD995), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
