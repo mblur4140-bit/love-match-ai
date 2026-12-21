@@ -163,21 +163,21 @@ fun NoteInboxCard(connection: SupabaseConnection) {
 
     Card(
         shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+        colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.LavenderAccent),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(color = Color(0xFF51436D), shape = RoundedCornerShape(14.dp)) {
-                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.titleLarge)
+                Surface(color = LoveUi.RoseDark, shape = RoundedCornerShape(14.dp)) {
+                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color(0xFFF0D39C), style = MaterialTheme.typography.titleLarge)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFF29483C))
-                    Text(appText("마음이 오간 대화를 한곳에서"), color = Color(0xFF6E7968), style = MaterialTheme.typography.bodySmall)
+                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = LoveUi.Ink)
+                    Text(appText("마음이 오간 대화를 한곳에서"), color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
                 }
-                Surface(shape = RoundedCornerShape(50), color = Color(0xFF51436D)) {
-                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.labelLarge)
+                Surface(shape = RoundedCornerShape(50), color = LoveUi.RoseDark) {
+                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFF0D39C), style = MaterialTheme.typography.labelLarge)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -570,20 +570,20 @@ private fun NoteThreadDialog(
 
 @Composable
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38))))) {
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(LoveUi.RoseDark, LoveUi.RoseDark, LoveUi.RoseDark)))) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 appText("마음이 도착하는 곳"),
-                color = Color(0xFFFFF1D4),
+                color = Color(0xFFF4EBDD),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold
             )
             Text(
                 appText("친구와 주고받은 편지와 답장을 확인해 보세요."),
-                color = Color(0xFFE9DCC8),
+                color = Color(0xFFE5E9DF),
                 style = MaterialTheme.typography.bodyMedium
             )
             NoteInboxCard(connection)
