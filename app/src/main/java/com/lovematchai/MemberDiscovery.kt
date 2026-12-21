@@ -119,6 +119,7 @@ private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMem
 
 @Composable
 fun MemberDiscoveryCard(connection: SupabaseConnection) {
+    val visual = WorldVisuals.palette
     val scope = rememberCoroutineScope()
     var members by remember { mutableStateOf<List<DiscoverableMember>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -131,8 +132,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+        colors = CardDefaults.cardColors(containerColor = LoveUi.SurfaceSoft),
+        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
@@ -141,18 +142,18 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         ) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Surface(
-                    color = Color(0xFF51436D),
-                    contentColor = Color(0xFFFFD6A5),
+                    color = LoveUi.RoseDark,
+                    contentColor = visual.accentAlt,
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(appText("♡"), Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                        color = Color(0xFFFFD6A5),
+                        color = visual.accentAlt,
                         style = MaterialTheme.typography.headlineSmall)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText("마음이 닿을 수 있는 사람들"), style = MaterialTheme.typography.titleLarge, color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
-                    Text(appText("회원 둘러보기 · 서로의 선택을 존중해요"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
+                    Text(appText("마음이 닿을 수 있는 사람들"), style = MaterialTheme.typography.titleLarge, color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("회원 둘러보기 · 서로의 선택을 존중해요"), style = MaterialTheme.typography.bodySmall, color = LoveUi.Muted)
                 }
             }
             Text(appText("내가 원하는 최소 궁합 점수"), style = MaterialTheme.typography.titleSmall)
@@ -204,9 +205,9 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 style = MaterialTheme.typography.bodySmall)
             if (members.isNotEmpty()) {
                 Text("🌿 인연의 정원", style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                    color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
                 Text("공개 설정을 허용한 실제 회원 캐릭터예요. 캐릭터를 누르면 쪽지를 보낼 수 있고, 아래 카드에서 소개와 관심사를 살펴볼 수 있어요.",
-                    style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
+                    style = MaterialTheme.typography.bodySmall, color = LoveUi.Muted)
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -222,16 +223,16 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         ) {
                             MemberAvatar(connection, member, faces[member.avatarStyle])
                             Text(member.nickname, style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFF29483C), maxLines = 1)
+                                color = LoveUi.Ink, maxLines = 1)
                             Text(if (member.similarity != null) "궁합 참고 ${member.similarity}%" else "새로운 인연",
-                                style = MaterialTheme.typography.labelSmall, color = Color(0xFF8B6A8D),
+                                style = MaterialTheme.typography.labelSmall, color = LoveUi.Rose,
                                 maxLines = 1)
                         }
                     }
                 }
-                Divider(color = Color(0xFFD9B879))
+                Divider(color = LoveUi.Outline)
                 Text("추천 인연 카드", style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                    color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
             }
             members.forEach { member ->
                 Card(
@@ -312,10 +313,11 @@ internal fun RomanceDiscoveryScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit
 ) {
+    val visual = WorldVisuals.palette
     Box(
         modifier = modifier.background(
             androidx.compose.ui.graphics.Brush.verticalGradient(
-                listOf(Color(0xFF26384B), Color(0xFF526477), Color(0xFFE9DCCF))
+                listOf(visual.questPanel, visual.questPanelAlt, LoveUi.SurfaceSoft)
             )
         )
     ) {
@@ -326,17 +328,17 @@ internal fun RomanceDiscoveryScreen(
         ) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 TextButton(onClick = onBack) {
-                    Text("‹ 로맨스 가든", color = Color(0xFFFFE7D0), fontWeight = FontWeight.Bold)
+                    Text("‹ 로맨스 가든", color = visual.questText, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.weight(1f))
-                Text("DESTINY DISCOVERY", color = Color(0xFFFFD6A5),
+                Text("DESTINY DISCOVERY", color = visual.accentAlt,
                     style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
             }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xE64A3858)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD6A5))
+                colors = CardDefaults.cardColors(containerColor = visual.questPanel),
+                border = androidx.compose.foundation.BorderStroke(1.dp, visual.accentAlt)
             ) {
                 Column(
                     Modifier.fillMaxWidth().padding(20.dp),
@@ -344,20 +346,20 @@ internal fun RomanceDiscoveryScreen(
                     horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
                 ) {
                     Text("✦  THE GARDEN OF CONNECTIONS  ✦",
-                        color = Color(0xFFFFD6A5), style = MaterialTheme.typography.labelSmall,
+                        color = visual.accentAlt, style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Black)
-                    Text("인연의 정원", color = Color.White,
+                    Text("인연의 정원", color = visual.questText,
                         style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                     Text("월드처럼 둘러보고, 추천 카드로 천천히 알아가요.",
-                        color = Color(0xFFFFE9E0), style = MaterialTheme.typography.bodyMedium)
+                        color = visual.questMuted, style = MaterialTheme.typography.bodyMedium)
                     Text("서로의 공개 설정과 차단 여부를 존중하며, 공개를 허용한 프로필만 표시합니다.",
-                        color = Color(0xFFE8DCEB), style = MaterialTheme.typography.bodySmall,
+                        color = visual.questMuted, style = MaterialTheme.typography.bodySmall,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
             MemberDiscoveryCard(connection)
             Text("궁합은 대화를 시작하기 위한 참고 정보이며, 사람의 가치나 관계의 성공을 판정하지 않습니다.",
-                color = Color(0xFF493E4D), style = MaterialTheme.typography.labelSmall)
+                color = visual.questText, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
