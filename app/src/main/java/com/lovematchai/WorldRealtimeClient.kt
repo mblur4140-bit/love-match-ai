@@ -57,6 +57,7 @@ internal class WorldLobbyRealtimeSession private constructor(
     initialFacing: String
 ) {
     private val reducer = WorldMovementReducer()
+    private val pendingMovement = WorldPendingMovementBuffer()
     private val remote = linkedMapOf<String, WorldRemotePlayer>()
     private val _remotePlayers = MutableStateFlow<List<WorldRemotePlayer>>(emptyList())
     val remotePlayers: StateFlow<List<WorldRemotePlayer>> = _remotePlayers.asStateFlow()
@@ -117,6 +118,18 @@ internal class WorldLobbyRealtimeSession private constructor(
             remote.keys.toList().filterNot { it in next }.forEach(reducer::forget)
             remote.clear()
             remote.putAll(next)
+            // Reconcile early packets only after the server-authorized roster is known.
+            pendingMovement.drain(next.keys).forEach { move ->
+                if (reducer.accept(move)) {
+                    val previous = remote[move.playerId] ?: return@forEach
+                    remote[move.playerId] = previous.copy(
+                        x = move.x,
+                        y = move.y,
+                        facing = move.facing,
+                        sequence = move.sequence
+                    )
+                }
+            }
             publishRoster()
         }
     }
@@ -130,9 +143,20 @@ internal class WorldLobbyRealtimeSession private constructor(
         val seq = payload["sequence"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: return
         val move = WorldPlayerMove(playerId, x, y, facing(direction), seq)
         synchronized(rosterLock) {
+            val previous = remote[playerId]
+            if (previous == null) {
+                // Broadcast can beat the profile RPC on a new join. Keep a bounded
+                // latest snapshot; refreshRoster will authorize or discard it.
+                pendingMovement.offer(move)
+                return
+            }
             if (!reducer.accept(move)) return
-            val previous = remote[playerId] ?: return
-            remote[playerId] = previous.copy(x = move.x, y = move.y, facing = move.facing, sequence = move.sequence)
+            remote[playerId] = previous.copy(
+                x = move.x,
+                y = move.y,
+                facing = move.facing,
+                sequence = move.sequence
+            )
             publishRoster()
         }
     }
@@ -196,6 +220,7 @@ internal class WorldLobbyRealtimeSession private constructor(
         synchronized(rosterLock) {
             remote.clear()
             reducer.clear()
+            pendingMovement.clear()
             publishRoster()
         }
     }
