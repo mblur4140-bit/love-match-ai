@@ -652,6 +652,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         WorldThemeOption("atelier", "모노크롬 아틀리에", "절제된 건축적 레이아웃 · 미니멀한 타이포그래피 · 따뜻한 금속 포인트", listOf(Color(0xFF263D48), Color(0xFF71858B), Color(0xFFD2B48C))),
                         WorldThemeOption("afterglow", "애프터글로우", "와인빛과 크림색 · 고급스러운 편집 디자인 · 부드러운 여운", listOf(Color(0xFF542C3A), Color(0xFF9B5E6B), Color(0xFFE4C9B7))),
                         WorldThemeOption("pixel", "픽셀 어드벤처", "2D 게임 허브 · 2열×3행 스테이지 타일 · 픽셀 배경과 게임형 메뉴", listOf(Color(0xFF11182F), Color(0xFF536A9A), Color(0xFFFFB84D))),
+                        WorldThemeOption("theme1", "LOVE MATCH · 시그니처", "전면 리뉴얼 · 사진 중심 편집 디자인 · 기능별 독립 화면 · 기존 월드맵 UI 미사용", listOf(Color(0xFF203F35), Color(0xFF6E8B79), Color(0xFFD8B98C))),
                         WorldThemeOption("starlight", "별빛 로맨스 왕국", "푸른 별빛 하늘 · 동화풍 성과 마을 · 꽃이 핀 정원 · 따뜻한 로맨스 캐릭터", listOf(Color(0xFF123AAB), Color(0xFF7C65D8), Color(0xFFFFC86A))),
                         WorldThemeOption("celestial", "러브 매치 별빛 왕국", "달빛과 핑크 하트 · 왕관 고양이 마스코트 · 5개 관계 검사 카드 · 보라빛 왕국", listOf(Color(0xFF172D8F), Color(0xFF8C55E8), Color(0xFFFF70B7)))
                     )
