@@ -74,7 +74,7 @@ object ProfessionalRelationshipReportEngine {
         val personById = person.dimensions.associateBy { it.dimension.id }
         val otherById = other.dimensions.associateBy { it.dimension.id }
         return compatibility.dimensions
-            .filter { it.observedFacetCount > 0 && it.alignmentPercent < 75 }
+            .filter { it.observedFacetCount >= 2 && it.alignmentPercent < 75 }
             .sortedBy { it.alignmentPercent }
             .take(3)
             .mapNotNull { fit ->
@@ -229,8 +229,21 @@ object ProfessionalRelationshipReportEngine {
             adjustmentPoints = adjustments,
             conversationPlan = prompts,
             weeklyPractice = practices,
-            limitations = "분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 응답하지 않은 상황, 실제 행동, 관계의 안전성이나 상대의 숨은 의도는 판정할 수 없습니다. 응답 범위가 낮으면 결과가 달라질 수 있으며, 중요한 문제는 당사자 간 대화와 실제 경험을 함께 살펴보세요.",
-            isPairReport = true
+            limitations = "분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 응답하지 않은 상황, 실제 행동, 관계의 안전성이나 상대의 숨은 의도는 판정할 수 없습니다. 응답 범위가 낮으면 결과가 달라질 수 있으며, 중요한 문제는 당사자 간 대화와 실제 경험을 함께 살펴보세요. 강점과 보완점은 성격의 우열이 아니라 각자 보고한 관계 선호와 조율 과제를 뜻합니다.",
+            isPairReport = true,
+            firstPersonStrengths = first.axisInsights.take(4).map {
+                "${it.axisLabel}: ${it.helpfulSide} 실제 관계에서 이 방식이 도움이 된 장면을 확인해 보세요."
+            },
+            firstPersonGrowthAreas = first.axisInsights.take(4).map {
+                "${it.axisLabel}: ${it.watchPoint} 약점으로 단정하기보다 상황에 따라 조정할 수 있는 행동으로 살펴보세요."
+            },
+            secondPersonStrengths = second.axisInsights.take(4).map {
+                "${it.axisLabel}: ${it.helpfulSide} 실제 관계에서 이 방식이 도움이 된 장면을 확인해 보세요."
+            },
+            secondPersonGrowthAreas = second.axisInsights.take(4).map {
+                "${it.axisLabel}: ${it.watchPoint} 약점으로 단정하기보다 상황에 따라 조정할 수 있는 행동으로 살펴보세요."
+            },
+            mutualDynamics = sections.take(4).map { "${it.title}: ${it.finding}" }
         )
     }
 }
