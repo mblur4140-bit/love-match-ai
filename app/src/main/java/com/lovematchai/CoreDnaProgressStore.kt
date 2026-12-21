@@ -30,7 +30,7 @@ internal object CoreDnaProgressStore {
         }.getOrDefault("").takeIf { it.isNotBlank() } ?: return null
         val digest = MessageDigest.getInstance("SHA-256").digest(subject.toByteArray(Charsets.UTF_8))
         val accountHash = digest.take(12).joinToString("") { "%02x".format(it) }
-        return "core_dna_progress_$accountHash"
+        return "core_dna_progress_v2_$accountHash"
     }
 
     private fun preferences(context: Context) =
