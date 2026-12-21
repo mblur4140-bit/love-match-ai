@@ -1034,7 +1034,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             } else {
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xDD353A59)),border=BorderStroke(1.dp,Color(0xFFE6C4E8)),shape=RoundedCornerShape(22.dp)) {
+                val questPanelColors=when(selectedMode) {
+                    "chat" -> Pair(Color(0xDD344D59),Color(0xFFB9E3D4))
+                    "story" -> Pair(Color(0xDD654A58),Color(0xFFFFD59A))
+                    else -> Pair(Color(0xDD424064),Color(0xFFDCC2F2))
+                }
+                Card(colors=CardDefaults.cardColors(containerColor=questPanelColors.first),border=BorderStroke(1.dp,questPanelColors.second),shape=RoundedCornerShape(22.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                             Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFFFFE0A6),fontSize=11.sp,fontWeight=FontWeight.Black)
@@ -1100,15 +1105,26 @@ internal fun LoveTrainingTowerExperienceScreen(
                         } else {
                             Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
                         }
+                        Text(when(selectedMode) {
+                            "chat" -> "MESSAGE CHOICE  ·  다음 대화 전략"
+                            "story" -> "YOUR CHOICE  ·  이야기의 다음 장면"
+                            else -> "DIALOGUE CHOICE  ·  마음을 전하는 방법"
+                        },color=questPanelColors.second,fontSize=9.sp,fontWeight=FontWeight.Black)
                         quest.options.forEachIndexed { index,option ->
                             val chosen=selectedAnswer==index
                             Surface(
                                 Modifier.fillMaxWidth().clickable(enabled=!showFeedback){selectedAnswer=index},
-                                color=if(chosen)Color(0xFF755B80) else Color(0xFF41465A),
-                                shape=RoundedCornerShape(12.dp),
-                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFFFD995) else Color(0xFF7C8190))
+                                color=if(chosen)questPanelColors.second.copy(alpha=0.30f) else Color(0x55404760),
+                                shape=RoundedCornerShape(14.dp),
+                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)questPanelColors.second else Color(0x557C8190))
                             ) {
-                                Text(option,Modifier.fillMaxWidth().padding(12.dp),color=Color.White,fontSize=11.sp,lineHeight=16.sp)
+                                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                                    Surface(color=if(chosen)questPanelColors.second else Color(0x55302E4A),shape=RoundedCornerShape(9.dp)) {
+                                        Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen)Color(0xFF302B43) else Color(0xFFEADFF0),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                    }
+                                    Text(option,Modifier.weight(1f),color=Color.White,fontSize=11.sp,lineHeight=16.sp)
+                                    if(chosen) Text("선택",color=questPanelColors.second,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                }
                             }
                         }
                         if(showFeedback) {
