@@ -58,7 +58,7 @@ internal object CloudProfileApi {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
         val id = user.optString("id")
         if (id.isBlank()) throw IllegalStateException("로그인 회원 정보를 확인할 수 없습니다.")
-        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,minimum_match_percent,allow_messages,seeking_romantic,avatar_url,avatar_gender,avatar_style,country_code,locale_tag,romance_badge_icon,romance_badge_name,equipped_character_title,show_growth_badge_public&id=eq.$id"))
+        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=nickname,introduction,interests,visibility,allow_discovery,minimum_match_percent,allow_messages,seeking_romantic,avatar_url,avatar_gender,avatar_style,country_code,locale_tag,romance_badge_icon,romance_badge_name,equipped_character_title,show_growth_badge_public&id=eq.$id"))
         if (rows.length() == 0) throw IllegalStateException("회원 프로필이 아직 생성되지 않았습니다. Supabase SQL 마이그레이션 적용 여부를 확인해 주세요.")
         return rows.getJSONObject(0)
     }
@@ -351,6 +351,7 @@ internal object CloudProfileApi {
         introduction: String,
         interests: Set<String>,
         visibility: String,
+        allowDiscovery: Boolean,
         minimumMatch: Int,
         allowMessages: Boolean,
         seekingRomantic: Boolean,
@@ -376,6 +377,7 @@ internal object CloudProfileApi {
             .put("introduction", introduction.take(500))
             .put("interests", JSONArray(interests.toList()))
             .put("visibility", visibilityValue)
+            .put("allow_discovery", allowDiscovery)
             .put("minimum_match_percent", minimumMatch.coerceIn(60, 100))
             .put("allow_messages", allowMessages)
             .put("seeking_romantic", seekingRomantic)
@@ -396,6 +398,7 @@ fun CloudProfileSyncCard(
     introduction: String,
     interests: Set<String>,
     visibility: String,
+    allowDiscovery: Boolean,
     minimumMatch: Int,
     allowMessages: Boolean,
     seekingRomantic: Boolean,
@@ -407,7 +410,7 @@ fun CloudProfileSyncCard(
     equippedCharacterTitle: String = "",
     showGrowthBadgePublic: Boolean = false,
     context: Context,
-    onLoaded: (String, String, Set<String>, String, Int, Boolean, Boolean, String, Int, Boolean) -> Unit
+    onLoaded: (String, String, Set<String>, String, Int, Boolean, Boolean, Boolean, String, Int, Boolean) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
@@ -416,7 +419,7 @@ fun CloudProfileSyncCard(
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(appText("☁️ 내 프로필 클라우드 동기화"), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            Text(appText("닉네임·자기소개·관심사·공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드할 수 있습니다. 사진은 서버의 열람 권한 확인 후 표시됩니다."), color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+            Text(appText("닉네임·자기소개·관심사·인연찾기 노출 동의·일반 공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드하며, 열람 권한 확인 후 표시됩니다."), color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
             signedPhotoUrl?.let { photoUrl ->
                 AsyncImage(model = photoUrl, contentDescription = "내 프로필 사진", modifier = Modifier.fillMaxWidth().height(170.dp), contentScale = ContentScale.Crop)
             }
@@ -461,6 +464,7 @@ fun CloudProfileSyncCard(
                                     row.optInt("minimum_match_percent", 80).coerceIn(60, 100),
                                     row.optBoolean("allow_messages", true),
                                     row.optBoolean("seeking_romantic", false),
+                                    row.optBoolean("allow_discovery", false),
                                     row.optString("avatar_gender", "female"),
                                     row.optInt("avatar_style", 0).coerceIn(0, 7),
                                     row.optBoolean("show_growth_badge_public", false)
@@ -477,7 +481,7 @@ fun CloudProfileSyncCard(
                         busy = true
                         scope.launch {
                             try {
-                                CloudProfileApi.save(connection, nickname, introduction, interests, visibility, minimumMatch, allowMessages, seekingRomantic, avatarGender, avatarStyle, growthBadgeIcon, growthBadgeName, equippedCharacterTitle, showGrowthBadgePublic)
+                                CloudProfileApi.save(connection, nickname, introduction, interests, visibility, allowDiscovery, minimumMatch, allowMessages, seekingRomantic, avatarGender, avatarStyle, growthBadgeIcon, growthBadgeName, equippedCharacterTitle, showGrowthBadgePublic)
                                 if (photoUri.isNullOrBlank()) {
                                     CloudProfileApi.clearOwnPhoto(connection)
                                     signedPhotoUrl = null
