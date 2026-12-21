@@ -792,7 +792,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             14 -> FriendRequestsInboxScreen(connection, Modifier.fillMaxSize(), onPendingCountChanged = { pendingFriendRequestCount = it })
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
-                            17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
+                            17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onOpenReports = { selectedTab = 11 })
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onGuessOther = { selectedTab = 8 }, initialRealm = "romantic")
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
@@ -1364,7 +1364,7 @@ private fun RomanceGardenScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 RomanceGardenFacility(
                     symbol = "📖", title = "사랑의 기록장",
-                    subtitle = "검사와 궁합 기록 모아보기",
+                    subtitle = "나의 감정과 관계 기록",
                     tint = Color(0xFFB8A5D9), modifier = Modifier.weight(1f),
                     onClick = onJournal
                 )
