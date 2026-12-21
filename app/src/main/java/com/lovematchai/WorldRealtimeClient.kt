@@ -13,8 +13,10 @@ import io.github.jan.supabase.realtime.untrack
 import io.github.jan.supabase.realtime.unsubscribe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import android.os.SystemClock
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,13 +73,14 @@ internal class WorldRealtimeSession(
 
     private val channel = client.channel("world:lobby:$lobbyId") {
         isPrivate = true
-        presence { key = playerId }
+        presence { key = java.util.UUID.randomUUID().toString() }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val states = MutableStateFlow<Map<String, WorldPlayerStateWire>>(emptyMap())
     private val remoteState = MutableStateFlow<List<WorldPlayerStateWire>>(emptyList())
     private val online = MutableStateFlow(0)
+    private val lastSeenAt = mutableMapOf<String, Long>()
     private var collectorsStarted = false
 
     val remotePlayers: StateFlow<List<WorldPlayerStateWire>> = remoteState.asStateFlow()
@@ -105,6 +108,7 @@ internal class WorldRealtimeSession(
                     !WorldLobbyContract.isValidCoordinate(state.x) ||
                     !WorldLobbyContract.isValidCoordinate(state.y)) return@collect
                 states.value = states.value + (state.playerId to state)
+                lastSeenAt[state.playerId] = SystemClock.elapsedRealtime()
                 publishRemoteState()
             }
         }
@@ -117,6 +121,7 @@ internal class WorldRealtimeSession(
                 states.value = states.value + (move.playerId to old.copy(
                     x = move.x, y = move.y, facing = move.facing, sequence = move.sequence
                 ))
+                lastSeenAt[move.playerId] = SystemClock.elapsedRealtime()
                 publishRemoteState()
             }
         }
@@ -124,12 +129,25 @@ internal class WorldRealtimeSession(
             leaveFlow.collect { leave ->
                 if (leave.playerId.isNotBlank() && leave.playerId != playerId) {
                     states.value = states.value - leave.playerId
+                    lastSeenAt.remove(leave.playerId)
                     publishRemoteState()
                 }
             }
         }
         scope.launch {
             presenceFlow.collect { presences -> online.value = presences.size }
+        }
+        scope.launch {
+            while (true) {
+                delay(15_000L)
+                val cutoff = SystemClock.elapsedRealtime() - 75_000L
+                val expired = lastSeenAt.filterValues { it < cutoff }.keys
+                if (expired.isNotEmpty()) {
+                    expired.forEach { lastSeenAt.remove(it) }
+                    states.value = states.value - expired
+                    publishRemoteState()
+                }
+            }
         }
     }
 
