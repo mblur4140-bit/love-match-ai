@@ -123,7 +123,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
         }
         item {
             Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp)) {
-                Text(notice, Modifier.fillMaxWidth().padding(12.dp), color = ink, style = MaterialTheme.typography.bodySmall)
+                Text(notice, Modifier.fillMaxWidth().padding(12.dp), color = ink, style = MaterialTheme.typography.bodyMedium)
             }
         }
         if (selected == null) {
@@ -168,12 +168,12 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                             Text(ticket.optString("subject"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            Text(when(ticket.optString("status")) { "answered" -> "답변 완료"; "closed" -> "종료"; else -> "접수" }, color = rose, style = MaterialTheme.typography.labelSmall)
+                            Text(when(ticket.optString("status")) { "answered" -> "답변 완료"; "closed" -> "종료"; else -> "접수" }, color = rose, style = MaterialTheme.typography.labelMedium)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = ink.copy(alpha=.55f), style = MaterialTheme.typography.labelSmall)
+                            Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = ink.copy(alpha=.55f), style = MaterialTheme.typography.labelMedium)
                             val unreadCount = ticket.optInt("unread_count")
-                            if (unreadCount > 0) Text(appText("새 답변 ${unreadCount}개"), color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                            if (unreadCount > 0) Text(appText("새 답변 ${unreadCount}개"), color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -183,7 +183,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             item {
                 TextButton(onClick = { selected = null; loadTickets() }) { Text(appText("← 문의 목록으로"), color = rose) }
                 Text(selected?.optString("subject").orEmpty(), color = ink, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-                Text(appText("답변은 고객센터에서만 확인되며, 회원 간 쪽지와 별도로 관리됩니다."), color = ink.copy(alpha=.65f), style = MaterialTheme.typography.bodySmall)
+                Text(appText("답변은 고객센터에서만 확인되며, 회원 간 쪽지와 별도로 관리됩니다."), color = ink.copy(alpha=.65f), style = MaterialTheme.typography.bodyMedium)
             }
             items((0 until messages.length()).mapNotNull { messages.optJSONObject(it) }) { msg ->
                 val isAdmin = msg.optString("sender_role") == "admin"
@@ -191,7 +191,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(if (isAdmin) "LOVE MATCH AI 고객센터" else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         Text(msg.optString("body"), color = ink)
-                        Text(msg.optString("created_at").replace("T"," ").take(16), color = ink.copy(alpha=.5f), style = MaterialTheme.typography.labelSmall)
+                        Text(msg.optString("created_at").replace("T"," ").take(16), color = ink.copy(alpha=.5f), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
