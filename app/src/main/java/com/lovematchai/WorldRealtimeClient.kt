@@ -103,6 +103,7 @@ internal class WorldRealtimeSession(
     private val profileLookupAttempted = mutableSetOf<String>()
     private var localState: WorldPlayerStateWire? = null
     private var lastPingResponseAt = 0L
+    private var lastProfileRefreshAt = 0L
     private var collectorsStarted = false
 
     val remotePlayers: StateFlow<List<WorldRemotePlayerWire>> = remoteState.asStateFlow()
@@ -137,8 +138,11 @@ internal class WorldRealtimeSession(
             .toList()
     }
 
-    private suspend fun refreshProfiles() {
+    private suspend fun refreshProfiles(force: Boolean = false) {
         profileRefreshMutex.withLock {
+            val now = SystemClock.elapsedRealtime()
+            if (!force && now - lastProfileRefreshAt < 1_000L) return
+            lastProfileRefreshAt = now
             val roster = WorldLobbyApi.profiles(connection)
             profiles.value = roster.associateBy { it.playerId }
             publishRemoteState()
@@ -242,7 +246,7 @@ internal class WorldRealtimeSession(
         channel.track(buildJsonObject { put("online", true) })
         announce(initialState)
         runCatching { channel.broadcast(event = "player_ping", message = WorldPlayerPingWire(playerId)) }
-        runCatching { refreshProfiles() }
+        runCatching { refreshProfiles(force = true) }
     }
 
     suspend fun announce(state: WorldPlayerStateWire) {
