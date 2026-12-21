@@ -30,7 +30,6 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     var followUpAnswer by rememberSaveable { mutableIntStateOf(-1) }
     var selectedEpisode by rememberSaveable { mutableIntStateOf(if(initialRealm=="romantic") 0 else -1) }
     var selectedDatePlace by rememberSaveable { mutableStateOf("별빛 카페") }
-    var romanceAffinity by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var sharedAppearance by remember(accessToken) { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(accessToken) {
@@ -108,7 +107,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Text("${progress.completedQuestIds.size}/${allQuests.size} 완료",color=Color(0xFFD5E0E8),fontSize=9.sp)
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF2B3F51)),border=BorderStroke(1.dp,Color(0xFFB99B70)),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY ADVENTURE" else "RELATIONSHIP ADVENTURE",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=Color(0xFFD5E0E8),fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 반복 플레이 XP 중복 없음",color=Color(0xFFFFE5B5),fontSize=10.sp)}}
+            Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF2B3F51)),border=BorderStroke(1.dp,Color(0xFFB99B70)),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY ADVENTURE" else "RELATIONSHIP ADVENTURE",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=Color(0xFFD5E0E8),fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 스토리 호감도 성장 보너스 XP · 반복 보상 없음",color=Color(0xFFFFE5B5),fontSize=10.sp)}}
             if(progress.hp==0) Text("생명력이 모두 소진됐어요. 30분마다 HP가 자동 회복되니 잠시 기다려 주세요.",color=Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
         item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1;selectedEpisode=-1},label={Text(label,fontSize=10.sp)})}}}
@@ -128,8 +127,8 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Text("마음의 온도",color=Color(0xFFFFE5B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
                         Spacer(Modifier.width(8.dp))
-                        LinearProgressIndicator(progress={romanceAffinity.coerceIn(0,100)/100f},modifier=Modifier.weight(1f).height(6.dp),color=Color(0xFFFF91AD),trackColor=Color(0xFF596174))
-                        Text(" $romanceAffinity",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        LinearProgressIndicator(progress={progress.romanceAffinity.coerceIn(0,100)/100f},modifier=Modifier.weight(1f).height(6.dp),color=Color(0xFFFF91AD),trackColor=Color(0xFF596174))
+                        Text(" ${progress.romanceAffinity}",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                     Text("오늘의 데이트 장소를 골라보세요",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
@@ -220,16 +219,18 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     )
                     Button(onClick={
                     val before=progress
-                    val gainedXp=60+if(q.thoughtfulOption>=0 && answer==q.thoughtfulOption)20 else 0
+                    val affinityGain=if(q.realm=="romantic" && answer!=q.unsureOption) if(q.thoughtfulOption>=0 && answer==q.thoughtfulOption) 8 else 2 else 0
+                    val storyBonusXp=if(affinityGain>0) affinityGain*2 else 0
+                    val gainedXp=60+(if(q.thoughtfulOption>=0 && answer==q.thoughtfulOption)20 else 0)+storyBonusXp
                     val oldCharacterLevel=before.totalXp/300+1
                     val oldAttributeLevel=(before.attributePoints[q.attribute]?:0)+1
                     val healthDamage=if(answer in q.healthRiskOptions && answer!=q.unsureOption)1 else 0
-                    progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,q.thoughtfulOption>=0 && answer==q.thoughtfulOption,answer!=q.unsureOption,answer,healthDamage)
-                    if(q.realm=="romantic" && answer!=q.unsureOption) romanceAffinity=(romanceAffinity + if(q.thoughtfulOption>=0 && answer==q.thoughtfulOption) 8 else 2).coerceAtMost(100)
+                    progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,q.thoughtfulOption>=0 && answer==q.thoughtfulOption,answer!=q.unsureOption,answer,healthDamage,storyBonusXp,affinityGain)
                     val newCharacterLevel=progress.totalXp/300+1
                     val newAttributeLevel=(progress.attributePoints[q.attribute]?:0)+1
                     rewardNotice=buildString {
                         append("퀘스트 보상 +$gainedXp XP")
+                        if(affinityGain>0) append("\\n💗 스토리 호감도 +$affinityGain · 성장 보너스 +$storyBonusXp XP")
                         if(healthDamage>0) append("\\n💔 위험한 선택으로 HP 1 감소 · 현재 ${progress.hp}/3")
                         else append("\\n♥ HP 피해 없음")
                         if(newCharacterLevel>oldCharacterLevel) append("\n✨ 모험가 레벨 업! Lv.$oldCharacterLevel → Lv.$newCharacterLevel")
