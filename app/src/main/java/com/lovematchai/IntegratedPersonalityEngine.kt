@@ -213,6 +213,40 @@ object IntegratedPersonalityEngine {
         )
     }
 
+    /**
+     * Closes the analysis-to-question feedback loop. The integrated analysis
+     * identifies weak or divergent axes and asks the adaptive question layer
+     * for the next targeted prompts instead of restarting a generic questionnaire.
+     */
+    fun planFollowUpQuestions(
+        contextProfiles: List<ContextNbtiProfile>,
+        alreadyAskedIds: Set<String> = emptySet(),
+        maxQuestions: Int = 3
+    ): AdaptiveQuestionPlan {
+        val uniqueProfiles = contextProfiles.groupBy { it.context }
+            .mapNotNull { (_, profiles) -> profiles.maxByOrNull { profileQuality(it.report) } }
+        val snapshots = axisDefinitions.mapNotNull { axis ->
+            val observations = uniqueProfiles.mapNotNull { profile ->
+                profile.report.axes.firstOrNull {
+                    it.axisLabel == axis.code || axisCodeFromLabel(it.axisLabel) == axis.code
+                }?.let { axisResult ->
+                    axisResult.takeIf { it.answeredCount > 0 }
+                }
+            }
+            if (observations.isEmpty()) return@mapNotNull null
+            val scores = observations.map { it.rightPercent.coerceIn(0, 100) }
+            QuestionEvidenceSnapshot(
+                axisCode = axis.code,
+                answeredCount = observations.minOf { it.answeredCount },
+                consistencyPercent = observations.map { it.directionalConsistencyPercent }.average().toInt(),
+                contextCount = observations.size,
+                contextScoreRange = scores.max() - scores.min(),
+                hasContradictorySignals = observations.map { it.preferredCode }.distinct().size > 1
+            )
+        }
+        return AdaptiveQuestionEngine.plan(snapshots, alreadyAskedIds, maxQuestions)
+    }
+
     private fun stableInterpretation(code: String): String = when (code) {
         "EI" -> "교류와 혼자만의 시간에 대한 선호가 비교한 관계들에서 비슷하게 나타납니다."
         "SN" -> "구체적 사실과 큰 흐름 중 주목하는 방식이 비교한 관계들에서 비슷하게 나타납니다."
