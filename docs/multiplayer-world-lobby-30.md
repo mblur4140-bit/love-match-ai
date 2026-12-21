@@ -81,9 +81,9 @@ Do not expose membership table writes directly to clients. Enable RLS and grant 
 6. Add movement interpolation, disconnect cleanup, and automated/load tests.
 7. Only then enable the feature in production behind a remote feature flag.
 
-## Android RPC contract (client adapter prepared; server pending)
+## Android RPC contract (deployed server; live HomeScreen integration)
 
-The cost-free Android branch now contains `WorldLobbyApi.kt`. It is deliberately not wired into `HomeScreen` until the server contract exists and has been reviewed. It uses the current authenticated `SupabaseConnection` token and the existing REST RPC pattern; it does not create a second auth/session system.
+`WorldLobbyApi.kt` is wired into `HomeScreen` and uses the deployed `allocate_world_lobby`, `heartbeat_world_lobby`, `release_world_lobby`, and `world_lobby_profiles` RPCs with the current authenticated `SupabaseConnection`. Allocation returns a session-scoped lease credential; heartbeat and release pass that exact local session ID. The adapter discards other members' session IDs.
 
 Expected RPC interface:
 
@@ -109,19 +109,19 @@ Design details:
 
 Important project-specific safeguard: the production project already uses the `private` schema for other services. The draft does not revoke schema-wide privileges or alter existing tables/functions; it only revokes direct access to the two new lobby tables.
 
-This SQL has not been executed. The production database has not been modified. It still requires CLI-generated migration packaging, SQL review, Supabase advisors, and a concurrency test before deployment.
+Historical note: this SQL file is an early review draft and is not the source of truth for the deployed migration. The production migration `20261221172651_world_lobby_30_seat_auto_scaling` has since been applied. Do not re-run this draft against production; its RPC signatures predate the deployed session-token contract. Use the applied migration history and live schema as authoritative.
 
 ## Current implementation status
 
 - Added `WorldLobbyContract.kt`: 30-seat constants, lobby-count calculation, movement payload validation, sequence reduction, and a 10 Hz client rate gate.
 - Added `WorldLobbyContractTest.kt` cases for 30/31/60/150/300/500 scaling, movement validation, stale packets, rate limiting, and assignment-capacity validation.
 - Added `WorldRealtimeClient.kt` as an isolated Realtime client factory using the current access token; token refresh integration is still pending.
-- Added `WorldLobbyApi.kt` as a prepared RPC adapter for allocate/heartbeat/release. It is not called by the live UI because the matching server RPCs do not exist yet.
+- `WorldLobbyApi.kt` is integrated into `HomeScreen` and matches the deployed allocation, session-bound heartbeat/release, and membership-scoped profile RPCs.
 - Added a non-deployable atomic allocator SQL draft under `supabase/drafts/`; it serializes per-region allocations with a transaction advisory lock and rejects unverified party IDs.
-- No production schema, RPC, Realtime policy, or production Android UI behavior has been changed.
+- Production schema, allocator RPCs, and Realtime authorization policies were deployed in migration `20261221172651_world_lobby_30_seat_auto_scaling`; Android world-screen integration is now present. Do not infer end-to-end readiness from schema presence alone.
 - No Supabase development branch or additional paid compute resource has been created.
 
-The production database must not be modified until the migration is generated through the required CLI workflow and its SQL has been reviewed. Android compilation and unit tests have not yet been run in this environment, so the new code remains unverified by a local build.
+The server-side implementation is deployed and was inspected read-only. Android CI is the current verification gate; a two-account smoke test and 30/31-user concurrency test remain outstanding.
 
 
 ## Realtime authorization and movement payload review
@@ -195,12 +195,11 @@ A read-only inspection of the connected Supabase project confirmed that the serv
 - Broadcast writes are constrained to the authenticated `player_id`, the current lobby topic, a valid per-session token, and an allowlist of world events. The Android client must therefore include its own authenticated player ID and session ID in outgoing Broadcast envelopes; it must never use another member's session ID.
 - The existing server lease is 90 seconds. Client heartbeat should renew it well before expiry and release must be scoped to the locally held session ID.
 
-The initial client adapter in this branch was stale and did not match the deployed RPC signatures. It is being corrected to retain the returned session ID, pass it to heartbeat/release, and read member display data through the server RPC. The member profile parser intentionally discards session IDs returned for other members.
+The client adapter has been corrected to retain the returned session ID, pass it to heartbeat/release, and read member display data through the server RPC. The member profile parser intentionally discards session IDs returned for other members.
 
 Important remaining work:
-- The current `HomeScreen` movement is still Compose-local only; it does not yet publish movement or render remote Presence members.
-- The isolated Realtime client factory is not yet wired into the HomeScreen lifecycle.
-- The deployed database policies were confirmed read-only; no production SQL was executed during this verification.
+- `HomeScreen` now publishes movement and renders remote members through the isolated Realtime session.
+- The deployed database policies and RPC definitions were confirmed through read-only inspection; no production SQL was executed during this verification.
 - The Supabase dashboard private-channel setting and end-to-end authenticated Realtime joins still need verification.
 - The server returns nickname and base avatar style; it does not yet return a server-authoritative character level or the full locally equipped outfit. Do not display a guessed remote level or private photo.
 - The current deployment does not implement atomic friend-party seat reservations; party IDs are rejected by the allocator.
