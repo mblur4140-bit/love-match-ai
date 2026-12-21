@@ -6,9 +6,8 @@ alter table public.profiles
   add column if not exists family_assessment_level integer not null default 0 check (family_assessment_level between 0 and 3),
   add column if not exists inner_mind_assessment_level integer not null default 0 check (inner_mind_assessment_level between 0 and 3);
 
-update public.profiles
-set romantic_assessment_level = greatest(romantic_assessment_level, coalesce(love_assessment_level, 0))
-where coalesce(love_assessment_level, 0) between 0 and 3;
+-- CORE DNA's previous completion values were already migrated into core_assessment_level.
+-- Do not reinterpret that legacy CORE progress as romantic assessment progress.
 
 comment on column public.profiles.core_assessment_level is 'Completed CORE DNA self-knowledge level, 0..3.';
 comment on column public.profiles.romantic_assessment_level is 'Completed LOVE DNA relationship level, 0..3.';
