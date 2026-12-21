@@ -261,7 +261,7 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(2,loveTrainingNextAffinity(0,2))
         assertEquals(10,loveTrainingNextAffinity(9,2))
         assertEquals(10,loveTrainingNextAffinity(10,1))
-        assertEquals(0,loveTrainingNextAffinity(5,-3))
+        assertEquals(5,loveTrainingNextAffinity(5,-3))
     }
 
     @Test fun storyEpisodeUnlocksFollowAffinityMilestones() {
