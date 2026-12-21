@@ -181,10 +181,12 @@ object RomanceStoryEngine {
                 }
             }
             RomancePlayerAction.REMEMBER_PROMISE -> {
-                trustDelta = if (state.memories.any { it.tag == "promise" }) 5 else 1
+                // An invitation records a shared plan; it can be recalled later as a promise.
+                val hasSharedPromise = state.memories.any { it.tag == "promise" || it.tag == "date" }
+                trustDelta = if (hasSharedPromise) 5 else 1
                 affectionDelta = 2
                 mood = RomanceMood.HAPPY
-                if (state.memories.any { it.tag == "promise" }) "그때 했던 약속 기억하고 있었구나. 나도 기다리고 있었어."
+                if (hasSharedPromise) "그때 했던 약속 기억하고 있었구나. 나도 기다리고 있었어."
                 else "우리 함께 기억할 약속을 하나 만들어 볼까?"
             }
         }
