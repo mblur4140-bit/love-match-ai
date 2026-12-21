@@ -2855,7 +2855,7 @@ private fun CompatibilityScreen(
                                         ) { Text("✧", color = LoveUi.RoseAccent, fontSize = 18.sp, fontWeight = FontWeight.Black) }
                                         Spacer(Modifier.width(9.dp))
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(appText("DISCOVERY ${(index + 1).toString().padStart(2, '0')}"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                            Text(appText("DISCOVERY ${if (index + 1 < 10) "0" else ""}${index + 1}"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                                             Text(appText(axis.axis), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                                         }
                                         Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(50.dp)) {
