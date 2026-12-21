@@ -12,8 +12,15 @@ data class ProfessionalReportSection(
     val practicalGuidance: String
 )
 
+enum class ProfessionalReportKind {
+    CORE_DNA,
+    RELATIONSHIP_NBTI,
+    PAIR_COMPATIBILITY
+}
+
 data class ProfessionalRelationshipReport(
-    val context: RelationshipContext,
+    /** Relationship context is absent for context-neutral assessments such as CORE DNA. */
+    val context: RelationshipContext? = null,
     val headline: String,
     val overview: String,
     val confidence: String,
@@ -24,9 +31,16 @@ data class ProfessionalRelationshipReport(
     val weeklyPractice: List<String>,
     val limitations: String,
     /** Unlock identity is independent for CORE DNA and each relationship context. */
-    val unlockScope: String = context.name.lowercase(),
+    val unlockScope: String = context?.name?.lowercase() ?: "core",
     val isPairReport: Boolean = false
-)
+) {
+    val kind: ProfessionalReportKind
+        get() = when {
+            unlockScope == "core" -> ProfessionalReportKind.CORE_DNA
+            isPairReport -> ProfessionalReportKind.PAIR_COMPATIBILITY
+            else -> ProfessionalReportKind.RELATIONSHIP_NBTI
+        }
+}
 
 object ProfessionalRelationshipReportEngine {
     /**
@@ -224,7 +238,7 @@ object ProfessionalAssessmentReportEngine {
             else -> "초기 참고 단계 · 추가 응답 전까지 해석에 주의 · 응답 ${report.answeredCount}/${report.totalCount}"
         }
         return ProfessionalRelationshipReport(
-            context = RelationshipContext.ROMANTIC,
+            context = null,
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
@@ -301,3 +315,34 @@ object ProfessionalAssessmentReportEngine {
         )
     }
 }
+
+/**
+ * Single publication entry point for all professional report types.
+ * Analysis engines remain independent; this facade only normalizes publication routing.
+ */
+object ProfessionalReportPublisher {
+    fun publishCore(report: LoveDnaReport): ProfessionalRelationshipReport =
+        ProfessionalAssessmentReportEngine.createCore(report)
+
+    fun publishRelationship(
+        report: RelationshipContextInsightReport,
+        nuance: MbtiNuanceReport
+    ): ProfessionalRelationshipReport =
+        ProfessionalAssessmentReportEngine.createContext(report, nuance)
+
+    fun publishPair(
+        compatibility: RelationshipCompatibilityReport,
+        first: LoveDnaReport,
+        second: LoveDnaReport,
+        coach: RelationshipCoachPlan
+    ): ProfessionalRelationshipReport =
+        ProfessionalRelationshipReportEngine.create(compatibility, first, second, coach)
+
+    fun publishPair(
+        compatibility: RelationshipCompatibilityReport,
+        first: RelationshipContextInsightReport,
+        second: RelationshipContextInsightReport
+    ): ProfessionalRelationshipReport =
+        ProfessionalRelationshipReportEngine.create(compatibility, first, second)
+}
+
