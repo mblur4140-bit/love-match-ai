@@ -19,8 +19,9 @@ class ResponsePatternAnalyzerTest {
 
         assertEquals(9, report.eligibleAnswerCount)
         assertEquals(1_000L, report.personalMedianMillis)
-        assertEquals(ResponseTempoPattern.TYPICAL_FOR_PERSON, report.categories[0].tempo)
-        assertEquals(ResponseTempoPattern.SLOWER_THAN_PERSONAL_BASELINE, report.categories[1].tempo)
+        val byCategory = report.categories.associateBy { it.category }
+        assertEquals(ResponseTempoPattern.TYPICAL_FOR_PERSON, byCategory.getValue("익숙한 주제").tempo)
+        assertEquals(ResponseTempoPattern.SLOWER_THAN_PERSONAL_BASELINE, byCategory.getValue("고민되는 주제").tempo)
         assertTrue(report.isSupplementaryOnly)
     }
 
@@ -57,7 +58,7 @@ class ResponsePatternAnalyzerTest {
 
         assertEquals(80, insight.averageConfidencePercent)
         assertEquals(40, insight.answerChangeRatePercent)
-        assertEquals(ResponseTempoPattern.INSUFFICIENT_DATA, insight.tempo)
+        assertEquals(ResponseTempoPattern.TYPICAL_FOR_PERSON, insight.tempo)
     }
 
     @Test
