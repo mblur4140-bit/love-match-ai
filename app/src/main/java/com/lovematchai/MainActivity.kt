@@ -3421,7 +3421,6 @@ private fun CompatibilityScreen(
             }
         }
     }
-}
     if (showFriendPicker) {
         AlertDialog(
             onDismissRequest = { showFriendPicker = false },
@@ -3495,7 +3494,10 @@ private fun CompatibilityScreen(
             confirmButton = { TextButton(onClick = { showPairReportPicker = false }) { Text("취소") } }
         )
     }
-}(plan: RelationshipCoachPlan) {
+}
+
+@Composable
+private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF1ECFF))) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("🧭 두 사람의 관계 개선 코치"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
