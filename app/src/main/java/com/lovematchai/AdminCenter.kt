@@ -425,7 +425,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Button(onClick = { refresh() }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("회원 검색") }
                 }
                 items((0 until (members?.length() ?: 0)).mapNotNull { members?.optJSONObject(it) }) { member ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(16.dp)) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(member.optString("nickname").ifBlank { "닉네임 없음" }, color = Ink, fontWeight = FontWeight.Bold)
                             Text(member.optString("email"), color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
@@ -486,7 +486,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             "광고 설정" -> {
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                     ) {
@@ -578,7 +578,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 items(countryRows, key = { it.code }) { country ->
                     var draft by remember(country) { mutableStateOf(country) }
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -654,7 +654,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         options.forEach { option ->
                             val selected = worldThemeId == option.id
                             Card(
-                                colors = CardDefaults.cardColors(containerColor = if (selected) LoveUi.Lavender else Color.White),
+                                colors = CardDefaults.cardColors(containerColor = if (selected) LoveUi.Lavender else MaterialTheme.colorScheme.surface),
                                 border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) LoveUi.LavenderAccent else LoveUi.Outline),
                                 shape = RoundedCornerShape(22.dp)
                             ) {
@@ -707,7 +707,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Text("한국 출시에서는 OFF로 유지합니다. 다시 공개하려면 성인 연령 확인, 커뮤니티 안전 기준, 신고·모더레이션, 아동 안전 담당자, Play 미성년자 접근 제한, 법무 검토가 모두 완료되어야 하며 서버가 미완료 상태의 ON 전환을 거부합니다.", color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -743,7 +743,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     }
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("소셜 로그인 공개 설정", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
@@ -815,7 +815,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 items(monetizationRows, key = { it.key }) { service ->
                     var priceText by remember(service.key, service.priceKrw) { mutableStateOf(service.priceKrw) }
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -922,7 +922,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                 catch (e: Exception) { message = e.message ?: "문의 내용을 불러오지 못했습니다." }
                                 finally { busy = false }
                             }
-                        }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                        }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                     Text(ticket.optString("subject"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -946,7 +946,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     }
                     items((0 until (supportMessages?.length() ?: 0)).mapNotNull { supportMessages?.optJSONObject(it) }) { msg ->
                         val fromAdmin = msg.optString("sender_role") == "admin"
-                        Card(colors = CardDefaults.cardColors(containerColor = if (fromAdmin) LoveUi.RoseSoft else Color.White), shape = RoundedCornerShape(14.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = if (fromAdmin) LoveUi.RoseSoft else MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(if (fromAdmin) "관리자 답변" else "회원 문의", color = Rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                                 Text(msg.optString("body"), color = Ink)
@@ -1048,7 +1048,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 item { Text("등록된 공지", fontWeight = FontWeight.Bold) }
                 items((0 until (announcements?.length() ?: 0)).mapNotNull { announcements?.optJSONObject(it) }) { notice ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(14.dp)) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(notice.optString("title"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -1095,7 +1095,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         "support_ticket_status_changed" -> "고객센터 문의 상태 변경"
                         else -> log.optString("action").ifBlank { "관리자 작업" }
                     }
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(14.dp)) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(action, color = Rose, fontWeight = FontWeight.Bold)
                             Text("작업자: ${log.optString("actor_label")} · 대상: ${log.optString("target_label").ifBlank { "전체" }}", color = Ink, style = MaterialTheme.typography.bodySmall)
@@ -1109,7 +1109,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             "신고" -> {
                 item { Text("미처리 회원 신고", fontWeight = FontWeight.Bold) }
                 items((0 until (reports?.length() ?: 0)).mapNotNull { reports?.optJSONObject(it) }) { report ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(16.dp)) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("${report.optString("reason")} · ${report.optString("status")}", color = Rose, fontWeight = FontWeight.Bold)
                             Text("신고자: ${report.optString("reporter_nickname")} / 대상: ${report.optString("reported_nickname")}", color = Ink, style = MaterialTheme.typography.bodySmall)
@@ -1199,7 +1199,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
 
 @Composable
 private fun AdminMetric(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(modifier, color = Color.White, shape = RoundedCornerShape(16.dp)) {
+    Surface(modifier, color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(label, color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
             Text(value, color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
