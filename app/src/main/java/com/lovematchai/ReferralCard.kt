@@ -35,19 +35,19 @@ fun CloudReferralCard(connection: SupabaseConnection) {
         } finally { loading = false }
     }
 
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
+    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.SurfaceSoft)) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(appText("친구와 마음의 발견을 나눠보세요 💌"), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-            Text(appText("친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다."), color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
+            Text(appText("친구가 이메일 인증 후 첫 성향검사를 마치면 추천인 100P, 친구 30P가 지급됩니다."), color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             code?.let { inviteCode ->
-                Text(appText("나의 초대 코드") + "  $inviteCode", color = Rose, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text(appText("나의 초대 코드") + "  $inviteCode", color = LoveUi.RoseDark, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("초대 가입" to invited, "검사 완료" to qualified, "보상 완료" to rewarded).forEach { (label, value) ->
-                        Surface(color = androidx.compose.ui.graphics.Color.White, shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) {
+                        Surface(color = LoveUi.Surface, shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) {
                             Column(Modifier.padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(value.toString(), color = Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                                Text(appText(label), color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.labelSmall)
+                                Text(value.toString(), color = LoveUi.Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                                Text(appText(label), color = LoveUi.Muted, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -69,7 +69,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
                 ) { Text(appText("내 초대 링크 공유하기")) }
             }
             Text(appText(message), color = Ink.copy(alpha = .76f), style = MaterialTheme.typography.bodySmall)
-            Text(appText("보상은 이메일 인증 후 첫 검사 완료 신호가 전달되면 서버에서 1회만 적립됩니다."), color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
+            Text(appText("보상은 이메일 인증 후 첫 검사 완료 신호가 전달되면 서버에서 1회만 적립됩니다."), color = LoveUi.Muted, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
