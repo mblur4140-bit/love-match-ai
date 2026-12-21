@@ -101,8 +101,8 @@ internal class WorldRealtimeSession(
     private val online = MutableStateFlow(0)
     private val lastSeenAt = ConcurrentHashMap<String, Long>()
     private val profileLookupAttempted = mutableSetOf<String>()
+    private val lastPingResponseAt = ConcurrentHashMap<String, Long>()
     private var localState: WorldPlayerStateWire? = null
-    private var lastPingResponseAt = 0L
     private var lastProfileRefreshAt = 0L
     private var collectorsStarted = false
 
@@ -140,11 +140,16 @@ internal class WorldRealtimeSession(
 
     private suspend fun refreshProfiles(force: Boolean = false) {
         profileRefreshMutex.withLock {
+            val hasUnresolvedMembers = synchronized(stateLock) {
+                states.value.keys.any { it !in profileLookupAttempted }
+            }
+            if (!force && !hasUnresolvedMembers) return
             val now = SystemClock.elapsedRealtime()
             if (!force && now - lastProfileRefreshAt < 1_000L) return
             lastProfileRefreshAt = now
             val roster = WorldLobbyApi.profiles(connection)
             profiles.value = roster.associateBy { it.playerId }
+            synchronized(stateLock) { profileLookupAttempted.addAll(states.value.keys) }
             publishRemoteState()
         }
     }
@@ -208,9 +213,10 @@ internal class WorldRealtimeSession(
                 if (ping.playerId.isBlank() || ping.playerId == playerId) return@collect
                 val response = synchronized(stateLock) {
                     val now = SystemClock.elapsedRealtime()
-                    if (now - lastPingResponseAt < 500L) null
+                    val previous = lastPingResponseAt[ping.playerId] ?: 0L
+                    if (now - previous < 500L) null
                     else {
-                        lastPingResponseAt = now
+                        lastPingResponseAt[ping.playerId] = now
                         localState
                     }
                 } ?: return@collect
