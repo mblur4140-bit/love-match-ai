@@ -136,8 +136,9 @@ object RelationshipCompatibilityEngine {
             coverage >= 35 -> "중간 단계 · 추가 응답 권장"
             else -> "초기 참고 단계 · 결과 변동 가능"
         }
-        val strongest = fits.sortedByDescending { it.alignmentPercent }.take(3)
-        val discuss = fits.sortedBy { it.alignmentPercent }.take(3)
+        val measuredFits = fits.filter { it.observedFacetCount > 0 }
+        val strongest = measuredFits.sortedByDescending { it.alignmentPercent }.take(3)
+        val discuss = measuredFits.sortedBy { it.alignmentPercent }.take(3)
         val summary = when {
             fits.isEmpty() -> "두 사람의 공통 분석 영역이 없어 아직 비교할 수 없어요."
             coverage < 35 -> "실제 응답으로 확인된 범위가 아직 적어요. 현재 점수는 초기 참고값으로만 보고, 검사를 더 진행한 뒤 차분히 비교해 주세요."
