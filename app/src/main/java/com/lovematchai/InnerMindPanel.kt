@@ -63,6 +63,8 @@ private fun Map<String, String>.toInnerMindAnswers(dynamicDomains: Map<String, I
     InnerMindAnswer(id, domain, answer)
 }
 
+private const val MAX_INNER_MIND_ROUNDS = 3
+
 /** Six-domain reflective questions, presented with the existing follow-up card style. */
 @Composable
 fun InnerMindPanel(
@@ -119,9 +121,13 @@ fun InnerMindPanel(
                 val gaps = JSONObject(raw).optJSONArray("completedAdaptiveGaps") ?: JSONArray()
                 (0 until gaps.length()).map { gaps.optString(it) }.toSet()
             }
-            adaptiveCandidates = nbtiProfile?.let { profile ->
-                IntegratedPersonalityEngine.planFollowUpQuestions(listOf(profile), askedIds.keys, 3, completedAdaptiveGaps).candidates
-            }.orEmpty()
+            adaptiveCandidates = if (roundsUsed < MAX_INNER_MIND_ROUNDS) {
+                nbtiProfile?.let { profile ->
+                    IntegratedPersonalityEngine.planFollowUpQuestions(
+                        listOf(profile), askedIds.keys, 3, completedAdaptiveGaps
+                    ).candidates
+                }.orEmpty()
+            } else emptyList()
         }.onFailure {
             status = "이전 탐색 기록을 불러오지 못했어요. 새 탐색을 시작합니다."
             currentQuestions = InnerMindQuestionEngine.initialPlan().questions
@@ -181,9 +187,13 @@ fun InnerMindPanel(
                     roundsUsed = roundsUsed
                 )
                 currentQuestions = plan.questions
-                adaptiveCandidates = nbtiProfile?.let { profile ->
-                    IntegratedPersonalityEngine.planFollowUpQuestions(listOf(profile), askedIds.keys, 3, completedAdaptiveGaps).candidates
-                }.orEmpty()
+                adaptiveCandidates = if (roundsUsed < MAX_INNER_MIND_ROUNDS) {
+                    nbtiProfile?.let { profile ->
+                        IntegratedPersonalityEngine.planFollowUpQuestions(
+                            listOf(profile), askedIds.keys, 3, completedAdaptiveGaps
+                        ).candidates
+                    }.orEmpty()
+                } else emptyList()
                 status = if (plan.shouldFinalize && adaptiveCandidates.isEmpty()) {
                     "여섯 영역의 현재 탐색을 마쳤어요. 답변 범위와 한계가 함께 유지됩니다."
                 } else {
