@@ -72,7 +72,7 @@ class ResponsePatternAnalyzerTest {
     @Test
     fun responseFollowUpsRespectAskedIdsAndQuestionLimit() {
         val report = ResponsePatternAnalyzer.analyze(
-            (1..6).map { ResponseTimingObservation("ei$it", "EI", 1_000) } +
+            (1..10).map { ResponseTimingObservation("ei$it", "EI", 1_000) } +
                 (1..3).map { ResponseTimingObservation("tf$it", "TF", 2_500) } +
                 (1..3).map { ResponseTimingObservation("jp$it", "JP", 2_500) }
         )
