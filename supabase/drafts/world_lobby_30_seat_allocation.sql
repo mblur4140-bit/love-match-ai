@@ -44,7 +44,9 @@ revoke all on table private.world_lobbies, private.world_lobby_members
     from public, anon, authenticated;
 
 -- All allocation requests for the same region serialize on one transaction lock.
--- The count + insert happens while holding that lock, preventing seat 31.
+-- The allocator fills the least-populated existing lobby first, then creates a
+-- new lobby only when every open lobby has reached 30. The count + insert is
+-- atomic under this lock, preventing seat 31.
 create or replace function private.allocate_world_lobby_impl(p_party_id uuid default null)
 returns table (lobby_id uuid, member_count integer, capacity integer, session_id uuid)
 language plpgsql
