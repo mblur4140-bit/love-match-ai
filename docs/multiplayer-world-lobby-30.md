@@ -149,3 +149,12 @@ The SQL remains a draft only. No database policy or table has been applied, and 
 - Added `WorldRemoteCharacter.kt`, a Compose component that renders another member with the existing `SharedCharacterAvatar` style and a nickname label.
 - Unit tests cover remote snapshot validation and interpolation endpoints/midpoint.
 - This rendering component is prepared but not yet wired to live Presence/Broadcast events. It must remain absent from the live scene until the server allocator and Realtime policies are deployed and a real authenticated channel session is established.
+
+
+## Character nameplate and profile nickname
+
+- The nickname shown above a world character is the user's editable profile display name (the existing `display_name` profile preference), not an independently generated lobby alias.
+- Every character nameplate uses one shared layout: a level marker (for example, `Lv.35`) followed by the profile nickname, positioned above the avatar and moving with it.
+- Remote snapshots include a positive integer `level` alongside the nickname. The server must populate that value from the authoritative character progression/profile record; clients must not accept a level supplied by another player as authoritative.
+- Nicknames are trimmed and validated at profile-save time, with the existing 20-character display limit and duplicate-name policy enforced by the server when cloud profile synchronization is enabled.
+- The current remote renderer now displays `Lv.{level}` and nickname together. The local world avatar still needs the same profile-backed nameplate wiring when the level source is connected to HomeScreen.
