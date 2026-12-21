@@ -584,6 +584,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var unreadNoteCount by remember { mutableIntStateOf(0) }
         var unreadAnnouncementCount by remember { mutableIntStateOf(0) }
         var unreadSupportCount by remember { mutableIntStateOf(0) }
+        var pendingFriendRequestCount by remember { mutableIntStateOf(0) }
         var selectedWorldTheme by remember { mutableStateOf("forest") }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
@@ -609,6 +610,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 unreadNoteCount = runCatching { NoteInboxApi.unreadCount(connection) }.getOrDefault(0)
                 unreadAnnouncementCount = runCatching { AnnouncementApi.unreadCount(connection) }.getOrDefault(0)
                 unreadSupportCount = runCatching { CustomerSupportApi.unreadCount(connection) }.getOrDefault(0)
+                pendingFriendRequestCount = runCatching { RelationshipNetworkApi.pendingIncomingCount(connection) }.getOrDefault(0)
             }
             AppFeatureFlags.beginSession()
             selectedWorldTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
@@ -623,6 +625,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 if (selectedTab == 10) unreadNoteCount = runCatching { NoteInboxApi.unreadCount(connection) }.getOrDefault(0)
                 if (selectedTab == 5) unreadAnnouncementCount = runCatching { AnnouncementApi.unreadCount(connection) }.getOrDefault(0)
                 if (selectedTab == 4) unreadSupportCount = runCatching { CustomerSupportApi.unreadCount(connection) }.getOrDefault(0)
+                if (selectedTab == 14) pendingFriendRequestCount = runCatching { RelationshipNetworkApi.pendingIncomingCount(connection) }.getOrDefault(0)
             }
             AppFeatureFlags.updateRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
             premiumAvailable = AppFeatureFlags.countryPaidServicesEnabled &&
@@ -651,6 +654,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
+                        WorldQuickIcon("💌", "친구", selectedTab == 14, { playGameSound(); selectedTab = 14 }, if (pendingFriendRequestCount > 0) if (pendingFriendRequestCount > 99) "99+" else pendingFriendRequestCount.toString() else null)
                         WorldQuickIcon("✉️", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
                         WorldQuickIcon("🎒", "가방", selectedTab == 11, { playGameSound(); selectedTab = 11 })
                         WorldQuickIcon("🧑‍🚀", "캐릭터", selectedTab == 3, { playGameSound(); selectedTab = 3 })
@@ -739,6 +743,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
+                            14 -> FriendRequestsInboxScreen(connection, Modifier.fillMaxSize(), onPendingCountChanged = { pendingFriendRequestCount = it })
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onGuessOther = { selectedTab = 8 })
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
