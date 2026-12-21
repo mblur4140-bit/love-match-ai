@@ -3257,7 +3257,6 @@ private fun CompatibilityScreen(
 @Composable
 private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
     val visual = WorldVisuals.palette
-    val visual = WorldVisuals.palette
     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.SurfaceSoft)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("🧭 두 사람의 관계 개선 코치"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
@@ -5050,7 +5049,7 @@ private fun AssessmentQuestionPrompt(
                 }
                 Text(
                     appText(prompt),
-                    color = Color.White,
+                    color = visual.questText,
                     fontSize = 20.sp,
                     lineHeight = 29.sp,
                     fontWeight = FontWeight.ExtraBold
