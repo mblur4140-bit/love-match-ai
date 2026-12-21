@@ -204,7 +204,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             if (members.isNotEmpty()) {
                 Text("🌿 인연의 정원", style = MaterialTheme.typography.titleMedium,
                     color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
-                Text("공개 설정을 허용한 실제 회원 캐릭터예요. 캐릭터를 누르면 프로필과 쪽지를 확인할 수 있어요.",
+                Text("공개 설정을 허용한 실제 회원 캐릭터예요. 캐릭터를 누르면 쪽지를 보낼 수 있고, 아래 카드에서 소개와 관심사를 살펴볼 수 있어요.",
                     style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
