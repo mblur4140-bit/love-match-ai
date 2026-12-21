@@ -145,11 +145,11 @@ internal class WorldLobbyRealtimeSession private constructor(
             else -> "DOWN"
         }
         val nextSequence = synchronized(sendLock) {
-            if (!rateLimiter.shouldSend(android.os.SystemClock.elapsedRealtime())) return
-            sequence += 1L
             localX = x
             localY = y
             localFacing = normalizedFacing
+            if (!rateLimiter.shouldSend(android.os.SystemClock.elapsedRealtime())) return
+            sequence += 1L
             sequence
         }
         channel.broadcast(
