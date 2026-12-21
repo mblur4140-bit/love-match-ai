@@ -59,7 +59,7 @@ object ProfessionalRelationshipReportEngine {
             if (measured.size < 3) return@mapNotNull null
             val names = measured.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
                 .take(3).joinToString(" · ") { it.name }
-            "${item.dimension.title}: '${item.tendency}' 경향이 직접 측정된 세부 응답 ${measured.size}개에서 관찰됐어요. 특히 ${names} 응답이 단서입니다. 이 방식이 실제 관계에서 강점으로 작동하는지는 구체적인 경험과 함께 확인해 보세요."
+            "${item.dimension.title}: '${item.tendency}' 쪽 선호가 직접 측정된 세부 응답 ${measured.size}/${item.facets.size}개에서 관찰됐어요. 특히 ${names} 응답이 단서입니다. 이는 활용 가능한 관계 자원 후보이지, 실제 행동 능력을 증명하는 결과는 아니므로 경험과 함께 확인해 보세요."
         }.take(4)
 
     /**
@@ -80,14 +80,16 @@ object ProfessionalRelationshipReportEngine {
             .mapNotNull { fit ->
                 val own = personById[fit.dimensionId] ?: return@mapNotNull null
                 val partner = otherById[fit.dimensionId] ?: return@mapNotNull null
-                "${fit.title}: 두 사람의 직접 측정 응답 유사도는 ${fit.alignmentPercent}%예요. 당신은 '${own.tendency}' 경향을 보였고, 상대는 '${partner.tendency}' 경향을 보였어요. 당신에게 도움이 될 수 있는 점은 ${own.possibleNeed} 이는 개인의 결함이 아니라 서로의 방식을 조율할 주제입니다."
+                "${fit.title}: 두 사람 모두 직접 답한 세부 항목 ${fit.observedFacetCount}개에서 응답 유사도는 ${fit.alignmentPercent}%예요. 당신은 '${own.tendency}' 쪽을, 상대는 '${partner.tendency}' 쪽을 더 편안하게 선택했어요. 당신에게 중요한 필요는 '${own.possibleNeed}'입니다. 이 필요를 상대에게 구체적으로 알리고, 상대에게도 같은 방식으로 필요한 점을 물어보세요. 이는 결함 판정이 아니라 상호 조율 과제입니다."
             }
     }
 
     private fun mutualDynamicNotes(compatibility: RelationshipCompatibilityReport): List<String> {
-        val measured = compatibility.dimensions.filter { it.observedFacetCount > 0 }
+        val measured = compatibility.dimensions.filter { it.observedFacetCount >= 2 }
         val harmony = measured.sortedByDescending { it.alignmentPercent }.take(2)
-        val differences = measured.sortedBy { it.alignmentPercent }.take(2)
+        val harmonyIds = harmony.map { it.dimensionId }.toSet()
+        val differences = measured.filterNot { it.dimensionId in harmonyIds }
+            .sortedBy { it.alignmentPercent }.take(2)
         return buildList {
             harmony.forEach {
                 add("${it.title}: 직접 측정 응답에서 유사도가 ${it.alignmentPercent}%로 나타났어요. 이 공통점을 당연하게 여기기보다 서로에게 왜 편안한지 확인하고 관계의 자원으로 활용해 보세요.")
@@ -125,7 +127,7 @@ object ProfessionalRelationshipReportEngine {
                 ProfessionalReportSection(
                     title = fit.title,
                     finding = fit.explanation,
-                    evidence = "첫 번째 응답 경향: ${a.tendency} (측정값 ${a.rightPercent}%) / 두 번째 응답 경향: ${b.tendency} (측정값 ${b.rightPercent}%).",
+                    evidence = "두 사람 모두 직접 답한 세부 항목 ${fit.observedFacetCount}/${fit.totalFacetCount}개를 비교했습니다. 첫 번째 응답 경향: ${a.tendency} (영역 응답값 ${a.rightPercent}%) / 두 번째 응답 경향: ${b.tendency} (영역 응답값 ${b.rightPercent}%).",
                     practicalGuidance = "첫 번째 사람의 대화 제안: ${a.conversationTip} 두 번째 사람의 대화 제안: ${b.conversationTip}"
                 )
             }
