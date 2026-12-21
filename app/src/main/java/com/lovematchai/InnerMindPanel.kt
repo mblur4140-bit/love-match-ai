@@ -56,7 +56,7 @@ fun InnerMindPanel(
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(accessToken.toByteArray(Charsets.UTF_8))
             .take(10).joinToString("") { "%02x".format(it) }
-        stringPreferencesKey("inner_mind_\${digest}_\${relationshipContext.name.lowercase()}")
+        stringPreferencesKey("inner_mind_${digest}_${relationshipContext.name.lowercase()}")
     }
 
     LaunchedEffect(storageKey) {
@@ -128,7 +128,7 @@ fun InnerMindPanel(
                 status = if (plan.shouldFinalize) {
                     "여섯 영역의 현재 탐색을 마쳤어요. 답변 범위와 한계가 함께 유지됩니다."
                 } else {
-                    "답변을 저장했어요. \${report.answeredDomainCount}/6개 영역을 살펴봤고, 다음 질문을 준비했어요."
+                    "답변을 저장했어요. ${report.answeredDomainCount}/6개 영역을 살펴봤고, 다음 질문을 준비했어요."
                 }
             }.onFailure {
                 status = "답변 저장 중 문제가 발생했어요. 다시 시도해 주세요."
@@ -155,7 +155,7 @@ fun InnerMindPanel(
                     InnerMindQuestionEngine.questionById(id)?.domain == domain && answers[id].orEmpty().isNotBlank()
                 }
                 Text(
-                    "\${domain.title} · \${if (count > 0) "탐색 중" else "대기"}",
+                    "${domain.title} · ${if (count > 0) "탐색 중" else "대기"}",
                     color = if (count > 0) LoveUi.RoseAccent else LoveUi.MutedStrong,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp
@@ -171,7 +171,7 @@ fun InnerMindPanel(
             } else {
                 currentQuestions.forEachIndexed { index, question ->
                     Text(
-                        "\${index + 1}. \${question.prompt}",
+                        "${index + 1}. ${question.prompt}",
                         color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp
                     )
                     OutlinedTextField(
