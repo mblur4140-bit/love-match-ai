@@ -2017,9 +2017,11 @@ private fun CompatibilityScreen(
     var showResult by remember { mutableStateOf(false) }
     var progressLoadedFor by remember { mutableStateOf("") }
     val progressIdentity = "${connection.accessToken}:${relationshipContext.name}:${nbtiLevel}"
+    var nbtiCurrentQuestionIndex by remember(progressIdentity) { mutableIntStateOf(0) }
     val context = LocalContext.current
     val nbtiScope = rememberCoroutineScope()
     LaunchedEffect(progressIdentity) {
+        nbtiCurrentQuestionIndex = 0
         progressLoadedFor = ""
         answers.clear()
         showResult = false
@@ -2304,37 +2306,96 @@ private fun CompatibilityScreen(
             Text(appText("각 관계 검사는 3단계로 구성됩니다. LEVEL 1은 기본 성향, LEVEL 2는 관계 패턴, LEVEL 3은 심층 분석을 살펴봅니다. 단계마다 새 문항을 출제하며 이미 받은 질문은 다시 내지 않습니다."),
                 color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
         }
-        items(selectedNbtiQuestions.size) { index ->
-            val q = selectedNbtiQuestions[index]
-            val selected = answers[q.id] ?: 0
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    AssessmentQuestionPrompt(
-                        number = index + 1,
-                        prompt = q.prompt,
-                        context = "",
-                        section = "${relationshipContext.label} NBTI"
-                    )
-                    AssessmentAnswerScale(
-                        selected = selected,
-                        leftLabel = q.leftLabel,
-                        rightLabel = q.rightLabel,
-                        onSelect = { answers[q.id] = it; showResult = false }
-                    )
+        if (selectedNbtiQuestions.isNotEmpty()) {
+            item {
+                val index = nbtiCurrentQuestionIndex.coerceIn(0, selectedNbtiQuestions.lastIndex)
+                val q = selectedNbtiQuestions[index]
+                val selected = answers[q.id] ?: 0
+                val allAnswered = selectedNbtiQuestions.all { answers.containsKey(it.id) }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FC)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEAD8E8))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(appText("✦ 마음 탐험 진행"), color = Color(0xFF76527F), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Spacer(Modifier.weight(1f))
+                                Text(
+                                    appText("${index + 1} / ${selectedNbtiQuestions.size}"),
+                                    color = Color(0xFF9B6D91), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { (index + 1).toFloat() / selectedNbtiQuestions.size },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Color(0xFFB783C7),
+                                trackColor = Color(0xFFEDE3F0)
+                            )
+                            Text(
+                                appText(if (selected > 0) "이 문항의 답변을 저장했어요." else "천천히 생각하고 가장 가까운 답을 골라보세요."),
+                                color = LoveUi.MutedStrong, fontSize = 12.sp
+                            )
+                        }
+                    }
+                    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            AssessmentQuestionPrompt(
+                                number = index + 1,
+                                prompt = q.prompt,
+                                context = "",
+                                section = "${relationshipContext.label} NBTI"
+                            )
+                            AssessmentAnswerScale(
+                                selected = selected,
+                                leftLabel = q.leftLabel,
+                                rightLabel = q.rightLabel,
+                                onSelect = { answers[q.id] = it; showResult = false }
+                            )
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            onClick = { nbtiCurrentQuestionIndex = (index - 1).coerceAtLeast(0) },
+                            enabled = index > 0 && !nbtiPreparing,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(15.dp)
+                        ) { Text(appText("← 이전")) }
+                        if (index < selectedNbtiQuestions.lastIndex) {
+                            Button(
+                                onClick = { nbtiCurrentQuestionIndex = (index + 1).coerceAtMost(selectedNbtiQuestions.lastIndex) },
+                                enabled = !nbtiPreparing,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(15.dp)
+                            ) { Text(appText("다음 질문 →")) }
+                        } else {
+                            Button(
+                                onClick = {
+                                    nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1)
+                                    RelationshipNbtiProgressStore.saveCompletedLevel(
+                                        context, accessToken, relationshipContext, nbtiCompletedLevel
+                                    )
+                                    showResult = true
+                                },
+                                enabled = !nbtiPreparing && allAnswered &&
+                                    selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel),
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(15.dp)
+                            ) { Text(appText("결과 확인 ✦")) }
+                        }
+                    }
+                    if (!allAnswered && index == selectedNbtiQuestions.lastIndex) {
+                        Text(
+                            appText("아직 답하지 않은 문항이 있어요. 이전 질문으로 돌아가 답변을 완료해 주세요."),
+                            color = LoveUi.RoseAccent, fontSize = 12.sp, lineHeight = 18.sp
+                        )
+                    }
                 }
-            }
-        }
-        item {
-            Button(onClick = {
-                nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1)
-                RelationshipNbtiProgressStore.saveCompletedLevel(
-                    context, accessToken, relationshipContext, nbtiCompletedLevel
-                )
-                showResult = true
-            },
-                enabled = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size,
-                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Text(appText("LEVEL ${nbtiLevel + 1} 결과 확인"))
             }
         }
         if (showResult) {
