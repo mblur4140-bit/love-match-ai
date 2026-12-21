@@ -584,20 +584,24 @@ private fun NoteThreadDialog(
 
 @Composable
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38))))) {
+    val isTheme1 = WorldThemeState.selectedId == "theme1"
+    Box(modifier.fillMaxSize().background(
+        if (isTheme1) Theme1Palette.Canvas
+        else Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38)))
+    )) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 appText("마음이 도착하는 곳"),
-                color = Color(0xFFFFF1D4),
+                color = if (isTheme1) Theme1Palette.Ink else Color(0xFFFFF1D4),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold
             )
             Text(
                 appText("친구와 주고받은 편지와 답장을 확인해 보세요."),
-                color = Color(0xFFE9DCC8),
+                color = if (isTheme1) Theme1Palette.InkMuted else Color(0xFFE9DCC8),
                 style = MaterialTheme.typography.bodyMedium
             )
             NoteInboxCard(connection)
