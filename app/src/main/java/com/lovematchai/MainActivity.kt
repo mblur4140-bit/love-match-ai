@@ -3422,6 +3422,7 @@ private fun CompatibilityScreen(
         }
     }
 }
+}
 
 @Composable
 private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
