@@ -41,7 +41,8 @@ internal data class WorldMapVisitor(
 )
 internal data class NetworkShare(
     val id: String, val nickname: String, val context: String,
-    val summary: JSONObject, val status: String, val iAmOwner: Boolean
+    val summary: JSONObject, val status: String, val iAmOwner: Boolean,
+    val connectionId: String = "", val ownerId: String = "", val recipientId: String = ""
 )
 internal data class NetworkGrowthEntry(
     val id: String, val title: String, val body: String,
@@ -178,7 +179,8 @@ internal object RelationshipNetworkApi {
         val rows = JSONArray(rpc(c, "list_my_relationship_result_shares"))
         return (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i)?.let { o ->
             NetworkShare(o.optString("share_id"), o.optString("peer_nickname"), o.optString("assessment_context"),
-                o.optJSONObject("result_summary") ?: JSONObject(), o.optString("status"), o.optBoolean("i_am_owner"))
+                o.optJSONObject("result_summary") ?: JSONObject(), o.optString("status"), o.optBoolean("i_am_owner"),
+                o.optString("connection_id"), o.optString("owner_id"), o.optString("recipient_id"))
         } }
     }
     suspend fun respondShare(c: SupabaseConnection, id: String, accept: Boolean) {
