@@ -2794,27 +2794,66 @@ private fun CompatibilityScreen(
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                        Text(appText("검사 답변에서 드러난 경향을 실제 관계에서 활용할 수 있도록 정리했어요."), color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 19.sp)
                         Text(contextInsight.overview, color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
-                        contextInsight.axisInsights.forEach { insight ->
-                            Surface(color = Color(0xFFF8F5FC), shape = RoundedCornerShape(15.dp)) {
-                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        contextInsight.axisInsights.forEachIndexed { index, insight ->
+                            Surface(
+                                color = Color(0xFFF8F5FC),
+                                shape = RoundedCornerShape(18.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEDE5F6))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(appText(insight.axisLabel), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        Text(appText(insight.pattern), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Surface(color = Color(0xFFECE5FA), shape = RoundedCornerShape(10.dp)) {
+                                            Text("0" + (index + 1), modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                                        }
+                                        Spacer(Modifier.width(9.dp))
+                                        Text(appText(insight.axisLabel), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Surface(color = Color.White, shape = RoundedCornerShape(50.dp)) {
+                                            Text(appText(insight.pattern), modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.LavenderAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        }
                                     }
-                                    Text(appText(insight.tendency), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
-                                    Text(appText("관계에서 도움이 되는 점"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                                    Text(appText(insight.helpfulSide), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                    Text(appText("살펴볼 점"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                                    Text(appText(insight.watchPoint), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                    Text(appText(insight.conversationPrompt), color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                    Text(appText(insight.tendency), color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
+                                    Divider(color = Color(0xFFECE5F1))
+                                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(appText("관계에서 발휘되는 강점"), color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                                        Text(appText(insight.helpfulSide), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                                    }
+                                    Surface(color = Color(0xFFFFF8F4), shape = RoundedCornerShape(12.dp)) {
+                                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Text(appText("조금 더 살펴보면 좋은 부분"), color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                                            Text(appText(insight.watchPoint), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                                        }
+                                    }
+                                    Surface(color = Color(0xFFF0F7F5), shape = RoundedCornerShape(12.dp)) {
+                                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Text(appText("바로 써볼 대화 제안"), color = Color(0xFF477B70), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                                            Text(appText(insight.conversationPrompt), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                        }
+                                    }
                                 }
                             }
                         }
-                        Text(appText("이번 주 관계 연습"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                        contextInsight.weeklyPractice.forEachIndexed { index, practice ->
-                            Text((index + 1).toString() + ". " + practice, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                        if (contextInsight.weeklyPractice.isNotEmpty()) {
+                            Surface(
+                                color = Color(0xFFFFF8F4),
+                                shape = RoundedCornerShape(18.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF5E8E0))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Text(appText("이번 주 관계 연습"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                                    Text(appText("작은 행동 하나부터 편안하게 시도해 보세요."), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                                    contextInsight.weeklyPractice.forEachIndexed { index, practice ->
+                                        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                            Surface(color = Color.White, shape = RoundedCornerShape(9.dp)) {
+                                                Text((index + 1).toString(), modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                                            }
+                                            Text(appText(practice), modifier = Modifier.weight(1f), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
