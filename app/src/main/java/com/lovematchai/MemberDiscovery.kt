@@ -199,8 +199,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+        colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.LavenderAccent),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
@@ -209,18 +209,18 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         ) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Surface(
-                    color = Color(0xFF51436D),
-                    contentColor = Color(0xFFFFD6A5),
+                    color = LoveUi.RoseDark,
+                    contentColor = Color(0xFFF2D7A2),
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(appText("♡"), Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                        color = Color(0xFFFFD6A5),
+                        color = Color(0xFFF2D7A2),
                         style = MaterialTheme.typography.headlineSmall)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText("탐험대의 인연 기록"), style = MaterialTheme.typography.titleLarge, color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
-                    Text(appText("DISCOVERY QUEST  ·  나와 맞는 인연 찾기"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
+                    Text(appText("탐험대의 인연 기록"), style = MaterialTheme.typography.titleLarge, color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("DISCOVERY QUEST  ·  나와 맞는 인연 찾기"), style = MaterialTheme.typography.bodySmall, color = LoveUi.Muted)
                 }
             }
             Text(appText("⚔ 탐험 조건  01 · 궁합의 별"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
@@ -252,17 +252,17 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             Text(appText("탐색 기준 LEVEL 1~18 · 프로필의 전체 자기이해 진행도는 최대 18레벨"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFFFEAF1),
+                color = LoveUi.RoseSoft,
                 shape = RoundedCornerShape(18.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEBC7D8))
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("📜 인연 탐색 퀘스트", color = Color(0xFF70445F), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
-                    Text("먼저 나에게 맞는 기준을 정하고, 추천된 프로필을 직접 살펴본 뒤 마음이 가는 사람에게 천천히 인사를 건네세요.", color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
+                    Text("📜 인연 탐색 퀘스트", color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
+                    Text("먼저 나에게 맞는 기준을 정하고, 추천된 프로필을 직접 살펴본 뒤 마음이 가는 사람에게 천천히 인사를 건네세요.", color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         listOf("① 기준 설정", "② 회원 발견", "③ 마음 전하기").forEach { label ->
                             Surface(color = Color.White.copy(alpha = 0.8f), shape = RoundedCornerShape(10.dp)) {
-                                Text(label, Modifier.padding(horizontal = 7.dp, vertical = 6.dp), color = Color(0xFF80566E), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                Text(label, Modifier.padding(horizontal = 7.dp, vertical = 6.dp), color = LoveUi.SecondaryText, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -321,8 +321,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9EF)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7D8BC)),
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),
@@ -335,10 +335,10 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             MemberAvatar(connection, member, faces[member.avatarStyle])
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium)
-                                Surface(color = Color(0xFFECE4F8), shape = RoundedCornerShape(50.dp)) {
+                                Surface(color = LoveUi.Lavender, shape = RoundedCornerShape(50.dp)) {
                                     Text(appText("✦ SELF LEVEL ${member.selfKnowledgeLevel}/18"),
                                         Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        style = MaterialTheme.typography.labelSmall, color = Color(0xFF594477),
+                                        style = MaterialTheme.typography.labelSmall, color = LoveUi.LavenderInk,
                                         fontWeight = FontWeight.Bold)
                                 }
                                 if (member.assessmentLevel > 0) Text(appText("연인 성향 LEVEL ${member.assessmentLevel} 완료"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -511,7 +511,7 @@ internal fun MemberDiscoveryScreen(
 ) {
     Column(
         modifier.fillMaxSize()
-            .background(Color(0xFF202B38))
+            .background(LoveUi.Canvas)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -521,39 +521,39 @@ internal fun MemberDiscoveryScreen(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
             TextButton(onClick = onBack) {
-                Text("‹ 로맨스 가든", color = Color(0xFFFFDDAA), fontWeight = FontWeight.Bold)
+                Text("‹ 로맨스 가든", color = Color(0xFFF2D7A2), fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.weight(1f))
-            Text("✦ 인연 탐색", color = Color(0xFFFFE8C5), fontWeight = FontWeight.ExtraBold)
+            Text("✦ 인연 탐색", color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
         }
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFF302B49),
+            color = LoveUi.Surface,
             shape = RoundedCornerShape(24.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE6C77E)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.LavenderAccent),
             shadowElevation = 7.dp
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Surface(color = Color(0xFF5A496E), shape = RoundedCornerShape(16.dp)) {
+                    Surface(color = LoveUi.RoseDark, shape = RoundedCornerShape(16.dp)) {
                         Text("🗺️", Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
                             style = MaterialTheme.typography.headlineMedium)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("ROMANCE GARDEN  ·  ADVENTURE", color = Color(0xFFD8C5F3),
+                        Text("ROMANCE GARDEN  ·  ADVENTURE", color = LoveUi.LavenderAccent,
                             style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text("인연의 별빛 탐험", color = Color(0xFFFFE7B2),
+                        Text("인연의 별빛 탐험", color = LoveUi.Ink,
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     }
-                    Surface(color = Color(0xFF51466A), shape = RoundedCornerShape(50.dp)) {
+                    Surface(color = LoveUi.RoseDark, shape = RoundedCornerShape(50.dp)) {
                         Text("✦ 탐험", Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                            color = Color(0xFFFFDFA0), style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFFF2D7A2), style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold)
                     }
                 }
                 Text("나와 결이 맞는 사람을 발견하는 작은 모험. 탐색 기준을 정하고 새로운 인연의 프로필을 살펴보세요.",
-                    color = Color(0xFFE5DDEC), style = MaterialTheme.typography.bodySmall)
+                    color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Ⅰ 기준 설정", "Ⅱ 인연 발견", "Ⅲ 마음 전하기").forEachIndexed { index, label ->
                         Surface(
