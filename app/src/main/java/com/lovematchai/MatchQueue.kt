@@ -199,7 +199,7 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                         } catch (error: Exception) {
                             status = when {
                                 error.message?.contains("discovery_consent_required") == true ->
-                                    "자동 매칭을 켜려면 먼저 프로필 설정에서 인연찾기 노출을 허용하고 서버에 저장해 주세요."
+                                    "인연 찾기에 참여하려면 먼저 프로필 설정에서 인연찾기 노출을 허용하고 서버에 저장해 주세요."
                                 else -> error.message ?: "설정을 저장하지 못했습니다."
                             }
                         } finally { loading = false }
