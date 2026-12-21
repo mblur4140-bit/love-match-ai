@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.coroutineScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -1111,11 +1112,13 @@ private fun WorldMoveButton(symbol:String,onClick:()->Unit) {
         modifier=Modifier.size(35.dp).pointerInput(onClick) {
             detectTapGestures(onPress = {
                 onClick()
-                val repeatMove = launch {
-                    while (true) { delay(155); onClick() }
+                coroutineScope {
+                    val repeatMove = launch {
+                        while (true) { delay(155); onClick() }
+                    }
+                    tryAwaitRelease()
+                    repeatMove.cancel()
                 }
-                tryAwaitRelease()
-                repeatMove.cancel()
             })
         },
         color=Color(0xDD263B39),shape=RoundedCornerShape(11.dp),
