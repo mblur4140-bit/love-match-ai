@@ -673,6 +673,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                                 "atelier" -> "형태와 여백이 만드는 균형\n모노크롬과 따뜻한 금속빛"
                                                 "afterglow" -> "짙은 장미빛이 머무는 공간\n차분하고 우아한 여운"
                                                 "pixel" -> "PIXEL ADVENTURE\n스테이지를 선택하고 모험을 시작하세요"
+                                                "theme1" -> "LOVE MATCH SIGNATURE\n새로운 관계 경험을 시작하세요"
                                                 else -> "별이 내려앉은 푸른 호수\n고요한 밤과 은은한 달빛"
                                             },
                                             color = Color.White, fontWeight = FontWeight.SemiBold,
