@@ -224,6 +224,19 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("편안하게 듣고 있어요",loveTrainingPartnerMoodCaption("unknown"))
     }
 
+    @Test fun feedbackReviewCopyMatchesEachTrainingRoom() {
+        val talk=loveTrainingFeedbackReview("talk")
+        val chat=loveTrainingFeedbackReview("chat")
+        val story=loveTrainingFeedbackReview("story")
+        val growth=loveTrainingFeedbackReview("growth")
+        assertEquals(true,talk.first.contains("NBTI"))
+        assertEquals(true,chat.first.contains("LOVE TALK"))
+        assertEquals(true,story.first.contains("상황극"))
+        assertEquals(true,growth.first.contains("성장"))
+        assertEquals(true,growth.second.contains("성격 판정이 아닌 연습 기록"))
+        assertEquals(false,growth==story)
+    }
+
     @Test fun partnerFollowUpChangesWithMoodAndPracticeRoom() {
         val warmTalk=loveTrainingPartnerFollowUp("warm","talk","하린")
         val warmChat=loveTrainingPartnerFollowUp("warm","chat","하린")
