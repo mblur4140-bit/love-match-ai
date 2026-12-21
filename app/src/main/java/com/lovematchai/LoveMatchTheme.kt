@@ -40,8 +40,8 @@ private data class WorldPalette(
 )
 
 private fun worldPalette(id: String) = when (id) {
-    "garden" -> WorldPalette(Color(0xFFB56F72), Color(0xFF824B55), Color(0xFFF8E5E3),
-        Color(0xFF718B70), Color(0xFF3F5B48), Color(0xFFFFF8F1), Color(0xFFFFFDF9),
+    "garden" -> WorldPalette(Color(0xFF9C565D), Color(0xFF713B43), Color(0xFFF8E5E3),
+        Color(0xFF5E785F), Color(0xFF354D3B), Color(0xFFFFF8F1), Color(0xFFFFFDF9),
         Color(0xFFF0F2E8), Color(0xFF3A3731), Color(0xFF77756A), Color(0xFFE7DDD0))
     "moon" -> WorldPalette(Color(0xFF637A9D), Color(0xFF3C5276), Color(0xFFE8EDF5),
         Color(0xFF9185A8), Color(0xFF514965), Color(0xFFF5F6FA), Color(0xFFFCFCFF),
