@@ -78,12 +78,12 @@ fun NoteComposerDialog(
     AlertDialog(
         onDismissRequest = { if (!sending) onDismiss() },
         shape = RoundedCornerShape(28.dp),
-        containerColor = Color(0xFFFFF4DD),
+        containerColor = LoveUi.Surface,
         tonalElevation = 10.dp,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(appText("✉  마음을 전하는 편지"), style = MaterialTheme.typography.titleLarge,
-                    color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                    color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold)
                 Text(appText("${recipientNickname}님에게 · 천천히, 진심을 담아"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
