@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -32,6 +33,13 @@ internal object WorldRealtimeClientFactory {
 @Serializable
 private data class WorldPresenceState(
     val online: Boolean = true
+)
+
+private data class WorldLocalSnapshot(
+    val x: Float,
+    val y: Float,
+    val facing: String,
+    val sequence: Long
 )
 
 /**
@@ -170,11 +178,11 @@ internal class WorldLobbyRealtimeSession private constructor(
     suspend fun sendState() {
         val snapshot = synchronized(sendLock) {
             sequence += 1L
-            Triple(localX, localY, sequence)
+            WorldLocalSnapshot(localX, localY, localFacing, sequence)
         }
         channel.broadcast(
             event = "player_state",
-            payload = movementEnvelope(snapshot.first, snapshot.second, localFacing, snapshot.third)
+            payload = movementEnvelope(snapshot.x, snapshot.y, snapshot.facing, snapshot.sequence)
         )
     }
 
@@ -221,8 +229,8 @@ internal class WorldLobbyRealtimeSession private constructor(
             )
 
             session.jobs += sessionScope.launch {
-                channel.presenceChangeFlow().collect {
-                    kotlinx.coroutines.delay(250L)
+                channel.presenceChangeFlow().collectLatest {
+                    kotlinx.coroutines.delay(300L)
                     runCatching {
                         session.refreshRoster()
                         session.sendState()
