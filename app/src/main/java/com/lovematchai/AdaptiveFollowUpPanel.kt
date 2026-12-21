@@ -47,7 +47,7 @@ fun AdaptiveFollowUpPanel(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val askedIds = remember { mutableStateSetOf<String>() }
-    val completedGaps = remember { mutableStateSetOf<QuestionEvidenceGap>() }
+    val completedGaps = remember { mutableStateSetOf<String>() }
     val responses = remember { mutableStateMapOf<String, String>() }
     var candidates by remember { mutableStateOf<List<AdaptiveQuestionCandidate>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -74,7 +74,7 @@ fun AdaptiveFollowUpPanel(
                 for (i in 0 until ids.length()) askedIds.add(ids.optString(i))
                 val gaps = saved.optJSONArray("completedGaps") ?: JSONArray()
                 for (i in 0 until gaps.length()) {
-                    runCatching { completedGaps.add(QuestionEvidenceGap.valueOf(gaps.optString(i))) }
+                    completedGaps.add(gaps.optString(i))
                 }
                 val savedResponses = saved.optJSONObject("responses") ?: JSONObject()
                 savedResponses.keys().forEach { id -> responses[id] = savedResponses.optString(id) }
@@ -112,12 +112,12 @@ fun AdaptiveFollowUpPanel(
             runCatching {
                 answered.forEach {
                     askedIds.add(it.id)
-                    completedGaps.add(it.gap)
+                    completedGaps.add("${it.axisCode}:${it.gap.name}")
                 }
                 roundsUsed += 1
                 val saved = JSONObject().apply {
                     put("askedIds", JSONArray(askedIds.toList()))
-                    put("completedGaps", JSONArray(completedGaps.map { it.name }))
+                    put("completedGaps", JSONArray(completedGaps.toList()))
                     put("responses", JSONObject().apply {
                         responses.forEach { (id, value) -> put(id, value) }
                     })
