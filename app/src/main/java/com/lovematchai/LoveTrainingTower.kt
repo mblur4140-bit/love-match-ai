@@ -64,6 +64,25 @@ internal data class LoveTrainingGrowthSnapshot(
     val pointsToNextLevel:Int
 )
 
+internal data class LoveCharacterLevelSnapshot(
+    val level:Int,
+    val progress:Float,
+    val xpIntoLevel:Int,
+    val xpToNextLevel:Int
+)
+
+/** Character level is shared by all four Love Training rooms: 300 earned XP per level. */
+internal fun loveCharacterLevelSnapshot(totalXp:Int):LoveCharacterLevelSnapshot {
+    val safeXp=totalXp.coerceAtLeast(0)
+    val withinLevel=safeXp%300
+    return LoveCharacterLevelSnapshot(
+        level=safeXp/300+1,
+        progress=withinLevel/300f,
+        xpIntoLevel=withinLevel,
+        xpToNextLevel=300-withinLevel
+    )
+}
+
 internal fun loveTrainingGrowthSnapshot(points:Int):LoveTrainingGrowthSnapshot {
     val safePoints=points.coerceAtLeast(0)
     val withinLevel=safePoints%10
@@ -428,6 +447,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         "evidence" to "상황 판단"
     )
 
+    val characterLevel=loveCharacterLevelSnapshot(progress.totalXp)
     val growthValues=attributeLabels.map { (key,label) -> Triple(key,label,progress.attributePoints[key] ?: 0) }
     val totalGrowthPoints=growthValues.sumOf { it.third }
     val growthSnapshot=loveTrainingGrowthSnapshot(totalGrowthPoints)
@@ -555,6 +575,21 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 }
                             }
                         }
+                    }
+                    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        LinearProgressIndicator(
+                            progress={characterLevel.progress},
+                            modifier=Modifier.fillMaxWidth().height(5.dp),
+                            color=Color(0xFFFFD995),
+                            trackColor=Color(0x55302B50)
+                        )
+                        Text(
+                            "다음 레벨까지 ${characterLevel.xpToNextLevel} XP  ·  ${characterLevel.xpIntoLevel}/300 XP",
+                            color=Color(0xFFEADFF0),
+                            fontSize=9.sp,
+                            textAlign=TextAlign.End,
+                            modifier=Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
