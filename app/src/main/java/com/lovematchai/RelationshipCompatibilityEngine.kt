@@ -141,9 +141,10 @@ object RelationshipCompatibilityEngine {
         val coverage = if (expectedCount == 0) 0 else
             (observedCount * 100.0 / expectedCount).roundToInt().coerceIn(0, 100)
         val confidence = when {
-            coverage >= 75 -> "응답 범위가 충분한 편"
-            coverage >= 35 -> "중간 단계 · 추가 응답 권장"
-            else -> "초기 참고 단계 · 결과 변동 가능"
+            reportableFits.isEmpty() -> "직접 비교 가능한 세부 응답 부족 · 종합 지수 미산출"
+            coverage >= 75 -> "넓은 응답 범위 · 직접 비교 가능한 영역 ${reportableFits.size}/${fits.size}"
+            coverage >= 35 -> "중간 응답 범위 · 직접 비교 가능한 영역 ${reportableFits.size}/${fits.size} · 추가 응답 권장"
+            else -> "초기 참고 단계 · 직접 비교 가능한 영역 ${reportableFits.size}/${fits.size} · 결과 변동 가능"
         }
         val strongest = reportableFits.sortedByDescending { it.alignmentPercent }.take(3)
         val discuss = reportableFits.sortedBy { it.alignmentPercent }.take(3)
