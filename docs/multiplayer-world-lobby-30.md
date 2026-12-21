@@ -29,7 +29,7 @@ Branch: `feat/world-realtime-sync`
 
 ## Production activation is deliberately gated
 
-`BuildConfig.WORLD_REALTIME_ENABLED` is currently `false`. Until the reviewed server migration and private-channel authorization are installed, HomeScreen does not call the new RPCs or create a Realtime connection. The existing visitor display continues to work and the app does not repeatedly poll nonexistent RPCs.
+`BuildConfig.WORLD_REALTIME_ENABLED` is now `true`. The production migration and private-channel RLS policies are installed, and the Android client joins the lobby topic with `isPrivate = true`. The project-wide Realtime **Allow public access** setting remains unchanged so unrelated existing public channels are not disrupted; the world client itself always uses private channels.
 
 The production Supabase project was checked before migration on 2026-12-22:
 - `private.world_lobbies` and `private.world_lobby_members` were absent before deployment.
@@ -51,7 +51,7 @@ The migration source is committed at `supabase/migrations/20261221172651_world_l
 - The project already uses the `private` schema. The draft revokes privileges only on the two new tables and does not alter schema-wide grants.
 - Party allocation is explicitly rejected until server-side friend-party membership can be verified atomically.
 
-Before enabling the Android feature flag, verify private-channel behavior and concurrent allocation in a non-production environment, and disable Realtime **Allow public access to channels** in the Dashboard. This project-wide setting is not changed by SQL and can disconnect existing Realtime clients when changed.
+Before declaring the rollout fully verified, complete authenticated multi-device checks and a 31+ account concurrency test. The Android feature flag is enabled, but no 30-user load test or real multi-device runtime test has been performed yet. The global Realtime public-channel setting was deliberately left unchanged to avoid affecting unrelated channels; the world client is configured to use private channels and the database policies authorize only current lobby members.
 
 ## Verification checklist
 
