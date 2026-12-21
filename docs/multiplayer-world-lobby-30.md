@@ -3,7 +3,9 @@
 ## Confirmed behavior and product contract
 
 - Each server lobby has a hard capacity of 30 authenticated accounts.
-- The 31st entrant is assigned to another lobby; Presence is not used as the seat counter.
+- Lobby allocation automatically expands without a configured channel-count ceiling: the server selects the least-populated lobby with an available seat, then creates another lobby when all existing lobbies are full.
+- The 31st entrant is assigned to another lobby; the 61st can be assigned to a third, and so on. Presence is not used as the seat counter.
+- A user is not moved between lobbies after joining merely to rebalance occupancy; rebalancing happens only for new allocations.
 - Only authenticated real members are rendered. No NPCs or decorative users are counted.
 - Movement is ephemeral Realtime Broadcast data and is never written to a Postgres table or RPC.
 - The existing world map, portals, character controls, menus, and visitor fallback remain in place.
@@ -42,7 +44,7 @@ No production schema, user data, Realtime setting, or existing policy was change
 The non-deployable review SQL is at `supabase/drafts/world_lobby_30_seat_allocation.sql`. It is intentionally outside the migrations directory.
 
 - `private.world_lobbies` and `private.world_lobby_members` hold lobby allocation and short-lived seat leases only.
-- A transaction-scoped advisory lock serializes allocation for the region, and the allocator checks capacity before inserting a member.
+- A transaction-scoped advisory lock serializes allocation for the region, and the allocator checks capacity before inserting a member. It prefers the least-populated lobby with a free seat and creates a new lobby only when no existing lobby has room.
 - A unique `user_id` membership row prevents duplicate active assignments for one account. Each allocation rotates a server-issued `session_id`; heartbeat/release and Broadcast authorization must match that lease so an old device cannot release or publish as the replacement session.
 - Heartbeat extends a 90-second lease only when the caller's current session ID matches; release removes only that matching session lease.
 - All public RPC functions derive identity from `auth.uid()`; the client cannot choose its own user ID or lobby UUID.
@@ -58,7 +60,7 @@ Before production deployment, the SQL must be converted into a reviewed migratio
 1. Android unit tests pass and debug APK builds.
 2. Run Supabase security/performance advisors after applying the migration to a non-production branch.
 3. Test 30 concurrent authenticated accounts: one lobby, exactly 30 seats.
-4. Test 31 concurrent accounts: at least two lobbies and no lobby above 30.
+4. Test 31 concurrent accounts: at least two lobbies and no lobby above 30; verify the 31st account is assigned automatically without a client-selected channel.
 5. Stress 60/150/300/500 concurrent accounts; expected lobby counts 2/5/10/17.
 6. Test simultaneous allocation, duplicate login, reconnect, app crash, token refresh, lease expiry, and release.
 7. Test 30 clients moving at once; verify Broadcast is used and no movement rows are written.
