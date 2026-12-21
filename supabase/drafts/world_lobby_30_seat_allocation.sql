@@ -206,6 +206,51 @@ revoke all on function private.is_current_world_lobby_member(text) from public, 
 grant usage on schema private to authenticated;
 grant execute on function private.is_current_world_lobby_member(text) to authenticated;
 
+-- Return only the safe profile fields for members sharing the caller's active
+-- lobby. The existing profile-visibility and block rules remain authoritative.
+create or replace function public.world_lobby_profiles()
+returns table (
+    player_id uuid,
+    nickname text,
+    avatar_gender text,
+    avatar_style integer
+)
+language plpgsql
+security definer
+set search_path = pg_catalog, private, auth, public
+as $
+declare
+    v_user_id uuid := auth.uid();
+    v_lobby_id uuid;
+begin
+    if v_user_id is null then
+        raise exception 'authentication required' using errcode = '28000';
+    end if;
+
+    select m.lobby_id
+      into v_lobby_id
+      from private.world_lobby_members m
+     where m.user_id = v_user_id
+       and m.lease_expires_at > clock_timestamp();
+
+    if v_lobby_id is null then
+        raise exception 'active world lobby membership required' using errcode = '42501';
+    end if;
+
+    return query
+    select p.id, p.nickname, p.avatar_gender, p.avatar_style
+      from private.world_lobby_members m
+      join public.profiles p on p.id = m.user_id
+     where m.lobby_id = v_lobby_id
+       and m.lease_expires_at > clock_timestamp()
+       and private.can_view_profile(p.id)
+     order by p.nickname;
+end;
+$;
+
+revoke all on function public.world_lobby_profiles() from public, anon;
+grant execute on function public.world_lobby_profiles() to authenticated;
+
 -- The existing realtime.messages policy inventory was empty at draft time.
 -- These policies authorize only authenticated members with a live lease on
 -- the exact topic assigned by the allocator. Presence and Broadcast share the
@@ -230,7 +275,7 @@ with check (
         or (
             realtime.messages.extension = 'broadcast'
             and realtime.messages.payload ->> 'player_id' = (select auth.uid())::text
-            and realtime.messages.event in ('player_state', 'player_move', 'player_leave')
+            and realtime.messages.event in ('player_state', 'player_move', 'player_leave', 'player_ping')
         )
     )
 );
