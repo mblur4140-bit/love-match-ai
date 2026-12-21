@@ -908,7 +908,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         }
                         Text(quest.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
+                        if(selectedMode=="chat") {
+                            Surface(color=Color(0xFFEEF0F8),shape=RoundedCornerShape(topStart=4.dp,topEnd=15.dp,bottomEnd=15.dp,bottomStart=15.dp)) {
+                                Text(quest.scene,Modifier.fillMaxWidth().padding(12.dp),color=Color(0xFF30364B),fontSize=12.sp,lineHeight=19.sp)
+                            }
+                        } else {
+                            Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
+                        }
                         quest.options.forEachIndexed { index,option ->
                             val chosen=selectedAnswer==index
                             Surface(
