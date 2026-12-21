@@ -43,6 +43,10 @@ import androidx.compose.ui.unit.sp
 internal fun Theme1TopBar(
     onProfile: () -> Unit,
     onMessages: () -> Unit,
+    premiumAvailable: Boolean,
+    isAdmin: Boolean,
+    soundEnabled: Boolean,
+    onSoundToggle: () -> Unit,
     onMenuAction: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -66,15 +70,17 @@ internal fun Theme1TopBar(
             TextButton(onClick = onMessages) {
                 Text("쪽지", color = Theme1Palette.Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
+            TextButton(onClick = onSoundToggle) {
+                Text(if (soundEnabled) "♪" else "♫", color = Theme1Palette.Primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
             Box {
                 TextButton(onClick = { expanded = true }) {
                     Text("⋯", color = Theme1Palette.Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    listOf(
-                        "공지사항", "친구", "가방", "고객 지원", "러브 트레이닝",
-                        "관계 기록", "설정", "관리자 메뉴", "로그아웃"
-                    ).forEach { label ->
+                    (listOf("공지사항", "친구", "가방", "고객 지원", "러브 트레이닝", "관계 기록", "설정") +
+                        (if (premiumAvailable) listOf("프리미엄 공간") else emptyList()) +
+                        (if (isAdmin) listOf("관리자 메뉴") else emptyList()) + listOf("로그아웃")).forEach { label ->
                         DropdownMenuItem(
                             text = { Text(label) },
                             onClick = { expanded = false; onMenuAction(label) }
