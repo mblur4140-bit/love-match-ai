@@ -2914,6 +2914,12 @@ private fun CompatibilityScreen(
                                     )
                                     Text(appText(domain.interpretationHint), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
                                 }
+                                if (integrated.innerMindCrossReferences.isNotEmpty()) {
+                                    Text(appText("심층분석과 관계별 결과의 교차 참고"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    integrated.innerMindCrossReferences.forEach { note ->
+                                        Text(appText("• $note"), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
+                                    }
+                                }
                                 Text(appText(indicator.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
                                 Divider(color = LoveUi.SurfaceTint)
                             }
