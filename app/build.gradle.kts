@@ -37,6 +37,15 @@ android {
     compileOptions { isCoreLibraryDesugaringEnabled = true; sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+// Pin the Android variant as well: some transitive AndroidX metadata can otherwise
+// select lifecycle-runtime-compose-android 2.11.x despite the 2.8.7 API dependency.
+configurations.configureEach {
+    resolutionStrategy.force(
+        "androidx.lifecycle:lifecycle-runtime-compose:2.8.7",
+        "androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7"
+    )
+}
+
 dependencies {
     implementation(platform("io.github.jan-tennert.supabase:bom:3.9.0"))
     implementation("io.github.jan-tennert.supabase:realtime-kt")
