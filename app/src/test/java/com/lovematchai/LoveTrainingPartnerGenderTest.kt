@@ -177,4 +177,22 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
     }
+    @Test fun allThreePracticeRoomsContainSixDistinctRomanticScenarios() {
+        val roomIds=listOf(loveTrainingTalkQuestIds,loveTrainingChatQuestIds,loveTrainingStoryQuestIds)
+        roomIds.forEach { ids ->
+            assertEquals(6,ids.size)
+            assertEquals(6,ids.toSet().size)
+            ids.forEach { id -> assertEquals(true,RelationshipQuestBook.allQuests.any { it.id==id && it.realm=="romantic" }) }
+        }
+        assertEquals(18,roomIds.flatten().toSet().size)
+    }
+
+    @Test fun switchingPracticeRoomsDoesNotReuseScenarioIds() {
+        val talk=loveTrainingQuestSequence(loveTrainingTalkQuestIds).map { it.id }.toSet()
+        val chat=loveTrainingQuestSequence(loveTrainingChatQuestIds).map { it.id }.toSet()
+        val story=loveTrainingQuestSequence(loveTrainingStoryQuestIds).map { it.id }.toSet()
+        assertEquals(0,talk.intersect(chat).size)
+        assertEquals(0,talk.intersect(story).size)
+        assertEquals(0,chat.intersect(story).size)
+    }
 }
