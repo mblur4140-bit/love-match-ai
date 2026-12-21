@@ -1248,6 +1248,18 @@ private fun HomeScreen(
         animationSpec = infiniteRepeatable(tween(180), RepeatMode.Reverse),
         label = "world_player_step"
     )
+    // Ambient world lighting breathes gently to make the map feel alive.
+    val worldLightTransition = rememberInfiniteTransition(label = "world_ambient_lighting")
+    val ambientGlow by worldLightTransition.animateFloat(
+        initialValue = .34f, targetValue = .88f,
+        animationSpec = infiniteRepeatable(tween(2100), RepeatMode.Reverse),
+        label = "world_ambient_glow"
+    )
+    val fireflyDrift by worldLightTransition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(5200), RepeatMode.Restart),
+        label = "world_firefly_drift"
+    )
     fun movePlayer(dx: Float, dy: Float, direction: String) {
         val nextX = (playerX + dx).coerceIn(-105f, 105f)
         val nextY = (playerY + dy).coerceIn(-120f, 145f)
@@ -1654,6 +1666,53 @@ private fun HomeScreen(
                                 drawCircle(Color(0xFFFFE9A0).copy(alpha=.82f), 2.dp.toPx(), p)
                             }
                         }
+                    }
+
+                    // A small mysterious cave entrance on the left edge, lit from within.
+                    val caveCenter = Offset(w * .075f, h * .555f)
+                    val caveRadius = w * .075f
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(mapLightColor.copy(alpha = .28f + ambientGlow * .24f), mapLightColor.copy(alpha = .08f), Color.Transparent),
+                            center = caveCenter, radius = caveRadius * 2.5f
+                        ),
+                        radius = caveRadius * 2.5f, center = caveCenter
+                    )
+                    val caveOpening = Path().apply {
+                        moveTo(caveCenter.x - caveRadius, caveCenter.y + caveRadius * .72f)
+                        cubicTo(caveCenter.x - caveRadius * 1.18f, caveCenter.y - caveRadius * .72f,
+                            caveCenter.x + caveRadius * 1.18f, caveCenter.y - caveRadius * .72f,
+                            caveCenter.x + caveRadius, caveCenter.y + caveRadius * .72f)
+                        close()
+                    }
+                    drawPath(caveOpening, Color(0xFF172A2A).copy(alpha = .96f))
+                    drawPath(caveOpening, mapLightColor.copy(alpha = .30f + ambientGlow * .28f),
+                        style = Stroke(width = 2.2.dp.toPx()))
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(mapLightColor.copy(alpha = .48f + ambientGlow * .34f), mapLightColor.copy(alpha = .12f), Color.Transparent),
+                            center = Offset(caveCenter.x, caveCenter.y + caveRadius * .18f),
+                            radius = caveRadius * 1.15f
+                        ),
+                        radius = caveRadius * 1.15f,
+                        center = Offset(caveCenter.x, caveCenter.y + caveRadius * .18f)
+                    )
+                    // Warm lanterns along the path cast a soft halo.
+                    listOf(Offset(w * .30f, h * .68f), Offset(w * .70f, h * .58f), Offset(w * .34f, h * .37f)).forEachIndexed { index, point ->
+                        val flicker = .62f + ambientGlow * .28f + if (index % 2 == 0) .08f else 0f
+                        drawCircle(Color(0xFFFFC56B).copy(alpha = .12f * flicker), 15.dp.toPx(), point)
+                        drawCircle(Color(0xFFFFD98A).copy(alpha = .22f * flicker), 8.dp.toPx(), point)
+                        drawCircle(Color(0xFFFFF0BD).copy(alpha = .92f), 2.4.dp.toPx(), point)
+                    }
+                    // Fireflies drift around the trees instead of staying fixed.
+                    for (i in 0..7) {
+                        val phase = fireflyDrift + i * .137f
+                        val x = w * (.12f + ((i * .113f + phase * .13f) % .78f))
+                        val y = h * (.34f + ((i * .097f + phase * .19f) % .48f))
+                        val flicker = (.35f + .65f * kotlin.math.abs(kotlin.math.sin(phase * 6.283f))).coerceIn(.2f, 1f)
+                        val point = Offset(x, y)
+                        drawCircle(Color(0xFFFFE7A1).copy(alpha = .10f * flicker), 9.dp.toPx(), point)
+                        drawCircle(Color(0xFFFFF1BD).copy(alpha = .78f * flicker), 1.8.dp.toPx(), point)
                     }
 
                     drawCircle(mapLightColor.copy(alpha = .72f), radius = h * .075f, center = Offset(w * .78f, h * .17f))
