@@ -1161,7 +1161,7 @@ private fun HomeScreen(
                 WorldPortal("🗼","러브트레이딩","NBTI별 이성과 대화하고 연애 상황을 체험하며 성장해요",Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=128.dp),Color(0xFFE6A5F5),special=true) { selectedWorldPlace="training" }
                 // Three relationship districts extend the existing world without replacing its original landmarks.
                 WorldPortal("🤝","우정의 광장","친구와의 소통과 우정 성향을 알아봐요",Modifier.align(Alignment.TopStart).padding(start=2.dp,top=122.dp),Color(0xFF9EDBC6),compact=true) { selectedWorldPlace="friendship" }
-                WorldPortal("🏢","직장인의 성","협업과 업무 관계의 성향을 살펴봐요",Modifier.align(Alignment.TopEnd).padding(end=2.dp,top=122.dp),Color(0xFFAFC5F5),compact=true) { selectedWorldPlace="workplace" }
+                WorldPortal("🏰","직장인의 캐슬","협업과 업무 관계의 성향을 살펴봐요",Modifier.align(Alignment.TopEnd).padding(end=2.dp,top=122.dp),Color(0xFFAFC5F5),compact=true) { selectedWorldPlace="workplace" }
                 WorldPortal("🏡","가족의 집","가족 안에서의 마음과 관계를 알아봐요",Modifier.align(Alignment.BottomStart).padding(start=2.dp,bottom=72.dp),Color(0xFFFFC98F),compact=true) { selectedWorldPlace="family" }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
@@ -1315,7 +1315,7 @@ private fun HomeScreen(
             "treasure" -> "🏛️ 기억의 보물창고"
             "training" -> "🗼 러브트레이딩"
             "friendship" -> "🤝 우정의 광장"
-            "workplace" -> "🏢 직장인의 성"
+            "workplace" -> "🏰 직장인의 캐슬"
             "family" -> "🏡 가족의 집"
             "mail" -> "✉ 쪽지함"
             "notice" -> "📜 공지와 이벤트"
@@ -1329,7 +1329,7 @@ private fun HomeScreen(
             "treasure" -> "지금까지 모은 검사 결과와 리포트를 보관하는 기록의 방이에요."
             "training" -> "NBTI 성향별 이성과 대화하고, 첫 만남부터 갈등 해결까지 체험하는 러브트레이딩 탑이에요. 네 가지 훈련실에서 경험과 관계 능력을 키워 보세요."
             "friendship" -> "우정의 광장에서는 친구와 가까워지는 방식, 소통과 신뢰, 편안한 거리감을 살펴볼 수 있어요."
-            "workplace" -> "직장인의 성에서는 업무 소통, 협업, 의사결정과 피드백 속에서 드러나는 관계 성향을 알아봐요."
+            "workplace" -> "직장인의 캐슬에서는 업무 소통, 협업, 의사결정과 피드백 속에서 드러나는 관계 성향을 알아봐요."
             "family" -> "가족의 집에서는 가족에게 마음을 표현하는 방식과 생활 속 배려, 서로의 경계를 살펴봐요."
             "mail" -> "받은 쪽지와 대화를 확인하는 곳입니다."
             "notice" -> "새로운 소식과 이벤트, 모험의 공지를 확인해요."
