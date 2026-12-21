@@ -1053,7 +1053,14 @@ private fun HomeScreen(
         ComposeCanvas(Modifier.fillMaxSize().graphicsLayer { scaleX = worldMapScale; scaleY = worldMapScale; translationX = worldMapPanX; translationY = worldMapPanY }) {
             val w = size.width
             val h = size.height
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF182F42), Color(0xFF496B68), Color(0xFF9A9A78), Color(0xFF344B3C))))
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF172C4A), Color(0xFF526E83), Color(0xFF9BAE91), Color(0xFF385B48))))
+            // Enchanted dusk atmosphere: soft moonlight, layered mist and scattered firefly stars.
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9B8).copy(alpha=.72f), Color(0xFFFFE9B8).copy(alpha=.12f), Color.Transparent)), w*.24f, Offset(w*.78f,h*.20f))
+            for (i in 0..24) {
+                val x=w*((i*37%97)/100f); val y=h*((i*19%83)/100f)
+                drawCircle(Color(0xFFFFF1C7).copy(alpha=if(i%3==0) .72f else .34f), if(i%4==0) 2.4f else 1.3f, Offset(x,y))
+            }
+            drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color(0xFFB8CBAA).copy(alpha=.12f),Color.Transparent)),Offset(0f,h*.38f),androidx.compose.ui.geometry.Size(w,h*.24f))
             drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE7B0).copy(alpha=.78f), Color.Transparent)), w*.20f, Offset(w*.78f,h*.24f))
             val far = Path().apply {
                 moveTo(0f,h*.48f); cubicTo(w*.16f,h*.24f,w*.30f,h*.36f,w*.45f,h*.43f)
@@ -1115,11 +1122,26 @@ private fun HomeScreen(
                 Spacer(Modifier.weight(1f))
                 Column(verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.End) {
                     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        WorldHudIcon("✉","쪽지함") { onOpenMail() }
-                        WorldHudIcon("📜","공지·이벤트") { onOpenNotice() }
+                        WorldHudIcon("✉","쪽지") { onOpenMail() }
+                        WorldHudIcon("📜","공지") { onOpenNotice() }
                     }
                     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        WorldHudIcon("👥","친구") { onFindPartner() }
                         WorldHudIcon("🎒","가방") { onInventory() }
+                    }
+                    Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        WorldHudIcon("🎁","출석") {
+                            attendanceScope.launch {
+                                attendanceBusy=true
+                                try {
+                                    val result=CloudAdminApi.markAttendance(connection)
+                                    val checkedIn=result.optBoolean("checked_in")
+                                    attendanceRewardOpened=checkedIn || attendanceRewardOpened
+                                    attendanceMessage=if(checkedIn) "+${result.optInt("points_awarded")}P 획득!" else "오늘 보상은 이미 받았어요."
+                                } catch(e:Exception) { attendanceMessage=e.message ?: "출석 처리에 실패했습니다." }
+                                finally { attendanceBusy=false }
+                            }
+                        }
                         WorldHudIcon("⚙","설정") { onOpenSettings() }
                     }
                 }
@@ -1129,7 +1151,7 @@ private fun HomeScreen(
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Column {
                     Text("✦ LOVE MATCH WORLD",color=Color(0xFFFFF0C8),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
-                    Text("마음의 숲 · 탐험 지역",color=Color(0xFFE3EAD8),fontSize=10.sp)
+                    Text("신비로운 별빛 마을",color=Color(0xFFE3EAD8),fontSize=10.sp)
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(color=Color(0xB92A3C36),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.6f))) {
@@ -1155,32 +1177,20 @@ private fun HomeScreen(
                     translationX = worldMapPanX
                     translationY = worldMapPanY
                 }) {
-                // Unified fantasy-world composition: balanced landmark rows frame the central player.
-                Row(
-                    Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=4.dp, vertical=12.dp),
-                    horizontalArrangement=Arrangement.SpaceEvenly,
-                    verticalAlignment=Alignment.Top
+                // Four destination hubs only: the world map is a gateway, not a directory of sub-areas.
+                Column(
+                    Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=10.dp, vertical=12.dp),
+                    verticalArrangement=Arrangement.spacedBy(26.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally
                 ) {
-                    WorldPortal("🤝","우정의 광장","친구와 소통하는 공간",Modifier,Color(0xFF9EDBC6),compact=true) { selectedWorldPlace="friendship" }
-                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier,Color(0xFFFFA9D0),special=true,compact=true) { selectedWorldPlace="romance" }
-                    WorkplaceCastleLandmark(Modifier) { selectedWorldPlace="workplace" }
-                }
-                Row(
-                    Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(horizontal=3.dp),
-                    horizontalArrangement=Arrangement.SpaceBetween,
-                    verticalAlignment=Alignment.CenterVertically
-                ) {
-                    WorldPortal("🕯️","마음의 동굴","상대의 마음 탐험",Modifier,Color(0xFF9FC5DB),compact=true) { selectedWorldPlace="cave" }
-                    WorldPortal("🔮","마음의 연구소","CORE DNA 발견",Modifier,Color(0xFFB8D9A7),compact=true) { selectedWorldPlace="lab" }
-                }
-                Row(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal=4.dp, vertical=14.dp),
-                    horizontalArrangement=Arrangement.SpaceEvenly,
-                    verticalAlignment=Alignment.Bottom
-                ) {
-                    WorldPortal("🏡","가족의 집","가족의 마음과 배려",Modifier,Color(0xFFFFC98F),compact=true) { selectedWorldPlace="family" }
-                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier,Color(0xFFFFD28D),compact=true) { selectedWorldPlace="treasure" }
-                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier,Color(0xFFE6A5F5),compact=true) { selectedWorldPlace="training" }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
+                        WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier,Color(0xFFFFA9D0),special=true,compact=true) { selectedWorldPlace="romance" }
+                        WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier,Color(0xFFE6A5F5),compact=true) { selectedWorldPlace="training" }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
+                        WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier,Color(0xFFFFD28D),compact=true) { selectedWorldPlace="treasure" }
+                        WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier,Color(0xFF9FC5F2),compact=true) { selectedWorldPlace="lab" }
+                    }
                 }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
@@ -1295,7 +1305,7 @@ private fun HomeScreen(
                     }
                 }
                 Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
-                    Text("길을 따라 포털과 동굴을 찾아보세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
+                    Text("네 곳의 장소를 선택해 모험을 시작하세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
                 }
             }
 
