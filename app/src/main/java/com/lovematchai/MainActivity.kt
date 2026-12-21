@@ -718,6 +718,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Theme1TopBar(
                         onProfile = { selectedTab = 3 },
                         onMessages = { selectedTab = 10 },
+                        premiumAvailable = premiumAvailable,
+                        isAdmin = isAdmin,
+                        soundEnabled = gameSoundEnabled,
+                        onSoundToggle = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) },
                         onMenuAction = { action ->
                             when (action) {
                                 "공지사항" -> selectedTab = 5
@@ -727,6 +731,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 "러브 트레이닝" -> selectedTab = 18
                                 "관계 기록" -> selectedTab = 17
                                 "설정" -> selectedTab = 16
+                                "프리미엄 공간" -> if (premiumAvailable) selectedTab = 6
                                 "관리자 메뉴" -> if (isAdmin) selectedTab = 7
                                 "로그아웃" -> onSignOut()
                             }
