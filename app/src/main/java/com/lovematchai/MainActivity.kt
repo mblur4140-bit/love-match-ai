@@ -1338,7 +1338,7 @@ private fun HomeScreen(
         }
 
         val placeTitle = when(selectedWorldPlace) {
-            "lab" -> "🔮 마음의 연구소"
+            "lab" -> "💎 CORE DNA"
             "romance" -> "🌹 로맨스 가든"
             "cave" -> "🕯️ 마음의 동굴"
             "treasure" -> "🏛️ 기억의 보물창고"
@@ -1352,7 +1352,7 @@ private fun HomeScreen(
             else -> ""
         }
         val placeDescription = when(selectedWorldPlace) {
-            "lab" -> "고대의 연구소에서 나만의 CORE DNA를 발견해요. 나의 성향과 마음의 패턴을 알아보는 탐험입니다."
+            "lab" -> "CORE DNA에서 나 자신의 기본 성향과 마음의 패턴을 발견해요."
             "romance" -> "별빛과 장미가 피어나는 정원에서 사랑할 때의 나를 발견하고, 상대의 마음과 두 사람의 인연을 살펴봐요."
             "cave" -> "동굴의 등불을 따라 상대의 성향을 탐험해요. 모르는 내용은 억지로 추측하지 않고 '잘 모르겠어요'라고 선택할 수 있어요."
             "treasure" -> "지금까지 모은 검사 결과와 리포트를 보관하는 기록의 방이에요."
