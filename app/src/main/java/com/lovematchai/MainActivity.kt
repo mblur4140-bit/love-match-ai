@@ -739,9 +739,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     containerColor = Cream,
                     bottomBar = {
                         Surface(
-                            color = MaterialTheme.colorScheme.surface,
+                            color = if (WorldThemeState.selectedId == "forest") Color(0xFF1B302B) else MaterialTheme.colorScheme.surface,
                             tonalElevation = 8.dp,
-                            shadowElevation = 12.dp
+                            shadowElevation = 12.dp,
+                            border = if (WorldThemeState.selectedId == "forest") BorderStroke(1.dp, Color(0xFFB9955B)) else null
                         ) {
                             Row(
                                 Modifier.fillMaxWidth()
@@ -768,7 +769,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     Column(
                                         Modifier.width(62.dp)
                                             .clip(RoundedCornerShape(15.dp))
-                                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                                            .background(
+                                                if (WorldThemeState.selectedId == "forest") {
+                                                    if (selected) Color(0xFF405C49) else Color.Transparent
+                                                } else if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                                            )
                                             .clickable { playGameSound(); selectedTab = tab }
                                             .padding(vertical = 5.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -777,7 +782,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         Box(
                                             Modifier.size(30.dp)
                                                 .background(
-                                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                                    if (WorldThemeState.selectedId == "forest") {
+                                                        if (selected) Color(0xFFC69B5D) else Color(0xFF355047)
+                                                    } else if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                                     RoundedCornerShape(11.dp)
                                                 ),
                                             contentAlignment = Alignment.Center
@@ -786,7 +793,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         }
                                         Text(
                                             appText(label),
-                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = if (WorldThemeState.selectedId == "forest") {
+                                                if (selected) Color(0xFFFFE4B0) else Color(0xFFB7C7B8)
+                                            } else if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 9.sp,
                                             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                             maxLines = 1
