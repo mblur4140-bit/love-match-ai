@@ -551,13 +551,15 @@ object RelationshipNbtiQuestionBank {
 
     /** Static lint report; warnings are review prompts and never affect scoring. */
     fun qualityReport(): QuestionQualityReport = QuestionDataQualityAuditor.audit(
-        allQuestions.values.flatten().map { question ->
-            QuestionQualityRecord(
-                id = question.id,
-                axisCode = question.axis,
-                prompt = question.prompt,
-                context = question.id.substringBefore("_", missingDelimiterValue = "unknown")
-            )
+        allQuestions.flatMap { (context, questions) ->
+            questions.map { question ->
+                QuestionQualityRecord(
+                    id = question.id,
+                    axisCode = question.axis,
+                    prompt = question.prompt,
+                    context = context.name
+                )
+            }
         }
     )
 
