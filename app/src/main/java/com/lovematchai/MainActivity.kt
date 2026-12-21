@@ -1103,6 +1103,19 @@ private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
 }
 
 @Composable
+private fun WorldMoveButton(symbol:String,onClick:()->Unit) {
+    Surface(
+        modifier=Modifier.size(35.dp).clickable(onClick=onClick),
+        color=Color(0xDD263B39),shape=RoundedCornerShape(11.dp),
+        border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.8f)),shadowElevation=4.dp
+    ) {
+        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
+            Text(symbol,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
+        }
+    }
+}
+
+@Composable
 private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,onClick:()->Unit) {
     Column(modifier.widthIn(min=132.dp,max=154.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
         Box(Modifier.size(if(special) 76.dp else 66.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
