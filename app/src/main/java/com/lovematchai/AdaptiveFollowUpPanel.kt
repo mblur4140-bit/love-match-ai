@@ -42,6 +42,7 @@ fun AdaptiveFollowUpPanel(
     accessToken: String,
     relationshipContext: RelationshipContext,
     nuanceReport: MbtiNuanceReport,
+    responseInsights: List<ResponseCategoryInsight> = emptyList(),
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -89,7 +90,9 @@ fun AdaptiveFollowUpPanel(
                 minimumEvidenceSatisfied = false,
                 completedFollowUpGaps = completedGaps.toSet()
             )
-            candidates = directive.nextQuestions
+            candidates = directive.nextQuestions + ResponsePatternAnalyzer.followUpCandidates(
+                responseInsights, askedIds.toSet(), (3 - directive.nextQuestions.size).coerceAtLeast(0)
+            )
             if (directive.action == IntelligenceCycleAction.FINALIZE_WITH_LIMITATIONS) {
                 status = "현재 응답만으로는 추가 확인에 한계가 있어요. 결과는 탐색적 참고자료로 봐주세요."
             }
@@ -147,7 +150,9 @@ fun AdaptiveFollowUpPanel(
                     remainingQuestionBudget = (6 - askedIds.size).coerceAtLeast(0),
                     completedFollowUpGaps = completedGaps.toSet()
                 )
-                candidates = next.nextQuestions
+                candidates = next.nextQuestions + ResponsePatternAnalyzer.followUpCandidates(
+                    responseInsights, askedIds.toSet(), (3 - next.nextQuestions.size).coerceAtLeast(0)
+                )
                 status = when (next.action) {
                     IntelligenceCycleAction.ASK_FOLLOW_UP -> "답변을 저장했고, 분석 결과에 따라 다음 확인 질문을 준비했어요."
                     IntelligenceCycleAction.FINALIZE_WITH_LIMITATIONS -> "답변을 저장했어요. 추가 질문 한도에 도달해 현재 근거의 한계를 유지합니다."
