@@ -48,6 +48,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -1377,22 +1378,12 @@ private fun HomeScreen(
                     onReset = { worldMapScale = 1f; worldMapPanX = 0f; worldMapPanY = 0f },
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 4.dp)
                 )
-                // Four-way touch controller; each press advances the avatar along that direction.
-                Surface(
-                    Modifier.align(Alignment.BottomEnd).padding(end=4.dp,bottom=48.dp),
-                    color=Color(0xB923302F),shape=RoundedCornerShape(17.dp),
-                    border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.72f)),shadowElevation=7.dp
-                ) {
-                    Column(Modifier.padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        WorldMoveButton("▲", onMovingChange={ playerMoving=it }) { movePlayer(0f,-22f,"↑") }
-                        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                            WorldMoveButton("◀", onMovingChange={ playerMoving=it }) { movePlayer(-22f,0f,"←") }
-                            WorldMoveButton("●") { playerFacing="↓" }
-                            WorldMoveButton("▶", onMovingChange={ playerMoving=it }) { movePlayer(22f,0f,"→") }
-                        }
-                        WorldMoveButton("▼", onMovingChange={ playerMoving=it }) { movePlayer(0f,22f,"↓") }
-                    }
-                }
+                // Modern mobile-RPG transparent virtual joystick.
+                WorldJoystick(
+                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 8.dp),
+                    onMovingChange = { playerMoving = it },
+                    onMove = { dx, dy, direction -> movePlayer(dx, dy, direction) }
+                )
                 Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
                     Text("네 곳의 장소를 선택해 모험을 시작하세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
                 }
@@ -1537,30 +1528,87 @@ private fun WorldZoomControls(
 }
 
 @Composable
-private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},onClick:()->Unit) {
-    Surface(
-        modifier=Modifier.size(35.dp).pointerInput(onClick) {
-            detectTapGestures(onPress = {
-                onMovingChange(true)
-                try {
-                    onClick()
-                    coroutineScope {
-                        val repeatMove = launch {
-                            while (true) { delay(155); onClick() }
-                        }
-                        tryAwaitRelease()
-                        repeatMove.cancel()
-                    }
-                } finally {
-                    onMovingChange(false)
+private fun WorldJoystick(
+    modifier: Modifier = Modifier,
+    onMovingChange: (Boolean) -> Unit,
+    onMove: (Float, Float, String) -> Unit
+) {
+    var knobOffset by remember { mutableStateOf(Offset.Zero) }
+    val latestOnMove by rememberUpdatedState(onMove)
+    val latestOnMovingChange by rememberUpdatedState(onMovingChange)
+
+    Box(
+        modifier = modifier
+            .size(116.dp)
+            .pointerInput(Unit) {
+                var movementJob: kotlinx.coroutines.Job? = null
+                var currentOffset = Offset.Zero
+                val radius = size.minDimension * .34f
+                fun clampOffset(value: Offset): Offset {
+                    val length = kotlin.math.sqrt(value.x * value.x + value.y * value.y)
+                    return if (length > radius && length > 0f) {
+                        Offset(value.x / length * radius, value.y / length * radius)
+                    } else value
                 }
-            })
-        },
-        color=Color(0xDD263B39),shape=RoundedCornerShape(11.dp),
-        border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.8f)),shadowElevation=4.dp
+                fun emitMovement(value: Offset) {
+                    val length = kotlin.math.sqrt(value.x * value.x + value.y * value.y)
+                    if (length < radius * .12f) return
+                    val nx = value.x / radius
+                    val ny = value.y / radius
+                    val direction = when {
+                        kotlin.math.abs(nx) > kotlin.math.abs(ny) && nx > .35f -> "→"
+                        kotlin.math.abs(nx) > kotlin.math.abs(ny) && nx < -.35f -> "←"
+                        ny > .35f -> "↓"
+                        ny < -.35f -> "↑"
+                        else -> "↓"
+                    }
+                    latestOnMove(nx * 5.5f, ny * 5.5f, direction)
+                }
+                detectDragGestures(
+                    onDragStart = { point ->
+                        currentOffset = clampOffset(point - Offset(size.width / 2f, size.height / 2f))
+                        knobOffset = currentOffset
+                        latestOnMovingChange(true)
+                        movementJob?.cancel()
+                        movementJob = launch {
+                            while (true) {
+                                emitMovement(currentOffset)
+                                delay(55)
+                            }
+                        }
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        currentOffset = clampOffset(currentOffset + dragAmount)
+                        knobOffset = currentOffset
+                    },
+                    onDragEnd = {
+                        movementJob?.cancel()
+                        movementJob = null
+                        currentOffset = Offset.Zero
+                        knobOffset = Offset.Zero
+                        latestOnMovingChange(false)
+                    },
+                    onDragCancel = {
+                        movementJob?.cancel()
+                        movementJob = null
+                        currentOffset = Offset.Zero
+                        knobOffset = Offset.Zero
+                        latestOnMovingChange(false)
+                    }
+                )
+            },
+        contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
-            Text(symbol,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
+        ComposeCanvas(Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            drawCircle(Color(0x55202D2B), radius = size.minDimension * .48f, center = center)
+            drawCircle(Color(0x6687A99A), radius = size.minDimension * .46f, center = center,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+            drawCircle(Color(0x337C9D8D), radius = size.minDimension * .31f, center = center)
+            drawCircle(Color(0xA9E7DCC0), radius = size.minDimension * .19f, center = center + knobOffset)
+            drawCircle(Color(0xD9FFF0D0), radius = size.minDimension * .19f, center = center + knobOffset,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()))
         }
     }
 }
