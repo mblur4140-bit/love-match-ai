@@ -1115,7 +1115,7 @@ private fun HomeScreen(
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Column {
                     Text("✦ LOVE MATCH WORLD",color=visual.title,fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
-                    Text("마음의 숲 · 탐험 지역",color=visual.body,fontSize=10.sp)
+                    Text("인연의 세계 · 탐험 지역",color=visual.body,fontSize=10.sp)
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(color=visual.hudPanelAlt,shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.6f))) {
@@ -1193,7 +1193,7 @@ private fun HomeScreen(
                     Text("🎁",fontSize=22.sp)
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        Text(if(attendanceRewardOpened) "오늘의 출석 보물 획득 완료" else "숲의 출석 보물",color=visual.title,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text(if(attendanceRewardOpened) "오늘의 출석 보물 획득 완료" else "오늘의 출석 보물",color=visual.title,fontSize=10.sp,fontWeight=FontWeight.Bold)
                         Text(attendanceMessage,color=visual.body,fontSize=8.sp,maxLines=1)
                     }
                     TextButton(onClick={
@@ -4799,15 +4799,15 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
         }
         Column(Modifier.fillMaxSize().padding(17.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(11.dp)) {
             Row(Modifier.fillMaxWidth()) {
-                Text("✦ FOREST FESTIVAL",color=visual.accent,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp)
+                Text("✦ WORLD FESTIVAL",color=visual.accent,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp)
                 Spacer(Modifier.weight(1f))
                 Text("DAILY EVENT",color=visual.questMuted,fontSize=10.sp,fontWeight=FontWeight.Bold)
             }
-            Text("별빛이 머무는 숲",color=visual.title,fontSize=29.sp,fontWeight=FontWeight.Black)
+            Text("오늘의 세계 축제",color=visual.title,fontSize=29.sp,fontWeight=FontWeight.Black)
             Text("오늘도 찾아와 줘서 고마워요",color=visual.questMuted,fontSize=14.sp)
             Box(Modifier.fillMaxWidth().weight(1f).background(Brush.verticalGradient(listOf(visual.canopy,visual.canopyDeep)),RoundedCornerShape(30.dp)).padding(14.dp),contentAlignment=Alignment.Center) {
                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text("🌙  숲의 보물 지도  🌙",color=visual.accentAlt,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("🌙  오늘의 보물 지도  🌙",color=visual.accentAlt,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                         (1..7).forEach { day ->
                             Column(Modifier.weight(1f).background(if(day==1) visual.accent.copy(alpha=.35f+glow*.18f) else visual.questPanel,RoundedCornerShape(12.dp)).padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
