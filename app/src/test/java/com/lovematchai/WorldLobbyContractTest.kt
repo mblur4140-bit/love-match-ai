@@ -48,6 +48,7 @@ class WorldLobbyContractTest {
         val player = WorldRemotePlayer(
             playerId = "presence-1",
             nickname = "별빛모험가",
+            level = 35,
             x = 25f,
             y = 40f,
             facing = WorldFacing.LEFT,
@@ -55,7 +56,9 @@ class WorldLobbyContractTest {
             sequence = 3
         )
         assertTrue(player.isValid())
+        assertEquals(35, player.level)
         assertFalse(player.copy(nickname = "").isValid())
+        assertFalse(player.copy(level = 0).isValid())
         assertFalse(player.copy(nickname = "이름이너무길어서20자를넘어가는닉네임").isValid())
         assertFalse(player.copy(x = Float.POSITIVE_INFINITY).isValid())
     }
