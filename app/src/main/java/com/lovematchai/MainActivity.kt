@@ -396,7 +396,7 @@ private fun createRelationshipSelfShareCard(
     text(appText("이번 응답에서 가까웠던 유형"), 145f, 545f, 26f, android.graphics.Color.rgb(145, 110, 137), true)
     text(result.type, 140f, 665f, 104f, android.graphics.Color.rgb(65, 49, 78), true)
     text(appText(relationship.label) + "  ·  NBTI", 148f, 710f, 25f, android.graphics.Color.rgb(181, 104, 145), true)
-    text(appText("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과"), 145f, 745f, 20f, android.graphics.Color.rgb(130, 108, 139))
+    text(appText("응답 ${self.answeredCount}개 · 자기이해를 위한 참고 결과"), 145f, 745f, 20f, android.graphics.Color.rgb(130, 108, 139))
     text(appText("이 관계에서 나타난 나의 모습"), 112f, 845f, 30f, android.graphics.Color.rgb(53, 43, 58), true)
     val overviewEnd = wrapped(appText(insight.overview), 112f, 895f, 850f, 25f, android.graphics.Color.rgb(100, 88, 108), 4)
     paint.color = android.graphics.Color.rgb(239, 229, 239)
