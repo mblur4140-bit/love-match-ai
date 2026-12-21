@@ -42,7 +42,7 @@ internal fun SharedCharacterAvatar(
         if (!photoUri.isNullOrBlank()) {
             Image(
                 painter = rememberAsyncImagePainter(photoUri),
-                contentDescription = appText("나의 캐릭터"),
+                contentDescription = "나의 캐릭터",
                 modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(50)),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
             )
