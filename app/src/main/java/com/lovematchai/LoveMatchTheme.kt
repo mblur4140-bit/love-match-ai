@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 internal object WorldThemeState {
     var selectedId by mutableStateOf("forest")
         private set
-    fun update(id: String) { selectedId = id.takeIf { it in setOf("forest", "garden", "moon") } ?: "forest" }
+    fun update(id: String) { selectedId = id.takeIf { it in setOf("forest", "garden", "moon", "atelier", "afterglow", "pixel") } ?: "forest" }
 }
 
 private data class WorldPalette(
@@ -46,6 +46,15 @@ private fun worldPalette(id: String) = when (id) {
     "moon" -> WorldPalette(Color(0xFF637A9D), Color(0xFF3C5276), Color(0xFFE8EDF5),
         Color(0xFF9185A8), Color(0xFF514965), Color(0xFFF5F6FA), Color(0xFFFCFCFF),
         Color(0xFFEEF0F7), Color(0xFF2D3443), Color(0xFF697184), Color(0xFFDCE1EB))
+    "atelier" -> WorldPalette(Color(0xFF3F5965), Color(0xFF243B46), Color(0xFFE2EAEC),
+        Color(0xFFB28C64), Color(0xFF5B4634), Color(0xFFF1F3F2), Color(0xFFFFFFFF),
+        Color(0xFFE8ECEB), Color(0xFF273238), Color(0xFF69777B), Color(0xFFD3DCDD))
+    "afterglow" -> WorldPalette(Color(0xFF874A59), Color(0xFF592D3B), Color(0xFFF1E1E5),
+        Color(0xFFB18A68), Color(0xFF5C4738), Color(0xFFFAF4F1), Color(0xFFFFFCFA),
+        Color(0xFFF2E8E3), Color(0xFF3D2B31), Color(0xFF806D70), Color(0xFFE8D9D7))
+    "pixel" -> WorldPalette(Color(0xFFFFB84D), Color(0xFFB96C2B), Color(0xFF493A5A),
+        Color(0xFF62D8D0), Color(0xFF173F50), Color(0xFF11182F), Color(0xFF202A49),
+        Color(0xFF2B3658), Color(0xFFF5F2E9), Color(0xFFB9C7DE), Color(0xFF56658A))
     else -> WorldPalette(Color(0xFF8A766B), Color(0xFF5C5149), Color(0xFFECEDE4),
         Color(0xFF718779), Color(0xFF40574B), Color(0xFFF7F5EE), Color(0xFFFFFEF9),
         Color(0xFFF0F0E7), Color(0xFF343A34), Color(0xFF6C746B), Color(0xFFE0E1D6))
@@ -110,7 +119,14 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         surfaceVariant = p.surfaceSoft, onSurfaceVariant = p.muted, outline = p.outline,
         outlineVariant = p.outline.copy(alpha = .6f), error = LoveUi.Error, onError = Color.White
     )
-    MaterialTheme(colorScheme = colors, typography = LoveMatchTypography, shapes = LoveMatchShapes, content = content)
+    val activeShapes = if (themeId == "pixel") Shapes(
+        extraSmall = RoundedCornerShape(4.dp),
+        small = RoundedCornerShape(7.dp),
+        medium = RoundedCornerShape(9.dp),
+        large = RoundedCornerShape(11.dp),
+        extraLarge = RoundedCornerShape(14.dp)
+    ) else LoveMatchShapes
+    MaterialTheme(colorScheme = colors, typography = LoveMatchTypography, shapes = activeShapes, content = content)
 }
 
 @Composable
