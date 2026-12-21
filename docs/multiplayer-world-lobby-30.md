@@ -158,3 +158,11 @@ The SQL remains a draft only. No database policy or table has been applied, and 
 - Remote snapshots include a positive integer `level` alongside the nickname. The server must populate that value from the authoritative character progression/profile record; clients must not accept a level supplied by another player as authoritative.
 - Nicknames are trimmed and validated at profile-save time, with the existing 20-character display limit and duplicate-name policy enforced by the server when cloud profile synchronization is enabled.
 - The current remote renderer now displays `Lv.{level}` and nickname together. The local world avatar still needs the same profile-backed nameplate wiring when the level source is connected to HomeScreen.
+
+
+## Local world nameplate uses the real character level
+
+- The world HomeScreen now loads completed assessment-stage count using the same `loadCompletedCharacterStageCount` helper as the character progression UI, plus `CharacterQuestProgressStore.totalXp`.
+- The nameplate level is calculated with the shared `WorldLobbyContract.levelFor(totalXp)` rule, matching the existing progression formula (300 XP per level, no level cap).
+- The local profile nickname continues to come from the editable `display_name` DataStore preference and updates reactively when that preference changes.
+- The remote nameplate renderer accepts a level field and displays it, but server-backed nickname/level profile publication and authenticated live member snapshots remain pending. Do not treat client Broadcast fields as authoritative level data.
