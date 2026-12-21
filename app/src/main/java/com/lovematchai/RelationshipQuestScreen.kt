@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +67,12 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
         text={Text(rewardNotice.orEmpty(),color=Color.White,lineHeight=23.sp)},
         confirmButton={TextButton(onClick={rewardNotice=null}){Text("계속 모험하기",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold)}}
     )
-    LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Box(
+        modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xFF182B3C), Color(0xFF263B4A), Color(0xFF354B4A), Color(0xFF263747)))
+        )
+    ) {
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                 Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(2.dp,Color(0xFFFFD99C)),modifier=Modifier.size(58.dp)){
@@ -282,6 +288,22 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             val done=quest.id in progress.completedQuestIds
             Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=progress.selectedAnswers[quest.id] ?: -1},color=Color(0xFF2B3F51),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)Color(0xFF8BBF8D)else Color(0xFFB99B70))){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("${quest.label} · ${quest.title}",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("${quest.chapter} · 난이도 ${quest.difficulty}/3 · ${quest.attributeLabel}",color=Color(0xFFD4E2D7),fontSize=10.sp);Text("${if (done) "완료" else "새 이야기"} · CHAPTER ${quest.chapterOrder}",color=Color(0xFFFFD99C),fontSize=9.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=Color(0xFFFFD99C),fontSize=11.sp)}}
         }
-        item{OutlinedButton(onClick=onGuessOther,modifier=Modifier.fillMaxWidth()){Text("다른 사람의 NBTI 추측 검사",color=Color(0xFFFFE4B0))}}
+        item{
+            Card(
+                modifier=Modifier.fillMaxWidth(),
+                colors=CardDefaults.cardColors(containerColor=Color(0xFF344C5C)),
+                border=BorderStroke(1.dp,Color(0xFFFFD99C)),
+                shape=RoundedCornerShape(18.dp)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    Text("🔭 관계 탐험가의 관찰 노트",color=Color(0xFFFFE5B5),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("상대에 대해 확신이 없을 땐 추측을 멈춰도 괜찮아요. ‘잘 모르겠어요’는 성향 판단에서 제외됩니다.",color=Color(0xFFD5E0E8),fontSize=10.sp,lineHeight=16.sp)
+                    OutlinedButton(onClick=onGuessOther,modifier=Modifier.fillMaxWidth(),border=BorderStroke(1.dp,Color(0xFFFFD99C))) {
+                        Text("다른 사람의 NBTI 추측 검사",color=Color(0xFFFFE4B0))
+                    }
+                }
+            }
+        }
+    }
     }
 }
