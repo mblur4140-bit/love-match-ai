@@ -5,6 +5,8 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.realtime.decodeJoinsAs
 import io.github.jan.supabase.realtime.decodeLeavesAs
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +51,8 @@ internal class WorldLobbyRealtimeSession private constructor(
     private val client: io.github.jan.supabase.SupabaseClient,
     private val channel: io.github.jan.supabase.realtime.RealtimeChannel,
     private val localPlayerId: String,
-    private val sessionId: String
+    private val sessionId: String,
+    private val sessionScope: CoroutineScope
 ) {
     private val reducer = WorldMovementReducer()
     private val remote = linkedMapOf<String, WorldRemotePlayer>()
@@ -138,6 +141,7 @@ internal class WorldLobbyRealtimeSession private constructor(
     suspend fun close() {
         jobs.forEach { it.cancel() }
         jobs.clear()
+        sessionScope.cancel()
         runCatching { channel.untrack() }
         runCatching { client.realtime.removeChannel(channel) }
         remote.clear()
@@ -172,9 +176,10 @@ internal class WorldLobbyRealtimeSession private constructor(
                 isPrivate = true
                 presence { key = playerId }
             }
-            val session = WorldLobbyRealtimeSession(client, channel, playerId, assignment.sessionId)
+            val sessionScope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+            val session = WorldLobbyRealtimeSession(client, channel, playerId, assignment.sessionId, sessionScope)
 
-            session.jobs += kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            session.jobs += sessionScope.launch {
                 channel.presenceChangeFlow().collect { action ->
                     action.decodeJoinsAs<WorldPresenceState>().forEach(session::acceptPresence)
                     action.decodeLeavesAs<WorldPresenceState>().forEach { left ->
@@ -184,7 +189,7 @@ internal class WorldLobbyRealtimeSession private constructor(
                     }
                 }
             }
-            session.jobs += kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            session.jobs += sessionScope.launch {
                 channel.broadcastFlow<JsonObject>(event = "player_move").collect(session::acceptMovement)
             }
 
