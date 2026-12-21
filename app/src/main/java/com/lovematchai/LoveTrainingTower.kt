@@ -293,8 +293,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
-    var chatDraft by rememberSaveable(selectedMode,questionIndex) { mutableStateOf("") }
-    var chatDraftSent by rememberSaveable(selectedMode,questionIndex) { mutableStateOf(false) }
+    var chatDraft by rememberSaveable(selectedMode,selectedType,questionIndex) { mutableStateOf("") }
+    var chatDraftSent by rememberSaveable(selectedMode,selectedType,questionIndex) { mutableStateOf(false) }
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
     val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
     var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0)) }
@@ -1047,6 +1047,9 @@ internal fun LoveTrainingTowerExperienceScreen(
                             val personaLine = character.voice + " " + character.pace
                             val relationshipStageLine = "현재 관계 단계: $relationshipStage · 누적 호감도 $sessionAffinity"
                             val nextPrompt = when {
+                                selectedMode=="chat" && unsure -> "다음 메시지: 모르는 부분은 추측하지 말고, 상대가 편할 때 답할 수 있도록 여유를 주세요."
+                                selectedMode=="chat" -> "다음 메시지: 상대가 답하기 쉬운 열린 질문이나 공통 관심사를 하나 남겨보세요."
+                                selectedMode=="story" -> "다음 장면: 상대의 감정과 나의 경계를 함께 살피며 선택을 이어가 보세요."
                                 unsure -> "다음 대화: 상대에게 부담을 주지 않으면서 궁금한 점을 한 가지 질문해 보세요."
                                 selectedType.startsWith("E") -> "다음 대화: 상대의 이야기를 들은 뒤, 당신의 경험도 짧게 나눠보세요."
                                 else -> "다음 대화: 충분히 생각한 뒤, 상대가 편하게 답할 수 있는 질문을 건네보세요."
@@ -1076,8 +1079,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     }
                                     Text(relationshipStageLine,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(nextPrompt,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
-                                    Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                    Text(typeTip,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                    if(selectedMode=="talk") {
+                                        Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text(typeTip,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                    } else if(selectedMode=="chat") {
+                                        Text("LOVE TALK 메시지 점검",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text("상대가 답할 여유를 남겼는지, 내 의도가 짧고 분명하게 전달됐는지 돌아보세요.",color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                    } else {
+                                        Text("상황극 되돌아보기",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text("한 번의 선택으로 관계가 결정되지는 않아요. 다음 장면에서 대화와 행동으로 조율할 수 있어요.",color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                    }
                                     Text(rewardMessage.orEmpty(),color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                             }
