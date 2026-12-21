@@ -128,7 +128,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         Text("마음의 온도",color=Color(0xFFFFE5B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
                         Spacer(Modifier.width(8.dp))
                         LinearProgressIndicator(progress={progress.romanceAffinity.coerceIn(0,100)/100f},modifier=Modifier.weight(1f).height(6.dp),color=Color(0xFFFF91AD),trackColor=Color(0xFF596174))
-                        Text(" ${progress.romanceAffinity}",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text(" ${progress.romanceAffinity}/100",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                     Text("오늘의 데이트 장소를 골라보세요",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
@@ -175,6 +175,20 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         }
                     }
                 }
+                Divider(color=Color(0xFF766783))
+                Text("✨ 호감도 특별 장면",color=Color(0xFFFFE5B5),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                listOf(20 to "첫 번째 마음의 약속",40 to "둘만의 비밀 장소",60 to "별빛 아래 특별한 고백",80 to "영원히 기억할 기념일").forEach { (required,title) ->
+                    val opened=progress.romanceAffinity>=required
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text(if(opened)"🌟" else "🔒",fontSize=15.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text(title,color=if(opened)Color(0xFFFFE5B5) else Color(0xFFADB9C0),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Text("호감도 " + required + " 달성 · " + if(opened) "해금 완료" else "현재 " + progress.romanceAffinity + "/" + required,color=Color(0xFFD5E0E8),fontSize=9.sp)
+                        }
+                        if(opened) Text("+30 XP 획득",color=Color(0xFFBFE3C0),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                    }
+                }
+                Text("특별 장면은 호감도 기준을 처음 달성할 때 열리고, 보너스 경험치는 한 번만 지급돼요.",color=Color(0xFFD5E0E8),fontSize=9.sp)
             }
         }
         if(q!=null)item {
@@ -226,10 +240,13 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     val oldAttributeLevel=(before.attributePoints[q.attribute]?:0)+1
                     val healthDamage=if(answer in q.healthRiskOptions && answer!=q.unsureOption)1 else 0
                     progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,q.thoughtfulOption>=0 && answer==q.thoughtfulOption,answer!=q.unsureOption,answer,healthDamage,storyBonusXp,affinityGain)
+                    val actualGainedXp=progress.totalXp-before.totalXp
+                    val milestoneReward=actualGainedXp-gainedXp
                     val newCharacterLevel=progress.totalXp/300+1
                     val newAttributeLevel=(progress.attributePoints[q.attribute]?:0)+1
                     rewardNotice=buildString {
                         append("퀘스트 보상 +$gainedXp XP")
+                        if(milestoneReward>0) append("\n🌟 호감도 특별 장면 해금 보너스 +$milestoneReward XP")
                         if(affinityGain>0) append("\n💗 스토리 호감도 +$affinityGain · 성장 보너스 +$storyBonusXp XP")
                         if(healthDamage>0) append("\\n💔 위험한 선택으로 HP 1 감소 · 현재 ${progress.hp}/3")
                         else append("\\n♥ HP 피해 없음")
