@@ -964,10 +964,10 @@ private fun HomeScreen(
 
             // Full-scene landmarks are placed directly in the world.
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                WorldPortal("🕯️","마음의 동굴","상대의 마음을 탐험",Modifier.align(Alignment.CenterStart).padding(start=2.dp,top=20.dp),Color(0xFF9FC5DB)) { selectedWorldPlace="cave" }
-                WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
-                WorldPortal("🔮","마음의 연구소","나를 발견하는 탑",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
-                WorldPortal("🏛️","기억의 보물창고","모험의 기록 보관소",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
+                WorldPortal("🕯️","마음의 동굴","상대의 성향과 숨은 마음을 살펴보는 탐험",Modifier.align(Alignment.CenterStart).padding(start=2.dp,top=20.dp),Color(0xFF9FC5DB)) { selectedWorldPlace="cave" }
+                WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
+                WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
+                WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
                 Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
                     Text("길을 따라 포털과 동굴을 찾아보세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
                 }
@@ -1062,16 +1062,23 @@ private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
 
 @Composable
 private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,onClick:()->Unit) {
-    Column(modifier.widthIn(min=104.dp,max=132.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-        Box(Modifier.size(if(special) 76.dp else 66.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.45f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.8f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
-            Box(Modifier.size(if(special) 55.dp else 47.dp).background(Color(0xAA172A30),RoundedCornerShape(24.dp)).border(2.dp,tint.copy(alpha=.9f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
+    Column(modifier.widthIn(min=132.dp,max=154.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(if(special) 76.dp else 66.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
+            Box(Modifier.size(if(special) 55.dp else 47.dp).background(Color(0xAA172A30),RoundedCornerShape(24.dp)).border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
                 Text(symbol,fontSize=if(special) 31.sp else 26.sp)
             }
         }
-        Surface(color=if(special) Color(0xE65B304C) else Color(0xD923302F),shape=RoundedCornerShape(10.dp),border=BorderStroke(1.dp,tint.copy(alpha=.75f))) {
-            Column(Modifier.padding(horizontal=8.dp,vertical=5.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+        // Always-visible speech-bubble description: no tap required to understand the destination.
+        Surface(
+            color=if(special) Color(0xF05B304C) else Color(0xEE202F30),
+            shape=RoundedCornerShape(topStart=12.dp,topEnd=12.dp,bottomStart=12.dp,bottomEnd=12.dp),
+            border=BorderStroke(1.dp,tint.copy(alpha=.9f)),
+            shadowElevation=7.dp
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal=9.dp,vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Text(title,color=Color(0xFFFFF0CF),fontSize=10.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFE1E5D9),fontSize=8.sp,maxLines=1)
+                Text(subtitle,color=Color(0xFFF0E8E0),fontSize=8.sp,lineHeight=11.sp,textAlign=TextAlign.Center,maxLines=3)
+                Text("탭하여 자세히 보기  ›",color=tint,fontSize=7.sp,fontWeight=FontWeight.Bold)
             }
         }
     }
