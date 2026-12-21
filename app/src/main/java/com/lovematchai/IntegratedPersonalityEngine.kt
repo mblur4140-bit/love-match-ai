@@ -69,7 +69,8 @@ data class IntegratedPersonalityReport(
     val discoveryCandidates: List<String> = emptyList(),
     val dataReadinessLabel: String = "초기 참고 단계",
     val innerMindIndicator: InnerMindAuxiliaryIndicator? = null,
-    val innerMindCrossReferences: List<String> = emptyList()
+    val innerMindCrossReferences: List<String> = emptyList(),
+    val behavioralPsychology: BehavioralPsychologyReport? = null
 )
 
 /**
@@ -228,6 +229,7 @@ object IntegratedPersonalityEngine {
             discoveryCandidates = (stablePatterns + contextualPatterns).map { "${it.title}: ${it.interpretation}" },
             innerMindIndicator = innerMindIndicator,
             innerMindCrossReferences = innerMindCrossReferences,
+            behavioralPsychology = BehavioralPsychologyReportEngine.analyze(coreDna, innerMindAnswers, uniqueProfiles, IntegratedPersonalityReport(coreEvidence, anchors, uniqueProfiles.size, dynamics, hypotheses, "", stablePatterns, contextualPatterns)),
             dataReadinessLabel = when {
                 uniqueProfiles.size < 2 -> "관계별 비교 자료 부족"
                 dynamics.isEmpty() && stablePatterns.isEmpty() -> "비교 가능한 관계별 응답 부족"
