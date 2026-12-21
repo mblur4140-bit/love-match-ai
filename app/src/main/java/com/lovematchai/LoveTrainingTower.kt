@@ -44,6 +44,12 @@ private data class LoveTrainingCharacter(
     val pace:String
 )
 
+internal fun loveTrainingPartnerGender(playerGender: String): String =
+    if (playerGender.equals("female", ignoreCase = true)) "male" else "female"
+
+internal fun loveTrainingPartnerAvatar(playerGender: String): String =
+    if (loveTrainingPartnerGender(playerGender) == "male") "👨🏻" else "👩🏻"
+
 private fun loveTrainingCharacter(type:String):LoveTrainingCharacter {
     val profile=when(type) {
         "ENFP" -> listOf("하린","반짝이는 아이디어 메이커","🌷","밝고 다정하게 이야기를 넓혀 가요.","새로운 경험을 함께하며 가까워져요.")
@@ -225,7 +231,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Text("‹ 월드맵",color=Color(0xFFFFE5F0),fontWeight=FontWeight.Bold)
                 }
                 Spacer(Modifier.weight(1f))
-                Text("LOVE TRAINING TOWER",color=Color(0xFFE8C5FA),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Text("LOVE TRADING TOWER",color=Color(0xFFE8C5FA),fontSize=10.sp,fontWeight=FontWeight.Black)
             }
             Card(
                 colors=CardDefaults.cardColors(containerColor=Color(0xE64A315B)),
@@ -234,7 +240,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             ) {
                 Column(Modifier.fillMaxWidth().padding(17.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
                     Text("🗼",fontSize=43.sp)
-                    Text("사랑의 훈련탑",color=Color(0xFFFFF0FF),fontSize=23.sp,fontWeight=FontWeight.Black)
+                    Text("러브트레이딩",color=Color(0xFFFFF0FF),fontSize=23.sp,fontWeight=FontWeight.Black)
                     Text("이해하고, 대화하고, 함께 성장하는 연애 연습",color=Color(0xFFEAD8F0),fontSize=11.sp,textAlign=TextAlign.Center)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
                         Column(horizontalAlignment=Alignment.CenterHorizontally) {
@@ -446,7 +452,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                             Text("♥",color=Color(0xFFFFD99C),fontSize=20.sp)
                                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                                 Box(Modifier.size(58.dp).background(Color(0x66FFF0D5),RoundedCornerShape(29.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(29.dp)),contentAlignment=Alignment.Center) {
-                                                    Text(if(playerAppearance.avatarGender=="female") "👨🏻" else "👩🏻",fontSize=37.sp)
+                                                    Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=37.sp)
                                                 }
                                                 Text(character.name,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
                                             }
@@ -561,7 +567,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                 Text("♥",color=Color(0xFFFFD99C),fontSize=23.sp)
                                                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                                     Box(Modifier.size(66.dp).background(Color(0x66FFF0D5),RoundedCornerShape(33.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(33.dp)),contentAlignment=Alignment.Center) {
-                                                        Text(if(playerAppearance.avatarGender=="female") "👨🏻" else "👩🏻",fontSize=42.sp)
+                                                        Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=42.sp)
                                                     }
                                                     Text(character.name,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold)
                                                 }
