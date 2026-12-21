@@ -9,13 +9,6 @@ alter table public.professional_report_unlocks
   add constraint professional_report_unlocks_report_scope_check
   check (report_scope in ('core','romantic','friendship','workplace','family'));
 
-alter table public.professional_report_unlocks
-  drop constraint if exists professional_report_unlocks_report_scope_check;
-
-alter table public.professional_report_unlocks
-  add constraint professional_report_unlocks_report_scope_check
-  check (report_scope in ('core','romantic','friendship','workplace','family'));
-
 create or replace function public.grant_professional_report_unlock(
   p_user_id uuid,
   p_report_key text,
@@ -54,7 +47,10 @@ begin
     from public.professional_report_unlocks
    where ad_transaction_id = p_ad_transaction_id;
   if found then
-    if v_existing.user_id <> p_user_id or v_existing.report_key <> p_report_key then
+    if v_existing.user_id <> p_user_id
+       or v_existing.report_key <> p_report_key
+       or v_existing.report_scope <> p_relationship_context
+       or v_existing.report_version <> p_report_version then
       raise exception 'ad_transaction_already_used';
     end if;
     return true;
