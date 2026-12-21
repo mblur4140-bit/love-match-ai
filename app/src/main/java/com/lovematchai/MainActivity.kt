@@ -2694,13 +2694,17 @@ private fun CompatibilityScreen(
                         rightLabel = q.rightLabel,
                         onSelect = {
                             val previous = answers[q.id]
-                            val startedAt = responseStartTimes[q.id] ?: questionShownAt
-                            responseTiming[q.id] = ResponseTimingObservation(
-                                questionId = q.id,
-                                category = q.axis,
-                                elapsedMillis = (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L),
-                                answerChanged = previous != null && previous != it
-                            )
+                            val firstResponse = responseTiming[q.id]
+                            if (firstResponse == null) {
+                                val startedAt = responseStartTimes[q.id] ?: questionShownAt
+                                responseTiming[q.id] = ResponseTimingObservation(
+                                    questionId = q.id,
+                                    category = q.axis,
+                                    elapsedMillis = (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L)
+                                )
+                            } else if (previous != it) {
+                                responseTiming[q.id] = firstResponse.copy(answerChanged = true)
+                            }
                             answers[q.id] = it
                             showResult = false
                         }
