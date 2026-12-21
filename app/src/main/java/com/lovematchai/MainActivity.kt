@@ -887,8 +887,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
             }
         }
     }
-}
     }
+}
 
 @Composable
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
