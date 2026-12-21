@@ -2089,6 +2089,49 @@ private fun CompatibilityScreen(
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         item { RelationshipNetworkPanel(connection, selfReport, contextCompatibility, relationshipContext) }
+        if (relationshipContext == RelationshipContext.ROMANTIC) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(26.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF30264D)),
+                    border = BorderStroke(1.dp, Color(0xFFD8B5E8))
+                ) {
+                    Box(Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(19.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("✧", color = Color(0xFFFFD98D), fontSize = 25.sp)
+                                Spacer(Modifier.width(8.dp))
+                                Text("ROMANCE CONSTELLATION", color = Color(0xFFFFDDA8), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+                            }
+                            Text("궁합의 별자리", color = Color(0xFFFFF1F7), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(
+                                "두 사람의 별을 이어 마음의 지도를 그려보세요.",
+                                color = Color(0xFFE6D9F0), fontSize = 13.sp, lineHeight = 20.sp
+                            )
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                listOf("💗 애정 표현", "☾ 소통 방식", "✦ 갈등 조율").forEach { label ->
+                                    Surface(color = Color(0xFF514267), shape = RoundedCornerShape(50.dp)) {
+                                        Text(label, Modifier.padding(horizontal = 9.dp, vertical = 7.dp), color = Color(0xFFFFEAF3), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                            }
+                            Text(
+                                if (selfReport == null) "먼저 나의 LOVE DNA를 완성하면 두 사람의 관계를 더 자세히 살펴볼 수 있어요."
+                                else if (partnerLoveReport == null) "나의 LOVE DNA가 준비됐어요. 아래에서 상대방의 응답을 입력하면 별자리 궁합 리포트가 열립니다."
+                                else "두 사람의 응답을 바탕으로 공통점과 서로 조율할 부분을 별자리처럼 연결해 보여드려요.",
+                                color = Color(0xFFE8DFF0), fontSize = 12.sp, lineHeight = 19.sp
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("✧ 서로의 차이는 관계를 배우는 또 하나의 별빛이에요.", color = Color(0xFFFFDDA8), fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                            }
+                        }
+                    }
+                }
+            }
+        }
         item {
             LoveScreenHeading(
                 "MY RELATIONSHIP NETWORK",
@@ -2516,7 +2559,10 @@ private fun CompatibilityScreen(
                 item {
                     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F3FC))) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(appText("관계 유형별 성향 비교"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                            Text(
+                                appText(if (relationshipContext == RelationshipContext.ROMANTIC) "✧ 별자리로 읽는 두 사람의 관계" else "관계 유형별 성향 비교"),
+                                color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp
+                            )
                             Text(appText("같은 두 사람도 연인·친구·직장·가족 관계에서는 중요하게 보는 성향이 달라질 수 있어요."), color = LoveUi.Muted, fontSize = 13.sp, lineHeight = 21.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 RelationshipContext.values().forEach { context ->
@@ -2529,7 +2575,10 @@ private fun CompatibilityScreen(
                             }
                             contextCompatibility?.let { report ->
                                 Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(appText("관계 성향 조율 지수 · ${report.context.label}"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(
+                                    appText(if (report.context == RelationshipContext.ROMANTIC) "두 사람의 별자리 조율 지수" else "관계 성향 조율 지수 · ${report.context.label}"),
+                                    color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp
+                                )
                                 LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
                                 Text(appText("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}"), color = LoveUi.MutedStrong, fontSize = 14.sp)
                                 Text(appText(report.summary), color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
