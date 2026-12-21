@@ -410,10 +410,29 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 else -> character.name+": 반가워요. 서두르지 말고 서로의 이야기를 나눠봐요."
                             }
                             episodeReply=reply
-                            val episodeMemoryKey="episode_memory_"+accessToken.hashCode()+"_"+selectedType+"_"+if(sessionAffinity>=10) "promise" else if(sessionAffinity>=6) "understanding" else if(sessionAffinity>=2) "spark" else "first_meet"
+                            val episodeStageId=when {
+                                sessionAffinity>=10 -> "promise"
+                                sessionAffinity>=6 -> "understanding"
+                                sessionAffinity>=2 -> "spark"
+                                else -> "first_meet"
+                            }
+                            val episodeRewardKey="episode_reward_"+accessToken.hashCode()+"_"+selectedType+"_"+episodeStageId
+                            val firstClear=!affinityPrefs.getBoolean(episodeRewardKey,false)
+                            if(firstClear) {
+                                sessionAffinity+=1
+                                affinityPrefs.edit().putInt(affinityKey,sessionAffinity).putBoolean(episodeRewardKey,true).apply()
+                            }
+                            val episodeMemoryKey="episode_memory_"+accessToken.hashCode()+"_"+selectedType+"_"+episodeStageId
                             if(!affinityPrefs.getBoolean(episodeMemoryKey,false)) {
                                 val date=java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())
-                                val memory=date+" · 관계 스토리\n"+unlockedEpisodes.last()+"\n나의 선택: "+choice+"\n"+reply
+                                val stageTitle=when(episodeStageId) {
+                                    "promise" -> "별빛 아래 우리만의 약속"
+                                    "understanding" -> "달빛 정원의 진심"
+                                    "spark" -> "카페 창가의 작은 설렘"
+                                    else -> "처음 마주한 별빛 광장"
+                                }
+                                val rewardLine=if(firstClear) "\n관계 성장 보너스: 호감도 +1" else ""
+                                val memory=date+" · 관계 스토리\n"+stageTitle+"\n나의 선택: "+choice+"\n"+reply+rewardLine
                                 val updatedMemories=(dateMemories+memory).takeLast(20)
                                 dateMemories=updatedMemories
                                 val album=org.json.JSONArray()
