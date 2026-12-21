@@ -10,6 +10,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,6 +88,23 @@ internal fun LoveTrainingTowerExperienceScreen(
     val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
     var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0)) }
     val character=loveTrainingCharacter(selectedType)
+    val avatarScale by animateFloatAsState(
+        targetValue=if(showFeedback) 1.12f else 1f,
+        animationSpec=spring(dampingRatio=0.48f,stiffness=360f),
+        label="training-character-reaction"
+    )
+    val reaction=when {
+        !showFeedback -> "😊"
+        selectedAnswer==quest?.thoughtfulOption -> "🥰"
+        quest?.let { selectedAnswer==it.unsureOption || it.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요") }==true -> "🙂"
+        else -> "🤔"
+    }
+    val unlockedEpisodes=when {
+        sessionAffinity>=10 -> listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기","함께 만드는 약속")
+        sessionAffinity>=6 -> listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기")
+        sessionAffinity>=2 -> listOf("첫 번째 설렘","마음이 통하는 순간")
+        else -> listOf("첫 번째 설렘")
+    }
     val relationshipStage = when {
         sessionAffinity >= 10 -> "마음이 통하는 사이"
         sessionAffinity >= 6 -> "서로 알아가는 사이"
@@ -186,7 +206,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC3D344F)),border=BorderStroke(1.dp,Color(0xFFE4B9F3)),shape=RoundedCornerShape(18.dp)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text(character.avatar,fontSize=42.sp)
+                    Text(character.avatar,fontSize=42.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         Text("오늘의 훈련 상대 · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                         Text(character.name+" · "+character.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
@@ -194,6 +214,27 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text(character.pace,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
                         Text("관계 단계: "+relationshipStage+"  ·  호감도 "+sessionAffinity,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
+                    Text(reaction,fontSize=25.sp)
+                }
+            }
+            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9F86B7))) {
+                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    Text("함께 열어가는 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    unlockedEpisodes.forEachIndexed { index,episode ->
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Text("✦",color=Color(0xFFFFD995),fontSize=13.sp)
+                            Text("EP.${index+1}  $episode",color=Color.White,fontSize=10.sp)
+                            Spacer(Modifier.weight(1f))
+                            Text("열림",color=Color(0xFFBCE4CF),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        }
+                    }
+                    val nextEpisode=when {
+                        sessionAffinity<2 -> "EP.2 마음이 통하는 순간 · 호감도 2 필요"
+                        sessionAffinity<6 -> "EP.3 서로의 다름 이해하기 · 호감도 6 필요"
+                        sessionAffinity<10 -> "EP.4 함께 만드는 약속 · 호감도 10 필요"
+                        else -> "모든 에피소드를 열었어요!"
+                    }
+                    Text(nextEpisode,color=Color(0xFFE4D5EA),fontSize=9.sp)
                 }
             }
             Text("② 훈련실 선택",color=Color(0xFFFFF0D2),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
@@ -246,7 +287,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                         LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                            Text(character.avatar,fontSize=23.sp)
+                            Text(character.avatar,fontSize=27.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
                             Column {
                                 Text(character.name+" · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 Text(character.title,color=Color(0xFFEAD8F0),fontSize=9.sp)
@@ -315,7 +356,10 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                     Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(personaLine,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
-                                    Text(character.name+": "+counterpartReply.substringAfter("상대: "),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                                        Text(reaction,fontSize=19.sp)
+                                        Text(character.name+": "+counterpartReply.substringAfter("상대: "),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    }
                                     Text(relationshipStageLine,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(nextPrompt,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
