@@ -93,12 +93,31 @@ Expected RPC interface:
 
 The allocation RPC must derive the member from `auth.uid()` and validate party membership server-side. `p_party_id` is only a party reference, never a user ID list. The client rejects responses unless capacity is exactly 30, the lobby ID is nonblank, and member_count is between 1 and 30.
 
+
+## Atomic allocator SQL review draft
+
+A non-deployable SQL review artifact is stored at `supabase/drafts/world_lobby_30_seat_allocation.sql`. It is deliberately outside the migrations directory so it cannot be mistaken for an applied migration.
+
+Design details:
+- A transaction-scoped advisory lock serializes allocation requests for the global region. Seat counting and insertion happen while that lock is held.
+- The membership table has one row per authenticated user, preventing duplicate active memberships.
+- Expired leases are reclaimed during allocation; the heartbeat extends a 90-second lease and release removes only the caller's membership.
+- Allocation is idempotent for a user with an unexpired lease.
+- The allocator returns the exact RPC shape expected by `WorldLobbyApi.kt`.
+- Party IDs are rejected until a trusted server-side party membership model is implemented. The client cannot use an arbitrary party ID to reserve seats.
+- A private Realtime authorization helper is drafted, but the final `realtime.messages` policies still require review against the project's existing policy set and Realtime private-channel settings.
+
+Important project-specific safeguard: the production project already uses the `private` schema for other services. The draft does not revoke schema-wide privileges or alter existing tables/functions; it only revokes direct access to the two new lobby tables.
+
+This SQL has not been executed. The production database has not been modified. It still requires CLI-generated migration packaging, SQL review, Supabase advisors, and a concurrency test before deployment.
+
 ## Current implementation status
 
 - Added `WorldLobbyContract.kt`: 30-seat constants, lobby-count calculation, movement payload validation, sequence reduction, and a 10 Hz client rate gate.
 - Added `WorldLobbyContractTest.kt` cases for 30/31/60/150/300/500 scaling, movement validation, stale packets, rate limiting, and assignment-capacity validation.
 - Added `WorldRealtimeClient.kt` as an isolated Realtime client factory using the current access token; token refresh integration is still pending.
 - Added `WorldLobbyApi.kt` as a prepared RPC adapter for allocate/heartbeat/release. It is not called by the live UI because the matching server RPCs do not exist yet.
+- Added a non-deployable atomic allocator SQL draft under `supabase/drafts/`; it serializes per-region allocations with a transaction advisory lock and rejects unverified party IDs.
 - No production schema, RPC, Realtime policy, or production Android UI behavior has been changed.
 - No Supabase development branch or additional paid compute resource has been created.
 
