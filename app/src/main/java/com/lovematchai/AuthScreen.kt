@@ -648,9 +648,6 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                     detail.contains("email_not_confirmed", ignoreCase = true))) {
                                     message = appText("이메일 인증이 아직 완료되지 않았습니다. 인증 메일을 확인하거나 아래에서 다시 보내 주세요.")
                                 } else {
-                                    if (mode == "signup" && (detail.contains("already registered", ignoreCase = true) ||
-                                        detail.contains("already been registered", ignoreCase = true))) {
-                                    }
                                     message = appText(detail)
                                 }
                             } finally {
