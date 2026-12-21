@@ -3854,6 +3854,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var profileMemoryBadgeIcon by remember { mutableStateOf("") }
     var profileMemoryBadgeName by remember { mutableStateOf("") }
     var profileEquippedTitle by remember { mutableStateOf("") }
+    var showGrowthBadgePublic by rememberSaveable { mutableStateOf(false) }
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
@@ -3959,19 +3960,40 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 photoUri = photoUri,
                 avatarGender = avatarGender,
                 avatarStyle = avatarStyle,
+                growthBadgeIcon = profileMemoryBadgeIcon,
+                growthBadgeName = profileMemoryBadgeName,
+                equippedCharacterTitle = profileEquippedTitle,
+                showGrowthBadgePublic = showGrowthBadgePublic,
                 context = context,
-                onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedSeekingRomantic, savedGender, savedStyle ->
+                onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedSeekingRomantic, savedGender, savedStyle, savedShowGrowthBadgePublic ->
                     displayName = name
                     introduction = intro
                     selectedInterests = interests
                     avatarGender = if (savedGender == "male") "male" else "female"
                     avatarStyle = savedStyle.coerceIn(0, 7)
+                    showGrowthBadgePublic = savedShowGrowthBadgePublic
                     profileVisibility = visibility
                     onMinimumMatchChange(threshold)
                     onReceiveMessagesChange(allowMessages)
                     onSeekingRomanticChange(savedSeekingRomantic)
                 }
             )
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = showGrowthBadgePublic,
+                    onCheckedChange = { showGrowthBadgePublic = it }
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("성장 배지와 장착 칭호 공개", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "선택하면 내 프로필을 볼 수 있는 회원에게만 표시돼요. 기본은 비공개이며, 서버에 저장하기를 눌러야 적용됩니다.",
+                        fontSize = 10.sp, color = LoveUi.MutedSoft
+                    )
+                }
+            }
             CloudReferralCard(connection)
             if (AppFeatureFlags.romanticDiscoveryAvailable) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4F7))) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
