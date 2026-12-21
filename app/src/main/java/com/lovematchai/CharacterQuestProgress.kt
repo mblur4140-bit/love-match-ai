@@ -19,6 +19,7 @@ internal object CharacterQuestProgressStore {
     private const val HP_RECOVERY_INTERVAL_MS = 30L * 60L * 1000L
     private const val HP_RECOVERY_KEY = "hpRecoveryAt"
 
+    @Synchronized
     fun load(context:Context,token:String):Progress {
         val k=key(token)?:return Progress(0,emptySet(),emptyMap(),emptyMap())
         val prefs=context.getSharedPreferences("love_match_rpg",Context.MODE_PRIVATE)
@@ -48,6 +49,8 @@ internal object CharacterQuestProgressStore {
             Progress(j.optInt("xp").coerceAtLeast(0),ids,map("attrs"),map("realms"),map("answers"),hp,remaining,j.optInt("romanceAffinity").coerceIn(0,100),(0 until (j.optJSONArray("romanceMilestones")?.length() ?: 0)).mapNotNull { i -> j.optJSONArray("romanceMilestones")?.optInt(i) }.toSet())
         }.getOrDefault(Progress(0,emptySet(),emptyMap(),emptyMap()))
     }
+    // Serialize read-modify-write so rapid or concurrent completion callbacks cannot award twice.
+    @Synchronized
     fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true,selectedAnswer:Int=-1,healthDamage:Int=0,storyBonusXp:Int=0,affinityGain:Int=0):Progress {
         val k=key(token)?:return load(context,token); val old=load(context,token)
         if(quest in old.completedQuestIds)return old
