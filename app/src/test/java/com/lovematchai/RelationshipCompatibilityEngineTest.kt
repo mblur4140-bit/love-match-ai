@@ -51,6 +51,7 @@ class RelationshipCompatibilityEngineTest {
         assertTrue(report.observedCoveragePercent < 100)
         assertTrue(report.confidenceLabel.isNotBlank())
         assertTrue(report.summary.contains("초기 참고값"))
+        assertEquals(0, report.alignmentIndex)
         assertTrue(report.alignmentIndex in 0..100)
     }
 }
