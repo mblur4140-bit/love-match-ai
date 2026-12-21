@@ -1115,9 +1115,10 @@ private fun HomeScreen(
         }
     }
     LaunchedEffect(
-        connection.accessToken, sharedNickname,
+        BuildConfig.WORLD_REALTIME_ENABLED, connection.accessToken, sharedNickname,
         sharedAppearance.avatarGender, sharedAppearance.avatarStyle
     ) {
+        if (!BuildConfig.WORLD_REALTIME_ENABLED) return@LaunchedEffect
         val playerId = worldPlayerIdFromAccessToken(connection.accessToken)
         if (playerId.isBlank()) return@LaunchedEffect
         while (true) {
