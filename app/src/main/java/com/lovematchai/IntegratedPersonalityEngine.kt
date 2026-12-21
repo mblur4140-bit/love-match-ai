@@ -170,8 +170,8 @@ object IntegratedPersonalityEngine {
                 explanation = "응답이 완료되었더라도 차원별 반복 관찰 문항이 아직 적습니다. 현재 결과는 잠정적인 자기이해 자료로 보는 것이 적절합니다."
             }
             medianObserved >= 3 && observedDimensions >= 12 -> {
-                label = "반복 문항 근거 확보"
-                explanation = "여러 차원에서 반복 문항 응답이 확보되어 단일 질문보다 풍부한 단서를 제공합니다. 다만 이것만으로 심리측정학적 신뢰도가 검증된 것은 아닙니다."
+                label = "다각도 응답 근거 확보"
+                explanation = "여러 차원에서 서로 다른 세부 측면에 대한 응답이 확보되어 단일 질문보다 풍부한 단서를 제공합니다. 다만 이것만으로 심리측정학적 신뢰도가 검증된 것은 아닙니다."
             }
             else -> {
                 label = "중간 참고 단계"
