@@ -172,9 +172,9 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     val unlocked=index==0 || romanceEpisodes[index-1].third.all { it in progress.completedQuestIds }
                     Surface(
                         Modifier.fillMaxWidth().clickable(enabled=unlocked) { selectedEpisode=index },
-                        color=if(selectedEpisode==index)Color(0xFF66516D) else LoveUi.RoseDark,
+                        color=if(selectedEpisode==index)LoveUi.RoseDark else LoveUi.RoseDark,
                         shape=RoundedCornerShape(15.dp),
-                        border=BorderStroke(1.dp,if(!unlocked)Color(0xFF66727A) else if(selectedEpisode==index)Color(0xFFF0D39C) else Color(0xFF9C8298))
+                        border=BorderStroke(1.dp,if(!unlocked)Color(0xFF66727A) else if(selectedEpisode==index)Color(0xFFF0D39C) else LoveUi.LavenderAccent)
                     ) {
                         Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -193,7 +193,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         }
                     }
                 }
-                Divider(color=Color(0xFF766783))
+                Divider(color=LoveUi.Outline)
                 Text("✨ 호감도 특별 장면",color=Color(0xFFF4E5C6),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                 listOf(20 to "첫 번째 마음의 약속",40 to "둘만의 비밀 장소",60 to "별빛 아래 특별한 고백",80 to "영원히 기억할 기념일").forEach { (required,title) ->
                     val opened=progress.romanceAffinity>=required
