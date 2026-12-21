@@ -4013,9 +4013,9 @@ private fun ReportInventoryScreen(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("✦  소중한 두루마리", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFFFFE8C8)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text("✦  소중한 두루마리", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFFFFE8C8), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
-            Text("터치하여 선택", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.InkMuted else Color(0xFFD8CEE5)), fontSize = 10.sp)
+            Text("터치하여 선택", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
         }
         if (reports.isEmpty()) {
             Card(
