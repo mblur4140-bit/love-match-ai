@@ -580,23 +580,38 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9F86B7))) {
-                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Text("함께 열어가는 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                    unlockedEpisodes.forEachIndexed { index,episode ->
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Text("✦",color=Color(0xFFFFD995),fontSize=13.sp)
-                            Text("EP.${index+1}  $episode",color=Color.White,fontSize=10.sp)
-                            Spacer(Modifier.weight(1f))
-                            Text("열림",color=Color(0xFFBCE4CF),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                        Text("함께 열어가는 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("♥ $sessionAffinity / 10",color=Color(0xFFFFD995),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                    }
+                    val episodeNames=listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기","함께 만드는 약속")
+                    val episodeThresholds=listOf(0,2,6,10)
+                    episodeNames.forEachIndexed { index,episode ->
+                        val isUnlocked=sessionAffinity>=episodeThresholds[index]
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .background(if(isUnlocked) Color(0x554D665D) else Color(0x44302D40),RoundedCornerShape(10.dp))
+                                .padding(horizontal=9.dp,vertical=8.dp),
+                            verticalAlignment=Alignment.CenterVertically,
+                            horizontalArrangement=Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(if(isUnlocked) "✦" else "🔒",color=if(isUnlocked) Color(0xFFFFD995) else Color(0xFFB7AFC0),fontSize=13.sp)
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                Text("EP.${index+1}  $episode",color=if(isUnlocked) Color.White else Color(0xFFB7AFC0),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text(if(isUnlocked) "이야기를 이어갈 수 있어요" else "호감도 ${episodeThresholds[index]} 달성 시 열려요",color=if(isUnlocked) Color(0xFFBCE4CF) else Color(0xFFB7AFC0),fontSize=8.sp)
+                            }
+                            Text(if(isUnlocked) "OPEN" else "LOCKED",color=if(isUnlocked) Color(0xFFBCE4CF) else Color(0xFFB7AFC0),fontSize=8.sp,fontWeight=FontWeight.Black)
                         }
                     }
-                    val nextEpisode=when {
-                        sessionAffinity<2 -> "EP.2 마음이 통하는 순간 · 호감도 2 필요"
-                        sessionAffinity<6 -> "EP.3 서로의 다름 이해하기 · 호감도 6 필요"
-                        sessionAffinity<10 -> "EP.4 함께 만드는 약속 · 호감도 10 필요"
-                        else -> "모든 에피소드를 열었어요!"
+                    val nextIndex=episodeThresholds.indexOfFirst { sessionAffinity<it }
+                    if(nextIndex>=0) {
+                        val nextThreshold=episodeThresholds[nextIndex]
+                        Text("다음 해금까지 호감도 ${(nextThreshold-sessionAffinity).coerceAtLeast(0)} 남았어요 · ${episodeNames[nextIndex]}",color=Color(0xFFE4D5EA),fontSize=9.sp)
+                        LinearProgressIndicator(progress={sessionAffinity.toFloat()/nextThreshold.toFloat()},modifier=Modifier.fillMaxWidth().height(6.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
+                    } else {
+                        Text("모든 에피소드를 열었어요! 두 사람의 이야기가 완성됐어요.",color=Color(0xFFBCE4CF),fontSize=9.sp,fontWeight=FontWeight.Bold)
                     }
-                    Text(nextEpisode,color=Color(0xFFE4D5EA),fontSize=9.sp)
                 }
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
