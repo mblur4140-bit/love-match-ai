@@ -42,7 +42,30 @@ class RelationshipCompatibilityEngineTest {
         assertEquals(0, report.alignmentIndex)
         assertTrue(report.strongestAlignment.isEmpty())
         assertTrue(report.areasToDiscuss.isEmpty())
-        assertTrue(report.summary.contains("최소 기준"))
+        assertTrue(report.summary.contains("분석 기준"))
+    }
+
+    @Test
+    fun narrowCoverageDoesNotPublishAnOverallIndexEvenWhenSomeDimensionsHaveTwoFacets() {
+        val sparseQuestions = LoveDnaEngine.questionsForDepth(2)
+            .groupBy { it.dimensionId }
+            .values.flatMap { it.take(2) }
+        val first = LoveDnaEngine.buildReport(
+            2, sparseQuestions.map { LoveAnswer(it.id, 2) }, sparseQuestions
+        )
+        val second = LoveDnaEngine.buildReport(
+            2, sparseQuestions.map { LoveAnswer(it.id, 4) }, sparseQuestions
+        )
+
+        val report = RelationshipCompatibilityEngine.analyze(
+            first, second, RelationshipContext.ROMANTIC
+        )
+
+        assertTrue(report.observedCoveragePercent < 35)
+        assertEquals(0, report.alignmentIndex)
+        assertTrue(report.strongestAlignment.isEmpty())
+        assertTrue(report.areasToDiscuss.isEmpty())
+        assertTrue(report.confidenceLabel.contains("종합 지수 미산출"))
     }
 
     @Test
