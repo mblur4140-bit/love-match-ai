@@ -976,6 +976,29 @@ private fun HomeScreen(
     var sharedEquippedTitle by remember { mutableStateOf("") }
     var sharedMemoryBadgeIcon by remember { mutableStateOf("") }
     var sharedMemoryBadgeName by remember { mutableStateOf("") }
+    val worldBadgeTier = when (sharedMemoryBadgeName) {
+        "첫 설렘" -> 1
+        "추억 수집가" -> 2
+        "마음 기록가" -> 3
+        "사랑 이야기 작가" -> 4
+        "추억 앨범 마스터" -> 5
+        else -> 0
+    }
+    val worldBadgeGlow = when (worldBadgeTier) {
+        1 -> Color(0xFF9BCB9E)
+        2 -> Color(0xFF91C9D8)
+        3 -> Color(0xFFE7A8C8)
+        4 -> Color(0xFFE7A96F)
+        5 -> Color(0xFFFFD66F)
+        else -> Color(0xFFFFE0A0)
+    }
+    val titleSigil = when {
+        sharedEquippedTitle.contains("별") || sharedEquippedTitle.contains("은하") -> "✦"
+        sharedEquippedTitle.contains("사랑") || sharedEquippedTitle.contains("마음") -> "♡"
+        sharedEquippedTitle.contains("숲") || sharedEquippedTitle.contains("자연") -> "❀"
+        sharedEquippedTitle.isNotBlank() -> "♛"
+        else -> ""
+    }
     LaunchedEffect(connection.accessToken) {
         context.profileDataStore.data.collect { prefs ->
             sharedNickname = prefs[ProfileNameKey].orEmpty().ifBlank { "모험가" }
@@ -1101,16 +1124,29 @@ private fun HomeScreen(
                 Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
                         Text(playerFacing,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
-                        Box(Modifier.size(48.dp).offset(y=if(playerMoving) walkBounce.dp else 0.dp)
-                            .background(Color(0xCC243B36),RoundedCornerShape(24.dp))
-                            .border(2.dp,Color(0xFFFFE0A0),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
-                            SharedCharacterAvatar(
-                                avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
-                                photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
-                                outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
-                                accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
-                                modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=34.sp
-                            )
+                        Box(Modifier.size(52.dp).offset(y=if(playerMoving) walkBounce.dp else 0.dp)
+                            .background(worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) .20f else .08f),RoundedCornerShape(26.dp))
+                            .border((if(worldBadgeTier>=4) 3.dp else 2.dp),worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) 1f else .75f),RoundedCornerShape(26.dp)),
+                            contentAlignment=Alignment.Center) {
+                            Box(Modifier.size(46.dp).background(Color(0xCC243B36),RoundedCornerShape(23.dp))
+                                .border(1.dp,Color(0xFFFFE0A0).copy(alpha=.8f),RoundedCornerShape(23.dp)),contentAlignment=Alignment.Center) {
+                                SharedCharacterAvatar(
+                                    avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
+                                    photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
+                                    outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
+                                    accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
+                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=32.sp
+                                )
+                            }
+                            if (worldBadgeTier >= 3) {
+                                Text(if(worldBadgeTier==5) "✧" else "✦",
+                                    modifier=Modifier.align(Alignment.TopStart).offset(x=(-2).dp,y=(-3).dp),
+                                    color=worldBadgeGlow,fontSize=13.sp,fontWeight=FontWeight.Black)
+                            }
+                            if (titleSigil.isNotBlank()) {
+                                Text(titleSigil,modifier=Modifier.align(Alignment.BottomStart).offset(x=(-3).dp,y=3.dp),
+                                    color=Color(0xFFFFE7B1),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            }
                         }
                         if (sharedMemoryBadgeIcon.isNotBlank()) {
                             Surface(
