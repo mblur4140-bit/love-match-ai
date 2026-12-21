@@ -2597,15 +2597,15 @@ private fun CompatibilityScreen(
             }
             item {
                 Card(
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF382B4C)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x66FFFFD0))
+                    shape = RoundedCornerShape(26.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF342A49)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7C9A2))
                 ) {
                     Column(
                         Modifier.fillMaxWidth().background(
                             Brush.linearGradient(listOf(Color(0xFF49385F), Color(0xFF342A49), Color(0xFF55405D)))
                         ).padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(13.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -2614,13 +2614,16 @@ private fun CompatibilityScreen(
                                 Text(appText("이번 응답을 바탕으로 살펴본 나의 관계 성향이에요."), color = Color(0xFFE3D8E9), fontSize = 12.sp, lineHeight = 18.sp)
                             }
                             Box(
-                                Modifier.size(78.dp).background(Color(0xFFFFF0F5), RoundedCornerShape(24.dp)),
+                                Modifier.size(82.dp).background(Color(0xFFFFF0F5), RoundedCornerShape(25.dp)),
                                 contentAlignment = Alignment.Center
                             ) { IllustratedCharacter(false) }
                         }
                         Surface(color = Color(0xFF59466B), shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x55FFE0B2))) {
-                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(appText("이번 응답에서 가까웠던 유형"), color = Color(0xFFFFDCA8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(appText("이번 응답에서 가까웠던 유형"), modifier = Modifier.weight(1f), color = Color(0xFFFFDCA8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(appText("응답 ${result.answeredCount}개"), color = Color(0xFFE3D8E9), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                }
                                 Text(self.type, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                                 Text(appText("확정된 성격 판정이 아닌, 현재 응답을 바탕으로 한 자기이해용 추정이에요."), color = Color(0xFFE3D8E9), fontSize = 11.sp, lineHeight = 17.sp)
                             }
