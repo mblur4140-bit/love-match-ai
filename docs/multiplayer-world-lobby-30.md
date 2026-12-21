@@ -156,8 +156,9 @@ The SQL remains a draft only. No database policy or table has been applied, and 
 - The nickname shown above a world character is the user's editable profile display name (the existing `display_name` profile preference), not an independently generated lobby alias.
 - Every character nameplate uses one shared layout: a level marker (for example, `Lv.35`) followed by the profile nickname, positioned above the avatar and moving with it.
 - Remote snapshots include a positive integer `level` alongside the nickname. The server must populate that value from the authoritative character progression/profile record; clients must not accept a level supplied by another player as authoritative.
-- Nicknames are trimmed and validated at profile-save time, with the existing 20-character display limit and duplicate-name policy enforced by the server when cloud profile synchronization is enabled.
-- The current remote renderer now displays `Lv.{level}` and nickname together. The local world avatar still needs the same profile-backed nameplate wiring when the level source is connected to HomeScreen.
+- The profile screen already has an explicit **서버에 저장하기** action. `CloudProfileApi.save` now trims the nickname to the existing 20-character limit, rejects a blank nickname, and reads the saved row back to verify that the server persisted the exact nickname before the UI reports success.
+- The local world avatar and top-left world HUD already display the locally saved profile nickname and calculated level. Other users will not see live updates until authenticated lobby membership snapshots are wired.
+- The server-backed nickname can be published from the existing `profiles.nickname` field after the member snapshot feed is safely implemented. Duplicate-name enforcement must only be claimed if the production database actually enforces it; the client-side length check alone does not establish uniqueness.
 
 
 ## Local world nameplate uses the real character level
@@ -166,3 +167,10 @@ The SQL remains a draft only. No database policy or table has been applied, and 
 - The nameplate level is calculated with the shared `WorldLobbyContract.levelFor(totalXp)` rule, matching the existing progression formula (300 XP per level, no level cap).
 - The local profile nickname continues to come from the editable `display_name` DataStore preference and updates reactively when that preference changes.
 - The remote nameplate renderer accepts a level field and displays it, but server-backed nickname/level profile publication and authenticated live member snapshots remain pending. Do not treat client Broadcast fields as authoritative level data.
+
+
+## Profile nickname cloud-save verification
+
+- Updated `CloudProfileApi.save` so the explicit profile cloud-save action normalizes the nickname (trim + maximum 20 characters), refuses blank values, and performs a read-after-write check against the authenticated user's own `profiles.nickname`.
+- The profile card reports success only after the server value matches the submitted nickname. This does not automatically publish a nickname to other lobby members; the authenticated Presence/member snapshot integration is still pending.
+- Character level remains calculated from the app's current progress stores. Those stores are local-device data, so they are not yet a trusted server source for multiplayer nameplates.
