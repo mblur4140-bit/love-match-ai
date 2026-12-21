@@ -51,7 +51,8 @@ internal data class WorldPlayerMoveWire(
 
 @Serializable
 internal data class WorldPlayerLeaveWire(
-    @SerialName("player_id") val playerId: String
+    @SerialName("player_id") val playerId: String,
+    @SerialName("session_id") val sessionId: String
 )
 
 @Serializable
@@ -174,7 +175,7 @@ internal class WorldRealtimeSession(
                 publishRemoteState()
                 if (profiles.value[state.playerId] == null) {
                     val shouldLookup = synchronized(stateLock) {
-                        profileLookupAttempted.add(state.playerId)
+                        state.playerId !in profileLookupAttempted
                     }
                     if (shouldLookup) scope.launch { runCatching { refreshProfiles() } }
                 }
@@ -202,9 +203,18 @@ internal class WorldRealtimeSession(
         scope.launch {
             leaveFlow.collect { leave ->
                 if (leave.playerId.isNotBlank() && leave.playerId != playerId) {
-                    synchronized(stateLock) { states.value = states.value - leave.playerId }
-                    lastSeenAt.remove(leave.playerId)
-                    publishRemoteState()
+                    val removed = synchronized(stateLock) {
+                        val current = states.value[leave.playerId]
+                        if (current?.sessionId != leave.sessionId) false
+                        else {
+                            states.value = states.value - leave.playerId
+                            true
+                        }
+                    }
+                    if (removed) {
+                        lastSeenAt.remove(leave.playerId)
+                        publishRemoteState()
+                    }
                 }
             }
         }
@@ -275,7 +285,7 @@ internal class WorldRealtimeSession(
     }
 
     suspend fun close() {
-        runCatching { channel.broadcast("player_leave", WorldPlayerLeaveWire(playerId)) }
+        runCatching { channel.broadcast("player_leave", WorldPlayerLeaveWire(playerId, sessionId)) }
         runCatching { channel.untrack() }
         runCatching { channel.unsubscribe() }
         scope.cancel()
