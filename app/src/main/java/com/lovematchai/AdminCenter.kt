@@ -644,7 +644,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 item {
                     val options = listOf(
                         WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
-                        WorldThemeOption("garden", "꽃잎의 인연 정원", "살구빛 꽃잎과 싱그러운 세이지 숲 · 부드러운 봄 햇살 · 고요한 정원", listOf(Color(0xFF7E9A78), Color(0xFFC77E7C), Color(0xFFF1D9B9))),
+                        WorldThemeOption("garden", "꽃잎의 인연 정원", "살구빛 꽃잎과 싱그러운 세이지 숲 · 부드러운 봄 햇살 · 고요한 정원", listOf(Color(0xFF55745D), Color(0xFF955B62), Color(0xFF8A7658))),
                         WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9)))
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
