@@ -122,8 +122,17 @@ object RelationshipCompatibilityEngine {
         // Only dimensions with at least one facet directly answered by BOTH people
         // contribute to the headline score. Estimated or inherited values remain visible
         // as context, but must not silently inflate the measured comparison.
-        val weighted = fits.filter { it.observedFacetCount > 0 }.mapNotNull { fit ->
-            contextWeights[fit.dimensionId]?.let { fit.alignmentPercent * it to it }
+        // A single matched facet is too fragile to represent an entire relationship
+        // dimension. Require at least two shared, directly answered facets before
+        // including a dimension in the headline index or the highlighted findings.
+        val reportableFits = fits.filter { it.observedFacetCount >= 2 }
+        // Weight each measured facet, not just each dimension, so sparse dimensions
+        // cannot count as much as dimensions supported by many direct answers.
+        val weighted = reportableFits.mapNotNull { fit ->
+            contextWeights[fit.dimensionId]?.let {
+                val effectiveWeight = it * fit.observedFacetCount
+                fit.alignmentPercent * effectiveWeight to effectiveWeight
+            }
         }
         val score = if (weighted.isEmpty()) 0 else
             (weighted.sumOf { it.first } / weighted.sumOf { it.second }).roundToInt().coerceIn(0, 100)
@@ -136,11 +145,10 @@ object RelationshipCompatibilityEngine {
             coverage >= 35 -> "중간 단계 · 추가 응답 권장"
             else -> "초기 참고 단계 · 결과 변동 가능"
         }
-        val measuredFits = fits.filter { it.observedFacetCount > 0 }
-        val strongest = measuredFits.sortedByDescending { it.alignmentPercent }.take(3)
-        val discuss = measuredFits.sortedBy { it.alignmentPercent }.take(3)
+        val strongest = reportableFits.sortedByDescending { it.alignmentPercent }.take(3)
+        val discuss = reportableFits.sortedBy { it.alignmentPercent }.take(3)
         val summary = when {
-            fits.isEmpty() -> "두 사람의 공통 분석 영역이 없어 아직 비교할 수 없어요."
+            reportableFits.isEmpty() -> "두 사람 모두 직접 답한 세부 항목이 영역별 최소 기준에 도달하지 않았어요. 현재는 신뢰할 만한 종합 유사도나 우선 조율 영역을 제시하지 않고, 검사를 더 진행한 뒤 비교할게요."
             coverage < 35 -> "실제 응답으로 확인된 범위가 아직 적어요. 현재 점수는 초기 참고값으로만 보고, 검사를 더 진행한 뒤 차분히 비교해 주세요."
             score >= 80 -> "이번 응답에서는 서로 비슷한 관계 선호가 많이 나타났어요. 비슷함을 당연하게 여기기보다 서로에게 중요한 이유를 계속 나눠보세요."
             score >= 60 -> "공통점과 조율할 부분이 함께 나타났어요. 차이를 대화로 확인하면 두 사람에게 맞는 관계 방식을 만들어갈 수 있어요."
