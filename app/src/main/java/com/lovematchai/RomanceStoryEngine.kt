@@ -269,15 +269,29 @@ object RomanceStoryEngine {
             2 -> RomanceEpisode("rainy-day", "갑작스러운 비",
                 "갑자기 비가 내려 처마 밑에 함께 서게 됐어요. 상대의 표정에 작은 망설임이 보여요.",
                 "이 순간을 어떻게 기억하게 만들까요?")
-            3 -> RomanceEpisode("misunderstanding", "엇갈린 마음",
-                "서로의 말이 다르게 전해져 잠시 어색한 침묵이 흘러요.",
-                "서운함을 어떻게 풀어갈까요?")
+            3 -> when {
+                state.mood == RomanceMood.HURT -> RomanceEpisode("misunderstanding-repair", "엇갈린 마음을 풀어가는 시간",
+                    "서로의 말이 다르게 전해져 상대의 표정이 어두워졌어요. 먼저 마음을 살펴야 해요.",
+                    "상대의 감정을 인정하고 관계를 회복해 보세요.")
+                state.trust >= 25 -> RomanceEpisode("trusting-secret", "서로를 믿게 된 순간",
+                    "상대가 오래 간직했던 고민을 먼저 꺼내며 당신의 의견을 물어요.",
+                    "쌓인 신뢰에 어울리는 대답을 해보세요.")
+                else -> RomanceEpisode("misunderstanding", "엇갈린 마음",
+                    "서로의 말이 다르게 전해져 잠시 어색한 침묵이 흘러요.",
+                    "서운함을 어떻게 풀어갈까요?")
+            }
             4 -> RomanceEpisode("promise-day", "함께 정한 약속",
                 "둘이 처음 이야기했던 장소 앞에 다시 섰어요. 상대가 그날의 약속을 떠올려요.",
                 "쌓아 온 마음을 어떻게 표현할까요?")
-            else -> RomanceEpisode("confession", "마음을 전하는 밤",
-                "하루가 저물고 조용한 불빛 아래, 상대가 당신의 눈을 바라보며 대답을 기다려요.",
-                "지금까지의 관계를 바탕으로 마음을 전해 보세요.")
+            else -> if (state.affection >= 55 && state.trust >= 40) {
+                RomanceEpisode("confession", "마음을 전하는 밤",
+                    "하루가 저물고 조용한 불빛 아래, 상대가 당신의 눈을 바라보며 대답을 기다려요.",
+                    "지금까지의 관계를 바탕으로 마음을 전해 보세요.")
+            } else {
+                RomanceEpisode("open-ending", "각자의 속도를 존중하는 밤",
+                    "하루를 마무리하며 상대가 아직은 서두르고 싶지 않다고 솔직하게 이야기해요.",
+                    "결과를 재촉하지 않고 서로의 마음을 확인해 보세요.")
+            }
         }
     }
 
