@@ -70,6 +70,12 @@ internal fun loveTrainingGrowthSnapshot(points:Int):LoveTrainingGrowthSnapshot {
 internal fun loveTrainingGrowthScore(thoughtful:Boolean, unsure:Boolean):Boolean =
     thoughtful && !unsure
 
+internal fun loveTrainingGrowthStatus(totalPoints:Int, completedCount:Int):String = when {
+    totalPoints > 0 -> "성찰을 담은 선택으로 관계 역량 기록이 쌓이고 있어요. 실제 성격 판정이 아닌 연습 과정의 기록이에요."
+    completedCount > 0 -> "훈련 기록은 있어요. 성찰을 담은 선택을 처음 완료하면 해당 역량의 성장 점수가 쌓여요."
+    else -> "아직 훈련 기록이 없어요. 첫 장면을 완료하면 나의 관계 역량 기록이 시작돼요."
+}
+
 internal fun loveTrainingGrowthTip(attributeKey:String):String = when(attributeKey) {
     "empathy" -> "상대의 말을 먼저 요약하고, 어떤 감정인지 확인한 뒤 조언을 건네 보세요."
     "boundaries" -> "상대의 선택권과 나의 한계를 함께 말하고, 서로 동의할 수 있는 범위를 정해 보세요."
@@ -943,11 +949,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                         LinearProgressIndicator(progress={growthSnapshot.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
                         Text("다음 레벨까지 ${growthSnapshot.pointsToNextLevel}점 · 훈련 완료 ${totalCompleted}회",color=Color(0xFFEADFF0),fontSize=10.sp)
+                        Text(loveTrainingGrowthStatus(totalGrowthPoints,totalCompleted),color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
                     }
                 }
                 Surface(color=Color(0xCC3C4A4A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
                     Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text("다음 성장 목표 · ${weakestGrowth.second}",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                        Text((if(totalGrowthPoints==0) "첫 성장 목표 · " else "다음 성장 목표 · ")+weakestGrowth.second,color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                         Text(loveTrainingGrowthTip(weakestGrowth.first),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                         Text("현재 가장 높은 역량 · ${strongestGrowth.second}",color=Color(0xFFBCE4CF),fontSize=9.sp,fontWeight=FontWeight.Bold)
                     }
