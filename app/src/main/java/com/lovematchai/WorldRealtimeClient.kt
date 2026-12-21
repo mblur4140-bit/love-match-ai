@@ -131,7 +131,7 @@ internal class WorldRealtimeSession(
             }
         }
         scope.launch {
-            presenceFlow.collect { presences -> online.value = presences.size }
+            presenceFlow.collect { presences -> online.value = presences.size.coerceAtMost(WorldLobbyContract.MAX_PLAYERS_PER_LOBBY) }
         }
         scope.launch {
             while (true) {
