@@ -278,4 +278,16 @@ class LoveTrainingPartnerGenderTest {
     private fun thinkingChatSafe(value:String):Boolean =
         value.contains("억지로 정하지 말고") && value.startsWith("하린:")
 
+
+    @Test fun characterLevelUsesOneSharedThreeHundredXpPolicy() {
+        assertEquals(LoveCharacterLevelSnapshot(1,0f,0,300),loveCharacterLevelSnapshot(0))
+        assertEquals(LoveCharacterLevelSnapshot(1,0.5f,150,150),loveCharacterLevelSnapshot(150))
+        assertEquals(LoveCharacterLevelSnapshot(1,299f/300f,299,1),loveCharacterLevelSnapshot(299))
+        assertEquals(LoveCharacterLevelSnapshot(2,0f,0,300),loveCharacterLevelSnapshot(300))
+        assertEquals(LoveCharacterLevelSnapshot(3,0f,0,300),loveCharacterLevelSnapshot(600))
+    }
+
+    @Test fun characterLevelClampsNegativeExperienceToLevelOne() {
+        assertEquals(loveCharacterLevelSnapshot(0),loveCharacterLevelSnapshot(-100))
+    }
 }
