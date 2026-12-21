@@ -1005,6 +1005,11 @@ private fun HomeScreen(
         animationSpec = infiniteRepeatable(tween(180), RepeatMode.Reverse),
         label = "world_player_step"
     )
+    val worldMistDrift by walkTransition.animateFloat(
+        initialValue = -0.018f, targetValue = 0.018f,
+        animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Reverse),
+        label = "world_mist_drift"
+    )
     fun movePlayer(dx: Float, dy: Float, direction: String) {
         val nextX = (playerX + dx).coerceIn(-105f, 105f)
         val nextY = (playerY + dy).coerceIn(-120f, 145f)
@@ -1226,6 +1231,11 @@ private fun HomeScreen(
                     drawRect(Brush.verticalGradient(listOf(Color(0xFF8BC5C6), Color(0xFFC9DCC0), Color(0xFFE9D9AE), Color(0xFF7DA477))))
                     drawCircle(Color(0xFFFFF2C9).copy(alpha = .78f), h * .075f, Offset(w * .78f, h * .17f))
                     drawCircle(Color(0xFFFFF6D9).copy(alpha = .20f), h * .13f, Offset(w * .78f, h * .17f))
+                    // Slow drifting cloud wisps give the map a living, painted atmosphere.
+                    val cloudX = w * (.18f + worldMistDrift)
+                    drawCircle(Color(0xFFEAF0D8).copy(alpha = .20f), h * .045f, Offset(cloudX, h * .23f))
+                    drawCircle(Color(0xFFEAF0D8).copy(alpha = .16f), h * .052f, Offset(cloudX + h * .035f, h * .225f))
+                    drawCircle(Color(0xFFEAF0D8).copy(alpha = .14f), h * .038f, Offset(cloudX + h * .075f, h * .24f))
                     val distantMountains = Path().apply {
                         moveTo(0f, h * .55f)
                         cubicTo(w * .12f, h * .28f, w * .23f, h * .34f, w * .39f, h * .50f)
@@ -1758,18 +1768,22 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
     ) {
         Box(Modifier.size(if(special) 86.dp else if(compact) 76.dp else 82.dp),contentAlignment=Alignment.Center) {
             Box(Modifier.fillMaxSize(.98f)
-                .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.52f),tint.copy(alpha=.13f),Color.Transparent)),androidx.compose.foundation.shape.CircleShape)
-                .border(1.5.dp,tint.copy(alpha=aura),androidx.compose.foundation.shape.CircleShape))
+                .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.58f),tint.copy(alpha=.16f),Color.Transparent)),RoundedCornerShape(topStart=42.dp,topEnd=42.dp,bottomStart=18.dp,bottomEnd=18.dp))
+                .border(1.5.dp,tint.copy(alpha=aura),RoundedCornerShape(topStart=42.dp,topEnd=42.dp,bottomStart=18.dp,bottomEnd=18.dp)))
             Box(Modifier.size(if(special) 66.dp else 58.dp)
-                .background(Brush.verticalGradient(listOf(Color(0xFF526D65),Color(0xFF263E3C))),RoundedCornerShape(24.dp))
-                .border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
-                Text(symbol,fontSize=if(special) 38.sp else 32.sp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF78947B),Color(0xFF345644),Color(0xFF213D36))),RoundedCornerShape(topStart=34.dp,topEnd=34.dp,bottomStart=13.dp,bottomEnd=13.dp))
+                .border(2.dp,tint.copy(alpha=.98f),RoundedCornerShape(topStart=34.dp,topEnd=34.dp,bottomStart=13.dp,bottomEnd=13.dp)),contentAlignment=Alignment.Center) {
+                Box(Modifier.fillMaxSize(.82f)
+                    .background(Brush.radialGradient(listOf(tint.copy(alpha=.26f),Color.Transparent)),RoundedCornerShape(topStart=30.dp,topEnd=30.dp,bottomStart=10.dp,bottomEnd=10.dp)),
+                    contentAlignment=Alignment.Center) {
+                    Text(symbol,fontSize=if(special) 38.sp else 32.sp)
+                }
             }
             Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp),color=Color(0xFFFFF0C0),fontSize=13.sp)
             Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp),color=tint,fontSize=15.sp)
         }
-        Surface(color=if(special) Color(0xE85A3A56) else Color(0xE83D5545),
-            shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
+        Surface(color=if(special) Color(0xE85B3E4A) else Color(0xE83E5843),
+            shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.98f)),shadowElevation=10.dp) {
             Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
