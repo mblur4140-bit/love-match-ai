@@ -123,6 +123,8 @@ Never describe planned work as completed work.
 - Restyled the Theme 1 CORE DNA question and completion cards to use the dedicated surface and outline tokens, while preserving the original white cards for legacy themes; question wording and answer/report behavior are unchanged.
 - Applied Theme 1 palette tokens to the relationship-analysis romantic compatibility hero, profile/friend selection cards, pair-report surface, alignment indicator, and supporting notice cards. Existing friend selection, consent-based report access, scoring, question progress, and callbacks remain unchanged; legacy themes retain their original colors.
 - Added a Theme 1 presentation branch to Love Training Tower: warm canvas, forest-green tower hero, coordinated utility/status surfaces, and matching XP progress styling. The four training modes, character selection, XP/affinity progression, quest content, and account-scoped persistence are unchanged; non-Theme 1 keeps the original fantasy palette.
+- Improved the Theme 1 profile's contrast on light surfaces: DNA-domain labels, equipped title/appearance text, growth journey card, LOVE DNA summary, and coaching prompt now use readable ink/surface tokens. Profile data, title/appearance selection, growth tracking, and safety settings remain unchanged.
+- Corrected Theme 1 border references in the relationship analysis and training tower to use the defined `Theme1Palette.Border` token (the design system does not define an `Outline` token).
 
 ### Still pending
 - Restyle the existing feature destinations individually; current feature screens are routed unchanged and have not all received the Theme 1 visual treatment.
