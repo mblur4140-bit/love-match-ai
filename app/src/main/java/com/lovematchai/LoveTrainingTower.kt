@@ -357,6 +357,39 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text("📖 우리들의 추억 앨범 · ${dateMemories.size}",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         Text("프로필에서 고른 내 캐릭터와 ${character.name}의 데이트 순간이 함께 기록돼요.",color=Color(0xFFEADFF0),fontSize=9.sp)
                         Text("${dateMemories.size}/20 추억 수집 · ${when { dateMemories.size >= 20 -> "앨범 완성"; dateMemories.size >= 10 -> "소중한 순간이 쌓이고 있어요"; dateMemories.size >= 3 -> "추억 수집가"; else -> "첫 추억을 모으는 중" }}",color=Color(0xFFBFE6D1),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        val memoryMilestones = listOf(
+                            Triple(1, "첫 설렘", "🌱"),
+                            Triple(3, "추억 수집가", "📖"),
+                            Triple(5, "마음 기록가", "💌"),
+                            Triple(10, "사랑 이야기 작가", "🌹"),
+                            Triple(20, "추억 앨범 마스터", "👑")
+                        )
+                        val earnedMemoryBadges = memoryMilestones.filter { dateMemories.size >= it.first }
+                        val nextMemoryBadge = memoryMilestones.firstOrNull { dateMemories.size < it.first }
+                        Surface(color=Color(0x773E3855),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0x88E7C5F4))) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                                Text("🏅 추억 수집 배지 · ${earnedMemoryBadges.size}/5",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
+                                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                    memoryMilestones.forEach { milestone ->
+                                        val earned = dateMemories.size >= milestone.first
+                                        Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                            Box(Modifier.fillMaxWidth().height(42.dp).background(if(earned) Color(0x885D5268) else Color(0x55302D40),RoundedCornerShape(10.dp)).border(1.dp,if(earned) Color(0xFFFFD995) else Color(0x667D7488),RoundedCornerShape(10.dp)),contentAlignment=Alignment.Center) {
+                                                Text(if(earned) milestone.third else "🔒",fontSize=19.sp)
+                                            }
+                                            Text("${milestone.first}개",color=if(earned) Color(0xFFFFE8B8) else Color(0xFFBDB4C8),fontSize=8.sp,fontWeight=FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                                Text(
+                                    if(nextMemoryBadge != null) "다음 보상: ${nextMemoryBadge.third} ${nextMemoryBadge.second} · 추억 ${nextMemoryBadge.first}개까지 ${nextMemoryBadge.first-dateMemories.size}개 남았어요."
+                                    else "모든 배지를 모았어요! 추억 앨범 마스터 칭호를 획득했어요.",
+                                    color=Color(0xFFBFE6D1),fontSize=9.sp,lineHeight=14.sp
+                                )
+                                if(earnedMemoryBadges.isNotEmpty()) {
+                                    Text("획득 칭호: ${earnedMemoryBadges.joinToString(" · ") { it.second }}",color=Color(0xFFFFE9C4),fontSize=9.sp,lineHeight=14.sp)
+                                }
+                            }
+                        }
                         if(dateMemories.size > 3) {
                             TextButton(onClick={showAllMemories=!showAllMemories},modifier=Modifier.align(Alignment.End)) {
                                 Text(if(showAllMemories) "최근 추억만 보기" else "모든 추억 보기 (${dateMemories.size})",color=Color(0xFFFFD995),fontSize=10.sp)
