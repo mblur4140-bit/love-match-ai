@@ -256,6 +256,14 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(true,thinkingChatSafe(gentle))
     }
 
+    @Test fun relationshipAffinityNeverExceedsItsTenPointDisplayScale() {
+        assertEquals(0,loveTrainingNextAffinity(-5,0))
+        assertEquals(2,loveTrainingNextAffinity(0,2))
+        assertEquals(10,loveTrainingNextAffinity(9,2))
+        assertEquals(10,loveTrainingNextAffinity(10,1))
+        assertEquals(0,loveTrainingNextAffinity(5,-3))
+    }
+
     @Test fun storyEpisodeUnlocksFollowAffinityMilestones() {
         assertEquals(1,loveTrainingUnlockedEpisodeCount(0))
         assertEquals(1,loveTrainingUnlockedEpisodeCount(1))
