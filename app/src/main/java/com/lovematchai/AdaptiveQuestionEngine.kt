@@ -15,6 +15,7 @@ enum class QuestionEvidenceGap {
     POSSIBLE_CONTRADICTION,
     BEHAVIORAL_VALIDATION,
     MOTIVATION_AND_MEANING,
+    RESPONSE_REFLECTION,
     NONE
 }
 
@@ -81,6 +82,7 @@ object AdaptiveQuestionEngine {
             QuestionEvidenceGap.POSSIBLE_CONTRADICTION -> "서로 다르게 나타난 응답을 단정하지 않고 구체적인 장면으로 확인합니다."
             QuestionEvidenceGap.BEHAVIORAL_VALIDATION -> "자기평가를 구체적인 실제 행동 사례와 대조합니다."
             QuestionEvidenceGap.MOTIVATION_AND_MEANING -> "선택의 배경과 사용자에게 중요한 의미를 더 깊이 탐색합니다."
+            QuestionEvidenceGap.RESPONSE_REFLECTION -> "평소보다 시간이 더 걸린 응답에서 사용자가 고려한 기준을 직접 확인합니다."
             else -> "현재 제공된 근거에서 우선 확인할 추가 질문이 없습니다."
         }
         return AdaptiveQuestionPlan(candidates, primaryGap, explanation)
