@@ -722,13 +722,13 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
-                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
+                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
                             7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
@@ -906,7 +906,7 @@ private fun HomeScreen(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     WorldAdventureMenu("🔮","마음의 연구소","CORE DNA · 나를 발견하기",Color(0xFF526B55),onStart,Modifier.weight(1f))
-                    WorldAdventureMenu("💗","인연의 성","사랑 · 우정 · 일 · 가족",Color(0xFF765568),onFindPartner,Modifier.weight(1f))
+                    WorldAdventureMenu("💗","연인관계 특별관","LOVE NBTI · 사랑 속의 나를 알아봐요",Color(0xFFB65F91),onFindPartner,Modifier.weight(1f),special=true)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     WorldAdventureMenu("🧭","상대 마음 탐험","상대 성향을 조심스럽게 살펴봐요",Color(0xFF596783),onGuessOther,Modifier.weight(1f))
@@ -940,12 +940,12 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:Color,onClick:()->Unit,modifier:Modifier=Modifier) {
+private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:Color,onClick:()->Unit,modifier:Modifier=Modifier,special:Boolean=false) {
     Surface(
         modifier=modifier.height(62.dp).clickable(onClick=onClick),
-        color=Color(0xCC25283A),
+        color=if(special) Color(0xE64A2948) else Color(0xCC25283A),
         shape=RoundedCornerShape(13.dp),
-        border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.72f)),
+        border=BorderStroke(if(special) 1.5.dp else 1.dp,if(special) Color(0xFFFFA9D2) else Color(0xFFFFD995).copy(alpha=.72f)),
         shadowElevation=4.dp
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal=9.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -957,7 +957,8 @@ private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:C
                 Text(title,color=Color(0xFFFFF0CF),fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
                 Text(subtitle,color=Color(0xFFD6D3D9),fontSize=8.sp,lineHeight=10.sp,maxLines=2)
             }
-            Text("›",color=Color(0xFFFFD995),fontSize=18.sp,fontWeight=FontWeight.Black)
+            if(special) Text("SPECIAL",color=Color(0xFFFFB8D9),fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
+            Text("›",color=if(special) Color(0xFFFFB8D9) else Color(0xFFFFD995),fontSize=18.sp,fontWeight=FontWeight.Black)
         }
     }
 }
@@ -1184,13 +1185,12 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 Card(shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text("✦  YOUR INNER UNIVERSE", color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                        Text(appText("나를 알아가는\n다섯 개의 별자리"), color = Color.White, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(appText("나의 본질부터 사랑·우정·일·가족 안의 모습까지, 각 스테이지를 탐험해 보세요."), color = Color(0xFFE1D8EB), fontSize = 13.sp, lineHeight = 20.sp)
+                        Text(appText("나를 알아가는\n네 개의 별자리"), color = Color.White, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(appText("나의 본질부터 우정·일·가족 안의 모습까지, 각 스테이지를 탐험해 보세요."), color = Color(0xFFE1D8EB), fontSize = 13.sp, lineHeight = 20.sp)
                     }
                 }
                 val discoveryMenus = listOf(
                     Triple(null as RelationshipContext?, "✧  나의 본질 · CORE DNA", "관계와 상황을 넘어, 나의 가장 기본적인 성향과 생각·감정·행동 방식을 알아봐요."),
-                    Triple(RelationshipContext.ROMANTIC, "♡  사랑 속의 나 · LOVE NBTI", "애정 표현과 신뢰, 갈등을 풀어가는 연애 속 나를 알아봐요."),
                     Triple(RelationshipContext.FRIENDSHIP, "✦  우정 속의 나 · FRIEND NBTI", "친구와 가까워지는 방식과 편안한 거리감, 우정을 이어가는 나를 알아봐요."),
                     Triple(RelationshipContext.WORKPLACE, "◇  일하는 나 · WORK NBTI", "업무 소통과 협업, 책임감과 피드백 속에서 드러나는 나를 알아봐요."),
                     Triple(RelationshipContext.FAMILY, "⌂  가족 속의 나 · FAMILY NBTI", "가족에게 마음을 표현하고 서로를 배려하는 나를 알아봐요.")
