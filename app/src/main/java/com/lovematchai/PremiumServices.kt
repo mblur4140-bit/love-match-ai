@@ -154,12 +154,12 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
         item {
             Box(
                 Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(Color(0xFFFFE7EF), Color(0xFFECE7FA), Color(0xFFFFF3E9))),
+                    Brush.linearGradient(listOf(LoveUi.Surface, LoveUi.SurfaceSoft, LoveUi.Canvas)),
                     RoundedCornerShape(30.dp)
                 ).padding(22.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                    Surface(color = Color.White.copy(alpha = .82f), shape = RoundedCornerShape(50.dp)) {
+                    Surface(color = LoveUi.Surface.copy(alpha = .90f), shape = RoundedCornerShape(50.dp)) {
                         Text(appText("✦  LOVE MATCH AI  PLUS"),
                             Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                             color = LoveUi.RoseDark,
@@ -180,10 +180,10 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                         lineHeight = 21.sp
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(50.dp)) {
+                        Surface(color = LoveUi.Surface.copy(alpha = .94f), shape = RoundedCornerShape(50.dp)) {
                             Text(appText("선택형 서비스"), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.LavenderInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(50.dp)) {
+                        Surface(color = LoveUi.Surface.copy(alpha = .94f), shape = RoundedCornerShape(50.dp)) {
                             Text(appText("기본 기능은 계속 무료"), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.RoseDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -192,7 +192,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
         }
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                 shape = RoundedCornerShape(22.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
             ) {
@@ -216,7 +216,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             }
         }
         if (error != null) item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(error ?: "", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                     TextButton(onClick = { scope.launch { refresh() } }) { Text(appText("다시 불러오기")) }
@@ -224,7 +224,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             }
         }
         if (!loading && error == null && activeSpecs.isEmpty()) item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(appText("새로운 도구를 준비하고 있어요"), color = LoveUi.Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                     Text(appText("지금 이용 중인 기본 검사와 관계 기능은 그대로 사용할 수 있습니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
@@ -274,7 +274,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                     modifier = Modifier.fillMaxWidth().clickable {
                         expandedKey = if (expanded) null else spec.key
                     },
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                     shape = RoundedCornerShape(23.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (expanded) 3.dp else 1.dp)
