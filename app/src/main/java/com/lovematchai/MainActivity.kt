@@ -792,6 +792,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             14 -> FriendRequestsInboxScreen(connection, Modifier.fillMaxSize(), onPendingCountChanged = { pendingFriendRequestCount = it })
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
+                            17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onGuessOther = { selectedTab = 8 }, initialRealm = "romantic")
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
@@ -801,7 +802,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onStory = { selectedTab = 12 },
                                 onMailbox = { selectedTab = 10 },
                                 onConnections = { selectedTab = 14 },
-                                onJournal = { selectedTab = 11 },
+                                onJournal = { selectedTab = 17 },
                                 onWishFountain = { selectedTab = 9 },
                                 onBack = { selectedTab = 0 }
                             )
