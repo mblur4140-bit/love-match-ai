@@ -55,14 +55,11 @@ object ResponsePatternAnalyzer {
                 (it.confidencePercent == null || it.confidencePercent in 0..100)
         }
         val baseline = if (valid.size >= MIN_BASELINE_SAMPLES) median(valid.map { it.elapsedMillis }) else null
-
         val insights = valid.groupBy { it.category }.map { (category, answers) ->
             val categoryMedian = median(answers.map { it.elapsedMillis })
             val tempo = if (baseline == null || answers.size < MIN_CATEGORY_SAMPLES) {
                 ResponseTempoPattern.INSUFFICIENT_DATA
-            } else {
-                classify(categoryMedian.toDouble() / baseline.toDouble())
-            }
+            } else classify(categoryMedian.toDouble() / baseline.toDouble())
             val confidenceValues = answers.mapNotNull { it.confidencePercent }
             ResponseCategoryInsight(
                 category = category,
@@ -74,16 +71,55 @@ object ResponsePatternAnalyzer {
             )
         }.sortedBy { it.category }
 
-        val overall = if (baseline == null) ResponseTempoPattern.INSUFFICIENT_DATA
-            else ResponseTempoPattern.TYPICAL_FOR_PERSON
-
-        val interpretation = when {
-            baseline == null ->
-                "응답 패턴을 비교하기 위한 유효 응답이 아직 부족합니다. 성격 해석에는 사용하지 않습니다."
-            else ->
-                "응답 속도는 본인의 평소 속도와 비교한 보조 단서입니다. 빠르거나 느린 반응만으로 확신, 우유부단함 또는 성격을 단정하지 않습니다."
+        val interpretation = if (baseline == null) {
+            "응답 패턴을 비교하기 위한 유효 응답이 아직 부족합니다. 성격 해석에는 사용하지 않습니다."
+        } else {
+            "응답 속도는 본인의 평소 속도와 비교한 보조 단서입니다. 빠르거나 느린 반응만으로 확신, 우유부단함 또는 성격을 단정하지 않습니다."
         }
-        return ResponsePatternReport(valid.size, baseline, insights, overall, interpretation)
+        return ResponsePatternReport(
+            valid.size, baseline, insights,
+            if (baseline == null) ResponseTempoPattern.INSUFFICIENT_DATA else ResponseTempoPattern.TYPICAL_FOR_PERSON,
+            interpretation
+        )
+    }
+
+    /**
+     * Turns repeated slower-than-baseline category patterns into optional,
+     * non-leading follow-ups. These questions explore the user's own account;
+     * they do not label the person as hesitant or indecisive.
+     */
+    fun followUpCandidates(
+        insights: List<ResponseCategoryInsight>,
+        alreadyAskedIds: Set<String> = emptySet(),
+        maxQuestions: Int = 2
+    ): List<AdaptiveQuestionCandidate> {
+        if (maxQuestions <= 0) return emptyList()
+        return insights.asSequence()
+            .filter {
+                it.tempo == ResponseTempoPattern.SLOWER_THAN_PERSONAL_BASELINE &&
+                    it.sampleCount >= MIN_CATEGORY_SAMPLES &&
+                    it.category in setOf("EI", "SN", "TF", "JP")
+            }
+            .map { insight ->
+                AdaptiveQuestionCandidate(
+                    id = "response_dna_${insight.category.lowercase()}_reflection",
+                    axisCode = insight.category,
+                    gap = QuestionEvidenceGap.RESPONSE_REFLECTION,
+                    prompt = "${axisTitle(insight.category)} 관련 질문에서 평소보다 선택에 시간이 더 걸린 패턴이 있었어요. 답을 고를 때 어떤 생각이나 기준을 비교했는지 편하게 설명해 주실래요? 꼭 특별한 이유가 있었던 것은 아닐 수 있어요.",
+                    rationale = "개인 기준 대비 느린 응답 패턴을 자기 설명으로 확인합니다.",
+                    priority = 35
+                )
+            }
+            .filterNot { it.id in alreadyAskedIds }
+            .take(maxQuestions)
+            .toList()
+    }
+
+    private fun axisTitle(axis: String): String = when (axis) {
+        "EI" -> "교류와 에너지"
+        "SN" -> "정보를 받아들이는 방식"
+        "TF" -> "판단과 의사결정"
+        else -> "계획과 유연성"
     }
 
     private fun classify(ratio: Double): ResponseTempoPattern = when {
