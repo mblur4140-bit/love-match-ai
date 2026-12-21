@@ -299,6 +299,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var rewardXp by rememberSaveable { mutableIntStateOf(0) }
+    var rewardAffinity by rememberSaveable { mutableIntStateOf(0) }
     var chatDraft by rememberSaveable(selectedMode,selectedType,questionIndex) { mutableStateOf("") }
     var chatDraftSent by rememberSaveable(selectedMode,selectedType,questionIndex) { mutableStateOf(false) }
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
@@ -416,6 +418,8 @@ internal fun LoveTrainingTowerExperienceScreen(
         val thoughtful=current.thoughtfulOption>=0 && selectedAnswer==current.thoughtfulOption
         val questId="tower_"+selectedMode+"_"+current.id
         val wasCompleted=questId in progress.completedQuestIds
+        val previousXp=progress.totalXp
+        val previousAffinity=progress.romanceAffinity
         progress=CharacterQuestProgressStore.complete(
             context=context,
             token=accessToken,
@@ -428,6 +432,8 @@ internal fun LoveTrainingTowerExperienceScreen(
             healthDamage=0,
             affinityGain=if(thoughtful) 2 else 0
         )
+        rewardXp=(progress.totalXp-previousXp).coerceAtLeast(0)
+        rewardAffinity=(progress.romanceAffinity-previousAffinity).coerceAtLeast(0)
         completedCount+=if(wasCompleted) 0 else 1
         if (!wasCompleted && thoughtful) {
             sessionAffinity += 2
@@ -1226,7 +1232,30 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         Text("상황극 되돌아보기",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Text("한 번의 선택으로 관계가 결정되지는 않아요. 다음 장면에서 대화와 행동으로 조율할 수 있어요.",color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     }
-                                    Text(rewardMessage.orEmpty(),color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Surface(
+                                        color=if(rewardXp>0) Color(0xFF51436A) else Color(0x553A4651),
+                                        shape=RoundedCornerShape(12.dp),
+                                        border=BorderStroke(1.dp,if(rewardXp>0) Color(0xFFFFD995) else Color(0x668DA9A0))
+                                    ) {
+                                        Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                            Text(if(rewardXp>0) "✦ QUEST CLEAR · 보상 획득" else "✧ TRAINING LOG · 연습 기록",color=if(rewardXp>0) Color(0xFFFFD995) else Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                                Surface(Modifier.weight(1f),color=Color(0x55302B50),shape=RoundedCornerShape(9.dp)) {
+                                                    Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                                        Text("+$rewardXp XP",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black)
+                                                        Text("이번 훈련 경험치",color=Color(0xFFE8DDEC),fontSize=8.sp)
+                                                    }
+                                                }
+                                                Surface(Modifier.weight(1f),color=Color(0x55302B50),shape=RoundedCornerShape(9.dp)) {
+                                                    Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                                        Text("+$rewardAffinity ♥",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black)
+                                                        Text("관계 호감도",color=Color(0xFFE8DDEC),fontSize=8.sp)
+                                                    }
+                                                }
+                                            }
+                                            Text(rewardMessage.orEmpty(),color=Color(0xFFFFF1D8),fontSize=10.sp,fontWeight=FontWeight.Bold,lineHeight=15.sp)
+                                        }
+                                    }
                                 }
                             }
                             Button(onClick={
