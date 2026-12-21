@@ -35,6 +35,10 @@ internal data class MemberIdSearchResult(
     val userId: String, val nickname: String, val publicId: String,
     val growthBadgeIcon: String = "", val growthBadgeName: String = "", val equippedTitle: String = ""
 )
+internal data class WorldMapVisitor(
+    val userId: String, val nickname: String, val badgeIcon: String,
+    val badgeName: String, val equippedTitle: String, val avatarGender: String, val avatarStyle: Int
+)
 internal data class NetworkShare(
     val id: String, val nickname: String, val context: String,
     val summary: JSONObject, val status: String, val iAmOwner: Boolean
@@ -89,6 +93,28 @@ internal object RelationshipNetworkApi {
             badge.optString("equipped_character_title")
         )
     }
+    suspend fun worldMapVisitors(c: SupabaseConnection): List<WorldMapVisitor> {
+        return connections(c)
+            .filter { it.status == "accepted" }
+            .distinctBy { it.peerId }
+            .take(8)
+            .mapNotNull { peer ->
+                runCatching {
+                    val rows = JSONArray(rpc(c, "get_visible_member_growth_badge", JSONObject().put("p_member_id", peer.peerId)))
+                    val row = rows.optJSONObject(0) ?: return@runCatching null
+                    if (row.optString("romance_badge_name").isBlank() &&
+                        row.optString("equipped_character_title").isBlank()) return@runCatching null
+                    WorldMapVisitor(
+                        peer.peerId, peer.nickname,
+                        row.optString("romance_badge_icon"), row.optString("romance_badge_name"),
+                        row.optString("equipped_character_title"),
+                        row.optString("avatar_gender", "female"),
+                        row.optInt("avatar_style", 0).coerceIn(0, 7)
+                    )
+                }.getOrNull()
+            }
+    }
+
     suspend fun requestByMemberId(c: SupabaseConnection, publicId: String, type: String) {
         rpc(c, "create_relationship_request_by_public_id",
             JSONObject().put("p_public_id", publicId).put("p_relationship_type", type))
