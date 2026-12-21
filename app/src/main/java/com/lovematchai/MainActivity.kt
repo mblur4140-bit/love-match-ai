@@ -991,6 +991,13 @@ private fun HomeScreen(
     var playerFacing by remember { mutableStateOf("↓") }
     var playerStep by remember { mutableIntStateOf(0) }
     var playerMoving by remember { mutableStateOf(false) }
+    val worldRealtimeScope = rememberCoroutineScope()
+    var worldRealtimeSession by remember { mutableStateOf<WorldRealtimeSession?>(null) }
+    var worldRealtimePlayerId by remember { mutableStateOf("") }
+    var remoteWorldPlayers by remember { mutableStateOf<List<WorldPlayerStateWire>>(emptyList()) }
+    var worldOnlineCount by remember { mutableIntStateOf(0) }
+    var movementSequence by remember { mutableLongStateOf(0L) }
+    val movementRateLimiter = remember { WorldMovementRateLimiter() }
     var worldMapScale by remember { mutableFloatStateOf(1f) }
     var worldMapPanX by remember { mutableFloatStateOf(0f) }
     var worldMapPanY by remember { mutableFloatStateOf(0f) }
@@ -1011,6 +1018,18 @@ private fun HomeScreen(
         playerY = nextY
         playerFacing = direction
         playerStep = 1 - playerStep
+        val realtime = worldRealtimeSession
+        if (realtime != null && movementRateLimiter.shouldSend(SystemClock.elapsedRealtime())) {
+            movementSequence += 1L
+            val facingCode = when (direction) {
+                "↑" -> "UP"
+                "←" -> "LEFT"
+                "→" -> "RIGHT"
+                else -> "DOWN"
+            }
+            val sequence = movementSequence
+            worldRealtimeScope.launch { runCatching { realtime.move(nextX, nextY, facingCode, sequence) } }
+        }
 
         // Approximate landmark coordinates in the walkable world-map area.
         val landmarks = listOf(
@@ -1096,6 +1115,67 @@ private fun HomeScreen(
             )
         }
     }
+    LaunchedEffect(
+        connection.accessToken, sharedNickname, worldCharacterLevel.level,
+        sharedAppearance.avatarGender, sharedAppearance.avatarStyle
+    ) {
+        val playerId = worldPlayerIdFromAccessToken(connection.accessToken)
+        if (playerId.isBlank()) return@LaunchedEffect
+        worldRealtimePlayerId = playerId
+        while (true) {
+            var activeSession: WorldRealtimeSession? = null
+            var allocated = false
+            try {
+                val assignment = WorldLobbyApi.allocate(connection)
+                allocated = true
+                val session = WorldRealtimeSession(connection, assignment.lobbyId, playerId)
+                activeSession = session
+                val hash = playerId.hashCode()
+                val spawnX = ((hash and 0x7fffffff) % 161 - 80).toFloat()
+                val spawnY = (((hash ushr 7) and 0x7fffffff) % 181 - 90).toFloat()
+                if (worldRealtimeSession == null) {
+                    playerX = spawnX
+                    playerY = spawnY
+                }
+                val initial = WorldPlayerStateWire(
+                    playerId = playerId,
+                    nickname = sharedNickname.take(20).ifBlank { "모험가" },
+                    level = worldCharacterLevel.level.coerceAtLeast(1),
+                    avatarGender = sharedAppearance.avatarGender,
+                    avatarStyle = sharedAppearance.avatarStyle.coerceIn(0, 7),
+                    x = playerX, y = playerY,
+                    facing = when (playerFacing) { "↑" -> "UP"; "←" -> "LEFT"; "→" -> "RIGHT"; else -> "DOWN" },
+                    sequence = movementSequence
+                )
+                session.connect(initial)
+                worldRealtimeSession = session
+                coroutineScope {
+                    launch { session.remotePlayers.collect { remoteWorldPlayers = it } }
+                    launch { session.onlineCount.collect { worldOnlineCount = it } }
+                    while (true) {
+                        delay(30_000L)
+                        WorldLobbyApi.heartbeat(connection)
+                        session.announce(initial.copy(
+                            x = playerX, y = playerY,
+                            facing = when (playerFacing) { "↑" -> "UP"; "←" -> "LEFT"; "→" -> "RIGHT"; else -> "DOWN" },
+                            sequence = movementSequence
+                        ))
+                    }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                remoteWorldPlayers = emptyList()
+                worldOnlineCount = 0
+                delay(15_000L)
+            } finally {
+                worldRealtimeSession = null
+                runCatching { activeSession?.close() }
+                if (allocated) runCatching { WorldLobbyApi.release(connection) }
+            }
+        }
+    }
+
     var attendanceMessage by remember { mutableStateOf("오늘의 출석 보물이 기다리고 있어요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     var attendanceRewardOpened by rememberSaveable { mutableStateOf(false) }
@@ -1208,7 +1288,11 @@ private fun HomeScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(color=Color(0xB92A3C36),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.6f))) {
-                    Text("🧭 월드맵",Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    Text(
+                    if (worldRealtimeSession != null) "🧭 월드맵  ·  $worldOnlineCount/30" else "🧭 월드맵",
+                    Modifier.padding(horizontal=10.dp,vertical=6.dp),
+                    color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold
+                )
                 }
             }
 
@@ -1281,7 +1365,7 @@ private fun HomeScreen(
                         WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier,Color(0xFF9FC5F2),compact=true) { selectedWorldPlace="lab" }
                     }
                 }
-                if (worldMapVisitors.isNotEmpty()) {
+                if (remoteWorldPlayers.isEmpty() && worldMapVisitors.isNotEmpty()) {
                     Row(
                         Modifier.align(Alignment.TopStart).padding(start=5.dp, top=5.dp),
                         horizontalArrangement=Arrangement.spacedBy(7.dp),
@@ -1316,6 +1400,38 @@ private fun HomeScreen(
                                         if (visitor.equippedTitle.isNotBlank()) Text("✦ ${visitor.equippedTitle}",color=Color(0xFFFFD995),fontSize=9.sp,maxLines=1)
                                     }
                                 }
+                            }
+                        }
+                    }
+                }
+                // Other authenticated members are rendered at synchronized world positions.
+                remoteWorldPlayers.take(WorldLobbyContract.MAX_PLAYERS_PER_LOBBY - 1).forEach { visitor ->
+                    Box(Modifier.align(Alignment.Center).offset(
+                        x = visitor.x.coerceIn(-105f, 105f).dp,
+                        y = visitor.y.coerceIn(-120f, 145f).dp
+                    ), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                            Text(
+                                when (visitor.facing) { "UP" -> "↑"; "LEFT" -> "←"; "RIGHT" -> "→"; else -> "↓" },
+                                color = Color(0xFFFFE8B5), fontSize = 12.sp, fontWeight = FontWeight.Black
+                            )
+                            Box(Modifier.size(42.dp)
+                                .background(Color(0xB52B3C42), RoundedCornerShape(22.dp))
+                                .border(1.5.dp, Color(0xFFFFD995), RoundedCornerShape(22.dp)),
+                                contentAlignment = Alignment.Center) {
+                                SharedCharacterAvatar(
+                                    avatarGender = visitor.avatarGender, avatarStyle = visitor.avatarStyle,
+                                    photoUri = null, equippedAppearance = "",
+                                    modifier = Modifier.fillMaxSize().padding(2.dp), fontSize = 28.sp
+                                )
+                            }
+                            Surface(color = Color(0xDD24332F), shape = RoundedCornerShape(7.dp)) {
+                                Text(
+                                    "${visitor.nickname}  Lv.${visitor.level}",
+                                    Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                                    color = Color(0xFFFFE8B5), fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold, maxLines = 1
+                                )
                             }
                         }
                     }
