@@ -2455,7 +2455,10 @@ private fun CompatibilityScreen(
                     )
                 }
             }
-            integratedPersonalityReport = IntegratedPersonalityEngine.analyze(selfReport, profiles)
+            val innerMindAnswers = InnerMindProgressStore.loadAll(context, accessToken)
+            integratedPersonalityReport = IntegratedPersonalityEngine.analyze(
+                selfReport, profiles, innerMindAnswers
+            )
         }
     }
     val partner = partnerType.trim().uppercase()
@@ -2898,6 +2901,20 @@ private fun CompatibilityScreen(
                                 }
                             }
                             Divider(color = LoveUi.SurfaceTint)
+                            integrated.innerMindIndicator?.let { indicator ->
+                                Text(appText("심층분석 보조지표"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(appText(indicator.evidenceLevel), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(appText(indicator.summary), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                                indicator.domains.filter { it.answerCount > 0 }.forEach { domain ->
+                                    Text(
+                                        appText("${domain.domain.title} · ${domain.evidenceLevel} · 응답 ${domain.answerCount}개"),
+                                        color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(appText(domain.interpretationHint), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
+                                }
+                                Text(appText(indicator.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
+                                Divider(color = LoveUi.SurfaceTint)
+                            }
                             Text(appText("관계에 따라 달라지는 성향"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             Text(appText("완료한 관계 검사 ${integrated.contextCount}/4개"), color = LoveUi.MutedSoft, fontSize = 11.sp)
                             if (integrated.dynamics.isEmpty()) {
