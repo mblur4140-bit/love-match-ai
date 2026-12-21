@@ -32,7 +32,13 @@ data class ProfessionalRelationshipReport(
     val limitations: String,
     /** Unlock identity is independent for CORE DNA and each relationship context. */
     val unlockScope: String = context?.name?.lowercase() ?: "core",
-    val isPairReport: Boolean = false
+    val isPairReport: Boolean = false,
+    /** Evidence-qualified individual patterns; these are not personality strengths/defects. */
+    val firstPersonStrengths: List<String> = emptyList(),
+    val firstPersonGrowthAreas: List<String> = emptyList(),
+    val secondPersonStrengths: List<String> = emptyList(),
+    val secondPersonGrowthAreas: List<String> = emptyList(),
+    val mutualDynamics: List<String> = emptyList()
 ) {
     val kind: ProfessionalReportKind
         get() = when {
@@ -43,6 +49,55 @@ data class ProfessionalRelationshipReport(
 }
 
 object ProfessionalRelationshipReportEngine {
+    /**
+     * Describe only patterns supported by directly measured facets. A preferred
+     * response direction is a possible resource, never proof of a skill or virtue.
+     */
+    private fun observedStrengthNotes(report: LoveDnaReport): List<String> =
+        report.dimensions.mapNotNull { item ->
+            val measured = item.facets.filterNot { it.isEstimated }
+            if (measured.size < 3) return@mapNotNull null
+            val names = measured.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
+                .take(3).joinToString(" · ") { it.name }
+            "${item.dimension.title}: '${item.tendency}' 경향이 직접 측정된 세부 응답 ${measured.size}개에서 관찰됐어요. 특히 ${names} 응답이 단서입니다. 이 방식이 실제 관계에서 강점으로 작동하는지는 구체적인 경험과 함께 확인해 보세요."
+        }.take(4)
+
+    /**
+     * Frame pronounced pair differences as mutual adjustment tasks, not defects.
+     * A person's needs are taken from their own report, not inferred from the partner.
+     */
+    private fun individualAdjustmentNotes(
+        compatibility: RelationshipCompatibilityReport,
+        person: LoveDnaReport,
+        other: LoveDnaReport
+    ): List<String> {
+        val personById = person.dimensions.associateBy { it.dimension.id }
+        val otherById = other.dimensions.associateBy { it.dimension.id }
+        return compatibility.dimensions
+            .filter { it.observedFacetCount > 0 && it.alignmentPercent < 75 }
+            .sortedBy { it.alignmentPercent }
+            .take(3)
+            .mapNotNull { fit ->
+                val own = personById[fit.dimensionId] ?: return@mapNotNull null
+                val partner = otherById[fit.dimensionId] ?: return@mapNotNull null
+                "${fit.title}: 두 사람의 직접 측정 응답 유사도는 ${fit.alignmentPercent}%예요. 당신은 '${own.tendency}' 경향을 보였고, 상대는 '${partner.tendency}' 경향을 보였어요. 당신에게 도움이 될 수 있는 점은 ${own.possibleNeed} 이는 개인의 결함이 아니라 서로의 방식을 조율할 주제입니다."
+            }
+    }
+
+    private fun mutualDynamicNotes(compatibility: RelationshipCompatibilityReport): List<String> {
+        val measured = compatibility.dimensions.filter { it.observedFacetCount > 0 }
+        val harmony = measured.sortedByDescending { it.alignmentPercent }.take(2)
+        val differences = measured.sortedBy { it.alignmentPercent }.take(2)
+        return buildList {
+            harmony.forEach {
+                add("${it.title}: 직접 측정 응답에서 유사도가 ${it.alignmentPercent}%로 나타났어요. 이 공통점을 당연하게 여기기보다 서로에게 왜 편안한지 확인하고 관계의 자원으로 활용해 보세요.")
+            }
+            differences.forEach {
+                add("${it.title}: 직접 측정 응답에서 차이가 관찰됐어요(유사도 ${it.alignmentPercent}%). 누가 맞는지 정하기보다 각자의 필요와 가능한 합의점을 구체적으로 확인하는 것이 중요합니다.")
+            }
+        }
+    }
+
     /**
      * Pair report adapter for the current LOVE DNA comparison flow.
      * Evidence is taken from each person's measured dimension results.
@@ -99,8 +154,13 @@ object ProfessionalRelationshipReportEngine {
             adjustmentPoints = adjustments,
             conversationPlan = listOf(coach.nextConversation, coach.firstRequest, coach.secondRequest),
             weeklyPractice = coach.weeklyPractice,
-            limitations = "이 분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 측정되지 않은 행동이나 숨은 의도, 관계의 성공 여부를 판정하지 않습니다. 응답하지 않은 세부 요소는 추정치일 수 있으며, 중요한 결정은 실제 대화와 경험을 함께 고려해 주세요.",
-            isPairReport = true
+            limitations = "이 분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 측정되지 않은 행동이나 숨은 의도, 관계의 성공 여부를 판정하지 않습니다. 응답하지 않은 세부 요소는 추정치일 수 있으며, 중요한 결정은 실제 대화와 경험을 함께 고려해 주세요. 강점·보완점은 인격이나 능력의 판정이 아니라, 현재 응답에서 확인된 관계 방식과 조율 과제를 설명합니다.",
+            isPairReport = true,
+            firstPersonStrengths = observedStrengthNotes(first),
+            firstPersonGrowthAreas = individualAdjustmentNotes(compatibility, first, second),
+            secondPersonStrengths = observedStrengthNotes(second),
+            secondPersonGrowthAreas = individualAdjustmentNotes(compatibility, second, first),
+            mutualDynamics = mutualDynamicNotes(compatibility)
         )
     }
 
