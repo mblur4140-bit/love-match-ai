@@ -1391,7 +1391,7 @@ private fun HomeScreen(
         // The lobby is a continuous fantasy world, not a menu of cards.
         FantasyStorybookBackdrop(Modifier.matchParentSize())
 
-        Column(Modifier.fillMaxSize().padding(horizontal=12.dp, vertical=10.dp)) {
+        Column(Modifier.fillMaxSize()) {
             // MMORPG-style player HUD.
             Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.Top) {
                 Surface(color=hudPanelColor, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,hudAccentColor.copy(alpha=.8f)), shadowElevation=8.dp) {
@@ -1419,31 +1419,7 @@ private fun HomeScreen(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Column(verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.End) {
-                    Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        WorldHudIcon("✉","쪽지") { onOpenMail() }
-                        WorldHudIcon("📜","공지") { onOpenNotice() }
-                    }
-                    Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        WorldHudIcon("👥","친구") { onFindPartner() }
-                        WorldHudIcon("🎒","가방") { onInventory() }
-                    }
-                    Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        WorldHudIcon("🎁","출석") {
-                            attendanceScope.launch {
-                                attendanceBusy=true
-                                try {
-                                    val result=CloudAdminApi.markAttendance(connection)
-                                    val checkedIn=result.optBoolean("checked_in")
-                                    attendanceRewardOpened=checkedIn || attendanceRewardOpened
-                                    attendanceMessage=if(checkedIn) "+${result.optInt("points_awarded")}P 획득!" else "오늘 보상은 이미 받았어요."
-                                } catch(e:Exception) { attendanceMessage=e.message ?: "출석 처리에 실패했습니다." }
-                                finally { attendanceBusy=false }
-                            }
-                        }
-                        WorldHudIcon("⚙","설정") { onOpenSettings() }
-                    }
-                }
+                Spacer(Modifier.width(1.dp))
             }
 
             Spacer(Modifier.height(12.dp))
@@ -1459,195 +1435,8 @@ private fun HomeScreen(
             }
 
             // Storybook-inspired forest valley: layered hills, distant mountains and a warm evening sky.
-            Box(
-                Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                    .background(Brush.verticalGradient(listOf(mapSkyTop.copy(alpha = .34f), mapSkyBottom.copy(alpha = .28f), mapNearHillColor.copy(alpha = .22f))))
-                    .border(1.5.dp, Color(0xFFFFE6B0).copy(alpha = .9f), RoundedCornerShape(24.dp))
-            ) {
-                ComposeCanvas(Modifier.fillMaxSize()) {
-                    val w = size.width
-                    val h = size.height
-                    val mountains = Path().apply {
-                        moveTo(0f, h * .53f)
-                        cubicTo(w * .16f, h * .27f, w * .22f, h * .36f, w * .38f, h * .49f)
-                        cubicTo(w * .52f, h * .22f, w * .68f, h * .31f, w * .82f, h * .48f)
-                        cubicTo(w * .9f, h * .39f, w * .96f, h * .42f, w, h * .48f)
-                        lineTo(w, h); lineTo(0f, h); close()
-                    }
-                    drawPath(mountains, mapMountainColor.copy(alpha = .38f))
-                    val farHill = Path().apply {
-                        moveTo(0f, h * .66f)
-                        cubicTo(w * .24f, h * .48f, w * .37f, h * .65f, w * .55f, h * .62f)
-                        cubicTo(w * .76f, h * .51f, w * .87f, h * .55f, w, h * .64f)
-                        lineTo(w, h); lineTo(0f, h); close()
-                    }
-                    drawPath(farHill, mapFarHillColor.copy(alpha = .46f))
-                    val nearHill = Path().apply {
-                        moveTo(0f, h * .79f)
-                        cubicTo(w * .2f, h * .63f, w * .38f, h * .79f, w * .57f, h * .74f)
-                        cubicTo(w * .77f, h * .65f, w * .9f, h * .72f, w, h * .77f)
-                        lineTo(w, h); lineTo(0f, h); close()
-                    }
-                    drawPath(nearHill, mapNearHillColor.copy(alpha = .42f))
-
-                    // A visible winding trail connects the four playable world hubs.
-                    val worldTrail = Path().apply {
-                        moveTo(w * .50f, h * 1.04f)
-                        cubicTo(w * .42f, h * .91f, w * .60f, h * .83f, w * .50f, h * .72f)
-                        cubicTo(w * .38f, h * .60f, w * .61f, h * .54f, w * .50f, h * .43f)
-                        cubicTo(w * .43f, h * .34f, w * .53f, h * .25f, w * .50f, h * .13f)
-                    }
-                    drawPath(worldTrail, Color(0xFF263D35).copy(alpha = .34f), style = Stroke(width = 25.dp.toPx()))
-                    drawPath(worldTrail, Color(0xFFE9D4A5).copy(alpha = .72f), style = Stroke(width = 16.dp.toPx()))
-                    drawPath(worldTrail, Color(0xFFFFE9BD).copy(alpha = .36f), style = Stroke(width = 2.dp.toPx()))
-
-                    // Small clusters of trees and stones give the map a traversable RPG scale.
-                    val treeClusters = listOf(
-                        Triple(.08f, .72f, .050f), Triple(.16f, .88f, .038f),
-                        Triple(.88f, .70f, .052f), Triple(.82f, .91f, .040f),
-                        Triple(.10f, .43f, .034f), Triple(.91f, .40f, .036f)
-                    )
-                    treeClusters.forEachIndexed { index, tree ->
-                        val x = w * tree.first
-                        val y = h * tree.second
-                        val radius = w * tree.third
-                        drawRoundRect(Color(0xFF76563D).copy(alpha = .82f),
-                            Offset(x - radius * .12f, y), Size(radius * .24f, radius * .78f),
-                            CornerRadius(radius * .08f))
-                        drawCircle(Color(0xFF315B43).copy(alpha = .92f), radius, Offset(x, y - radius * .24f))
-                        drawCircle(if (index % 2 == 0) Color(0xFF648A58) else Color(0xFF789966),
-                            radius * .68f, Offset(x + radius * .35f, y - radius * .58f))
-                        drawCircle(Color(0xFF9BB47A).copy(alpha = .72f), radius * .40f,
-                            Offset(x - radius * .30f, y - radius * .65f))
-                    }
-                    listOf(
-                        Offset(w * .31f, h * .83f), Offset(w * .68f, h * .79f),
-                        Offset(w * .25f, h * .53f), Offset(w * .73f, h * .48f),
-                        Offset(w * .36f, h * .28f), Offset(w * .65f, h * .30f)
-                    ).forEachIndexed { index, point ->
-                        drawCircle(Color(0xFF5A5144).copy(alpha = .30f), (3 + index % 2).dp.toPx(), point)
-                        drawCircle(Color(0xFFFFE5B0).copy(alpha = .38f), 1.2.dp.toPx(),
-                            Offset(point.x - 1.dp.toPx(), point.y - 1.dp.toPx()))
-                    }
-
-                    // Each world receives its own map-level signature, not just a different UI palette.
-                    when (activeWorldTheme) {
-                        "pixel" -> {
-                            val tile = 9.dp.toPx()
-                            for (i in 0..5) {
-                                val x = w * (.12f + i * .15f)
-                                val y = h * if (i % 2 == 0) .91f else .87f
-                                drawRect(Color(0xFF91B9FF).copy(alpha = .42f), Offset(x, y), Size(tile, tile))
-                                drawRect(Color(0xFFFFC56B).copy(alpha = .58f), Offset(x + tile, y - tile), Size(tile, tile))
-                            }
-                        }
-                        "starlight" -> {
-                            val constellation = listOf(Offset(w*.18f,h*.23f), Offset(w*.29f,h*.17f), Offset(w*.39f,h*.24f), Offset(w*.48f,h*.15f))
-                            constellation.zipWithNext().forEach { (a,b) ->
-                                drawLine(Color(0xFFFFE8A8).copy(alpha=.55f), a, b, 1.dp.toPx())
-                            }
-                            constellation.forEach { drawCircle(Color(0xFFFFF3C4), 2.2.dp.toPx(), it) }
-                        }
-                        "celestial" -> {
-                            val orbit = Offset(w*.79f,h*.18f)
-                            drawCircle(Color(0xFFFFE7B0).copy(alpha=.42f), h*.105f, orbit, style=Stroke(width=1.5.dp.toPx()))
-                            drawCircle(Color(0xFFFF8FC7).copy(alpha=.34f), h*.13f, orbit, style=Stroke(width=1.dp.toPx()))
-                            drawCircle(Color(0xFFFFE7B0), 3.dp.toPx(), Offset(orbit.x+h*.10f,orbit.y))
-                        }
-                        "moon" -> {
-                            for (i in 0..3) {
-                                val y = h*(.82f+i*.035f)
-                                drawLine(Color(0xFFD8D9E6).copy(alpha=.24f), Offset(w*.18f,y), Offset(w*.82f,y), 1.dp.toPx())
-                            }
-                        }
-                        "garden" -> {
-                            val blossoms = listOf(Offset(w*.13f,h*.84f),Offset(w*.86f,h*.82f),Offset(w*.23f,h*.42f),Offset(w*.77f,h*.39f))
-                            blossoms.forEachIndexed { index,p ->
-                                val petal = if(index%2==0) Color(0xFFFFC2CF) else Color(0xFFFFE8A8)
-                                for (angle in 0..3) {
-                                    val dx = if(angle%2==0) 0f else 4.dp.toPx()*(if(angle==1) 1 else -1)
-                                    val dy = if(angle%2==0) 4.dp.toPx()*(if(angle==0) -1 else 1) else 0f
-                                    drawCircle(petal.copy(alpha=.72f), 3.dp.toPx(), Offset(p.x+dx,p.y+dy))
-                                }
-                                drawCircle(Color(0xFFE6C879), 1.5.dp.toPx(), p)
-                            }
-                        }
-                        "atelier" -> {
-                            val windowColor = Color(0xFFFFE2B2).copy(alpha=.52f)
-                            listOf(Offset(w*.12f,h*.58f),Offset(w*.88f,h*.57f),Offset(w*.20f,h*.69f),Offset(w*.80f,h*.68f)).forEach { p ->
-                                drawRoundRect(Color(0xFF344A50).copy(alpha=.55f), Offset(p.x-5.dp.toPx(),p.y-7.dp.toPx()), Size(10.dp.toPx(),14.dp.toPx()), CornerRadius(2.dp.toPx()))
-                                drawRect(windowColor, Offset(p.x-2.dp.toPx(),p.y-4.dp.toPx()), Size(4.dp.toPx(),8.dp.toPx()))
-                            }
-                        }
-                        "afterglow" -> {
-                            listOf(Offset(w*.16f,h*.31f),Offset(w*.83f,h*.34f),Offset(w*.25f,h*.75f),Offset(w*.75f,h*.76f)).forEach { p ->
-                                drawCircle(Color(0xFFFFC2A0).copy(alpha=.18f), 12.dp.toPx(), p)
-                                drawCircle(Color(0xFFFFD2A8).copy(alpha=.85f), 2.8.dp.toPx(), p)
-                            }
-                        }
-                        else -> {
-                            listOf(Offset(w*.18f,h*.26f),Offset(w*.84f,h*.34f),Offset(w*.23f,h*.71f),Offset(w*.79f,h*.73f)).forEach { p ->
-                                drawCircle(Color(0xFFFFF2B8).copy(alpha=.18f), 11.dp.toPx(), p)
-                                drawCircle(Color(0xFFFFE9A0).copy(alpha=.82f), 2.dp.toPx(), p)
-                            }
-                        }
-                    }
-
-                    // A small mysterious cave entrance on the left edge, lit from within.
-                    val caveCenter = Offset(w * .075f, h * .555f)
-                    val caveRadius = w * .075f
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            listOf(mapLightColor.copy(alpha = .28f + ambientGlow * .24f), mapLightColor.copy(alpha = .08f), Color.Transparent),
-                            center = caveCenter, radius = caveRadius * 2.5f
-                        ),
-                        radius = caveRadius * 2.5f, center = caveCenter
-                    )
-                    val caveOpening = Path().apply {
-                        moveTo(caveCenter.x - caveRadius, caveCenter.y + caveRadius * .72f)
-                        cubicTo(caveCenter.x - caveRadius * 1.18f, caveCenter.y - caveRadius * .72f,
-                            caveCenter.x + caveRadius * 1.18f, caveCenter.y - caveRadius * .72f,
-                            caveCenter.x + caveRadius, caveCenter.y + caveRadius * .72f)
-                        close()
-                    }
-                    drawPath(caveOpening, Color(0xFF172A2A).copy(alpha = .96f))
-                    drawPath(caveOpening, mapLightColor.copy(alpha = .30f + ambientGlow * .28f),
-                        style = Stroke(width = 2.2.dp.toPx()))
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            listOf(mapLightColor.copy(alpha = .48f + ambientGlow * .34f), mapLightColor.copy(alpha = .12f), Color.Transparent),
-                            center = Offset(caveCenter.x, caveCenter.y + caveRadius * .18f),
-                            radius = caveRadius * 1.15f
-                        ),
-                        radius = caveRadius * 1.15f,
-                        center = Offset(caveCenter.x, caveCenter.y + caveRadius * .18f)
-                    )
-                    // Warm lanterns along the path cast a soft halo.
-                    listOf(Offset(w * .30f, h * .68f), Offset(w * .70f, h * .58f), Offset(w * .34f, h * .37f)).forEachIndexed { index, point ->
-                        val flicker = .62f + ambientGlow * .28f + if (index % 2 == 0) .08f else 0f
-                        drawCircle(Color(0xFFFFC56B).copy(alpha = .12f * flicker), 15.dp.toPx(), point)
-                        drawCircle(Color(0xFFFFD98A).copy(alpha = .22f * flicker), 8.dp.toPx(), point)
-                        drawCircle(Color(0xFFFFF0BD).copy(alpha = .92f), 2.4.dp.toPx(), point)
-                    }
-                    // Fireflies drift around the trees instead of staying fixed.
-                    for (i in 0..7) {
-                        val phase = fireflyDrift + i * .137f
-                        val x = w * (.12f + ((i * .113f + phase * .13f) % .78f))
-                        val y = h * (.34f + ((i * .097f + phase * .19f) % .48f))
-                        val flicker = (.35f + .65f * kotlin.math.abs(kotlin.math.sin(phase * 6.283f))).coerceIn(.2f, 1f)
-                        val point = Offset(x, y)
-                        drawCircle(Color(0xFFFFE7A1).copy(alpha = .10f * flicker), 9.dp.toPx(), point)
-                        drawCircle(Color(0xFFFFF1BD).copy(alpha = .78f * flicker), 1.8.dp.toPx(), point)
-                    }
-
-                    drawCircle(mapLightColor.copy(alpha = .72f), radius = h * .075f, center = Offset(w * .78f, h * .17f))
-                    drawCircle(mapLightColor.copy(alpha = .18f), radius = h * .12f, center = Offset(w * .78f, h * .17f))
-                    listOf(Offset(w * .18f, h * .18f), Offset(w * .48f, h * .12f), Offset(w * .91f, h * .29f)).forEach { p ->
-                        drawCircle(Color.White.copy(alpha = .34f), h * .025f, p)
-                        drawCircle(Color.White.copy(alpha = .30f), h * .032f, Offset(p.x + h * .025f, p.y + h * .006f))
-                        drawCircle(Color.White.copy(alpha = .26f), h * .022f, Offset(p.x + h * .052f, p.y + h * .012f))
-                    }
-                }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                // Use the full-bleed illustrated background instead of drawing a framed mini-map.
                 Box(Modifier.fillMaxSize().pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         val nextScale = (gestureMapScale * zoom).coerceIn(1f, 1.75f)
@@ -1663,20 +1452,36 @@ private fun HomeScreen(
                     translationX = worldMapPanX
                     translationY = worldMapPanY
                 }) {
-                // Four destination hubs only: the world map is a gateway, not a directory of sub-areas.
+                // Four landmarks are spread through the landscape like explorable RPG locations.
+                Box(Modifier.fillMaxSize().padding(end = 58.dp)) {
+                    WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier.align(Alignment.TopStart).offset(x=22.dp,y=34.dp),portalTints[3],compact=true) { selectedWorldPlace="lab" }
+                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier.align(Alignment.TopEnd).offset(x=(-12).dp,y=92.dp),portalTints[0],special=true,compact=true) { selectedWorldPlace="romance" }
+                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier.align(Alignment.BottomStart).offset(x=18.dp,y=(-42).dp),portalTints[2],compact=true) { selectedWorldPlace="treasure" }
+                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier.align(Alignment.BottomEnd).offset(x=(-8).dp,y=(-104).dp),portalTints[1],compact=true) { selectedWorldPlace="training" }
+                }
+                // Utility icons form a quiet vertical game HUD rail instead of a crowded icon grid.
                 Column(
-                    Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=10.dp, vertical=12.dp),
-                    verticalArrangement=Arrangement.spacedBy(26.dp),
+                    Modifier.align(Alignment.CenterEnd).padding(end=7.dp),
+                    verticalArrangement=Arrangement.spacedBy(8.dp),
                     horizontalAlignment=Alignment.CenterHorizontally
                 ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
-                        WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier,portalTints[0],special=true,compact=true) { selectedWorldPlace="romance" }
-                        WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier,portalTints[1],compact=true) { selectedWorldPlace="training" }
+                    WorldHudIcon("✉","쪽지") { onOpenMail() }
+                    WorldHudIcon("📜","공지") { onOpenNotice() }
+                    WorldHudIcon("👥","친구") { onFindPartner() }
+                    WorldHudIcon("🎒","가방") { onInventory() }
+                    WorldHudIcon("🎁","출석") {
+                        attendanceScope.launch {
+                            attendanceBusy=true
+                            try {
+                                val result=CloudAdminApi.markAttendance(connection)
+                                val checkedIn=result.optBoolean("checked_in")
+                                attendanceRewardOpened=checkedIn || attendanceRewardOpened
+                                attendanceMessage=if(checkedIn) "+${result.optInt("points_awarded")}P 획득!" else "오늘 보상은 이미 받았어요."
+                            } catch(e:Exception) { attendanceMessage=e.message ?: "출석 처리에 실패했습니다." }
+                            finally { attendanceBusy=false }
+                        }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
-                        WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier,portalTints[2],compact=true) { selectedWorldPlace="treasure" }
-                        WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier,portalTints[3],compact=true) { selectedWorldPlace="lab" }
-                    }
+                    WorldHudIcon("⚙","설정") { onOpenSettings() }
                 }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
