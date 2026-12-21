@@ -928,7 +928,7 @@ private fun HomeScreen(
     val worldAssessmentStageCount = remember(connection.accessToken, coreReport?.answeredCount, coreReport?.totalCount) {
         completedCharacterAssessmentStages(context, connection.accessToken, coreReport).size.coerceIn(0, 15)
     }
-    val worldCharacterLevel = loveCharacterLevelSnapshot(worldAssessmentStageCount * 100 + worldQuestProgress.totalXp)
+    val worldCharacterLevel = loveCharacterLevelSnapshot(characterTotalXp(worldAssessmentStageCount, worldQuestProgress.totalXp))
     var selectedWorldPlace by remember { mutableStateOf<String?>(null) }
     var playerX by remember { mutableFloatStateOf(0f) }
     var playerY by remember { mutableFloatStateOf(0f) }
@@ -3372,7 +3372,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     LaunchedEffect(connection.accessToken, completedAssessmentStages) {
         characterQuestProgress = CharacterQuestProgressStore.load(context, connection.accessToken)
     }
-    val totalCharacterXp = completedStageCount * 100 + characterQuestProgress.totalXp
+    val totalCharacterXp = characterTotalXp(completedStageCount, characterQuestProgress.totalXp)
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
         item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp) }
@@ -3547,7 +3547,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
     }
     val stageCount = completedStages.size.coerceIn(0, 15)
     // 검사 단계 보상과 최초 완료 퀘스트 XP를 합산해 캐릭터의 누적 경험치를 계산한다.
-    val totalXp = stageCount * 100 + questProgress.totalXp
+    val totalXp = characterTotalXp(stageCount, questProgress.totalXp)
     // 레벨 상한 없이 누적 XP 300마다 다음 레벨로 성장한다.
     val xpPerLevel = 300
     val playerLevel = totalXp / xpPerLevel + 1
