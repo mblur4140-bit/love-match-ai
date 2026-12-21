@@ -220,4 +220,19 @@ object CoreDnaQuestionBank {
             }
         }
     }
+
+    /** Static lint report; warnings are review prompts and never affect scoring. */
+    fun qualityReport(): QuestionQualityReport = QuestionDataQualityAuditor.audit(
+        allQuestions.map { question ->
+            QuestionQualityRecord(
+                id = question.id,
+                axisCode = question.dimensionId,
+                prompt = question.prompt,
+                context = question.context,
+                choiceA = question.leftChoice,
+                choiceB = question.rightChoice
+            )
+        }
+    )
+
 }
