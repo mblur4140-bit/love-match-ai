@@ -1918,6 +1918,72 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
             }
             item {
+                val discoveryHighlights = report.dimensions
+                    .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
+                    .take(3)
+                Card(
+                    shape = RoundedCornerShape(26.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF342A49)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7C9A2))
+                ) {
+                    Box(
+                        Modifier.fillMaxWidth().background(
+                            Brush.linearGradient(listOf(Color(0xFF49385F), Color(0xFF342A49), Color(0xFF55405D)))
+                        )
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(13.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text("✦  MY DISCOVERY BOOK", color = Color(0xFFFFDCA8), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                                    Text(appText("나의 마음 발견 도감"), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(appText("이번 응답에서 조금 더 선명하게 드러난 세 가지 단서예요."), color = Color(0xFFE3D8E9), fontSize = 12.sp, lineHeight = 18.sp)
+                                }
+                                Box(
+                                    Modifier.size(82.dp).background(Color(0xFFFFF0F5), RoundedCornerShape(25.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    IllustratedCharacter(false)
+                                }
+                            }
+                            discoveryHighlights.forEachIndexed { index, highlight ->
+                                Surface(
+                                    color = Color(0xFF59466B),
+                                    shape = RoundedCornerShape(15.dp),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x55FFE0B2))
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Box(
+                                            Modifier.size(30.dp).background(Color(0xFFFFDCA8), RoundedCornerShape(10.dp)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text("${index + 1}", color = Color(0xFF493652), fontSize = 13.sp, fontWeight = FontWeight.Black)
+                                        }
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(appText(highlight.dimension.title), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                                            Text(appText(highlight.tendency), color = Color(0xFFFFDCA8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                        Text("✧", color = Color(0xFFFFDCA8), fontSize = 18.sp)
+                                    }
+                                }
+                            }
+                            Text(
+                                appText("이 도감은 이번 검사 응답을 바탕으로 만든 참고 기록이에요. 시간이 지나 다른 모습이 발견되어도 괜찮아요."),
+                                color = Color(0xFFD8CCDF),
+                                fontSize = 11.sp,
+                                lineHeight = 17.sp
+                            )
+                        }
+                    }
+                }
+            }
+            item {
                 Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(appText("💌  당신에게 보내는 발견의 편지"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold)
