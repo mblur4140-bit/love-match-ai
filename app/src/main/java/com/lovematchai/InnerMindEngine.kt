@@ -198,7 +198,7 @@ object InnerMindAnalysisEngine {
             domains = domains,
             answeredDomainCount = domains.count { it.answerCount > 0 },
             sufficientlyExploredDomainCount = domains.count { it.substantiveAnswerCount > 0 && !it.needsConcreteExample },
-            limitations = "이 평가는 답변의 구체성과 영역별 탐색 범위만 확인합니다. 무의식, 애착유형, 트라우마 또는 정신질환을 진단하거나 숨은 동기를 확정하지 않습니다."
+            limitations = "이 평가는 답변의 구체성과 영역별 탐색 범위만 확인합니다. 무의식, 애착유형, 트라우마 또는 정신질환을 진단하지 않습니다. 숨은 동기를 확정하지 않습니다."
         )
     }
 }
