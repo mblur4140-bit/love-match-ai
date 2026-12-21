@@ -130,6 +130,8 @@ internal fun loveTrainingPartnerMoodCaption(mood: String): String = when (mood) 
     else -> "편안하게 듣고 있어요"
 }
 
+internal fun loveTrainingShowsCompanionPanels(mode:String):Boolean = mode!="growth"
+
 internal fun loveTrainingFeedbackReview(mode:String):Pair<String,String> = when(mode) {
     "talk" -> Pair("NBTI 대화 되돌아보기","상대의 성향을 단정하지 말고, 들은 말과 확인한 감정을 바탕으로 다음 질문을 골라보세요.")
     "chat" -> Pair("LOVE TALK 메시지 점검","상대가 답할 여유를 남겼는지, 내 의도가 짧고 분명하게 전달됐는지 돌아보세요.")
@@ -551,6 +553,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
+            if(loveTrainingShowsCompanionPanels(selectedMode)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Text("✦  모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
@@ -1049,6 +1052,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                     }
                 }
+            }
             }
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Text("✦  훈련 스테이지",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
