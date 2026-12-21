@@ -39,6 +39,8 @@ class IntegratedPersonalityEngineTest {
 
         assertEquals(2, report.contextCount)
         assertTrue(report.dynamics.any { it.axisCode == "EI" && it.scoreRange >= 20 })
+        assertTrue(report.contextualPatterns.any { it.axisCode == "EI" })
+        assertTrue(report.discoveryCandidates.isNotEmpty())
         assertTrue(report.hypotheses.isNotEmpty())
         assertTrue(report.limitations.contains("탐색적 가설"))
     }
@@ -54,6 +56,9 @@ class IntegratedPersonalityEngineTest {
 
         assertEquals(1, report.contextCount)
         assertTrue(report.dynamics.isEmpty())
+        assertTrue(report.stablePatterns.isEmpty())
+        assertTrue(report.contextualPatterns.isEmpty())
+        assertEquals("관계별 비교 자료 부족", report.dataReadinessLabel)
         assertTrue(report.hypotheses.isEmpty())
     }
 
