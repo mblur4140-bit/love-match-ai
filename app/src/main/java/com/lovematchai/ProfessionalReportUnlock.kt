@@ -99,7 +99,8 @@ private object ProfessionalReportUnlockApi {
 @Composable
 fun ProfessionalReportOverviewCard(
     report: ProfessionalRelationshipReport,
-    connection: SupabaseConnection
+    connection: SupabaseConnection,
+    autoStartUnlock: Boolean = false
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -114,18 +115,23 @@ fun ProfessionalReportOverviewCard(
     var loading by remember(reportKey, connection.accessToken) { mutableStateOf(true) }
     var adLoading by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
     var rewardPending by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
+    var autoUnlockStarted by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
     var message by remember(reportKey, connection.accessToken) { mutableStateOf("리포트 이용 권한을 확인하고 있습니다.") }
 
-    LaunchedEffect(reportKey, connection.accessToken) {
+    LaunchedEffect(reportKey, connection.accessToken, AppFeatureFlags.reportAdsEnabled) {
         loading = true
         accessChecked = false
+        autoUnlockStarted = false
         try {
             memberId = ProfessionalReportUnlockApi.memberId(connection)
-            unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)
+            unlocked = !AppFeatureFlags.reportAdsEnabled ||
+                ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)
             accessChecked = true
-            message = if (unlocked) "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
-                else if (AppFeatureFlags.reportAdsEnabled) "광고는 선택 사항이며, 해제 후에는 이 리포트를 계속 무료로 다시 볼 수 있어요."
-                else "무료 핵심 리포트를 계속 이용할 수 있습니다."
+            message = when {
+                unlocked && AppFeatureFlags.reportAdsEnabled -> "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
+                unlocked -> "관리자 설정에 따라 전문 리포트를 광고 없이 제공합니다."
+                else -> "전문 리포트를 열기 위해 선택한 광고를 준비하고 있습니다."
+            }
         } catch (error: Exception) {
             message = error.message ?: "리포트 이용 권한을 확인하지 못했습니다."
         } finally { loading = false }
@@ -162,6 +168,92 @@ fun ProfessionalReportOverviewCard(
             adLoading = false
             if (!unlocked) message = "무료 핵심 리포트를 계속 이용할 수 있습니다."
         } else if (accessChecked && memberId != null && !unlocked && adUnitId.isNotBlank()) loadReportAd(memberId!!)
+    }
+
+    fun startRewardedUnlock() {
+        if (!accessChecked) {
+            scope.launch {
+                loading = true
+                try {
+                    memberId = ProfessionalReportUnlockApi.memberId(connection)
+                    unlocked = !AppFeatureFlags.reportAdsEnabled ||
+                        ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)
+                    accessChecked = true
+                    message = if (unlocked) "전문 리포트를 광고 없이 이용할 수 있습니다."
+                        else "이용 권한을 확인했습니다. 광고를 준비하고 있습니다."
+                } catch (error: Exception) {
+                    accessChecked = false
+                    message = error.message ?: "이용 권한 확인에 실패했습니다. 다시 시도해 주세요."
+                } finally { loading = false }
+            }
+            return
+        }
+        val ad = rewardedAd
+        val userId = memberId
+        if (ad == null || userId == null) {
+            if (userId != null) loadReportAd(userId)
+            message = "광고를 준비하고 있어요. 잠시 후 다시 시도해 주세요."
+            return
+        }
+        val activity = context.reportUnlockActivity()
+        if (activity == null || activity.isFinishing || activity.isDestroyed) {
+            message = "광고를 표시할 화면을 확인할 수 없습니다."
+            return
+        }
+        autoUnlockStarted = true
+        rewardPending = true
+        var earned = false
+        ad.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() {
+                rewardedAd = null
+                if (!earned) {
+                    rewardPending = false
+                    message = "광고 시청이 완료되지 않았습니다. 무료 결과는 그대로 이용할 수 있어요."
+                    loadReportAd(userId)
+                }
+            }
+            override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
+                rewardedAd = null
+                rewardPending = false
+                message = "광고를 재생하지 못했습니다. 리포트는 잠금 상태로 유지됩니다."
+                loadReportAd(userId)
+            }
+        }
+        runCatching {
+            ad.show(activity) {
+                earned = true
+                scope.launch {
+                    message = "광고 완료를 서버에서 검증하고 있어요."
+                    var verified = false
+                    for (attempt in 1..20) {
+                        delay(1500)
+                        runCatching {
+                            if (ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)) {
+                                verified = true
+                                unlocked = true
+                            }
+                        }
+                        if (verified) break
+                    }
+                    rewardPending = false
+                    message = if (verified) "심층 리포트가 해제되었습니다. 다음부터는 광고 없이 다시 볼 수 있어요."
+                        else "광고 시청은 완료됐지만 서버 검증이 아직 진행 중입니다. 잠시 후 다시 확인해 주세요."
+                }
+            }
+        }.onFailure {
+            rewardedAd = null
+            rewardPending = false
+            message = "광고를 열지 못했습니다. 무료 핵심 리포트는 계속 이용할 수 있어요."
+            loadReportAd(userId)
+        }
+    }
+
+    LaunchedEffect(autoStartUnlock, rewardedAd, memberId, accessChecked, unlocked,
+        AppFeatureFlags.reportAdsEnabled, rewardPending, autoUnlockStarted) {
+        if (autoStartUnlock && AppFeatureFlags.reportAdsEnabled && accessChecked &&
+            !unlocked && rewardedAd != null && memberId != null &&
+            !rewardPending && !autoUnlockStarted
+        ) startRewardedUnlock()
     }
 
     LaunchedEffect(adLoading) {
@@ -221,99 +313,27 @@ fun ProfessionalReportOverviewCard(
                 }
                 Text(appText(if (report.isPairReport) "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." else "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다."),
                     color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
-                Button(
-                    onClick = {
-                        if (!accessChecked) {
-                            scope.launch {
-                                loading = true
-                                try {
-                                    memberId = ProfessionalReportUnlockApi.memberId(connection)
-                                    unlocked = ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)
-                                    accessChecked = true
-                                    message = if (unlocked) "이미 해제한 리포트입니다. 광고 없이 다시 볼 수 있어요."
-                                        else "해제 기록이 확인되었습니다. 원할 때 심층 리포트를 열 수 있어요."
-                                } catch (error: Exception) {
-                                    accessChecked = false
-                                    message = error.message ?: "이용 권한 확인에 실패했습니다. 다시 시도해 주세요."
-                                } finally { loading = false }
-                            }
-                        } else {
-                        val ad = rewardedAd
-                        val userId = memberId
-                        if (ad == null || userId == null) {
-                            if (userId != null) loadReportAd(userId)
-                            message = "광고를 준비하고 있어요. 잠시 후 다시 눌러 주세요."
-                        } else {
-                            val activity = context.reportUnlockActivity()
-                            if (activity == null || activity.isFinishing || activity.isDestroyed) {
-                                message = "광고를 표시할 화면을 확인할 수 없습니다."
-                            } else {
-                                rewardPending = true
-                                var earned = false
-                                ad.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
-                                    override fun onAdDismissedFullScreenContent() {
-                                        rewardedAd = null
-                                        if (!earned) {
-                                            rewardPending = false
-                                            message = "광고 시청이 완료되지 않았습니다. 무료 결과는 그대로 이용할 수 있어요."
-                                        }
-                                        if (!earned) loadReportAd(userId)
-                                    }
-                                    override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
-                                        rewardedAd = null
-                                        rewardPending = false
-                                        message = "광고를 재생하지 못했습니다. 리포트는 잠금 상태로 유지됩니다."
-                                        loadReportAd(userId)
-                                    }
-                                }
-                                runCatching {
-                                    ad.show(activity) {
-                                        earned = true
-                                        scope.launch {
-                                            message = "광고 완료를 서버에서 검증하고 있어요."
-                                            var verified = false
-                                            for (attempt in 1..20) {
-                                                delay(1500)
-                                                runCatching {
-                                                    if (ProfessionalReportUnlockApi.isUnlocked(connection, reportKey, report.unlockScope)) {
-                                                        verified = true
-                                                        unlocked = true
-                                                    }
-                                                }
-                                                if (verified) break
-                                            }
-                                            rewardPending = false
-                                            message = if (verified) "심층 리포트가 해제되었습니다. 다음부터는 광고 없이 다시 볼 수 있어요."
-                                                else "광고 시청은 완료됐지만 서버 검증이 아직 진행 중입니다. 잠시 후 화면을 다시 열어 확인해 주세요."
-                                        }
-                                    }
-                                }.onFailure {
-                                    rewardedAd = null
-                                    rewardPending = false
-                                    message = "광고를 열지 못했습니다. 무료 핵심 리포트는 계속 이용할 수 있어요."
-                                    loadReportAd(userId)
-                                }
-                            }
-                        }
-                        }
-                    },
-                    enabled = AppFeatureFlags.reportAdsEnabled && !loading && !rewardPending && (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(15.dp)
-                ) {
-                    Text(appText(when {
-                        !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
-                        !AppFeatureFlags.reportAdsEnabled -> "관리자 테스트 모드 · 광고 OFF"
-                        loading -> "이용 권한 확인 중..."
-                        rewardPending -> "해제 확인 중..."
-                        adLoading -> "광고 준비 중..."
-                        !accessChecked -> "이용 권한 다시 확인"
-                        adUnitId.isBlank() -> "광고 설정 준비 중"
-                        rewardedAd == null -> "광고 다시 준비하기"
-                        else -> "광고 보고 심층 리포트 무료 해제"
-                    }))
+                if (!autoStartUnlock) {
+                    Button(
+                        onClick = { startRewardedUnlock() },
+                        enabled = AppFeatureFlags.reportAdsEnabled && !loading && !rewardPending &&
+                            (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(15.dp)
+                    ) {
+                        Text(appText(when {
+                            !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
+                            !AppFeatureFlags.reportAdsEnabled -> "관리자 설정 · 광고 OFF"
+                            loading -> "이용 권한 확인 중..."
+                            rewardPending -> "해제 확인 중..."
+                            adLoading -> "광고 준비 중..."
+                            !accessChecked -> "이용 권한 다시 확인"
+                            adUnitId.isBlank() -> "광고 설정 준비 중"
+                            rewardedAd == null -> "광고 다시 준비하기"
+                            else -> "광고 보고 심층 리포트 무료 해제"
+                        }))
+                    }
                 }
-            }
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(appText(message), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
             Text(appText(report.limitations), color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
