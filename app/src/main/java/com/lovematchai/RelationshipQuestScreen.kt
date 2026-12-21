@@ -22,9 +22,9 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifier,onBack:()->Unit,onGuessOther:()->Unit) {
+internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifier,onBack:()->Unit,onGuessOther:()->Unit,initialRealm:String="all") {
     val context=LocalContext.current
-    var realm by rememberSaveable { mutableStateOf("all") }
+    var realm by rememberSaveable { mutableStateOf(initialRealm) }
     var activeId by rememberSaveable { mutableStateOf("") }
     var answer by rememberSaveable { mutableIntStateOf(-1) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
@@ -47,7 +47,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     }
     LaunchedEffect(accessToken) { while(true) { delay(30_000L); progress=CharacterQuestProgressStore.load(context,accessToken) } }
     var rewardNotice by rememberSaveable { mutableStateOf<String?>(null) }
-    val tabs=listOf("all" to "모든 세계","romantic" to "연인의 성","friendship" to "우정의 숲","workplace" to "일의 탑","family" to "가족의 정원")
+    val tabs=if(initialRealm=="romantic") listOf("romantic" to "연인의 성") else listOf("all" to "모든 세계","romantic" to "연인의 성","friendship" to "우정의 숲","workplace" to "일의 탑","family" to "가족의 정원")
     val allQuests=remember { RelationshipQuestBook.allQuests }
     val q=allQuests.firstOrNull{it.id==activeId}
     if(rewardNotice!=null) AlertDialog(
@@ -98,7 +98,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Text("${progress.completedQuestIds.size}/${allQuests.size} 완료",color=Color(0xFFD5E0E8),fontSize=9.sp)
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF2B3F51)),border=BorderStroke(1.dp,Color(0xFFB99B70)),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text("RELATIONSHIP ADVENTURE",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text("관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text("사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=Color(0xFFD5E0E8),fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 반복 플레이 XP 중복 없음",color=Color(0xFFFFE5B5),fontSize=10.sp)}}
+            Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF2B3F51)),border=BorderStroke(1.dp,Color(0xFFB99B70)),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY ADVENTURE" else "RELATIONSHIP ADVENTURE",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=Color(0xFFD5E0E8),fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 반복 플레이 XP 중복 없음",color=Color(0xFFFFE5B5),fontSize=10.sp)}}
             if(progress.hp==0) Text("생명력이 모두 소진됐어요. 30분마다 HP가 자동 회복되니 잠시 기다려 주세요.",color=Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
         item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1},label={Text(label,fontSize=10.sp)})}}}
