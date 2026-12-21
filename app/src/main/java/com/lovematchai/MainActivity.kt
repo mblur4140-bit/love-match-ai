@@ -2852,7 +2852,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                         LinearProgressIndicator(progress = { realmProgress },
                             modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
                             color = Color(0xFFFFD27D), trackColor = Color(0xFF52677A))
-                        Text("성장 기록 $count회 · 다음 숙련까지 ${5 - (count % 5)}회",
+                        Text("성장 기록 ${count}회 · 다음 숙련까지 ${5 - (count % 5)}회",
                             color = Color(0xFFBFCED9), fontSize = 9.sp)
                     }
                     Text("Lv.$realmLevel", color = Color(0xFFFFD99C), fontSize = 11.sp,
