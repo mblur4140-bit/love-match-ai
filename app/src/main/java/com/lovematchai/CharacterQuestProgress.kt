@@ -125,7 +125,7 @@ internal object RelationshipQuestBook {
             practicalSteps = scenario.choices.map { it.practicalStep },
             learningFocus = scenario.learningFocus
         )
-    )
+    }
 
     private val legacyHealthRisks = mapOf(
         "rom_01" to setOf(2), "rom_03" to setOf(0,2), "rom_06" to setOf(0,2),
