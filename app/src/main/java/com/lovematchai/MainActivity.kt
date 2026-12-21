@@ -682,6 +682,19 @@ fun LoveMatchApp(initialTab: Int = 0) {
             AppFeatureFlags.setAdminSession(isAdmin)
             if (!isAdmin && selectedTab == 7) selectedTab = 0
         }
+
+        // Refresh the global world theme whenever the app returns to the foreground.
+        // Admin theme changes are stored server-side, so other signed-in members must
+        // synchronize without having to sign out and sign back in.
+        LaunchedEffect(connection.accessToken, appForeground) {
+            if (appForeground && connection.accessToken.isNotBlank()) {
+                val latestTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrNull()
+                if (!latestTheme.isNullOrBlank() && latestTheme != selectedWorldTheme) {
+                    selectedWorldTheme = latestTheme
+                    WorldThemeState.update(latestTheme)
+                }
+            }
+        }
         LaunchedEffect(connection.accessToken, selectedTab) {
             if (connection.accessToken.isNotBlank()) {
                 if (selectedTab == 10) unreadNoteCount = runCatching { NoteInboxApi.unreadCount(connection) }.getOrDefault(0)
