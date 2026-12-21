@@ -37,7 +37,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     val modes=listOf(
         LoveTrainingMode("talk","NBTI 대화 훈련","상대 성향을 고려해 자연스럽게 대화를 이어가요.","💗",setOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")),
         LoveTrainingMode("chat","카톡 연애 훈련","첫 메시지와 답장, 서운함을 표현하는 방법을 연습해요.","💬",setOf("rom_01","rom_04","rom_06","rom_13","rom_14","rom_07")),
-        LoveTrainingMode("story","연애 상황극","첫 데이트부터 갈등과 화해까지 장면을 경험해요.","🌹",setOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08"))
+        LoveTrainingMode("story","연애 상황극","첫 데이트부터 갈등과 화해까지 장면을 경험해요.","🌹",setOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08")),
+        LoveTrainingMode("growth","연애 능력 성장실","공감·경계 존중·신뢰·관계 통찰 능력의 성장을 확인해요.","✨",emptySet())
     )
     val nbtiTypes=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
     var selectedType by rememberSaveable { mutableStateOf("INFP") }
