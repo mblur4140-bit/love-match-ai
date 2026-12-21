@@ -4162,7 +4162,24 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                 }
                             }) { Text("장식 장착 해제") }
                             AppearanceSlotLabels.forEach { (slot, label) ->
-                                Text(label, color = Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(label, color = Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.weight(1f))
+                                    TextButton(
+                                        onClick = {
+                                            equippedSlots = equippedSlots + (slot to "")
+                                            if (slot == "accessory") equippedAppearance = ""
+                                            showAppearancePicker = false
+                                            titleScope.launch {
+                                                context.profileDataStore.edit { prefs ->
+                                                    prefs[appearanceSlotKey(slot)] = ""
+                                                    if (slot == "accessory") prefs[EquippedAppearanceKey] = ""
+                                                }
+                                            }
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                    ) { Text("해제", fontSize = 10.sp, color = Color(0xFF9A6471)) }
+                                }
                                 CharacterAppearanceRewards.filter { claimedAppearances.contains(it.second) && appearanceSlot(it.second) == slot }
                                     .forEach { (_, name, emoji) ->
                                         TextButton(onClick = {
