@@ -976,6 +976,14 @@ private fun HomeScreen(
     var sharedEquippedTitle by remember { mutableStateOf("") }
     var sharedMemoryBadgeIcon by remember { mutableStateOf("") }
     var sharedMemoryBadgeName by remember { mutableStateOf("") }
+    var worldMapVisitors by remember { mutableStateOf<List<WorldMapVisitor>>(emptyList()) }
+    var visitorsLoading by remember { mutableStateOf(false) }
+    val visitorsScope = rememberCoroutineScope()
+    LaunchedEffect(connection.accessToken) {
+        visitorsLoading = true
+        worldMapVisitors = runCatching { RelationshipNetworkApi.worldMapVisitors(connection) }.getOrDefault(emptyList())
+        visitorsLoading = false
+    }
     val worldBadgeTier = when (sharedMemoryBadgeName) {
         "첫 설렘" -> 1
         "추억 수집가" -> 2
@@ -1120,6 +1128,45 @@ private fun HomeScreen(
                 WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
                 WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
                 WorldPortal("🗼","사랑의 훈련탑","NBTI별 대화와 연애 상황을 연습하고 성장해요",Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=128.dp),Color(0xFFE6A5F5),special=true) { selectedWorldPlace="training" }
+                if (worldMapVisitors.isNotEmpty()) {
+                    Row(
+                        Modifier.align(Alignment.TopStart).padding(start=5.dp, top=5.dp),
+                        horizontalArrangement=Arrangement.spacedBy(7.dp),
+                        verticalAlignment=Alignment.Top
+                    ) {
+                        worldMapVisitors.take(3).forEach { visitor ->
+                            Column(horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                Box(Modifier.size(39.dp)
+                                    .background(Color(0xB52B3C42), RoundedCornerShape(22.dp))
+                                    .border(1.5.dp, Color(0xFFFFD995), RoundedCornerShape(22.dp)),
+                                    contentAlignment=Alignment.Center) {
+                                    SharedCharacterAvatar(
+                                        avatarGender=visitor.avatarGender,
+                                        avatarStyle=visitor.avatarStyle,
+                                        photoUri=null,
+                                        equippedAppearance="",
+                                        modifier=Modifier.fillMaxSize().padding(2.dp),
+                                        fontSize=27.sp
+                                    )
+                                    if (visitor.badgeIcon.isNotBlank()) {
+                                        Surface(
+                                            Modifier.align(Alignment.TopEnd).offset(x=3.dp,y=(-3).dp),
+                                            color=Color(0xFF493B5D), shape=RoundedCornerShape(50),
+                                            border=BorderStroke(1.dp,Color(0xFFFFD995))
+                                        ) { Text(visitor.badgeIcon,Modifier.padding(horizontal=3.dp,vertical=1.dp),fontSize=8.sp) }
+                                    }
+                                }
+                                Surface(color=Color(0xD923302F),shape=RoundedCornerShape(6.dp)) {
+                                    Column(Modifier.padding(horizontal=5.dp,vertical=2.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                        Text(visitor.nickname, color=Color(0xFFFFE8B5), fontSize=7.sp, fontWeight=FontWeight.Bold, maxLines=1)
+                                        if (visitor.badgeName.isNotBlank()) Text(visitor.badgeName,color=Color(0xFFBFE6D1),fontSize=6.sp,maxLines=1)
+                                        if (visitor.equippedTitle.isNotBlank()) Text("✦ ${visitor.equippedTitle}",color=Color(0xFFFFD995),fontSize=6.sp,maxLines=1)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 // Player avatar is independently movable over the world scene.
                 Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
