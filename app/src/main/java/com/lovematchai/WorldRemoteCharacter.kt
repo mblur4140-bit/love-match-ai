@@ -69,13 +69,6 @@ internal fun WorldRemoteCharacter(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Lv.${player.level}",
-                    color = Color(0xFFFFD99C),
-                    fontSize = 8.sp,
-                    fontWeight = FontWeight.Black,
-                    maxLines = 1
-                )
-                Text(
                     player.nickname,
                     color = Color.White,
                     fontSize = 8.sp,
