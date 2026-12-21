@@ -279,7 +279,8 @@ returns table (
     player_id uuid,
     nickname text,
     avatar_gender text,
-    avatar_style integer
+    avatar_style integer,
+    session_id uuid
 )
 language plpgsql
 security definer
@@ -304,7 +305,7 @@ begin
     end if;
 
     return query
-    select p.id, p.nickname, p.avatar_gender, p.avatar_style
+    select p.id, p.nickname, p.avatar_gender, p.avatar_style, m.session_id
       from private.world_lobby_members m
       join public.profiles p on p.id = m.user_id
      where m.lobby_id = v_lobby_id
