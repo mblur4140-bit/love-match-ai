@@ -164,6 +164,25 @@ internal val EquippedHatKey = stringPreferencesKey("equipped_character_hat")
 internal val EquippedAccessoryKey = stringPreferencesKey("equipped_character_accessory")
 internal val EquippedWingsKey = stringPreferencesKey("equipped_character_wings")
 internal val EquippedAuraKey = stringPreferencesKey("equipped_character_aura")
+private fun appearanceSlot(name: String): String = when {
+    name.contains("날개") || name.contains("망토") -> "wings"
+    name.contains("오라") -> "aura"
+    name.contains("왕관") || name.contains("꽃관") -> "hat"
+    name.contains("머리") -> "hair"
+    else -> "accessory"
+}
+private fun appearanceSlotKey(slot: String) = when (slot) {
+    "outfit" -> EquippedOutfitKey
+    "hair" -> EquippedHairKey
+    "hat" -> EquippedHatKey
+    "wings" -> EquippedWingsKey
+    "aura" -> EquippedAuraKey
+    else -> EquippedAccessoryKey
+}
+private val AppearanceSlotLabels = listOf(
+    "outfit" to "의상", "hair" to "헤어", "hat" to "모자",
+    "accessory" to "액세서리", "wings" to "날개·망토", "aura" to "오라"
+)
 
 
 
@@ -2560,7 +2579,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var characterPhotoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var claimedCharacterTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var equippedCharacterTitle by remember { mutableStateOf("") }
-    var equippedAppearance by remember { mutableStateOf("") }
+    var equippedAppearance by remember { mutableStateOf("") }\n    var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showTitlePicker by remember { mutableStateOf(false) }
     var showAppearancePicker by remember { mutableStateOf(false) }
@@ -2573,7 +2592,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         equippedCharacterTitle = titleKeys?.let { saved[it.second] }.orEmpty()
         claimedAppearances = saved[ClaimedAppearanceKey].orEmpty()
             .split("|").filter { it.isNotBlank() }.toSet()
-        equippedAppearance = saved[EquippedAppearanceKey].orEmpty(),
+        equippedAppearance = saved[EquippedAppearanceKey].orEmpty()\n        equippedSlots = mapOf(\n            "outfit" to saved[EquippedOutfitKey].orEmpty(), "hair" to saved[EquippedHairKey].orEmpty(),\n            "hat" to saved[EquippedHatKey].orEmpty(), "accessory" to saved[EquippedAccessoryKey].orEmpty(),\n            "wings" to saved[EquippedWingsKey].orEmpty(), "aura" to saved[EquippedAuraKey].orEmpty()\n        ),
                 outfit = saved[EquippedOutfitKey].orEmpty(),
                 hairstyle = saved[EquippedHairKey].orEmpty(),
                 hat = saved[EquippedHatKey].orEmpty(),
@@ -2694,18 +2713,25 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                     context.profileDataStore.edit { it[EquippedAppearanceKey] = "" }
                                 }
                             }) { Text("장식 장착 해제") }
-                            CharacterAppearanceRewards.filter { claimedAppearances.contains(it.second) }
-                                .forEach { (_, name, emoji) ->
-                                    TextButton(onClick = {
-                                        equippedAppearance = name
-                                        showAppearancePicker = false
-                                        titleScope.launch {
-                                            context.profileDataStore.edit { it[EquippedAppearanceKey] = name }
+                            AppearanceSlotLabels.forEach { (slot, label) ->
+                                Text(label, color = Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                CharacterAppearanceRewards.filter { claimedAppearances.contains(it.second) && appearanceSlot(it.second) == slot }
+                                    .forEach { (_, name, emoji) ->
+                                        TextButton(onClick = {
+                                            equippedSlots = equippedSlots + (slot to name)
+                                            if (slot == "accessory") equippedAppearance = name
+                                            showAppearancePicker = false
+                                            titleScope.launch {
+                                                context.profileDataStore.edit { prefs ->
+                                                    prefs[appearanceSlotKey(slot)] = name
+                                                    if (slot == "accessory") prefs[EquippedAppearanceKey] = name
+                                                }
+                                            }
+                                        }) {
+                                            Text("$emoji  $name" + if (equippedSlots[slot] == name || (slot == "accessory" && equippedAppearance == name)) "  ✓ 장착 중" else "  장착")
                                         }
-                                    }) {
-                                        Text("$emoji  $name" + if (equippedAppearance == name) "  ✓ 장착 중" else "  장착")
                                     }
-                                }
+                            }
                             if (claimedAppearances.isEmpty()) {
                                 Text("아직 수집한 장식이 없습니다. 가방에서 레벨 보상을 획득해 보세요.",
                                     color = LoveUi.MutedStrong, fontSize = 11.sp)
