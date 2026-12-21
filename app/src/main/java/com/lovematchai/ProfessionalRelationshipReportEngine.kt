@@ -113,7 +113,9 @@ object ProfessionalRelationshipReportEngine {
         // A useful pair report must show both natural common ground and
         // the areas that may need active coordination. Showing only the
         // highest-alignment dimensions can hide the most meaningful differences.
-        val rankedFits = compatibility.dimensions.sortedByDescending { it.alignmentPercent }
+        val rankedFits = compatibility.dimensions
+            .filter { it.observedFacetCount > 0 }
+            .sortedByDescending { it.alignmentPercent }
         val reportFits = (rankedFits.take(2) + rankedFits.asReversed().take(2))
             .distinctBy { it.dimensionId }
             .take(4)
