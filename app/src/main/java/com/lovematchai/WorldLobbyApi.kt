@@ -36,12 +36,13 @@ internal data class WorldLobbyProfile(
     val playerId: String,
     val nickname: String,
     val avatarGender: String,
-    val avatarStyle: Int
+    val avatarStyle: Int,
+    val sessionId: String
 ) {
     val isDisplaySafe: Boolean
         get() = playerId.isNotBlank() && nickname.isNotBlank() &&
             nickname.length <= 20 && avatarGender in setOf("male", "female") &&
-            avatarStyle in 0..7
+            avatarStyle in 0..7 && sessionId.isNotBlank()
 }
 
 internal object WorldLobbyApi {
@@ -143,7 +144,8 @@ internal object WorldLobbyApi {
                         playerId = row.optString("player_id"),
                         nickname = row.optString("nickname"),
                         avatarGender = row.optString("avatar_gender"),
-                        avatarStyle = row.optInt("avatar_style", -1)
+                        avatarStyle = row.optInt("avatar_style", -1),
+                        sessionId = row.optString("session_id")
                     )
                     if (profile.isDisplaySafe) add(profile)
                 }
