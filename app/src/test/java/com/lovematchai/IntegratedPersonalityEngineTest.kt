@@ -75,6 +75,53 @@ class IntegratedPersonalityEngineTest {
         assertFalse(report.dynamics.any { it.scoreRange >= 20 })
     }
 
+
+    @Test
+    fun lowWithinContextConsistencyDoesNotBecomeCrossContextPersonalityClaim() {
+        fun inconsistent(context: RelationshipContext): ContextNbtiProfile {
+            val profile = contextReport(
+                context,
+                mapOf("EI" to 1, "SN" to 2, "TF" to 2, "JP" to 2)
+            )
+            return profile.copy(
+                report = profile.report.copy(
+                    axes = profile.report.axes.map { it.copy(directionalConsistencyPercent = 45) }
+                )
+            )
+        }
+
+        val report = IntegratedPersonalityEngine.analyze(
+            coreReport(),
+            listOf(
+                inconsistent(RelationshipContext.ROMANTIC),
+                inconsistent(RelationshipContext.WORKPLACE)
+            )
+        )
+
+        assertTrue(report.dynamics.isEmpty())
+        assertTrue(report.stablePatterns.isEmpty())
+        assertTrue(report.contextualPatterns.isEmpty())
+    }
+
+    @Test
+    fun duplicateContextProfilesNeverInflateCrossContextCount() {
+        val romantic = contextReport(
+            RelationshipContext.ROMANTIC,
+            mapOf("EI" to 1, "SN" to 2, "TF" to 2, "JP" to 2)
+        )
+        val workplace = contextReport(
+            RelationshipContext.WORKPLACE,
+            mapOf("EI" to 5, "SN" to 4, "TF" to 4, "JP" to 4)
+        )
+        val report = IntegratedPersonalityEngine.analyze(
+            coreReport(),
+            listOf(romantic, romantic, workplace, workplace)
+        )
+
+        assertEquals(2, report.contextCount)
+        assertTrue(report.contextualPatterns.any { it.axisCode == "EI" })
+    }
+
     @Test
     fun oneItemPerCoreDimensionIsNotLabeledAsValidatedReliability() {
         val report = IntegratedPersonalityEngine.analyze(
