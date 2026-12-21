@@ -72,7 +72,7 @@ class WorldLobbyContractTest {
         assertEquals(35, player.level)
         assertFalse(player.copy(nickname = "").isValid())
         assertFalse(player.copy(level = 0).isValid())
-        assertFalse(player.copy(nickname = "이름이너무길어서20자를넘어가는닉네임").isValid())
+        assertFalse(player.copy(nickname = "가".repeat(21)).isValid())
         assertFalse(player.copy(x = Float.POSITIVE_INFINITY).isValid())
     }
 
@@ -108,7 +108,7 @@ class WorldLobbyContractTest {
         )
         assertTrue(member.isValid())
         assertFalse(member.copy(nickname = "").isValid())
-        assertFalse(member.copy(nickname = "이름이너무길어서20자를넘어가는닉네임").isValid())
+        assertFalse(member.copy(nickname = "가".repeat(21)).isValid())
         assertFalse(member.copy(avatarGender = "unknown").isValid())
         assertFalse(member.copy(avatarStyle = 8).isValid())
     }
