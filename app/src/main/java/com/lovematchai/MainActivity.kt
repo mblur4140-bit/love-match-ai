@@ -909,7 +909,7 @@ private fun HomeScreen(
         playerFacing = direction
         playerStep = 1 - playerStep
         worldNetworkScope.launch {
-            realtimeSession?.sendMovement(nextX.coerceAtLeast(0f), nextY.coerceAtLeast(0f), direction)
+            realtimeSession?.sendMovement(nextX + 120f, nextY + 140f, direction)
         }
 
         // Approximate landmark coordinates in the walkable world-map area.
@@ -976,8 +976,8 @@ private fun HomeScreen(
                 nickname = worldNickname,
                 avatarGender = sharedAppearance.avatarGender,
                 avatarStyle = sharedAppearance.avatarStyle,
-                x = playerX.coerceAtLeast(0f),
-                y = playerY.coerceAtLeast(0f),
+                x = playerX + 120f,
+                y = playerY + 140f,
                 facing = playerFacing
             )
             realtimeSession = connected
@@ -1102,7 +1102,7 @@ private fun HomeScreen(
                 remotePlayers.forEach { remote ->
                     WorldRemoteCharacter(
                         player = remote,
-                        modifier = Modifier.align(Alignment.Center).offset(x = remote.x.dp, y = remote.y.dp)
+                        modifier = Modifier.align(Alignment.Center).offset(x = (remote.x - 120f).dp, y = (remote.y - 140f).dp)
                     )
                 }
                 // Player avatar is independently movable over the world scene.
