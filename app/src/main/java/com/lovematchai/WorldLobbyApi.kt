@@ -31,10 +31,23 @@ internal class WorldLobbyApiException(
     val httpStatus: Int? = null
 ) : IllegalStateException(message)
 
+internal data class WorldLobbyProfile(
+    val playerId: String,
+    val nickname: String,
+    val avatarGender: String,
+    val avatarStyle: Int
+) {
+    val isDisplaySafe: Boolean
+        get() = playerId.isNotBlank() && nickname.isNotBlank() &&
+            nickname.length <= 20 && avatarGender in setOf("male", "female") &&
+            avatarStyle in 0..7
+}
+
 internal object WorldLobbyApi {
     private const val ALLOCATE_RPC = "allocate_world_lobby"
     private const val HEARTBEAT_RPC = "heartbeat_world_lobby"
     private const val RELEASE_RPC = "release_world_lobby"
+    private const val PROFILES_RPC = "world_lobby_profiles"
 
     private suspend fun rpc(
         connection: SupabaseConnection,
@@ -112,6 +125,28 @@ internal object WorldLobbyApi {
 
     suspend fun release(connection: SupabaseConnection) {
         rpc(connection, RELEASE_RPC)
+    }
+
+    /** Returns only server-authorized, profile-visible members of the caller's lobby. */
+    suspend fun profiles(connection: SupabaseConnection): List<WorldLobbyProfile> {
+        val raw = rpc(connection, PROFILES_RPC)
+        return try {
+            val rows = JSONArray(raw)
+            buildList {
+                for (index in 0 until rows.length()) {
+                    val row = rows.optJSONObject(index) ?: continue
+                    val profile = WorldLobbyProfile(
+                        playerId = row.optString("player_id"),
+                        nickname = row.optString("nickname"),
+                        avatarGender = row.optString("avatar_gender"),
+                        avatarStyle = row.optInt("avatar_style", -1)
+                    )
+                    if (profile.isDisplaySafe) add(profile)
+                }
+            }
+        } catch (_: Exception) {
+            throw WorldLobbyApiException("월드 캐릭터 프로필을 불러오지 못했어요.")
+        }
     }
 
     private fun parseSingleObject(raw: String): JSONObject {
