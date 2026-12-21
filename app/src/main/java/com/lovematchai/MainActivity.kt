@@ -1435,7 +1435,7 @@ private fun IllustratedCharacter(isSecond: Boolean) {
     }
 }
 @Composable
-private fun QuestionIllustration(index: Int) {
+private fun QuestionIllustration(index: Int, answered: Boolean = false) {
     val scenes = listOf(
         Triple("🗓️", "약속이 바뀐 순간", "🌷"),
         Triple("📱", "기다림이 길어진 순간", "💬"),
@@ -1480,6 +1480,15 @@ private fun QuestionIllustration(index: Int) {
             }
             Box(Modifier.size(66.dp).background(Color.White.copy(alpha = .82f), RoundedCornerShape(23.dp)),
                 contentAlignment = Alignment.Center) { IllustratedCharacter(true) }
+        }
+        if (answered) {
+            Text(
+                "✦  ✧  ✦",
+                Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
+                color = Color(0xFFD49AB7),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
         }
         Text(scene.third, Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp), fontSize = 22.sp)
         Column(Modifier.align(Alignment.BottomStart).padding(start = 17.dp, bottom = 13.dp)) {
@@ -1772,7 +1781,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 )
                 Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                        QuestionIllustration(index)
+                        QuestionIllustration(index, answered = selected > 0)
                         AssessmentQuestionPrompt(
                             number = index + 1,
                             prompt = question.prompt,
@@ -1786,6 +1795,28 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             rightLabel = question.rightChoice,
                             onSelect = { answers[question.id] = it }
                         )
+                        Surface(
+                            color = if (selected > 0) Color(0xFFFFF0F6) else Color(0xFFF5F0FA),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(if (selected > 0) "🌟" else "💗", fontSize = 17.sp)
+                                Text(
+                                    appText(
+                                        if (selected > 0) "좋아요. 나의 마음을 한 조각 더 발견했어요!"
+                                        else "답을 선택하면 캐릭터와 함께 마음의 별이 반짝여요."
+                                    ),
+                                    color = Color(0xFF765B78),
+                                    fontSize = 12.sp,
+                                    lineHeight = 18.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
