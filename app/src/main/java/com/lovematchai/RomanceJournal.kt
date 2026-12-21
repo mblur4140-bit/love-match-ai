@@ -53,7 +53,7 @@ private object RomanceJournalStore {
 }
 
 @Composable
-internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,onBack:()->Unit) {
+internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,onBack:()->Unit,onOpenReports:()->Unit) {
     val context=androidx.compose.ui.platform.LocalContext.current
     var entries by remember(accessToken) { mutableStateOf(RomanceJournalStore.load(context,accessToken)) }
     var title by rememberSaveable { mutableStateOf("") }
@@ -77,6 +77,11 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                         Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Color(0xFFFFDCEB),fontSize=11.sp)
                         Text("저장된 기록  " + entries.size + "개",color=Color(0xFFFFE6B7),fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
+                }
+            }
+            item {
+                OutlinedButton(onClick=onOpenReports,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
+                    Text("📚 검사 · 궁합 결과 보관함 열기",color=Color(0xFFFFE8F0),fontWeight=FontWeight.Bold)
                 }
             }
             item {
