@@ -230,7 +230,11 @@ fun MatchQueueCard(connection: SupabaseConnection) {
                             loaded = true
                             status = if (enabled) "매칭 조건을 저장했어요. 조건에 맞는 후보를 확인합니다." else "자동 매칭을 중지했어요."
                         } catch (error: Exception) {
-                            status = error.message ?: "설정을 저장하지 못했습니다."
+                            status = when {
+                                error.message?.contains("discovery_consent_required") == true ->
+                                    "자동 매칭을 켜려면 먼저 프로필 설정에서 인연찾기 노출을 허용하고 서버에 저장해 주세요."
+                                else -> error.message ?: "설정을 저장하지 못했습니다."
+                            }
                         } finally { loading = false }
                     }
                 }
