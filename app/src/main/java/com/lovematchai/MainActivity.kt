@@ -1027,6 +1027,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
 @Composable
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
     val themeId = WorldThemeState.selectedId
+    if (themeId == "theme1") {
+        Box(modifier.fillMaxSize().background(Theme1Palette.Canvas))
+        return
+    }
     val motion = rememberInfiniteTransition(label = "storybook_world")
     val drift by motion.animateFloat(
         initialValue = 0f, targetValue = 1f,
@@ -1913,6 +1917,10 @@ private fun RomanceGardenScreen(
     onRomanceScenario: () -> Unit,
     onBack: () -> Unit
 ) {
+    if (WorldThemeState.selectedId == "theme1") {
+        Theme1RomanceGardenScreen(modifier, onDiscover, onCompatibility, onRomanceScenario, onBack)
+        return
+    }
     val transition = rememberInfiniteTransition(label = "romance_garden_menu")
     val glow by transition.animateFloat(
         initialValue = 0.35f, targetValue = 0.9f,
