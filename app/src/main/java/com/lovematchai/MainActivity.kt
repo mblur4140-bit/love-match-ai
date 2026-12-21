@@ -1317,19 +1317,23 @@ private fun HomeScreen(
                 }) {
                 // Portrait-first world layout: four existing destinations frame the central player.
                 // Keep every portal's original destination and tap callback unchanged.
-                Box(Modifier.fillMaxSize()) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // Reserve the top strip for visitors and the bottom corners for controls.
+                    // The upper pair sits beside the visitor lane; the lower pair stays above the joystick.
+                    val upperPortalOffset = -(maxHeight * .27f)
+                    val lowerPortalOffset = 0.dp
                     WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",
-                        Modifier.align(Alignment.CenterStart).offset(x=2.dp,y=(-104).dp),
-                        Color(0xFFFFA9D0),special=true,compact=true) { selectedWorldPlace="romance" }
+                        Modifier.align(Alignment.CenterStart).offset(x=3.dp,y=upperPortalOffset),
+                        Color(0xFFFFB6CF),special=true,compact=true) { selectedWorldPlace="romance" }
                     WorldPortal("🗼","러브트레이딩","대화와 관계 성장",
-                        Modifier.align(Alignment.CenterEnd).offset(x=(-2).dp,y=(-104).dp),
-                        Color(0xFFE6A5F5),compact=true) { selectedWorldPlace="training" }
+                        Modifier.align(Alignment.CenterEnd).offset(x=(-3).dp,y=upperPortalOffset),
+                        Color(0xFFD6B0F2),compact=true) { selectedWorldPlace="training" }
                     WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",
-                        Modifier.align(Alignment.CenterStart).offset(x=2.dp,y=104.dp),
-                        Color(0xFFFFD28D),compact=true) { selectedWorldPlace="treasure" }
+                        Modifier.align(Alignment.CenterStart).offset(x=3.dp,y=lowerPortalOffset),
+                        Color(0xFFFFD69A),compact=true) { selectedWorldPlace="treasure" }
                     WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",
-                        Modifier.align(Alignment.CenterEnd).offset(x=(-2).dp,y=104.dp),
-                        Color(0xFF9FC5F2),compact=true) { selectedWorldPlace="lab" }
+                        Modifier.align(Alignment.CenterEnd).offset(x=(-3).dp,y=lowerPortalOffset),
+                        Color(0xFFAED4F2),compact=true) { selectedWorldPlace="lab" }
                 }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
@@ -1571,11 +1575,13 @@ private fun LoveTrainingTowerScreen(accessToken:String, modifier:Modifier=Modifi
 
 @Composable
 private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
-    Surface(Modifier.size(43.dp).clickable(onClick=onClick),color=Color(0xE92B3738),
-        shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.7f)),shadowElevation=5.dp) {
-        Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-            Text(symbol,fontSize=17.sp)
-            Text(label,color=Color(0xFFFFEBC1),fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=1)
+    Surface(Modifier.size(43.dp).clickable(onClick=onClick),
+        color=Color(0xED2B4037),shape=RoundedCornerShape(12.dp),
+        border=BorderStroke(1.dp,Color(0xFFD7BD83).copy(alpha=.88f)),shadowElevation=6.dp) {
+        Column(Modifier.fillMaxSize().padding(vertical=3.dp),
+            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+            Text(symbol,fontSize=16.sp)
+            Text(label,color=Color(0xFFFFEAC0),fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)
         }
     }
 }
@@ -1764,32 +1770,58 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
     val aura by pulse.animateFloat(initialValue = .48f, targetValue = .92f,
         animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse), label = "portal_aura")
     Column(
-        modifier.widthIn(min=if(compact) 112.dp else 122.dp,max=if(compact) 132.dp else 146.dp).clickable(onClick=onClick),
-        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(5.dp)
+        modifier.widthIn(min=if(compact) 108.dp else 122.dp,max=if(compact) 124.dp else 146.dp)
+            .clickable(onClick=onClick),
+        horizontalAlignment=Alignment.CenterHorizontally,
+        verticalArrangement=Arrangement.spacedBy(3.dp)
     ) {
-        Box(Modifier.size(if(special) 86.dp else if(compact) 76.dp else 82.dp),contentAlignment=Alignment.Center) {
+        Box(Modifier.size(if(special) 78.dp else if(compact) 68.dp else 82.dp),contentAlignment=Alignment.Center) {
+            // Layered stone arch, softly lit crystal core and a small brass crown detail.
             Box(Modifier.fillMaxSize(.98f)
-                .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.58f),tint.copy(alpha=.16f),Color.Transparent)),RoundedCornerShape(topStart=42.dp,topEnd=42.dp,bottomStart=18.dp,bottomEnd=18.dp))
-                .border(1.5.dp,tint.copy(alpha=aura),RoundedCornerShape(topStart=42.dp,topEnd=42.dp,bottomStart=18.dp,bottomEnd=18.dp)))
-            Box(Modifier.size(if(special) 66.dp else 58.dp)
-                .background(Brush.verticalGradient(listOf(Color(0xFF78947B),Color(0xFF345644),Color(0xFF213D36))),RoundedCornerShape(topStart=34.dp,topEnd=34.dp,bottomStart=13.dp,bottomEnd=13.dp))
-                .border(2.dp,tint.copy(alpha=.98f),RoundedCornerShape(topStart=34.dp,topEnd=34.dp,bottomStart=13.dp,bottomEnd=13.dp)),contentAlignment=Alignment.Center) {
-                Box(Modifier.fillMaxSize(.82f)
-                    .background(Brush.radialGradient(listOf(tint.copy(alpha=.26f),Color.Transparent)),RoundedCornerShape(topStart=30.dp,topEnd=30.dp,bottomStart=10.dp,bottomEnd=10.dp)),
-                    contentAlignment=Alignment.Center) {
-                    Text(symbol,fontSize=if(special) 38.sp else 32.sp)
+                .background(
+                    Brush.radialGradient(listOf(tint.copy(alpha=aura*.48f),Color(0x33283D34),Color.Transparent)),
+                    RoundedCornerShape(topStart=38.dp,topEnd=38.dp,bottomStart=16.dp,bottomEnd=16.dp)
+                )
+                .border(1.4.dp,tint.copy(alpha=aura),RoundedCornerShape(topStart=38.dp,topEnd=38.dp,bottomStart=16.dp,bottomEnd=16.dp)))
+            Box(Modifier.size(if(special) 60.dp else if(compact) 52.dp else 62.dp)
+                .background(
+                    Brush.verticalGradient(listOf(Color(0xFF879B78),Color(0xFF526D50),Color(0xFF304B3D))),
+                    RoundedCornerShape(topStart=31.dp,topEnd=31.dp,bottomStart=11.dp,bottomEnd=11.dp)
+                )
+                .border(2.dp,Color(0xFFD8C18E),RoundedCornerShape(topStart=31.dp,topEnd=31.dp,bottomStart=11.dp,bottomEnd=11.dp)),
+                contentAlignment=Alignment.Center
+            ) {
+                Box(Modifier.fillMaxSize(.78f)
+                    .background(
+                        Brush.radialGradient(listOf(tint.copy(alpha=.34f),Color(0x2223332D),Color.Transparent)),
+                        RoundedCornerShape(topStart=25.dp,topEnd=25.dp,bottomStart=9.dp,bottomEnd=9.dp)
+                    ),
+                    contentAlignment=Alignment.Center
+                ) {
+                    Text(symbol,fontSize=if(special) 33.sp else if(compact) 28.sp else 32.sp)
                 }
             }
-            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp),color=Color(0xFFFFF0C0),fontSize=13.sp)
-            Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp),color=tint,fontSize=15.sp)
+            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-6).dp,y=5.dp),
+                color=Color(0xFFFFE8B0),fontSize=11.sp)
+            Box(Modifier.align(Alignment.BottomCenter).offset(y=2.dp)
+                .size(24.dp,5.dp).background(Color(0xFFD7BD83),RoundedCornerShape(5.dp)))
         }
-        Surface(color=if(special) Color(0xE85B3E4A) else Color(0xE83E5843),
-            shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.98f)),shadowElevation=10.dp) {
-            Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
-                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFF0F0D9),fontSize=if(compact) 9.sp else 10.sp,lineHeight=12.sp,textAlign=TextAlign.Center,maxLines=2)
-                Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
+        Surface(
+            color=if(special) Color(0xF04A3541) else Color(0xF02B4036),
+            shape=RoundedCornerShape(10.dp),
+            border=BorderStroke(1.dp,Color(0xFFD7BD83).copy(alpha=.92f)),
+            shadowElevation=7.dp
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal=5.dp,vertical=5.dp),
+                horizontalAlignment=Alignment.CenterHorizontally,
+                verticalArrangement=Arrangement.spacedBy(1.dp)
+            ) {
+                Text(title,color=Color(0xFFFFF1D2),fontSize=if(compact) 9.sp else 11.sp,
+                    fontWeight=FontWeight.Black,maxLines=1)
+                Text(subtitle,color=Color(0xFFDCE6D4),fontSize=if(compact) 8.sp else 10.sp,
+                    lineHeight=10.sp,textAlign=TextAlign.Center,maxLines=1)
+                if (!compact) Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
             }
         }
     }
