@@ -2240,15 +2240,57 @@ private fun CompatibilityScreen(
                     )
                 }
             }
-            Text(appText("검사 단계 선택"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("LEVEL 1 · 16문항", "LEVEL 2 · 48문항", "LEVEL 3 · 128문항").forEachIndexed { level, label ->
-                    FilterChip(
-                        selected = nbtiLevel == level,
-                        enabled = level == 0 || level <= nbtiCompletedLevel + 1,
-                        onClick = { nbtiLevel = level; showResult = false },
-                        label = { Text(label, fontSize = 10.sp) }
-                    )
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF382B4C)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD8B9E7))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("✦", color = Color(0xFFFFD58A), fontSize = 18.sp)
+                        Spacer(Modifier.width(7.dp))
+                        Text(appText("관계 탐험 스테이지"), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text(appText("별 ${nbtiCompletedLevel.coerceAtMost(3)} / 3"), color = Color(0xFFFFD58A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                    listOf(
+                        Triple("01", "첫 번째 별 · 관계의 시작", "16문항 · 기본 소통 성향"),
+                        Triple("02", "두 번째 별 · 관계의 흐름", "48문항 · 반복되는 관계 패턴"),
+                        Triple("03", "세 번째 별 · 마음의 깊이", "128문항 · 심층 관계 분석")
+                    ).forEachIndexed { level, stage ->
+                        val unlocked = level == 0 || level <= nbtiCompletedLevel
+                        val selectedStage = nbtiLevel == level
+                        Card(
+                            onClick = { if (unlocked && !nbtiPreparing) { nbtiLevel = level; showResult = false } },
+                            enabled = unlocked && !nbtiPreparing,
+                            shape = RoundedCornerShape(15.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (selectedStage) Color(0xFF665078) else Color(0xFF493A5B),
+                                disabledContainerColor = Color(0xFF30283C)
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(
+                                if (selectedStage) 2.dp else 1.dp,
+                                if (selectedStage) Color(0xFFFFD58A) else Color(0xFF766584)
+                            )
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
+                                Text(
+                                    if (level < nbtiCompletedLevel) "★" else if (unlocked) "✧" else "🔒",
+                                    color = Color(0xFFFFD58A), fontSize = 17.sp
+                                )
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(appText(stage.second), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(appText(stage.third), color = Color(0xFFDCCFE6), fontSize = 10.sp)
+                                }
+                                if (selectedStage) Text(appText("선택됨"), color = Color(0xFFFFD58A), fontSize = 10.sp)
+                                else if (!unlocked) Text(appText("잠김"), color = Color(0xFFB5A9BE), fontSize = 10.sp)
+                            }
+                        }
+                    }
                 }
             }
             Text(appText("나의 ${relationshipContext.label} NBTI · LEVEL ${nbtiLevel + 1}  ${answers.size} / ${selectedNbtiQuestions.size}"),
@@ -2297,7 +2339,22 @@ private fun CompatibilityScreen(
         }
         if (showResult) {
             item {
-                Text(appText("LEVEL ${nbtiLevel + 1} 분석을 완료했어요."), color = Rose, fontWeight = FontWeight.Bold)
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF382B4C)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD58A))
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("✦   ★   ✦", color = Color(0xFFFFD58A), fontSize = 23.sp)
+                        Text(appText("RELATION QUEST CLEAR"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text(appText("LEVEL ${nbtiLevel + 1} 탐험을 완료했어요!"), color = Color(0xFFFFD58A), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(appText("이번 관계에서 발견한 나의 모습을 확인해 보세요."), color = Color(0xFFE0D5E8), fontSize = 12.sp)
+                    }
+                }
                 if (nbtiLevel < 2) {
                     Button(
                         onClick = {
