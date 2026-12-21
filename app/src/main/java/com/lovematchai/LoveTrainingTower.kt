@@ -1,0 +1,247 @@
+package com.lovematchai
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private data class LoveTrainingMode(
+    val id:String,
+    val title:String,
+    val subtitle:String,
+    val symbol:String,
+    val questIds:Set<String>
+)
+
+@Composable
+internal fun LoveTrainingTowerExperienceScreen(
+    accessToken:String,
+    modifier:Modifier=Modifier,
+    onBack:()->Unit
+) {
+    val context= LocalContext.current
+    val modes=listOf(
+        LoveTrainingMode("talk","NBTI 대화 훈련","상대 성향을 고려해 자연스럽게 대화를 이어가요.","💗",setOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")),
+        LoveTrainingMode("chat","카톡 연애 훈련","첫 메시지와 답장, 서운함을 표현하는 방법을 연습해요.","💬",setOf("rom_01","rom_04","rom_06","rom_13","rom_14","rom_07")),
+        LoveTrainingMode("story","연애 상황극","첫 데이트부터 갈등과 화해까지 장면을 경험해요.","🌹",setOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08"))
+    )
+    val nbtiTypes=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
+    var selectedType by rememberSaveable { mutableStateOf("INFP") }
+    var selectedMode by rememberSaveable { mutableStateOf("talk") }
+    var questionIndex by rememberSaveable { mutableIntStateOf(0) }
+    var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
+    var showFeedback by rememberSaveable { mutableStateOf(false) }
+    var completedCount by rememberSaveable { mutableIntStateOf(0) }
+    var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
+    var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    val mode=modes.first { it.id==selectedMode }
+    val questPool=remember(selectedMode) {
+        RelationshipQuestBook.allQuests.filter { it.id in mode.questIds && it.realm=="romantic" }
+    }
+    val quest=questPool.getOrNull(questionIndex)
+    val totalCompleted=progress.completedQuestIds.count { it.startsWith("tower_") }
+    val attributeLabels=listOf(
+        "empathy" to "공감 능력",
+        "boundaries" to "경계 존중",
+        "trust" to "신뢰 형성",
+        "insight" to "관계 통찰",
+        "pattern" to "패턴 이해",
+        "evidence" to "상황 판단"
+    )
+    fun switchMode(id:String) {
+        selectedMode=id
+        questionIndex=0
+        selectedAnswer=-1
+        showFeedback=false
+        completedCount=0
+    }
+    fun finishAnswer() {
+        val current=quest ?: return
+        if(selectedAnswer !in current.options.indices) return
+        val unsure=selectedAnswer==current.unsureOption || current.options[selectedAnswer].contains("잘 모르겠어요")
+        val thoughtful=current.thoughtfulOption>=0 && selectedAnswer==current.thoughtfulOption
+        val questId="tower_"+selectedMode+"_"+current.id
+        val wasCompleted=questId in progress.completedQuestIds
+        progress=CharacterQuestProgressStore.complete(
+            context=context,
+            token=accessToken,
+            quest=questId,
+            realm="romantic",
+            attribute=current.attribute,
+            bonus=thoughtful,
+            score=!unsure,
+            selectedAnswer=selectedAnswer,
+            healthDamage=0,
+            affinityGain=if(thoughtful) 2 else 0
+        )
+        completedCount+=if(wasCompleted) 0 else 1
+        showFeedback=true
+        rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
+    }
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
+            verticalArrangement=Arrangement.spacedBy(12.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=7.dp,vertical=3.dp)) {
+                    Text("‹ 월드맵",color=Color(0xFFFFE5F0),fontWeight=FontWeight.Bold)
+                }
+                Spacer(Modifier.weight(1f))
+                Text("LOVE TRAINING TOWER",color=Color(0xFFE8C5FA),fontSize=10.sp,fontWeight=FontWeight.Black)
+            }
+            Card(
+                colors=CardDefaults.cardColors(containerColor=Color(0xE64A315B)),
+                border=BorderStroke(1.dp,Color(0xFFE8B7FA)),
+                shape=RoundedCornerShape(24.dp)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(17.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text("🗼",fontSize=43.sp)
+                    Text("사랑의 훈련탑",color=Color(0xFFFFF0FF),fontSize=23.sp,fontWeight=FontWeight.Black)
+                    Text("이해하고, 대화하고, 함께 성장하는 연애 연습",color=Color(0xFFEAD8F0),fontSize=11.sp,textAlign=TextAlign.Center)
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
+                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                            Text("${progress.totalXp}",color=Color(0xFFFFD995),fontSize=17.sp,fontWeight=FontWeight.Black)
+                            Text("누적 XP",color=Color(0xFFEAD8F0),fontSize=9.sp)
+                        }
+                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                            Text("$totalCompleted",color=Color(0xFFFFD995),fontSize=17.sp,fontWeight=FontWeight.Black)
+                            Text("훈련 완료",color=Color(0xFFEAD8F0),fontSize=9.sp)
+                        }
+                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                            Text("${progress.totalXp/300+1}",color=Color(0xFFFFD995),fontSize=17.sp,fontWeight=FontWeight.Black)
+                            Text("캐릭터 레벨",color=Color(0xFFEAD8F0),fontSize=9.sp)
+                        }
+                    }
+                }
+            }
+            Text("① 상대방의 NBTI 선택",color=Color(0xFFFFF0D2),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+            Text("상대의 유형은 대화 방식을 생각해 보는 참고 정보예요. 같은 유형이어도 사람마다 다를 수 있어요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=15.sp)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                nbtiTypes.forEach { type ->
+                    FilterChip(selected=selectedType==type,onClick={selectedType=type},label={Text(type,fontSize=10.sp)})
+                }
+            }
+            Text("② 훈련실 선택",color=Color(0xFFFFF0D2),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+            modes.forEach { item ->
+                val active=selectedMode==item.id
+                Surface(
+                    Modifier.fillMaxWidth().clickable { switchMode(item.id) },
+                    color=if(active)Color(0xE65B4268) else Color(0xCC293344),
+                    shape=RoundedCornerShape(16.dp),
+                    border=BorderStroke(if(active)2.dp else 1.dp,if(active)Color(0xFFFFD995) else Color(0xFF8F789D))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Text(item.symbol,fontSize=27.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                            Text(item.title,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(item.subtitle,color=Color(0xFFE2D8E8),fontSize=10.sp)
+                        }
+                        if(active) Text("선택됨",color=Color(0xFFFFD995),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                    }
+                }
+            }
+            if(selectedMode=="growth") {
+                Text("연애 능력 성장실",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                attributeLabels.forEach { (key,label) ->
+                    val value=progress.attributePoints[key] ?: 0
+                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                            Text(label,color=Color.White,fontSize=11.sp)
+                            Text("$value 단계",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        }
+                        LinearProgressIndicator(progress={(value%10)/10f},modifier=Modifier.fillMaxWidth().height(6.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
+                    }
+                }
+                Text("세 가지 훈련실에서 다양한 상황을 경험하면 이 능력치가 함께 성장해요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
+            } else if(quest==null) {
+                Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),shape=RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text("오늘의 훈련을 모두 살펴봤어요!",color=Color(0xFFFFE6B8),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("다른 훈련실도 경험해 보세요. 완료한 상황은 다시 연습할 수 있지만 경험치 보상은 최초 완료 때 한 번만 지급돼요.",color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                        Button(onClick={switchMode("talk")},modifier=Modifier.fillMaxWidth()) { Text("대화 훈련으로 돌아가기") }
+                    }
+                }
+            } else {
+                Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),border=BorderStroke(1.dp,Color(0xFFD9B5E8)),shape=RoundedCornerShape(20.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                            Text("③ 실전 연습",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text("${questionIndex+1}/${questPool.size}",color=Color(0xFFEAD8F0),fontSize=10.sp)
+                        }
+                        LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
+                        Text("상대 NBTI · $selectedType",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text(quest.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
+                        quest.options.forEachIndexed { index,option ->
+                            val chosen=selectedAnswer==index
+                            Surface(
+                                Modifier.fillMaxWidth().clickable(enabled=!showFeedback){selectedAnswer=index},
+                                color=if(chosen)Color(0xFF755B80) else Color(0xFF41465A),
+                                shape=RoundedCornerShape(12.dp),
+                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFFFD995) else Color(0xFF7C8190))
+                            ) {
+                                Text(option,Modifier.fillMaxWidth().padding(12.dp),color=Color.White,fontSize=11.sp,lineHeight=16.sp)
+                            }
+                        }
+                        if(showFeedback) {
+                            val unsure=selectedAnswer==quest.unsureOption || quest.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요")
+                            val thoughtful=selectedAnswer==quest.thoughtfulOption
+                            val typeTip=when {
+                                selectedType.startsWith("E") -> "대화를 먼저 제안하되 상대가 말할 여유도 남겨 보세요."
+                                else -> "상대가 생각할 시간과 편안한 대화 속도를 존중해 보세요."
+                            }+" "+when(selectedType.getOrNull(1)) {
+                                'N' -> "가능성을 이야기하되 구체적인 상황도 확인해요."
+                                else -> "실제 있었던 일과 구체적인 질문을 바탕으로 대화해요."
+                            }+" "+when(selectedType.getOrNull(2)) {
+                                'T' -> "이유와 해결 방법을 함께 정리해 보세요."
+                                else -> "감정이 어떻게 느껴졌는지 먼저 살펴보세요."
+                            }
+                            Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                                    Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(typeTip,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                    Text(rewardMessage.orEmpty(),color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                }
+                            }
+                            Button(onClick={
+                                questionIndex+=1
+                                selectedAnswer=-1
+                                showFeedback=false
+                                progress=CharacterQuestProgressStore.load(context,accessToken)
+                            },modifier=Modifier.fillMaxWidth()) {
+                                Text(if(questionIndex+1>=questPool.size)"훈련 마치기" else "다음 상황으로")
+                            }
+                        } else {
+                            Button(onClick={finishAnswer()},enabled=selectedAnswer>=0,modifier=Modifier.fillMaxWidth()) {
+                                Text("선택하고 상대 반응 보기")
+                            }
+                        }
+                    }
+                }
+            }
+            Text("훈련 보상은 최초 완료한 상황에 한 번만 지급돼요. '잘 모르겠어요'는 성향 점수 계산에서 제외하며, 상대의 실제 성격을 단정하지 않아요.",Modifier.fillMaxWidth().padding(bottom=16.dp),color=Color(0xFFD8C9DF),fontSize=9.sp,lineHeight=14.sp)
+        }
+    }
+    if(rewardMessage!=null && showFeedback) {
+        // Feedback is shown in the training card; no blocking dialog is needed.
+    }
+}
