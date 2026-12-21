@@ -807,7 +807,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onGuessOther = { selectedTab = 8 }, initialRealm = "romantic")
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
-                                onLoveNbti = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
                                 onDiscover = { selectedTab = 15 },
                                 onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
                                 onStory = { selectedTab = 12 },
@@ -1560,7 +1559,6 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
 @Composable
 private fun RomanceGardenScreen(
     modifier: Modifier = Modifier,
-    onLoveNbti: () -> Unit,
     onDiscover: () -> Unit,
     onCompatibility: () -> Unit,
     onStory: () -> Unit,
@@ -1617,25 +1615,20 @@ private fun RomanceGardenScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("🌸  정원에서 시작하기", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                Text("4개의 핵심 포털 · 4개의 특별 시설", color = Color(0xFFFFD5E5), fontSize = 9.sp)
+                Text("3개의 핵심 포털 · 4개의 특별 시설", color = Color(0xFFFFD5E5), fontSize = 9.sp)
             }
             RomanceGardenStage(
-                number = "01", symbol = "💗", title = "LOVE NBTI",
-                subtitle = "사랑할 때 드러나는 나의 모습 발견하기",
-                detail = "나의 연애 성향 알아보기", tint = Color(0xFFB95D8C), onClick = onLoveNbti
-            )
-            RomanceGardenStage(
-                number = "02", symbol = "🔎", title = "인연 탐색",
+                number = "01", symbol = "🔎", title = "인연 탐색",
                 subtitle = "상대의 마음과 성향을 조심스럽게 살펴보기",
                 detail = "상대 성향 탐색", tint = Color(0xFF9272B4), onClick = onDiscover
             )
             RomanceGardenStage(
-                number = "03", symbol = "💞", title = "궁합의 별자리",
+                number = "02", symbol = "💞", title = "궁합의 별자리",
                 subtitle = "서로 다른 마음이 만나는 지점 알아보기",
                 detail = "연인 궁합 분석", tint = Color(0xFFC17B91), onClick = onCompatibility
             )
             RomanceGardenStage(
-                number = "04", symbol = "📜", title = "연인 시나리오",
+                number = "03", symbol = "📜", title = "연인 시나리오",
                 subtitle = "선택에 따라 이어지는 관계 이야기와 퀘스트",
                 detail = "이야기 시작하기", tint = Color(0xFF9B805D), onClick = onStory
             )
