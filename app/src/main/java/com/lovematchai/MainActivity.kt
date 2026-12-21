@@ -2574,6 +2574,39 @@ private fun CompatibilityScreen(
                 }
             }
             item {
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF382B4C)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x66FFFFD0))
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().background(
+                            Brush.linearGradient(listOf(Color(0xFF49385F), Color(0xFF342A49), Color(0xFF55405D)))
+                        ).padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("✦  MY RELATIONSHIP DISCOVERY", color = Color(0xFFFFDCA8), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                                Text(appText("${relationshipContext.label} 마음 발견 도감"), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(appText("이번 응답을 바탕으로 살펴본 나의 관계 성향이에요."), color = Color(0xFFE3D8E9), fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                            Box(
+                                Modifier.size(78.dp).background(Color(0xFFFFF0F5), RoundedCornerShape(24.dp)),
+                                contentAlignment = Alignment.Center
+                            ) { IllustratedCharacter(false) }
+                        }
+                        Surface(color = Color(0xFF59466B), shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x55FFE0B2))) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(appText("이번 응답에서 가까웠던 유형"), color = Color(0xFFFFDCA8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(self.type, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                                Text(appText("확정된 성격 판정이 아닌, 현재 응답을 바탕으로 한 자기이해용 추정이에요."), color = Color(0xFFE3D8E9), fontSize = 11.sp, lineHeight = 17.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            item {
                 OutlinedButton(
                     onClick = {
                         nbtiPreparing = true
@@ -2642,13 +2675,42 @@ private fun CompatibilityScreen(
                         }
                         Divider(color = LoveUi.SurfaceTint)
                         Text(appText("나의 관계 선호 네 가지 축"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        self.axes.forEach { axis ->
-                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(appText(axis.axis), modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    Text(appText("${axis.preference} · ${axis.rightPercent}%"), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        self.axes.forEachIndexed { index, axis ->
+                            Card(
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9FC)),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFECE0F0)),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            Modifier.size(32.dp).background(
+                                                Brush.linearGradient(listOf(Color(0xFFFFE5EF), Color(0xFFEDE7FA))),
+                                                RoundedCornerShape(11.dp)
+                                            ),
+                                            contentAlignment = Alignment.Center
+                                        ) { Text("✧", color = LoveUi.RoseAccent, fontSize = 18.sp, fontWeight = FontWeight.Black) }
+                                        Spacer(Modifier.width(9.dp))
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(appText("DISCOVERY ${(index + 1).toString().padStart(2, '0')}"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                            Text(appText(axis.axis), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                                        }
+                                        Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(50.dp)) {
+                                            Text(appText(axis.preference), Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(appText("반대 방향"), Modifier.weight(1f), color = LoveUi.MutedSoft, fontSize = 10.sp)
+                                        Text(appText("${axis.rightPercent}%"), color = Rose, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { axis.rightPercent.coerceIn(0, 100) / 100f },
+                                        modifier = Modifier.fillMaxWidth().height(8.dp),
+                                        color = Rose,
+                                        trackColor = Color(0xFFF5EAF0)
+                                    )
                                 }
-                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
                             }
                         }
                     }
