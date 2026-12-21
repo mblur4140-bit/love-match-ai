@@ -161,9 +161,6 @@ fun InnerMindPanel(
                     completedAdaptiveGaps = completedAdaptiveGaps + "${candidate.axisCode}:${candidate.gap.name}"
                 }
                 roundsUsed += 1
-                if (roundsUsed in 1..3) {
-                    runCatching { CloudProfileApi.updateMyAssessmentLevel(connection, "inner_mind_assessment_level", roundsUsed) }
-                }
                 val saved = JSONObject().apply {
                     put("completedAdaptiveGaps", JSONArray(completedAdaptiveGaps.toList()))
                     put("roundsUsed", roundsUsed)
@@ -185,6 +182,15 @@ fun InnerMindPanel(
                 onAnswersSaved()
                 val allAnswers = answers.toInnerMindAnswers(dynamicDomains)
                 val report = InnerMindAnalysisEngine.analyze(allAnswers)
+                val deepLevel = when {
+                    report.sufficientlyExploredDomainCount >= 6 -> 3
+                    report.sufficientlyExploredDomainCount >= 4 -> 2
+                    report.sufficientlyExploredDomainCount >= 2 -> 1
+                    else -> 0
+                }
+                if (deepLevel > 0) {
+                    runCatching { CloudProfileApi.updateMyAssessmentLevel(connection, "inner_mind_assessment_level", deepLevel) }
+                }
                 val plan = InnerMindCycleEngine.nextPlan(
                     answers = allAnswers,
                     alreadyAskedIds = askedIds.keys,
