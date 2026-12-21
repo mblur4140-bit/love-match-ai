@@ -561,24 +561,24 @@ internal fun LoveTrainingTowerExperienceScreen(
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
     Box(modifier.fillMaxSize()) {
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50)))))
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LoveUi.RoseDark,LoveUi.RoseDark.copy(alpha = .96f),LoveUi.RoseDark))))
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66F5D6B5))) {
+                Surface(color=LoveUi.RoseDark.copy(alpha = .78f),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66F5D6B5))) {
                     TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=12.dp,vertical=3.dp)) {
-                        Text("‹ 월드맵",color=Color(0xFFFFE9D5),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                        Text("‹ 월드맵",color=Color(0xFFF4EBDD),fontWeight=FontWeight.Bold,fontSize=11.sp)
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66E9C6F3))) {
-                    Text("✦ LOVE TRADING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Surface(color=LoveUi.RoseDark.copy(alpha = .78f),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66E9C6F3))) {
+                    Text("✦ LOVE TRADING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFFF0D39C),fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
             }
             Surface(
-                color=Color(0x553B4A50),
+                color=LoveUi.RoseDark.copy(alpha = .82f),
                 shape=RoundedCornerShape(13.dp),
                 border=BorderStroke(1.dp,Color(0x668ED0B7))
             ) {
@@ -586,27 +586,27 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Text("⚔",color=Color(0xFFBCE4CF),fontSize=13.sp)
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                         Text("TRAINING MODE  ·  연습용 시뮬레이션",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
-                        Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=Color(0xFFE0E8E4),fontSize=10.sp,lineHeight=13.sp)
+                        Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=13.sp)
                     }
                 }
             }
             Card(
                 colors=CardDefaults.cardColors(containerColor=Color.Transparent),
-                border=BorderStroke(1.dp,Color(0xFFE8C9F1)),
+                border=BorderStroke(1.dp,LoveUi.LavenderAccent),
                 shape=RoundedCornerShape(26.dp)
             ) {
                 Column(
                     Modifier.fillMaxWidth().background(
-                        Brush.linearGradient(listOf(Color(0xFF654A78),Color(0xFF3D456C),Color(0xFF31566A))),
+                        Brush.linearGradient(listOf(LoveUi.RoseDark,LoveUi.RoseDark.copy(alpha = .92f),LoveUi.Rose.copy(alpha = .88f))),
                         RoundedCornerShape(26.dp)
                     ).padding(17.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,
                     verticalArrangement=Arrangement.spacedBy(7.dp)
                 ) {
                     Text("✧       🗼       ✧",fontSize=31.sp)
-                    Text("러브트레이딩",color=Color(0xFFFFF4E5),fontSize=24.sp,fontWeight=FontWeight.Black)
-                    Text("LOVE TRAINING ADVENTURE",color=Color(0xFFE9C9F6),fontSize=10.sp,fontWeight=FontWeight.Black)
-                    Text("이해하고, 대화하고, 함께 성장하는 연애 모험",color=Color(0xFFF3E8F2),fontSize=11.sp,textAlign=TextAlign.Center)
+                    Text("러브트레이딩",color=Color(0xFFF4EBDD),fontSize=24.sp,fontWeight=FontWeight.Black)
+                    Text("LOVE TRAINING ADVENTURE",color=LoveUi.LavenderAccent,fontSize=10.sp,fontWeight=FontWeight.Black)
+                    Text("이해하고, 대화하고, 함께 성장하는 연애 모험",color=Color(0xFFF4EBDD),fontSize=11.sp,textAlign=TextAlign.Center)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                         listOf(
                             Triple("$totalCharacterXp","누적 XP","✦"),
@@ -622,7 +622,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 Column(Modifier.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                     Text(stat.third,color=Color(0xFFFFD99B),fontSize=11.sp)
                                     Text(stat.first,color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Black)
-                                    Text(stat.second,color=Color(0xFFE8DDEC),fontSize=10.sp)
+                                    Text(stat.second,color=Color(0xFFE5E9DF),fontSize=10.sp)
                                 }
                             }
                         }
@@ -636,7 +636,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         )
                         Text(
                             "다음 레벨까지 ${characterLevel.xpToNextLevel} XP  ·  ${characterLevel.xpIntoLevel}/300 XP",
-                            color=Color(0xFFEADFF0),
+                            color=Color(0xFFE5E9DF),
                             fontSize=10.sp,
                             textAlign=TextAlign.End,
                             modifier=Modifier.fillMaxWidth()
@@ -646,11 +646,11 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             if(loveTrainingShowsCompanionPanels(selectedMode)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("✦  모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                Text("✦  모험할 상대 선택",color=Color(0xFFF0D39C),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                Text("16 TYPES",color=Color(0xFFD9BDE9),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Text("16 TYPES",color=LoveUi.LavenderAccent,fontSize=10.sp,fontWeight=FontWeight.Black)
             }
-            Text("상대의 유형은 대화 방식을 이해하는 참고 정보예요. 같은 유형이어도 사람마다 다를 수 있어요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=15.sp)
+            Text("상대의 유형은 대화 방식을 이해하는 참고 정보예요. 같은 유형이어도 사람마다 다를 수 있어요.",color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=15.sp)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 nbtiTypes.forEach { type ->
                     FilterChip(selected=selectedType==type,onClick={
@@ -665,11 +665,11 @@ internal fun LoveTrainingTowerExperienceScreen(
                     },label={Text(type,fontSize=10.sp)})
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC3E3B5A)),border=BorderStroke(1.dp,Color(0xFFE8C6D9)),shape=RoundedCornerShape(20.dp)) {
+            Card(colors=CardDefaults.cardColors(containerColor=LoveUi.RoseDark.copy(alpha = .92f)),border=BorderStroke(1.dp,LoveUi.LavenderAccent),shape=RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         Surface(
-                            color=Color(0x665D5278),
+                            color=LoveUi.Rose.copy(alpha = .72f),
                             shape=RoundedCornerShape(19.dp),
                             border=BorderStroke(1.dp,Color(0x99F2D7B3))
                         ) {
@@ -680,26 +680,26 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                             Text("오늘의 훈련 상대 · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                             Text(character.name+" · "+character.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                            Text(character.voice,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
-                            Text(character.pace,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                            Text(character.voice,color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=15.sp)
+                            Text(character.pace,color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=15.sp)
                         }
                         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                             Text(reaction,fontSize=25.sp)
                             Text(
                                 loveTrainingPartnerMoodCaption(partnerMood),
-                                color=Color(0xFFEADFF0),fontSize=10.sp
+                                color=Color(0xFFE5E9DF),fontSize=10.sp
                             )
                         }
                     }
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                         Text("♥  "+relationshipStage,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                        Text("호감도 $sessionAffinity / 10",color=Color(0xFFEADFF0),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("호감도 $sessionAffinity / 10",color=Color(0xFFE5E9DF),fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                     LinearProgressIndicator(
                         progress={(sessionAffinity.coerceIn(0,10)/10f)},
                         modifier=Modifier.fillMaxWidth().height(7.dp),
                         color=Color(0xFFFFB8D2),
-                        trackColor=Color(0xFF55465F)
+                        trackColor=LoveUi.RoseDark.copy(alpha = .88f)
                     )
                     Text(
                         when {
@@ -708,11 +708,11 @@ internal fun LoveTrainingTowerExperienceScreen(
                             sessionAffinity>=2 -> "마음이 조금씩 가까워지고 있어요. 대화를 이어 다음 에피소드를 열어보세요."
                             else -> "첫 대화를 시작해 보세요. 작은 배려가 관계의 첫 장면을 열어요."
                         },
-                        color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=14.sp
+                        color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=14.sp
                     )
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9F86B7))) {
+            Card(colors=CardDefaults.cardColors(containerColor=LoveUi.RoseDark.copy(alpha = .88f)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9F86B7))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                         Text("함께 열어가는 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
@@ -747,7 +747,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
+            Card(colors=CardDefaults.cardColors(containerColor=LoveUi.RoseDark.copy(alpha = .88f)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text("📚 관계 스토리 에피소드  ·  OPEN ${unlockedEpisodes.size}/4",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     val episodeSceneTitle=when {
@@ -896,19 +896,19 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text("이 대화는 연습용 에피소드예요. 실제 상대의 마음을 단정하지 않고, 서로의 의사를 존중하는 방식으로 이어가요.",color=Color(0xFFE4D5EA),fontSize=10.sp,lineHeight=14.sp)
                         OutlinedButton(onClick={showCharacterInitiatedEvent=false},modifier=Modifier.fillMaxWidth()) { Text("관계 스토리로 돌아가기") }
                     } else {
-                        Text(character.name+"가 먼저 다가와 말을 건네요. 관계 단계에 맞는 대화 장면을 열어보세요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        Text(character.name+"가 먼저 다가와 말을 건네요. 관계 단계에 맞는 대화 장면을 열어보세요.",color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=15.sp)
                         Button(onClick={showCharacterInitiatedEvent=true},modifier=Modifier.fillMaxWidth()) { Text("대화 장면 시작하기") }
                     }
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
+            Card(colors=CardDefaults.cardColors(containerColor=LoveUi.RoseDark.copy(alpha = .88f)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text("🌙 오늘의 만남",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                    Text("만남 기록 ${encounterCount}일 · ${if(sessionAffinity>=6) "데이트 에피소드가 열렸어요" else "서로 알아가는 중이에요"}",color=Color(0xFFEADFF0),fontSize=10.sp)
+                    Text("만남 기록 ${encounterCount}일 · ${if(sessionAffinity>=6) "데이트 에피소드가 열렸어요" else "서로 알아가는 중이에요"}",color=Color(0xFFE5E9DF),fontSize=10.sp)
                     if(encounterMessage!=null) {
                         Text(encounterMessage.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                     } else {
-                        Text(if(hasMetToday) "오늘의 만남을 완료했어요. 내일 새로운 이야기가 기다려요." else "하루에 한 번, 새로운 대화 에피소드를 이어갈 수 있어요.",color=Color(0xFFEADFF0),fontSize=10.sp)
+                        Text(if(hasMetToday) "오늘의 만남을 완료했어요. 내일 새로운 이야기가 기다려요." else "하루에 한 번, 새로운 대화 에피소드를 이어갈 수 있어요.",color=Color(0xFFE5E9DF),fontSize=10.sp)
                     }
                     Button(onClick={
                         if(!hasMetToday) {
@@ -926,7 +926,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     if(dateMemories.isNotEmpty()) {
                         Divider(color=Color(0x668F789D))
                         Text("📖 우리들의 추억 앨범 · ${dateMemories.size}",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                        Text("프로필에서 고른 내 캐릭터와 ${character.name}의 데이트 순간이 함께 기록돼요.",color=Color(0xFFEADFF0),fontSize=10.sp)
+                        Text("프로필에서 고른 내 캐릭터와 ${character.name}의 데이트 순간이 함께 기록돼요.",color=Color(0xFFE5E9DF),fontSize=10.sp)
                         Text("${dateMemories.size}/20 추억 수집 · ${when { dateMemories.size >= 20 -> "앨범 완성"; dateMemories.size >= 10 -> "소중한 순간이 쌓이고 있어요"; dateMemories.size >= 3 -> "추억 수집가"; else -> "첫 추억을 모으는 중" }}",color=Color(0xFFBFE6D1),fontSize=10.sp,fontWeight=FontWeight.Bold)
                         val memoryMilestones = listOf(
                             Triple(1, "첫 설렘", "🌱"),
@@ -1021,14 +1021,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         Text("✧",Modifier.align(Alignment.TopEnd).padding(8.dp),color=Color(0xFFFFE5A8),fontSize=18.sp)
                                         Text("OUR LITTLE MOMENT",Modifier.align(Alignment.BottomCenter).padding(bottom=5.dp),color=Color(0xFFFFE9C4),fontSize=10.sp,fontWeight=FontWeight.Black)
                                     }
-                                    Text(memoryDetail,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=14.sp)
+                                    Text(memoryDetail,color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=14.sp)
                                 }
                             }
                         }
                     }
                     if(sessionAffinity>=6) {
                         Text("💐 데이트 스테이지",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                        Text("장소를 고르고, 그곳에서 어떤 시간을 보낼지 함께 결정해 보세요.",color=Color(0xFFEADFF0),fontSize=10.sp)
+                        Text("장소를 고르고, 그곳에서 어떤 시간을 보낼지 함께 결정해 보세요.",color=Color(0xFFE5E9DF),fontSize=10.sp)
                         val datePlaces=listOf(
                             Triple("☕ 별빛 카페","조용한 음악과 따뜻한 음료가 있는 아늑한 공간","창가 자리에 앉아 서로 좋아하는 음악과 소소한 일상을 이야기해요."),
                             Triple("🌳 달빛 정원","은은한 조명과 꽃길이 이어지는 산책 정원","천천히 걸으며 각자 편안한 속도로 이야기를 나눠요."),
@@ -1043,7 +1043,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                     Text(place.first,color=Color(0xFFFFE4B5),fontSize=12.sp,fontWeight=FontWeight.Bold)
-                                    Text(place.second,color=Color(0xFFEADFF0),fontSize=10.sp)
+                                    Text(place.second,color=Color(0xFFE5E9DF),fontSize=10.sp)
                                 }
                             }
                         }
@@ -1098,7 +1098,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         Text("💞 우리 둘의 데이트 장면",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Box(
                                             Modifier.fillMaxWidth().height(138.dp)
-                                                .background(Brush.linearGradient(listOf(Color(0xFF59496F),Color(0xFF31566A),Color(0xFF876A75))),RoundedCornerShape(13.dp))
+                                                .background(Brush.linearGradient(listOf(Color(0xFF59496F),LoveUi.Rose.copy(alpha = .88f),Color(0xFF876A75))),RoundedCornerShape(13.dp))
                                                 .border(1.dp,Color(0xFFFFD995),RoundedCornerShape(13.dp)),
                                             contentAlignment=Alignment.Center
                                         ) {
@@ -1146,9 +1146,9 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             }
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("✦  훈련 스테이지",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                Text("✦  훈련 스테이지",color=Color(0xFFF0D39C),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                Text("SELECT STAGE",color=Color(0xFFD9BDE9),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Text("SELECT STAGE",color=LoveUi.LavenderAccent,fontSize=10.sp,fontWeight=FontWeight.Black)
             }
             modes.forEachIndexed { index,item ->
                 val active=selectedMode==item.id
@@ -1185,7 +1185,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             if(selectedMode=="growth") {
                 Text("연애 능력 성장실",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
-                Text("훈련에서 쌓은 경험을 여섯 가지 관계 역량으로 확인해요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
+                Text("훈련에서 쌓은 경험을 여섯 가지 관계 역량으로 확인해요.",color=Color(0xFFE5E9DF),fontSize=10.sp)
                 Surface(color=Color(0xE6333A50),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
@@ -1199,8 +1199,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         }
                         LinearProgressIndicator(progress={growthSnapshot.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
-                        Text("다음 레벨까지 ${growthSnapshot.pointsToNextLevel}점 · 훈련 완료 ${totalCompleted}회",color=Color(0xFFEADFF0),fontSize=10.sp)
-                        Text(loveTrainingGrowthStatus(totalGrowthPoints,totalCompleted),color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        Text("다음 레벨까지 ${growthSnapshot.pointsToNextLevel}점 · 훈련 완료 ${totalCompleted}회",color=Color(0xFFE5E9DF),fontSize=10.sp)
+                        Text(loveTrainingGrowthStatus(totalGrowthPoints,totalCompleted),color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=15.sp)
                     }
                 }
                 Surface(color=Color(0xCC3C4A4A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
@@ -1210,7 +1210,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text("현재 가장 높은 역량 · ${strongestGrowth.second}",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                 }
-                Text("RELATIONSHIP SKILLS  ·  관계 능력 도감",color=Color(0xFFFFE7C1),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Text("RELATIONSHIP SKILLS  ·  관계 능력 도감",color=Color(0xFFF0D39C),fontSize=10.sp,fontWeight=FontWeight.Black)
                 growthValues.forEach { (key,label,value) ->
                     val skill=loveTrainingGrowthSnapshot(value)
                     val skillIcon=when(key) {
@@ -1243,7 +1243,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                     }
                 }
-                Text("역량 점수는 성찰에 도움이 되는 선택을 했을 때 처음 완료 시 쌓여요. 다른 선택도 XP와 학습 기록은 남지만, '잘 모르겠어요'는 역량 점수에서 제외해요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=15.sp)
+                Text("역량 점수는 성찰에 도움이 되는 선택을 했을 때 처음 완료 시 쌓여요. 다른 선택도 XP와 학습 기록은 남지만, '잘 모르겠어요'는 역량 점수에서 제외해요.",color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=15.sp)
                 Text("공감·경계 존중·신뢰·통찰·패턴 이해·근거 판단은 실제 성격을 판정하는 점수가 아니라 연습 기록이에요.",color=Color(0xFFD8C9DF),fontSize=10.sp,lineHeight=14.sp)
             } else if(quest==null) {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),shape=RoundedCornerShape(18.dp)) {
@@ -1312,7 +1312,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     modifier=Modifier.fillMaxWidth()
                                 ) { Text("답장 보내기") }
                             }
-                            Text("작성한 문장은 표현 연습으로 남고, 아래 선택지는 대화 전략을 돌아보는 학습에 사용돼요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=14.sp)
+                            Text("작성한 문장은 표현 연습으로 남고, 아래 선택지는 대화 전략을 돌아보는 학습에 사용돼요.",color=Color(0xFFE5E9DF),fontSize=10.sp,lineHeight=14.sp)
                             Surface(color=Color(0xCC34424B),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF8CA99A))) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                                     Text("답장 보내기 전 스스로 점검해요",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
@@ -1350,7 +1350,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             ) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                                     Surface(color=if(chosen)questPanelColors.second else Color(0x55302E4A),shape=RoundedCornerShape(9.dp)) {
-                                        Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen)Color(0xFF302B43) else Color(0xFFEADFF0),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                        Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen)Color(0xFF302B43) else Color(0xFFE5E9DF),fontSize=10.sp,fontWeight=FontWeight.Black)
                                     }
                                     Text(option,Modifier.weight(1f),color=Color.White,fontSize=11.sp,lineHeight=16.sp)
                                     if(chosen) Text("선택",color=questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Bold)
@@ -1416,13 +1416,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                 Surface(Modifier.weight(1f),color=Color(0x55302B50),shape=RoundedCornerShape(9.dp)) {
                                                     Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                                         Text("+$rewardXp XP",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black)
-                                                        Text("이번 훈련 경험치",color=Color(0xFFE8DDEC),fontSize=10.sp)
+                                                        Text("이번 훈련 경험치",color=Color(0xFFE5E9DF),fontSize=10.sp)
                                                     }
                                                 }
                                                 Surface(Modifier.weight(1f),color=Color(0x55302B50),shape=RoundedCornerShape(9.dp)) {
                                                     Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                                         Text("+$rewardAffinity ♥",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black)
-                                                        Text("관계 호감도",color=Color(0xFFE8DDEC),fontSize=10.sp)
+                                                        Text("관계 호감도",color=Color(0xFFE5E9DF),fontSize=10.sp)
                                                     }
                                                 }
                                             }
