@@ -850,6 +850,7 @@ private fun HomeScreen(
     seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit
 ) {
     val context = LocalContext.current
+    var selectedWorldPlace by remember { mutableStateOf<String?>(null) }
     var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
@@ -906,20 +907,65 @@ private fun HomeScreen(
                 }
                 Text("✧  마음의 모험을 시작해 볼까요?  ✧", color=Color(0xFFFFE8B5), fontSize=11.sp, fontWeight=FontWeight.Bold)
             }
-            Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+            Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("✦  WORLD GATE", color = Color(0xFFFFE7B2), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                    Text("✦  WORLD MAP", color = Color(0xFFFFE7B2), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.6.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("모험을 선택하세요", color = Color(0xFFDCE6D6), fontSize = 9.sp)
+                    Text("장소를 눌러 탐험 정보 확인", color = Color(0xFFDCE6D6), fontSize = 9.sp)
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    WorldAdventureMenu("🔮","마음의 연구소","CORE DNA · 나를 발견하기",Color(0xFF526B55),onStart,Modifier.weight(1f))
-                    WorldAdventureMenu("💗","로맨스 가든","LOVE NBTI · 사랑과 인연을 가꾸는 정원",Color(0xFFB65F91),onFindPartner,Modifier.weight(1f),special=true)
+                Box(
+                    Modifier.fillMaxWidth().background(
+                        Brush.verticalGradient(listOf(Color(0xCC203B35), Color(0xD9273B36), Color(0xCC302D3C))),
+                        RoundedCornerShape(18.dp)
+                    ).border(1.dp, Color(0xFFFFD995).copy(alpha=.65f), RoundedCornerShape(18.dp)).padding(9.dp)
+                ) {
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            WorldMapLandmark("🔮", "마음의 연구소", "나를 발견하는 고대의 탑", Color(0xFF7BAA83), Modifier.weight(1f)) { selectedWorldPlace = "lab" }
+                            WorldMapLandmark("🌹", "로맨스 가든", "사랑과 인연이 피어나는 정원", Color(0xFFE58CB8), Modifier.weight(1f), special=true) { selectedWorldPlace = "romance" }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            WorldMapLandmark("🕯️", "마음의 동굴", "상대의 마음을 조심스레 탐험", Color(0xFF91A7C9), Modifier.weight(1f)) { selectedWorldPlace = "cave" }
+                            WorldMapLandmark("🧰", "기억의 보물창고", "모은 검사 리포트와 기록", Color(0xFFD0A66C), Modifier.weight(1f)) { selectedWorldPlace = "treasure" }
+                        }
+                        Text("✧ 숲길을 따라 새로운 장소가 계속 열립니다 ✧", Modifier.fillMaxWidth(), color=Color(0xFFFFE8B5), fontSize=9.sp, textAlign=TextAlign.Center)
+                    }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    WorldAdventureMenu("🧭","상대 마음 탐험","상대 성향을 조심스럽게 살펴봐요",Color(0xFF596783),onGuessOther,Modifier.weight(1f))
-                    WorldAdventureMenu("🎒","모험가의 보물함","모은 검사 리포트 열기",Color(0xFF826744),onInventory,Modifier.weight(1f))
-                }
+            }
+            val placeTitle = when(selectedWorldPlace) {
+                "lab" -> "🔮 마음의 연구소"
+                "romance" -> "🌹 로맨스 가든"
+                "cave" -> "🕯️ 마음의 동굴"
+                "treasure" -> "🧰 기억의 보물창고"
+                else -> ""
+            }
+            val placeDescription = when(selectedWorldPlace) {
+                "lab" -> "고요한 마법의 연구소에서 나만의 CORE DNA를 발견해요. 나의 성향과 관계의 기본이 되는 마음의 패턴을 알아볼 수 있어요."
+                "romance" -> "장미와 별빛이 가득한 정원에서 사랑할 때의 나를 발견하고, 상대의 마음을 이해하며, 두 사람의 인연을 가꾸는 여정을 시작해요."
+                "cave" -> "신비로운 동굴의 등불을 따라가며 상대의 성향을 살펴봐요. 모르는 내용은 억지로 추측하지 않고 '잘 모르겠어요'라고 선택할 수 있어요."
+                "treasure" -> "지금까지 모은 검사 결과와 리포트를 보관하는 장소예요. 나의 발견을 다시 열어보고 천천히 돌아볼 수 있어요."
+                else -> ""
+            }
+            if (selectedWorldPlace != null) {
+                AlertDialog(
+                    onDismissRequest = { selectedWorldPlace = null },
+                    containerColor = Color(0xFF302D3B),
+                    title = { Text(placeTitle, color=Color(0xFFFFE8B5), fontWeight=FontWeight.Black) },
+                    text = { Text(placeDescription, color=Color(0xFFF0E8E0), fontSize=13.sp, lineHeight=20.sp) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            val destination = selectedWorldPlace
+                            selectedWorldPlace = null
+                            when(destination) {
+                                "lab" -> onStart()
+                                "romance" -> onFindPartner()
+                                "cave" -> onGuessOther()
+                                "treasure" -> onInventory()
+                            }
+                        }) { Text("탐험 시작하기  ›", color=Color(0xFFFFD995), fontWeight=FontWeight.Bold) }
+                    },
+                    dismissButton = { TextButton(onClick={ selectedWorldPlace = null }) { Text("돌아가기", color=Color(0xFFD8C9D4)) } }
+                )
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -1068,6 +1114,32 @@ private fun RomanceGardenStage(
                 Text(detail, color = tint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             Text("›", color = tint, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun WorldMapLandmark(
+    symbol: String, title: String, subtitle: String, tint: Color,
+    modifier: Modifier = Modifier, special: Boolean = false, onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier.height(76.dp).clickable(onClick=onClick),
+        color = if(special) Color(0xCC653B59) else Color(0xB9253432),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(if(special) 1.5.dp else 1.dp, tint.copy(alpha=if(special) .95f else .65f)),
+        shadowElevation = if(special) 7.dp else 3.dp
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal=8.dp, vertical=7.dp), verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).background(tint.copy(alpha=.18f), RoundedCornerShape(12.dp)).border(1.dp, tint.copy(alpha=.55f), RoundedCornerShape(12.dp)), contentAlignment=Alignment.Center) {
+                Text(symbol, fontSize=25.sp)
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Text(title, color=Color(0xFFFFF0CF), fontSize=11.sp, fontWeight=FontWeight.ExtraBold, maxLines=1)
+                Text(subtitle, color=Color(0xFFD9DED5), fontSize=8.sp, lineHeight=10.sp, maxLines=2)
+                Text("탐험 정보 보기  ›", color=tint, fontSize=8.sp, fontWeight=FontWeight.Bold)
+            }
         }
     }
 }
