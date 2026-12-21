@@ -123,6 +123,7 @@ internal data class WorldMovementPayload(
 internal data class WorldRemotePlayer(
     val playerId: String,
     val nickname: String,
+    val level: Int = 1,
     val x: Float,
     val y: Float,
     val facing: WorldFacing,
@@ -133,6 +134,7 @@ internal data class WorldRemotePlayer(
         playerId.isNotBlank() &&
             nickname.isNotBlank() &&
             nickname.length <= 20 &&
+            level >= 1 &&
             WorldLobbyContract.isValidCoordinate(x) &&
             WorldLobbyContract.isValidCoordinate(y) &&
             sequence >= 0L
