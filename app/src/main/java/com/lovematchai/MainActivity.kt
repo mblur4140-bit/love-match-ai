@@ -4462,8 +4462,8 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(appText("연인 찾기"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Text(
-                            if (seekingRomantic) "연애 상대 추천과 회원 탐색에 프로필이 노출될 수 있어요."
-                            else "연애 상대 추천과 회원 탐색에 노출되지 않아요. 관계 분석 기능은 계속 이용할 수 있어요.",
+                            if (seekingRomantic) "연애 상대 추천과 회원 탐색을 이용할 수 있어요. 프로필 카드 노출은 아래 별도 동의가 필요합니다."
+                            else "연애 상대 추천과 회원 탐색을 이용하지 않아요. 관계 분석 기능은 계속 이용할 수 있어요.",
                             color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp
                         )
                     }
@@ -4508,7 +4508,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     Text("인연찾기 프로필 노출 허용", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Text(
                         if (profileDiscoveryAllowed)
-                            "허용하면 인연찾기에 내 프로필 카드가 표시될 수 있어요. 친구 연결과 연인 매칭은 별도이며, 연인 매칭은 양쪽이 각각 동의해야 확정됩니다."
+                            "인연찾기 노출 허용과 연인 찾기를 모두 켜면 카드가 표시될 수 있어요. 친구 연결과 연인 매칭은 별도이며, 연인 매칭은 양쪽이 각각 동의해야 확정됩니다."
                         else
                             "현재 인연찾기에서 비노출 상태입니다. 켜거나 끄는 설정은 서버에 저장해야 적용됩니다.",
                         fontSize = 11.sp, color = LoveUi.MutedSoft
