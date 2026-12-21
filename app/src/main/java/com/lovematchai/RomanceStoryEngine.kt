@@ -1,7 +1,5 @@
 package com.lovematchai
 
-import kotlin.math.roundToInt
-
 /**
  * Offline, deterministic romance simulation core.
  *
@@ -118,7 +116,7 @@ object RomanceStoryEngine {
             RomancePlayerAction.LISTEN -> {
                 trustDelta = 3 + empathy / 25
                 comfortDelta = 2
-                mood = if (expression < 40) RomanceMood.SH Y else RomanceMood.TRUSTING
+                mood = if (expression < 40) RomanceMood.SHY else RomanceMood.TRUSTING
                 if (empathy >= 65) "내 이야기를 끝까지 들어줘서 고마워. 덕분에 조금 편해졌어."
                 else "응, 네가 어떻게 생각하는지 천천히 이야기해 줘."
             }
