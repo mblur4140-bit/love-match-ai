@@ -216,4 +216,11 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(true,loveTrainingGrowthStatus(4,3).contains("실제 성격 판정이 아닌 연습 과정"))
     }
 
+    @Test fun partnerMoodCaptionsMatchCharacterReactions() {
+        assertEquals("마음이 따뜻해요",loveTrainingPartnerMoodCaption("warm"))
+        assertEquals("조금 더 생각 중",loveTrainingPartnerMoodCaption("thinking"))
+        assertEquals("편안하게 듣고 있어요",loveTrainingPartnerMoodCaption("gentle"))
+        assertEquals("편안하게 듣고 있어요",loveTrainingPartnerMoodCaption("unknown"))
+    }
+
 }
