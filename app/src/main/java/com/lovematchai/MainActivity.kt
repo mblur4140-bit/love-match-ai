@@ -2340,6 +2340,7 @@ private fun CompatibilityScreen(
     var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
     var integratedPersonalityReport by remember { mutableStateOf<IntegratedPersonalityReport?>(null) }
+    var innerMindRevision by remember { mutableIntStateOf(0) }
     var progressLoadedFor by remember { mutableStateOf("") }
     val progressIdentity = "${connection.accessToken}:${relationshipContext.name}:${nbtiLevel}"
     val context = LocalContext.current
@@ -2405,7 +2406,7 @@ private fun CompatibilityScreen(
     val contextInsight = remember(relationshipContext, nuance) {
         RelationshipContextInsightEngine.analyze(relationshipContext, nuance)
     }
-    LaunchedEffect(showResult, relationshipContext, nbtiLevel, nbtiCompletedLevel, selectedNbtiQuestions, answers.toMap(), selfReport, accessToken) {
+    LaunchedEffect(showResult, relationshipContext, nbtiLevel, nbtiCompletedLevel, selectedNbtiQuestions, answers.toMap(), selfReport, accessToken, innerMindRevision) {
         if (!showResult || selfReport == null) {
             integratedPersonalityReport = null
         } else {
@@ -2784,7 +2785,8 @@ private fun CompatibilityScreen(
             item {
                 InnerMindPanel(
                     accessToken = accessToken,
-                    relationshipContext = relationshipContext
+                    relationshipContext = relationshipContext,
+                    onAnswersSaved = { innerMindRevision += 1 }
                 )
             }
             item {
