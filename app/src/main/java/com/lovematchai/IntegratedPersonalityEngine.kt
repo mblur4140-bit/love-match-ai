@@ -67,7 +67,8 @@ data class IntegratedPersonalityReport(
     val stablePatterns: List<CrossContextPatternFinding> = emptyList(),
     val contextualPatterns: List<CrossContextPatternFinding> = emptyList(),
     val discoveryCandidates: List<String> = emptyList(),
-    val dataReadinessLabel: String = "초기 참고 단계"
+    val dataReadinessLabel: String = "초기 참고 단계",
+    val innerMindIndicator: InnerMindAuxiliaryIndicator? = null
 )
 
 /**
@@ -91,7 +92,8 @@ object IntegratedPersonalityEngine {
 
     fun analyze(
         coreDna: LoveDnaReport,
-        contextProfiles: List<ContextNbtiProfile>
+        contextProfiles: List<ContextNbtiProfile>,
+        innerMindAnswers: List<InnerMindAnswer> = emptyList()
     ): IntegratedPersonalityReport {
         // Choose the most complete profile when duplicate assessments exist for a context.
         // This is a completeness rule, not a claim that the selected profile is the newest.
@@ -203,6 +205,7 @@ object IntegratedPersonalityEngine {
             stablePatterns = stablePatterns,
             contextualPatterns = contextualPatterns,
             discoveryCandidates = (stablePatterns + contextualPatterns).map { "${it.title}: ${it.interpretation}" },
+            innerMindIndicator = InnerMindAuxiliaryIndicatorEngine.analyze(innerMindAnswers),
             dataReadinessLabel = when {
                 uniqueProfiles.size < 2 -> "관계별 비교 자료 부족"
                 dynamics.isEmpty() && stablePatterns.isEmpty() -> "비교 가능한 관계별 응답 부족"
