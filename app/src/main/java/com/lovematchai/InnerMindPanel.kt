@@ -68,6 +68,7 @@ private const val MAX_INNER_MIND_ROUNDS = 3
 /** Six-domain reflective questions, presented with the existing follow-up card style. */
 @Composable
 fun InnerMindPanel(
+    connection: SupabaseConnection,
     accessToken: String,
     relationshipContext: RelationshipContext,
     nbtiProfile: ContextNbtiProfile? = null,
@@ -160,6 +161,9 @@ fun InnerMindPanel(
                     completedAdaptiveGaps = completedAdaptiveGaps + "${candidate.axisCode}:${candidate.gap.name}"
                 }
                 roundsUsed += 1
+                if (roundsUsed in 1..3) {
+                    runCatching { CloudProfileApi.updateMyAssessmentLevel(connection, "inner_mind_assessment_level", roundsUsed) }
+                }
                 val saved = JSONObject().apply {
                     put("completedAdaptiveGaps", JSONArray(completedAdaptiveGaps.toList()))
                     put("roundsUsed", roundsUsed)
