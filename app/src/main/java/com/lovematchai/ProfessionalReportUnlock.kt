@@ -43,6 +43,11 @@ internal fun reportUnlockFingerprint(report: ProfessionalRelationshipReport): St
         }
         report.sharedStrengths.forEach { append('|').append(it) }
         report.adjustmentPoints.forEach { append('|').append(it) }
+        report.firstPersonStrengths.forEach { append("|first-strength|").append(it) }
+        report.firstPersonGrowthAreas.forEach { append("|first-growth|").append(it) }
+        report.secondPersonStrengths.forEach { append("|second-strength|").append(it) }
+        report.secondPersonGrowthAreas.forEach { append("|second-growth|").append(it) }
+        report.mutualDynamics.forEach { append("|mutual|").append(it) }
         report.conversationPlan.forEach { append('|').append(it) }
         report.weeklyPractice.forEach { append('|').append(it) }
         append('|').append(report.limitations)
@@ -291,6 +296,41 @@ fun ProfessionalReportOverviewCard(
                     color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             }
             if (unlocked) {
+                if (report.isPairReport) {
+                    Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
+                    Text(appText("나의 강점으로 활용할 수 있는 성향"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    if (report.firstPersonStrengths.isEmpty()) {
+                        Text(appText("직접 측정된 세부 응답이 아직 충분하지 않아 강점 후보를 단정하지 않았습니다. 검사를 더 완료하면 근거가 보강됩니다."),
+                            color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    } else report.firstPersonStrengths.forEach {
+                        Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    }
+                    Text(appText("나의 관계 보완 과제"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    if (report.firstPersonGrowthAreas.isEmpty()) {
+                        Text(appText("현재 직접 측정된 응답에서는 뚜렷한 조율 과제를 특정하지 않았습니다. 이는 모든 상황에서 차이가 없다는 뜻은 아닙니다."),
+                            color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    } else report.firstPersonGrowthAreas.forEach {
+                        Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    }
+                    Text(appText("상대방의 강점으로 활용할 수 있는 성향"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    if (report.secondPersonStrengths.isEmpty()) {
+                        Text(appText("상대방의 직접 측정 세부 응답이 충분하지 않아 강점 후보를 단정하지 않았습니다."),
+                            color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    } else report.secondPersonStrengths.forEach {
+                        Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    }
+                    Text(appText("상대방의 관계 보완 과제"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    if (report.secondPersonGrowthAreas.isEmpty()) {
+                        Text(appText("현재 직접 측정된 응답에서는 상대방의 조율 과제를 특정하지 않았습니다."),
+                            color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    } else report.secondPersonGrowthAreas.forEach {
+                        Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    }
+                    Text(appText("두 사람의 상호작용 패턴"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    report.mutualDynamics.forEach {
+                        Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    }
+                }
                 report.sections.forEach { section ->
                     Text(appText(section.title), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(appText(section.finding), color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
