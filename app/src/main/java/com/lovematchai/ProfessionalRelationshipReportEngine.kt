@@ -57,10 +57,15 @@ object ProfessionalRelationshipReportEngine {
         report.dimensions.mapNotNull { item ->
             val measured = item.facets.filterNot { it.isEstimated }
             if (measured.size < 3) return@mapNotNull null
+            item to measured
+        }.sortedWith(
+            compareByDescending<Pair<DimensionResult, List<FacetResult>>> { it.second.size }
+                .thenByDescending { kotlin.math.abs(it.first.rightPercent - 50) }
+        ).take(4).map { (item, measured) ->
             val names = measured.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
                 .take(3).joinToString(" · ") { it.name }
             "${item.dimension.title}: '${item.tendency}' 쪽 선호가 직접 측정된 세부 응답 ${measured.size}/${item.facets.size}개에서 관찰됐어요. 특히 ${names} 응답이 단서입니다. 이는 활용 가능한 관계 자원 후보이지, 실제 행동 능력을 증명하는 결과는 아니므로 경험과 함께 확인해 보세요."
-        }.take(4)
+        }
 
     /**
      * Frame pronounced pair differences as mutual adjustment tasks, not defects.
@@ -90,10 +95,13 @@ object ProfessionalRelationshipReportEngine {
     private fun mutualDynamicNotes(compatibility: RelationshipCompatibilityReport): List<String> {
         val measured = compatibility.dimensions.filter { it.observedFacetCount >= 2 }
         if (compatibility.observedCoveragePercent < 35 || measured.size < 2) return emptyList()
-        val harmony = measured.sortedByDescending { it.alignmentPercent }.take(2)
+        val strongestFirst = measured.sortedByDescending { it.alignmentPercent }
+        val highlightCount = (measured.size / 2).coerceAtLeast(1)
+        val harmony = strongestFirst.take(highlightCount)
         val harmonyIds = harmony.map { it.dimensionId }.toSet()
-        val differences = measured.filterNot { it.dimensionId in harmonyIds }
-            .sortedBy { it.alignmentPercent }.take(2)
+        val differences = measured.sortedBy { it.alignmentPercent }
+            .filterNot { it.dimensionId in harmonyIds }
+            .take(highlightCount)
         return buildList {
             harmony.forEach {
                 add("${it.title}: 직접 측정 응답에서 유사도가 ${it.alignmentPercent}%로 나타났어요. 이 공통점을 당연하게 여기기보다 서로에게 왜 편안한지 확인하고 관계의 자원으로 활용해 보세요.")
