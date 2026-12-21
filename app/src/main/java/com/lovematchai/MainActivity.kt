@@ -2786,6 +2786,7 @@ private fun CompatibilityScreen(
                 InnerMindPanel(
                     accessToken = accessToken,
                     relationshipContext = relationshipContext,
+                    nbtiProfile = ContextNbtiProfile(relationshipContext, nuance),
                     onAnswersSaved = { innerMindRevision += 1 }
                 )
             }
