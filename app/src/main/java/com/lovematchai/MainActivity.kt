@@ -902,7 +902,13 @@ private fun HomeScreen(
         }
     }
     var worldNickname by remember { mutableStateOf("나의 모험가") }
+    var worldLevel by remember(connection.accessToken) { mutableIntStateOf(1) }
     var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
+    LaunchedEffect(connection.accessToken) {
+        val completedStages = loadCompletedCharacterStageCount(context, connection.accessToken)
+        val questProgress = CharacterQuestProgressStore.load(context, connection.accessToken)
+        worldLevel = WorldLobbyContract.levelFor(completedStages * 100 + questProgress.totalXp)
+    }
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
             worldNickname = prefs[ProfileNameKey].orEmpty().trim().ifBlank { "나의 모험가" }
@@ -978,7 +984,7 @@ private fun HomeScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.width(112.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("$worldNickname  Lv. 1",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black, maxLines=1)
+                            Text("$worldNickname  ·  Lv.$worldLevel",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black, maxLines=1)
                             Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF452B32),RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFFE45B68),RoundedCornerShape(8.dp)))
                             }
@@ -1041,7 +1047,7 @@ private fun HomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Lv.1", color=Color(0xFFFFD99C), fontSize=8.sp, fontWeight=FontWeight.Black)
+                                Text("Lv.$worldLevel", color=Color(0xFFFFD99C), fontSize=8.sp, fontWeight=FontWeight.Black)
                                 Text(worldNickname, color=Color.White, fontSize=8.sp, fontWeight=FontWeight.Bold, maxLines=1)
                             }
                         }
