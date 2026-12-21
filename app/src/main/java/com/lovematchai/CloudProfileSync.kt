@@ -333,9 +333,11 @@ internal object CloudProfileApi {
             "비공개" -> "private"
             else -> "matched_only"
         }
+        val expectedNickname = nickname.trim().take(20)
+        require(expectedNickname.isNotBlank()) { "닉네임을 입력해 주세요." }
         val body = JSONObject()
             .put("id", id)
-            .put("nickname", nickname.take(20))
+            .put("nickname", expectedNickname)
             .put("introduction", introduction.take(500))
             .put("interests", JSONArray(interests.toList()))
             .put("visibility", visibilityValue)
@@ -345,6 +347,17 @@ internal object CloudProfileApi {
             .put("avatar_gender", if (avatarGender == "male") "male" else "female")
             .put("avatar_style", avatarStyle.coerceIn(0, 7))
         request(connection, "POST", "/rest/v1/profiles?on_conflict=id", body)
+
+        // Confirm the persisted nickname before the UI reports a successful cloud save.
+        val savedRows = JSONArray(request(
+            connection,
+            "GET",
+            "/rest/v1/profiles?select=nickname&id=eq.$id"
+        ))
+        require(savedRows.length() > 0 &&
+            savedRows.getJSONObject(0).optString("nickname").trim() == expectedNickname) {
+            "프로필 저장 요청은 전송됐지만 서버에 닉네임이 반영되었는지 확인하지 못했습니다."
+        }
     }
 }
 
