@@ -52,6 +52,8 @@ internal object CloudAdminApi {
 
     suspend fun markAttendance(c: SupabaseConnection) = JSONObject(rpc(c, "mark_daily_attendance"))
     suspend fun dashboard(c: SupabaseConnection) = JSONObject(rpc(c, "admin_dashboard_stats"))
+    suspend fun myAdminRole(c: SupabaseConnection): String =
+        scalar(rpc(c, "get_my_admin_role")).takeUnless { it.equals("null", ignoreCase = true) }.orEmpty()
     suspend fun pointPolicy(c: SupabaseConnection) = JSONObject(rpc(c, "admin_get_point_policy"))
     suspend fun updatePointPolicy(c: SupabaseConnection, adPoints: Int, adLimit: Int, attendancePoints: Int) {
         rpc(c, "admin_update_point_policy", JSONObject().put("p_ad_points", adPoints)
