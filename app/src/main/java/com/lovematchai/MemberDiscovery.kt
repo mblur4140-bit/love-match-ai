@@ -173,6 +173,13 @@ private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMem
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MemberDiscoveryCard(connection: SupabaseConnection) {
+    val isTheme1 = WorldThemeState.selectedId == "theme1"
+    val ink = if (isTheme1) Theme1Palette.Ink else ink
+    val muted = if (isTheme1) Theme1Palette.InkMuted else muted
+    val cardSurface = if (isTheme1) Theme1Palette.Surface else Color(0xFFFFF4DD)
+    val softSurface = if (isTheme1) Theme1Palette.SurfaceMuted else softSurface
+    val primary = if (isTheme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary
+    val accentSurface = if (isTheme1) Theme1Palette.AccentSoft else accentSurface
     val scope = rememberCoroutineScope()
     var members by remember { mutableStateOf<List<DiscoverableMember>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -199,8 +206,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+        colors = CardDefaults.cardColors(containerColor = cardSurface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (isTheme1) Theme1Palette.Border else Color(0xFFD9B879)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
@@ -209,18 +216,18 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         ) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Surface(
-                    color = Color(0xFF51436D),
+                    color = if (isTheme1) Theme1Palette.PrimaryDeep else Color(0xFF51436D),
                     contentColor = Color(0xFFFFD6A5),
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(appText("♡"), Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                        color = Color(0xFFFFD6A5),
+                        color = if (isTheme1) Theme1Palette.AccentSoft else Color(0xFFFFD6A5),
                         style = MaterialTheme.typography.headlineSmall)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText("탐험대의 인연 기록"), style = MaterialTheme.typography.titleLarge, color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
-                    Text(appText("DISCOVERY QUEST  ·  나와 맞는 인연 찾기"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
+                    Text(appText("탐험대의 인연 기록"), style = MaterialTheme.typography.titleLarge, color = if (isTheme1) Theme1Palette.Ink else Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                    Text(appText("DISCOVERY QUEST  ·  나와 맞는 인연 찾기"), style = MaterialTheme.typography.bodySmall, color = if (isTheme1) Theme1Palette.InkMuted else Color(0xFF6E7968))
                 }
             }
             Text(appText("⚔ 탐험 조건  01 · 궁합의 별"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
@@ -321,8 +328,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9EF)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7D8BC)),
+                    colors = CardDefaults.cardColors(containerColor = if (isTheme1) Theme1Palette.Surface else Color(0xFFFFF9EF)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (isTheme1) Theme1Palette.Border else Color(0xFFE7D8BC)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),
