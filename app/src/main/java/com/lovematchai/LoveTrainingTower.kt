@@ -386,11 +386,22 @@ internal fun LoveTrainingTowerExperienceScreen(
     val weakestGrowth=growthValues.minByOrNull { it.third } ?: Triple("empathy","공감 능력",0)
     val strongestGrowth=growthValues.maxByOrNull { it.third } ?: Triple("empathy","공감 능력",0)
     fun switchMode(id:String) {
+        if(selectedMode==id) return
         selectedMode=id
         questionIndex=0
         selectedAnswer=-1
         showFeedback=false
         completedCount=0
+        rewardMessage=null
+        episodeChoice=null
+        episodeReply=null
+        showCharacterInitiatedEvent=false
+        selectedEventReply=null
+        selectedEventReplyText=null
+        selectedDatePlace=null
+        dateStoryResult=null
+        chatDraft=""
+        chatDraftSent=false
     }
     fun finishAnswer() {
         val current=quest ?: return
