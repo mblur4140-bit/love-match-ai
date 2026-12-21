@@ -45,6 +45,21 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(true,reply.contains("약속"))
     }
 
+    @Test fun episodeRepliesInviteAStageAppropriateNextTurn() {
+        val first=loveTrainingEpisodeReply("ENFP","first_meet",0,"상대")
+        val spark=loveTrainingEpisodeReply("ENFP","spark",0,"상대")
+        val understanding=loveTrainingEpisodeReply("ENFP","understanding",0,"상대")
+        val promise=loveTrainingEpisodeReply("ENFP","promise",0,"상대")
+        listOf(first,spark,understanding,promise).forEach { reply ->
+            assertEquals(true,reply.contains("?"))
+            assertEquals(true,reply.startsWith("상대:"))
+        }
+        assertEquals(false,first==spark)
+        assertEquals(false,spark==understanding)
+        assertEquals(false,understanding==promise)
+        assertEquals(true,promise.contains("약속"))
+    }
+
     @Test fun everyNbtiTypeHasAnEpisodeReply() {
         val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
         types.forEach { type ->
