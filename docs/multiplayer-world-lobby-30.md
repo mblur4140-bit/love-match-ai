@@ -17,6 +17,7 @@ Branch: `feat/world-realtime-sync`
 - `WorldLobbyApi.kt`: authenticated REST RPC adapter for allocate, heartbeat and release. It never accepts a client-supplied user ID.
 - `WorldRealtimeClient.kt`: private channel client, Presence occupancy, Broadcast state/movement/ping/leave events, per-session sequence protection, stale snapshot cleanup and sender identity validation.
 - `world_lobby_profiles()` returns only nickname and avatar fields for current-lobby members who pass the existing `private.can_view_profile` block/visibility rules. Client-supplied nickname/avatar data is not accepted as authoritative.
+- Server-issued session IDs are attached to state, movement, ping and leave packets; the SQL authorization helper checks the current lease token, and leave only removes the matching session.
 - `MainActivity.kt`: HomeScreen integration point, existing world scene remote-avatar rendering, local movement Broadcast and reconnect/lease lifecycle.
 - Remote users render with nickname, avatar gender/style, facing and synchronized map coordinates. Their level is omitted until a server-authoritative progression value exists.
 - Remote snapshots reject stale sequence numbers and malformed facing/avatar values. Remote state expires locally after 75 seconds without a packet.
@@ -42,8 +43,8 @@ The non-deployable review SQL is at `supabase/drafts/world_lobby_30_seat_allocat
 
 - `private.world_lobbies` and `private.world_lobby_members` hold lobby allocation and short-lived seat leases only.
 - A transaction-scoped advisory lock serializes allocation for the region, and the allocator checks capacity before inserting a member.
-- A unique `user_id` membership row prevents duplicate active assignments for one account.
-- Heartbeat extends a 90-second lease; release removes only the caller's own lease.
+- A unique `user_id` membership row prevents duplicate active assignments for one account. Each allocation rotates a server-issued `session_id`; heartbeat/release and Broadcast authorization must match that lease so an old device cannot release or publish as the replacement session.
+- Heartbeat extends a 90-second lease only when the caller's current session ID matches; release removes only that matching session lease.
 - All public RPC functions derive identity from `auth.uid()`; the client cannot choose its own user ID or lobby UUID.
 - Realtime policies authorize only a member with a live lease on the exact `world:lobby:<uuid>` topic.
 - Broadcast INSERT authorization verifies `payload.player_id = auth.uid()` and limits events to `player_state`, `player_move`, and `player_leave`. Presence is authorized separately.
