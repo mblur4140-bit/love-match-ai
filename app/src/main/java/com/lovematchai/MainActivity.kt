@@ -1460,9 +1460,10 @@ private fun WorldMapLandmark(
     symbol: String, title: String, subtitle: String, tint: Color,
     modifier: Modifier = Modifier, special: Boolean = false, onClick: () -> Unit
 ) {
+    val visual = WorldVisuals.palette
     Surface(
         modifier = modifier.height(76.dp).clickable(onClick=onClick),
-        color = if(special) Color(0xCC653B59) else Color(0xB9253432),
+        color = if(special) visual.portalRomance else visual.hudPanel,
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(if(special) 1.5.dp else 1.dp, tint.copy(alpha=if(special) .95f else .65f)),
         shadowElevation = if(special) 7.dp else 3.dp
@@ -1473,8 +1474,8 @@ private fun WorldMapLandmark(
             }
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title, color=Color(0xFFFFF0CF), fontSize=11.sp, fontWeight=FontWeight.ExtraBold, maxLines=1)
-                Text(subtitle, color=Color(0xFFD9DED5), fontSize=8.sp, lineHeight=10.sp, maxLines=2)
+                Text(title, color=visual.title, fontSize=11.sp, fontWeight=FontWeight.ExtraBold, maxLines=1)
+                Text(subtitle, color=visual.questMuted, fontSize=8.sp, lineHeight=10.sp, maxLines=2)
                 Text("탐험 정보 보기  ›", color=tint, fontSize=8.sp, fontWeight=FontWeight.Bold)
             }
         }
@@ -1483,11 +1484,12 @@ private fun WorldMapLandmark(
 
 @Composable
 private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:Color,onClick:()->Unit,modifier:Modifier=Modifier,special:Boolean=false) {
+    val visual = WorldVisuals.palette
     Surface(
         modifier=modifier.height(62.dp).clickable(onClick=onClick),
-        color=if(special) Color(0xE64A2948) else Color(0xCC25283A),
+        color=if(special) visual.portalRomance else visual.hudPanel,
         shape=RoundedCornerShape(13.dp),
-        border=BorderStroke(if(special) 1.5.dp else 1.dp,if(special) Color(0xFFFFA9D2) else Color(0xFFFFD995).copy(alpha=.72f)),
+        border=BorderStroke(if(special) 1.5.dp else 1.dp,if(special) visual.portalRomance else visual.hudBorder.copy(alpha=.72f)),
         shadowElevation=4.dp
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal=9.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -1496,10 +1498,10 @@ private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:C
             Text(symbol,fontSize=22.sp)
             Spacer(Modifier.width(7.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                Text(title,color=Color(0xFFFFF0CF),fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                Text(subtitle,color=Color(0xFFD6D3D9),fontSize=8.sp,lineHeight=10.sp,maxLines=2)
+                Text(title,color=visual.title,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                Text(subtitle,color=visual.questMuted,fontSize=8.sp,lineHeight=10.sp,maxLines=2)
             }
-            if(special) Text("SPECIAL",color=Color(0xFFFFB8D9),fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
+            if(special) Text("SPECIAL",color=visual.accentAlt,fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
             Text("›",color=if(special) Color(0xFFFFB8D9) else Color(0xFFFFD995),fontSize=18.sp,fontWeight=FontWeight.Black)
         }
     }
@@ -1510,7 +1512,7 @@ private fun FeatureCard(emoji: String, title: String, description: String, tint:
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(21.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
@@ -1552,6 +1554,7 @@ private fun IllustratedCharacter(isSecond: Boolean) {
 }
 @Composable
 private fun QuestionIllustration(index: Int, answered: Boolean = false) {
+    val visual = WorldVisuals.palette
     val scenes = listOf(
         Triple("🗓️", "약속이 바뀐 순간", "🌷"),
         Triple("📱", "기다림이 길어진 순간", "💬"),
@@ -1574,14 +1577,14 @@ private fun QuestionIllustration(index: Int, answered: Boolean = false) {
     Box(
         Modifier.fillMaxWidth().height(174.dp)
             .background(
-                Brush.linearGradient(listOf(Color(0xFFFFE6EE), Color(0xFFF1EAFE), Color(0xFFFFF1E6))),
+                Brush.linearGradient(listOf(visual.romanceCard, visual.primarySoft, visual.background)),
                 RoundedCornerShape(22.dp)
             )
     ) {
         Text(appText("✦"), Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 15.dp),
-            color = Color(0xFFB99BC8), fontSize = 19.sp)
+            color = visual.accentAlt, fontSize = 19.sp)
         Text(appText("✧"), Modifier.align(Alignment.TopEnd).padding(end = 28.dp, top = 24.dp),
-            color = Color(0xFFE6A1B7), fontSize = 23.sp)
+            color = visual.portalRomance, fontSize = 23.sp)
         Row(
             Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1601,7 +1604,7 @@ private fun QuestionIllustration(index: Int, answered: Boolean = false) {
             Text(
                 "✦  ✧  ✦",
                 Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
-                color = Color(0xFFD49AB7),
+                color = visual.accent,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -1609,8 +1612,8 @@ private fun QuestionIllustration(index: Int, answered: Boolean = false) {
         Text(scene.third, Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp), fontSize = 22.sp)
         Column(Modifier.align(Alignment.BottomStart).padding(start = 17.dp, bottom = 13.dp)) {
             Text(appText("SCENE ") + (index.mod(scenes.size) + 1),
-                color = Color(0xFFB66F91), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-            Text(appText(scene.second), color = Color(0xFF62546A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                color = visual.accent, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+            Text(appText(scene.second), color = visual.ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
