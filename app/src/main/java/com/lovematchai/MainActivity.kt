@@ -158,6 +158,12 @@ internal val CharacterAppearanceRewards = listOf(
 )
 private val ClaimedAppearanceKey = stringPreferencesKey("claimed_character_appearances")
 internal val EquippedAppearanceKey = stringPreferencesKey("equipped_character_appearance")
+internal val EquippedOutfitKey = stringPreferencesKey("equipped_character_outfit")
+internal val EquippedHairKey = stringPreferencesKey("equipped_character_hair")
+internal val EquippedHatKey = stringPreferencesKey("equipped_character_hat")
+internal val EquippedAccessoryKey = stringPreferencesKey("equipped_character_accessory")
+internal val EquippedWingsKey = stringPreferencesKey("equipped_character_wings")
+internal val EquippedAuraKey = stringPreferencesKey("equipped_character_aura")
 
 
 
@@ -818,7 +824,13 @@ private fun HomeScreen(
                 avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
                 avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
                 photoUri = prefs[ProfilePhotoUriKey],
-                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty(),
+                outfit = prefs[EquippedOutfitKey].orEmpty(),
+                hairstyle = prefs[EquippedHairKey].orEmpty(),
+                hat = prefs[EquippedHatKey].orEmpty(),
+                accessory = prefs[EquippedAccessoryKey].orEmpty(),
+                wings = prefs[EquippedWingsKey].orEmpty(),
+                aura = prefs[EquippedAuraKey].orEmpty()
             )
         }
     }
@@ -851,6 +863,9 @@ private fun HomeScreen(
                             avatarStyle = sharedAppearance.avatarStyle,
                             photoUri = sharedAppearance.photoUri,
                             equippedAppearance = sharedAppearance.equippedAppearance,
+                            outfit = sharedAppearance.outfit, hairstyle = sharedAppearance.hairstyle,
+                            hat = sharedAppearance.hat, accessory = sharedAppearance.accessory,
+                            wings = sharedAppearance.wings, aura = sharedAppearance.aura,
                             modifier = Modifier.fillMaxSize().padding(5.dp),
                             fontSize = 48.sp
                         )
@@ -2558,7 +2573,13 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         equippedCharacterTitle = titleKeys?.let { saved[it.second] }.orEmpty()
         claimedAppearances = saved[ClaimedAppearanceKey].orEmpty()
             .split("|").filter { it.isNotBlank() }.toSet()
-        equippedAppearance = saved[EquippedAppearanceKey].orEmpty()
+        equippedAppearance = saved[EquippedAppearanceKey].orEmpty(),
+                outfit = saved[EquippedOutfitKey].orEmpty(),
+                hairstyle = saved[EquippedHairKey].orEmpty(),
+                hat = saved[EquippedHatKey].orEmpty(),
+                accessory = saved[EquippedAccessoryKey].orEmpty(),
+                wings = saved[EquippedWingsKey].orEmpty(),
+                aura = saved[EquippedAuraKey].orEmpty()
     }
     LaunchedEffect(Unit) {
         val profile = context.profileDataStore.data.first()
@@ -3125,7 +3146,13 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
 
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
-            equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+            equippedAppearance = prefs[EquippedAppearanceKey].orEmpty(),
+                outfit = prefs[EquippedOutfitKey].orEmpty(),
+                hairstyle = prefs[EquippedHairKey].orEmpty(),
+                hat = prefs[EquippedHatKey].orEmpty(),
+                accessory = prefs[EquippedAccessoryKey].orEmpty(),
+                wings = prefs[EquippedWingsKey].orEmpty(),
+                aura = prefs[EquippedAuraKey].orEmpty()
         }
     }
     LaunchedEffect(Unit) {
@@ -3135,7 +3162,13 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         avatarGender = saved[ProfileAvatarGenderKey] ?: "female"
         avatarStyle = saved[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
         photoUri = saved[ProfilePhotoUriKey]
-        equippedAppearance = saved[EquippedAppearanceKey].orEmpty()
+        equippedAppearance = saved[EquippedAppearanceKey].orEmpty(),
+                outfit = saved[EquippedOutfitKey].orEmpty(),
+                hairstyle = saved[EquippedHairKey].orEmpty(),
+                hat = saved[EquippedHatKey].orEmpty(),
+                accessory = saved[EquippedAccessoryKey].orEmpty(),
+                wings = saved[EquippedWingsKey].orEmpty(),
+                aura = saved[EquippedAuraKey].orEmpty()
         selectedInterests = saved[ProfileInterestsKey]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
