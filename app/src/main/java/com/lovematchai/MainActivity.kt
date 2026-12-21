@@ -590,19 +590,19 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            if (selected) Color(0xFF78618F) else Color(0xFF4B4665),
-                            Color(0xFF252D42)
+                            if (selected) LoveUi.Rose.copy(alpha = .96f) else LoveUi.RoseDark,
+                            LoveUi.RoseDark.copy(alpha = .96f)
                         )
                     ),
                     RoundedCornerShape(12.dp)
                 )
                 .border(
-                    BorderStroke(if (selected) 1.8.dp else 1.dp, jewel.copy(alpha = if (selected) 1f else .78f)),
+                    BorderStroke(if (selected) 1.8.dp else 1.dp, if (selected) LoveUi.LavenderAccent else LoveUi.LavenderAccent.copy(alpha = .72f)),
                     RoundedCornerShape(12.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Box(Modifier.fillMaxSize().padding(2.dp).border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(9.dp)))
+            Box(Modifier.fillMaxSize().padding(2.dp).border(1.dp, Color(0xFFFFF5DF).copy(alpha = .18f), RoundedCornerShape(9.dp)))
             Text(symbol, fontSize = 20.sp)
             if (!badge.isNullOrBlank()) {
                 Surface(
