@@ -2255,7 +2255,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
             item {
                 ProfessionalReportOverviewCard(
-                    ProfessionalAssessmentReportEngine.createCore(report),
+                    ProfessionalReportPublisher.publishCore(report),
                     connection
                 )
             }
@@ -2467,7 +2467,7 @@ private fun CompatibilityScreen(
         contextCompatibility != null && selfReport != null &&
         partnerLoveReport != null && coachPlan != null
     ) {
-        ProfessionalRelationshipReportEngine.create(
+        ProfessionalReportPublisher.publishPair(
             contextCompatibility, selfReport, partnerLoveReport, coachPlan
         )
     } else null
@@ -2926,7 +2926,7 @@ private fun CompatibilityScreen(
             }
             item {
                 ProfessionalReportOverviewCard(
-                    ProfessionalAssessmentReportEngine.createContext(contextInsight, nuance),
+                    ProfessionalReportPublisher.publishRelationship(contextInsight, nuance),
                     connection
                 )
             }
