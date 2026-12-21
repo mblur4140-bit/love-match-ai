@@ -115,6 +115,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     var selectedDatePlace by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     var dateStoryResult by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     val memoryKey="date_memories_"+accessToken.hashCode()+"_"+selectedType
+    var showAllMemories by rememberSaveable(selectedType) { mutableStateOf(false) }
     var dateMemories by remember(selectedType,accessToken) {
         mutableStateOf(runCatching {
             val saved=affinityPrefs.getString(memoryKey,"[]") ?: "[]"
@@ -355,7 +356,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Divider(color=Color(0x668F789D))
                         Text("📖 우리들의 추억 앨범 · ${dateMemories.size}",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         Text("프로필에서 고른 내 캐릭터와 ${character.name}의 데이트 순간이 함께 기록돼요.",color=Color(0xFFEADFF0),fontSize=9.sp)
-                        dateMemories.takeLast(3).asReversed().forEachIndexed { index,memory ->
+                        Text("${dateMemories.size}/20 추억 수집 · ${when { dateMemories.size >= 20 -> "앨범 완성"; dateMemories.size >= 10 -> "소중한 순간이 쌓이고 있어요"; dateMemories.size >= 3 -> "추억 수집가"; else -> "첫 추억을 모으는 중" }}",color=Color(0xFFBFE6D1),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        if(dateMemories.size > 3) {
+                            TextButton(onClick={showAllMemories=!showAllMemories},modifier=Modifier.align(Alignment.End)) {
+                                Text(if(showAllMemories) "최근 추억만 보기" else "모든 추억 보기 (${dateMemories.size})",color=Color(0xFFFFD995),fontSize=10.sp)
+                            }
+                        }
+                        dateMemories.takeLast(if(showAllMemories) 20 else 3).asReversed().forEachIndexed { index,memory ->
                             val memoryLines = memory.lines()
                             val memoryHeading = memoryLines.firstOrNull().orEmpty()
                             val memoryDetail = memoryLines.drop(1).joinToString("\n")
