@@ -46,9 +46,12 @@ private fun worldPalette(id: String) = when (id) {
     "moon" -> WorldPalette(Color(0xFF637A9D), Color(0xFF3C5276), Color(0xFFE8EDF5),
         Color(0xFF9185A8), Color(0xFF514965), Color(0xFFF5F6FA), Color(0xFFFCFCFF),
         Color(0xFFEEF0F7), Color(0xFF2D3443), Color(0xFF697184), Color(0xFFDCE1EB))
-    else -> WorldPalette(Color(0xFF8A766B), Color(0xFF5C5149), Color(0xFFECEDE4),
-        Color(0xFF718779), Color(0xFF40574B), Color(0xFFF7F5EE), Color(0xFFFFFEF9),
-        Color(0xFFF0F0E7), Color(0xFF343A34), Color(0xFF6C746B), Color(0xFFE0E1D6))
+    else -> WorldPalette(
+        primary = Color(0xFF52745C), primaryDark = Color(0xFF294A37), primarySoft = Color(0xFFE3EBDD),
+        secondary = Color(0xFFB58A4A), secondaryInk = Color(0xFF604820),
+        background = Color(0xFFF5F1E5), surface = Color(0xFFFFFCF4), surfaceSoft = Color(0xFFECE8D9),
+        ink = Color(0xFF2D3C31), muted = Color(0xFF687365), outline = Color(0xFFD8D1BD)
+    )
 }
 
 internal object LoveUi {
