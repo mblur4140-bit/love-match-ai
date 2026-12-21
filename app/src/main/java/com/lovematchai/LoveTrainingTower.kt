@@ -149,6 +149,52 @@ internal fun loveTrainingLetterReply(type:String, choiceIndex:Int, partnerName:S
     return "$partnerName: $response"
 }
 
+internal fun loveTrainingDialogueReply(type:String, thoughtful:Boolean, unsure:Boolean, partnerName:String):String {
+    val normalized=type.uppercase()
+    val thoughtfulReplies=mapOf(
+        "ENFP" to "그렇게 말해주니 마음이 환해져요. 이 이야기를 계기로 새로운 즐거움도 함께 찾아보고 싶어요!",
+        "ENFJ" to "제 마음을 세심하게 살펴줘서 고마워요. 당신이 느끼는 점도 충분히 듣고 싶어요.",
+        "ENTP" to "흥미로운 접근이에요. 그 생각이 나온 이유를 서로 질문하면서 더 알아가 봐요.",
+        "ENTJ" to "핵심을 분명하게 짚어줘서 고마워요. 서로 지킬 수 있는 방법을 구체적으로 정해봐요.",
+        "ESFP" to "그 말 들으니 같이 웃을 수 있는 장면이 떠올라요. 작은 경험부터 함께 만들어 봐요!",
+        "ESFJ" to "제 상황까지 생각해줘서 고마워요. 저도 당신의 하루를 세심하게 살피고 싶어요.",
+        "ESTP" to "좋아요. 부담 없는 선에서 직접 해보고, 서로 어땠는지 솔직하게 나눠봐요.",
+        "ESTJ" to "서로의 기준을 확인하니 한결 명확해졌어요. 약속할 수 있는 부분부터 정리해요.",
+        "INFP" to "그 말이 오래 마음에 남을 것 같아요. 서두르지 않고 진심을 조금씩 나누고 싶어요.",
+        "INFJ" to "말에 담긴 의미를 함께 살펴줘서 고마워요. 서로의 가치와 마음을 더 깊이 이해해 봐요.",
+        "INTP" to "생각해 볼 만한 관점이네요. 결론을 서두르지 말고 여러 가능성을 차분히 살펴봐요.",
+        "INTJ" to "일관된 태도와 솔직한 설명이 신뢰를 만든다고 생각해요. 말한 내용을 행동으로 이어가 봐요.",
+        "ISFP" to "편안하게 마음을 나눌 수 있어 좋았어요. 오늘의 작은 순간도 소중히 간직할게요.",
+        "ISFJ" to "제 부담까지 헤아려줘서 고마워요. 서로 무리하지 않는 꾸준한 배려를 이어가요.",
+        "ISTP" to "복잡하게 만들지 않고 현실적으로 생각해줘서 좋네요. 가능한 방법을 하나씩 시도해 봐요.",
+        "ISTJ" to "차분하게 확인해줘서 고마워요. 서로 합의한 내용은 책임 있게 지켜가면 좋겠어요."
+    )
+    val otherReplies=mapOf(
+        "ENFP" to "그 생각도 재미있네요! 다른 방법도 떠올려 보면서 편하게 이야기해요.",
+        "ENFJ" to "그렇게 느낄 수도 있겠어요. 제가 놓친 부분이 있는지 조금 더 듣고 싶어요.",
+        "ENTP" to "저와 관점이 다르군요. 어느 지점에서 생각이 갈리는지 비교해 보면 좋겠어요.",
+        "ENTJ" to "의견 차이를 확인했으니 기준과 현실적인 대안을 함께 살펴보죠.",
+        "ESFP" to "아, 그런 느낌이었군요. 서로 편한 방법을 찾아서 즐겁게 이어가요.",
+        "ESFJ" to "그 마음도 이해해 보려고 해요. 서로에게 필요한 배려가 무엇인지 이야기해요.",
+        "ESTP" to "생각이 다를 수 있죠. 가능한 선택지를 놓고 직접 비교해 봐요.",
+        "ESTJ" to "서로의 이유를 확인하고 실행할 수 있는 기준을 정하면 좋겠어요.",
+        "INFP" to "다르게 느낀 이유도 소중해요. 판단하지 않고 천천히 더 들어보고 싶어요.",
+        "INFJ" to "표현 뒤에 어떤 경험이 있었는지 궁금해요. 의미를 확인하며 대화해요.",
+        "INTP" to "아직 정보가 더 필요할 수도 있겠네요. 질문을 나누며 판단을 보류해도 좋아요.",
+        "INTJ" to "다른 관점을 확인했으니 근거와 전제를 차분히 비교해 봐요.",
+        "ISFP" to "서로 다르게 느낄 수 있어요. 편안한 방식으로 조금 더 이야기해 봐요.",
+        "ISFJ" to "그렇게 생각한 이유도 듣고 싶어요. 서로의 입장을 놓치지 않도록 해요.",
+        "ISTP" to "그럴 수도 있겠네요. 말로 단정하기보다 상황을 더 확인해 봐요.",
+        "ISTJ" to "사실을 조금 더 확인한 뒤 판단해도 늦지 않아요. 차근차근 살펴봐요."
+    )
+    val response=when {
+        unsure -> "괜찮아요. 아직 모르는 건 자연스러운 일이에요. 추측하지 않아도 되고, 궁금한 점을 확인하면서 천천히 알아가요."
+        thoughtful -> thoughtfulReplies[normalized] ?: "제 마음을 존중해줘서 고마워요. 서로의 생각을 차분히 나눠봐요."
+        else -> otherReplies[normalized] ?: "서로의 생각이 다를 수 있어요. 이유를 확인하며 편안하게 이야기해요."
+    }
+    return "$partnerName: $response"
+}
+
 private fun loveTrainingCharacter(type:String):LoveTrainingCharacter {
     val profile=when(type) {
         "ENFP" -> listOf("하린","반짝이는 아이디어 메이커","🌷","밝고 다정하게 이야기를 넓혀 가요.","새로운 경험을 함께하며 가까워져요.")
@@ -868,28 +914,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                         if(showFeedback) {
                             val unsure=selectedAnswer==quest.unsureOption || quest.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요")
                             val thoughtful=selectedAnswer==quest.thoughtfulOption
-                            val counterpartReply = when {
-                                unsure -> "상대: 괜찮아요. 모르는 건 천천히 알아가면 되죠. 어떤 점이 궁금한지 편하게 물어봐 주세요."
-                                thoughtful -> {
-                                    val feeling = when (selectedType.getOrNull(2)) {
-                                        'T' -> "제 입장을 차분히 이해하려고 해줘서 고마워요."
-                                        else -> "제 마음을 먼저 헤아려줘서 고마워요."
-                                    }
-                                    val pace = when (selectedType.getOrNull(3)) {
-                                        'J' -> "다음에 함께할 일을 천천히 정해봐도 좋겠어요."
-                                        else -> "서두르지 말고 자연스럽게 더 알아가요."
-                                    }
-                                    "상대: $feeling $pace"
-                                }
-                                selectedAnswer % 2 == 0 -> "상대: 흥미로운 생각이네요. 제가 느낀 점도 이야기해도 될까요?"
-                                else -> "상대: 저는 조금 다르게 느꼈어요. 서로의 생각을 더 알아가면 좋겠네요."
-                            }
-                            val personaLine = when {
-                                selectedType.startsWith("E") && selectedType.getOrNull(1) == 'N' -> "상대는 새로운 가능성과 재미있는 이야기에 반응하며 대화를 이어가요."
-                                selectedType.startsWith("E") -> "상대는 구체적인 경험을 주고받으며 활기 있게 반응해요."
-                                selectedType.getOrNull(1) == 'N' -> "상대는 말의 의미와 앞으로의 가능성을 곱씹으며 답해요."
-                                else -> "상대는 실제 경험과 작은 배려를 중요하게 여기며 답해요."
-                            }
+                            val counterpartReply = loveTrainingDialogueReply(selectedType,thoughtful,unsure,character.name)
+                            val personaLine = character.voice + " " + character.pace
                             val relationshipStageLine = "현재 관계 단계: $relationshipStage · 이번 훈련 호감도 +$sessionAffinity"
                             val nextPrompt = when {
                                 unsure -> "다음 대화: 상대에게 부담을 주지 않으면서 궁금한 점을 한 가지 질문해 보세요."
