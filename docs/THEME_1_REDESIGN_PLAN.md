@@ -121,6 +121,7 @@ Never describe planned work as completed work.
 - Added a dedicated Theme 1 CORE DNA entry presentation with four existing relationship-analysis destinations in a balanced card grid; all cards call the original assessment/relationship callbacks and the legacy themes remain unchanged.
 
 - Restyled the Theme 1 CORE DNA question and completion cards to use the dedicated surface and outline tokens, while preserving the original white cards for legacy themes; question wording and answer/report behavior are unchanged.
+- Applied Theme 1 palette tokens to the relationship-analysis romantic compatibility hero, profile/friend selection cards, pair-report surface, alignment indicator, and supporting notice cards. Existing friend selection, consent-based report access, scoring, question progress, and callbacks remain unchanged; legacy themes retain their original colors.
 
 ### Still pending
 - Restyle the existing feature destinations individually; current feature screens are routed unchanged and have not all received the Theme 1 visual treatment.
