@@ -182,7 +182,7 @@ private object SupabaseAuth {
 
     suspend fun signUp(url: String, key: String, email: String, password: String, nickname: String,
                        referralCode: String, countryCode: String, localeTag: String, birthDate: String): JSONObject =
-        request(url, key, "signup",
+        request(url, key, "signup?redirect_to=https%3A%2F%2Fmblur4140-bit.github.io%2Flove-match-ai%2F",
             JSONObject().put("email", email.trim()).put("password", password)
                 .put("data", JSONObject().put("nickname", nickname.trim())
                     .put("referral_code", referralCode.uppercase().takeIf { it.matches(Regex("[A-Z0-9]{8,16}")) } ?: "")
@@ -198,10 +198,10 @@ private object SupabaseAuth {
     }
 
     suspend fun resetPassword(url: String, key: String, email: String): JSONObject =
-        request(url, key, "recover", JSONObject().put("email", email.trim()))
+        request(url, key, "recover?redirect_to=https%3A%2F%2Fmblur4140-bit.github.io%2Flove-match-ai%2F", JSONObject().put("email", email.trim()))
 
     suspend fun resendSignupConfirmation(url: String, key: String, email: String): JSONObject =
-        request(url, key, "resend", JSONObject().put("type", "signup").put("email", email.trim()))
+        request(url, key, "resend?redirect_to=https%3A%2F%2Fmblur4140-bit.github.io%2Flove-match-ai%2F", JSONObject().put("type", "signup").put("email", email.trim()))
 
     suspend fun ageStatus(connection: SupabaseConnection): JSONObject = withContext(Dispatchers.IO) {
         val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/get_my_age_status").openConnection() as HttpURLConnection).apply {
