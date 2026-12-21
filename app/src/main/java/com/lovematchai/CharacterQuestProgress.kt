@@ -65,6 +65,10 @@ internal object CharacterQuestProgressStore {
     }
 }
 
+/** Assessment stages grant 100 XP each; completed training quests add their saved XP. */
+internal fun characterTotalXp(completedAssessmentStageCount:Int, questXp:Int):Int =
+    completedAssessmentStageCount.coerceIn(0,15)*100 + questXp.coerceAtLeast(0)
+
 /**
  * Counts only assessment stages that are actually complete. The same calculation
  * is shared by the world map, character profile and Love Training HUD.
