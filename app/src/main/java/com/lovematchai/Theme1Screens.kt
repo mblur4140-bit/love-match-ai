@@ -306,3 +306,16 @@ internal fun Theme1RomanceGardenScreen(
         }
     }
 }
+
+
+@Composable
+internal fun Theme1ProfileMetric(label: String, value: String) {
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(Theme1Corners.control))
+            .background(Theme1Palette.SurfaceMuted).padding(horizontal = 10.dp, vertical = 11.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Text(label, color = Theme1Palette.InkMuted, fontSize = 10.sp)
+        Text(value, color = Theme1Palette.Ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
