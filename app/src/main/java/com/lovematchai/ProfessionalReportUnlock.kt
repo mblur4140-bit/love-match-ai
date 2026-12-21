@@ -27,12 +27,20 @@ import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
 
-private const val REPORT_UNLOCK_CUSTOM_PREFIX = "love-match-ai-report-v1"
+private const val REPORT_UNLOCK_CUSTOM_PREFIX = "love-match-ai-report-v2"
 
 internal fun reportUnlockFingerprint(report: ProfessionalRelationshipReport): String {
     val canonical = buildString {
-        append(if (report.unlockScope == "core") "CORE_DNA" else report.context?.name ?: report.unlockScope.uppercase()).append('|').append(report.headline).append('|').append(report.overview).append('|').append(report.confidence)
-        report.sections.forEach { append('|').append(it.title).append('|').append(it.finding).append('|').append(it.evidence).append('|').append(it.practicalGuidance) }
+        append("professional-report-v2").append('|')
+        append(report.kind.name).append('|')
+        append(report.unlockScope).append('|')
+        append(report.context?.name.orEmpty()).append('|')
+        append(report.isPairReport).append('|')
+        append(report.headline).append('|').append(report.overview).append('|').append(report.confidence)
+        report.sections.forEach {
+            append('|').append(it.title).append('|').append(it.finding)
+                .append('|').append(it.evidence).append('|').append(it.practicalGuidance)
+        }
         report.sharedStrengths.forEach { append('|').append(it) }
         report.adjustmentPoints.forEach { append('|').append(it) }
         report.conversationPlan.forEach { append('|').append(it) }
@@ -76,7 +84,7 @@ private object ProfessionalReportUnlockApi {
     suspend fun isUnlocked(session: SupabaseConnection, reportKey: String, reportScope: String): Boolean {
         val encoded = URLEncoder.encode(reportKey, "UTF-8")
         val url = session.baseUrl.trimEnd('/') +
-            "/rest/v1/professional_report_unlocks?select=report_key&report_key=eq.$encoded&relationship_context=eq.$reportScope&report_version=eq.1&limit=1"
+            "/rest/v1/professional_report_unlocks?select=report_key&report_key=eq.$encoded&report_scope=eq.$reportScope&report_version=eq.2&limit=1"
         val http = connection(url, "GET", session)
         try {
             val status = http.responseCode
