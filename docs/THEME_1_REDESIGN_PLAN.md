@@ -118,6 +118,8 @@ Never describe planned work as completed work.
 - Corrected Theme1ProfileMetric so caller-supplied layout modifiers (including equal-width row sizing) are actually applied.
 - Updated the CORE DNA assessment backdrop to use the Theme 1 canvas directly instead of the legacy translucent cream overlay; other themes retain their prior backdrop.
 
+- Added a dedicated Theme 1 CORE DNA entry presentation with four existing relationship-analysis destinations in a balanced card grid; all cards call the original assessment/relationship callbacks and the legacy themes remain unchanged.
+
 ### Still pending
 - Restyle the existing feature destinations individually; current feature screens are routed unchanged and have not all received the Theme 1 visual treatment.
 - Verify all small-screen, accessibility, loading, empty, and error states.
