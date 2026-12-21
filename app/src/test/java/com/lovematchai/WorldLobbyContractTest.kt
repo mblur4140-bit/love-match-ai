@@ -44,6 +44,30 @@ class WorldLobbyContractTest {
         assertTrue(limiter.shouldSend(1_101L))
     }
 
+    @Test fun remotePlayerSnapshotsValidateDisplaySafeFields() {
+        val player = WorldRemotePlayer(
+            playerId = "presence-1",
+            nickname = "별빛모험가",
+            x = 25f,
+            y = 40f,
+            facing = WorldFacing.LEFT,
+            appearance = SharedCharacterAppearance(avatarGender = "female", avatarStyle = 2),
+            sequence = 3
+        )
+        assertTrue(player.isValid())
+        assertFalse(player.copy(nickname = "").isValid())
+        assertFalse(player.copy(nickname = "이름이너무길어서20자를넘어가는닉네임").isValid())
+        assertFalse(player.copy(x = Float.POSITIVE_INFINITY).isValid())
+    }
+
+    @Test fun remoteMovementInterpolationClampsAndSmoothsSnapshots() {
+        val from = WorldMapPosition(0f, 10f)
+        val to = WorldMapPosition(100f, 50f)
+        assertEquals(WorldMapPosition(0f, 10f), interpolateWorldPosition(from, to, -1f))
+        assertEquals(WorldMapPosition(50f, 30f), interpolateWorldPosition(from, to, .5f))
+        assertEquals(WorldMapPosition(100f, 50f), interpolateWorldPosition(from, to, 2f))
+    }
+
     @Test fun broadcastPayloadCannotChooseItsOwnPlayerIdentity() {
         val payload = WorldMovementPayload(25f, 40f, WorldFacing.LEFT, 7)
         val move = payload.bindToTrustedPresenceKey("authenticated-presence-user")
