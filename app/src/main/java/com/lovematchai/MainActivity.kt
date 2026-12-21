@@ -146,6 +146,10 @@ private val CharacterAttributeTitleRewards = listOf(
 )
 internal val CharacterAppearanceRewards = listOf(
     Triple(10, "별빛 머리장식", "✨"),
+    Triple(15, "숲의 탐험가 의상", "🥻"),
+    Triple(35, "별빛 웨이브 헤어", "💇"),
+    Triple(80, "달의 무도회 드레스", "👗"),
+    Triple(120, "은하의 별무늬 헤어", "🌟"),
     Triple(25, "숲의 꽃관", "🌸"),
     Triple(40, "달빛 오라", "🌙"),
     Triple(60, "인연의 날개", "🪽"),
@@ -165,6 +169,8 @@ internal val EquippedAccessoryKey = stringPreferencesKey("equipped_character_acc
 internal val EquippedWingsKey = stringPreferencesKey("equipped_character_wings")
 internal val EquippedAuraKey = stringPreferencesKey("equipped_character_aura")
 private fun appearanceSlot(name: String): String = when {
+    name.contains("의상") || name.contains("드레스") -> "outfit"
+    name.contains("헤어") -> "hair"
     name.contains("날개") || name.contains("망토") -> "wings"
     name.contains("오라") -> "aura"
     name.contains("왕관") || name.contains("꽃관") -> "hat"
