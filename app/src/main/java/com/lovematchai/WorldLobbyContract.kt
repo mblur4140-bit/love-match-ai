@@ -146,6 +146,50 @@ internal data class WorldRemotePlayer(
             sequence >= 0L
 }
 
+
+/**
+ * Holds the newest early movement packets until the authenticated profile roster
+ * arrives. The buffer is bounded by the maximum lobby size and never trusts an
+ * unknown identity as a visible player.
+ */
+internal class WorldPendingMovementBuffer(
+    private val capacity: Int = WorldLobbyContract.MAX_PLAYERS_PER_LOBBY
+) {
+    private val pending = linkedMapOf<String, WorldPlayerMove>()
+
+    init {
+        require(capacity > 0)
+    }
+
+    @Synchronized
+    fun offer(move: WorldPlayerMove) {
+        if (!move.isValid()) return
+        val previous = pending[move.playerId]
+        if (previous != null && move.sequence <= previous.sequence) return
+        if (previous == null && pending.size >= capacity) {
+            val oldest = pending.keys.firstOrNull() ?: return
+            pending.remove(oldest)
+        }
+        pending[move.playerId] = move
+    }
+
+    /** Returns buffered packets only for server-authorized roster members. */
+    @Synchronized
+    fun drain(authorizedPlayerIds: Set<String>): List<WorldPlayerMove> {
+        val accepted = pending.values.filter { it.playerId in authorizedPlayerIds }
+        pending.clear()
+        return accepted
+    }
+
+    @Synchronized
+    fun clear() {
+        pending.clear()
+    }
+
+    @Synchronized
+    fun size(): Int = pending.size
+}
+
 internal data class WorldMapPosition(val x: Float, val y: Float)
 
 /** Linear interpolation used to smooth remote Broadcast snapshots between frames. */
