@@ -793,7 +793,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
                             17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onOpenReports = { selectedTab = 11 })
-                            18 -> LoveTrainingTowerScreen(Modifier.fillMaxSize(), onBack = { selectedTab = 0 })
+                            18 -> LoveTrainingTowerScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 })
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onGuessOther = { selectedTab = 8 }, initialRealm = "romantic")
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
@@ -1205,75 +1205,8 @@ private fun HomeScreen(
 
 
 @Composable
-private fun LoveTrainingTowerScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
-    var selectedRoom by rememberSaveable { mutableStateOf<String?>(null) }
-    val rooms = listOf(
-        Triple("01", "💗  NBTI 대화 훈련", "서로 다른 성향의 이성과 자연스럽게 대화하는 연습"),
-        Triple("02", "💬  카톡 연애 훈련", "첫 메시지, 답장, 연락의 온도와 타이밍 연습"),
-        Triple("03", "🌹  연애 상황극", "첫 만남부터 데이트, 고백, 갈등 해결까지"),
-        Triple("04", "✨  연애 능력 성장실", "공감·표현·경청·관계 조율 능력 키우기")
-    )
-    val detail = rooms.firstOrNull { it.first == selectedRoom }
-    Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("‹ 월드맵", color = Color(0xFFFFE5F0), fontWeight = FontWeight.Bold) }
-                Spacer(Modifier.weight(1f))
-                Text("TRAINING WORLD", color = Color(0xFFE8C5FA), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-            }
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xE64A315B)),
-                border = BorderStroke(1.dp, Color(0xFFE8B7FA))
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(vertical = 22.dp, horizontal = 18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    Text("✦ LOVE TRAINING TOWER ✦", color = Color(0xFFECCBFF), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                    Text("🗼", fontSize = 62.sp)
-                    Text("사랑의 훈련탑", color = Color(0xFFFFF0FF), fontSize = 26.sp, fontWeight = FontWeight.Black)
-                    Text("다른 마음을 이해하고, 더 좋은 관계를 연습하는 곳", color = Color(0xFFEAD8F0), fontSize = 11.sp, textAlign = TextAlign.Center)
-                }
-            }
-            Text("🌟  훈련실 선택", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-            rooms.forEach { room ->
-                RomanceGardenStage(
-                    number = room.first,
-                    symbol = room.second.substringBefore("  "),
-                    title = room.second.substringAfter("  "),
-                    subtitle = room.third,
-                    detail = "훈련실 둘러보기",
-                    tint = Color(0xFFB58ACD),
-                    onClick = { selectedRoom = room.first }
-                )
-            }
-            Text(
-                "훈련에서 얻는 경험치는 캐릭터 성장과 연결하고, 각 훈련의 결과는 실제 대화 능력 향상에 도움이 되도록 설계합니다.",
-                Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                color = Color(0xFFEBDDF0), fontSize = 11.sp, lineHeight = 17.sp
-            )
-        }
-    }
-    if (detail != null) {
-        AlertDialog(
-            onDismissRequest = { selectedRoom = null },
-            containerColor = Color(0xFF302D3B),
-            title = { Text(detail.second, color = Color(0xFFFFE8B5), fontWeight = FontWeight.Black) },
-            text = { Text(detail.third + "\n\n훈련 콘텐츠를 이 공간에 단계별로 연결합니다.", color = Color(0xFFF0E8E0), fontSize = 13.sp, lineHeight = 20.sp) },
-            confirmButton = {
-                TextButton(onClick = { selectedRoom = null }) {
-                    Text("훈련실로 돌아가기", color = Color(0xFFFFD995), fontWeight = FontWeight.Bold)
-                }
-            }
-        )
-    }
+private fun LoveTrainingTowerScreen(accessToken:String, modifier:Modifier=Modifier, onBack:()->Unit) {
+    LoveTrainingTowerExperienceScreen(accessToken, modifier, onBack)
 }
 
 @Composable
