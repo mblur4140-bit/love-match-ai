@@ -3,6 +3,7 @@ package com.lovematchai
 import android.content.Context
 import android.util.Base64
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,8 +62,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     var message by rememberSaveable { mutableStateOf("") }
     val moods=listOf("설렘","행복","고마움","고민","서운함","배움")
-    Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF283B45),Color(0xFF59405B),Color(0xFF263A42))))) {
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item {
                 Row(Modifier.fillMaxWidth()) {
