@@ -117,6 +117,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         else -> "🤔"
     }
     var showCharacterInitiatedEvent by rememberSaveable(selectedType) { mutableStateOf(false) }
+    var selectedEventReply by rememberSaveable(selectedType,relationshipStage) { mutableStateOf<String?>(null) }
     val specialEventText=when {
         sessionAffinity>=10 -> "${character.name}: 오늘은 우리 둘이 함께 해보고 싶은 일이 있어요. 서로의 생각을 맞춰가며 작은 약속을 만들어 볼까요?"
         sessionAffinity>=6 -> "${character.name}: 요즘 당신과 이야기하면 서로 다른 점도 재미있게 느껴져요. 다음에는 어떤 이야기를 나눠볼까요?"
@@ -249,8 +250,36 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Text("💌 특별한 순간",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     if(showCharacterInitiatedEvent) {
                         Text(specialEventText,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                        if(selectedEventReply==null) {
+                            Text("어떤 답장을 보내볼까요?",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.").forEachIndexed { choice,reply ->
+                                OutlinedButton(onClick={
+                                    val stageKey="event_reply_"+accessToken.hashCode()+"_"+selectedType+"_"+relationshipStage
+                                    if(!affinityPrefs.getBoolean(stageKey,false)) {
+                                        sessionAffinity+=1
+                                        affinityPrefs.edit().putInt(affinityKey,sessionAffinity).putBoolean(stageKey,true).apply()
+                                    }
+                                    selectedEventReply=when(choice) {
+                                        0 -> "${character.name}: 저도 부담 없이 천천히 알아가고 싶어요. 이렇게 솔직하게 말해줘서 고마워요."
+                                        1 -> "${character.name}: 좋아요! 서로 다르게 생각하는 부분도 존중하면서 이야기해봐요."
+                                        else -> "${character.name}: 당신 이야기도 듣고 싶었어요. 편한 만큼 들려주세요."
+                                    }
+                                },modifier=Modifier.fillMaxWidth()) {
+                                    Text(reply,color=Color.White,fontSize=10.sp)
+                                }
+                            }
+                        } else {
+                            Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                                Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                                    Text("나의 답장",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.").firstOrNull { it in listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.") } ?: "",color=Color.White,fontSize=10.sp)
+                                    Text(selectedEventReply.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                }
+                            }
+                            Text("답장으로 관계를 한 걸음 더 연습했어요. 이 에피소드의 관계 보너스는 단계별 최초 1회만 반영돼요.",color=Color(0xFFBCE4CF),fontSize=9.sp,lineHeight=14.sp)
+                        }
                         Text("이 대화는 연습용 에피소드예요. 실제 상대의 마음을 단정하지 않고, 서로의 의사를 존중하는 방식으로 이어가요.",color=Color(0xFFE4D5EA),fontSize=9.sp,lineHeight=14.sp)
-                        OutlinedButton(onClick={showCharacterInitiatedEvent=false},modifier=Modifier.fillMaxWidth()) { Text("다시 보기") }
+                        OutlinedButton(onClick={showCharacterInitiatedEvent=false},modifier=Modifier.fillMaxWidth()) { Text("편지함으로 돌아가기") }
                     } else {
                         Text(character.name+"에게서 먼저 편지가 도착했어요. 관계 단계에 맞는 짧은 에피소드를 열어보세요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
                         Button(onClick={showCharacterInitiatedEvent=true},modifier=Modifier.fillMaxWidth()) { Text("편지 열어보기") }
