@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -161,7 +160,7 @@ internal fun Theme1HomeScreen(
         }
         item {
             Theme1PhotoFeatureCard(
-                imageModel = painterResource(id = R.drawable.world_theme1_game_background),
+                imageModel = R.drawable.world_theme1_game_background,
                 eyebrow = "YOUR STORY STARTS HERE",
                 title = "나를 알아가는 시간",
                 description = "CORE DNA부터 나의 관계 성향까지",
