@@ -993,7 +993,6 @@ private fun HomeScreen(
     var playerMoving by remember { mutableStateOf(false) }
     val worldRealtimeScope = rememberCoroutineScope()
     var worldRealtimeSession by remember { mutableStateOf<WorldRealtimeSession?>(null) }
-    var worldRealtimePlayerId by remember { mutableStateOf("") }
     var remoteWorldPlayers by remember { mutableStateOf<List<WorldPlayerStateWire>>(emptyList()) }
     var worldOnlineCount by remember { mutableIntStateOf(0) }
     var movementSequence by remember { mutableLongStateOf(0L) }
@@ -1121,7 +1120,6 @@ private fun HomeScreen(
     ) {
         val playerId = worldPlayerIdFromAccessToken(connection.accessToken)
         if (playerId.isBlank()) return@LaunchedEffect
-        worldRealtimePlayerId = playerId
         while (true) {
             var activeSession: WorldRealtimeSession? = null
             var allocated = false
@@ -1427,7 +1425,7 @@ private fun HomeScreen(
                             }
                             Surface(color = Color(0xDD24332F), shape = RoundedCornerShape(7.dp)) {
                                 Text(
-                                    "${visitor.nickname}  Lv.${visitor.level}",
+                                    "${visitor.nickname}",
                                     Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
                                     color = Color(0xFFFFE8B5), fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold, maxLines = 1
