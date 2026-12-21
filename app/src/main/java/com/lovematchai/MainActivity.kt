@@ -996,7 +996,6 @@ private fun HomeScreen(
     var remoteWorldPlayers by remember { mutableStateOf<List<WorldRemotePlayerWire>>(emptyList()) }
     var worldOnlineCount by remember { mutableIntStateOf(0) }
     var movementSequence by remember { mutableLongStateOf(0L) }
-    val movementSessionId = remember { java.util.UUID.randomUUID().toString() }
     val movementRateLimiter = remember { WorldMovementRateLimiter() }
     var worldMapScale by remember { mutableFloatStateOf(1f) }
     var worldMapPanX by remember { mutableFloatStateOf(0f) }
@@ -1124,11 +1123,11 @@ private fun HomeScreen(
         if (playerId.isBlank()) return@LaunchedEffect
         while (true) {
             var activeSession: WorldRealtimeSession? = null
-            var allocated = false
+            var activeLeaseSessionId: String? = null
             try {
                 val assignment = WorldLobbyApi.allocate(connection)
-                allocated = true
-                val session = WorldRealtimeSession(connection, assignment.lobbyId, playerId, movementSessionId)
+                activeLeaseSessionId = assignment.sessionId
+                val session = WorldRealtimeSession(connection, assignment.lobbyId, playerId, assignment.sessionId)
                 activeSession = session
                 val hash = playerId.hashCode()
                 val spawnX = ((hash and 0x7fffffff) % 161 - 80).toFloat()
@@ -1139,7 +1138,7 @@ private fun HomeScreen(
                 }
                 val initial = WorldPlayerStateWire(
                     playerId = playerId,
-                    sessionId = movementSessionId,
+                    sessionId = assignment.sessionId,
                     x = playerX, y = playerY,
                     facing = when (playerFacing) { "↑" -> "UP"; "←" -> "LEFT"; "→" -> "RIGHT"; else -> "DOWN" },
                     sequence = movementSequence
@@ -1151,7 +1150,7 @@ private fun HomeScreen(
                     launch { session.onlineCount.collect { worldOnlineCount = it } }
                     while (true) {
                         delay(30_000L)
-                        if (!WorldLobbyApi.heartbeat(connection)) error("월드 접속 임대가 만료되었어요.")
+                        if (!WorldLobbyApi.heartbeat(connection, assignment.sessionId)) error("월드 접속 임대가 만료되었어요.")
                         session.announce(initial.copy(
                             x = playerX, y = playerY,
                             facing = when (playerFacing) { "↑" -> "UP"; "←" -> "LEFT"; "→" -> "RIGHT"; else -> "DOWN" },
@@ -1168,7 +1167,7 @@ private fun HomeScreen(
             } finally {
                 worldRealtimeSession = null
                 runCatching { activeSession?.close() }
-                if (allocated) runCatching { WorldLobbyApi.release(connection) }
+                activeLeaseSessionId?.let { leaseId -> runCatching { WorldLobbyApi.release(connection, leaseId) } }
             }
         }
     }
