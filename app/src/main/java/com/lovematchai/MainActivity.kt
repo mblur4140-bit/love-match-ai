@@ -2031,11 +2031,9 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         }
     }
 
-    Box(
-        modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFFECE7F7), Color(0xFFFFEEF3), Color(0xFFFFFAF7)))
-        )
-    ) {
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(Color(0xCCFFF9F4)))
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 17.dp, top = 18.dp, end = 17.dp, bottom = 28.dp),
@@ -2574,8 +2572,11 @@ private fun CompatibilityScreen(
         selectedPairCompatibility, selfReport, selectedFriendLoveReport, selectedPairCoach
     ) else null
 
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(Color(0xB8FFF9F5)))
     LazyColumn(
-        modifier.fillMaxSize(),
+        Modifier.fillMaxSize(),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
@@ -3956,7 +3957,10 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         characterQuestProgress = CharacterQuestProgressStore.load(context, connection.accessToken)
     }
     val totalCharacterXp = characterTotalXp(completedStageCount, characterQuestProgress.totalXp)
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(Color(0xC9232038)))
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
         item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp) }
         item {
