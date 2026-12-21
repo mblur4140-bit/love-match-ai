@@ -994,18 +994,29 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
         label = "world_shimmer"
     )
     val atmosphere = when (themeId) {
-        "pixel" -> listOf(Color(0xFF11182F).copy(alpha = .30f), Color(0xFF34466D).copy(alpha = .18f))
-        "starlight" -> listOf(Color(0xFF2946A7).copy(alpha = .26f), Color(0xFFFFC7B2).copy(alpha = .16f))
-        "celestial" -> listOf(Color(0xFF172B83).copy(alpha = .28f), Color(0xFFFFC7DD).copy(alpha = .20f))
-        "moon" -> listOf(Color(0xFF202D4B).copy(alpha = .26f), Color(0xFFD2C9C0).copy(alpha = .18f))
-        "garden" -> listOf(Color(0xFF6D9C79).copy(alpha = .20f), Color(0xFFFFE8C9).copy(alpha = .20f))
-        "atelier" -> listOf(Color(0xFF526B78).copy(alpha = .22f), Color(0xFFB7C5B8).copy(alpha = .18f))
-        "afterglow" -> listOf(Color(0xFF75485D).copy(alpha = .22f), Color(0xFFE5A6A5).copy(alpha = .20f))
-        else -> listOf(Color(0xFF416B58).copy(alpha = .16f), Color(0xFFF3D9A8).copy(alpha = .18f))
+        "pixel" -> listOf(Color(0xFF11182F).copy(alpha = .10f), Color(0xFF34466D).copy(alpha = .06f))
+        "starlight" -> listOf(Color(0xFF2946A7).copy(alpha = .10f), Color(0xFFFFC7B2).copy(alpha = .06f))
+        "celestial" -> listOf(Color(0xFF172B83).copy(alpha = .10f), Color(0xFFFFC7DD).copy(alpha = .08f))
+        "moon" -> listOf(Color(0xFF202D4B).copy(alpha = .10f), Color(0xFFD2C9C0).copy(alpha = .06f))
+        "garden" -> listOf(Color(0xFF6D9C79).copy(alpha = .08f), Color(0xFFFFE8C9).copy(alpha = .08f))
+        "atelier" -> listOf(Color(0xFF526B78).copy(alpha = .08f), Color(0xFFB7C5B8).copy(alpha = .06f))
+        "afterglow" -> listOf(Color(0xFF75485D).copy(alpha = .08f), Color(0xFFE5A6A5).copy(alpha = .08f))
+        else -> listOf(Color(0xFF416B58).copy(alpha = .06f), Color(0xFFF3D9A8).copy(alpha = .06f))
     }
     Box(modifier = modifier) {
         Image(
-            painter = androidx.compose.ui.res.painterResource(id = R.drawable.world_fantasy_valley),
+            painter = androidx.compose.ui.res.painterResource(
+                id = when (themeId) {
+                    "pixel" -> R.drawable.world_pixel_valley
+                    "starlight" -> R.drawable.world_starlight_valley
+                    "celestial" -> R.drawable.world_celestial_valley
+                    "moon" -> R.drawable.world_moon_valley
+                    "garden" -> R.drawable.world_garden_valley
+                    "atelier" -> R.drawable.world_atelier_valley
+                    "afterglow" -> R.drawable.world_afterglow_valley
+                    else -> R.drawable.world_fantasy_valley
+                }
+            ),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
