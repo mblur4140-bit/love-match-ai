@@ -515,10 +515,15 @@ internal fun MemberDiscoveryScreen(
     connection: SupabaseConnection,
     modifier: Modifier = Modifier,
     onBack: () -> Unit
-) {
+ ) {
+    val isTheme1 = WorldThemeState.selectedId == "theme1"
+    val ink = if (isTheme1) Theme1Palette.Ink else Color(0xFFFFE8C5)
+    val muted = if (isTheme1) Theme1Palette.InkMuted else Color(0xFFE5DDEC)
+    val surface = if (isTheme1) Theme1Palette.Surface else Color(0xFF302B49)
+    val border = if (isTheme1) Theme1Palette.Border else Color(0xFFE6C77E)
     Column(
         modifier.fillMaxSize()
-            .background(Color(0xFF202B38))
+            .background(if (isTheme1) Theme1Palette.Canvas else Color(0xFF202B38))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -528,49 +533,49 @@ internal fun MemberDiscoveryScreen(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
             TextButton(onClick = onBack) {
-                Text("‹ 로맨스 가든", color = Color(0xFFFFDDAA), fontWeight = FontWeight.Bold)
+                Text("‹ 로맨스 가든", color = if (isTheme1) Theme1Palette.Primary else Color(0xFFFFDDAA), fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.weight(1f))
-            Text("✦ 인연 탐색", color = Color(0xFFFFE8C5), fontWeight = FontWeight.ExtraBold)
+            Text("✦ 인연 탐색", color = ink, fontWeight = FontWeight.ExtraBold)
         }
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFF302B49),
+            color = surface,
             shape = RoundedCornerShape(24.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE6C77E)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, border),
             shadowElevation = 7.dp
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Surface(color = Color(0xFF5A496E), shape = RoundedCornerShape(16.dp)) {
+                    Surface(color = if (isTheme1) Theme1Palette.AccentSoft else Color(0xFF5A496E), shape = RoundedCornerShape(16.dp)) {
                         Text("🗺️", Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
                             style = MaterialTheme.typography.headlineMedium)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("ROMANCE GARDEN  ·  ADVENTURE", color = Color(0xFFD8C5F3),
+                        Text("ROMANCE GARDEN  ·  ADVENTURE", color = if (isTheme1) Theme1Palette.InkMuted else Color(0xFFD8C5F3),
                             style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text("인연의 별빛 탐험", color = Color(0xFFFFE7B2),
+                        Text("인연의 별빛 탐험", color = if (isTheme1) Theme1Palette.Ink else Color(0xFFFFE7B2),
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     }
-                    Surface(color = Color(0xFF51466A), shape = RoundedCornerShape(50.dp)) {
+                    Surface(color = if (isTheme1) Theme1Palette.PrimaryDeep else Color(0xFF51466A), shape = RoundedCornerShape(50.dp)) {
                         Text("✦ 탐험", Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                            color = Color(0xFFFFDFA0), style = MaterialTheme.typography.labelMedium,
+                            color = if (isTheme1) Theme1Palette.AccentSoft else Color(0xFFFFDFA0), style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold)
                     }
                 }
                 Text("나와 결이 맞는 사람을 발견하는 작은 모험. 탐색 기준을 정하고 새로운 인연의 프로필을 살펴보세요.",
-                    color = Color(0xFFE5DDEC), style = MaterialTheme.typography.bodySmall)
+                    color = muted, style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Ⅰ 기준 설정", "Ⅱ 인연 발견", "Ⅲ 마음 전하기").forEachIndexed { index, label ->
                         Surface(
                             modifier = Modifier.weight(1f),
-                            color = if (index == 0) Color(0xFF66527A) else Color(0xFF423B5C),
+                            color = if (isTheme1) Theme1Palette.AccentSoft else if (index == 0) Color(0xFF66527A) else Color(0xFF423B5C),
                             shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF85739A))
+                            border = androidx.compose.foundation.BorderStroke(1.dp, if (isTheme1) Theme1Palette.Border else Color(0xFF85739A))
                         ) {
                             Text(label, Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
-                                color = Color(0xFFFFEBC5), style = MaterialTheme.typography.labelSmall,
+                                color = if (isTheme1) Theme1Palette.PrimaryDeep else Color(0xFFFFEBC5), style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                     }
