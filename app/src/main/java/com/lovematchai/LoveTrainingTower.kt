@@ -496,6 +496,18 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     val savedMemories=org.json.JSONArray()
                                     dateMemories.forEach { savedMemories.put(it) }
                                     affinityPrefs.edit().putString(memoryKey,savedMemories.toString()).apply()
+                                    val memoryTitleRewards = listOf(
+                                        1 to "첫 설렘", 3 to "추억 수집가", 5 to "마음 기록가",
+                                        10 to "사랑 이야기 작가", 20 to "추억 앨범 마스터"
+                                    )
+                                    val titleKey = characterTitleStorageKeys(accessToken)?.first
+                                    if (titleKey != null) {
+                                        val earnedTitles = memoryTitleRewards.filter { dateMemories.size >= it.first }.map { it.second }
+                                        context.profileDataStore.edit { prefs ->
+                                            val current = prefs[titleKey].orEmpty().split("|").filter { it.isNotBlank() }.toSet()
+                                            prefs[titleKey] = (current + earnedTitles).joinToString("|")
+                                        }
+                                    }
                                 },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
                             }
                             if(dateStoryResult!=null) {
