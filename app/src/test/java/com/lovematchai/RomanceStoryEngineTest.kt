@@ -61,6 +61,23 @@ class RomanceStoryEngineTest {
         assertTrue(second.state.trust > first.state.trust)
     }
 
+    @Test fun freeTextIsClassifiedOfflineAndChangesRelationshipState() {
+        val profile = character("empathy" to 85)
+        val turn = RomanceStoryEngine.respondToText(
+            profile, RomanceStoryState(), "오늘 많이 힘들었지? 네 이야기를 듣고 싶어.", 600L
+        )
+        assertTrue(turn.state.affection >= 0)
+        assertTrue(turn.reply.contains("내 감정을 알아주려고"))
+        assertEquals(1, turn.state.turnCount)
+    }
+
+    @Test fun episodeProgressesAsStoryTurnsAdvance() {
+        val first = RomanceStoryEngine.episode(RomanceStoryState())
+        val later = RomanceStoryEngine.episode(RomanceStoryState(turnCount = 9))
+        assertEquals("first-meeting", first.id)
+        assertEquals("misunderstanding", later.id)
+    }
+
     @Test fun endingDependsOnRelationshipState() {
         assertTrue(RomanceStoryEngine.ending(RomanceStoryState(80, 70, 60)).contains("깊은 사랑"))
         assertTrue(RomanceStoryEngine.ending(RomanceStoryState(10, 60, 60)).contains("우정"))
