@@ -710,11 +710,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         contentAlignment = Alignment.Center
                     ) { Text("✦", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
                     Spacer(Modifier.width(9.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("LOVE MATCH WORLD", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
-                        Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 10.sp, maxLines = 1)
+                    Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("LOVE MATCH WORLD", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
+                        Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 9.sp, maxLines = 1)
                     }
-                    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(.8f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
                         WorldQuickIcon("💌", "친구", selectedTab == 14, { playGameSound(); selectedTab = 14 }, if (pendingFriendRequestCount > 0) if (pendingFriendRequestCount > 99) "99+" else pendingFriendRequestCount.toString() else null)
                         WorldQuickIcon("✉️", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
