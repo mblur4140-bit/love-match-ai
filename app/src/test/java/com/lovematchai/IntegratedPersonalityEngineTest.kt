@@ -172,4 +172,43 @@ class IntegratedPersonalityEngineTest {
         })
     }
 
+    @Test
+    fun integratedReportBuildsBehavioralFormulationFromCoreAndInnerMindEvidence() {
+        val answers = listOf(
+            InnerMindAnswer(
+                "im_emotion_1",
+                InnerMindDomain.EMOTIONAL_ROOTS,
+                "최근 실제 상황에서 상대의 말이 오래 마음에 남았고 당시 서운함을 느꼈던 경험을 구체적으로 돌아보았습니다."
+            ),
+            InnerMindAnswer(
+                "im_protection_1",
+                InnerMindDomain.PROTECTIVE_PATTERNS,
+                "지난 갈등 상황에서 바로 말하지 않고 거리를 두었던 경험을 적었습니다. 당시에는 감정을 정리할 시간이 필요했습니다."
+            )
+        )
+        val report = IntegratedPersonalityEngine.analyze(
+            coreReport(),
+            listOf(
+                contextReport(RelationshipContext.ROMANTIC, mapOf("EI" to 2, "SN" to 2, "TF" to 2, "JP" to 2)),
+                contextReport(RelationshipContext.WORKPLACE, mapOf("EI" to 4, "SN" to 4, "TF" to 4, "JP" to 4))
+            ),
+            answers
+        )
+        val behavioral = report.behavioralPsychology
+        assertTrue(behavioral != null)
+        assertEquals(2, behavioral!!.findings.size)
+        assertTrue(behavioral.findings.any { it.domainTitle == "감정의 뿌리" })
+        assertTrue(behavioral.findings.all { it.evidenceSummary.contains("자기보고") })
+        assertTrue(behavioral.limitations.contains("진단하지 않습니다"))
+        assertTrue(behavioral.findings.all { it.practicalExperiment.isNotBlank() })
+    }
+
+    @Test
+    fun behavioralFormulationDoesNotInventInnerMindDomainsWithoutAnswers() {
+        val report = IntegratedPersonalityEngine.analyze(coreReport(), emptyList(), emptyList())
+        val behavioral = report.behavioralPsychology!!
+        assertTrue(behavioral.findings.isEmpty())
+        assertTrue(behavioral.synthesis.contains("응답이 없어"))
+    }
+
 }
