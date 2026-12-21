@@ -261,7 +261,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     Text("먼저 나에게 맞는 기준을 정하고, 추천된 프로필을 직접 살펴본 뒤 마음이 가는 사람에게 천천히 인사를 건네세요.", color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         listOf("① 기준 설정", "② 회원 발견", "③ 마음 전하기").forEach { label ->
-                            Surface(color = Color.White.copy(alpha = 0.8f), shape = RoundedCornerShape(10.dp)) {
+                            Surface(color = LoveUi.Surface, shape = RoundedCornerShape(10.dp)) {
                                 Text(label, Modifier.padding(horizontal = 7.dp, vertical = 6.dp), color = LoveUi.SecondaryText, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
@@ -558,12 +558,12 @@ internal fun MemberDiscoveryScreen(
                     listOf("Ⅰ 기준 설정", "Ⅱ 인연 발견", "Ⅲ 마음 전하기").forEachIndexed { index, label ->
                         Surface(
                             modifier = Modifier.weight(1f),
-                            color = if (index == 0) Color(0xFF66527A) else Color(0xFF423B5C),
+                            color = if (index == 0) LoveUi.RoseDark else LoveUi.PrimaryDark,
                             shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF85739A))
+                            border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                         ) {
                             Text(label, Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
-                                color = Color(0xFFFFEBC5), style = MaterialTheme.typography.labelSmall,
+                                color = LoveUi.SecondaryText, style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                     }
