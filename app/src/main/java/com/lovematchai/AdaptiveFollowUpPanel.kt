@@ -168,10 +168,13 @@ fun AdaptiveFollowUpPanel(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint),
+        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text("분석 기반 추가 질문", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
@@ -207,10 +210,10 @@ fun AdaptiveFollowUpPanel(
                 }
             }
             if (status.isNotBlank() && candidates.isNotEmpty()) {
-                Text(status, color = LoveUi.MutedStrong, fontSize = 12.sp)
+                Text(status, color = LoveUi.MutedStrong, fontSize = 13.sp)
             }
             if (askedIds.isNotEmpty()) {
-                Text("추가 질문 응답 ${askedIds.size}개 저장됨", color = LoveUi.MutedStrong, fontSize = 12.sp)
+                Text("추가 질문 응답 ${askedIds.size}개 저장됨", color = LoveUi.MutedStrong, fontSize = 13.sp)
             }
         }
     }
