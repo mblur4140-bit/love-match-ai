@@ -87,6 +87,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
     val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
     var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0)) }
+    val character=loveTrainingCharacter(selectedType)
     val encounterKey="encounters_"+accessToken.hashCode()+"_"+selectedType
     val encounterDateKey="last_encounter_"+accessToken.hashCode()+"_"+selectedType
     val todayKey=java.text.SimpleDateFormat("yyyyMMdd",java.util.Locale.US).format(java.util.Date())
@@ -100,7 +101,6 @@ internal fun LoveTrainingTowerExperienceScreen(
         "함께하는 산책" to "${character.name}: 날씨 좋은 날 천천히 산책하며 이야기하면 좋겠어요. 걷는 속도도 서로 맞춰봐요.",
         "마음을 나누는 데이트" to "${character.name}: 오늘은 서로에게 편안한 데이트를 상상해봐요. 무엇을 하든 서로의 의견이 중요하니까요."
     )
-    val character=loveTrainingCharacter(selectedType)
     val avatarScale by animateFloatAsState(
         targetValue=if(showFeedback) 1.12f else 1f,
         animationSpec=spring(dampingRatio=0.48f,stiffness=360f),
