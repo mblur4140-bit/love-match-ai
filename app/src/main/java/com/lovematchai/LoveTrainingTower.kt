@@ -93,12 +93,6 @@ internal fun LoveTrainingTowerExperienceScreen(
         animationSpec=spring(dampingRatio=0.48f,stiffness=360f),
         label="training-character-reaction"
     )
-    val reaction=when {
-        !showFeedback -> "😊"
-        selectedAnswer==quest?.thoughtfulOption -> "🥰"
-        quest?.let { selectedAnswer==it.unsureOption || it.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요") }==true -> "🙂"
-        else -> "🤔"
-    }
     val unlockedEpisodes=when {
         sessionAffinity>=10 -> listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기","함께 만드는 약속")
         sessionAffinity>=6 -> listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기")
@@ -116,6 +110,19 @@ internal fun LoveTrainingTowerExperienceScreen(
         RelationshipQuestBook.allQuests.filter { it.id in mode.questIds && it.realm=="romantic" }
     }
     val quest=questPool.getOrNull(questionIndex)
+    val reaction=when {
+        !showFeedback -> "😊"
+        selectedAnswer==quest?.thoughtfulOption -> "🥰"
+        quest?.let { selectedAnswer==it.unsureOption || it.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요") }==true -> "🙂"
+        else -> "🤔"
+    }
+    var showCharacterInitiatedEvent by rememberSaveable(selectedType) { mutableStateOf(false) }
+    val specialEventText=when {
+        sessionAffinity>=10 -> "${character.name}: 오늘은 우리 둘이 함께 해보고 싶은 일이 있어요. 서로의 생각을 맞춰가며 작은 약속을 만들어 볼까요?"
+        sessionAffinity>=6 -> "${character.name}: 요즘 당신과 이야기하면 서로 다른 점도 재미있게 느껴져요. 다음에는 어떤 이야기를 나눠볼까요?"
+        sessionAffinity>=2 -> "${character.name}: 문득 당신이 어떻게 지내는지 궁금해졌어요. 오늘은 기분이 어때요?"
+        else -> "${character.name}: 안녕하세요! 부담 없이 천천히 이야기 나눠봐요. 요즘 즐겨 하는 일이 있나요?"
+    }
     val totalCompleted=progress.completedQuestIds.count { it.startsWith("tower_") }
     val attributeLabels=listOf(
         "empathy" to "공감 능력",
@@ -235,6 +242,19 @@ internal fun LoveTrainingTowerExperienceScreen(
                         else -> "모든 에피소드를 열었어요!"
                     }
                     Text(nextEpisode,color=Color(0xFFE4D5EA),fontSize=9.sp)
+                }
+            }
+            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
+                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text("💌 특별한 순간",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    if(showCharacterInitiatedEvent) {
+                        Text(specialEventText,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                        Text("이 대화는 연습용 에피소드예요. 실제 상대의 마음을 단정하지 않고, 서로의 의사를 존중하는 방식으로 이어가요.",color=Color(0xFFE4D5EA),fontSize=9.sp,lineHeight=14.sp)
+                        OutlinedButton(onClick={showCharacterInitiatedEvent=false},modifier=Modifier.fillMaxWidth()) { Text("다시 보기") }
+                    } else {
+                        Text(character.name+"에게서 먼저 편지가 도착했어요. 관계 단계에 맞는 짧은 에피소드를 열어보세요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        Button(onClick={showCharacterInitiatedEvent=true},modifier=Modifier.fillMaxWidth()) { Text("편지 열어보기") }
+                    }
                 }
             }
             Text("② 훈련실 선택",color=Color(0xFFFFF0D2),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
