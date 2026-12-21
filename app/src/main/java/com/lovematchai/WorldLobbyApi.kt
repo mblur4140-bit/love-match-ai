@@ -18,12 +18,13 @@ import java.net.URL
 internal data class WorldLobbyAssignment(
     val lobbyId: String,
     val memberCount: Int,
-    val capacity: Int
+    val capacity: Int,
+    val sessionId: String
 ) {
     val hasValidCapacity: Boolean
         get() = capacity == WorldLobbyContract.MAX_PLAYERS_PER_LOBBY &&
             memberCount in 1..capacity &&
-            lobbyId.isNotBlank()
+            lobbyId.isNotBlank() && sessionId.isNotBlank()
 }
 
 internal class WorldLobbyApiException(
@@ -110,7 +111,8 @@ internal object WorldLobbyApi {
         val assignment = WorldLobbyAssignment(
             lobbyId = row.optString("lobby_id"),
             memberCount = row.optInt("member_count", -1),
-            capacity = row.optInt("capacity", -1)
+            capacity = row.optInt("capacity", -1),
+            sessionId = row.optString("session_id")
         )
         if (!assignment.hasValidCapacity) {
             throw WorldLobbyApiException("서버가 올바르지 않은 로비 배정 정보를 반환했어요.")
@@ -118,13 +120,15 @@ internal object WorldLobbyApi {
         return assignment
     }
 
-    suspend fun heartbeat(connection: SupabaseConnection): Boolean {
-        return rpc(connection, HEARTBEAT_RPC).trim().toBooleanStrictOrNull()
+    suspend fun heartbeat(connection: SupabaseConnection, sessionId: String): Boolean {
+        val body = JSONObject().put("p_session_id", sessionId)
+        return rpc(connection, HEARTBEAT_RPC, body).trim().toBooleanStrictOrNull()
             ?: throw WorldLobbyApiException("월드 접속 갱신 응답이 올바르지 않아요.")
     }
 
-    suspend fun release(connection: SupabaseConnection) {
-        rpc(connection, RELEASE_RPC)
+    suspend fun release(connection: SupabaseConnection, sessionId: String) {
+        val body = JSONObject().put("p_session_id", sessionId)
+        rpc(connection, RELEASE_RPC, body)
     }
 
     /** Returns only server-authorized, profile-visible members of the caller's lobby. */
