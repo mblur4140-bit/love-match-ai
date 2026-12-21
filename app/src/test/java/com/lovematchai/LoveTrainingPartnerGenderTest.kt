@@ -14,6 +14,13 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("👩🏻", loveTrainingPartnerAvatar("male"))
     }
 
+    @Test fun partnerNameMatchesSelectedPlayerGender() {
+        assertEquals("하준", loveTrainingPartnerName("ENFP", "female"))
+        assertEquals("하린", loveTrainingPartnerName("ENFP", "male"))
+        assertEquals("도윤", loveTrainingPartnerName("ENTP", "female"))
+        assertEquals("다은", loveTrainingPartnerName("ENTP", "male"))
+    }
+
     @Test fun genderMatchingIsCaseInsensitive() {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
