@@ -99,24 +99,24 @@ internal fun loveTrainingEpisodeReply(type:String, stage:String, choiceIndex:Int
     return "$partnerName: $style$stageLine"
 }
 
-internal fun loveTrainingCharacterLetter(type:String, stage:String, partnerName:String):String {
+internal fun loveTrainingCharacterOpeningLine(type:String, stage:String, partnerName:String):String {
     val letter=when(type) {
-        "ENFP" -> "오늘 길을 걷다가 재미있는 가게를 발견했어요. 다음에 같이 구경하면 분명 즐거울 것 같아 가장 먼저 당신이 떠올랐어요!"
-        "ENFJ" -> "오늘 하루는 어땠나요? 잘 지냈는지 궁금했어요. 기쁜 일도 힘든 일도 편한 만큼 나눠주면 좋겠어요."
-        "ENTP" -> "문득 재미있는 질문이 떠올랐어요. 완전히 다른 취향을 가진 두 사람이 친해지는 가장 좋은 방법은 뭘까요? 당신 생각이 궁금해요."
-        "ENTJ" -> "서로의 시간을 존중하면서도 좋은 관계를 만들어갈 수 있다고 생각해요. 언젠가 함께 해보고 싶은 일이 있는지 듣고 싶어요."
-        "ESFP" -> "오늘 정말 예쁜 노을을 봤어요! 이런 순간은 누군가와 함께 나누면 더 즐겁잖아요. 당신도 오늘 작은 즐거움이 있었나요?"
-        "ESFJ" -> "전에 나눴던 이야기가 생각나 안부를 전해요. 요즘 잘 지내고 있나요? 당신이 편안하고 즐겁게 지냈으면 좋겠어요."
-        "ESTP" -> "이번 주에 가볍게 새로운 걸 해보면 어떨까요? 거창한 계획보다 직접 경험하면서 알아가는 것도 좋을 것 같아요."
-        "ESTJ" -> "서로 편한 연락 방식이나 약속을 조금씩 알아가면 좋겠어요. 당신에게 부담 없는 속도는 어떤지 궁금해요."
-        "INFP" -> "오늘 마음에 오래 남는 문장을 읽었어요. 누군가와 진심을 나누는 일은 참 소중한 것 같아요. 당신의 요즘 마음도 궁금해요."
-        "INFJ" -> "대화를 나눈 뒤에도 당신이 했던 말의 의미를 가끔 생각하게 돼요. 서두르지 않고 서로를 깊이 알아가면 좋겠어요."
-        "INTP" -> "요즘 사람마다 편안함을 느끼는 대화 방식이 다르다는 생각을 해요. 당신은 어떤 대화를 할 때 가장 자연스러운가요?"
-        "INTJ" -> "좋은 관계에는 솔직함과 일관성이 중요하다고 생각해요. 서로 중요하게 여기는 가치가 무엇인지 차분히 나눠보고 싶어요."
-        "ISFP" -> "오늘 우연히 예쁜 풍경을 봤어요. 말없이 함께 바라봐도 편안한 사람과 이런 순간을 나누고 싶다는 생각이 들었어요."
-        "ISFJ" -> "요즘 잘 지내는지 궁금해서 조심스럽게 편지를 보내요. 답장은 편할 때 해도 괜찮아요. 당신의 하루를 응원할게요."
-        "ISTP" -> "요즘 관심 가는 활동이 생겼어요. 말로 길게 설명하기보다 언젠가 같이 해보면 재미있겠네요. 당신은 쉬는 날에 뭘 하나요?"
-        else -> "서로에게 한 말과 약속을 소중히 여기며 천천히 알아가고 싶어요. 당신이 중요하게 생각하는 것은 무엇인가요?"
+        "ENFP" -> "오늘 재미있는 가게를 발견했어요. 다음에 같이 가보면 좋겠다는 생각이 들었어요!"
+        "ENFJ" -> "오늘 하루는 어땠어요? 기쁜 일도 힘든 일도 편한 만큼 이야기해 줘요."
+        "ENTP" -> "재미있는 질문이 떠올랐어요. 취향이 다른 두 사람이 가까워지는 좋은 방법은 뭘까요?"
+        "ENTJ" -> "서로의 시간을 존중하면서 좋은 관계를 만들어가고 싶어요. 같이 해보고 싶은 일이 있어요?"
+        "ESFP" -> "오늘 정말 예쁜 노을을 봤어요! 오늘 당신에게도 작은 즐거움이 있었나요?"
+        "ESFJ" -> "전에 나눴던 이야기가 생각나서요. 요즘 잘 지내고 있죠?"
+        "ESTP" -> "이번 주에 새로운 거 하나 해볼래요? 직접 경험하면서 알아가는 것도 좋잖아요."
+        "ESTJ" -> "우리 서로 편한 연락 방식이 어떤 건지 천천히 알아가면 좋겠어요."
+        "INFP" -> "오늘 마음에 남는 문장을 읽었어요. 요즘 당신 마음에는 어떤 생각이 머물러 있어요?"
+        "INFJ" -> "지난번 당신이 했던 말이 문득 생각났어요. 그 이야기를 조금 더 나눠보고 싶어요."
+        "INTP" -> "사람마다 편안한 대화 방식이 다르잖아요. 당신은 어떤 대화가 가장 자연스러워요?"
+        "INTJ" -> "좋은 관계에서 가장 중요한 가치는 뭐라고 생각해요? 저는 솔직함과 일관성이라고 생각해요."
+        "ISFP" -> "오늘 예쁜 풍경을 봤어요. 말없이 함께 바라봐도 편안한 사람이 떠올랐어요."
+        "ISFJ" -> "요즘 잘 지내요? 답은 편할 때 해도 괜찮아요. 오늘도 응원할게요."
+        "ISTP" -> "요즘 새로 관심 가는 게 생겼어요. 쉬는 날에는 주로 뭐 하면서 보내요?"
+        else -> "서로 한 말과 약속을 소중히 여기고 싶어요. 당신은 관계에서 무엇을 중요하게 생각해요?"
     }
     val stageLine=when(stage) {
         "promise" -> " 우리 사이에 쌓인 신뢰를 바탕으로 함께 지킬 작은 약속도 만들어 보고 싶어요."
@@ -124,7 +124,7 @@ internal fun loveTrainingCharacterLetter(type:String, stage:String, partnerName:
         "spark" -> " 당신과 나눈 작은 대화가 오늘도 기분 좋은 여운으로 남았어요."
         else -> " 아직은 서로 알아가는 중이지만, 편안한 첫 인사를 건네고 싶었어요."
     }
-    return "${partnerName}의 편지\n$letter$stageLine"
+    return "$partnerName: $letter$stageLine"
 }
 
 internal fun loveTrainingLetterReply(type:String, choiceIndex:Int, partnerName:String):String {
@@ -243,8 +243,8 @@ internal fun LoveTrainingTowerExperienceScreen(
         }
     }
     val modes=listOf(
-        LoveTrainingMode("talk","NBTI 대화 훈련","상대 성향을 고려해 자연스럽게 대화를 이어가요.","💗",setOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")),
-        LoveTrainingMode("chat","카톡 연애 훈련","첫 메시지와 답장, 서운함을 표현하는 방법을 연습해요.","💬",setOf("rom_01","rom_04","rom_06","rom_13","rom_14","rom_07")),
+        LoveTrainingMode("talk","NBTI 관계 대화 훈련","16가지 성향의 상대를 만나 생각과 감정을 이해하고 관계를 쌓아요.","💗",setOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")),
+        LoveTrainingMode("chat","카톡 연애 훈련 · LOVE TALK","메신저 화면에서 첫 메시지, 답장, 연락 흐름과 호감 표현을 연습해요.","💬",setOf("rom_01","rom_04","rom_06","rom_13","rom_14","rom_07")),
         LoveTrainingMode("story","연애 상황극","첫 데이트부터 갈등과 화해까지 장면을 경험해요.","🌹",setOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08")),
         LoveTrainingMode("growth","연애 능력 성장실","공감·경계 존중·신뢰·관계 통찰 능력의 성장을 확인해요.","✨",emptySet())
     )
@@ -331,7 +331,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         sessionAffinity>=2 -> "spark"
         else -> "first_meet"
     }
-    val specialEventText=loveTrainingCharacterLetter(selectedType,letterStage,character.name)
+    val specialEventText=loveTrainingCharacterOpeningLine(selectedType,letterStage,character.name)
     val totalCompleted=progress.completedQuestIds.count { it.startsWith("tower_") }
     val attributeLabels=listOf(
         "empathy" to "공감 능력",
@@ -572,11 +572,11 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         }
                     }
-                    Text("💌 특별한 순간",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("✨ 상대가 먼저 말을 건 순간",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     if(showCharacterInitiatedEvent) {
                         Text(specialEventText,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                         if(selectedEventReply==null) {
-                            Text("어떤 답장을 보내볼까요?",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Text("어떻게 대화를 이어갈까요?",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                             listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.","오늘은 천천히 답하고 싶어요.").forEachIndexed { choice,reply ->
                                 OutlinedButton(onClick={
                                     val stageKey="event_reply_"+accessToken.hashCode()+"_"+selectedType+"_"+relationshipStage
@@ -601,10 +601,10 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Text("답장으로 관계를 한 걸음 더 연습했어요. 이 에피소드의 관계 보너스는 단계별 최초 1회만 반영돼요.",color=Color(0xFFBCE4CF),fontSize=9.sp,lineHeight=14.sp)
                         }
                         Text("이 대화는 연습용 에피소드예요. 실제 상대의 마음을 단정하지 않고, 서로의 의사를 존중하는 방식으로 이어가요.",color=Color(0xFFE4D5EA),fontSize=9.sp,lineHeight=14.sp)
-                        OutlinedButton(onClick={showCharacterInitiatedEvent=false},modifier=Modifier.fillMaxWidth()) { Text("편지함으로 돌아가기") }
+                        OutlinedButton(onClick={showCharacterInitiatedEvent=false},modifier=Modifier.fillMaxWidth()) { Text("관계 스토리로 돌아가기") }
                     } else {
-                        Text(character.name+"에게서 먼저 편지가 도착했어요. 관계 단계에 맞는 짧은 에피소드를 열어보세요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
-                        Button(onClick={showCharacterInitiatedEvent=true},modifier=Modifier.fillMaxWidth()) { Text("편지 열어보기") }
+                        Text(character.name+"가 먼저 다가와 말을 건네요. 관계 단계에 맞는 대화 장면을 열어보세요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        Button(onClick={showCharacterInitiatedEvent=true},modifier=Modifier.fillMaxWidth()) { Text("대화 장면 시작하기") }
                     }
                 }
             }
@@ -896,7 +896,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),border=BorderStroke(1.dp,Color(0xFFD9B5E8)),shape=RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                            Text("③ 실전 연습",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text(if(selectedMode=="chat") "③ LOVE TALK 메신저 연습" else "③ NBTI 성향 대화 연습",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Black)
                             Text("${questionIndex+1}/${questPool.size}",color=Color(0xFFEAD8F0),fontSize=10.sp)
                         }
                         LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
