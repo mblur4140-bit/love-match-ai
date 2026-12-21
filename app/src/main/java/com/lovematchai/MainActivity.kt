@@ -368,22 +368,44 @@ private fun createRelationshipSelfShareCard(
         return startY + minOf(lines.size, maxLines) * (size + 22f)
     }
 
+    // Subtle star accents echo the in-app fantasy world without obscuring the shared result.
+    paint.color = android.graphics.Color.argb(110, 224, 174, 197)
+    canvas.drawCircle(925f, 150f, 12f, paint)
+    canvas.drawCircle(880f, 215f, 6f, paint)
+    canvas.drawCircle(155f, 250f, 7f, paint)
+    text("✦", 900f, 245f, 42f, android.graphics.Color.rgb(219, 171, 197), true)
     text("LOVE MATCH AI", 112f, 150f, 36f, android.graphics.Color.rgb(205, 112, 147), true)
-    text(appText("MY RELATIONSHIP STORY"), 112f, 205f, 28f, android.graphics.Color.rgb(153, 120, 165))
-    text(appText("관계 속 나를 발견하다"), 112f, 340f, 62f, android.graphics.Color.rgb(53, 43, 58), true)
-    text(appText(relationship.label) + " NBTI", 112f, 410f, 34f, android.graphics.Color.rgb(181, 104, 145), true)
-    paint.color = android.graphics.Color.rgb(255, 244, 248)
-    canvas.drawRoundRect(RectF(100f, 465f, 980f, 690f), 30f, 30f, paint)
-    text(appText("이번 응답에서 가까웠던 유형"), 140f, 530f, 27f, android.graphics.Color.rgb(145, 110, 137), true)
-    text(result.type, 140f, 625f, 92f, android.graphics.Color.rgb(53, 43, 58), true)
-    text(appText("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과"), 140f, 670f, 23f, android.graphics.Color.rgb(130, 108, 139))
-    text(appText("이 관계에서 나타난 나의 모습"), 112f, 780f, 32f, android.graphics.Color.rgb(53, 43, 58), true)
-    wrapped(appText(insight.overview), 112f, 840f, 850f, 29f, android.graphics.Color.rgb(100, 88, 108), 4)
-    text(if (AppLanguage.language == "ko") "초대 코드  $referralCode" else "Invite code  $referralCode", 112f, 1085f, 27f, android.graphics.Color.rgb(181, 104, 145), true)
-    text(appText("성향은 나를 가두는 이름이 아니라,"), 112f, 1135f, 27f, android.graphics.Color.rgb(130, 108, 139))
-    text(appText("서로를 이해하는 대화의 시작입니다."), 112f, 1180f, 27f, android.graphics.Color.rgb(130, 108, 139))
-    text(appText("당신의 관계 성향도 발견해 보세요"), 112f, 1250f, 25f, android.graphics.Color.rgb(205, 112, 147), true)
-    text(appText("LOVE MATCH AI · 마음을 이해하는 관계의 시작"), 112f, 1300f, 20f, android.graphics.Color.rgb(160, 139, 164))
+    text(appText("MY RELATIONSHIP STORY  ·  SELF DISCOVERY"), 112f, 205f, 23f, android.graphics.Color.rgb(153, 120, 165))
+    paint.color = android.graphics.Color.rgb(247, 232, 241)
+    canvas.drawRoundRect(RectF(112f, 250f, 455f, 300f), 25f, 25f, paint)
+    text(appText("✧  ${relationship.label} 관계 탐험 기록"), 137f, 284f, 21f, android.graphics.Color.rgb(153, 94, 133), true)
+    text(appText("관계 속 나를 발견하다"), 112f, 385f, 58f, android.graphics.Color.rgb(53, 43, 58), true)
+    text(appText("나를 이해하는 작은 단서들을 모았어요."), 112f, 435f, 25f, android.graphics.Color.rgb(130, 108, 139))
+    paint.shader = android.graphics.LinearGradient(
+        100f, 470f, 980f, 760f,
+        intArrayOf(android.graphics.Color.rgb(255, 239, 247), android.graphics.Color.rgb(242, 237, 255)),
+        null, android.graphics.Shader.TileMode.CLAMP
+    )
+    canvas.drawRoundRect(RectF(100f, 475f, 980f, 765f), 34f, 34f, paint)
+    paint.shader = null
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = 2f
+    paint.color = android.graphics.Color.rgb(235, 216, 231)
+    canvas.drawRoundRect(RectF(100f, 475f, 980f, 765f), 34f, 34f, paint)
+    paint.style = Paint.Style.FILL
+    text(appText("이번 응답에서 가까웠던 유형"), 145f, 545f, 26f, android.graphics.Color.rgb(145, 110, 137), true)
+    text(result.type, 140f, 665f, 104f, android.graphics.Color.rgb(65, 49, 78), true)
+    text(appText(relationship.label) + "  ·  NBTI", 148f, 710f, 25f, android.graphics.Color.rgb(181, 104, 145), true)
+    text(appText("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과"), 145f, 745f, 20f, android.graphics.Color.rgb(130, 108, 139))
+    text(appText("이 관계에서 나타난 나의 모습"), 112f, 845f, 30f, android.graphics.Color.rgb(53, 43, 58), true)
+    val overviewEnd = wrapped(appText(insight.overview), 112f, 895f, 850f, 25f, android.graphics.Color.rgb(100, 88, 108), 4)
+    paint.color = android.graphics.Color.rgb(239, 229, 239)
+    canvas.drawRoundRect(RectF(112f, 1010f, 968f, 1015f), 3f, 3f, paint)
+    text(if (AppLanguage.language == "ko") "초대 코드  $referralCode" else "Invite code  $referralCode", 112f, 1070f, 25f, android.graphics.Color.rgb(181, 104, 145), true)
+    text(appText("성향은 나를 가두는 이름이 아니라,"), 112f, 1120f, 24f, android.graphics.Color.rgb(130, 108, 139))
+    text(appText("서로를 이해하는 대화의 시작입니다."), 112f, 1160f, 24f, android.graphics.Color.rgb(130, 108, 139))
+    text(appText("당신의 관계 성향도 발견해 보세요  ✦"), 112f, 1225f, 24f, android.graphics.Color.rgb(205, 112, 147), true)
+    text(appText("LOVE MATCH AI · 마음을 이해하는 관계의 시작"), 112f, 1270f, 19f, android.graphics.Color.rgb(160, 139, 164))
 
     val directory = File(context.cacheDir, "shared").apply { mkdirs() }
     val output = File(directory, "relationship_story_${System.currentTimeMillis()}.png")
