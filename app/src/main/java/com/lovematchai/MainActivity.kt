@@ -3109,6 +3109,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var avatarGender by rememberSaveable { mutableStateOf("female") }
     var avatarStyle by rememberSaveable { mutableIntStateOf(0) }
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var equippedAppearance by rememberSaveable { mutableStateOf("") }
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
@@ -3129,6 +3130,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         avatarGender = saved[ProfileAvatarGenderKey] ?: "female"
         avatarStyle = saved[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
         photoUri = saved[ProfilePhotoUriKey]
+        equippedAppearance = saved[EquippedAppearanceKey].orEmpty()
         selectedInterests = saved[ProfileInterestsKey]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
@@ -3284,11 +3286,13 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 Text(photoValidationMessage, color = Rose, fontSize = 12.sp)
             }
             if (photoUri != null) {
-                Image(
-                    painter = rememberAsyncImagePainter(photoUri),
-                    contentDescription = "선택한 프로필 사진",
+                SharedCharacterAvatar(
+                    avatarGender = avatarGender,
+                    avatarStyle = avatarStyle,
+                    photoUri = photoUri,
+                    equippedAppearance = equippedAppearance,
                     modifier = Modifier.size(116.dp).align(Alignment.CenterHorizontally),
-                    contentScale = ContentScale.Crop
+                    fontSize = 54.sp
                 )
                 TextButton(onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null }) { Text(appText("사진 제거하고 캐릭터 사용"), color = Rose) }
             } else {
@@ -3302,8 +3306,14 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Text(avatarOptions.getOrNull(avatarStyle)?.first ?: avatarOptions.first().first,
-                            fontSize = 54.sp)
+                        SharedCharacterAvatar(
+                            avatarGender = avatarGender,
+                            avatarStyle = avatarStyle,
+                            photoUri = null,
+                            equippedAppearance = equippedAppearance,
+                            modifier = Modifier.size(76.dp),
+                            fontSize = 54.sp
+                        )
                         Text(avatarOptions.getOrNull(avatarStyle)?.second ?: avatarOptions.first().second,
                             color = Ink, fontWeight = FontWeight.Bold)
                         Text(appText("선택한 캐릭터가 나의 기본 프로필로 표시됩니다."),
