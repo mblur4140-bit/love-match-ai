@@ -117,3 +117,38 @@ internal data class WorldMovementPayload(
         )
     }
 }
+
+
+/** A sanitized remote avatar snapshot. Private photo URIs are never part of this model. */
+internal data class WorldRemotePlayer(
+    val playerId: String,
+    val nickname: String,
+    val x: Float,
+    val y: Float,
+    val facing: WorldFacing,
+    val appearance: SharedCharacterAppearance,
+    val sequence: Long
+) {
+    fun isValid(): Boolean =
+        playerId.isNotBlank() &&
+            nickname.isNotBlank() &&
+            nickname.length <= 20 &&
+            WorldLobbyContract.isValidCoordinate(x) &&
+            WorldLobbyContract.isValidCoordinate(y) &&
+            sequence >= 0L
+}
+
+internal data class WorldMapPosition(val x: Float, val y: Float)
+
+/** Linear interpolation used to smooth remote Broadcast snapshots between frames. */
+internal fun interpolateWorldPosition(
+    from: WorldMapPosition,
+    to: WorldMapPosition,
+    fraction: Float
+): WorldMapPosition {
+    val t = fraction.coerceIn(0f, 1f)
+    return WorldMapPosition(
+        x = from.x + (to.x - from.x) * t,
+        y = from.y + (to.y - from.y) * t
+    )
+}
