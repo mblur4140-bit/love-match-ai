@@ -2686,13 +2686,43 @@ private fun CompatibilityScreen(
                         Text(appText("나와 가까운 MBTI 유형 TOP 3"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         Text(appText("네 가지 선호 축의 응답 점수와 각 유형의 조합이 얼마나 가까운지 비교했어요. 확률이나 성격의 정확도를 뜻하지는 않습니다."), color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
                         RomanticMbtiEngine.topThreeTypes(self).forEachIndexed { rank, match ->
-                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text((rank + 1).toString() + "위  " + match.type, modifier = Modifier.weight(1f), color = if (rank == 0) Rose else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                                    Text(appText("근접도 ") + match.similarityPercent + "%", color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Surface(
+                                color = if (rank == 0) Color(0xFFFFF4F8) else Color(0xFFF9F7FB),
+                                shape = RoundedCornerShape(14.dp),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (rank == 0) Color(0xFFF0D5E2) else Color(0xFFEDE7F1)
+                                )
+                            ) {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(11.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Surface(
+                                            color = if (rank == 0) Color(0xFFFFE2EC) else Color(0xFFEDE7F6),
+                                            shape = RoundedCornerShape(9.dp)
+                                        ) {
+                                            Text(
+                                                appText("${rank + 1}위"),
+                                                Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                                color = if (rank == 0) Rose else LoveUi.LavenderAccent,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 11.sp
+                                            )
+                                        }
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(match.type, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                                        Text(appText("근접도 ${match.similarityPercent}%"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { match.similarityPercent.coerceIn(0, 100) / 100f },
+                                        modifier = Modifier.fillMaxWidth().height(7.dp),
+                                        color = if (rank == 0) Rose else Color(0xFFB99BC8),
+                                        trackColor = Color(0xFFF0EAF1)
+                                    )
+                                    Text(appText(match.description), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
                                 }
-                                LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (rank == 0) Rose else Color(0xFFB99BC8), trackColor = Color(0xFFF5EAF0))
-                                Text(appText(match.description), color = LoveUi.MutedStrong, fontSize = 11.sp)
                             }
                         }
                         Divider(color = LoveUi.SurfaceTint)
