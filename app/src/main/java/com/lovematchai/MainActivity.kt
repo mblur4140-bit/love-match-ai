@@ -2291,7 +2291,12 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
 
     Box(modifier.fillMaxSize()) {
         FantasyStorybookBackdrop(Modifier.matchParentSize())
-        Box(Modifier.matchParentSize().background(Color(0xCCFFF9F4)))
+        Box(
+            Modifier.matchParentSize().background(
+                if (WorldThemeState.selectedId == "theme1") Theme1Palette.Canvas
+                else Color(0xCCFFF9F4)
+            )
+        )
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 17.dp, top = 18.dp, end = 17.dp, bottom = 28.dp),
