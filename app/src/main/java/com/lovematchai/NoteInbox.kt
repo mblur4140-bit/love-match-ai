@@ -294,6 +294,13 @@ private fun NoteThreadDialog(
     thread: NoteThreadSummary,
     onDismiss: () -> Unit
 ) {
+    val isTheme1 = WorldThemeState.selectedId == "theme1"
+    val ink = if (isTheme1) Theme1Palette.Ink else MaterialTheme.colorScheme.onSurface
+    val muted = if (isTheme1) Theme1Palette.InkMuted else MaterialTheme.colorScheme.onSurfaceVariant
+    val surface = if (isTheme1) Theme1Palette.Surface else MaterialTheme.colorScheme.surface
+    val softSurface = if (isTheme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant
+    val primary = if (isTheme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary
+    val accentSurface = if (isTheme1) Theme1Palette.AccentSoft else MaterialTheme.colorScheme.primaryContainer
     val scope = rememberCoroutineScope()
     var messages by remember(thread.id) { mutableStateOf<List<NoteMessageItem>>(emptyList()) }
     var reply by remember { mutableStateOf("") }
@@ -332,7 +339,7 @@ private fun NoteThreadDialog(
         Surface(
             modifier = Modifier.fillMaxWidth().fillMaxHeight(0.94f).padding(horizontal = 10.dp, vertical = 8.dp),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
+            color = surface,
             tonalElevation = 8.dp
         ) {
             Column(Modifier.fillMaxSize()) {
@@ -344,24 +351,24 @@ private fun NoteThreadDialog(
                     Surface(
                         modifier = Modifier.size(46.dp),
                         shape = RoundedCornerShape(17.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer
+                        color = if (isTheme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Text(thread.partnerName.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                            Text(thread.partnerName.take(1), color = if (isTheme1) Theme1Palette.PrimaryDeep else MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(thread.partnerName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                        Text(appText("서로의 마음을 존중하는 대화를 나눠보세요"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(appText("서로의 마음을 존중하는 대화를 나눠보세요"), style = MaterialTheme.typography.bodySmall, color = muted)
                     }
                     TextButton(onClick = onDismiss, enabled = !sending) { Text(appText("닫기")) }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = if (isTheme1) Theme1Palette.Border else MaterialTheme.colorScheme.outlineVariant)
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
-                    Text(appText("대화 안전 관리"), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(appText("대화 안전 관리"), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = muted)
                     Box {
                         TextButton(onClick = { showSafetyMenu = true }, enabled = !safetyBusy) {
                             Text(if (safetyBusy) "처리 중..." else "관리 메뉴  ▾")
@@ -394,7 +401,7 @@ private fun NoteThreadDialog(
                     }
                 }
                 if (status.isNotBlank()) {
-                    Text(status, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                    Text(status, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), color = primary, style = MaterialTheme.typography.bodySmall)
                 }
                 if (loading) {
                     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -402,7 +409,7 @@ private fun NoteThreadDialog(
                     }
                 } else if (messages.isEmpty()) {
                     Box(Modifier.fillMaxWidth().weight(1f).padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                        Text(appText("첫 편지를 기다리고 있어요. 따뜻한 한마디로 대화를 이어가 보세요."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        Text(appText("첫 편지를 기다리고 있어요. 따뜻한 한마디로 대화를 이어가 보세요."), color = muted, style = MaterialTheme.typography.bodyMedium)
                     }
                 } else {
                     LazyColumn(
@@ -422,7 +429,7 @@ private fun NoteThreadDialog(
                                     horizontalAlignment = if (mine) androidx.compose.ui.Alignment.End else androidx.compose.ui.Alignment.Start,
                                     verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
-                                    Text(if (mine) "나" else thread.partnerName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(if (mine) "나" else thread.partnerName, style = MaterialTheme.typography.labelSmall, color = muted)
                                     Card(
                                         shape = RoundedCornerShape(
                                             topStart = 18.dp, topEnd = 18.dp,
@@ -430,12 +437,12 @@ private fun NoteThreadDialog(
                                             bottomEnd = if (mine) 5.dp else 18.dp
                                         ),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                                            containerColor = if (mine) accentSurface else softSurface
                                         )
                                     ) {
                                         Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            Text(note.body, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-                                            Text(note.createdAt.replace("T", " ").take(16), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                            Text(note.body, color = ink, style = MaterialTheme.typography.bodyLarge)
+                                            Text(note.createdAt.replace("T", " ").take(16), color = muted, style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
                                 }
@@ -443,13 +450,13 @@ private fun NoteThreadDialog(
                         }
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = if (isTheme1) Theme1Palette.Border else MaterialTheme.colorScheme.outlineVariant)
                 Column(
                     Modifier.fillMaxWidth().imePadding().padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     if (insufficient) {
-                        Text(appText("답장 내용은 보존되어 있습니다. 포인트를 충전한 뒤 다시 보내세요."), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                        Text(appText("답장 내용은 보존되어 있습니다. 포인트를 충전한 뒤 다시 보내세요."), color = primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                         OutlinedButton(onClick = { showWallet = !showWallet }, modifier = Modifier.fillMaxWidth()) {
                             Text(if (showWallet) "포인트 충전 접기" else "광고 보고 포인트 충전하기")
                         }
@@ -466,8 +473,8 @@ private fun NoteThreadDialog(
                     )
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(appText("하루 첫 3회 무료 · 이후 1회 10P"), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text(appText("답장은 쪽지 종류와 관계없이 동일한 요금이 적용됩니다."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(appText("하루 첫 3회 무료 · 이후 1회 10P"), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = ink)
+                            Text(appText("답장은 쪽지 종류와 관계없이 동일한 요금이 적용됩니다."), style = MaterialTheme.typography.labelSmall, color = muted)
                         }
                         Button(
                             enabled = !sending && reply.isNotBlank() && !loading,
