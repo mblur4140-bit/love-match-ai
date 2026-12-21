@@ -558,7 +558,7 @@ internal fun MemberDiscoveryScreen(
                     listOf("Ⅰ 기준 설정", "Ⅱ 인연 발견", "Ⅲ 마음 전하기").forEachIndexed { index, label ->
                         Surface(
                             modifier = Modifier.weight(1f),
-                            color = if (index == 0) LoveUi.RoseDark else LoveUi.PrimaryDark,
+                            color = if (index == 0) LoveUi.RoseDark else LoveUi.RoseDark,
                             shape = RoundedCornerShape(12.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
                         ) {
