@@ -52,6 +52,9 @@ internal class WorldLobbyRealtimeSession private constructor(
     val remotePlayers: StateFlow<List<WorldRemotePlayer>> = _remotePlayers.asStateFlow()
     private val jobs = mutableListOf<Job>()
     private var sequence = 0L
+    private var localX = 120f
+    private var localY = 140f
+    private var localFacing = "DOWN"
     private val rateLimiter = WorldMovementRateLimiter()
     private val rosterLock = Any()
     private val sendLock = Any()
@@ -121,27 +124,49 @@ internal class WorldLobbyRealtimeSession private constructor(
 
     suspend fun sendMovement(x: Float, y: Float, facing: String) {
         if (!WorldLobbyContract.isValidCoordinate(x) || !WorldLobbyContract.isValidCoordinate(y)) return
-        val nextSequence = synchronized(sendLock) {
-            if (!rateLimiter.shouldSend(android.os.SystemClock.elapsedRealtime())) return
-            sequence += 1L
-            sequence
-        }
         val normalizedFacing = when (facing) {
             "↑" -> "UP"
             "←" -> "LEFT"
             "→" -> "RIGHT"
             else -> "DOWN"
         }
+        val nextSequence = synchronized(sendLock) {
+            if (!rateLimiter.shouldSend(android.os.SystemClock.elapsedRealtime())) return
+            sequence += 1L
+            localX = x
+            localY = y
+            localFacing = normalizedFacing
+            sequence
+        }
         channel.broadcast(
             event = "player_move",
-            payload = buildJsonObject {
-                put("player_id", localPlayerId)
-                put("session_id", sessionId)
-                put("x", x)
-                put("y", y)
-                put("facing", normalizedFacing)
-                put("sequence", nextSequence)
-            }
+            payload = movementEnvelope(x, y, normalizedFacing, nextSequence)
+        )
+    }
+
+    private fun movementEnvelope(
+        x: Float,
+        y: Float,
+        facing: String,
+        sequence: Long
+    ) = buildJsonObject {
+        put("player_id", localPlayerId)
+        put("session_id", sessionId)
+        put("x", x)
+        put("y", y)
+        put("facing", facing)
+        put("sequence", sequence)
+    }
+
+    /** Send a fresh position when another member joins, so newcomers do not see stale spawn points. */
+    suspend fun sendState() {
+        val snapshot = synchronized(sendLock) {
+            sequence += 1L
+            Triple(localX, localY, sequence)
+        }
+        channel.broadcast(
+            event = "player_state",
+            payload = movementEnvelope(snapshot.first, snapshot.second, localFacing, snapshot.third)
         )
     }
 
@@ -191,17 +216,24 @@ internal class WorldLobbyRealtimeSession private constructor(
             session.jobs += sessionScope.launch {
                 channel.presenceChangeFlow().collect {
                     kotlinx.coroutines.delay(250L)
-                    runCatching { session.refreshRoster() }
+                    runCatching {
+                        session.refreshRoster()
+                        session.sendState()
+                    }
                 }
             }
             session.jobs += sessionScope.launch {
                 channel.broadcastFlow<JsonObject>(event = "player_move").collect(session::acceptMovement)
+            }
+            session.jobs += sessionScope.launch {
+                channel.broadcastFlow<JsonObject>(event = "player_state").collect(session::acceptMovement)
             }
 
             try {
                 channel.join(blockUntilJoined = true)
                 channel.track(WorldPresenceState())
                 session.refreshRoster()
+                session.sendState()
             } catch (error: Exception) {
                 session.close()
                 throw error
