@@ -2489,7 +2489,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     progress = { (index + if (selected > 0) 1 else 0).toFloat() / questions.size.toFloat() },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color.White), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Outline) else null) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         QuestionIllustration(index)
                         AssessmentQuestionPrompt(
@@ -2498,7 +2498,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             context = question.context,
                             section = "CORE DNA · 나를 알아가는 시간"
                         )
-                        Text(appText("정답은 없어요. 평소의 나와 더 가까운 모습을 골라주세요."), color = Color(0xFF65566B), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
+                        Text(appText("정답은 없어요. 평소의 나와 더 가까운 모습을 골라주세요."), color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.InkMuted else Color(0xFF65566B), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
                         AssessmentAnswerScale(
                             selected = selected,
                             leftLabel = question.leftChoice,
@@ -2519,7 +2519,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
         } else if (started) {
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color.White), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Outline) else null) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(appText("🌷  잠시, 당신의 마음을 바라보세요"), color = Rose, fontWeight = FontWeight.Bold)
                         Text(appText("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다."), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
