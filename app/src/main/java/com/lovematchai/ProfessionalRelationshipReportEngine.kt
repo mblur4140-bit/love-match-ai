@@ -71,6 +71,9 @@ object ProfessionalRelationshipReportEngine {
         person: LoveDnaReport,
         other: LoveDnaReport
     ): List<String> {
+        val sufficientlySupported = compatibility.observedCoveragePercent >= 35 &&
+            compatibility.dimensions.count { it.observedFacetCount >= 2 } >= 2
+        if (!sufficientlySupported) return emptyList()
         val personById = person.dimensions.associateBy { it.dimension.id }
         val otherById = other.dimensions.associateBy { it.dimension.id }
         return compatibility.dimensions
@@ -86,6 +89,7 @@ object ProfessionalRelationshipReportEngine {
 
     private fun mutualDynamicNotes(compatibility: RelationshipCompatibilityReport): List<String> {
         val measured = compatibility.dimensions.filter { it.observedFacetCount >= 2 }
+        if (compatibility.observedCoveragePercent < 35 || measured.size < 2) return emptyList()
         val harmony = measured.sortedByDescending { it.alignmentPercent }.take(2)
         val harmonyIds = harmony.map { it.dimensionId }.toSet()
         val differences = measured.filterNot { it.dimensionId in harmonyIds }
@@ -116,12 +120,24 @@ object ProfessionalRelationshipReportEngine {
         // the areas that may need active coordination. Showing only the
         // highest-alignment dimensions can hide the most meaningful differences.
         val rankedFits = compatibility.dimensions
-            .filter { it.observedFacetCount > 0 }
+            .filter { it.observedFacetCount >= 2 }
             .sortedByDescending { it.alignmentPercent }
-        val reportFits = (rankedFits.take(2) + rankedFits.asReversed().take(2))
-            .distinctBy { it.dimensionId }
-            .take(4)
-        val sections = reportFits.mapNotNull { fit ->
+        val pairEvidenceSufficient = compatibility.observedCoveragePercent >= 35 && rankedFits.size >= 2
+        val reportFits = if (pairEvidenceSufficient) {
+            (rankedFits.take(2) + rankedFits.asReversed().take(2))
+                .distinctBy { it.dimensionId }
+                .take(4)
+        } else emptyList()
+        val sections = if (reportFits.isEmpty()) {
+            listOf(
+                ProfessionalReportSection(
+                    title = "추가 응답이 필요한 이유",
+                    finding = "두 사람의 직접 응답 범위 또는 비교 가능한 영역 수가 아직 충분하지 않아 관계 패턴을 단정하지 않았습니다.",
+                    evidence = "전체 직접 비교 응답 범위 ${compatibility.observedCoveragePercent}% · 두 사람이 각각 직접 답한 세부 항목이 두 개 이상인 영역 ${rankedFits.size}개.",
+                    practicalGuidance = "두 사람이 같은 관계 맥락을 떠올리며 LOVE DNA 검사를 더 진행한 뒤 다시 비교해 주세요. 지금은 개인별 성향 단서만 참고하고 서로의 차이를 결론처럼 받아들이지 않는 것이 좋습니다."
+                )
+            )
+        } else reportFits.mapNotNull { fit ->
                 val a = firstById[fit.dimensionId] ?: return@mapNotNull null
                 val b = secondById[fit.dimensionId] ?: return@mapNotNull null
                 ProfessionalReportSection(
