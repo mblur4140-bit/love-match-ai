@@ -100,12 +100,13 @@ class WorldLobbyContractTest {
     }
 
     @Test fun lobbyProfileRequiresSafeServerDisplayFields() {
-        assertTrue(WorldLobbyProfile("member-1", "별빛", "female", 0).isDisplaySafe)
-        assertFalse(WorldLobbyProfile("", "별빛", "female", 0).isDisplaySafe)
-        assertFalse(WorldLobbyProfile("member-1", "", "female", 0).isDisplaySafe)
-        assertFalse(WorldLobbyProfile("member-1", "별빛", "unknown", 0).isDisplaySafe)
-        assertFalse(WorldLobbyProfile("member-1", "별빛", "female", 8).isDisplaySafe)
-        assertFalse(WorldLobbyProfile("member-1", "이름이너무길어서20자를넘어가는닉네임", "female", 0).isDisplaySafe)
+        assertTrue(WorldLobbyProfile("member-1", "별빛", "female", 0, "session-1").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("", "별빛", "female", 0, "session-2").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "", "female", 0, "session-3").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "별빛", "unknown", 0, "session-4").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "별빛", "female", 8, "session-5").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "이름이너무길어서20자를넘어가는닉네임", "female", 0, "session-6").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "별빛", "female", 0, "").isDisplaySafe)
     }
 
     @Test fun allocationResponseMustRespectTheThirtySeatContract() {
