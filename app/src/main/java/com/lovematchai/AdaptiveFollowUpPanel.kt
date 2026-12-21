@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
@@ -46,7 +46,7 @@ fun AdaptiveFollowUpPanel(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val askedIds = remember { mutableStateSetOf<String>() }
+    val askedIds = remember { mutableStateListOf<String>() }
     val completedGaps = remember { mutableStateSetOf<String>() }
     val responses = remember { mutableStateMapOf<String, String>() }
     var candidates by remember { mutableStateOf<List<AdaptiveQuestionCandidate>>(emptyList()) }
@@ -82,12 +82,12 @@ fun AdaptiveFollowUpPanel(
             }
             val directive = AssessmentIntelligenceCoordinator.nextStep(
                 contextProfiles = profile,
-                alreadyAskedQuestionIds = askedIds,
+                alreadyAskedQuestionIds = askedIds.toSet(),
                 followUpRoundsUsed = roundsUsed,
                 maxFollowUpRounds = 3,
                 remainingQuestionBudget = (6 - askedIds.size).coerceAtLeast(0),
                 minimumEvidenceSatisfied = false,
-                completedFollowUpGaps = completedGaps
+                completedFollowUpGaps = completedGaps.toSet()
             )
             candidates = directive.nextQuestions
             if (directive.action == IntelligenceCycleAction.FINALIZE_WITH_LIMITATIONS) {
@@ -111,8 +111,9 @@ fun AdaptiveFollowUpPanel(
             status = ""
             runCatching {
                 answered.forEach {
-                    askedIds.add(it.id)
-                    completedGaps.add("${it.axisCode}:${it.gap.name}")
+                    if (it.id !in askedIds) askedIds.add(it.id)
+                    val completedKey = "${it.axisCode}:${it.gap.name}"
+                    if (completedKey !in completedGaps) completedGaps.add(completedKey)
                 }
                 roundsUsed += 1
                 val saved = JSONObject().apply {
