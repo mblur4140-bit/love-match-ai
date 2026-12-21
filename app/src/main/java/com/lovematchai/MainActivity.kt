@@ -5569,6 +5569,100 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
     val transition = rememberInfiniteTransition(label = "forest_event")
     val glow by transition.animateFloat(0.25f, 0.95f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "glow")
     val drift by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "drift")
+    if (WorldThemeState.selectedId == "theme1") {
+        Column(
+            modifier.fillMaxSize()
+                .background(Theme1Palette.Canvas)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Theme1Spacing.md, vertical = Theme1Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Theme1Spacing.md)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("DAILY MOMENT", color = Theme1Palette.Primary, fontSize = Theme1TypeScale.label, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                    Text("오늘의 출석", color = Theme1Palette.Ink, fontSize = Theme1TypeScale.headline, fontWeight = FontWeight.Bold)
+                }
+                Box(Modifier.size(44.dp).background(Theme1Palette.AccentSoft, CircleShape), contentAlignment = Alignment.Center) {
+                    Text("✦", color = Theme1Palette.Accent, fontSize = 25.sp)
+                }
+            }
+            Text("매일 한 번, 작은 선물로 하루를 시작해 보세요.", color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.body)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(Theme1Corners.hero),
+                colors = CardDefaults.cardColors(containerColor = Theme1Palette.PrimaryDeep),
+                border = BorderStroke(1.dp, Theme1Palette.Primary)
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(Theme1Spacing.lg),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Theme1Spacing.md)
+                ) {
+                    Text("이번 주 출석 여정", color = Color.White, fontSize = Theme1TypeScale.title, fontWeight = FontWeight.Bold)
+                    Text("꾸준히 방문하고 매일의 보상을 모아보세요.", color = Color.White.copy(alpha = .76f), fontSize = Theme1TypeScale.supporting)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (1..7).forEach { day ->
+                            Column(
+                                Modifier.weight(1f).background(
+                                    if (day == 1) Theme1Palette.Accent.copy(alpha = .24f) else Color.White.copy(alpha = .09f),
+                                    RoundedCornerShape(Theme1Corners.control)
+                                ).padding(vertical = 11.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text("${day}일", color = Color.White.copy(alpha = .78f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                Text(if (day == 1 && claimed) "✓" else if (day == 1) "✦" else "·",
+                                    color = if (day == 1) Color(0xFFFFD9A6) else Color.White.copy(alpha = .45f),
+                                    fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Box(Modifier.size(148.dp).background(Color.White.copy(alpha = .08f), CircleShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(112.dp).background(Theme1Palette.Accent.copy(alpha = .18f), CircleShape), contentAlignment = Alignment.Center) {
+                            Text(if (claimed) "✓" else "✦", color = Color(0xFFFFD9A6), fontSize = 62.sp, fontWeight = FontWeight.Light)
+                        }
+                    }
+                    Text(if (claimed) "오늘의 선물을 받았어요" else "오늘의 선물이 기다리고 있어요",
+                        color = Color.White, fontSize = Theme1TypeScale.title, fontWeight = FontWeight.Bold)
+                    Text(if (rewardText.isNotBlank()) rewardText else "아래 버튼을 눌러 출석 보상을 받아보세요.",
+                        color = if (rewardText.contains("획득")) Color(0xFFFFD9A6) else Color.White.copy(alpha = .76f),
+                        fontSize = Theme1TypeScale.supporting,
+                        fontWeight = if (rewardText.isNotBlank()) FontWeight.Bold else FontWeight.Normal)
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                busy = true
+                                try {
+                                    val result = CloudAdminApi.markAttendance(connection)
+                                    val checked = result.optBoolean("checked_in")
+                                    claimed = true
+                                    rewardText = if (checked) "+ " + result.optInt("points_awarded") + " P 획득!" else "오늘의 보상은 이미 받았어요"
+                                } catch (e: Exception) {
+                                    rewardText = e.message ?: "잠시 후 다시 시도해 주세요."
+                                } finally {
+                                    busy = false
+                                }
+                            }
+                        },
+                        enabled = !busy && !claimed,
+                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                        shape = RoundedCornerShape(Theme1Corners.control),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Theme1Palette.Accent,
+                            contentColor = Theme1Palette.PrimaryDeep,
+                            disabledContainerColor = Theme1Palette.SurfaceMuted,
+                            disabledContentColor = Theme1Palette.InkMuted
+                        )
+                    ) {
+                        Text(if (busy) "보상을 확인하고 있어요…" else if (claimed) "출석 완료" else "오늘의 보상 받기",
+                            fontSize = Theme1TypeScale.body, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            Text("내일 다시 방문하면 새로운 출석 보상을 만날 수 있어요.",
+                modifier = Modifier.fillMaxWidth(), color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.supporting)
+        }
+    } else {
     Box(modifier.fillMaxSize()) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val fireflies = listOf(
@@ -5636,6 +5730,7 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
             }
             Text("내일 다시 찾아오면 새로운 이야기가 이어져요",color=Color(0xFFFFF3D4),fontSize=12.sp)
         }
+    }
     }
 }
 
