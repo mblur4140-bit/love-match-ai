@@ -533,16 +533,44 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC3E3B5A)),border=BorderStroke(1.dp,Color(0xFFE8C6D9)),shape=RoundedCornerShape(20.dp)) {
-                Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text(partnerExpression,fontSize=31.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        Text("오늘의 훈련 상대 · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                        Text(character.name+" · "+character.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(character.voice,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
-                        Text(character.pace,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
-                        Text("관계 단계: "+relationshipStage+"  ·  호감도 "+sessionAffinity,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Surface(
+                            color=Color(0x665D5278),
+                            shape=RoundedCornerShape(19.dp),
+                            border=BorderStroke(1.dp,Color(0x99F2D7B3))
+                        ) {
+                            Box(Modifier.size(62.dp),contentAlignment=Alignment.Center) {
+                                Text(partnerExpression,fontSize=35.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
+                            }
+                        }
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                            Text("오늘의 훈련 상대 · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Text(character.name+" · "+character.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(character.voice,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                            Text(character.pace,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        }
+                        Text(reaction,fontSize=25.sp)
                     }
-                    Text(reaction,fontSize=25.sp)
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                        Text("♥  "+relationshipStage,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("호감도 $sessionAffinity / 10",color=Color(0xFFEADFF0),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                    }
+                    LinearProgressIndicator(
+                        progress={(sessionAffinity.coerceIn(0,10)/10f)},
+                        modifier=Modifier.fillMaxWidth().height(7.dp),
+                        color=Color(0xFFFFB8D2),
+                        trackColor=Color(0xFF55465F)
+                    )
+                    Text(
+                        when {
+                            sessionAffinity>=10 -> "모든 관계 에피소드가 열렸어요. 함께 만든 이야기를 다시 살펴보세요."
+                            sessionAffinity>=6 -> "서로의 다름을 이해하는 단계예요. 마지막 약속 에피소드까지 이어가 보세요."
+                            sessionAffinity>=2 -> "마음이 조금씩 가까워지고 있어요. 대화를 이어 다음 에피소드를 열어보세요."
+                            else -> "첫 대화를 시작해 보세요. 작은 배려가 관계의 첫 장면을 열어요."
+                        },
+                        color=Color(0xFFEADFF0),fontSize=9.sp,lineHeight=14.sp
+                    )
                 }
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9F86B7))) {
