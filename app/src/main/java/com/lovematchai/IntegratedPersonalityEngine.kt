@@ -93,20 +93,26 @@ object IntegratedPersonalityEngine {
         coreDna: LoveDnaReport,
         contextProfiles: List<ContextNbtiProfile>
     ): IntegratedPersonalityReport {
-        val uniqueProfiles = contextProfiles.distinctBy { it.context }
+        // Choose the most complete profile when duplicate assessments exist for a context.
+        // This is a completeness rule, not a claim that the selected profile is the newest.
+        val uniqueProfiles = contextProfiles.groupBy { it.context }.mapNotNull { (_, profiles) ->
+            profiles.maxByOrNull { profileQuality(it.report) }
+        }
         val coreEvidence = assessCoreEvidence(coreDna)
-        val anchors = coreDna.dimensions
-            .mapNotNull { result ->
-                val observed = result.facets.count { !it.isEstimated }
-                if (observed < 3 || abs(result.rightPercent - 50) < 15) null
-                else CoreDnaAnchor(
-                    dimensionId = result.dimension.id,
-                    title = result.dimension.title,
-                    tendency = result.tendency,
-                    observedItemCount = observed,
-                    rightPercent = result.rightPercent
-                )
-            }
+        val anchors = coreDna.dimensions.mapNotNull { result ->
+            val measuredFacets = result.facets.filterNot { it.isEstimated }
+            val observed = measuredFacets.size
+            val measuredPercent = measuredFacets.map { it.rightPercent }.average()
+                .takeIf { it.isFinite() }?.toInt() ?: return@mapNotNull null
+            if (observed < MIN_CORE_ANCHOR_ITEMS || abs(measuredPercent - 50) < MIN_CORE_ANCHOR_TILT) null
+            else CoreDnaAnchor(
+                dimensionId = result.dimension.id,
+                title = result.dimension.title,
+                tendency = result.tendency,
+                observedItemCount = observed,
+                rightPercent = measuredPercent
+            )
+        }
             .sortedByDescending { abs(it.rightPercent - 50) }
             .take(3)
 
@@ -118,7 +124,10 @@ object IntegratedPersonalityEngine {
                 val result = profile.report.axes.firstOrNull {
                     it.axisLabel == axis.code || axisCodeFromLabel(it.axisLabel) == axis.code
                 } ?: return@mapNotNull null
-                if (result.answeredCount < 4 || result.pattern == "응답 더 필요") return@mapNotNull null
+                if (result.answeredCount < MIN_AXIS_ANSWERS ||
+                    result.pattern == "응답 더 필요" ||
+                    result.directionalConsistencyPercent < MIN_DIRECTIONAL_CONSISTENCY
+                ) return@mapNotNull null
                 ContextAxisObservation(
                     context = profile.context,
                     preferredCode = result.preferredCode,
@@ -131,20 +140,23 @@ object IntegratedPersonalityEngine {
             if (observations.size < 2) return@mapNotNull null
             val range = observations.maxOf { it.rightPercent } - observations.minOf { it.rightPercent }
             val directions = observations.map { it.preferredCode }.distinct()
-            val isStable = range <= 12 && directions.size == 1
-            val isContextSensitive = range >= 20 || (directions.size > 1 && range >= 12)
-            if (!isStable && !isContextSensitive) return@mapNotNull null
-
             val averageConsistency = observations.map { it.consistencyPercent }.average().toInt()
             val minAnswers = observations.minOf { it.answeredCount }
+            // Conservative product heuristics, not validated psychometric cut-offs.
+            val isStable = range <= STABLE_RANGE_MAX && directions.size == 1 &&
+                averageConsistency >= STABLE_MIN_CONSISTENCY
+            val isContextSensitive = range >= CONTEXT_RANGE_MIN ||
+                (directions.size > 1 && range >= DIRECTION_CHANGE_RANGE_MIN)
+            if (!isStable && !isContextSensitive) return@mapNotNull null
+
             val confidence = when {
-                observations.size >= 4 && minAnswers >= 12 && averageConsistency >= 80 -> "여러 관계에서 반복 확인"
-                observations.size >= 3 && minAnswers >= 8 && averageConsistency >= 70 -> "비교적 충분한 탐색 근거"
-                else -> "탐색적 단서"
+                observations.size >= 4 && minAnswers >= 16 && averageConsistency >= 85 -> "다양한 관계에서 반복된 탐색 근거"
+                observations.size >= 3 && minAnswers >= 8 && averageConsistency >= 75 -> "비교적 충분한 탐색 근거"
+                else -> "초기 탐색 단서 · 추가 확인 필요"
             }
             val contexts = observations.joinToString("·") { it.context.label }
             val interpretation = if (isStable) stableInterpretation(axis.code) else contextualInterpretation(axis.code)
-            val evidence = "${contexts}에서 동일 축의 응답 점수 범위가 ${range}점이었고, 축별 유효 응답은 각 4개 이상입니다."
+            val evidence = "${contexts}에서 동일 축의 응답 점수 범위는 ${range}%p이며, 관계별 유효 응답 수와 일관성을 함께 확인했습니다. 최소 응답 수와 일관성 기준을 충족한 자료만 패턴 판별에 포함했습니다."
             val finding = CrossContextPatternFinding(
                 axisCode = axis.code,
                 title = axis.title,
@@ -192,10 +204,11 @@ object IntegratedPersonalityEngine {
             contextualPatterns = contextualPatterns,
             discoveryCandidates = (stablePatterns + contextualPatterns).map { "${it.title}: ${it.interpretation}" },
             dataReadinessLabel = when {
+                dynamics.isEmpty() && stablePatterns.isEmpty() -> "비교 가능한 관계별 응답 부족"
                 uniqueProfiles.size < 2 -> "관계별 비교 자료 부족"
-                stablePatterns.isEmpty() && contextualPatterns.isEmpty() -> "추가 응답 및 반복 관찰 필요"
-                uniqueProfiles.size >= 4 && stablePatterns.size + contextualPatterns.size >= 2 -> "다양한 관계의 비교 단서 확보"
-                else -> "관계별 비교 단서 확보"
+                uniqueProfiles.size >= 4 && stablePatterns.size + contextualPatterns.size >= 2 ->
+                    "다양한 관계의 비교 단서 확보 · 실제 경험으로 추가 확인 필요"
+                else -> "초기 관계별 비교 단서 · 추가 응답 권장"
             }
         )
     }
@@ -213,6 +226,21 @@ object IntegratedPersonalityEngine {
         "TF" -> "판단할 때 원칙·논리와 감정·관계 영향을 고려하는 비중이 관계 맥락에 따라 달라질 가능성이 있습니다."
         else -> "계획을 세우는 방식과 유연하게 조정하는 방식의 선호가 관계 맥락에 따라 달라질 가능성이 있습니다."
     }
+
+    private fun profileQuality(report: MbtiNuanceReport): Int {
+        return report.axes
+            .filter { it.answeredCount >= MIN_AXIS_ANSWERS }
+            .sumOf { it.answeredCount * it.directionalConsistencyPercent }
+    }
+
+    private const val MIN_AXIS_ANSWERS = 4
+    private const val MIN_DIRECTIONAL_CONSISTENCY = 60
+    private const val STABLE_MIN_CONSISTENCY = 70
+    private const val STABLE_RANGE_MAX = 12
+    private const val CONTEXT_RANGE_MIN = 20
+    private const val DIRECTION_CHANGE_RANGE_MIN = 12
+    private const val MIN_CORE_ANCHOR_ITEMS = 3
+    private const val MIN_CORE_ANCHOR_TILT = 15
 
     private fun assessCoreEvidence(report: LoveDnaReport): CoreDnaEvidenceQuality {
         val observedPerDimension = report.dimensions.map { dimension ->
