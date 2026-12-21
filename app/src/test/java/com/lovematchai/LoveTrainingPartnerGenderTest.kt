@@ -68,6 +68,28 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(true,slowReply.startsWith("나린:"))
     }
 
+    @Test fun allSixteenNbtiTypesHaveDistinctThoughtfulDialogueReplies() {
+        val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
+        val replies=types.map { loveTrainingDialogueReply(it,true,false,"상대") }
+        assertEquals(16,replies.toSet().size)
+        replies.forEach { assertEquals(true,it.startsWith("상대:")) }
+    }
+
+    @Test fun allSixteenNbtiTypesHaveDistinctAlternativeDialogueReplies() {
+        val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
+        val replies=types.map { loveTrainingDialogueReply(it,false,false,"상대") }
+        assertEquals(16,replies.toSet().size)
+    }
+
+    @Test fun unsureDialogueNeverPressuresThePlayerToGuess() {
+        val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
+        types.forEach { type ->
+            val reply=loveTrainingDialogueReply(type,false,true,"상대")
+            assertEquals(true,reply.contains("추측하지 않아도"))
+            assertEquals(true,reply.startsWith("상대:"))
+        }
+    }
+
     @Test fun genderMatchingIsCaseInsensitive() {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
