@@ -40,7 +40,7 @@ internal fun OfflineConversationCoachPanel() {
             result = RelationshipConversationEngine.analyze(ConversationCoachInput(context, situation, desired, goal, tone))
         }
     }
-    Column(Modifier.fillMaxWidth().background(Color(0xFFFFF7FA), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Column(Modifier.fillMaxWidth().background(LoveUi.SurfaceSoft, RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(appText("오프라인 대화 코치"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         Text(appText("입력 내용과 결과는 현재 이 기기에 저장되며 서버로 전송되지 않습니다. 상대를 알아볼 수 있는 개인정보는 입력하지 마세요."), fontSize = 12.sp, lineHeight = 15.sp)
         Text(appText("관계 유형"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -75,7 +75,7 @@ internal fun OfflineConversationCoachPanel() {
         }, modifier = Modifier.fillMaxWidth()) { Text(appText("내 상황에 맞는 대화 가이드 만들기")) }
         result?.let { report ->
             HorizontalDivider()
-            Text(appText(report.headline), fontWeight = FontWeight.ExtraBold, color = Color(0xFFB66F91))
+            Text(appText(report.headline), fontWeight = FontWeight.ExtraBold, color = LoveUi.RoseDark)
             Text(appText(report.contextLens), fontSize = 12.sp)
             report.observedSignals.forEach { Text(appText("• ") + appText(it), fontSize = 12.sp) }
             Text(appText("추천 대화 문장"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -86,7 +86,7 @@ internal fun OfflineConversationCoachPanel() {
             report.avoidExpressions.forEach { Text(appText("• ") + appText(it), fontSize = 12.sp) }
             Text(appText("다음 단계"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
             report.nextSteps.forEachIndexed { index, step -> Text((index + 1).toString() + ". " + step, fontSize = 12.sp) }
-            Text(appText(report.safetyNote), color = Color(0xFF9B6B35), fontSize = 12.sp)
+            Text(appText(report.safetyNote), color = LoveUi.Warning, fontSize = 12.sp)
             Text(appText(report.methodNote), fontSize = 12.sp)
         }
     }
@@ -114,7 +114,7 @@ internal fun OfflineRelationshipGrowthPanel() {
             plan = RelationshipGrowthEngine.create(GrowthPlanInput(context, focus, duration, minutes, goal))
         }
     }
-    Column(Modifier.fillMaxWidth().background(Color(0xFFF5FAF4), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Column(Modifier.fillMaxWidth().background(LoveUi.SurfaceSoft, RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(appText("오프라인 관계 성장 플래너"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         Text(appText("관계 유형과 성장 목표에 따라 7일 또는 30일 실천 계획을 기기 안에서 생성하고 저장합니다. 서버로 전송하지 않으며, 상대 개인정보는 입력하지 마세요."), fontSize = 12.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -154,7 +154,7 @@ internal fun OfflineRelationshipGrowthPanel() {
             Text(appText(generated.introduction), fontSize = 12.sp)
             generated.weeklyMilestones.forEach { Text(appText("• ") + appText(it), fontSize = 12.sp) }
             generated.tasks.forEach { task ->
-                Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(10.dp)) {
+                Column(Modifier.fillMaxWidth().background(LoveUi.Surface, RoundedCornerShape(12.dp)).padding(10.dp)) {
                     Text(appText("DAY ") + task.day + " · " + task.title, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(appText(task.action), fontSize = 12.sp)
                     Text(appText("돌아보기: ") + task.reflection, fontSize = 12.sp)
