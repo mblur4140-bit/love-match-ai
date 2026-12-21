@@ -562,7 +562,17 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Text(character.voice,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
                             Text(character.pace,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
                         }
-                        Text(reaction,fontSize=25.sp)
+                        Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                            Text(reaction,fontSize=25.sp)
+                            Text(
+                                when(partnerMood) {
+                                    "warm" -> "마음이 따뜻해요"
+                                    "thinking" -> "조금 더 생각 중"
+                                    else -> "편안하게 듣고 있어요"
+                                },
+                                color=Color(0xFFEADFF0),fontSize=8.sp
+                            )
+                        }
                     }
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                         Text("♥  "+relationshipStage,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
