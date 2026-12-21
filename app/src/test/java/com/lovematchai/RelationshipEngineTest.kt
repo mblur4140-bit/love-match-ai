@@ -279,7 +279,8 @@ class RelationshipEngineTest {
         assertEquals(16, romantic.dimensions.size)
         assertEquals(0, romantic.alignmentIndex)
         assertEquals(100, romantic.observedCoveragePercent)
-        assertEquals("응답 범위가 충분한 편", romantic.confidenceLabel)
+        assertTrue(romantic.confidenceLabel.contains("넓은 응답 범위"))
+        assertTrue(romantic.confidenceLabel.contains("직접 비교 가능한 영역"))
         assertTrue(romantic.areasToDiscuss.isNotEmpty())
         assertTrue(romantic.interpretationNote.contains("관계 성공 가능성"))
         assertTrue(workplace.context == RelationshipContext.WORKPLACE)
@@ -293,7 +294,7 @@ class RelationshipEngineTest {
         val report = RelationshipCompatibilityEngine.analyze(first, second, RelationshipContext.FRIENDSHIP)
 
         assertTrue(report.observedCoveragePercent < 35)
-        assertTrue(report.confidenceLabel.contains("초기 참고"))
+        assertTrue(report.confidenceLabel.contains("종합 지수 미산출"))
         assertTrue(report.alignmentIndex in 0..100)
     }
 
