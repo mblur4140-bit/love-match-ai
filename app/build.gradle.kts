@@ -39,7 +39,10 @@ android {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 // Keep lifecycle artifacts compatible with this branch's AGP 8.9.1 / compileSdk 36.
 configurations.configureEach {
-    resolutionStrategy.force("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    resolutionStrategy.force(
+        "androidx.lifecycle:lifecycle-runtime-compose:2.8.7",
+        "androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7"
+    )
 }
 
 dependencies {
