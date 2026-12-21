@@ -2010,7 +2010,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text("✦  YOUR INNER UNIVERSE", color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                         Text(appText("나를 알아가는\n네 개의 별자리"), color = Color.White, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(appText("나의 본질부터 우정·일·가족 안의 모습까지, 각 스테이지를 탐험해 보세요."), color = Color(0xFFE1D8EB), fontSize = 13.sp, lineHeight = 20.sp)
+                        Text(appText("일상·업무·학습·사회생활에서 반복되는 나의 기본 성향을 먼저 살펴보고, 관계마다 달라지는 모습도 탐험해 보세요."), color = Color(0xFFE1D8EB), fontSize = 13.sp, lineHeight = 20.sp)
                     }
                 }
                 val discoveryMenus = listOf(
