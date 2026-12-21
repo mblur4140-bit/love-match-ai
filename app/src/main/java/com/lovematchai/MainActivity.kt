@@ -753,6 +753,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onDiscover = { selectedTab = 15 },
                                 onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
                                 onStory = { selectedTab = 12 },
+                                onMailbox = { selectedTab = 10 },
+                                onConnections = { selectedTab = 14 },
+                                onJournal = { selectedTab = 11 },
+                                onWishFountain = { selectedTab = 9 },
                                 onBack = { selectedTab = 0 }
                             )
                             11 -> ReportInventoryScreen(
@@ -1214,6 +1218,10 @@ private fun RomanceGardenScreen(
     onDiscover: () -> Unit,
     onCompatibility: () -> Unit,
     onStory: () -> Unit,
+    onMailbox: () -> Unit,
+    onConnections: () -> Unit,
+    onJournal: () -> Unit,
+    onWishFountain: () -> Unit,
     onBack: () -> Unit
 ) {
     val transition = rememberInfiniteTransition(label = "romance_garden_menu")
@@ -1263,7 +1271,7 @@ private fun RomanceGardenScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("🌸  정원에서 시작하기", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                Text("4개의 스테이지", color = Color(0xFFFFD5E5), fontSize = 10.sp)
+                Text("4개의 핵심 포털 · 4개의 특별 시설", color = Color(0xFFFFD5E5), fontSize = 9.sp)
             }
             RomanceGardenStage(
                 number = "01", symbol = "💗", title = "LOVE NBTI",
@@ -1285,11 +1293,73 @@ private fun RomanceGardenScreen(
                 subtitle = "선택에 따라 이어지는 관계 이야기와 퀘스트",
                 detail = "이야기 시작하기", tint = Color(0xFF9B805D), onClick = onStory
             )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("🌿  정원의 특별 시설", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                Text("언제든 다시 방문할 수 있어요", color = Color(0xFFFFD5E5), fontSize = 9.sp)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                RomanceGardenFacility(
+                    symbol = "💌", title = "사랑의 우체통",
+                    subtitle = "받은 편지와 보낸 편지",
+                    tint = Color(0xFFE8A7C4), modifier = Modifier.weight(1f),
+                    onClick = onMailbox
+                )
+                RomanceGardenFacility(
+                    symbol = "🌳", title = "인연의 정원",
+                    subtitle = "친구 요청과 관계 관리",
+                    tint = Color(0xFF9CC9A9), modifier = Modifier.weight(1f),
+                    onClick = onConnections
+                )
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                RomanceGardenFacility(
+                    symbol = "📖", title = "사랑의 기록장",
+                    subtitle = "검사와 궁합 기록 모아보기",
+                    tint = Color(0xFFB8A5D9), modifier = Modifier.weight(1f),
+                    onClick = onJournal
+                )
+                RomanceGardenFacility(
+                    symbol = "⛲", title = "사랑의 소원 분수",
+                    subtitle = "출석과 오늘의 이벤트",
+                    tint = Color(0xFFE5C27E), modifier = Modifier.weight(1f),
+                    onClick = onWishFountain
+                )
+            }
             Text(
                 "서로를 점수로 판단하기보다, 마음을 이해하는 모험을 시작해 보세요.",
                 Modifier.fillMaxWidth().padding(vertical = 5.dp),
                 color = Color(0xFFFFE7F0), fontSize = 11.sp, lineHeight = 17.sp
             )
+        }
+    }
+}
+
+@Composable
+private fun RomanceGardenFacility(
+    symbol: String,
+    title: String,
+    subtitle: String,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.heightIn(min = 118.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)),
+        border = BorderStroke(1.dp, tint.copy(alpha = 0.65f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(symbol, fontSize = 27.sp)
+            Text(title, color = Color(0xFF493244), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(subtitle, color = Color(0xFF796675), fontSize = 9.sp, lineHeight = 13.sp, textAlign = TextAlign.Center)
+            Text("입장하기  ›", color = tint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
