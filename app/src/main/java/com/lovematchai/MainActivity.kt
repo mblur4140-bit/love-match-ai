@@ -921,10 +921,14 @@ private fun HomeScreen(
     onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean,
     seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit,
     onOpenMail: () -> Unit = {}, onOpenNotice: () -> Unit = {}, onOpenSettings: () -> Unit = {},
-    onLoveTraining: () -> Unit = {}
+    onLoveTraining: () -> Unit = {}, coreReport: LoveDnaReport? = null
 ) {
     val context = LocalContext.current
     val worldQuestProgress = remember(connection.accessToken) { CharacterQuestProgressStore.load(context, connection.accessToken) }
+    val worldAssessmentStageCount = remember(connection.accessToken, coreReport?.answeredCount, coreReport?.totalCount) {
+        completedCharacterAssessmentStages(context, connection.accessToken, coreReport).size.coerceIn(0, 15)
+    }
+    val worldCharacterLevel = loveCharacterLevelSnapshot(worldAssessmentStageCount * 100 + worldQuestProgress.totalXp)
     var selectedWorldPlace by remember { mutableStateOf<String?>(null) }
     var playerX by remember { mutableFloatStateOf(0f) }
     var playerY by remember { mutableFloatStateOf(0f) }
