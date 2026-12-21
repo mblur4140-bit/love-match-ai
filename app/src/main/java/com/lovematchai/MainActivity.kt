@@ -47,6 +47,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -851,6 +853,16 @@ private fun HomeScreen(
 ) {
     val context = LocalContext.current
     var selectedWorldPlace by remember { mutableStateOf<String?>(null) }
+    var playerX by remember { mutableFloatStateOf(0f) }
+    var playerY by remember { mutableFloatStateOf(0f) }
+    var playerFacing by remember { mutableStateOf("↓") }
+    var playerStep by remember { mutableIntStateOf(0) }
+    fun movePlayer(dx: Float, dy: Float, direction: String) {
+        playerX = (playerX + dx).coerceIn(-105f, 105f)
+        playerY = (playerY + dy).coerceIn(-105f, 35f)
+        playerFacing = direction
+        playerStep = 1 - playerStep
+    }
     var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
@@ -968,6 +980,36 @@ private fun HomeScreen(
                 WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
                 WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
                 WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
+                // Player avatar is independently movable over the world scene.
+                Box(Modifier.align(Alignment.BottomCenter).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                        Text(playerFacing,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
+                        Box(Modifier.size(48.dp).offset(y=if(playerStep==0) 0.dp else (-2).dp)
+                            .background(Color(0xCC243B36),RoundedCornerShape(24.dp))
+                            .border(2.dp,Color(0xFFFFE0A0),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
+                            SharedCharacterAvatar(
+                                avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
+                                photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
+                                outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
+                                accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
+                                modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=34.sp
+                            )
+                        }
+                        Surface(color=Color(0xDD24332F),shape=RoundedCornerShape(8.dp)) {
+                            Text("나",Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
+                        }
+                    }
+                }
+                // Four-way touch controller; each press advances the avatar along that direction.
+                Column(Modifier.align(Alignment.BottomEnd).padding(end=4.dp,bottom=48.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    WorldMoveButton("▲") { movePlayer(0f,-22f,"↑") }
+                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                        WorldMoveButton("◀") { movePlayer(-22f,0f,"←") }
+                        WorldMoveButton("●") { playerFacing="↓" }
+                        WorldMoveButton("▶") { movePlayer(22f,0f,"→") }
+                    }
+                    WorldMoveButton("▼") { movePlayer(0f,22f,"↓") }
+                }
                 Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
                     Text("길을 따라 포털과 동굴을 찾아보세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
                 }
