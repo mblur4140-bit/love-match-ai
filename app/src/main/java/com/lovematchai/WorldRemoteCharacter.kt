@@ -1,5 +1,7 @@
 package com.lovematchai
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,8 +37,18 @@ internal fun WorldRemoteCharacter(
         WorldFacing.LEFT -> "←"
         WorldFacing.RIGHT -> "→"
     }
+    val animatedX by animateFloatAsState(
+        targetValue = player.x - 120f,
+        animationSpec = tween(durationMillis = 100),
+        label = "remote_player_x"
+    )
+    val animatedY by animateFloatAsState(
+        targetValue = player.y - 140f,
+        animationSpec = tween(durationMillis = 100),
+        label = "remote_player_y"
+    )
     Column(
-        modifier = modifier,
+        modifier = modifier.offset(x = animatedX.dp, y = animatedY.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
