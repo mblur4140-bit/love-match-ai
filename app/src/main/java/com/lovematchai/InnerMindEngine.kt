@@ -131,7 +131,14 @@ object InnerMindQuestionEngine {
 
     fun initialPlan(alreadyAskedIds: Set<String> = emptySet(), maxQuestions: Int = 3): InnerMindQuestionPlan {
         require(maxQuestions > 0)
-        val selected = InnerMindDomain.values().mapNotNull { domain ->
+        val alreadyCoveredDomains = questions
+            .filter { it.id in alreadyAskedIds }
+            .map { it.domain }
+            .toSet()
+        val domainOrder = InnerMindDomain.values().sortedBy { domain ->
+            if (domain in alreadyCoveredDomains) 1 else 0
+        }
+        val selected = domainOrder.mapNotNull { domain ->
             questions.firstOrNull { it.domain == domain && it.id !in alreadyAskedIds }
         }.take(maxQuestions)
         return InnerMindQuestionPlan(selected, "여섯 영역을 고르게 살펴보기 위해 아직 다루지 않은 영역부터 질문합니다.", selected.isEmpty())
