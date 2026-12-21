@@ -85,6 +85,8 @@ private val Cream = LoveUi.Canvas
 
 internal val Context.profileDataStore by preferencesDataStore(name = "member_profile")
 internal val ProfileNameKey = stringPreferencesKey("display_name")
+internal val RomanceMemoryBadgeIconKey = stringPreferencesKey("romance_memory_badge_icon")
+internal val RomanceMemoryBadgeNameKey = stringPreferencesKey("romance_memory_badge_name")
 private val ProfileIntroKey = stringPreferencesKey("introduction")
 internal val ProfileAvatarGenderKey = stringPreferencesKey("avatar_gender")
 internal val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")
@@ -972,10 +974,14 @@ private fun HomeScreen(
     var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
     var sharedNickname by remember { mutableStateOf("모험가") }
     var sharedEquippedTitle by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) {
+    var sharedMemoryBadgeIcon by remember { mutableStateOf("") }
+    var sharedMemoryBadgeName by remember { mutableStateOf("") }
+    LaunchedEffect(connection.accessToken) {
         context.profileDataStore.data.collect { prefs ->
             sharedNickname = prefs[ProfileNameKey].orEmpty().ifBlank { "모험가" }
             sharedEquippedTitle = characterTitleStorageKeys(connection.accessToken)?.let { prefs[it.second] }.orEmpty()
+            sharedMemoryBadgeIcon = prefs[RomanceMemoryBadgeIconKey].orEmpty()
+            sharedMemoryBadgeName = prefs[RomanceMemoryBadgeNameKey].orEmpty()
             sharedAppearance = SharedCharacterAppearance(
                 avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
                 avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
@@ -1110,6 +1116,7 @@ private fun HomeScreen(
                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {
                                 Text(sharedNickname,Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
                                 if (sharedEquippedTitle.isNotBlank()) Text("✦ $sharedEquippedTitle",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFFFD995),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                if (sharedMemoryBadgeName.isNotBlank()) Text("🏅 $sharedMemoryBadgeName",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFBFE6D1),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
                             }
                         }
                     }
