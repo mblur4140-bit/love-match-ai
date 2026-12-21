@@ -1,0 +1,120 @@
+package com.lovematchai
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WorldLobbyContractTest {
+    @Test fun worldNameplateLevelMatchesCharacterProgressionXp() {
+        assertEquals(1, WorldLobbyContract.levelFor(0))
+        assertEquals(1, WorldLobbyContract.levelFor(299))
+        assertEquals(2, WorldLobbyContract.levelFor(300))
+        assertEquals(3, WorldLobbyContract.levelFor(600))
+        assertEquals(11, WorldLobbyContract.levelFor(3_000))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun worldLevelRejectsNegativeExperience() {
+        WorldLobbyContract.levelFor(-1)
+    }
+
+    @Test fun lobbyCountScalesAtThirtyPlayerBoundaries() {
+        assertEquals(0, WorldLobbyContract.lobbyCountFor(0))
+        assertEquals(1, WorldLobbyContract.lobbyCountFor(1))
+        assertEquals(1, WorldLobbyContract.lobbyCountFor(30))
+        assertEquals(2, WorldLobbyContract.lobbyCountFor(31))
+        assertEquals(2, WorldLobbyContract.lobbyCountFor(60))
+        assertEquals(5, WorldLobbyContract.lobbyCountFor(150))
+        assertEquals(10, WorldLobbyContract.lobbyCountFor(300))
+        assertEquals(17, WorldLobbyContract.lobbyCountFor(500))
+    }
+
+    @Test fun movementRejectsInvalidCoordinatesAndIdentity() {
+        assertTrue(WorldPlayerMove("member-1", 12f, 20f, WorldFacing.DOWN, 1).isValid())
+        assertFalse(WorldPlayerMove("", 12f, 20f, WorldFacing.DOWN, 1).isValid())
+        assertTrue(WorldPlayerMove("member-1", -1f, 20f, WorldFacing.DOWN, 1).isValid())
+        assertFalse(WorldPlayerMove("member-1", Float.NaN, 20f, WorldFacing.DOWN, 1).isValid())
+        assertFalse(WorldPlayerMove("member-1", 12f, 20f, WorldFacing.DOWN, -1).isValid())
+    }
+
+    @Test fun reducerIgnoresDuplicateAndOutOfOrderPackets() {
+        val reducer = WorldMovementReducer()
+        assertTrue(reducer.accept(WorldPlayerMove("a", 1f, 1f, WorldFacing.RIGHT, 5)))
+        assertFalse(reducer.accept(WorldPlayerMove("a", 2f, 2f, WorldFacing.RIGHT, 5)))
+        assertFalse(reducer.accept(WorldPlayerMove("a", 2f, 2f, WorldFacing.RIGHT, 4)))
+        assertTrue(reducer.accept(WorldPlayerMove("a", 3f, 3f, WorldFacing.RIGHT, 6)))
+        reducer.forget("a")
+        assertTrue(reducer.accept(WorldPlayerMove("a", 4f, 4f, WorldFacing.RIGHT, 1)))
+    }
+
+    @Test fun rateLimiterAllowsAtMostTenUpdatesPerSecond() {
+        val limiter = WorldMovementRateLimiter()
+        assertTrue(limiter.shouldSend(1_000L))
+        assertFalse(limiter.shouldSend(1_050L))
+        assertTrue(limiter.shouldSend(1_100L))
+        limiter.reset()
+        assertTrue(limiter.shouldSend(1_101L))
+    }
+
+    @Test fun remotePlayerSnapshotsValidateDisplaySafeFields() {
+        val player = WorldRemotePlayer(
+            playerId = "presence-1",
+            nickname = "별빛모험가",
+            level = 35,
+            x = 25f,
+            y = 40f,
+            facing = WorldFacing.LEFT,
+            appearance = SharedCharacterAppearance(avatarGender = "female", avatarStyle = 2),
+            sequence = 3
+        )
+        assertTrue(player.isValid())
+        assertEquals(35, player.level)
+        assertFalse(player.copy(nickname = "").isValid())
+        assertFalse(player.copy(level = 0).isValid())
+        assertFalse(player.copy(nickname = "이름이너무길어서20자를확실히넘어가는닉네임입니다").isValid())
+        assertFalse(player.copy(x = Float.POSITIVE_INFINITY).isValid())
+    }
+
+    @Test fun remoteMovementInterpolationClampsAndSmoothsSnapshots() {
+        val from = WorldMapPosition(0f, 10f)
+        val to = WorldMapPosition(100f, 50f)
+        assertEquals(WorldMapPosition(0f, 10f), interpolateWorldPosition(from, to, -1f))
+        assertEquals(WorldMapPosition(50f, 30f), interpolateWorldPosition(from, to, .5f))
+        assertEquals(WorldMapPosition(100f, 50f), interpolateWorldPosition(from, to, 2f))
+    }
+
+    @Test fun broadcastPayloadCannotChooseItsOwnPlayerIdentity() {
+        val payload = WorldMovementPayload(25f, 40f, WorldFacing.LEFT, 7)
+        val move = payload.bindToTrustedPresenceKey("authenticated-presence-user")
+        assertEquals("authenticated-presence-user", move?.playerId)
+        assertEquals(7L, move?.sequence)
+        assertEquals("authenticated-presence-user", WorldMovementPayload(-1f, 2f, WorldFacing.UP, 1)
+            .bindToTrustedPresenceKey("authenticated-presence-user")?.playerId)
+        assertEquals(null, payload.bindToTrustedPresenceKey(""))
+    }
+
+    @Test fun lobbyNeverAcceptsMoreThanThirtyAsAValidSnapshot() {
+        assertTrue(WorldLobbyContract.isValidPlayerCount(30))
+        assertFalse(WorldLobbyContract.isValidPlayerCount(31))
+    }
+
+    @Test fun lobbyProfileRequiresSafeServerDisplayFields() {
+        assertTrue(WorldLobbyProfile("member-1", "별빛", "female", 0, "session-1").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("", "별빛", "female", 0, "session-2").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "", "female", 0, "session-3").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "별빛", "unknown", 0, "session-4").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "별빛", "female", 8, "session-5").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "이름이너무길어서20자를확실히넘어가는닉네임입니다", "female", 0, "session-6").isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "별빛", "female", 0, "").isDisplaySafe)
+    }
+
+    @Test fun allocationResponseMustRespectTheThirtySeatContract() {
+        assertTrue(WorldLobbyAssignment("lobby-a", 30, 30, "session-a").hasValidCapacity)
+        assertTrue(WorldLobbyAssignment("lobby-b", 1, 30, "session-b").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-c", 31, 30, "session-c").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("", 1, 30, "session-d").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-d", 1, 40, "session-e").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-e", 1, 30, "").hasValidCapacity)
+    }
+}
