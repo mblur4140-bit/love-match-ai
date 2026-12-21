@@ -31,7 +31,7 @@ private const val REPORT_UNLOCK_CUSTOM_PREFIX = "love-match-ai-report-v1"
 
 internal fun reportUnlockFingerprint(report: ProfessionalRelationshipReport): String {
     val canonical = buildString {
-        append(if (report.unlockScope == "core") "CORE_DNA" else report.context.name).append('|').append(report.headline).append('|').append(report.overview).append('|').append(report.confidence)
+        append(if (report.unlockScope == "core") "CORE_DNA" else report.context?.name ?: report.unlockScope.uppercase()).append('|').append(report.headline).append('|').append(report.overview).append('|').append(report.confidence)
         report.sections.forEach { append('|').append(it.title).append('|').append(it.finding).append('|').append(it.evidence).append('|').append(it.practicalGuidance) }
         report.sharedStrengths.forEach { append('|').append(it) }
         report.adjustmentPoints.forEach { append('|').append(it) }
