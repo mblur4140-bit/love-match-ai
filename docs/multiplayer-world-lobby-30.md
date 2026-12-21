@@ -216,3 +216,13 @@ Important remaining work:
 - The client renews its 90-second seat lease every 25 seconds and attempts a session-scoped release when the HomeScreen coroutine is cancelled or the screen leaves composition.
 - Local world coordinates are translated into a non-negative transport coordinate space before transmission, then mapped back when rendering remote characters.
 - Android compilation and authenticated end-to-end Realtime tests are still required. The dashboard private-channel setting and a two-account smoke test remain deployment prerequisites. Do not claim live multiplayer is production-verified until those checks pass.
+
+
+## Background lifecycle and initial position sync follow-up
+
+- The client now debounces Presence changes before refreshing the server-authorized roster, avoiding a full profile RPC for every rapid join/leave event during a burst.
+- Existing remote positions are retained across roster refreshes, and each active client sends a one-time `player_state` snapshot when a member joins so newcomers do not see every existing avatar at the spawn point.
+- `player_state` and `player_move` use the same session-bound, authenticated Broadcast envelope. Movement remains capped at 10 updates/second; roster changes are debounced separately.
+- The HomeScreen observes process foreground/background lifecycle. Entering background cancels the lobby session, untracks Presence, removes the private channel, and attempts to release the current seat; returning to foreground allocates a fresh seat and reconnects.
+- Remote avatar movement uses a short Compose animation between Broadcast snapshots.
+- The app's current AuthGate refreshes tokens during startup. Automatic mid-session access-token refresh and reconnect after a long-running token expiry remain outstanding and must be tested before long-duration production use.
