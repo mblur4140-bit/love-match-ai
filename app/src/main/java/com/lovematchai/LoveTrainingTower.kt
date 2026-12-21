@@ -122,6 +122,12 @@ internal fun loveTrainingPartnerExpression(playerGender: String, mood: String): 
     }
     return face + " " + loveTrainingPartnerAvatar(playerGender)
 }
+
+internal fun loveTrainingPartnerMoodCaption(mood: String): String = when (mood) {
+    "warm" -> "마음이 따뜻해요"
+    "thinking" -> "조금 더 생각 중"
+    else -> "편안하게 듣고 있어요"
+}
 internal fun loveTrainingEpisodeReply(type:String, stage:String, choiceIndex:Int, partnerName:String):String {
     val style=when(type) {
         "ENFP","ESFP" -> if(choiceIndex==0) "좋아요! 그 이야기만으로도 벌써 즐거워요. 서로의 설렘을 나눠봐요." else "멋진 생각이에요! 새로운 추억을 하나씩 만들어 가요."
@@ -565,11 +571,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                             Text(reaction,fontSize=25.sp)
                             Text(
-                                when(partnerMood) {
-                                    "warm" -> "마음이 따뜻해요"
-                                    "thinking" -> "조금 더 생각 중"
-                                    else -> "편안하게 듣고 있어요"
-                                },
+                                loveTrainingPartnerMoodCaption(partnerMood),
                                 color=Color(0xFFEADFF0),fontSize=8.sp
                             )
                         }
