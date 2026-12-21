@@ -1675,19 +1675,85 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         Text(appText("이전에 출제된 질문을 확인하고 새 문항을 준비하고 있어요."), color = LoveUi.MutedSoft, fontSize = 12.sp)
                     }
                 }
-                Text(appText("또는 검사 깊이를 선택하세요"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Lv.1 16문항", "Lv.2 48문항", "Lv.3 128문항").forEachIndexed { i, label ->
-                        FilterChip(selected = depth == i, enabled = i <= completedDepth + 1,
-                            onClick = { depth = i; currentQuestionIndex = 0 }, label = { Text(label) })
+                Card(
+                    shape = RoundedCornerShape(23.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF382B4C)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD8B9E7))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("✦", color = Color(0xFFFFD58A), fontSize = 19.sp)
+                            Spacer(Modifier.width(8.dp))
+                            Text(appText("마음 탐험 스테이지"), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.weight(1f))
+                            Text(appText("별 ${completedDepth + 1} / 3"), color = Color(0xFFFFD58A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        listOf(
+                            Triple("01", "첫 번째 별 · 나의 기본 성향", "16문항 · 핵심 성향 발견"),
+                            Triple("02", "두 번째 별 · 관계 패턴", "48문항 · 더 깊은 나 탐험"),
+                            Triple("03", "세 번째 별 · 마음의 심층", "128문항 · 세밀한 성향 분석")
+                        ).forEachIndexed { i, stage ->
+                            val unlocked = i <= completedDepth + 1
+                            val selectedStage = depth == i
+                            Card(
+                                onClick = { if (unlocked) { depth = i; currentQuestionIndex = 0 } },
+                                enabled = unlocked,
+                                shape = RoundedCornerShape(17.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = when {
+                                        selectedStage -> Color(0xFF665078)
+                                        unlocked -> Color(0xFF4A3A5D)
+                                        else -> Color(0xFF30283C)
+                                    },
+                                    disabledContainerColor = Color(0xFF30283C)
+                                ),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    if (selectedStage) 2.dp else 1.dp,
+                                    if (selectedStage) Color(0xFFFFD58A) else Color(0xFF766584)
+                                )
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Box(
+                                        Modifier.size(42.dp).background(
+                                            if (i <= completedDepth) Color(0xFF8D759E) else Color(0xFF59476B),
+                                            RoundedCornerShape(14.dp)
+                                        ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            if (i <= completedDepth) "★" else if (unlocked) "✧" else "🔒",
+                                            color = Color(0xFFFFD58A), fontSize = 17.sp
+                                        )
+                                    }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(appText(stage.second), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Text(appText(stage.third), color = Color(0xFFDCCFE6), fontSize = 11.sp)
+                                    }
+                                    if (selectedStage) Text(appText("선택됨"), color = Color(0xFFFFD58A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    else if (i <= completedDepth) Text(appText("완료"), color = Color(0xFFBFE6D0), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    else if (!unlocked) Text(appText("잠김"), color = Color(0xFFB5A9BE), fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        Text(
+                            appText("첫 단계부터 차례로 탐험해요. 검사는 광고 없이 진행되며, 모든 답변은 자동으로 저장됩니다."),
+                            color = Color(0xFFE5D9EC), fontSize = 12.sp, lineHeight = 18.sp
+                        )
                     }
                 }
-                Text(appText("첫 단계부터 완료하면 다음 단계가 차례로 열립니다. 각 단계에는 새로운 질문만 포함되며, 검사 중 광고는 표시하지 않습니다. 정답은 없으니 평소의 나와 가까운 답을 골라주세요."),
-                    color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 22.sp)
-                Button(onClick = { startAssessment(depth, false) }, enabled = !preparingQuestions,
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                    if (preparingQuestions) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text(appText("기본 검사 시작하기"))
+                Button(
+                    onClick = { startAssessment(depth, false) },
+                    enabled = !preparingQuestions,
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF76558D))
+                ) {
+                    if (preparingQuestions) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                    else Text(appText("✦  선택한 스테이지 입장하기"), fontWeight = FontWeight.ExtraBold)
                 }
             }
         } else if (started && questions.any { answers[it.id] == null }) {
@@ -1734,23 +1800,44 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
         } else if (started) {
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(appText("🌷  잠시, 당신의 마음을 바라보세요"), color = Rose, fontWeight = FontWeight.Bold)
-                        Text(appText("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다."), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
-                        Text(appText("검사 결과는 당신을 규정하는 이름표가 아니라, 스스로를 이해하기 위한 작은 거울입니다."), color = LoveUi.MutedSoft, fontSize = 13.sp, lineHeight = 20.sp)
+                Card(
+                    shape = RoundedCornerShape(25.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF382B4C)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD58A))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(
+                            Modifier.fillMaxWidth().height(92.dp).background(
+                                Brush.horizontalGradient(listOf(Color(0xFF59436F), Color(0xFF765A8B), Color(0xFF59436F))),
+                                RoundedCornerShape(18.dp)
+                            ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("✦   ★   ✦", color = Color(0xFFFFD58A), fontSize = 22.sp)
+                                Text(appText("QUEST CLEAR"), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                            }
+                        }
+                        Text(appText("🌷  마음 탐험을 완료했어요!"), color = Color(0xFFFFD58A), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                        Text(appText("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다."), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp)
+                        Text(appText("검사 결과는 당신을 규정하는 이름표가 아니라, 스스로를 이해하기 위한 작은 거울입니다."), color = Color(0xFFE0D5E8), fontSize = 12.sp, lineHeight = 19.sp)
                         OutlinedButton(onClick = {
                             answers.remove(questions.last().id)
                             currentQuestionIndex = questions.lastIndex
                         }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text(appText("답변 다시 살펴보기")) }
-                        Button(onClick = {
-                            completedDepth = maxOf(completedDepth, depth)
-                            started = false
-                            showReport = true
-                            shareScope.launch {
-                                runCatching { CloudProfileApi.updateMyLoveAssessmentLevel(connection, depth + 1) }
-                            }
-                        }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text(appText("나의 이야기 만나기")) }
+                        Button(
+                            onClick = {
+                                completedDepth = maxOf(completedDepth, depth)
+                                started = false
+                                showReport = true
+                                shareScope.launch {
+                                    runCatching { CloudProfileApi.updateMyLoveAssessmentLevel(connection, depth + 1) }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
+                            shape = RoundedCornerShape(17.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8A659F))
+                        ) { Text(appText("✧  나의 발견 보상 열기"), fontWeight = FontWeight.ExtraBold) }
                     }
                 }
             }
