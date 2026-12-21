@@ -115,10 +115,10 @@ This SQL has not been executed. The production database has not been modified. I
 
 - Added `WorldLobbyContract.kt`: 30-seat constants, lobby-count calculation, movement payload validation, sequence reduction, and a 10 Hz client rate gate.
 - Added `WorldLobbyContractTest.kt` cases for 30/31/60/150/300/500 scaling, movement validation, stale packets, rate limiting, and assignment-capacity validation.
-- Added `WorldRealtimeClient.kt` as an isolated Realtime client factory using the current access token; token refresh integration is still pending.
+- Initial scaffold note: `WorldRealtimeClient.kt` was first added as an isolated factory. The later “Current implementation update” section records the subsequent channel/session wiring.
 - Added `WorldLobbyApi.kt` as a prepared RPC adapter for allocate/heartbeat/release. It is not called by the live UI because the matching server RPCs do not exist yet.
 - Added a non-deployable atomic allocator SQL draft under `supabase/drafts/`; it serializes per-region allocations with a transaction advisory lock and rejects unverified party IDs.
-- No production schema, RPC, Realtime policy, or production Android UI behavior has been changed.
+- At the time of this initial scaffold, no production schema or live UI behavior had changed. The later branch update wires the client UI, but production server activation remains pending.
 - No Supabase development branch or additional paid compute resource has been created.
 
 The production database must not be modified until the migration is generated through the required CLI workflow and its SQL has been reviewed. Android compilation and unit tests have not yet been run in this environment, so the new code remains unverified by a local build.
@@ -133,22 +133,21 @@ A second non-deployable review artifact extends `supabase/drafts/world_lobby_30_
 - Important correction: direct table revokes are scoped to the two newly added lobby tables. Existing grants on unrelated tables in the shared `private` schema are preserved.
 - The policy uses Supabase's documented `realtime.topic()` helper and checks the message extension. Authorization is evaluated when joining/updating channel auth, not for every movement packet.
 
-Android protocol contract:
-- Added `WorldMovementPayload`, which carries only x/y/facing/sequence and has no sender identity field.
-- Receivers must bind the payload to the authenticated Presence key via `bindToTrustedPresenceKey`; a client-supplied player ID is never trusted.
-- Existing sequence reduction and 10 Hz rate limiting remain in place.
-- Remote character interpolation and live HomeScreen rendering are still pending; no live multiplayer UI is claimed.
+Android protocol update:
+- The live Broadcast wire models include `player_id`; the draft INSERT policy verifies that it equals `auth.uid()` for each player state, movement, and leave event.
+- Presence keys are unique per device session and are used only for online occupancy, not as an identity claim.
+- Movement packets are rate-limited to 10 Hz and stale remote snapshots are removed after 75 seconds without a fresh packet.
+- The existing Compose HomeScreen now renders remote Broadcast snapshots in the world scene; production activation is still blocked on the server migration and private-channel dashboard setting.
 
 The SQL remains a draft only. No database policy or table has been applied, and no Realtime dashboard setting has been changed.
 
 
-## Remote character rendering component (prepared)
+## Remote character rendering
 
-- Added a sanitized `WorldRemotePlayer` snapshot model with nickname, bounded world coordinates, facing, sequence, and safe appearance fields. The model intentionally does not carry a private photo URI.
-- Added a linear interpolation helper for smoothing remote movement snapshots.
-- Added `WorldRemoteCharacter.kt`, a Compose component that renders another member with the existing `SharedCharacterAvatar` style and a nickname label.
-- Unit tests cover remote snapshot validation and interpolation endpoints/midpoint.
-- This rendering component is prepared but not yet wired to live Presence/Broadcast events. It must remain absent from the live scene until the server allocator and Realtime policies are deployed and a real authenticated channel session is established.
+- The live branch renders remote Broadcast snapshots inside the existing world scene using `SharedCharacterAvatar`, nickname, facing, and synchronized coordinates.
+- Private photo URIs and locally equipped appearance details are not broadcast.
+- Remote level is intentionally omitted from the live nameplate until an authoritative server-owned progression value exists; the current level/XP source is local-device data.
+- The interpolation helper remains available for a later smoothing pass; current updates are rendered directly at the 10 Hz packet rate.
 
 
 ## Character nameplate and profile nickname
@@ -172,7 +171,7 @@ The SQL remains a draft only. No database policy or table has been applied, and 
 ## Profile nickname cloud-save verification
 
 - Updated `CloudProfileApi.save` so the explicit profile cloud-save action normalizes the nickname (trim + maximum 20 characters), refuses blank values, and performs a read-after-write check against the authenticated user's own `profiles.nickname`.
-- The profile card reports success only after the server value matches the submitted nickname. This does not automatically publish a nickname to other lobby members; the authenticated Presence/member snapshot integration is still pending.
+- The profile card reports success only after the server value matches the submitted nickname. The current realtime payload uses the local profile display-name preference; a server-authoritative member snapshot is still needed to prevent a modified client from spoofing another nickname.
 - Character level remains calculated from the app's current progress stores. Those stores are local-device data, so they are not yet a trusted server source for multiplayer nameplates.
 
 
