@@ -68,7 +68,8 @@ private fun Map<String, String>.toInnerMindAnswers(): List<InnerMindAnswer> = ma
 fun InnerMindPanel(
     accessToken: String,
     relationshipContext: RelationshipContext,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAnswersSaved: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -143,6 +144,7 @@ fun InnerMindPanel(
                     })
                 }
                 context.profileDataStore.edit { it[storageKey] = saved.toString() }
+                onAnswersSaved()
                 val report = InnerMindAnalysisEngine.analyze(answers.toInnerMindAnswers())
                 val plan = InnerMindCycleEngine.nextPlan(
                     answers = answers.toInnerMindAnswers(),
