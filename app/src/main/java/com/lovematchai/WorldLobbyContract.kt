@@ -21,6 +21,12 @@ internal object WorldLobbyContract {
     fun isValidPlayerCount(count: Int): Boolean =
         count in 0..MAX_PLAYERS_PER_LOBBY
 
+    /** Matches the existing character progression rule: every 300 XP grants one level. */
+    fun levelFor(totalXp: Int): Int {
+        require(totalXp >= 0) { "Total character XP cannot be negative." }
+        return totalXp / 300 + 1
+    }
+
     fun isValidCoordinate(value: Float): Boolean =
         value.isFinite() && value in MIN_COORDINATE..MAX_COORDINATE
 }
