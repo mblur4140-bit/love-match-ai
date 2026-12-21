@@ -120,6 +120,8 @@ Never describe planned work as completed work.
 
 - Added a dedicated Theme 1 CORE DNA entry presentation with four existing relationship-analysis destinations in a balanced card grid; all cards call the original assessment/relationship callbacks and the legacy themes remain unchanged.
 
+- Restyled the Theme 1 CORE DNA question and completion cards to use the dedicated surface and outline tokens, while preserving the original white cards for legacy themes; question wording and answer/report behavior are unchanged.
+
 ### Still pending
 - Restyle the existing feature destinations individually; current feature screens are routed unchanged and have not all received the Theme 1 visual treatment.
 - Verify all small-screen, accessibility, loading, empty, and error states.
