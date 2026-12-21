@@ -12,7 +12,10 @@ data class BehavioralPsychologyFinding(
     val behavioralLens: String,
     val alternativeExplanations: String,
     val practicalExperiment: String,
-    val confidenceLabel: String
+    val confidenceLabel: String,
+    val evidenceBoundary: String,
+    val verificationTarget: String,
+    val interpretationChangeCondition: String
 )
 
 data class BehavioralPsychologyReport(
@@ -20,7 +23,9 @@ data class BehavioralPsychologyReport(
     val coreFoundation: String,
     val findings: List<BehavioralPsychologyFinding>,
     val synthesis: String,
-    val limitations: String
+    val limitations: String,
+    val evidenceAudit: List<String>,
+    val nextReviewCriteria: List<String>
 )
 
 object BehavioralPsychologyReportEngine {
@@ -92,7 +97,17 @@ object BehavioralPsychologyReportEngine {
                     evidence.substantiveAnswerCount >= 2 && !evidence.needsConcreteExample -> "자기보고 근거가 비교적 구체적"
                     evidence.substantiveAnswerCount > 0 && !evidence.needsConcreteExample -> "초기 구체적 단서"
                     else -> "탐색 초기 · 추가 사례 필요"
-                }
+                },
+                evidenceBoundary = "이 영역에서 확인된 것은 자기보고 응답 ${domainAnswers.size}개와 구체적 경험 단서 ${evidence.substantiveAnswerCount}개입니다. 응답에 직접 적히지 않은 동기나 과거 경험은 사실로 간주하지 않습니다.",
+                verificationTarget = when (domain) {
+                    InnerMindDomain.EMOTIONAL_ROOTS -> "촉발 상황·생각·감정·행동이 실제 사례에서 반복되는지"
+                    InnerMindDomain.ATTACHMENT_SECURITY -> "친밀감과 거리감이 달라질 때 필요한 요청과 실제 행동이 어떻게 달라지는지"
+                    InnerMindDomain.RELATIONSHIP_REPETITION -> "서로 다른 시점의 실제 갈등 사례에서 같은 시작 신호와 반응이 나타나는지"
+                    InnerMindDomain.LOVE_NEEDS -> "표현한 욕구와 상대가 이해한 내용, 이후 행동 변화가 일치하는지"
+                    InnerMindDomain.PROTECTIVE_PATTERNS -> "보호 반응의 단기 이점과 장기 결과가 실제로 어떻게 나타나는지"
+                    InnerMindDomain.INNER_CONFLICT -> "상충하는 두 필요가 구체적인 선택 상황에서 어떻게 드러나는지"
+                },
+                interpretationChangeCondition = "새로운 실제 사례가 현재 해석과 다르거나, 관계·역할·스트레스 조건을 고려했을 때 설명이 달라지면 이 해석을 수정하거나 보류합니다."
             )
         }
         val synthesis = when {
@@ -105,7 +120,21 @@ object BehavioralPsychologyReportEngine {
             coreFoundation = coreFoundation,
             findings = findings,
             synthesis = synthesis,
-            limitations = "이 보고서는 자기보고 응답을 정리한 자기이해 도구이며 임상 심리평가가 아닙니다. 정신질환·트라우마·무의식·애착유형을 진단하지 않습니다. CORE DNA와 관계별 NBTI 점수는 합산하거나 변경하지 않으며, 해석은 실제 생활 사례와 함께 검토해야 합니다."
+            limitations = "이 보고서는 자기보고 응답을 정리한 자기이해 도구이며 임상 심리평가가 아닙니다. 정신질환·트라우마·무의식·애착유형을 진단하지 않습니다. CORE DNA와 관계별 NBTI 점수는 합산하거나 변경하지 않으며, 해석은 실제 생활 사례와 함께 검토해야 합니다.",
+            evidenceAudit = buildList {
+                add("CORE DNA: ${integrated.coreEvidence.label} — ${integrated.coreEvidence.explanation}")
+                add("심층분석: ${validAnswers.size}개 유효 자기보고 응답, ${findings.size}개 영역에서 해설 생성")
+                add("관계별 자료: ${contextProfiles.map { it.context }.distinct().size}개 관계 맥락의 프로필 제공")
+                if (findings.any { it.confidenceLabel.startsWith("탐색 초기") }) add("구체적 사례가 부족한 영역은 결론 대신 추가 확인 대상으로 남겼습니다.")
+                if (integrated.stablePatterns.isEmpty() && integrated.contextualPatterns.isEmpty()) add("관계 간 안정성·차이를 판단할 만큼 충분한 비교 패턴이 확인되지 않았습니다.")
+                add("심리적 연결은 인과관계나 진단이 아닌 검토 가능한 가설로 취급합니다.")
+            },
+            nextReviewCriteria = listOf(
+                "새로운 실제 행동 사례가 기존 해석과 일치하는지 확인",
+                "연애·우정·가족·직장 등 관계 맥락이 달라질 때 반응도 달라지는지 비교",
+                "시간이 지난 뒤에도 같은 패턴이 반복되는지 확인",
+                "사용자의 추가 설명이 기존 가설과 다르면 신뢰도를 낮추거나 해석을 수정"
+            )
         )
     }
 }
