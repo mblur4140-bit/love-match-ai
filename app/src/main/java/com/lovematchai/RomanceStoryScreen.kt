@@ -292,6 +292,27 @@ internal fun RomanceStoryScreen(
                             LinearProgressIndicator({ story.affection / 100f }, Modifier.fillMaxWidth(), color = Color(0xFFFF91AD), trackColor = Color(0xFF68566B))
                             Text("신뢰 ${story.trust}/100   ·   편안함 ${story.comfort}/100   ·   ${story.turnCount}회 대화", color = Color(0xFFFFE5B5), fontSize = 10.sp)
                             Text("현재 감정: ${story.mood.name}", color = Color(0xFFFFDCEB), fontSize = 10.sp)
+                            val evidenceTraits = character!!.traits.values
+                            val groundedCount = evidenceTraits.count { it.evidence == RomanceEvidence.SHARED_RESULT || it.evidence == RomanceEvidence.ESTIMATED_RESULT }
+                            Text("검사 반영 성향 $groundedCount/${evidenceTraits.size}", color = Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            evidenceTraits.forEach { trait ->
+                                val traitLabel = when (trait.key) {
+                                    "warmth" -> "따뜻함·배려"
+                                    "expression" -> "감정 표현"
+                                    "empathy" -> "공감·소통"
+                                    "independence" -> "자율·독립성"
+                                    "playfulness" -> "유머·장난"
+                                    "planning" -> "계획·결정"
+                                    "conflictSensitivity" -> "갈등 민감도"
+                                    else -> trait.key
+                                }
+                                val sourceLabel = when (trait.evidence) {
+                                    RomanceEvidence.SHARED_RESULT -> "공유 검사"
+                                    RomanceEvidence.ESTIMATED_RESULT -> "검사 기반 추정"
+                                    RomanceEvidence.CREATIVE_DEFAULT -> "게임 기본값"
+                                }
+                                Text("$traitLabel  ${trait.value}/100 · $sourceLabel", color = Color(0xFFFFDCEB), fontSize = 9.sp)
+                            }
                         }
                     }
                 }
