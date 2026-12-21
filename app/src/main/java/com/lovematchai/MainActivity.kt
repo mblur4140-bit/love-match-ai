@@ -862,6 +862,7 @@ private fun HomeScreen(
     var playerFacing by remember { mutableStateOf("↓") }
     var playerStep by remember { mutableIntStateOf(0) }
     var playerMoving by remember { mutableStateOf(false) }
+    var lastProximityPlace by remember { mutableStateOf<String?>(null) }
     val walkTransition = rememberInfiniteTransition(label = "world_player_walk")
     val walkBounce by walkTransition.animateFloat(
         initialValue = -2.5f, targetValue = 2.5f,
@@ -869,10 +870,36 @@ private fun HomeScreen(
         label = "world_player_step"
     )
     fun movePlayer(dx: Float, dy: Float, direction: String) {
-        playerX = (playerX + dx).coerceIn(-105f, 105f)
-        playerY = (playerY + dy).coerceIn(-105f, 35f)
+        val nextX = (playerX + dx).coerceIn(-105f, 105f)
+        val nextY = (playerY + dy).coerceIn(-105f, 35f)
+        playerX = nextX
+        playerY = nextY
         playerFacing = direction
         playerStep = 1 - playerStep
+
+        // Approximate landmark coordinates in the walkable world-map area.
+        val landmarks = listOf(
+            Triple("cave", -88f, -44f),
+            Triple("romance", 0f, -88f),
+            Triple("lab", 88f, -44f),
+            Triple("treasure", 0f, 28f)
+        )
+        val nearest = landmarks.minByOrNull { place ->
+            val x = nextX - place.second
+            val y = nextY - place.third
+            x * x + y * y
+        }
+        if (nearest != null) {
+            val x = nextX - nearest.second
+            val y = nextY - nearest.third
+            val distanceSquared = x * x + y * y
+            if (distanceSquared <= 1156f && lastProximityPlace != nearest.first) {
+                lastProximityPlace = nearest.first
+                selectedWorldPlace = nearest.first
+            } else if (distanceSquared > 2704f) {
+                lastProximityPlace = null
+            }
+        }
     }
     var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(Unit) {
