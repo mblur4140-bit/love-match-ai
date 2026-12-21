@@ -2923,6 +2923,28 @@ private fun CompatibilityScreen(
                                 Text(appText(indicator.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
                                 Divider(color = LoveUi.SurfaceTint)
                             }
+                            integrated.behavioralPsychology?.let { behavioral ->
+                                Divider(color = LoveUi.SurfaceTint)
+                                Text(appText(behavioral.headline), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                                Text(appText("CORE DNA 기본 관찰"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(appText(behavioral.coreFoundation), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
+                                Text(appText(behavioral.synthesis), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                behavioral.findings.forEach { finding ->
+                                    Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(14.dp)) {
+                                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Text(appText(finding.domainTitle), color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                            Text(appText("근거 · ${finding.evidenceSummary}"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp)
+                                            Text(appText("CORE DNA와 함께 보기 · ${finding.coreDnaContext}"), color = Ink, fontSize = 11.sp, lineHeight = 17.sp)
+                                            Text(appText("행동심리 관점 · ${finding.behavioralLens}"), color = Ink, fontSize = 11.sp, lineHeight = 17.sp)
+                                            Text(appText("관계별 비교 · ${finding.relationshipContext}"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp)
+                                            Text(appText("다른 가능성 · ${finding.alternativeExplanations}"), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
+                                            Text(appText("실천 제안 · ${finding.practicalExperiment}"), color = LoveUi.RoseAccent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 17.sp)
+                                            Text(appText("근거 수준 · ${finding.confidenceLabel}"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+                                Text(appText(behavioral.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
+                            }
                             Text(appText("관계에 따라 달라지는 성향"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             Text(appText("완료한 관계 검사 ${integrated.contextCount}/4개"), color = LoveUi.MutedSoft, fontSize = 11.sp)
                             if (integrated.dynamics.isEmpty()) {
