@@ -796,10 +796,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         when (selectedTab) {
                             0 -> if (WorldThemeState.selectedId == "pixel") {
                                 PixelAdventureHomeScreen(
-                                    connection = connection,
                                     modifier = Modifier.fillMaxSize(),
                                     onStart = { playGameSound(); selectedTab = 1 },
-                                    onFindPartner = { playGameSound(); selectedTab = 13 },
                                     onInventory = { selectedTab = 11 },
                                     onOpenMail = { selectedTab = 10 },
                                     onOpenNotice = { selectedTab = 5 },
@@ -1055,10 +1053,8 @@ private fun PixelGameTile(
 
 @Composable
 private fun PixelAdventureHomeScreen(
-    connection: SupabaseConnection,
     modifier: Modifier = Modifier,
     onStart: () -> Unit,
-    onFindPartner: () -> Unit,
     onInventory: () -> Unit,
     onOpenMail: () -> Unit,
     onOpenNotice: () -> Unit,
@@ -1085,7 +1081,7 @@ private fun PixelAdventureHomeScreen(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 PixelGameTile("🔮", "CORE DNA", "나의 기본 성향과 마음 탐색", Color(0xFFFFC56B), Modifier.weight(1f).height(132.dp), onStart)
-                PixelGameTile("💗", "LOVE DNA", "사랑과 관계 속의 나", Color(0xFFFF8EAD), Modifier.weight(1f).height(132.dp), onFindPartner)
+                PixelGameTile("💗", "LOVE DNA", "사랑과 관계 속의 나", Color(0xFFFF8EAD), Modifier.weight(1f).height(132.dp)) { onOpenRelationship(RelationshipContext.ROMANTIC) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 PixelGameTile("🤝", "FRIEND NBTI", "친구와 소통하는 방식", Color(0xFF74D8C8), Modifier.weight(1f).height(132.dp)) { onOpenRelationship(RelationshipContext.FRIENDSHIP) }
