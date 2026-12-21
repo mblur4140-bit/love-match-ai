@@ -76,6 +76,29 @@ class WorldLobbyContractTest {
         assertFalse(player.copy(x = Float.POSITIVE_INFINITY).isValid())
     }
 
+
+    @Test fun pendingMovementKeepsNewestPacketAndAppliesOnlyAuthorizedRoster() {
+        val buffer = WorldPendingMovementBuffer()
+        buffer.offer(WorldPlayerMove("member-a", 1f, 1f, WorldFacing.DOWN, 2))
+        buffer.offer(WorldPlayerMove("member-a", 2f, 2f, WorldFacing.RIGHT, 1))
+        buffer.offer(WorldPlayerMove("member-a", 3f, 3f, WorldFacing.LEFT, 3))
+        buffer.offer(WorldPlayerMove("unlisted", 9f, 9f, WorldFacing.UP, 1))
+        val drained = buffer.drain(setOf("member-a"))
+        assertEquals(1, drained.size)
+        assertEquals(3L, drained.single().sequence)
+        assertEquals(0, buffer.size())
+    }
+
+    @Test fun pendingMovementBufferIsBoundedToLobbyCapacity() {
+        val buffer = WorldPendingMovementBuffer(capacity = 2)
+        buffer.offer(WorldPlayerMove("a", 1f, 1f, WorldFacing.DOWN, 1))
+        buffer.offer(WorldPlayerMove("b", 1f, 1f, WorldFacing.DOWN, 1))
+        buffer.offer(WorldPlayerMove("c", 1f, 1f, WorldFacing.DOWN, 1))
+        assertEquals(2, buffer.size())
+        val drained = buffer.drain(setOf("a", "b", "c"))
+        assertEquals(listOf("b", "c"), drained.map { it.playerId })
+    }
+
     @Test fun remoteMovementInterpolationClampsAndSmoothsSnapshots() {
         val from = WorldMapPosition(0f, 10f)
         val to = WorldMapPosition(100f, 50f)
