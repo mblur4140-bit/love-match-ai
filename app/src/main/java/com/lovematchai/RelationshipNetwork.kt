@@ -432,6 +432,15 @@ internal fun RelationshipNetworkPanel(
                                     finally { busy = false }
                                 }
                             }, enabled = !busy) { Text(appText("거절")) }
+                        } else if (item.status == "pending" && item.iAmRequester) {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try { RelationshipNetworkApi.revokeConnection(connection, item.id); refresh(); message = "보낸 친구 요청을 취소했어요." }
+                                    catch (e: Exception) { message = e.message ?: "요청을 취소하지 못했어요." }
+                                    finally { busy = false }
+                                }
+                            }, enabled = !busy) { Text(appText("요청 취소"), fontSize = 10.sp) }
                         } else if (item.status == "accepted") {
                             TextButton(onClick = {
                                 scope.launch {
