@@ -4136,7 +4136,7 @@ private fun AssessmentAnswerScale(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -4145,23 +4145,40 @@ private fun AssessmentAnswerScale(
         ) {
             (1..5).forEach { value ->
                 val isSelected = selected == value
+                val gemColor = when (value) {
+                    1 -> Color(0xFFE7A7BC)
+                    2 -> Color(0xFFD6B5E8)
+                    3 -> Color(0xFFB9B2D8)
+                    4 -> Color(0xFFA9C7E9)
+                    else -> Color(0xFF91B9D8)
+                }
                 Card(
                     onClick = { onSelect(value) },
-                    modifier = Modifier.weight(1f).height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).height(58.dp),
+                    shape = RoundedCornerShape(17.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) Rose else Color(0xFFFFF7FA)
+                        containerColor = if (isSelected) Color(0xFF49365F) else Color(0xFFFFFBFF)
                     ),
                     border = androidx.compose.foundation.BorderStroke(
-                        if (isSelected) 0.dp else 1.dp,
-                        if (isSelected) Rose else Color(0xFFEADCE5)
-                    )
+                        if (isSelected) 2.dp else 1.dp,
+                        if (isSelected) Color(0xFFFFD58A) else Color(0xFFE8DDED)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 5.dp else 1.dp)
                 ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        Modifier.fillMaxSize().padding(vertical = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            if (isSelected) "✦" else "◆",
+                            color = if (isSelected) Color(0xFFFFD58A) else gemColor,
+                            fontSize = if (isSelected) 14.sp else 11.sp
+                        )
                         Text(
                             value.toString(),
-                            color = if (isSelected) Color.White else Color(0xFF493B4A),
-                            fontSize = 18.sp,
+                            color = if (isSelected) Color.White else Color(0xFF493B57),
+                            fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
@@ -4172,46 +4189,59 @@ private fun AssessmentAnswerScale(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("① 왼쪽에 가까워요", color = Color(0xFF85506A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text("⑤ 오른쪽에 가까워요", color = Color(0xFF65538D), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("① 왼쪽에 가까워요", color = Color(0xFF985B78), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("⑤ 오른쪽에 가까워요", color = Color(0xFF6E6098), fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Card(
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3F6))
+                shape = RoundedCornerShape(15.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F6)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF1DCE7))
             ) {
                 Text(
                     appText(leftLabel),
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
                     color = Color(0xFF493B4A),
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
             Card(
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F0FB))
+                shape = RoundedCornerShape(15.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF3F0FC)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE4DDF2))
             ) {
                 Text(
                     appText(rightLabel),
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
                     color = Color(0xFF493B4A),
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
         }
-        Text(
-            appText("1은 왼쪽, 5는 오른쪽 설명에 가까운 답이에요. 3은 두 성향의 중간에 해당해요."),
-            modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFF6B5D6D),
-            fontSize = 12.sp,
-            lineHeight = 18.sp
-        )
+        Surface(
+            color = Color(0xFFF7F2FC),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Text("✧", color = Color(0xFF9A79B8), fontSize = 16.sp)
+                Text(
+                    appText("1은 왼쪽, 5는 오른쪽에 가까워요. 3은 두 성향의 중간이에요."),
+                    color = Color(0xFF6B5D78),
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp
+                )
+            }
+        }
     }
 }
 
@@ -4225,46 +4255,92 @@ private fun AssessmentQuestionPrompt(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FB)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0DFEA))
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF352947)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD8B9E7)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(17.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier.background(
-                        Brush.linearGradient(listOf(Color(0xFFEBDDFB), Color(0xFFFFE2EC))),
-                        RoundedCornerShape(50)
-                    ).padding(horizontal = 12.dp, vertical = 7.dp)
-                ) {
-                    Text(section, color = Color(0xFF684A78), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-                Spacer(Modifier.weight(1f))
-                Text("Q%02d".format(number), color = Color(0xFF9A6A91), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-            }
-            Text(
-                appText(prompt),
-                color = Color(0xFF302338),
-                fontSize = 20.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-            if (context.isNotBlank()) {
-                Text(
-                    appText(context),
-                    color = Color(0xFF66596D),
-                    fontSize = 14.sp,
-                    lineHeight = 21.sp
+        Box(
+            modifier = Modifier.fillMaxWidth().background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF49345F), Color(0xFF352947), Color(0xFF2F2A45))
                 )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("✦", color = Color(0xFFB57CC4), fontSize = 14.sp)
-                Text("나를 이해하기 위한 질문이에요", color = Color(0xFF8A718C), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            )
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        color = Color(0xFF665078),
+                        shape = RoundedCornerShape(50.dp)
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text("✦", color = Color(0xFFFFD99A), fontSize = 12.sp)
+                            Text(
+                                appText(section),
+                                color = Color(0xFFFFE9D0),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "QUEST  %02d".format(number),
+                        color = Color(0xFFFFD99A),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("✧", color = Color(0xFFFFD99A), fontSize = 19.sp)
+                    Text(
+                        appText("마음의 조각을 발견하는 중"),
+                        color = Color(0xFFDCCBEA),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Text(
+                    appText(prompt),
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    lineHeight = 29.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                if (context.isNotBlank()) {
+                    Text(
+                        appText(context),
+                        color = Color(0xFFE3D9EB),
+                        fontSize = 13.sp,
+                        lineHeight = 20.sp
+                    )
+                }
+                Divider(color = Color(0x55E8D5F5))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text("♡", color = Color(0xFFFFC6D8), fontSize = 15.sp)
+                    Text(
+                        appText("정답은 없어요. 나에게 가장 가까운 선택을 해주세요."),
+                        color = Color(0xFFE8DDED),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
         }
     }
 }
-
