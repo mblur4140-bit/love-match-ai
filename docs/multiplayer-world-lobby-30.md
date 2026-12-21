@@ -41,7 +41,7 @@ No production schema, user data, Realtime setting, or existing policy was change
 
 ## Server SQL review draft
 
-The non-deployable review SQL is at `supabase/drafts/world_lobby_30_seat_allocation.sql`. It is intentionally outside the migrations directory.
+The reviewed migration candidate is staged at `supabase/migrations/20261222060000_world_lobby_30_seat_auto_scaling.sql`; the original review copy remains at `supabase/drafts/world_lobby_30_seat_allocation.sql`. The migration is committed but has not been applied to the production Supabase project.
 
 - `private.world_lobbies` and `private.world_lobby_members` hold lobby allocation and short-lived seat leases only.
 - A transaction-scoped advisory lock serializes allocation for the region, and the allocator checks capacity before inserting a member. It prefers the least-populated lobby with a free seat and creates a new lobby only when no existing lobby has room.
@@ -53,7 +53,7 @@ The non-deployable review SQL is at `supabase/drafts/world_lobby_30_seat_allocat
 - The project already uses the `private` schema. The draft revokes privileges only on the two new tables and does not alter schema-wide grants.
 - Party allocation is explicitly rejected until server-side friend-party membership can be verified atomically.
 
-Before production deployment, the SQL must be converted into a reviewed migration, checked for syntax and security, and tested under concurrent allocation. Then disable Realtime **Allow public access to channels** so the client's private-channel configuration is enforced. This setting is not changed by SQL.
+Before production deployment, validate the staged migration's syntax and security and test concurrent allocation in a non-production Supabase environment. Then disable Realtime **Allow public access to channels** so the client's private-channel configuration is enforced. This project-wide setting is not changed by SQL and must be reviewed separately.
 
 ## Verification checklist
 
