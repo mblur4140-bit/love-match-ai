@@ -311,7 +311,7 @@ internal fun Theme1RomanceGardenScreen(
 @Composable
 internal fun Theme1ProfileMetric(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(Theme1Corners.control))
+        modifier = modifier.clip(RoundedCornerShape(Theme1Corners.control))
             .background(Theme1Palette.SurfaceMuted).padding(horizontal = 10.dp, vertical = 11.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
