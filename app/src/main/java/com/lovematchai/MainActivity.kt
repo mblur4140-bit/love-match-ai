@@ -48,6 +48,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -1004,6 +1005,11 @@ private fun HomeScreen(
         animationSpec = infiniteRepeatable(tween(180), RepeatMode.Reverse),
         label = "world_player_step"
     )
+    val worldMistDrift by walkTransition.animateFloat(
+        initialValue = -0.018f, targetValue = 0.018f,
+        animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Reverse),
+        label = "world_mist_drift"
+    )
     fun movePlayer(dx: Float, dy: Float, direction: String) {
         val nextX = (playerX + dx).coerceIn(-105f, 105f)
         val nextY = (playerY + dy).coerceIn(-120f, 145f)
@@ -1215,36 +1221,79 @@ private fun HomeScreen(
             // Storybook-inspired forest valley: layered hills, distant mountains and a warm evening sky.
             Box(
                 Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF91C9D0), Color(0xFFB8D9C4), Color(0xFFE8D8A9), Color(0xFF6E9A70))))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF9ACBC4), Color(0xFFC6DCC0), Color(0xFFEAD8A9), Color(0xFF6D9668))))
                     .border(1.5.dp, Color(0xFFFFE6B0).copy(alpha = .9f), RoundedCornerShape(24.dp))
             ) {
                 ComposeCanvas(Modifier.fillMaxSize()) {
                     val w = size.width
                     val h = size.height
-                    val mountains = Path().apply {
-                        moveTo(0f, h * .53f)
-                        cubicTo(w * .16f, h * .27f, w * .22f, h * .36f, w * .38f, h * .49f)
-                        cubicTo(w * .52f, h * .22f, w * .68f, h * .31f, w * .82f, h * .48f)
-                        cubicTo(w * .9f, h * .39f, w * .96f, h * .42f, w, h * .48f)
+                    // Warm, hand-painted storybook valley with layered foliage and a winding stone path.
+                    drawRect(Brush.verticalGradient(listOf(Color(0xFF8BC5C6), Color(0xFFC9DCC0), Color(0xFFE9D9AE), Color(0xFF7DA477))))
+                    drawCircle(Color(0xFFFFF2C9).copy(alpha = .78f), h * .075f, Offset(w * .78f, h * .17f))
+                    drawCircle(Color(0xFFFFF6D9).copy(alpha = .20f), h * .13f, Offset(w * .78f, h * .17f))
+                    // Slow drifting cloud wisps give the map a living, painted atmosphere.
+                    val cloudX = w * (.18f + worldMistDrift)
+                    drawCircle(Color(0xFFEAF0D8).copy(alpha = .20f), h * .045f, Offset(cloudX, h * .23f))
+                    drawCircle(Color(0xFFEAF0D8).copy(alpha = .16f), h * .052f, Offset(cloudX + h * .035f, h * .225f))
+                    drawCircle(Color(0xFFEAF0D8).copy(alpha = .14f), h * .038f, Offset(cloudX + h * .075f, h * .24f))
+                    val distantMountains = Path().apply {
+                        moveTo(0f, h * .55f)
+                        cubicTo(w * .12f, h * .28f, w * .23f, h * .34f, w * .39f, h * .50f)
+                        cubicTo(w * .54f, h * .22f, w * .68f, h * .31f, w * .82f, h * .48f)
+                        cubicTo(w * .91f, h * .37f, w * .96f, h * .40f, w, h * .48f)
                         lineTo(w, h); lineTo(0f, h); close()
                     }
-                    drawPath(mountains, Color(0xFF779D8A).copy(alpha = .58f))
+                    drawPath(distantMountains, Color(0xFF789D91).copy(alpha = .68f))
                     val farHill = Path().apply {
                         moveTo(0f, h * .66f)
-                        cubicTo(w * .24f, h * .48f, w * .37f, h * .65f, w * .55f, h * .62f)
-                        cubicTo(w * .76f, h * .51f, w * .87f, h * .55f, w, h * .64f)
+                        cubicTo(w * .20f, h * .48f, w * .38f, h * .65f, w * .55f, h * .62f)
+                        cubicTo(w * .76f, h * .50f, w * .88f, h * .56f, w, h * .64f)
                         lineTo(w, h); lineTo(0f, h); close()
                     }
-                    drawPath(farHill, Color(0xFF6F9A72).copy(alpha = .75f))
+                    drawPath(farHill, Color(0xFF79A477))
                     val nearHill = Path().apply {
-                        moveTo(0f, h * .79f)
-                        cubicTo(w * .2f, h * .63f, w * .38f, h * .79f, w * .57f, h * .74f)
-                        cubicTo(w * .77f, h * .65f, w * .9f, h * .72f, w, h * .77f)
+                        moveTo(0f, h * .80f)
+                        cubicTo(w * .18f, h * .64f, w * .37f, h * .79f, w * .56f, h * .74f)
+                        cubicTo(w * .77f, h * .64f, w * .90f, h * .71f, w, h * .77f)
                         lineTo(w, h); lineTo(0f, h); close()
                     }
-                    drawPath(nearHill, Color(0xFF477B5C).copy(alpha = .72f))
-                    drawCircle(Color(0xFFFFF0C2).copy(alpha = .72f), radius = h * .075f, center = Offset(w * .78f, h * .17f))
-                    drawCircle(Color(0xFFFFF6D9).copy(alpha = .18f), radius = h * .12f, center = Offset(w * .78f, h * .17f))
+                    drawPath(nearHill, Color(0xFF4E805C))
+                    // Winding pale path visually connects the four existing destination portals.
+                    val path = Path().apply {
+                        moveTo(w * .49f, h * 1.04f)
+                        cubicTo(w * .38f, h * .91f, w * .60f, h * .84f, w * .49f, h * .73f)
+                        cubicTo(w * .37f, h * .61f, w * .62f, h * .56f, w * .51f, h * .45f)
+                        cubicTo(w * .42f, h * .36f, w * .60f, h * .31f, w * .52f, h * .22f)
+                    }
+                    drawPath(path, Color(0xFFBFAE82).copy(alpha = .82f),
+                        style = Stroke(width = w * .105f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                    drawPath(path, Color(0xFFE7D8B3).copy(alpha = .55f),
+                        style = Stroke(width = w * .075f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                    // Rounded tree canopies and trunks along the forest edges.
+                    for (n in 0..6) {
+                        val y = h * (.48f + (n % 3) * .105f)
+                        val leftX = w * (.035f + (n % 4) * .045f)
+                        val rightX = w * (.965f - (n % 4) * .045f)
+                        val radius = w * (.047f + (n % 2) * .012f)
+                        drawRoundRect(Color(0xFF755B43), Offset(leftX - radius * .10f, y + radius * .35f),
+                            Size(radius * .20f, radius * .78f), CornerRadius(radius * .08f))
+                        drawCircle(Color(0xFF315E43), radius, Offset(leftX, y))
+                        drawCircle(Color(0xFF477B50), radius * .72f, Offset(leftX - radius * .32f, y - radius * .28f))
+                        drawCircle(Color(0xFF5C8A58), radius * .66f, Offset(leftX + radius * .30f, y - radius * .22f))
+                        drawRoundRect(Color(0xFF755B43), Offset(rightX - radius * .10f, y + radius * .35f),
+                            Size(radius * .20f, radius * .78f), CornerRadius(radius * .08f))
+                        drawCircle(Color(0xFF315E43), radius, Offset(rightX, y))
+                        drawCircle(Color(0xFF477B50), radius * .72f, Offset(rightX - radius * .32f, y - radius * .28f))
+                        drawCircle(Color(0xFF5C8A58), radius * .66f, Offset(rightX + radius * .30f, y - radius * .22f))
+                    }
+                    // Tiny meadow flowers and drifting firefly-like lights.
+                    for (n in 0..34) {
+                        val x = w * ((n * 29 % 97) / 100f)
+                        val y = h * (.69f + (n * 17 % 27) / 100f)
+                        val petal = if (n % 3 == 0) Color(0xFFFFE8C0) else Color(0xFFFFD6D8)
+                        drawCircle(petal.copy(alpha = .82f), if (n % 4 == 0) 3.2f else 2.1f, Offset(x, y))
+                        if (n % 5 == 0) drawCircle(Color(0xFFFFF5C8).copy(alpha = .48f), 5.5f, Offset(x + 4f, y - 4f))
+                    }
                     listOf(Offset(w * .18f, h * .18f), Offset(w * .48f, h * .12f), Offset(w * .91f, h * .29f)).forEach { p ->
                         drawCircle(Color.White.copy(alpha = .34f), h * .025f, p)
                         drawCircle(Color.White.copy(alpha = .30f), h * .032f, Offset(p.x + h * .025f, p.y + h * .006f))
@@ -1266,24 +1315,29 @@ private fun HomeScreen(
                     translationX = worldMapPanX
                     translationY = worldMapPanY
                 }) {
-                // Four destination hubs only: the world map is a gateway, not a directory of sub-areas.
-                Column(
-                    Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=10.dp, vertical=12.dp),
-                    verticalArrangement=Arrangement.spacedBy(26.dp),
-                    horizontalAlignment=Alignment.CenterHorizontally
-                ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
-                        WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier,Color(0xFFFFA9D0),special=true,compact=true) { selectedWorldPlace="romance" }
-                        WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier,Color(0xFFE6A5F5),compact=true) { selectedWorldPlace="training" }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
-                        WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier,Color(0xFFFFD28D),compact=true) { selectedWorldPlace="treasure" }
-                        WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier,Color(0xFF9FC5F2),compact=true) { selectedWorldPlace="lab" }
-                    }
+                // Portrait-first world layout: four existing destinations frame the central player.
+                // Keep every portal's original destination and tap callback unchanged.
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // Reserve the top strip for visitors and the bottom corners for controls.
+                    // The upper pair sits beside the visitor lane; the lower pair stays above the joystick.
+                    val upperPortalOffset = -(maxHeight * .32f)
+                    val lowerPortalOffset = -(maxHeight * .03f)
+                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",
+                        Modifier.align(Alignment.CenterStart).offset(x=3.dp,y=upperPortalOffset),
+                        Color(0xFFFFB6CF),special=true,compact=true) { selectedWorldPlace="romance" }
+                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",
+                        Modifier.align(Alignment.CenterEnd).offset(x=(-3).dp,y=upperPortalOffset),
+                        Color(0xFFD6B0F2),compact=true) { selectedWorldPlace="training" }
+                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",
+                        Modifier.align(Alignment.CenterStart).offset(x=3.dp,y=lowerPortalOffset),
+                        Color(0xFFFFD69A),compact=true) { selectedWorldPlace="treasure" }
+                    WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",
+                        Modifier.align(Alignment.CenterEnd).offset(x=(-3).dp,y=lowerPortalOffset),
+                        Color(0xFFAED4F2),compact=true) { selectedWorldPlace="lab" }
                 }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
-                        Modifier.align(Alignment.TopStart).padding(start=5.dp, top=5.dp),
+                        Modifier.align(Alignment.TopCenter).padding(top=5.dp),
                         horizontalArrangement=Arrangement.spacedBy(7.dp),
                         verticalAlignment=Alignment.Top
                     ) {
@@ -1323,21 +1377,58 @@ private fun HomeScreen(
                 // Player avatar is independently movable over the world scene.
                 Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                        Text(playerFacing,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
-                        Box(Modifier.size(52.dp).offset(y=if(playerMoving) walkBounce.dp else 0.dp)
-                            .background(worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) .20f else .08f),RoundedCornerShape(26.dp))
-                            .border((if(worldBadgeTier>=4) 3.dp else 2.dp),worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) 1f else .75f),RoundedCornerShape(26.dp)),
-                            contentAlignment=Alignment.Center) {
-                            Box(Modifier.size(46.dp).background(Color(0xCC243B36),RoundedCornerShape(23.dp))
-                                .border(1.dp,Color(0xFFFFE0A0).copy(alpha=.8f),RoundedCornerShape(23.dp)),contentAlignment=Alignment.Center) {
+                        // Full-body adventurer sprite with a layered head, cloak and alternating steps.
+                        Box(Modifier.size(62.dp,76.dp).graphicsLayer {
+                            scaleX = if (playerFacing == "←") -1f else 1f
+                        }, contentAlignment=Alignment.TopCenter) {
+                            ComposeCanvas(Modifier.fillMaxSize()) {
+                                val stride = if (playerMoving) walkBounce / 2.5f * 3.2f else 0f
+                                drawOval(Color(0x77304735), Offset(size.width*.18f,size.height*.84f),
+                                    Size(size.width*.64f,size.height*.11f))
+                                drawRoundRect(Color(0xFF493C35), Offset(size.width*.34f,size.height*.67f + stride),
+                                    Size(size.width*.13f,size.height*.23f), CornerRadius(7.dp.toPx()))
+                                drawRoundRect(Color(0xFF493C35), Offset(size.width*.53f,size.height*.67f - stride),
+                                    Size(size.width*.13f,size.height*.23f), CornerRadius(7.dp.toPx()))
+                                drawRoundRect(Color(0xFF8B6048), Offset(size.width*.29f,size.height*.87f + stride),
+                                    Size(size.width*.22f,size.height*.08f), CornerRadius(5.dp.toPx()))
+                                drawRoundRect(Color(0xFF8B6048), Offset(size.width*.49f,size.height*.87f - stride),
+                                    Size(size.width*.22f,size.height*.08f), CornerRadius(5.dp.toPx()))
+                                val cloak = Path().apply {
+                                    moveTo(size.width*.31f,size.height*.35f)
+                                    cubicTo(size.width*.18f,size.height*.47f,size.width*.23f,size.height*.70f,size.width*.30f,size.height*.78f)
+                                    lineTo(size.width*.70f,size.height*.78f)
+                                    cubicTo(size.width*.78f,size.height*.63f,size.width*.81f,size.height*.46f,size.width*.68f,size.height*.35f)
+                                    close()
+                                }
+                                drawPath(cloak,Color(0xFF527B59))
+                                drawRoundRect(Color(0xFFB98258), Offset(size.width*.27f,size.height*.41f),
+                                    Size(size.width*.15f,size.height*.25f), CornerRadius(8.dp.toPx()))
+                                drawRoundRect(Color(0xFFB98258), Offset(size.width*.58f,size.height*.41f),
+                                    Size(size.width*.15f,size.height*.25f), CornerRadius(8.dp.toPx()))
+                                drawRoundRect(Color(0xFFE1B77D), Offset(size.width*.30f,size.height*.34f),
+                                    Size(size.width*.40f,size.height*.38f), CornerRadius(12.dp.toPx()))
+                                drawRoundRect(Color(0xFF8C5D45), Offset(size.width*.46f,size.height*.36f),
+                                    Size(size.width*.08f,size.height*.32f), CornerRadius(4.dp.toPx()))
+                                drawCircle(Color(0xFFFFDDAA), size.width*.055f, Offset(size.width*.50f,size.height*.52f))
+                            }
+                            Box(Modifier.align(Alignment.TopCenter).padding(top=0.dp).size(36.dp)
+                                .offset(y=(-1).dp)
+                                .graphicsLayer {
+                                    translationY = if (playerMoving) walkBounce * 1.4f else 0f
+                                    rotationZ = if (playerMoving) walkBounce * .55f else 0f
+                                }
+                                .background(worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) .22f else .10f),RoundedCornerShape(20.dp))
+                                .border((if(worldBadgeTier>=4) 3.dp else 2.dp),worldBadgeGlow.copy(alpha=if(worldBadgeTier>0) 1f else .75f),RoundedCornerShape(20.dp)),
+                                contentAlignment=Alignment.Center) {
                                 SharedCharacterAvatar(
                                     avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
                                     photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
                                     outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
                                     accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
-                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=32.sp
+                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=27.sp
                                 )
                             }
+                        }
                             if (worldBadgeTier >= 3) {
                                 Text(if(worldBadgeTier==5) "✧" else "✦",
                                     modifier=Modifier.align(Alignment.TopStart).offset(x=(-2).dp,y=(-3).dp),
@@ -1377,23 +1468,13 @@ private fun HomeScreen(
                     onReset = { worldMapScale = 1f; worldMapPanX = 0f; worldMapPanY = 0f },
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 4.dp)
                 )
-                // Four-way touch controller; each press advances the avatar along that direction.
-                Surface(
-                    Modifier.align(Alignment.BottomEnd).padding(end=4.dp,bottom=48.dp),
-                    color=Color(0xB923302F),shape=RoundedCornerShape(17.dp),
-                    border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.72f)),shadowElevation=7.dp
-                ) {
-                    Column(Modifier.padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        WorldMoveButton("▲", onMovingChange={ playerMoving=it }) { movePlayer(0f,-22f,"↑") }
-                        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                            WorldMoveButton("◀", onMovingChange={ playerMoving=it }) { movePlayer(-22f,0f,"←") }
-                            WorldMoveButton("●") { playerFacing="↓" }
-                            WorldMoveButton("▶", onMovingChange={ playerMoving=it }) { movePlayer(22f,0f,"→") }
-                        }
-                        WorldMoveButton("▼", onMovingChange={ playerMoving=it }) { movePlayer(0f,22f,"↓") }
-                    }
-                }
-                Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
+                // Modern mobile-RPG transparent virtual joystick.
+                WorldJoystick(
+                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 8.dp),
+                    onMovingChange = { playerMoving = it },
+                    onMove = { dx, dy, direction -> movePlayer(dx, dy, direction) }
+                )
+                Surface(Modifier.align(Alignment.BottomEnd).padding(end=8.dp,bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
                     Text("네 곳의 장소를 선택해 모험을 시작하세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
                 }
             }
@@ -1494,11 +1575,13 @@ private fun LoveTrainingTowerScreen(accessToken:String, modifier:Modifier=Modifi
 
 @Composable
 private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
-    Surface(Modifier.size(43.dp).clickable(onClick=onClick),color=Color(0xE92B3738),
-        shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.7f)),shadowElevation=5.dp) {
-        Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-            Text(symbol,fontSize=17.sp)
-            Text(label,color=Color(0xFFFFEBC1),fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=1)
+    Surface(Modifier.size(43.dp).clickable(onClick=onClick),
+        color=Color(0xED2B4037),shape=RoundedCornerShape(12.dp),
+        border=BorderStroke(1.dp,Color(0xFFD7BD83).copy(alpha=.88f)),shadowElevation=6.dp) {
+        Column(Modifier.fillMaxSize().padding(vertical=3.dp),
+            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+            Text(symbol,fontSize=16.sp)
+            Text(label,color=Color(0xFFFFEAC0),fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)
         }
     }
 }
@@ -1537,30 +1620,89 @@ private fun WorldZoomControls(
 }
 
 @Composable
-private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},onClick:()->Unit) {
-    Surface(
-        modifier=Modifier.size(35.dp).pointerInput(onClick) {
-            detectTapGestures(onPress = {
-                onMovingChange(true)
-                try {
-                    onClick()
-                    coroutineScope {
-                        val repeatMove = launch {
-                            while (true) { delay(155); onClick() }
-                        }
-                        tryAwaitRelease()
-                        repeatMove.cancel()
-                    }
-                } finally {
-                    onMovingChange(false)
+private fun WorldJoystick(
+    modifier: Modifier = Modifier,
+    onMovingChange: (Boolean) -> Unit,
+    onMove: (Float, Float, String) -> Unit
+) {
+    var knobOffset by remember { mutableStateOf(Offset.Zero) }
+    val latestOnMove by rememberUpdatedState(onMove)
+    val latestOnMovingChange by rememberUpdatedState(onMovingChange)
+
+    Box(
+        modifier = modifier
+            .size(96.dp)
+            .pointerInput(Unit) {
+                var movementJob: kotlinx.coroutines.Job? = null
+                var currentOffset = Offset.Zero
+                val radius = size.minDimension * .34f
+                fun clampOffset(value: Offset): Offset {
+                    val length = kotlin.math.sqrt(value.x * value.x + value.y * value.y)
+                    return if (length > radius && length > 0f) {
+                        Offset(value.x / length * radius, value.y / length * radius)
+                    } else value
                 }
-            })
-        },
-        color=Color(0xDD263B39),shape=RoundedCornerShape(11.dp),
-        border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.8f)),shadowElevation=4.dp
+                fun emitMovement(value: Offset) {
+                    val length = kotlin.math.sqrt(value.x * value.x + value.y * value.y)
+                    if (length < radius * .12f) return
+                    val nx = value.x / radius
+                    val ny = value.y / radius
+                    val direction = when {
+                        kotlin.math.abs(nx) > kotlin.math.abs(ny) && nx > .35f -> "→"
+                        kotlin.math.abs(nx) > kotlin.math.abs(ny) && nx < -.35f -> "←"
+                        ny > .35f -> "↓"
+                        ny < -.35f -> "↑"
+                        else -> "↓"
+                    }
+                    latestOnMove(nx * 1.6f, ny * 1.6f, direction)
+                }
+                coroutineScope {
+                    detectDragGestures(
+                    onDragStart = { point ->
+                        currentOffset = clampOffset(point - Offset(size.width / 2f, size.height / 2f))
+                        knobOffset = currentOffset
+                        latestOnMovingChange(true)
+                        movementJob?.cancel()
+                        movementJob = launch {
+                            while (true) {
+                                emitMovement(currentOffset)
+                                delay(16)
+                            }
+                        }
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        currentOffset = clampOffset(currentOffset + dragAmount)
+                        knobOffset = currentOffset
+                    },
+                    onDragEnd = {
+                        movementJob?.cancel()
+                        movementJob = null
+                        currentOffset = Offset.Zero
+                        knobOffset = Offset.Zero
+                        latestOnMovingChange(false)
+                    },
+                    onDragCancel = {
+                        movementJob?.cancel()
+                        movementJob = null
+                        currentOffset = Offset.Zero
+                        knobOffset = Offset.Zero
+                        latestOnMovingChange(false)
+                    }
+                    )
+                }
+            },
+        contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
-            Text(symbol,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
+        ComposeCanvas(Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            drawCircle(Color(0x55202D2B), radius = size.minDimension * .48f, center = center)
+            drawCircle(Color(0x6687A99A), radius = size.minDimension * .46f, center = center,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+            drawCircle(Color(0x337C9D8D), radius = size.minDimension * .31f, center = center)
+            drawCircle(Color(0xA9E7DCC0), radius = size.minDimension * .19f, center = center + knobOffset)
+            drawCircle(Color(0xD9FFF0D0), radius = size.minDimension * .19f, center = center + knobOffset,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()))
         }
     }
 }
@@ -1628,28 +1770,58 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
     val aura by pulse.animateFloat(initialValue = .48f, targetValue = .92f,
         animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse), label = "portal_aura")
     Column(
-        modifier.widthIn(min=if(compact) 112.dp else 122.dp,max=if(compact) 132.dp else 146.dp).clickable(onClick=onClick),
-        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(5.dp)
+        modifier.widthIn(min=if(compact) 108.dp else 122.dp,max=if(compact) 124.dp else 146.dp)
+            .clickable(onClick=onClick),
+        horizontalAlignment=Alignment.CenterHorizontally,
+        verticalArrangement=Arrangement.spacedBy(3.dp)
     ) {
-        Box(Modifier.size(if(special) 86.dp else if(compact) 76.dp else 82.dp),contentAlignment=Alignment.Center) {
+        Box(Modifier.size(if(compact) 54.dp else if(special) 78.dp else 82.dp),contentAlignment=Alignment.Center) {
+            // Layered stone arch, softly lit crystal core and a small brass crown detail.
             Box(Modifier.fillMaxSize(.98f)
-                .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.52f),tint.copy(alpha=.13f),Color.Transparent)),androidx.compose.foundation.shape.CircleShape)
-                .border(1.5.dp,tint.copy(alpha=aura),androidx.compose.foundation.shape.CircleShape))
-            Box(Modifier.size(if(special) 66.dp else 58.dp)
-                .background(Brush.verticalGradient(listOf(Color(0xFF526D65),Color(0xFF263E3C))),RoundedCornerShape(24.dp))
-                .border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
-                Text(symbol,fontSize=if(special) 38.sp else 32.sp)
+                .background(
+                    Brush.radialGradient(listOf(tint.copy(alpha=aura*.48f),Color(0x33283D34),Color.Transparent)),
+                    RoundedCornerShape(topStart=38.dp,topEnd=38.dp,bottomStart=16.dp,bottomEnd=16.dp)
+                )
+                .border(1.4.dp,tint.copy(alpha=aura),RoundedCornerShape(topStart=38.dp,topEnd=38.dp,bottomStart=16.dp,bottomEnd=16.dp)))
+            Box(Modifier.size(if(compact) 44.dp else if(special) 60.dp else 62.dp)
+                .background(
+                    Brush.verticalGradient(listOf(Color(0xFF879B78),Color(0xFF526D50),Color(0xFF304B3D))),
+                    RoundedCornerShape(topStart=31.dp,topEnd=31.dp,bottomStart=11.dp,bottomEnd=11.dp)
+                )
+                .border(2.dp,Color(0xFFD8C18E),RoundedCornerShape(topStart=31.dp,topEnd=31.dp,bottomStart=11.dp,bottomEnd=11.dp)),
+                contentAlignment=Alignment.Center
+            ) {
+                Box(Modifier.fillMaxSize(.78f)
+                    .background(
+                        Brush.radialGradient(listOf(tint.copy(alpha=.34f),Color(0x2223332D),Color.Transparent)),
+                        RoundedCornerShape(topStart=25.dp,topEnd=25.dp,bottomStart=9.dp,bottomEnd=9.dp)
+                    ),
+                    contentAlignment=Alignment.Center
+                ) {
+                    Text(symbol,fontSize=if(compact) 25.sp else if(special) 33.sp else 32.sp)
+                }
             }
-            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp),color=Color(0xFFFFF0C0),fontSize=13.sp)
-            Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp),color=tint,fontSize=15.sp)
+            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-6).dp,y=5.dp),
+                color=Color(0xFFFFE8B0),fontSize=11.sp)
+            Box(Modifier.align(Alignment.BottomCenter).offset(y=2.dp)
+                .size(24.dp,5.dp).background(Color(0xFFD7BD83),RoundedCornerShape(5.dp)))
         }
-        Surface(color=if(special) Color(0xE85A3A56) else Color(0xE83D5545),
-            shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
-            Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
-                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFF0F0D9),fontSize=if(compact) 9.sp else 10.sp,lineHeight=12.sp,textAlign=TextAlign.Center,maxLines=2)
-                Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
+        Surface(
+            color=if(special) Color(0xF04A3541) else Color(0xF02B4036),
+            shape=RoundedCornerShape(10.dp),
+            border=BorderStroke(1.dp,Color(0xFFD7BD83).copy(alpha=.92f)),
+            shadowElevation=7.dp
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=3.dp),
+                horizontalAlignment=Alignment.CenterHorizontally,
+                verticalArrangement=Arrangement.spacedBy(1.dp)
+            ) {
+                Text(title,color=Color(0xFFFFF1D2),fontSize=if(compact) 8.sp else 11.sp,
+                    fontWeight=FontWeight.Black,maxLines=1)
+                Text(subtitle,color=Color(0xFFDCE6D4),fontSize=if(compact) 7.sp else 10.sp,
+                    lineHeight=9.sp,textAlign=TextAlign.Center,maxLines=1)
+                if (!compact) Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
             }
         }
     }
