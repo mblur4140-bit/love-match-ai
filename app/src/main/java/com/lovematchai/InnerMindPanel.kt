@@ -101,7 +101,7 @@ fun InnerMindPanel(
             saving = true
             status = ""
             runCatching {
-                submitted.forEach { askedIds[it.id] = true }
+                currentQuestions.forEach { askedIds[it.id] = true }
                 roundsUsed += 1
                 val saved = JSONObject().apply {
                     put("roundsUsed", roundsUsed)
