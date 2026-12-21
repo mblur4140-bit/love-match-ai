@@ -52,6 +52,8 @@ class RelationshipCompatibilityEngineTest {
         assertTrue(report.confidenceLabel.isNotBlank())
         assertTrue(report.summary.contains("초기 참고값"))
         assertEquals(0, report.alignmentIndex)
+        assertTrue(report.strongestAlignment.isEmpty())
+        assertTrue(report.areasToDiscuss.isEmpty())
         assertTrue(report.alignmentIndex in 0..100)
     }
 }
