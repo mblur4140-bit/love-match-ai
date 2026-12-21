@@ -42,7 +42,7 @@ class RelationshipCompatibilityEngineTest {
         assertEquals(0, report.alignmentIndex)
         assertTrue(report.strongestAlignment.isEmpty())
         assertTrue(report.areasToDiscuss.isEmpty())
-        assertTrue(report.summary.contains("분석 기준"))
+        assertTrue(report.summary.contains("최소 기준"))
     }
 
     @Test
