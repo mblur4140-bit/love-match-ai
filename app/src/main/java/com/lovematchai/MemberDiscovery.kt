@@ -358,46 +358,60 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         val connectionState = connectionStates[member.id]
                         val connectionStatus = connectionState?.first
                         val iAmRequester = connectionState?.second == true
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    when {
-                                        connectionStatus == "accepted" -> "친구로 연결된 사이예요"
-                                        connectionStatus == "pending" && iAmRequester -> "친구 요청을 보냈어요"
-                                        connectionStatus == "pending" -> "친구 요청이 도착했어요"
-                                        else -> "친구 요청은 무료예요"
-                                    },
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                                if (connectionStatus == "pending" && !iAmRequester) {
-                                    Text("친구 모험단의 받은 요청에서 수락하거나 거절할 수 있어요.",
-                                        color = MaterialTheme.colorScheme.secondary,
-                                        style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                            when {
-                                connectionStatus == "accepted" && member.allowMessages -> {
-                                    OutlinedButton(onClick = { selectedFriendForNote = member },
-                                        shape = MaterialTheme.shapes.small) {
-                                        Text(appText("편지 보내기  →"))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                when {
+                                    connectionStatus == "accepted" -> "✦ 친구로 연결된 사이예요"
+                                    connectionStatus == "pending" && iAmRequester -> "친구 연결 요청을 보냈어요 · 수락 대기 중"
+                                    connectionStatus == "pending" -> "친구 연결 요청이 도착했어요 · 받은 요청에서 응답할 수 있어요"
+                                    else -> "마음에 드는 방식으로 먼저 인사를 건네보세요."
+                                },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            ) {
+                                when {
+                                    connectionStatus == "accepted" -> {
+                                        OutlinedButton(
+                                            onClick = {},
+                                            enabled = false,
+                                            modifier = Modifier.weight(1f),
+                                            shape = MaterialTheme.shapes.small
+                                        ) { Text(appText("✓ 친구 연결됨")) }
+                                    }
+                                    connectionStatus == "pending" -> {
+                                        OutlinedButton(
+                                            onClick = {},
+                                            enabled = false,
+                                            modifier = Modifier.weight(1f),
+                                            shape = MaterialTheme.shapes.small
+                                        ) { Text(appText(if (iAmRequester) "요청 보냄" else "요청 도착")) }
+                                    }
+                                    else -> {
+                                        Button(
+                                            onClick = { selectedMember = member },
+                                            modifier = Modifier.weight(1f),
+                                            shape = MaterialTheme.shapes.small
+                                        ) { Text(appText("친구 연결 요청")) }
                                     }
                                 }
-                                connectionStatus == "accepted" -> {
-                                    Text(appText("쪽지 수신 제한"), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.labelSmall)
-                                }
-                                connectionStatus == "pending" -> {
-                                    OutlinedButton(onClick = {}, enabled = false,
-                                        shape = MaterialTheme.shapes.small) {
-                                        Text(appText(if (iAmRequester) "요청 보냄" else "요청 도착"))
-                                    }
-                                }
-                                else -> {
-                                    Button(onClick = { selectedMember = member },
-                                        shape = MaterialTheme.shapes.small) {
-                                        Text(appText("친구 요청  →"))
-                                    }
+                                if (member.allowMessages) {
+                                    OutlinedButton(
+                                        onClick = { selectedFriendForNote = member },
+                                        modifier = Modifier.weight(1f),
+                                        shape = MaterialTheme.shapes.small
+                                    ) { Text(appText("쪽지 보내기  ✉")) }
+                                } else {
+                                    OutlinedButton(
+                                        onClick = {},
+                                        enabled = false,
+                                        modifier = Modifier.weight(1f),
+                                        shape = MaterialTheme.shapes.small
+                                    ) { Text(appText("쪽지 수신 제한")) }
                                 }
                             }
                         }
@@ -431,7 +445,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("${member.nickname}님에게 친구 요청을 보냅니다. 상대방이 수락하면 친구 목록에 추가돼요."))
-                    Text(appText("친구가 되기 전에는 일반 대화와 쪽지를 보낼 수 없습니다. 친구 요청은 무료이며, 친구가 된 뒤 보내는 편지와 채팅 메시지는 기존 쪽지 포인트 정책이 적용됩니다."),
+                    Text(appText("친구 연결 요청은 무료이며 상대방의 수락이 필요합니다. 쪽지는 친구 수락 전에도 별도로 보낼 수 있고, 기존 쪽지 포인트 정책과 상대방의 수신 설정이 적용됩니다."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall)
                 }
