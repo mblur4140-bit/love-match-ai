@@ -645,7 +645,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     val options = listOf(
                         WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
                         WorldThemeOption("garden", "꽃잎의 인연 정원", "살구빛 꽃잎과 싱그러운 세이지 숲 · 부드러운 봄 햇살 · 고요한 정원", listOf(Color(0xFF55745D), Color(0xFF955B62), Color(0xFF8A7658))),
-                        WorldThemeOption("moon", "오로라 크리스탈 시티", "오로라가 흐르는 유리빛 도시 · 청록의 빛 회랑 · 보랏빛 성운과 별의 정원", listOf(Color(0xFF29245D), Color(0xFF087F91), Color(0xFF8A6BD1)))
+                        WorldThemeOption("moon", "오로라 크리스탈 시티", "오로라가 흐르는 유리빛 도시 · 청록의 빛 회랑 · 보랏빛 성운과 별의 정원", listOf(Color(0xFF29245D), Color(0xFF087F91), Color(0xFF8A6BD1))),
+                        WorldThemeOption("atelier", "모노크롬 아틀리에", "건축적인 흑백의 대비 · 따뜻한 석회석 질감 · 단 하나의 버밀리언 포인트", listOf(Color(0xFF25262A), Color(0xFF77736D), Color(0xFFC4513D)))
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         options.forEach { option ->
@@ -661,6 +662,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                             when (option.id) {
                                                 "forest" -> "구름 사이로 스며드는 저녁 햇살\n고요한 숲과 반딧불의 빛"
                                                 "garden" -> "바람이 지나가는 꽃의 언덕\n따뜻한 햇살과 봄의 향기"
+"atelier" -> "절제된 선과 빛이 만나는 공간\n버밀리언 한 점으로 완성한 아틀리에"
                                                 else -> "오로라가 유리 첨탑 사이로 흐르고\n청록빛 별의 정원이 깨어나는 도시"
                                             },
                                             color = Color.White, fontWeight = FontWeight.SemiBold,
