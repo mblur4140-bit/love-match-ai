@@ -195,4 +195,10 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(0,talk.intersect(story).size)
         assertEquals(0,chat.intersect(story).size)
     }
+    @Test fun growthRoomExplainsEmptyAndDevelopingProgressWithoutJudgingPersonality() {
+        assertEquals(true,loveTrainingGrowthStatus(0,0).contains("아직 훈련 기록이 없어요"))
+        assertEquals(true,loveTrainingGrowthStatus(0,3).contains("훈련 기록은 있어요"))
+        assertEquals(true,loveTrainingGrowthStatus(4,3).contains("실제 성격 판정이 아닌 연습 과정"))
+    }
+
 }
