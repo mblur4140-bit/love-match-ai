@@ -127,6 +127,7 @@ Never describe planned work as completed work.
 - Corrected Theme 1 border references in the relationship analysis and training tower to use the defined `Theme1Palette.Border` token (the design system does not define an `Outline` token).
 - Added a dedicated Theme 1 attendance presentation with the shared canvas, forest-green reward panel, weekly progress row, and restrained accent styling. The existing attendance API call, reward calculation, busy/claimed state, and legacy-theme festival presentation are preserved.
 - Added a Theme 1 settings presentation with coordinated preference and account-action cards, accessible text hierarchy, and matching control styling. Sound preference, profile/support/premium callbacks, sign-out action, and the existing legacy settings screen are unchanged.
+- Applied the Theme 1 canvas, surface, border, and accent palette to the report inventory, including the collection header, empty state, selectable report cards, selected-report panel, and reward sections. Report discovery, selection, title/appearance claiming, local persistence, and report-opening callbacks are unchanged.
 
 ### Still pending
 - Restyle the existing feature destinations individually; current feature screens are routed unchanged and have not all received the Theme 1 visual treatment.
