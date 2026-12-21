@@ -4489,6 +4489,27 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 )
             }
             if (AppFeatureFlags.romanticDiscoveryAvailable) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = profileVisibility != "비공개",
+                    onCheckedChange = { allowed ->
+                        profileVisibility = if (allowed) "매칭 회원만" else "비공개"
+                    }
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("프로필 공개 허용", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (profileVisibility == "비공개")
+                            "현재 비공개입니다. 체크하면 기본 공개 범위인 ‘매칭 회원만’으로 전환됩니다."
+                        else
+                            "기본 허용 · 아래 공개 범위 설정에 따라 프로필을 노출합니다. 언제든 체크를 해제할 수 있어요.",
+                        fontSize = 11.sp, color = LoveUi.MutedSoft
+                    )
+                }
+            }
             Text(appText("프로필 공개 범위"), fontWeight = FontWeight.Bold)
             Text(appText("공개 대상을 직접 선택하세요. 높은 궁합 회원만 선택하면 아래에서 설정한 최소 유사도 기준을 충족하는 회원에게만 프로필을 노출하는 방식입니다."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -4500,6 +4521,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                         options.forEach { option ->
                             FilterChip(
                                 selected = profileVisibility == option,
+                                enabled = profileVisibility != "비공개" || option == "비공개",
                                 onClick = { profileVisibility = option },
                                 label = { Text(option, fontSize = 11.sp) }
                             )
