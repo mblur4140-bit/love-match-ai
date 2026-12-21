@@ -629,11 +629,23 @@ internal fun LoveTrainingTowerExperienceScreen(
                         sessionAffinity >= 2 -> "☕  🌷  ✨"
                         else -> "⭐  🌠  ⭐"
                     }
+                    val episodeSceneSky=when {
+                        sessionAffinity >= 10 -> listOf(Color(0xFF342B63),Color(0xFF51416F),Color(0xFF283D58))
+                        sessionAffinity >= 6 -> listOf(Color(0xFF315A59),Color(0xFF456B68),Color(0xFF30465A))
+                        sessionAffinity >= 2 -> listOf(Color(0xFF75506C),Color(0xFF66516F),Color(0xFF35485C))
+                        else -> listOf(Color(0xFF394B78),Color(0xFF4C5D83),Color(0xFF30465C))
+                    }
+                    val episodeSceneAtmosphere=when {
+                        sessionAffinity >= 10 -> "별빛이 머무는 약속의 밤"
+                        sessionAffinity >= 6 -> "꽃잎이 흐르는 달빛 정원"
+                        sessionAffinity >= 2 -> "노을빛 카페의 오후"
+                        else -> "반짝이는 별빛 광장의 저녁"
+                    }
                     Surface(color=Color(0xFF252B48),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
                         Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                             Text(episodeSceneTitle,color=Color(0xFFFFE5B0),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
-                            Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(listOf(Color(0xFF55466F),Color(0xFF283B56),Color(0xFF243D4A))),RoundedCornerShape(12.dp))) {
-                                Text(episodeSceneEmoji,Modifier.align(Alignment.TopCenter).padding(top=7.dp),fontSize=17.sp)
+                            Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(episodeSceneSky),RoundedCornerShape(12.dp))) {
+                                Column(Modifier.align(Alignment.TopCenter).padding(top=6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {\n                                    Text(episodeSceneEmoji,fontSize=17.sp)\n                                    Text(episodeSceneAtmosphere,color=Color(0xFFFFE9C4),fontSize=7.sp,fontWeight=FontWeight.Bold)\n                                }
                                 Row(Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=24.dp),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically) {
                                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                         Box(Modifier.size(54.dp).background(Color(0x66FFF0D5),RoundedCornerShape(27.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(27.dp))) {
