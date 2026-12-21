@@ -320,7 +320,8 @@ returns table (
     player_id uuid,
     nickname text,
     avatar_gender text,
-    avatar_style integer
+    avatar_style integer,
+    session_id uuid
 )
 language sql
 security invoker
