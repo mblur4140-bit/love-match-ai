@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import coil.compose.rememberAsyncImagePainter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -979,170 +980,67 @@ fun LoveMatchApp(initialTab: Int = 0) {
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
     val themeId = WorldThemeState.selectedId
     val motion = rememberInfiniteTransition(label = "storybook_world")
-    val drift by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(5200), RepeatMode.Reverse), label = "world_drift")
-    val shimmer by motion.animateFloat(0.25f, 0.85f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "world_shimmer")
-    ComposeCanvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        when (themeId) {
-            "celestial" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF071C69), Color(0xFF2749B9), Color(0xFF8B67C7), Color(0xFFFFC7DD))))
-                val moonCenter = Offset(w * .78f, h * .14f)
-                drawCircle(Color(0xFFFFE7B2).copy(alpha = .92f), w * .075f, moonCenter)
-                drawCircle(Color(0xFFFFF5D8).copy(alpha = .22f), w * .095f, moonCenter)
-                val stars = listOf(.06f to .08f, .18f to .19f, .31f to .07f, .48f to .16f, .61f to .06f,
-                    .92f to .09f, .86f to .28f, .11f to .39f, .72f to .37f, .35f to .48f, .95f to .52f)
+    val drift by motion.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(5200), RepeatMode.Reverse),
+        label = "world_drift"
+    )
+    val shimmer by motion.animateFloat(
+        initialValue = .25f, targetValue = .85f,
+        animationSpec = infiniteRepeatable(tween(1800), RepeatMode.Reverse),
+        label = "world_shimmer"
+    )
+    val atmosphere = when (themeId) {
+        "pixel" -> listOf(Color(0xFF11182F).copy(alpha = .30f), Color(0xFF34466D).copy(alpha = .18f))
+        "starlight" -> listOf(Color(0xFF2946A7).copy(alpha = .26f), Color(0xFFFFC7B2).copy(alpha = .16f))
+        "celestial" -> listOf(Color(0xFF172B83).copy(alpha = .28f), Color(0xFFFFC7DD).copy(alpha = .20f))
+        "moon" -> listOf(Color(0xFF202D4B).copy(alpha = .26f), Color(0xFFD2C9C0).copy(alpha = .18f))
+        "garden" -> listOf(Color(0xFF6D9C79).copy(alpha = .20f), Color(0xFFFFE8C9).copy(alpha = .20f))
+        "atelier" -> listOf(Color(0xFF526B78).copy(alpha = .22f), Color(0xFFB7C5B8).copy(alpha = .18f))
+        "afterglow" -> listOf(Color(0xFF75485D).copy(alpha = .22f), Color(0xFFE5A6A5).copy(alpha = .20f))
+        else -> listOf(Color(0xFF416B58).copy(alpha = .16f), Color(0xFFF3D9A8).copy(alpha = .18f))
+    }
+    Box(modifier = modifier) {
+        Image(
+            painter = androidx.compose.ui.res.painterResource(id = R.drawable.world_fantasy_valley),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(atmosphere)
+            )
+        )
+        ComposeCanvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val fireflies = listOf(
+                Offset(w * (.13f + drift * .025f), h * .28f),
+                Offset(w * .31f, h * (.47f - drift * .018f)),
+                Offset(w * (.69f - drift * .02f), h * .34f),
+                Offset(w * .84f, h * (.52f + drift * .02f)),
+                Offset(w * .54f, h * (.73f - drift * .015f))
+            )
+            fireflies.forEachIndexed { index, point ->
+                val alpha = shimmer * if (index % 2 == 0) .78f else .48f
+                drawCircle(Color(0xFFFFF2B8).copy(alpha = alpha * .20f), 15.dp.toPx(), point)
+                drawCircle(Color(0xFFFFE9A0).copy(alpha = alpha), 2.2.dp.toPx(), point)
+            }
+            if (themeId in listOf("pixel", "starlight", "celestial", "moon")) {
+                val stars = listOf(
+                    Offset(w * .10f, h * .12f), Offset(w * .28f, h * .20f),
+                    Offset(w * .47f, h * .09f), Offset(w * .72f, h * .16f),
+                    Offset(w * .91f, h * .11f)
+                )
                 stars.forEachIndexed { index, point ->
-                    val radius = (1.8f + (index % 3) * 1.1f) * shimmer
-                    drawCircle(Color(0xFFFFF2C8).copy(alpha = .65f + .3f * shimmer), radius,
-                        Offset(w * point.first + drift * 5f, h * point.second))
-                }
-                val castle = Path().apply {
-                    moveTo(w * .62f, h * .49f); lineTo(w * .62f, h * .28f); lineTo(w * .66f, h * .34f)
-                    lineTo(w * .66f, h * .24f); lineTo(w * .70f, h * .32f); lineTo(w * .70f, h * .20f)
-                    lineTo(w * .74f, h * .31f); lineTo(w * .79f, h * .31f); lineTo(w * .79f, h * .22f)
-                    lineTo(w * .83f, h * .32f); lineTo(w * .87f, h * .27f); lineTo(w * .87f, h * .49f); close()
-                }
-                drawPath(castle, Color(0xFFB7A8F4).copy(alpha = .62f))
-                drawCircle(Color(0xFFFFD5EC).copy(alpha = .55f), w * .018f, Offset(w * .75f, h * .43f))
-                val cloud = Path().apply {
-                    moveTo(0f, h * .68f); cubicTo(w * .20f, h * .58f, w * .35f, h * .73f, w * .53f, h * .65f)
-                    cubicTo(w * .73f, h * .57f, w * .88f, h * .69f, w, h * .61f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(cloud, Color(0xFFFFE4F5).copy(alpha = .35f))
-            }
-            "starlight" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF1648C7), Color(0xFF6C68D8), Color(0xFFFFC7B2))))
-                val stars = listOf(.08f to .10f, .21f to .18f, .36f to .08f, .52f to .22f, .69f to .09f, .84f to .17f, .94f to .06f,
-                    .14f to .37f, .42f to .34f, .75f to .39f, .90f to .31f)
-                stars.forEachIndexed { index, point ->
-                    val radius = (2.2f + (index % 3) * 1.4f) * shimmer
-                    drawCircle(Color(0xFFFFF5C9).copy(alpha = .55f + .35f * shimmer), radius,
-                        Offset(w * point.first + drift * 7f, h * point.second))
-                    if (index % 2 == 0) drawCircle(Color.White.copy(alpha = .25f), radius * 2.7f,
-                        Offset(w * point.first + drift * 7f, h * point.second))
-                }
-                val farHill = Path().apply {
-                    moveTo(0f, h * .61f); cubicTo(w * .22f, h * .44f, w * .38f, h * .57f, w * .57f, h * .47f)
-                    cubicTo(w * .76f, h * .36f, w * .88f, h * .55f, w, h * .43f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(farHill, Color(0xFF6376C6).copy(alpha = .72f))
-                val nearHill = Path().apply {
-                    moveTo(0f, h * .75f); cubicTo(w * .22f, h * .58f, w * .42f, h * .76f, w * .61f, h * .64f)
-                    cubicTo(w * .82f, h * .53f, w * .91f, h * .69f, w, h * .59f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(nearHill, Color(0xFF466D9B).copy(alpha = .72f))
-                for (i in 0..8) drawCircle(Color(0xFFFFE8A8).copy(alpha = .65f), 2.3.dp.toPx(),
-                    Offset(w * (i / 8f), h * (.82f + (i % 3) * .035f)))
-            }
-            "pixel" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF11182F), Color(0xFF202D50), Color(0xFF34466D))))
-                val block = 26.dp.toPx()
-                for (row in 0..(h / block).toInt()) {
-                    for (col in 0..(w / block).toInt()) {
-                        if ((row + col) % 3 == 0) {
-                            drawRect(Color(0xFF8EA9D8).copy(alpha = .08f),
-                                Offset(col * block, row * block), Size(block * .34f, block * .34f))
-                        }
-                    }
-                }
-                val ridge = Path().apply {
-                    moveTo(0f, h * .67f)
-                    lineTo(w * .18f, h * .48f); lineTo(w * .31f, h * .60f)
-                    lineTo(w * .52f, h * .37f); lineTo(w * .69f, h * .58f)
-                    lineTo(w * .83f, h * .45f); lineTo(w, h * .61f)
-                    lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(ridge, Color(0xFF283B61))
-                val groundY = h * .82f
-                for (col in 0..(w / block).toInt()) {
-                    val x = col * block
-                    drawRect(if (col % 2 == 0) Color(0xFF344B6B) else Color(0xFF3B5575),
-                        Offset(x, groundY), Size(block, block * 1.5f))
-                    drawRect(Color(0xFF647FA0).copy(alpha = .65f), Offset(x, groundY), Size(block, 2.dp.toPx()))
-                }
-                val stars = listOf(Offset(w*.12f,h*.17f), Offset(w*.31f,h*.29f), Offset(w*.54f,h*.13f), Offset(w*.78f,h*.22f), Offset(w*.91f,h*.11f))
-                stars.forEachIndexed { index, point ->
-                    val pulse = shimmer * if (index % 2 == 0) 1f else .65f
-                    drawRect(Color(0xFFFFD47A).copy(alpha = pulse), point, Size((3 + index % 2).dp.toPx(), (3 + index % 2).dp.toPx()))
-                }
-                drawRect(Color(0xFF69D7CB).copy(alpha = .8f), Offset(w*.08f,h*.72f), Size(5.dp.toPx(),5.dp.toPx()))
-                drawRect(Color(0xFFFFA5C3).copy(alpha = .8f), Offset(w*.88f,h*.76f), Size(5.dp.toPx(),5.dp.toPx()))
-            }
-            "garden" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D8D0), Color(0xFFE5E9C9), Color(0xFFFFE8C9), Color(0xFFFFF0DB))))
-                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF8D9).copy(alpha = .9f), Color.Transparent)), radius = w * .34f, center = Offset(w * .78f, h * .20f))
-                val distant = Path().apply {
-                    moveTo(0f, h * .50f); cubicTo(w * .22f, h * .34f, w * .40f, h * .44f, w * .56f, h * .48f)
-                    cubicTo(w * .76f, h * .37f, w * .88f, h * .40f, w, h * .48f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(distant, Color(0xFF9CB99A).copy(alpha = .55f))
-                val meadow = Path().apply {
-                    moveTo(0f, h * .66f); cubicTo(w * .24f, h * .50f, w * .43f, h * .63f, w * .58f, h * .59f)
-                    cubicTo(w * .76f, h * .50f, w * .90f, h * .57f, w, h * .62f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(meadow, Color(0xFF8DA77B).copy(alpha = .66f))
-                val flowers = listOf(Offset(w*.12f,h*.76f),Offset(w*.25f,h*.68f),Offset(w*.43f,h*.83f),Offset(w*.67f,h*.72f),Offset(w*.86f,h*.78f))
-                flowers.forEachIndexed { index, p ->
-                    val sway = drift * 5f * if (index % 2 == 0) 1f else -1f
-                    drawLine(Color(0xFF64845F), Offset(p.x,p.y+12.dp.toPx()), Offset(p.x+sway,p.y-10.dp.toPx()), 2.dp.toPx())
-                    drawCircle(if(index%2==0) Color(0xFFFFF3D6) else Color(0xFFF2B9B0), 4.dp.toPx(), Offset(p.x+sway,p.y-13.dp.toPx()))
-                    drawCircle(Color(0xFFE6C879), 1.5.dp.toPx(), Offset(p.x+sway,p.y-13.dp.toPx()))
-                }
-            }
-            "moon" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF202D4B), Color(0xFF465875), Color(0xFF8996A7), Color(0xFFD2C9C0))))
-                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFE8E8F5).copy(alpha=.32f), Color.Transparent)), radius=w*.25f, center=Offset(w*.76f,h*.20f))
-                drawCircle(Color(0xFFF1EBD9), w*.065f, Offset(w*.76f,h*.20f))
-                val ridge = Path().apply {
-                    moveTo(0f,h*.56f); cubicTo(w*.18f,h*.38f,w*.34f,h*.48f,w*.50f,h*.55f)
-                    cubicTo(w*.68f,h*.39f,w*.83f,h*.43f,w,h*.54f); lineTo(w,h);lineTo(0f,h);close()
-                }
-                drawPath(ridge,Color(0xFF394C66).copy(alpha=.88f))
-                val lake = Path().apply {
-                    moveTo(w*.30f,h*.64f); cubicTo(w*.48f,h*.59f,w*.67f,h*.61f,w,h*.64f)
-                    lineTo(w,h);lineTo(w*.18f,h);close()
-                }
-                drawPath(lake,Brush.verticalGradient(listOf(Color(0xFF8799AE),Color(0xFF354B68))))
-                drawLine(Color(0xFFD8D9E6).copy(alpha=.55f),Offset(w*.55f,h*.70f),Offset(w*.95f,h*.70f),1.dp.toPx())
-                val stars=listOf(Offset(w*.13f,h*.16f),Offset(w*.31f,h*.25f),Offset(w*.48f,h*.12f),Offset(w*.91f,h*.31f),Offset(w*.62f,h*.35f),Offset(w*.22f,h*.40f))
-                stars.forEachIndexed { index,p ->
-                    val alpha=shimmer*if(index%2==0).9f else .55f
-                    drawCircle(Color(0xFFFFF1D1).copy(alpha=alpha),if(index%3==0)2.dp.toPx() else 1.3.dp.toPx(),p)
-                }
-            }
-            else -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D9DF), Color(0xFFDDE8D0), Color(0xFFF4E5C8), Color(0xFFF8EBD5))))
-                val farHill = Path().apply {
-                    moveTo(0f, h * .48f); cubicTo(w * .18f, h * .30f, w * .34f, h * .39f, w * .49f, h * .47f)
-                    cubicTo(w * .68f, h * .32f, w * .82f, h * .35f, w, h * .46f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(farHill, Color(0xFF9CBDA0).copy(alpha = .55f))
-                val nearHill = Path().apply {
-                    moveTo(0f, h * .64f); cubicTo(w * .22f, h * .49f, w * .38f, h * .61f, w * .56f, h * .58f)
-                    cubicTo(w * .76f, h * .48f, w * .88f, h * .55f, w, h * .62f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(nearHill, Color(0xFF6F9876).copy(alpha = .62f))
-                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF5C8).copy(alpha = .72f), Color.Transparent)), radius = w * .30f, center = Offset(w * .78f, h * .22f))
-                val treeSpots = listOf(Triple(w * .02f, h * .55f, w * .15f), Triple(w * .98f, h * .53f, w * .17f), Triple(w * .12f, h * .70f, w * .11f), Triple(w * .90f, h * .72f, w * .12f))
-                treeSpots.forEach { tree ->
-                    val x=tree.first; val y=tree.second; val r=tree.third
-                    drawRoundRect(Color(0xFF80694C).copy(alpha=.62f),Offset(x-r*.10f,y),androidx.compose.ui.geometry.Size(r*.20f,h*.34f),CornerRadius(r*.08f))
-                    drawCircle(Color(0xFF527B5D).copy(alpha=.78f),r,Offset(x,y-r*.12f))
-                    drawCircle(Color(0xFF789B6D).copy(alpha=.78f),r*.72f,Offset(x+r*.42f,y-r*.48f))
-                    drawCircle(Color(0xFF91AD7B).copy(alpha=.62f),r*.56f,Offset(x-r*.38f,y-r*.50f))
-                }
-                val lights=listOf(Offset(w*.18f,h*(.22f+drift*.035f)),Offset(w*.31f,h*(.43f-drift*.025f)),Offset(w*.70f,h*(.29f+drift*.03f)),Offset(w*.84f,h*(.42f-drift*.02f)),Offset(w*.55f,h*(.72f+drift*.02f)))
-                lights.forEachIndexed { index,p ->
-                    val alpha=shimmer*if(index%2==0).8f else .55f
-                    drawCircle(Color(0xFFFFF2B8).copy(alpha=alpha*.22f),13.dp.toPx(),p)
-                    drawCircle(Color(0xFFFFE9A0).copy(alpha=alpha),2.2.dp.toPx(),p)
+                    val radius = (1.4f + (index % 3) * .8f) * shimmer
+                    drawCircle(Color(0xFFFFF4D1).copy(alpha = .72f), radius, point)
                 }
             }
         }
     }
 }
-
 
 @Composable
 private fun PixelGameTile(
