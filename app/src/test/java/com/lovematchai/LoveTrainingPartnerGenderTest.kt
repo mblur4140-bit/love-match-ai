@@ -105,6 +105,12 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(6,loveTrainingChatQuestIds.size)
         assertEquals(0,loveTrainingTalkQuestIds.intersect(loveTrainingChatQuestIds).size)
         assertEquals(0,loveTrainingStoryQuestIds.intersect(loveTrainingChatQuestIds).size)
+        assertEquals(0,loveTrainingTalkQuestIds.intersect(loveTrainingStoryQuestIds).size)
+        val allIds=loveTrainingTalkQuestIds+loveTrainingChatQuestIds+loveTrainingStoryQuestIds
+        assertEquals(18,allIds.size)
+        allIds.forEach { id ->
+            assertEquals(true,RelationshipQuestBook.allQuests.any { it.id==id && it.realm=="romantic" })
+        }
     }
 
     @Test fun allDedicatedLoveTalkScenariosSupportUncertaintyAndHaveDistinctTitles() {
