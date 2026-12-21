@@ -739,10 +739,28 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     containerColor = Cream,
                     bottomBar = {
                         Surface(
-                            color = if (WorldThemeState.selectedId == "forest") Color(0xFF1B302B) else MaterialTheme.colorScheme.surface,
+                            color = when (WorldThemeState.selectedId) {
+                                "pixel" -> Color(0xFF11182F)
+                                "starlight" -> Color(0xFF1D2A60)
+                                "celestial" -> Color(0xFF1A2462)
+                                "moon" -> Color(0xFF232F45)
+                                "garden" -> Color(0xFF45503F)
+                                "atelier" -> Color(0xFF2D4147)
+                                "afterglow" -> Color(0xFF4B303F)
+                                else -> Color(0xFF1B302B)
+                            },
                             tonalElevation = 8.dp,
                             shadowElevation = 12.dp,
-                            border = if (WorldThemeState.selectedId == "forest") BorderStroke(1.dp, Color(0xFFB9955B)) else null
+                            border = BorderStroke(1.dp, when (WorldThemeState.selectedId) {
+                                "pixel" -> Color(0xFFFFC56B)
+                                "starlight" -> Color(0xFFB8D0FF)
+                                "celestial" -> Color(0xFFFFD889)
+                                "moon" -> Color(0xFFD8D9E6)
+                                "garden" -> Color(0xFFFFD6C9)
+                                "atelier" -> Color(0xFFE4C59C)
+                                "afterglow" -> Color(0xFFFFC2C8)
+                                else -> Color(0xFFB9955B)
+                            })
                         ) {
                             Row(
                                 Modifier.fillMaxWidth()
@@ -770,9 +788,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         Modifier.width(62.dp)
                                             .clip(RoundedCornerShape(15.dp))
                                             .background(
-                                                if (WorldThemeState.selectedId == "forest") {
-                                                    if (selected) Color(0xFF405C49) else Color.Transparent
-                                                } else if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                                                if (selected) when (WorldThemeState.selectedId) {
+                                                    "pixel" -> Color(0xFF3A496D)
+                                                    "starlight" -> Color(0xFF3C4F9B)
+                                                    "celestial" -> Color(0xFF4852A0)
+                                                    "moon" -> Color(0xFF4B607A)
+                                                    "garden" -> Color(0xFF687D5C)
+                                                    "atelier" -> Color(0xFF526D70)
+                                                    "afterglow" -> Color(0xFF805365)
+                                                    else -> Color(0xFF405C49)
+                                                } else Color.Transparent
                                             )
                                             .clickable { playGameSound(); selectedTab = tab }
                                             .padding(vertical = 5.dp),
@@ -782,20 +807,34 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         Box(
                                             Modifier.size(30.dp)
                                                 .background(
-                                                    if (WorldThemeState.selectedId == "forest") {
-                                                        if (selected) Color(0xFFC69B5D) else Color(0xFF355047)
-                                                    } else if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                                    if (selected) when (WorldThemeState.selectedId) {
+                                                        "pixel" -> Color(0xFFFFC56B)
+                                                        "starlight" -> Color(0xFFB8D0FF)
+                                                        "celestial" -> Color(0xFFFFD889)
+                                                        "moon" -> Color(0xFFD8D9E6)
+                                                        "garden" -> Color(0xFFFFD6C9)
+                                                        "atelier" -> Color(0xFFE4C59C)
+                                                        "afterglow" -> Color(0xFFFFC2C8)
+                                                        else -> Color(0xFFC69B5D)
+                                                    } else Color(0xFF354B4A),
                                                     RoundedCornerShape(11.dp)
                                                 ),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(symbol, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                            Text(symbol, color = if (selected) Color(0xFF20283B) else Color(0xFFE3EAF0), fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Text(
                                             appText(label),
-                                            color = if (WorldThemeState.selectedId == "forest") {
-                                                if (selected) Color(0xFFFFE4B0) else Color(0xFFB7C7B8)
-                                            } else if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = if (selected) when (WorldThemeState.selectedId) {
+                                                "pixel" -> Color(0xFFFFDFA0)
+                                                "starlight" -> Color(0xFFD7E3FF)
+                                                "celestial" -> Color(0xFFFFE8B5)
+                                                "moon" -> Color(0xFFE7E9F3)
+                                                "garden" -> Color(0xFFFFE3D8)
+                                                "atelier" -> Color(0xFFF0D9B7)
+                                                "afterglow" -> Color(0xFFFFDDE0)
+                                                else -> Color(0xFFFFE4B0)
+                                            } else Color(0xFFB7C7C8),
                                             fontSize = 9.sp,
                                             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                             maxLines = 1
