@@ -115,6 +115,9 @@ Never describe planned work as completed work.
 - Changed shared storybook backdrops to a clean Theme 1 surface and restyled the integrated profile overview and supporting profile cards with the signature palette.
 - Confirmed the bundled `world_theme1_game_background.jpg` resource exists and is referenced by the new home hero.
 
+- Corrected Theme1ProfileMetric so caller-supplied layout modifiers (including equal-width row sizing) are actually applied.
+- Updated the CORE DNA assessment backdrop to use the Theme 1 canvas directly instead of the legacy translucent cream overlay; other themes retain their prior backdrop.
+
 ### Still pending
 - Restyle the existing feature destinations individually; current feature screens are routed unchanged and have not all received the Theme 1 visual treatment.
 - Verify all small-screen, accessibility, loading, empty, and error states.
