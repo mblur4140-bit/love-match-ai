@@ -121,6 +121,15 @@ class LoveTrainingPartnerGenderTest {
         }
     }
 
+    @Test fun everyLoveTrainingStoryScenarioHasChapterMetadata() {
+        listOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08").forEach { id ->
+            val quest=RelationshipQuestBook.allQuests.single { it.id==id && it.realm=="romantic" }
+            assertEquals(true,quest.chapter.isNotBlank())
+            assertEquals(true,quest.chapterOrder>0)
+            assertEquals(true,quest.difficulty in 1..3)
+        }
+    }
+
     @Test fun genderMatchingIsCaseInsensitive() {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
