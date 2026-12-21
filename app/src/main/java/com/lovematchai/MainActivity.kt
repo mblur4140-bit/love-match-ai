@@ -2650,19 +2650,25 @@ private fun CompatibilityScreen(
                                     color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
                             }
                             else -> {
-                                Text("두 사람의 성향 유사도", color = LoveUi.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("${selectedPairCompatibility.alignmentIndex}",
-                                        color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 38.sp)
-                                    Text(" / 100", color = LoveUi.Muted, fontSize = 13.sp)
+                                if (selectedPairCompatibility.strongestAlignment.isEmpty() &&
+                                    selectedPairCompatibility.areasToDiscuss.isEmpty()) {
+                                    Text("아직 두 사람이 함께 직접 답한 세부 응답이 충분하지 않아 유사도 점수를 산출하지 않았어요.",
+                                        color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
+                                } else {
+                                    Text("두 사람의 성향 유사도", color = LoveUi.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Text("${selectedPairCompatibility.alignmentIndex}",
+                                            color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 38.sp)
+                                        Text(" / 100", color = LoveUi.Muted, fontSize = 13.sp)
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { selectedPairCompatibility.alignmentIndex / 100f },
+                                        modifier = Modifier.fillMaxWidth().height(8.dp),
+                                        color = Rose,
+                                        trackColor = Color(0xFFF5EAF0)
+                                    )
                                 }
-                                LinearProgressIndicator(
-                                    progress = { selectedPairCompatibility.alignmentIndex / 100f },
-                                    modifier = Modifier.fillMaxWidth().height(8.dp),
-                                    color = Rose,
-                                    trackColor = Color(0xFFF5EAF0)
-                                )
                                 Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
                                 Surface(color = Color(0xFFF8F3FA), shape = RoundedCornerShape(14.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -3359,12 +3365,17 @@ private fun CompatibilityScreen(
                                 }
                             }
                             contextCompatibility?.let { report ->
-                                Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(
-                                    appText(if (report.context == RelationshipContext.ROMANTIC) "두 사람의 별자리 조율 지수" else "관계 성향 조율 지수 · ${report.context.label}"),
-                                    color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp
-                                )
-                                LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
+                                if (report.strongestAlignment.isEmpty() && report.areasToDiscuss.isEmpty()) {
+                                    Text(appText("아직 두 사람이 함께 직접 답한 세부 응답이 충분하지 않아 조율 지수를 산출하지 않았어요."),
+                                        color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
+                                } else {
+                                    Text(appText("${report.alignmentIndex}점"), color = Ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(
+                                        appText("두 사람의 관계 성향 조율 지수 · ${report.context.label}"),
+                                        color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp
+                                    )
+                                    LinearProgressIndicator(progress = { report.alignmentIndex / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Color(0xFF9B82C5))
+                                }
                                 Text(appText("응답 범위 ${report.observedCoveragePercent}% · ${report.confidenceLabel}"), color = LoveUi.MutedStrong, fontSize = 14.sp)
                                 Text(appText(report.summary), color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
                                 Text(appText("비슷한 경향"), color = Ink, fontWeight = FontWeight.Bold)
