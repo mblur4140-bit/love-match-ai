@@ -184,6 +184,12 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         Column(Modifier.weight(1f)) {
                             Text(title,color=if(opened)Color(0xFFFFE5B5) else Color(0xFFADB9C0),fontSize=10.sp,fontWeight=FontWeight.Bold)
                             Text("호감도 " + required + " 달성 · " + if(opened) "해금 완료" else "현재 " + progress.romanceAffinity + "/" + required,color=Color(0xFFD5E0E8),fontSize=9.sp)
+                            if(opened) Text(when(required) {
+                                20 -> "두 사람은 서로의 작은 취향을 기억하기로 약속했어요."
+                                40 -> "둘만 아는 아지트가 생겼어요. 다음 만남이 기다려집니다."
+                                60 -> "별빛 아래 진심을 나누며 한층 가까워졌어요."
+                                else -> "함께한 시간을 돌아보며 특별한 기념일을 만들었어요."
+                            },color=Color(0xFFFFE5B5),fontSize=9.sp,lineHeight=14.sp)
                         }
                         if(opened) Text("+30 XP 획득",color=Color(0xFFBFE3C0),fontSize=9.sp,fontWeight=FontWeight.Bold)
                     }
