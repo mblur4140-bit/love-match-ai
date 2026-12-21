@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collect
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -809,6 +810,18 @@ private fun HomeScreen(
     onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean,
     seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit
 ) {
+    val context = LocalContext.current
+    var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
+    LaunchedEffect(Unit) {
+        context.profileDataStore.data.collect { prefs ->
+            sharedAppearance = SharedCharacterAppearance(
+                avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
+                avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
+                photoUri = prefs[ProfilePhotoUriKey],
+                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+            )
+        }
+    }
     var attendanceMessage by remember { mutableStateOf("오늘의 출석 보물이 기다리고 있어요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     var attendanceRewardOpened by rememberSaveable { mutableStateOf(false) }
@@ -832,7 +845,16 @@ private fun HomeScreen(
                     color=Color(0xFFFFF3D4), fontSize=22.sp, fontWeight=FontWeight.Black)
                 Text("나를 발견하고, 소중한 사람을 이해하는 여정", color=Color(0xFFE4EEDB), fontSize=12.sp)
                 Box(Modifier.padding(top=4.dp).size(112.dp).background(Brush.radialGradient(listOf(Color(0xFFFFE6A7).copy(alpha=.34f), Color(0xFF537A5B).copy(alpha=.3f), Color.Transparent)), androidx.compose.foundation.shape.CircleShape), contentAlignment=Alignment.Center) {
-                    Box(Modifier.size(88.dp).background(Color(0xFF355A45).copy(alpha=.75f), RoundedCornerShape(28.dp)).border(1.dp, Color(0xFFFFE6A7).copy(alpha=.75f), RoundedCornerShape(28.dp)), contentAlignment=Alignment.Center) { IllustratedCharacter(false) }
+                    Box(Modifier.size(88.dp).background(Color(0xFF355A45).copy(alpha=.75f), RoundedCornerShape(28.dp)).border(1.dp, Color(0xFFFFE6A7).copy(alpha=.75f), RoundedCornerShape(28.dp)), contentAlignment=Alignment.Center) {
+                        SharedCharacterAvatar(
+                            avatarGender = sharedAppearance.avatarGender,
+                            avatarStyle = sharedAppearance.avatarStyle,
+                            photoUri = sharedAppearance.photoUri,
+                            equippedAppearance = sharedAppearance.equippedAppearance,
+                            modifier = Modifier.fillMaxSize().padding(5.dp),
+                            fontSize = 48.sp
+                        )
+                    }
                 }
                 Text("✧  마음의 모험을 시작해 볼까요?  ✧", color=Color(0xFFFFE8B5), fontSize=11.sp, fontWeight=FontWeight.Bold)
             }
