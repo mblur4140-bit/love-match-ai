@@ -2487,14 +2487,18 @@ private fun ReportInventoryScreen(
                     TextButton(onClick = {
                         val reward = pendingAppearance ?: return@TextButton
                         val updated = claimedAppearances + reward.second
+                        val slot = appearanceSlot(reward.second)
                         titleScope.launch {
                             runCatching {
                                 context.profileDataStore.edit { prefs ->
                                     prefs[ClaimedAppearanceKey] = updated.joinToString("|")
-                                    prefs[EquippedAppearanceKey] = reward.second
+                                    prefs[appearanceSlotKey(slot)] = reward.second
+                                    if (slot == "accessory") prefs[EquippedAppearanceKey] = reward.second
                                 }
                             }.onSuccess {
                                 claimedAppearances = updated
+                                equippedSlots = equippedSlots + (slot to reward.second)
+                                if (slot == "accessory") equippedAppearance = reward.second
                                 celebrationAppearance = reward.second
                             }
                         }
