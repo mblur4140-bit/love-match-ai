@@ -653,7 +653,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(episodeSceneSky),RoundedCornerShape(12.dp))) {
                                 Column(Modifier.align(Alignment.TopCenter).padding(top=6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {
                                     Text(episodeSceneEmoji,fontSize=17.sp)
-                                    Text(episodeSceneAtmosphere,color=Color(0xFFFFE9C4),fontSize=7.sp,fontWeight=FontWeight.Bold)\n                                }
+                                    Text(episodeSceneAtmosphere,color=Color(0xFFFFE9C4),fontSize=7.sp,fontWeight=FontWeight.Bold)
+                                }
                                 Row(Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=24.dp),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically) {
                                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                         Box(Modifier.size(54.dp).background(Color(0x66FFF0D5),RoundedCornerShape(27.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(27.dp))) {
