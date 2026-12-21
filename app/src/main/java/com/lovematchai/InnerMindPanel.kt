@@ -297,7 +297,7 @@ fun InnerMindPanel(
             }
             Text(
                 "이 탐색은 자기성찰을 돕는 참고자료이며 정신질환·트라우마·무의식 진단이 아닙니다. CORE DNA와 NBTI 점수에는 합산하지 않습니다.",
-                color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 16.sp
+                color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 16.sp
             )
         }
     }
