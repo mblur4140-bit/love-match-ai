@@ -63,6 +63,7 @@ internal object LoveUi {
     val Lavender get() = palette.secondary.copy(alpha = .14f)
     val LavenderInk get() = palette.secondaryInk
     val LavenderAccent get() = palette.secondary
+    val SecondaryText get() = palette.secondaryInk
     val Ink get() = palette.ink
     val Muted get() = palette.muted
     val MutedSoft get() = palette.muted
