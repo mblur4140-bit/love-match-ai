@@ -143,7 +143,7 @@ private val CharacterAttributeTitleRewards = listOf(
     Triple("insight", 10, "통찰의 안내자"),
     Triple("insight", 50, "관계의 지혜로운 별")
 )
-private val CharacterAppearanceRewards = listOf(
+internal val CharacterAppearanceRewards = listOf(
     Triple(10, "별빛 머리장식", "✨"),
     Triple(25, "숲의 꽃관", "🌸"),
     Triple(40, "달빛 오라", "🌙"),
