@@ -265,3 +265,44 @@ private fun Theme1QuickAction(
         Text(title, color = Theme1Palette.Ink, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }
 }
+
+
+@Composable
+internal fun Theme1RomanceGardenScreen(
+    modifier: Modifier = Modifier,
+    onDiscover: () -> Unit,
+    onCompatibility: () -> Unit,
+    onRomanceScenario: () -> Unit,
+    onBack: () -> Unit
+) {
+    LazyColumn(
+        modifier.fillMaxSize().background(Theme1Palette.Canvas),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = Theme1Spacing.lg, vertical = Theme1Spacing.lg
+        ),
+        verticalArrangement = Arrangement.spacedBy(Theme1Spacing.lg)
+    ) {
+        item {
+            TextButton(onClick = onBack) {
+                Text("‹ 홈으로", color = Theme1Palette.Primary, fontWeight = FontWeight.Bold)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("ROMANCE GARDEN", color = Theme1Palette.Primary, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Text("관계를 이어가는 공간", color = Theme1Palette.Ink, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                Text("새로운 인연을 발견하고 서로를 더 깊이 이해해 보세요.", color = Theme1Palette.InkMuted, fontSize = 13.sp)
+            }
+        }
+        item {
+            Theme1SectionHeading("기존 관계 기능")
+        }
+        item {
+            Theme1FeatureTile("회원 탐색", "새로운 사람과 관계 연결", Icons.Outlined.Explore, Modifier.fillMaxWidth(), onDiscover)
+        }
+        item {
+            Theme1FeatureTile("관계 궁합", "성향과 관계의 조화 알아보기", Icons.Outlined.FavoriteBorder, Modifier.fillMaxWidth(), onCompatibility)
+        }
+        item {
+            Theme1FeatureTile("연애 상황극", "기존 상황별 대화 경험 이어가기", Icons.Outlined.AutoAwesome, Modifier.fillMaxWidth(), onRomanceScenario)
+        }
+    }
+}
