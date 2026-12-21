@@ -96,7 +96,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                             else {
                                 val now=System.currentTimeMillis()
                                 val date=SimpleDateFormat("yyyy.MM.dd HH:mm",Locale.KOREA).format(Date(now))
-                                val entry=RomanceJournalEntry(now.toString(),date,mood,title.trim().ifBlank { "mood + "의 기록"" },body.trim())
+                                val entry=RomanceJournalEntry(now.toString(),date,mood,title.trim().ifBlank { mood + "의 기록" },body.trim())
                                 entries=(listOf(entry)+entries).take(200)
                                 RomanceJournalStore.save(context,accessToken,entries)
                                 title="";body="";mood="설렘";message="소중한 기록을 이 기기에 저장했어요."
