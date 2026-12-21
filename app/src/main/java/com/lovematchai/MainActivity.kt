@@ -3851,6 +3851,9 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var equippedAppearance by rememberSaveable { mutableStateOf("") }
     var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var profileMemoryBadgeIcon by remember { mutableStateOf("") }
+    var profileMemoryBadgeName by remember { mutableStateOf("") }
+    var profileEquippedTitle by remember { mutableStateOf("") }
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
@@ -3867,6 +3870,9 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
             equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+            profileMemoryBadgeIcon = prefs[RomanceMemoryBadgeIconKey].orEmpty()
+            profileMemoryBadgeName = prefs[RomanceMemoryBadgeNameKey].orEmpty()
+            profileEquippedTitle = characterTitleStorageKeys(connection.accessToken)?.let { prefs[it.second] }.orEmpty()
             equippedSlots = mapOf(
                 "outfit" to prefs[EquippedOutfitKey].orEmpty(),
                 "hair" to prefs[EquippedHairKey].orEmpty(),
@@ -4118,6 +4124,55 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 Text(appText("${avatarOptions.size} character styles available"),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     color = LoveUi.MutedStrong, fontSize = 13.sp)
+            }
+            val profileBadgeTier = when (profileMemoryBadgeName) {
+                "첫 설렘" -> 1
+                "추억 수집가" -> 2
+                "마음 기록가" -> 3
+                "사랑 이야기 작가" -> 4
+                "추억 앨범 마스터" -> 5
+                else -> 0
+            }
+            val profileBadgeColor = when (profileBadgeTier) {
+                1 -> Color(0xFF9BCB9E)
+                2 -> Color(0xFF91C9D8)
+                3 -> Color(0xFFE7A8C8)
+                4 -> Color(0xFFE7A96F)
+                5 -> Color(0xFFFFD66F)
+                else -> Color(0xFFE8D9E8)
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FC)),
+                border = BorderStroke(1.dp, profileBadgeColor.copy(alpha = 0.9f))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        Modifier.size(48.dp)
+                            .background(profileBadgeColor.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
+                            .border(1.5.dp, profileBadgeColor, RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(profileMemoryBadgeIcon.ifBlank { "🌱" }, fontSize = 25.sp)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("나의 모험 성장 기록", color = Color(0xFF76536D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            profileMemoryBadgeName.ifBlank { "첫 추억을 기다리는 중" },
+                            color = Color(0xFF443449), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            if (profileEquippedTitle.isNotBlank()) "장착 칭호 · $profileEquippedTitle" else "칭호 도감에서 마음에 드는 칭호를 장착해 보세요.",
+                            color = Color(0xFF806D83), fontSize = 10.sp, maxLines = 2
+                        )
+                    }
+                    Text(if (profileBadgeTier > 0) "T$profileBadgeTier" else "NEW", color = Color(0xFF76536D), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                }
             }
             Text(appText("나의 자기소개"), fontWeight = FontWeight.Bold)
             OutlinedTextField(
