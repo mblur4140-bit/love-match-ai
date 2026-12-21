@@ -28,6 +28,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     var activeId by rememberSaveable { mutableStateOf("") }
     var answer by rememberSaveable { mutableIntStateOf(-1) }
     var followUpAnswer by rememberSaveable { mutableIntStateOf(-1) }
+    var selectedEpisode by rememberSaveable { mutableIntStateOf(-1) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var sharedAppearance by remember(accessToken) { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(accessToken) {
@@ -49,6 +50,12 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     LaunchedEffect(accessToken) { while(true) { delay(30_000L); progress=CharacterQuestProgressStore.load(context,accessToken) } }
     var rewardNotice by rememberSaveable { mutableStateOf<String?>(null) }
     val tabs=if(initialRealm=="romantic") listOf("romantic" to "연인의 성") else listOf("all" to "모든 세계","romantic" to "연인의 성","friendship" to "우정의 숲","workplace" to "일의 탑","family" to "가족의 정원")
+    val romanceEpisodes = listOf(
+        Triple("EPISODE 1 · 설레는 첫 만남","첫인사와 서로 알아가기", listOf("rom_09","rom_10")),
+        Triple("EPISODE 2 · 두근두근 첫 데이트","함께 정하는 약속과 작은 배려", listOf("rom_11","rom_12")),
+        Triple("EPISODE 3 · 우리만의 기념일","기대와 마음을 나누는 시간", listOf("rom_13","rom_14")),
+        Triple("EPISODE 4 · 갈등을 넘어 화해로","상처를 돌보고 신뢰를 다시 쌓기", listOf("rom_15","rom_16"))
+    )
     val allQuests=remember { RelationshipQuestBook.allQuests }
     val q=allQuests.firstOrNull{it.id==activeId}
     if(rewardNotice!=null) AlertDialog(
@@ -102,7 +109,39 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF2B3F51)),border=BorderStroke(1.dp,Color(0xFFB99B70)),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY ADVENTURE" else "RELATIONSHIP ADVENTURE",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=Color(0xFFD5E0E8),fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 반복 플레이 XP 중복 없음",color=Color(0xFFFFE5B5),fontSize=10.sp)}}
             if(progress.hp==0) Text("생명력이 모두 소진됐어요. 30분마다 HP가 자동 회복되니 잠시 기다려 주세요.",color=Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
-        item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1},label={Text(label,fontSize=10.sp)})}}}
+        item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1;selectedEpisode=-1},label={Text(label,fontSize=10.sp)})}}}
+        if(initialRealm=="romantic" && realm=="romantic" && activeId.isBlank()) item {
+            Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                Text("💗 LOVE STORY · 시즌 1",color=Color(0xFFFFD99C),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                Text("이야기를 완료하면 다음 에피소드가 열려요.",color=Color(0xFFD5E0E8),fontSize=11.sp)
+                romanceEpisodes.forEachIndexed { index, episode ->
+                    val doneCount=episode.third.count { it in progress.completedQuestIds }
+                    val unlocked=index==0 || romanceEpisodes[index-1].third.all { it in progress.completedQuestIds }
+                    Surface(
+                        Modifier.fillMaxWidth().clickable(enabled=unlocked) { selectedEpisode=index },
+                        color=if(selectedEpisode==index)Color(0xFF66516D) else Color(0xFF2B3F51),
+                        shape=RoundedCornerShape(15.dp),
+                        border=BorderStroke(1.dp,if(!unlocked)Color(0xFF66727A) else if(selectedEpisode==index)Color(0xFFFFD99C) else Color(0xFF9C8298))
+                    ) {
+                        Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Text(if(!unlocked)"🔒" else if(doneCount==2)"🏆" else "🌸",fontSize=17.sp)
+                                Spacer(Modifier.width(8.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(episode.first,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text(episode.second,color=Color(0xFFD5E0E8),fontSize=10.sp)
+                                }
+                                Text(if(!unlocked)"잠김" else "$doneCount/2",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            }
+                            if(unlocked) {
+                                LinearProgressIndicator(progress={doneCount/2f},modifier=Modifier.fillMaxWidth().height(4.dp),color=Color(0xFFFFD16D),trackColor=Color(0xFF526575))
+                                if(selectedEpisode==index) Text("선택한 에피소드 · 아래 이야기에서 모험을 시작하세요.",color=Color(0xFFFFE5B5),fontSize=9.sp)
+                            } else Text("이전 에피소드를 모두 완료하면 열립니다.",color=Color(0xFFADB9C0),fontSize=9.sp)
+                        }
+                    }
+                }
+            }
+        }
         if(q!=null)item {
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF354C5C)),border=BorderStroke(1.dp,Color(0xFFFFD99C)),shape=RoundedCornerShape(20.dp)){Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${q.label} · ${q.title}",color=Color(0xFFFFE5B5),fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Text("CHAPTER ${q.chapterOrder} · ${q.chapter}   ${"★".repeat(q.difficulty)}",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Bold);Text(q.scene,color=Color.White,fontSize=14.sp)
                 val alreadyDone=q.id in progress.completedQuestIds
@@ -161,7 +200,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                 Text("모든 상황에 정답 하나가 있는 것은 아니에요. 맥락·안전·동의가 중요합니다. ‘잘 모르겠어요’는 HP를 잃지 않아요.",color=Color(0xFFBFCFD8),fontSize=10.sp)
                 TextButton(onClick={activeId="";answer=-1;followUpAnswer=-1}){Text("퀘스트 목록으로",color=Color(0xFFFFE4B0))}
             }}
-        } else items(allQuests.filter{realm=="all"||it.realm==realm}){quest->
+        } else items(allQuests.filter{quest -> (realm=="all"||quest.realm==realm) && (initialRealm!="romantic" || realm!="romantic" || selectedEpisode<0 || quest.id in romanceEpisodes[selectedEpisode].third)}){quest->
             val done=quest.id in progress.completedQuestIds
             Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=progress.selectedAnswers[quest.id] ?: -1},color=Color(0xFF2B3F51),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)Color(0xFF8BBF8D)else Color(0xFFB99B70))){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("${quest.label} · ${quest.title}",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("${quest.chapter} · 난이도 ${quest.difficulty}/3 · ${quest.attributeLabel}",color=Color(0xFFD4E2D7),fontSize=10.sp);Text("${if (done) "완료" else "새 이야기"} · CHAPTER ${quest.chapterOrder}",color=Color(0xFFFFD99C),fontSize=9.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=Color(0xFFFFD99C),fontSize=11.sp)}}
         }
