@@ -880,6 +880,7 @@ private fun HomeScreen(
     seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit
 ) {
     val context = LocalContext.current
+    val visual = WorldVisuals.palette
     var selectedWorldPlace by remember { mutableStateOf<String?>(null) }
     var playerX by remember { mutableFloatStateOf(0f) }
     var playerY by remember { mutableFloatStateOf(0f) }
@@ -1020,44 +1021,44 @@ private fun HomeScreen(
         ComposeCanvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF182F42), Color(0xFF496B68), Color(0xFF9A9A78), Color(0xFF344B3C))))
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE7B0).copy(alpha=.78f), Color.Transparent)), w*.20f, Offset(w*.78f,h*.24f))
+            drawRect(Brush.verticalGradient(listOf(visual.skyTop, visual.skyMid, visual.horizon, visual.nearLand)))
+            drawCircle(Brush.radialGradient(listOf(visual.glowA.copy(alpha=.78f), Color.Transparent)), w*.20f, Offset(w*.78f,h*.24f))
             val far = Path().apply {
                 moveTo(0f,h*.48f); cubicTo(w*.16f,h*.24f,w*.30f,h*.36f,w*.45f,h*.43f)
                 cubicTo(w*.63f,h*.20f,w*.78f,h*.31f,w,h*.43f); lineTo(w,h); lineTo(0f,h); close()
             }
-            drawPath(far,Color(0xFF405C57))
+            drawPath(far,visual.farLand)
             val near = Path().apply {
                 moveTo(0f,h*.63f); cubicTo(w*.18f,h*.48f,w*.33f,h*.58f,w*.48f,h*.62f)
                 cubicTo(w*.67f,h*.48f,w*.83f,h*.55f,w,h*.61f); lineTo(w,h); lineTo(0f,h); close()
             }
-            drawPath(near,Color(0xFF294A3C))
+            drawPath(near,visual.nearLand)
             // Winding trail leading toward the portals.
             val trail = Path().apply {
                 moveTo(w*.48f,h); cubicTo(w*.55f,h*.83f,w*.36f,h*.78f,w*.49f,h*.68f)
                 cubicTo(w*.63f,h*.59f,w*.53f,h*.54f,w*.64f,h*.46f)
             }
-            drawPath(trail,Color(0xFFC8B58A).copy(alpha=.78f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.075f,cap=androidx.compose.ui.graphics.StrokeCap.Round))
+            drawPath(trail,visual.trail.copy(alpha=.78f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.075f,cap=androidx.compose.ui.graphics.StrokeCap.Round))
             // Forest silhouettes along both edges.
             for (i in 0..5) {
                 val xL=w*(.04f+i*.075f); val xR=w*(.96f-i*.075f)
                 val y=h*(.57f+(i%2)*.045f)
-                drawCircle(Color(0xFF18382F),w*.065f,Offset(xL,y))
-                drawCircle(Color(0xFF1D4034),w*.058f,Offset(xR,y-.025f*h))
+                drawCircle(visual.canopy,w*.065f,Offset(xL,y))
+                drawCircle(visual.canopyDeep,w*.058f,Offset(xR,y-.025f*h))
             }
             // Cave mouth and two magical gateways.
-            drawRoundRect(Color(0xFF17242B),Offset(w*.075f,h*.39f),androidx.compose.ui.geometry.Size(w*.25f,h*.20f),androidx.compose.ui.geometry.CornerRadius(w*.12f))
-            drawArc(Color(0xFF8CA4A0),180f,180f,false,Offset(w*.075f,h*.34f),androidx.compose.ui.geometry.Size(w*.25f,h*.20f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.018f))
-            drawCircle(Color(0xFFB7D8F4).copy(alpha=.22f),w*.12f,Offset(w*.78f,h*.49f))
-            drawCircle(Color(0xFFFFD2E6).copy(alpha=.20f),w*.12f,Offset(w*.50f,h*.38f))
+            drawRoundRect(visual.cave,Offset(w*.075f,h*.39f),androidx.compose.ui.geometry.Size(w*.25f,h*.20f),androidx.compose.ui.geometry.CornerRadius(w*.12f))
+            drawArc(visual.caveRim,180f,180f,false,Offset(w*.075f,h*.34f),androidx.compose.ui.geometry.Size(w*.25f,h*.20f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.018f))
+            drawCircle(visual.glowA.copy(alpha=.22f),w*.12f,Offset(w*.78f,h*.49f))
+            drawCircle(visual.glowB.copy(alpha=.20f),w*.12f,Offset(w*.50f,h*.38f))
         }
 
         Column(Modifier.fillMaxSize().padding(horizontal=12.dp, vertical=10.dp)) {
             // MMORPG-style player HUD.
             Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.Top) {
-                Surface(color=Color(0xE923302F), shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.8f)), shadowElevation=8.dp) {
+                Surface(color=visual.hudPanel, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.8f)), shadowElevation=8.dp) {
                     Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Box(Modifier.size(58.dp).background(Color(0xFF496B58),RoundedCornerShape(13.dp)).border(1.dp,Color(0xFFFFE6B1),RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center) {
+                        Box(Modifier.size(58.dp).background(visual.nearLand,RoundedCornerShape(13.dp)).border(1.dp,visual.hudBorder,RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center) {
                             SharedCharacterAvatar(
                                 avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
                                 photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
@@ -1068,13 +1069,13 @@ private fun HomeScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.width(112.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("$worldNickname  ·  Lv.$worldLevel",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black, maxLines=1)
-                            Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF452B32),RoundedCornerShape(8.dp))) {
-                                Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFFE45B68),RoundedCornerShape(8.dp)))
+                            Text("$worldNickname  ·  Lv.$worldLevel",color=visual.title,fontSize=11.sp,fontWeight=FontWeight.Black, maxLines=1)
+                            Box(Modifier.fillMaxWidth().height(8.dp).background(visual.hpTrack,RoundedCornerShape(8.dp))) {
+                                Box(Modifier.fillMaxWidth().fillMaxHeight().background(visual.hpFill,RoundedCornerShape(8.dp)))
                             }
                             Text("HP  100 / 100",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
-                            Box(Modifier.fillMaxWidth().height(6.dp).background(Color(0xFF263B55),RoundedCornerShape(8.dp))) {
-                                Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFF63BDE0),RoundedCornerShape(8.dp)))
+                            Box(Modifier.fillMaxWidth().height(6.dp).background(visual.xpTrack,RoundedCornerShape(8.dp))) {
+                                Box(Modifier.fillMaxWidth().fillMaxHeight().background(visual.xpFill,RoundedCornerShape(8.dp)))
                             }
                         }
                     }
@@ -1095,24 +1096,24 @@ private fun HomeScreen(
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Column {
-                    Text("✦ LOVE MATCH WORLD",color=Color(0xFFFFF0C8),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
-                    Text("마음의 숲 · 탐험 지역",color=Color(0xFFE3EAD8),fontSize=10.sp)
+                    Text("✦ LOVE MATCH WORLD",color=visual.title,fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
+                    Text("마음의 숲 · 탐험 지역",color=visual.body,fontSize=10.sp)
                 }
                 Spacer(Modifier.weight(1f))
-                Surface(color=Color(0xB92A3C36),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.6f))) {
+                Surface(color=visual.hudPanelAlt,shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.6f))) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
-                        Text("${if (lobbyStatus == "온라인") "🟢" else "🟡"} ${remotePlayers.size + if (lobbyStatus == "온라인") 1 else 0}/$lobbyCapacity",Modifier.padding(start=9.dp,top=6.dp,bottom=6.dp),color=Color(0xFFFFE8B5),fontSize=9.sp,fontWeight=FontWeight.Bold)
-                        Text("🧭 월드맵",Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("${if (lobbyStatus == "온라인") "🟢" else "🟡"} ${remotePlayers.size + if (lobbyStatus == "온라인") 1 else 0}/$lobbyCapacity",Modifier.padding(start=9.dp,top=6.dp,bottom=6.dp),color=visual.title,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        Text("🧭 월드맵",Modifier.padding(horizontal=10.dp,vertical=6.dp),color=visual.title,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
 
             // Full-scene landmarks are placed directly in the world.
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                WorldPortal("🕯️","마음의 동굴","상대의 성향과 숨은 마음을 살펴보는 탐험",Modifier.align(Alignment.CenterStart).padding(start=2.dp,top=20.dp),Color(0xFF9FC5DB)) { selectedWorldPlace="cave" }
-                WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
-                WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
-                WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
+                WorldPortal("🕯️","마음의 동굴","상대의 성향과 숨은 마음을 살펴보는 탐험",Modifier.align(Alignment.CenterStart).padding(start=2.dp,top=20.dp),visual.portalCave) { selectedWorldPlace="cave" }
+                WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),visual.portalRomance,special=true) { selectedWorldPlace="romance" }
+                WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),visual.portalLab) { selectedWorldPlace="lab" }
+                WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),visual.portalArchive) { selectedWorldPlace="treasure" }
                 // Other real members in this authenticated 30-seat lobby.
                 remotePlayers.forEach { remote ->
                     WorldRemoteCharacter(
@@ -1123,10 +1124,10 @@ private fun HomeScreen(
                 // Player avatar is independently movable over the world scene.
                 Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                        Text(playerFacing,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
+                        Text(playerFacing,color=visual.title,fontSize=15.sp,fontWeight=FontWeight.Black)
                         Box(Modifier.size(48.dp).offset(y=if(playerMoving) walkBounce.dp else 0.dp)
-                            .background(Color(0xCC243B36),RoundedCornerShape(24.dp))
-                            .border(2.dp,Color(0xFFFFE0A0),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
+                            .background(visual.hudPanelAlt,RoundedCornerShape(24.dp))
+                            .border(2.dp,visual.hudBorder,RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
                             SharedCharacterAvatar(
                                 avatarGender=sharedAppearance.avatarGender, avatarStyle=sharedAppearance.avatarStyle,
                                 photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
@@ -1135,13 +1136,13 @@ private fun HomeScreen(
                                 modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=34.sp
                             )
                         }
-                        Surface(color=Color(0xDD24332F),shape=RoundedCornerShape(8.dp)) {
+                        Surface(color=visual.hudPanel,shape=RoundedCornerShape(8.dp)) {
                             androidx.compose.foundation.layout.Row(
                                 Modifier.padding(horizontal=6.dp, vertical=2.dp),
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Lv.$worldLevel", color=Color(0xFFFFD99C), fontSize=8.sp, fontWeight=FontWeight.Black)
+                                Text("Lv.$worldLevel", color=visual.accent, fontSize=8.sp, fontWeight=FontWeight.Black)
                                 Text(worldNickname, color=Color.White, fontSize=8.sp, fontWeight=FontWeight.Bold, maxLines=1)
                             }
                         }
@@ -1150,8 +1151,8 @@ private fun HomeScreen(
                 // Four-way touch controller; each press advances the avatar along that direction.
                 Surface(
                     Modifier.align(Alignment.BottomEnd).padding(end=4.dp,bottom=48.dp),
-                    color=Color(0xB923302F),shape=RoundedCornerShape(17.dp),
-                    border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.72f)),shadowElevation=7.dp
+                    color=visual.hudPanel,shape=RoundedCornerShape(17.dp),
+                    border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.72f)),shadowElevation=7.dp
                 ) {
                     Column(Modifier.padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         WorldMoveButton("▲", onMovingChange={ playerMoving=it }) { movePlayer(0f,-22f,"↑") }
@@ -1163,19 +1164,19 @@ private fun HomeScreen(
                         WorldMoveButton("▼", onMovingChange={ playerMoving=it }) { movePlayer(0f,22f,"↓") }
                     }
                 }
-                Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
-                    Text("길을 따라 포털과 동굴을 찾아보세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
+                Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=visual.hudPanel,shape=RoundedCornerShape(12.dp)) {
+                    Text("길을 따라 포털과 동굴을 찾아보세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=visual.title,fontSize=9.sp)
                 }
             }
 
             // Compact game event / quest strip.
-            Surface(color=Color(0xE923302F),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.55f))) {
+            Surface(color=visual.hudPanel,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.55f))) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text("🎁",fontSize=22.sp)
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        Text(if(attendanceRewardOpened) "오늘의 출석 보물 획득 완료" else "숲의 출석 보물",color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                        Text(attendanceMessage,color=Color(0xFFD9E6D2),fontSize=8.sp,maxLines=1)
+                        Text(if(attendanceRewardOpened) "오늘의 출석 보물 획득 완료" else "숲의 출석 보물",color=visual.title,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text(attendanceMessage,color=visual.body,fontSize=8.sp,maxLines=1)
                     }
                     TextButton(onClick={
                         attendanceScope.launch {
@@ -1189,11 +1190,11 @@ private fun HomeScreen(
                             finally { attendanceBusy=false }
                         }
                     },enabled=!attendanceBusy && !attendanceRewardOpened) {
-                        Text(if(attendanceBusy) "수령 중" else if(attendanceRewardOpened) "완료 ✓" else "보상 받기",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text(if(attendanceBusy) "수령 중" else if(attendanceRewardOpened) "완료 ✓" else "보상 받기",color=visual.hudBorder,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
-            if(showPremium) TextButton(onClick=onPremium,modifier=Modifier.align(Alignment.End)) { Text("✦ 프리미엄",color=Color(0xFFFFE7B2),fontSize=9.sp) }
+            if(showPremium) TextButton(onClick=onPremium,modifier=Modifier.align(Alignment.End)) { Text("✦ 프리미엄",color=visual.accent,fontSize=9.sp) }
         }
 
         val placeTitle = when(selectedWorldPlace) {
@@ -1219,7 +1220,7 @@ private fun HomeScreen(
         if(selectedWorldPlace != null && selectedWorldPlace in listOf("lab","romance","cave","treasure")) {
             AlertDialog(
                 onDismissRequest={selectedWorldPlace=null},containerColor=Color(0xFF302D3B),
-                title={Text(placeTitle,color=Color(0xFFFFE8B5),fontWeight=FontWeight.Black)},
+                title={Text(placeTitle,color=visual.title,fontWeight=FontWeight.Black)},
                 text={Text(placeDescription,color=Color(0xFFF0E8E0),fontSize=13.sp,lineHeight=20.sp)},
                 confirmButton={
                     TextButton(onClick={
@@ -1231,15 +1232,15 @@ private fun HomeScreen(
                             "cave" -> onGuessOther()
                             "treasure" -> onInventory()
                         }
-                    }) { Text("탐험 시작하기  ›",color=Color(0xFFFFD995),fontWeight=FontWeight.Bold) }
+                    }) { Text("탐험 시작하기  ›",color=visual.hudBorder,fontWeight=FontWeight.Bold) }
                 },
                 dismissButton={TextButton(onClick={selectedWorldPlace=null}) { Text("돌아가기",color=Color(0xFFD8C9D4)) }}
             )
         } else if(selectedWorldPlace != null) {
             AlertDialog(onDismissRequest={selectedWorldPlace=null},containerColor=Color(0xFF302D3B),
-                title={Text(placeTitle,color=Color(0xFFFFE8B5),fontWeight=FontWeight.Black)},
+                title={Text(placeTitle,color=visual.title,fontWeight=FontWeight.Black)},
                 text={Text(placeDescription,color=Color(0xFFF0E8E0),fontSize=13.sp)},
-                confirmButton={TextButton(onClick={selectedWorldPlace=null}) { Text("확인",color=Color(0xFFFFD995)) }})
+                confirmButton={TextButton(onClick={selectedWorldPlace=null}) { Text("확인",color=visual.hudBorder) }})
         }
     }
 }
@@ -1247,7 +1248,7 @@ private fun HomeScreen(
 @Composable
 private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
     Surface(Modifier.size(43.dp).clickable(onClick=onClick),color=Color(0xE92B3738),
-        shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.7f)),shadowElevation=5.dp) {
+        shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.7f)),shadowElevation=5.dp) {
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Text(symbol,fontSize=17.sp)
             Text(label,color=Color(0xFFFFEBC1),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
@@ -1276,10 +1277,10 @@ private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},on
             })
         },
         color=Color(0xDD263B39),shape=RoundedCornerShape(11.dp),
-        border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.8f)),shadowElevation=4.dp
+        border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.8f)),shadowElevation=4.dp
     ) {
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
-            Text(symbol,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
+            Text(symbol,color=visual.title,fontSize=15.sp,fontWeight=FontWeight.Black)
         }
     }
 }
