@@ -95,7 +95,7 @@ internal fun Theme1TopBar(
                     Icon(Icons.Outlined.MoreHoriz, contentDescription = "더 보기", tint = Theme1Palette.Ink)
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    (listOf("공지사항", "친구", "가방", "고객 지원", "러브 트레이닝", "관계 기록", "설정") +
+                    (listOf("공지사항", "친구", "가방", "출석", "상대 NBTI", "관계 퀘스트", "회원 탐색", "러브 스토리", "고객 지원", "러브 트레이닝", "관계 기록", "설정") +
                         (if (premiumAvailable) listOf("프리미엄 공간") else emptyList()) +
                         (if (isAdmin) listOf("관리자 메뉴") else emptyList()) + listOf("로그아웃")).forEach { label ->
                         DropdownMenuItem(
