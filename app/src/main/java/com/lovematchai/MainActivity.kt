@@ -849,15 +849,13 @@ private fun HomeScreen(
                 avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
                 avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
                 photoUri = prefs[ProfilePhotoUriKey],
-                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
-            equippedSlots = mapOf(
-                "outfit" to prefs[EquippedOutfitKey].orEmpty(),
-                "hair" to prefs[EquippedHairKey].orEmpty(),
-                "hat" to prefs[EquippedHatKey].orEmpty(),
-                "accessory" to prefs[EquippedAccessoryKey].orEmpty(),
-                "wings" to prefs[EquippedWingsKey].orEmpty(),
-                "aura" to prefs[EquippedAuraKey].orEmpty()
-            )
+                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty(),
+                outfit = prefs[EquippedOutfitKey].orEmpty(),
+                hairstyle = prefs[EquippedHairKey].orEmpty(),
+                hat = prefs[EquippedHatKey].orEmpty(),
+                accessory = prefs[EquippedAccessoryKey].orEmpty(),
+                wings = prefs[EquippedWingsKey].orEmpty(),
+                aura = prefs[EquippedAuraKey].orEmpty()
             )
         }
     }
@@ -3168,6 +3166,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var avatarStyle by rememberSaveable { mutableIntStateOf(0) }
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var equippedAppearance by rememberSaveable { mutableStateOf("") }
+    var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
@@ -3183,13 +3182,15 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
 
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
-            equippedAppearance = prefs[EquippedAppearanceKey].orEmpty(),
-                outfit = prefs[EquippedOutfitKey].orEmpty(),
-                hairstyle = prefs[EquippedHairKey].orEmpty(),
-                hat = prefs[EquippedHatKey].orEmpty(),
-                accessory = prefs[EquippedAccessoryKey].orEmpty(),
-                wings = prefs[EquippedWingsKey].orEmpty(),
-                aura = prefs[EquippedAuraKey].orEmpty()
+            equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+            equippedSlots = mapOf(
+                "outfit" to prefs[EquippedOutfitKey].orEmpty(),
+                "hair" to prefs[EquippedHairKey].orEmpty(),
+                "hat" to prefs[EquippedHatKey].orEmpty(),
+                "accessory" to prefs[EquippedAccessoryKey].orEmpty(),
+                "wings" to prefs[EquippedWingsKey].orEmpty(),
+                "aura" to prefs[EquippedAuraKey].orEmpty()
+            )
         }
     }
     LaunchedEffect(Unit) {
