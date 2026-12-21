@@ -759,13 +759,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
                             7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
+                            14 -> RomanceDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onGuessOther = { selectedTab = 8 })
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
                                 onLoveNbti = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
-                                onDiscover = { selectedTab = 8 },
+                                onDiscover = { selectedTab = 14 },
                                 onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
                                 onStory = { selectedTab = 12 },
                                 onBack = { selectedTab = 0 }
