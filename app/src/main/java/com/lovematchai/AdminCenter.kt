@@ -651,7 +651,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9))),
                         WorldThemeOption("atelier", "모노크롬 아틀리에", "절제된 건축적 레이아웃 · 미니멀한 타이포그래피 · 따뜻한 금속 포인트", listOf(Color(0xFF263D48), Color(0xFF71858B), Color(0xFFD2B48C))),
                         WorldThemeOption("afterglow", "애프터글로우", "와인빛과 크림색 · 고급스러운 편집 디자인 · 부드러운 여운", listOf(Color(0xFF542C3A), Color(0xFF9B5E6B), Color(0xFFE4C9B7))),
-                        WorldThemeOption("pixel", "픽셀 어드벤처", "2D 게임 허브 · 2열×3행 스테이지 타일 · 픽셀 배경과 게임형 메뉴", listOf(Color(0xFF11182F), Color(0xFF536A9A), Color(0xFFFFB84D)))
+                        WorldThemeOption("pixel", "픽셀 어드벤처", "2D 게임 허브 · 2열×3행 스테이지 타일 · 픽셀 배경과 게임형 메뉴", listOf(Color(0xFF11182F), Color(0xFF536A9A), Color(0xFFFFB84D))),
+                        WorldThemeOption("starlight", "별빛 로맨스 왕국", "푸른 별빛 하늘 · 동화풍 성과 마을 · 꽃이 핀 정원 · 따뜻한 로맨스 캐릭터", listOf(Color(0xFF123AAB), Color(0xFF7C65D8), Color(0xFFFFC86A)))
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         options.forEach { option ->
