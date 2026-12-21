@@ -204,3 +204,15 @@ Important remaining work:
 - The Supabase dashboard private-channel setting and end-to-end authenticated Realtime joins still need verification.
 - The server returns nickname and base avatar style; it does not yet return a server-authoritative character level or the full locally equipped outfit. Do not display a guessed remote level or private photo.
 - The current deployment does not implement atomic friend-party seat reservations; party IDs are rejected by the allocator.
+
+
+## 2026-12-22 Android Realtime wiring
+
+- The world screen now requests a server seat after the local profile preferences are loaded, then opens the exact assigned private topic `world:lobby:<lobby UUID>` with the current access token.
+- Presence tracks only the authenticated player's UUID, nickname, base avatar gender/style, and initial world position. The local player's own Presence entry is excluded from the remote-character list.
+- Presence join/leave events create and remove remote avatar snapshots. The client never displays another member's private photo URI or a fabricated level; remote nameplates show the verified nickname only until a server-authoritative progression value is available.
+- Player movement is sent through the authorized `player_move` Broadcast event with the current user's `player_id`, the locally held `session_id`, bounded world coordinates, facing, and a monotonic sequence. The server's INSERT policy verifies player identity and session membership.
+- Movement is throttled to the existing 10 updates/second contract. The position remains transient; no movement RPC or per-packet database write was added.
+- The client renews its 90-second seat lease every 25 seconds and attempts a session-scoped release when the HomeScreen coroutine is cancelled or the screen leaves composition.
+- Local world coordinates are translated into a non-negative transport coordinate space before transmission, then mapped back when rendering remote characters.
+- Android compilation and authenticated end-to-end Realtime tests are still required. The dashboard private-channel setting and a two-account smoke test remain deployment prerequisites. Do not claim live multiplayer is production-verified until those checks pass.
