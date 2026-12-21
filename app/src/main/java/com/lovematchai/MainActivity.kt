@@ -890,6 +890,18 @@ private fun HomeScreen(
     var lobbyStatus by remember { mutableStateOf("월드 연결 중") }
     var lobbyCapacity by remember { mutableIntStateOf(WorldLobbyContract.MAX_PLAYERS_PER_LOBBY) }
     var profileReady by remember { mutableStateOf(false) }
+    var worldInForeground by remember { mutableStateOf(true) }
+    DisposableEffect(Unit) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> worldInForeground = true
+                Lifecycle.Event.ON_STOP -> worldInForeground = false
+                else -> Unit
+            }
+        }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(observer)
+        onDispose { ProcessLifecycleOwner.get().lifecycle.removeObserver(observer) }
+    }
     val remotePlayers by remember(realtimeSession) {
         realtimeSession?.remotePlayers ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList())
     }.collectAsState()
@@ -962,8 +974,12 @@ private fun HomeScreen(
             profileReady = true
         }
     }
-    LaunchedEffect(connection.accessToken, profileReady) {
+    LaunchedEffect(connection.accessToken, profileReady, worldInForeground) {
         if (!profileReady) return@LaunchedEffect
+        if (!worldInForeground) {
+            lobbyStatus = "오프라인"
+            return@LaunchedEffect
+        }
         var assignment: WorldLobbyAssignment? = null
         var connected: WorldLobbyRealtimeSession? = null
         try {
