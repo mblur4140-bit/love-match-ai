@@ -1161,7 +1161,7 @@ private fun HomeScreen(
                 WorldPortal("🗼","러브트레이딩","NBTI별 이성과 대화하고 연애 상황을 체험하며 성장해요",Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=128.dp),Color(0xFFE6A5F5),special=true) { selectedWorldPlace="training" }
                 // Three relationship districts extend the existing world without replacing its original landmarks.
                 WorldPortal("🤝","우정의 광장","친구와의 소통과 우정 성향을 알아봐요",Modifier.align(Alignment.TopStart).padding(start=2.dp,top=122.dp),Color(0xFF9EDBC6),compact=true) { selectedWorldPlace="friendship" }
-                WorldPortal("🏰","직장인의 캐슬","협업과 업무 관계의 성향을 살펴봐요",Modifier.align(Alignment.TopEnd).padding(end=2.dp,top=122.dp),Color(0xFFAFC5F5),compact=true) { selectedWorldPlace="workplace" }
+                WorkplaceCastleLandmark(Modifier.align(Alignment.TopEnd).padding(end=2.dp,top=112.dp)) { selectedWorldPlace="workplace" }
                 WorldPortal("🏡","가족의 집","가족 안에서의 마음과 관계를 알아봐요",Modifier.align(Alignment.BottomStart).padding(start=2.dp,bottom=72.dp),Color(0xFFFFC98F),compact=true) { selectedWorldPlace="family" }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
@@ -1443,6 +1443,63 @@ private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},on
     ) {
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
             Text(symbol,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
+        }
+    }
+}
+
+
+@Composable
+private fun WorkplaceCastleLandmark(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shimmer = rememberInfiniteTransition(label = "workplace_castle_glow")
+    val glow by shimmer.animateFloat(
+        initialValue = 0.35f, targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(tween(1600), RepeatMode.Reverse),
+        label = "castle_glow"
+    )
+    Column(
+        modifier.widthIn(min = 104.dp, max = 122.dp).clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Box(
+            Modifier.size(78.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.size(72.dp)
+                    .background(
+                        Brush.radialGradient(listOf(Color(0xFFAFC5F5).copy(alpha = glow * .55f), Color(0x443E5688), Color.Transparent)),
+                        androidx.compose.foundation.shape.CircleShape
+                    )
+                    .border(1.dp, Color(0xFFCFDFFF).copy(alpha = glow), androidx.compose.foundation.shape.CircleShape)
+            )
+            Text("🏰", fontSize = 49.sp)
+            Surface(
+                Modifier.align(Alignment.TopCenter).offset(y = (-1).dp),
+                color = Color(0xFF3E527C), shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, Color(0xFFFFD995))
+            ) { Text("✦", Modifier.padding(horizontal = 5.dp, vertical = 1.dp), color = Color(0xFFFFE3A4), fontSize = 9.sp) }
+            Surface(
+                Modifier.align(Alignment.BottomCenter).offset(y = 3.dp),
+                color = Color(0xFF293B59), shape = RoundedCornerShape(7.dp),
+                border = BorderStroke(1.dp, Color(0xFFB9D0FF))
+            ) { Text("💼", Modifier.padding(horizontal = 5.dp, vertical = 1.dp), fontSize = 10.sp) }
+        }
+        Surface(
+            color = Color(0xF02B3856),
+            shape = RoundedCornerShape(11.dp),
+            border = BorderStroke(1.dp, Color(0xFFB9D0FF)),
+            shadowElevation = 8.dp
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text("직장인의 캐슬", color = Color(0xFFFFEBC3), fontSize = 9.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                Text("협업과 소통의 성", color = Color(0xFFE0E9FF), fontSize = 7.sp, maxLines = 1)
+                Text("탭하여 입장  ›", color = Color(0xFFB9D0FF), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
