@@ -49,6 +49,13 @@ internal fun LoveTrainingTowerExperienceScreen(
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var sessionAffinity by rememberSaveable(selectedType) { mutableIntStateOf(0) }
+    val relationshipStage = when {
+        sessionAffinity >= 10 -> "마음이 통하는 사이"
+        sessionAffinity >= 6 -> "서로 알아가는 사이"
+        sessionAffinity >= 2 -> "호감이 싹트는 사이"
+        else -> "첫 만남"
+    }
     val mode=modes.first { it.id==selectedMode }
     val questPool=remember(selectedMode) {
         RelationshipQuestBook.allQuests.filter { it.id in mode.questIds && it.realm=="romantic" }
@@ -90,6 +97,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             affinityGain=if(thoughtful) 2 else 0
         )
         completedCount+=if(wasCompleted) 0 else 1
+        if (!wasCompleted && thoughtful) sessionAffinity += 2
         showFeedback=true
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
@@ -205,15 +213,28 @@ internal fun LoveTrainingTowerExperienceScreen(
                             val unsure=selectedAnswer==quest.unsureOption || quest.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요")
                             val thoughtful=selectedAnswer==quest.thoughtfulOption
                             val counterpartReply = when {
-                                unsure -> "상대: 괜찮아요. 모르는 건 천천히 알아가면 되죠. 혹시 어떤 점이 궁금하세요?"
-                                thoughtful -> when {
-                                    selectedType.endsWith("J") -> "상대: 이렇게 차분하게 생각해 주니 마음이 놓여요. 다음에는 우리 계획도 함께 세워봐요."
-                                    selectedType.endsWith("P") -> "상대: 부담 주지 않고 자연스럽게 이야기해 줘서 좋아요. 조금 더 편하게 알아가요."
-                                    else -> "상대: 제 마음도 생각해 줘서 고마워요. 저도 당신을 더 알아가고 싶어요."
+                                unsure -> "상대: 괜찮아요. 모르는 건 천천히 알아가면 되죠. 어떤 점이 궁금한지 편하게 물어봐 주세요."
+                                thoughtful -> {
+                                    val feeling = when (selectedType.getOrNull(2)) {
+                                        'T' -> "제 입장을 차분히 이해하려고 해줘서 고마워요."
+                                        else -> "제 마음을 먼저 헤아려줘서 고마워요."
+                                    }
+                                    val pace = when (selectedType.getOrNull(3)) {
+                                        'J' -> "다음에 함께할 일을 천천히 정해봐도 좋겠어요."
+                                        else -> "서두르지 말고 자연스럽게 더 알아가요."
+                                    }
+                                    "상대: $feeling $pace"
                                 }
-                                selectedAnswer % 2 == 0 -> "상대: 아, 그런 생각이군요. 조금 더 이야기해 줄래요? 당신의 생각이 궁금해요."
-                                else -> "상대: 그렇군요. 저는 조금 다르게 느꼈어요. 서로 생각을 나눠보면 좋겠어요."
+                                selectedAnswer % 2 == 0 -> "상대: 흥미로운 생각이네요. 제가 느낀 점도 이야기해도 될까요?"
+                                else -> "상대: 저는 조금 다르게 느꼈어요. 서로의 생각을 더 알아가면 좋겠네요."
                             }
+                            val personaLine = when {
+                                selectedType.startsWith("E") && selectedType.getOrNull(1) == 'N' -> "상대는 새로운 가능성과 재미있는 이야기에 반응하며 대화를 이어가요."
+                                selectedType.startsWith("E") -> "상대는 구체적인 경험을 주고받으며 활기 있게 반응해요."
+                                selectedType.getOrNull(1) == 'N' -> "상대는 말의 의미와 앞으로의 가능성을 곱씹으며 답해요."
+                                else -> "상대는 실제 경험과 작은 배려를 중요하게 여기며 답해요."
+                            }
+                            val relationshipStageLine = "현재 관계 단계: $relationshipStage · 이번 훈련 호감도 +$sessionAffinity"
                             val nextPrompt = when {
                                 unsure -> "다음 대화: 상대에게 부담을 주지 않으면서 궁금한 점을 한 가지 질문해 보세요."
                                 selectedType.startsWith("E") -> "다음 대화: 상대의 이야기를 들은 뒤, 당신의 경험도 짧게 나눠보세요."
@@ -237,7 +258,9 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                                     Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                     Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(personaLine,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     Text(counterpartReply,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text(relationshipStageLine,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(nextPrompt,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(typeTip,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
