@@ -376,6 +376,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                                             .border(1.dp,Color(0x88FFE0A8),RoundedCornerShape(11.dp)),
                                         contentAlignment=Alignment.Center
                                     ) {
+                                        Text(
+                                            when {
+                                                memoryHeading.contains("카페") -> "☕"
+                                                memoryHeading.contains("정원") -> "🌙  🌸"
+                                                memoryHeading.contains("공방") -> "🎨"
+                                                else -> "✨"
+                                            },
+                                            Modifier.align(Alignment.TopStart).padding(9.dp),
+                                            color=Color.White,fontSize=19.sp
+                                        )
                                         Row(Modifier.fillMaxWidth().padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
                                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                                 Box(Modifier.size(58.dp).background(Color(0x66FFF0D5),RoundedCornerShape(29.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(29.dp))) {
@@ -392,7 +402,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                             Text("♥",color=Color(0xFFFFD99C),fontSize=20.sp)
                                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                                 Box(Modifier.size(58.dp).background(Color(0x66FFF0D5),RoundedCornerShape(29.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(29.dp)),contentAlignment=Alignment.Center) {
-                                                    Text(if(playerAppearance.avatarGender=="female") "👨🏻‍🎤" else "👩🏻‍🎤",fontSize=37.sp)
+                                                    Text(if(playerAppearance.avatarGender=="female") "👨🏻" else "👩🏻",fontSize=37.sp)
                                                 }
                                                 Text(character.name,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
                                             }
@@ -458,6 +468,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                 .border(1.dp,Color(0xFFFFD995),RoundedCornerShape(13.dp)),
                                             contentAlignment=Alignment.Center
                                         ) {
+                                            Text(
+                                                when {
+                                                    chosenPlace.first.contains("카페") -> "☕"
+                                                    chosenPlace.first.contains("정원") -> "🌙  🌸"
+                                                    chosenPlace.first.contains("공방") -> "🎨"
+                                                    else -> "✨"
+                                                },
+                                                Modifier.align(Alignment.TopStart).padding(10.dp),
+                                                color=Color.White,fontSize=22.sp
+                                            )
                                             Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
                                                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                                     Box(Modifier.size(66.dp).background(Color(0x66FFF0D5),RoundedCornerShape(33.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(33.dp))) {
@@ -474,7 +494,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                 Text("♥",color=Color(0xFFFFD99C),fontSize=23.sp)
                                                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                                     Box(Modifier.size(66.dp).background(Color(0x66FFF0D5),RoundedCornerShape(33.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(33.dp)),contentAlignment=Alignment.Center) {
-                                                        Text(if(playerAppearance.avatarGender=="female") "👨🏻‍🎤" else "👩🏻‍🎤",fontSize=42.sp)
+                                                        Text(if(playerAppearance.avatarGender=="female") "👨🏻" else "👩🏻",fontSize=42.sp)
                                                     }
                                                     Text(character.name,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold)
                                                 }
