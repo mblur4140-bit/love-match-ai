@@ -24,6 +24,9 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 @Serializable
+internal data class WorldPresenceMarker(val online: Boolean = true)
+
+@Serializable
 internal data class WorldPlayerStateWire(
     @SerialName("player_id") val playerId: String,
     val nickname: String,
