@@ -224,4 +224,19 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("편안하게 듣고 있어요",loveTrainingPartnerMoodCaption("unknown"))
     }
 
+    @Test fun partnerFollowUpChangesWithMoodAndPracticeRoom() {
+        val warmTalk=loveTrainingPartnerFollowUp("warm","talk","하린")
+        val warmChat=loveTrainingPartnerFollowUp("warm","chat","하린")
+        val thinkingStory=loveTrainingPartnerFollowUp("thinking","story","하린")
+        val thinkingTalk=loveTrainingPartnerFollowUp("thinking","talk","하린")
+        val gentle=loveTrainingPartnerFollowUp("gentle","talk","하린")
+        assertEquals(true,warmTalk.startsWith("하린:"))
+        assertEquals(false,warmTalk==warmChat)
+        assertEquals(false,thinkingStory==thinkingTalk)
+        assertEquals(true,thinkingChatSafe(gentle))
+    }
+
+    private fun thinkingChatSafe(value:String):Boolean =
+        value.contains("억지로 정하지 말고") && value.startsWith("하린:")
+
 }
