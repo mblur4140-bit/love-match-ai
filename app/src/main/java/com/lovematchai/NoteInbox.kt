@@ -135,12 +135,12 @@ internal object NoteInboxApi {
 @Composable
 fun NoteInboxCard(connection: SupabaseConnection) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    val ink = if (isTheme1) Theme1Palette.Ink else ink
-    val muted = if (isTheme1) Theme1Palette.InkMuted else muted
+    val ink = if (isTheme1) Theme1Palette.Ink else MaterialTheme.colorScheme.onSurface
+    val muted = if (isTheme1) Theme1Palette.InkMuted else MaterialTheme.colorScheme.onSurfaceVariant
     val cardSurface = if (isTheme1) Theme1Palette.Surface else Color(0xFFFFF4DD)
-    val softSurface = if (isTheme1) Theme1Palette.SurfaceMuted else softSurface
+    val softSurface = if (isTheme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant
     val primary = if (isTheme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary
-    val accentSurface = if (isTheme1) Theme1Palette.AccentSoft else accentSurface
+    val accentSurface = if (isTheme1) Theme1Palette.AccentSoft else MaterialTheme.colorScheme.primaryContainer
     val scope = rememberCoroutineScope()
     var threads by remember { mutableStateOf<List<NoteThreadSummary>>(emptyList()) }
     var selected by remember { mutableStateOf<NoteThreadSummary?>(null) }
