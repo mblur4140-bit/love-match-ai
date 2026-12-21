@@ -578,7 +578,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         LinearProgressIndicator(
-                            progress=characterLevel.progress,
+                            progress={characterLevel.progress},
                             modifier=Modifier.fillMaxWidth().height(5.dp),
                             color=Color(0xFFFFD995),
                             trackColor=Color(0x55302B50)
