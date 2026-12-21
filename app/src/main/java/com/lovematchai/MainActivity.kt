@@ -732,7 +732,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 })
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
@@ -745,6 +745,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
                             14 -> FriendRequestsInboxScreen(connection, Modifier.fillMaxSize(), onPendingCountChanged = { pendingFriendRequestCount = it })
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
+                            16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onGuessOther = { selectedTab = 8 })
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
@@ -859,7 +860,8 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
 private fun HomeScreen(
     modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit,
     onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean,
-    seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit
+    seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit,
+    onOpenMail: () -> Unit = {}, onOpenNotice: () -> Unit = {}, onOpenSettings: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var selectedWorldPlace by remember { mutableStateOf<String?>(null) }
@@ -996,12 +998,12 @@ private fun HomeScreen(
                 Spacer(Modifier.weight(1f))
                 Column(verticalArrangement=Arrangement.spacedBy(7.dp),horizontalAlignment=Alignment.End) {
                     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        WorldHudIcon("✉","쪽지함") { selectedWorldPlace="mail" }
-                        WorldHudIcon("📜","공지·이벤트") { selectedWorldPlace="notice" }
+                        WorldHudIcon("✉","쪽지함") { onOpenMail() }
+                        WorldHudIcon("📜","공지·이벤트") { onOpenNotice() }
                     }
                     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                         WorldHudIcon("🎒","가방") { onInventory() }
-                        WorldHudIcon("⚙","설정") { selectedWorldPlace="settings" }
+                        WorldHudIcon("⚙","설정") { onOpenSettings() }
                     }
                 }
             }
@@ -4259,3 +4261,66 @@ private fun AssessmentQuestionPrompt(
     }
 }
 
+
+
+@Composable
+private fun WorldSettingsScreen(
+    modifier: Modifier = Modifier,
+    soundEnabled: Boolean,
+    onSoundChange: (Boolean) -> Unit,
+    onProfile: () -> Unit,
+    onSupport: () -> Unit,
+    onPremium: () -> Unit,
+    showPremium: Boolean,
+    onBack: () -> Unit,
+    onSignOut: () -> Unit
+) {
+    Column(
+        modifier.fillMaxSize().background(Color(0xFF202B38)).verticalScroll(rememberScrollState())
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        TextButton(onClick = onBack) { Text("‹ 월드맵으로", color = Color(0xFFFFDDAA), fontWeight = FontWeight.Bold) }
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("⚙ 모험 설정", color = Color(0xFFFFE8B5), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+            Text("편안한 모험을 위해 앱 환경과 계정을 관리해요.", color = Color(0xFFE0D9E8), fontSize = 12.sp)
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF39354B)),
+            shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, Color(0xFFD9B879))) {
+            Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("게임 효과음", color = Color(0xFFFFE8B5), fontWeight = FontWeight.Bold)
+                    Text("월드맵과 메뉴를 이동할 때 효과음을 재생합니다.", color = Color(0xFFE0D9E8), fontSize = 11.sp)
+                }
+                Switch(checked = soundEnabled, onCheckedChange = onSoundChange)
+            }
+        }
+        @Composable
+        fun SettingsAction(icon: String, title: String, detail: String, action: () -> Unit) {
+            Card(modifier = Modifier.fillMaxWidth().clickable(onClick = action),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF343247)),
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, Color(0xFF756887))) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(icon, fontSize = 24.sp)
+                    Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(title, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(detail, color = Color(0xFFD8CFE3), fontSize = 10.sp)
+                    }
+                    Text("›", color = Color(0xFFFFD995), fontSize = 22.sp)
+                }
+            }
+        }
+        SettingsAction("🧑‍🚀", "내 프로필", "닉네임과 캐릭터, 공개 설정 관리", onProfile)
+        SettingsAction("📜", "고객 지원", "문의와 도움말 확인", onSupport)
+        if (showPremium) SettingsAction("✦", "프리미엄 공간", "추가 관계 도구 살펴보기", onPremium)
+        Spacer(Modifier.height(4.dp))
+        OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFFD6D6))) {
+            Text("로그아웃")
+        }
+        Text("계정과 개인정보는 내 프로필 및 고객 지원에서 관리할 수 있어요.",
+            color = Color(0xFFBDB4C9), fontSize = 10.sp)
+    }
+}
