@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.collect
 
 private data class LoveTrainingMode(
     val id:String,
@@ -69,6 +70,23 @@ internal fun LoveTrainingTowerExperienceScreen(
     onBack:()->Unit
 ) {
     val context= LocalContext.current
+    var playerAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
+    LaunchedEffect(accessToken) {
+        context.profileDataStore.data.collect { prefs ->
+            playerAppearance = SharedCharacterAppearance(
+                avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
+                avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
+                photoUri = prefs[ProfilePhotoUriKey],
+                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty(),
+                outfit = prefs[EquippedOutfitKey].orEmpty(),
+                hairstyle = prefs[EquippedHairKey].orEmpty(),
+                hat = prefs[EquippedHatKey].orEmpty(),
+                accessory = prefs[EquippedAccessoryKey].orEmpty(),
+                wings = prefs[EquippedWingsKey].orEmpty(),
+                aura = prefs[EquippedAuraKey].orEmpty()
+            )
+        }
+    }
     val modes=listOf(
         LoveTrainingMode("talk","NBTI 대화 훈련","상대 성향을 고려해 자연스럽게 대화를 이어가요.","💗",setOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")),
         LoveTrainingMode("chat","카톡 연애 훈련","첫 메시지와 답장, 서운함을 표현하는 방법을 연습해요.","💬",setOf("rom_01","rom_04","rom_06","rom_13","rom_14","rom_07")),
@@ -336,9 +354,54 @@ internal fun LoveTrainingTowerExperienceScreen(
                     if(dateMemories.isNotEmpty()) {
                         Divider(color=Color(0x668F789D))
                         Text("📖 우리들의 추억 앨범 · ${dateMemories.size}",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text("프로필에서 고른 내 캐릭터와 ${character.name}의 데이트 순간이 함께 기록돼요.",color=Color(0xFFEADFF0),fontSize=9.sp)
                         dateMemories.takeLast(3).asReversed().forEachIndexed { index,memory ->
-                            Surface(color=Color(0x882D3549),shape=RoundedCornerShape(10.dp),border=BorderStroke(1.dp,Color(0x668F789D))) {
-                                Text(memory,modifier=Modifier.fillMaxWidth().padding(9.dp),color=Color(0xFFEADFF0),fontSize=9.sp,lineHeight=14.sp)
+                            val memoryLines = memory.lines()
+                            val memoryHeading = memoryLines.firstOrNull().orEmpty()
+                            val memoryDetail = memoryLines.drop(1).joinToString("\\n")
+                            Surface(
+                                modifier=Modifier.fillMaxWidth(),
+                                color=Color(0xAA342E49),
+                                shape=RoundedCornerShape(14.dp),
+                                border=BorderStroke(1.dp,Color(0x99D7B5E8))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                                        Text("✦ MEMORY ${dateMemories.size-index}",color=Color(0xFFFFD995),fontSize=8.sp,fontWeight=FontWeight.Black)
+                                        Text(memoryHeading,color=Color(0xFFFFE9C4),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                    }
+                                    Box(
+                                        Modifier.fillMaxWidth().height(112.dp)
+                                            .background(Brush.linearGradient(listOf(Color(0xFF6C587D),Color(0xFF344D61),Color(0xFF806A72))),RoundedCornerShape(11.dp))
+                                            .border(1.dp,Color(0x88FFE0A8),RoundedCornerShape(11.dp)),
+                                        contentAlignment=Alignment.Center
+                                    ) {
+                                        Row(Modifier.fillMaxWidth().padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
+                                            Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                                Box(Modifier.size(58.dp).background(Color(0x66FFF0D5),RoundedCornerShape(29.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(29.dp))) {
+                                                    SharedCharacterAvatar(
+                                                        avatarGender=playerAppearance.avatarGender,avatarStyle=playerAppearance.avatarStyle,
+                                                        photoUri=playerAppearance.photoUri,equippedAppearance=playerAppearance.equippedAppearance,
+                                                        outfit=playerAppearance.outfit,hairstyle=playerAppearance.hairstyle,hat=playerAppearance.hat,
+                                                        accessory=playerAppearance.accessory,wings=playerAppearance.wings,aura=playerAppearance.aura,
+                                                        modifier=Modifier.fillMaxSize().padding(2.dp),fontSize=36.sp
+                                                    )
+                                                }
+                                                Text("나",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
+                                            }
+                                            Text("♥",color=Color(0xFFFFD99C),fontSize=20.sp)
+                                            Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                                Box(Modifier.size(58.dp).background(Color(0x66FFF0D5),RoundedCornerShape(29.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(29.dp)),contentAlignment=Alignment.Center) {
+                                                    Text(if(playerAppearance.avatarGender=="female") "👨🏻‍🎤" else "👩🏻‍🎤",fontSize=37.sp)
+                                                }
+                                                Text(character.name,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
+                                            }
+                                        }
+                                        Text("✧",Modifier.align(Alignment.TopEnd).padding(8.dp),color=Color(0xFFFFE5A8),fontSize=18.sp)
+                                        Text("OUR LITTLE MOMENT",Modifier.align(Alignment.BottomCenter).padding(bottom=5.dp),color=Color(0xFFFFE9C4),fontSize=7.sp,fontWeight=FontWeight.Black)
+                                    }
+                                    Text(memoryDetail,color=Color(0xFFEADFF0),fontSize=9.sp,lineHeight=14.sp)
+                                }
                             }
                         }
                     }
@@ -387,7 +450,37 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             if(dateStoryResult!=null) {
                                 Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
-                                    Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                        Text("💞 우리 둘의 데이트 장면",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Box(
+                                            Modifier.fillMaxWidth().height(138.dp)
+                                                .background(Brush.linearGradient(listOf(Color(0xFF59496F),Color(0xFF31566A),Color(0xFF876A75))),RoundedCornerShape(13.dp))
+                                                .border(1.dp,Color(0xFFFFD995),RoundedCornerShape(13.dp)),
+                                            contentAlignment=Alignment.Center
+                                        ) {
+                                            Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
+                                                Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                                    Box(Modifier.size(66.dp).background(Color(0x66FFF0D5),RoundedCornerShape(33.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(33.dp))) {
+                                                        SharedCharacterAvatar(
+                                                            avatarGender=playerAppearance.avatarGender,avatarStyle=playerAppearance.avatarStyle,
+                                                            photoUri=playerAppearance.photoUri,equippedAppearance=playerAppearance.equippedAppearance,
+                                                            outfit=playerAppearance.outfit,hairstyle=playerAppearance.hairstyle,hat=playerAppearance.hat,
+                                                            accessory=playerAppearance.accessory,wings=playerAppearance.wings,aura=playerAppearance.aura,
+                                                            modifier=Modifier.fillMaxSize().padding(2.dp),fontSize=42.sp
+                                                        )
+                                                    }
+                                                    Text("나",color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                                }
+                                                Text("♥",color=Color(0xFFFFD99C),fontSize=23.sp)
+                                                Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                                    Box(Modifier.size(66.dp).background(Color(0x66FFF0D5),RoundedCornerShape(33.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(33.dp)),contentAlignment=Alignment.Center) {
+                                                        Text(if(playerAppearance.avatarGender=="female") "👨🏻‍🎤" else "👩🏻‍🎤",fontSize=42.sp)
+                                                    }
+                                                    Text(character.name,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                                }
+                                            }
+                                            Text("✧",Modifier.align(Alignment.TopEnd).padding(9.dp),color=Color(0xFFFFE5A8),fontSize=20.sp)
+                                        }
                                         Text("선택한 장소 · ${chosenPlace.first}",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Text(dateStoryResult.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                     }
