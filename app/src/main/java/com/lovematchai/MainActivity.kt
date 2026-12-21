@@ -1134,8 +1134,9 @@ private fun HomeScreen(
             }
 
             // Full-scene landmarks are placed directly in the world.
-            Box(
-                Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                // Only the world scenery receives map gestures; HUD and movement controls remain independent.
+                Box(Modifier.fillMaxSize().pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         val nextScale = (gestureMapScale * zoom).coerceIn(1f, 1.75f)
                         worldMapScale = nextScale
@@ -1144,10 +1145,7 @@ private fun HomeScreen(
                         worldMapPanX = (gestureMapPanX + pan.x).coerceIn(-maxPanX, maxPanX)
                         worldMapPanY = (gestureMapPanY + pan.y).coerceIn(-maxPanY, maxPanY)
                     }
-                }
-            ) {
-                // Only the world scenery and landmarks transform; HUD and movement controls stay fixed.
-                Box(Modifier.fillMaxSize().graphicsLayer {
+                }.graphicsLayer {
                     scaleX = worldMapScale
                     scaleY = worldMapScale
                     translationX = worldMapPanX
@@ -1247,7 +1245,10 @@ private fun HomeScreen(
                 WorldZoomControls(
                     scale = worldMapScale,
                     onZoomIn = { worldMapScale = (worldMapScale * 1.15f).coerceAtMost(1.75f) },
-                    onZoomOut = { worldMapScale = (worldMapScale / 1.15f).coerceAtLeast(1f) },
+                    onZoomOut = {
+                        worldMapScale = (worldMapScale / 1.15f).coerceAtLeast(1f)
+                        if (worldMapScale <= 1f) { worldMapPanX = 0f; worldMapPanY = 0f }
+                    },
                     onReset = { worldMapScale = 1f; worldMapPanX = 0f; worldMapPanY = 0f },
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 4.dp)
                 )
