@@ -714,6 +714,25 @@ fun LoveMatchApp(initialTab: Int = 0) {
         }
         LoveMatchTheme(selectedWorldTheme) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                if (selectedWorldTheme == "theme1") {
+                    Theme1TopBar(
+                        onProfile = { selectedTab = 3 },
+                        onMessages = { selectedTab = 10 },
+                        onMenuAction = { action ->
+                            when (action) {
+                                "공지사항" -> selectedTab = 5
+                                "친구" -> selectedTab = 14
+                                "가방" -> selectedTab = 11
+                                "고객 지원" -> selectedTab = 4
+                                "러브 트레이닝" -> selectedTab = 18
+                                "관계 기록" -> selectedTab = 17
+                                "설정" -> selectedTab = 16
+                                "관리자 메뉴" -> if (isAdmin) selectedTab = 7
+                                "로그아웃" -> onSignOut()
+                            }
+                        }
+                    )
+                } else {
                 Row(
                     Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 5.dp)
@@ -751,10 +770,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         }
                     }
                 }
+                }
                 Scaffold(
                     modifier = Modifier.weight(1f),
-                    containerColor = Cream,
+                    containerColor = if (selectedWorldTheme == "theme1") Theme1Palette.Canvas else Cream,
                     bottomBar = {
+                        if (selectedWorldTheme == "theme1") {
+                            Theme1BottomNav(selectedTab) { tab -> playGameSound(); selectedTab = tab }
+                        } else {
                         Surface(
                             color = when (WorldThemeState.selectedId) {
                                 "pixel" -> Color(0xFF11182F)
@@ -860,12 +883,24 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 }
                             }
                         }
+                        }
                     }
                 ) { padding ->
                     Box(Modifier.padding(padding).fillMaxSize()) {
-                        FantasyStorybookBackdrop(Modifier.matchParentSize())
+                        if (selectedWorldTheme == "theme1") Box(Modifier.matchParentSize().background(Theme1Palette.Canvas)) else FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(
+                            0 -> if (selectedWorldTheme == "theme1") Theme1HomeScreen(
+                                modifier = Modifier.fillMaxSize(),
+                                onStart = { playGameSound(); selectedTab = 1 },
+                                onCompatibility = { playGameSound(); selectedTab = 2 },
+                                onFindPartner = { playGameSound(); selectedTab = 13 },
+                                onLoveTraining = { playGameSound(); selectedTab = 18 },
+                                onJournal = { playGameSound(); selectedTab = 17 },
+                                onNotice = { selectedTab = 5 },
+                                onMessages = { selectedTab = 10 },
+                                onInventory = { selectedTab = 11 },
+                                onSettings = { selectedTab = 16 }
+                            ) else HomeScreen(
                                 Modifier.fillMaxSize(), connection,
                                 onStart = { playGameSound(); selectedTab = 1 },
                                 onFindPartner = { playGameSound(); selectedTab = 13 },
