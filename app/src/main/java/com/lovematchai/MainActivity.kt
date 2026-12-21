@@ -1165,7 +1165,7 @@ private fun HomeScreen(
                             Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF452B32),RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFFE45B68),RoundedCornerShape(8.dp)))
                             }
-                            Text("HP  100 / 100",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
+                            Text("HP  100 / 100",color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold)
                             Box(Modifier.fillMaxWidth().height(6.dp).background(Color(0xFF263B55),RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFF63BDE0),RoundedCornerShape(8.dp)))
                             }
@@ -1312,8 +1312,8 @@ private fun HomeScreen(
                                 Surface(color=Color(0xD923302F),shape=RoundedCornerShape(6.dp)) {
                                     Column(Modifier.padding(horizontal=5.dp,vertical=2.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                         Text(visitor.nickname, color=Color(0xFFFFE8B5), fontSize=7.sp, fontWeight=FontWeight.Bold, maxLines=1)
-                                        if (visitor.badgeName.isNotBlank()) Text(visitor.badgeName,color=Color(0xFFBFE6D1),fontSize=7.sp,maxLines=1)
-                                        if (visitor.equippedTitle.isNotBlank()) Text("✦ ${visitor.equippedTitle}",color=Color(0xFFFFD995),fontSize=6.sp,maxLines=1)
+                                        if (visitor.badgeName.isNotBlank()) Text(visitor.badgeName,color=Color(0xFFBFE6D1),fontSize=8.sp,maxLines=1)
+                                        if (visitor.equippedTitle.isNotBlank()) Text("✦ ${visitor.equippedTitle}",color=Color(0xFFFFD995),fontSize=8.sp,maxLines=1)
                                     }
                                 }
                             }
@@ -1498,7 +1498,7 @@ private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
         shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.7f)),shadowElevation=5.dp) {
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Text(symbol,fontSize=17.sp)
-            Text(label,color=Color(0xFFFFEBC1),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
+            Text(label,color=Color(0xFFFFEBC1),fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)
         }
     }
 }
@@ -1615,8 +1615,8 @@ private fun WorkplaceCastleLandmark(modifier: Modifier = Modifier, onClick: () -
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text("직장인의 캐슬", color = Color(0xFFFFEBC3), fontSize = 9.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                Text("협업과 소통의 성", color = Color(0xFFE0E9FF), fontSize = 7.sp, maxLines = 1)
-                Text("탭하여 입장  ›", color = Color(0xFFB9D0FF), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                Text("협업과 소통의 성", color = Color(0xFFE0E9FF), fontSize = 8.sp, maxLines = 1)
+                Text("탭하여 입장  ›", color = Color(0xFFB9D0FF), fontSize = 8.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1809,9 +1809,9 @@ private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:C
             Spacer(Modifier.width(7.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text(title,color=Color(0xFFFFF0CF),fontSize=11.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                Text(subtitle,color=Color(0xFFD6D3D9),fontSize=8.sp,lineHeight=10.sp,maxLines=2)
+                Text(subtitle,color=Color(0xFFD6D3D9),fontSize=9.sp,lineHeight=12.sp,maxLines=2)
             }
-            if(special) Text("SPECIAL",color=Color(0xFFFFB8D9),fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
+            if(special) Text("SPECIAL",color=Color(0xFFFFB8D9),fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
             Text("›",color=if(special) Color(0xFFFFB8D9) else Color(0xFFFFD995),fontSize=18.sp,fontWeight=FontWeight.Black)
         }
     }
