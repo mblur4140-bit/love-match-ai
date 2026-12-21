@@ -785,7 +785,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 }, onLoveTraining = { selectedTab = 18 })
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
@@ -800,7 +800,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
                             17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onOpenReports = { selectedTab = 11 })
-                            18 -> LoveTrainingTowerScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 })
+                            18 -> LoveTrainingTowerScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, coreReport = latestLoveReport)
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onGuessOther = { selectedTab = 8 }, initialRealm = "romantic")
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
@@ -1085,7 +1085,7 @@ private fun HomeScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.width(112.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("$sharedNickname  Lv. ${worldQuestProgress.totalXp/300+1}",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text("$sharedNickname  Lv. ${worldCharacterLevel.level}",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black)
                             Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF452B32),RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFFE45B68),RoundedCornerShape(8.dp)))
                             }
@@ -1315,8 +1315,8 @@ private fun HomeScreen(
 
 
 @Composable
-private fun LoveTrainingTowerScreen(accessToken:String, modifier:Modifier=Modifier, onBack:()->Unit) {
-    LoveTrainingTowerExperienceScreen(accessToken, modifier, onBack)
+private fun LoveTrainingTowerScreen(accessToken:String, modifier:Modifier=Modifier, onBack:()->Unit, coreReport:LoveDnaReport?=null) {
+    LoveTrainingTowerExperienceScreen(accessToken, modifier, onBack, coreReport)
 }
 
 @Composable
@@ -3359,31 +3359,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val completed = selfReport?.answeredCount ?: 0
     var completedAssessmentStages by remember { mutableStateOf<Set<String>>(emptySet()) }
     LaunchedEffect(connection.accessToken, selfReport?.answeredCount, selfReport?.totalCount) {
-        val earned = mutableSetOf<String>()
-        val core = selfReport
-        if (core != null && core.answeredCount == core.totalCount && core.totalCount > 0) {
-            val coreLevels = when {
-                core.totalCount >= 128 -> 3
-                core.totalCount >= 48 -> 2
-                core.totalCount >= 16 -> 1
-                else -> 0
-            }
-            (1..coreLevels).forEach { earned += "core_$it" }
-        }
-        RelationshipContext.values().forEach { relationship ->
-            (0..2).forEach { levelIndex ->
-                val progress = RelationshipNbtiProgressStore.load(context, connection.accessToken, relationship, levelIndex)
-                val fullyAnswered = progress != null && progress.questionIds.isNotEmpty() &&
-                    progress.questionIds.all { progress.answers[it] != null }
-                val isComplete = when (levelIndex) {
-                    0 -> progress != null && (progress.completedLevel >= 1 || (progress.showResult && fullyAnswered))
-                    1 -> progress != null && (progress.completedLevel >= 2 || (progress.showResult && fullyAnswered))
-                    else -> progress != null && progress.showResult && fullyAnswered
-                }
-                if (isComplete) earned += "${relationship.name.lowercase()}_${levelIndex + 1}"
-            }
-        }
-        completedAssessmentStages = earned
+        completedAssessmentStages = completedCharacterAssessmentStages(context, connection.accessToken, selfReport)
     }
     val completedStageCount = completedAssessmentStages.size.coerceIn(0, 15)
     var characterQuestProgress by remember(connection.accessToken) {
