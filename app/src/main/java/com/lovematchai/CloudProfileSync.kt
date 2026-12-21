@@ -410,12 +410,19 @@ fun CloudProfileSyncCard(
     equippedCharacterTitle: String = "",
     showGrowthBadgePublic: Boolean = false,
     context: Context,
+    onDiscoveryConsentLoaded: (Boolean) -> Unit,
     onLoaded: (String, String, Set<String>, String, Int, Boolean, Boolean, Boolean, String, Int, Boolean) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("프로필 정보를 이 계정의 Supabase 서버에 동기화할 수 있습니다.") }
     var signedPhotoUrl by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(connection.baseUrl, connection.accessToken) {
+        if (connection.accessToken.isNotBlank()) {
+            runCatching { CloudProfileApi.load(connection).optBoolean("allow_discovery", false) }
+                .onSuccess(onDiscoveryConsentLoaded)
+        }
+    }
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(appText("☁️ 내 프로필 클라우드 동기화"), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
