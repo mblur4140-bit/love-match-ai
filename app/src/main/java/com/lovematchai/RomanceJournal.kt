@@ -74,7 +74,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                         Text("📖",fontSize=40.sp)
                         Text("사랑의 기록장",color=Color(0xFFFFF0F6),fontSize=24.sp,fontWeight=FontWeight.Black)
                         Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Color(0xFFFFDCEB),fontSize=11.sp)
-                        Text("저장된 기록  \${entries.size}개",color=Color(0xFFFFE6B7),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text("저장된 기록  " + entries.size + "개",color=Color(0xFFFFE6B7),fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
@@ -96,7 +96,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                             else {
                                 val now=System.currentTimeMillis()
                                 val date=SimpleDateFormat("yyyy.MM.dd HH:mm",Locale.KOREA).format(Date(now))
-                                val entry=RomanceJournalEntry(now.toString(),date,mood,title.trim().ifBlank { "\$mood의 기록" },body.trim())
+                                val entry=RomanceJournalEntry(now.toString(),date,mood,title.trim().ifBlank { "mood + "의 기록"" },body.trim())
                                 entries=(listOf(entry)+entries).take(200)
                                 RomanceJournalStore.save(context,accessToken,entries)
                                 title="";body="";mood="설렘";message="소중한 기록을 이 기기에 저장했어요."
