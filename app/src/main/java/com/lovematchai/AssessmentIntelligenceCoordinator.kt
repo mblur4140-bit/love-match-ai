@@ -19,7 +19,7 @@ object AssessmentIntelligenceCoordinator {
         remainingQuestionBudget: Int = 6,
         minimumEvidenceSatisfied: Boolean = false,
         maxQuestionsPerTurn: Int = 3,
-        completedFollowUpGaps: Set<QuestionEvidenceGap> = emptySet()
+        completedFollowUpGaps: Set<String> = emptySet()
     ): IntelligenceCycleDirective {
         val analysisDrivenPlan = IntegratedPersonalityEngine.planFollowUpQuestions(
             contextProfiles = contextProfiles,
