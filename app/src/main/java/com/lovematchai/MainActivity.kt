@@ -84,7 +84,7 @@ internal val Lavender = LoveUi.Lavender
 private val Cream = LoveUi.Canvas
 
 internal val Context.profileDataStore by preferencesDataStore(name = "member_profile")
-private val ProfileNameKey = stringPreferencesKey("display_name")
+internal val ProfileNameKey = stringPreferencesKey("display_name")
 private val ProfileIntroKey = stringPreferencesKey("introduction")
 internal val ProfileAvatarGenderKey = stringPreferencesKey("avatar_gender")
 internal val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")
@@ -914,8 +914,10 @@ private fun HomeScreen(
         }
     }
     var sharedAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
+    var sharedNickname by remember { mutableStateOf("모험가") }
     LaunchedEffect(Unit) {
         context.profileDataStore.data.collect { prefs ->
+            sharedNickname = prefs[ProfileNameKey].orEmpty().ifBlank { "모험가" }
             sharedAppearance = SharedCharacterAppearance(
                 avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
                 avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
@@ -988,7 +990,7 @@ private fun HomeScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.width(112.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("모험가  Lv. 1",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text("$sharedNickname  Lv. 1",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black)
                             Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF452B32),RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFFE45B68),RoundedCornerShape(8.dp)))
                             }
@@ -1046,7 +1048,7 @@ private fun HomeScreen(
                             )
                         }
                         Surface(color=Color(0xDD24332F),shape=RoundedCornerShape(8.dp)) {
-                            Text("나",Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
+                            Text(sharedNickname,Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
                         }
                     }
                 }
