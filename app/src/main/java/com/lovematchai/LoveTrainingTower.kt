@@ -129,6 +129,19 @@ internal fun loveTrainingPartnerMoodCaption(mood: String): String = when (mood) 
     "thinking" -> "조금 더 생각 중"
     else -> "편안하게 듣고 있어요"
 }
+
+internal fun loveTrainingPartnerFollowUp(mood:String, mode:String, partnerName:String):String {
+    val response=when {
+        mood=="warm" && mode=="chat" -> "그렇게 마음을 전해줘서 고마워요. 부담 없이 이어갈 수 있도록 천천히 답할게요."
+        mood=="warm" && mode=="story" -> "당신의 배려가 느껴져요. 다음 장면에서도 서로의 마음을 확인하며 함께하고 싶어요."
+        mood=="warm" -> "제 마음을 살펴줘서 고마워요. 저도 당신의 이야기를 더 듣고 싶어요."
+        mood=="thinking" && mode=="chat" -> "조금 생각할 시간이 필요해요. 서두르지 않고 편할 때 이야기해도 괜찮을까요?"
+        mood=="thinking" && mode=="story" -> "아직 마음을 정리하는 중이에요. 서로에게 괜찮은 선택인지 한 번 더 이야기해 봐요."
+        mood=="thinking" -> "다른 관점도 생각해 보고 싶어요. 제가 놓친 부분이 있는지 조금 더 들려주세요."
+        else -> "괜찮아요. 모르는 부분은 억지로 정하지 말고 함께 알아가요."
+    }
+    return "$partnerName: $response"
+}
 internal fun loveTrainingEpisodeReply(type:String, stage:String, choiceIndex:Int, partnerName:String):String {
     val style=when(type) {
         "ENFP","ESFP" -> if(choiceIndex==0) "좋아요! 그 이야기만으로도 벌써 즐거워요. 서로의 설렘을 나눠봐요." else "멋진 생각이에요! 새로운 추억을 하나씩 만들어 가요."
@@ -1265,6 +1278,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                     Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(personaLine,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                    Text(loveTrainingPartnerFollowUp(partnerMood,selectedMode,character.name),color=Color(0xFFFFE7C2),fontSize=10.sp,lineHeight=16.sp)
                                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                                         Text(reaction,fontSize=19.sp)
                                         Text(character.name+": "+counterpartReply.substringAfter("상대: "),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
