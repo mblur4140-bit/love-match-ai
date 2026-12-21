@@ -85,8 +85,10 @@ private val LoveMatchTypography = Typography().copy(
     titleMedium = Typography().titleMedium.copy(fontWeight = FontWeight.SemiBold),
     bodyLarge = Typography().bodyLarge.copy(lineHeight = 26.sp),
     bodyMedium = Typography().bodyMedium.copy(lineHeight = 23.sp),
-    bodySmall = Typography().bodySmall.copy(lineHeight = 19.sp),
-    labelLarge = Typography().labelLarge.copy(fontWeight = FontWeight.SemiBold)
+    bodySmall = Typography().bodySmall.copy(fontSize = 13.sp, lineHeight = 20.sp),
+    labelLarge = Typography().labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    labelMedium = Typography().labelMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+    labelSmall = Typography().labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp)
 )
 
 private val LoveMatchShapes = Shapes(
