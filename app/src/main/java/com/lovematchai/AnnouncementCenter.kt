@@ -112,7 +112,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                             } catch (e: Exception) { message = e.message ?: "읽음 처리를 완료하지 못했습니다." }
                         }
                     },
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -134,7 +134,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         } else {
             item {
                 TextButton(onClick = { selected = null; load() }) { Text(appText("← 공지 목록"), color = rose) }
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = LoveUi.Surface), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(when(selected?.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold)
                         Text(selected?.optString("title").orEmpty(), color = ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
