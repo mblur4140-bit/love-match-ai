@@ -699,7 +699,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
             seekingRomantic = runCatching { CloudProfileApi.load(connection).optBoolean("seeking_romantic", false) }.getOrDefault(false)
         }
         LoveMatchTheme(selectedWorldTheme) {
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(
                     Modifier.fillMaxWidth().background(Color.Transparent)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
