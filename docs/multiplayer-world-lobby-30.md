@@ -183,3 +183,21 @@ The SQL remains a draft only. No database policy or table has been applied, and 
 - A column-only revoke would not override the broader table-level grant. Any profile grant hardening must inventory all current profile write paths to avoid breaking profile editing/upserts.
 - The current quest XP and assessment completion evidence are locally stored; a client-submitted XP total or level cannot be trusted.
 - Recommended path: server-owned progression ledger, server-owned valid completion catalog, idempotent authenticated completion RPCs that verify canonical answer sets, and a membership-scoped read-only world snapshot. This remains a design only; no production database change has been made.
+
+
+## Current implementation update — Realtime client wired on `feat/world-realtime-sync`
+
+- The live `HomeScreen` now attempts the server allocator after authentication, joins the assigned private `world:lobby:<uuid>` channel, and tracks a per-device Presence key.
+- Local movement is sent through the `player_move` Broadcast event, throttled to at most 10 packets/second. `player_state` is announced on entry and periodically; `player_leave` is sent on normal exit.
+- Remote characters are rendered in the existing world scene, with at most 29 remote avatars plus the local avatar (30 total). The old friend-visitor strip is used only while the realtime lobby is not connected.
+- Presence is used for live occupancy count. Remote snapshots are expired locally after 75 seconds without a fresh packet, covering abrupt disconnects when a leave event cannot be sent.
+- Broadcast payloads carry the sender's `player_id`; the draft INSERT policy checks it against `auth.uid()`. Receivers therefore do not trust an arbitrary player identity supplied by another client.
+- Movement coordinates are signed around the map origin (`-10,000..10,000`) to match the existing Compose world coordinates. Movement packets are never sent to a Postgres table or RPC.
+- Remote character level is deliberately not shown yet. Current progression is stored locally and is not a server-authoritative value; displaying a client-reported level as real would be misleading. Server-owned progression/member snapshots remain a separate required task.
+
+## Activation gate — not yet live in production
+
+- The Android client is wired to call `allocate_world_lobby`, `heartbeat_world_lobby`, and `release_world_lobby`, but these RPCs and their tables/policies remain in the non-deployable SQL draft.
+- The production schema and Realtime policies have not been changed. The Realtime dashboard's **Allow public access** setting has not been changed either.
+- Consequently, the client currently retries allocation and falls back to the existing non-realtime visitor display until the reviewed server migration is generated, checked, and deployed and private-channel access is enabled.
+- No 30-user concurrency/load test or Android build has been completed for this branch. Do not describe the feature as production-active or the APK as verified.
