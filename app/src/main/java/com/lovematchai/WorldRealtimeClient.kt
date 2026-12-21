@@ -253,8 +253,8 @@ internal class WorldLobbyRealtimeSession private constructor(
             }
 
             try {
-                channel.join(blockUntilJoined = true)
-                channel.track(WorldPresenceState())
+                channel.subscribe(blockUntilSubscribed = true)
+                channel.track(buildJsonObject { put("online", true) })
                 session.refreshRoster()
                 session.sendState()
             } catch (error: Exception) {
