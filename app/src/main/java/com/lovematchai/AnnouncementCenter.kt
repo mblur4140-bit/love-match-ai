@@ -112,7 +112,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                             } catch (e: Exception) { message = e.message ?: "읽음 처리를 완료하지 못했습니다." }
                         }
                     },
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
