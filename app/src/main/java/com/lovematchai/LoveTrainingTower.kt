@@ -363,7 +363,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     episodeChoices.forEachIndexed { index, choice ->
                         OutlinedButton(onClick={
                             episodeChoice=choice
-                            episodeReply=when {
+                            val reply=when {
                                 sessionAffinity >= 10 && index==0 -> character.name+": 좋아요. 서로 부담 없이 지킬 수 있는 약속부터 함께 정해봐요."
                                 sessionAffinity >= 10 -> character.name+": 서로의 바람을 듣고 맞춰가는 과정이 소중하네요."
                                 sessionAffinity >= 6 && index==0 -> character.name+": 이유를 물어봐 줘서 고마워요. 제 생각도 이야기해 볼게요."
@@ -373,13 +373,15 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 index==0 -> character.name+": 요즘은 새로운 음악을 찾아 듣는 게 즐거움이에요. 당신은요?"
                                 else -> character.name+": 반가워요. 서두르지 말고 서로의 이야기를 나눠봐요."
                             }
+                            episodeReply=reply
                             val episodeMemoryKey="episode_memory_"+accessToken.hashCode()+"_"+selectedType+"_"+if(sessionAffinity>=10) "promise" else if(sessionAffinity>=6) "understanding" else if(sessionAffinity>=2) "spark" else "first_meet"
                             if(!affinityPrefs.getBoolean(episodeMemoryKey,false)) {
                                 val date=java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())
-                                val memory=date+" · 관계 스토리\n"+unlockedEpisodes.last()+"\n나의 선택: "+choice+"\n"+(episodeReply.orEmpty())
-                                dateMemories=(dateMemories+memory).takeLast(20)
+                                val memory=date+" · 관계 스토리\n"+unlockedEpisodes.last()+"\n나의 선택: "+choice+"\n"+reply
+                                val updatedMemories=(dateMemories+memory).takeLast(20)
+                                dateMemories=updatedMemories
                                 val album=org.json.JSONArray()
-                                dateMemories.forEach { album.put(it) }
+                                updatedMemories.forEach { album.put(it) }
                                 affinityPrefs.edit().putString(memoryKey,album.toString()).putBoolean(episodeMemoryKey,true).apply()
                             }
                         },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
