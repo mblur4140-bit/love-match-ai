@@ -642,6 +642,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var unreadAnnouncementCount by remember { mutableIntStateOf(0) }
         var unreadSupportCount by remember { mutableIntStateOf(0) }
         var pendingFriendRequestCount by remember { mutableIntStateOf(0) }
+        var showCompatibilityFriendRequired by rememberSaveable { mutableStateOf(false) }
+        var compatibilityGateMessage by remember { mutableStateOf("") }
+        var checkingCompatibilityAccess by remember { mutableStateOf(false) }
+        val appScope = rememberCoroutineScope()
         var selectedWorldTheme by remember { mutableStateOf("forest") }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
@@ -809,7 +813,34 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
                                 onDiscover = { selectedTab = 15 },
-                                onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
+                                onCompatibility = {
+                                    if (!checkingCompatibilityAccess) {
+                                        checkingCompatibilityAccess = true
+                                        compatibilityGateMessage = ""
+                                        appScope.launch {
+                                            try {
+                                                val friends = RelationshipNetworkApi.connections(connection).count { item ->
+                                                    item.status == "accepted" &&
+                                                        (item.requesterType == "friend" || item.recipientType == "friend")
+                                                }
+                                                if (friends > 0) {
+                                                    selectedRelationshipContextName = RelationshipContext.ROMANTIC.name
+                                                    selectedRelationshipNbtiLevel = 0
+                                                    selectedTab = 2
+                                                } else {
+                                                    showCompatibilityFriendRequired = true
+                                                }
+                                            } catch (error: Exception) {
+                                                compatibilityGateMessage = error.message
+                                                    ?.takeIf { it.isNotBlank() }
+                                                    ?: "친구 연결 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요."
+                                                showCompatibilityFriendRequired = true
+                                            } finally {
+                                                checkingCompatibilityAccess = false
+                                            }
+                                        }
+                                    }
+                                },
                                 onStory = { selectedTab = 12 },
                                 onMailbox = { selectedTab = 10 },
                                 onConnections = { selectedTab = 14 },
@@ -827,6 +858,32 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         }
                         FriendPresenceMonitor(connection, appForeground, Modifier.align(Alignment.TopCenter))
+                    }
+                    if (showCompatibilityFriendRequired) {
+                        AlertDialog(
+                            onDismissRequest = { showCompatibilityFriendRequired = false; compatibilityGateMessage = "" },
+                            title = { Text(if (compatibilityGateMessage.isBlank()) "친구 연결이 필요해요" else "접근 상태를 확인할 수 없어요") },
+                            text = {
+                                Text(
+                                    compatibilityGateMessage.ifBlank {
+                                        "궁합의 별자리는 친구로 연결된 상대가 있어야 이용할 수 있어요. 인연 탐색에서 친구 연결 요청을 보내고, 상대방이 수락하면 입장할 수 있습니다."
+                                    }
+                                )
+                            },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    showCompatibilityFriendRequired = false
+                                    compatibilityGateMessage = ""
+                                    selectedTab = 15
+                                }) { Text("인연 탐색으로 이동") }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = {
+                                    showCompatibilityFriendRequired = false
+                                    compatibilityGateMessage = ""
+                                }) { Text("닫기") }
+                            }
+                        )
                     }
                 }
             }
