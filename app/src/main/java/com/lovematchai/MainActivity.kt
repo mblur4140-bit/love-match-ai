@@ -2794,9 +2794,23 @@ private fun CompatibilityScreen(
                 }
             }
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFCFAFF)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE9E0F3))
+                ) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                        Text(appText("답변의 결을 함께 살펴볼게요"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Surface(color = Color(0xFFF0EAF9), shape = RoundedCornerShape(50.dp)) {
+                            Text(
+                                appText("✦  PATTERN INSIGHT"),
+                                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                color = LoveUi.LavenderAccent,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                        Text(appText("답변의 결을 함께 살펴볼게요"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                         Text(appText(nuance.overallExplanation), color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
                         nuance.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -2844,9 +2858,23 @@ private fun CompatibilityScreen(
                 }
             }
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFCFAFF)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE9E0F3))
+                ) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                        Surface(color = Color(0xFFF0EAF9), shape = RoundedCornerShape(50.dp)) {
+                            Text(
+                                appText("✧  RELATIONSHIP GUIDE"),
+                                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                color = LoveUi.LavenderAccent,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                        Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                         Text(appText("검사 답변에서 드러난 경향을 실제 관계에서 활용할 수 있도록 정리했어요."), color = LoveUi.MutedSoft, fontSize = 12.sp, lineHeight = 19.sp)
                         Text(contextInsight.overview, color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
                         contextInsight.axisInsights.forEachIndexed { index, insight ->
@@ -2891,11 +2919,19 @@ private fun CompatibilityScreen(
                             Surface(
                                 color = Color(0xFFFFF8F4),
                                 shape = RoundedCornerShape(18.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF5E8E0))
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF1DFD5))
                             ) {
-                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                    Text(appText("이번 주 관계 연습"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                                    Text(appText("작은 행동 하나부터 편안하게 시도해 보세요."), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Surface(color = Color(0xFFFFE9DE), shape = RoundedCornerShape(10.dp)) {
+                                            Text("♡", Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = Color(0xFFB87969), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                        Spacer(Modifier.width(9.dp))
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(appText("이번 주 관계 연습"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                                            Text(appText("작은 행동 하나부터 편안하게 시도해 보세요."), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                                        }
+                                    }
                                     contextInsight.weeklyPractice.forEachIndexed { index, practice ->
                                         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                             Surface(color = Color.White, shape = RoundedCornerShape(9.dp)) {
