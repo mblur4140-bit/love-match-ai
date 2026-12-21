@@ -163,7 +163,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                         Text(appText("✦  LOVE MATCH AI  PLUS"),
                             Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                             color = LoveUi.RoseDark,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.sp
                         )
@@ -181,10 +181,10 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(50.dp)) {
-                            Text(appText("선택형 서비스"), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.LavenderInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(appText("선택형 서비스"), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.LavenderInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Surface(color = Color.White.copy(alpha = .88f), shape = RoundedCornerShape(50.dp)) {
-                            Text(appText("기본 기능은 계속 무료"), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(appText("기본 기능은 계속 무료"), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = LoveUi.RoseDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -212,7 +212,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
         if (loading) item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LinearProgressIndicator(Modifier.fillMaxWidth(), color = LoveUi.Rose)
-                Text(appText("이용 가능한 도구를 확인하고 있어요."), color = LoveUi.Muted, fontSize = 11.sp)
+                Text(appText("이용 가능한 도구를 확인하고 있어요."), color = LoveUi.Muted, fontSize = 12.sp)
             }
         }
         if (error != null) item {
@@ -247,7 +247,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                         FilterChip(
                             selected = selectedCategory == category,
                             onClick = { selectedCategory = category },
-                            label = { Text(category, fontSize = 11.sp) },
+                            label = { Text(category, fontSize = 12.sp) },
                             shape = RoundedCornerShape(50.dp),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = LoveUi.RoseSoft,
@@ -287,14 +287,14 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                             ) { Text(spec.icon, fontSize = 23.sp) }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(spec.title, color = LoveUi.Ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(spec.tagline, color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                Text(spec.tagline, color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 16.sp)
                             }
-                            Text(if (expanded) "접기" else "자세히", color = LoveUi.RoseDark, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(if (expanded) "접기" else "자세히", color = LoveUi.RoseDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Text(spec.description, color = LoveUi.Ink.copy(alpha = .78f), fontSize = 12.sp, lineHeight = 19.sp)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             Surface(color = accent, shape = RoundedCornerShape(50.dp)) {
-                                Text(category, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.Ink.copy(alpha = .78f), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(category, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.Ink.copy(alpha = .78f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                             Surface(
                                 color = if (salesReady) LoveUi.SuccessSoft else LoveUi.WarningSoft,
@@ -304,7 +304,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                                     if (salesReady) "이용 준비 완료" else "출시 준비 중",
                                     Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     color = if (salesReady) LoveUi.Success else LoveUi.Warning,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -315,7 +315,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                             spec.benefits.forEach { benefit ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                                     Text(appText("✓"), color = LoveUi.Rose, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                                    Text(benefit, color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+                                    Text(benefit, color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 17.sp)
                                 }
                             }
                             if (salesReady && spec.key == "conversation_coach") OfflineConversationCoachPanel()
@@ -331,11 +331,11 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                                     Text(
                                         "현재 앱 내 결제 기능은 연결 전입니다. 구매는 아직 진행할 수 없습니다.",
                                         color = LoveUi.Muted,
-                                        fontSize = 10.sp,
+                                        fontSize = 12.sp,
                                         lineHeight = 15.sp
                                     )
                                 }
-                                Text(appText("결제 연결 전"), color = LoveUi.Warning, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(appText("결제 연결 전"), color = LoveUi.Warning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -345,7 +345,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
         item {
             Text(appText("유료 기능은 기본 경험을 제한하기 위한 것이 아니라, 더 깊은 분석과 관계 성장을 원하는 분을 위한 선택 도구입니다. 실제 판매 전에는 제공 범위, 이용 한도, 결제·환불·구독 해지 조건을 구매 화면에서 명확히 안내합니다."),
                 color = LoveUi.Muted,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 lineHeight = 16.sp
             )
         }
