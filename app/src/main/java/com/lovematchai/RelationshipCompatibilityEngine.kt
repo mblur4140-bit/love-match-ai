@@ -126,9 +126,16 @@ object RelationshipCompatibilityEngine {
         // dimension. Require at least two shared, directly answered facets before
         // including a dimension in the headline index or the highlighted findings.
         val reportableFits = fits.filter { it.observedFacetCount >= 2 }
+        val observedCount = fits.sumOf { it.observedFacetCount }
+        val expectedCount = LoveDnaEngine.dimensions.sumOf { it.facets.size }
+        val coverage = if (expectedCount == 0) 0 else
+            (observedCount * 100.0 / expectedCount).roundToInt().coerceIn(0, 100)
+        // Require both breadth across the questionnaire and at least two dimensions
+        // with multiple shared direct answers before publishing an overall index.
+        val qualifiedFits = reportableFits.takeIf { it.size >= 2 && coverage >= 35 }.orEmpty()
         // Weight each measured facet, not just each dimension, so sparse dimensions
         // cannot count as much as dimensions supported by many direct answers.
-        val weighted = reportableFits.mapNotNull { fit ->
+        val weighted = qualifiedFits.mapNotNull { fit ->
             contextWeights[fit.dimensionId]?.let {
                 val effectiveWeight = it * fit.observedFacetCount
                 fit.alignmentPercent * effectiveWeight to effectiveWeight
@@ -136,20 +143,15 @@ object RelationshipCompatibilityEngine {
         }
         val score = if (weighted.isEmpty()) 0 else
             (weighted.sumOf { it.first } / weighted.sumOf { it.second }).roundToInt().coerceIn(0, 100)
-        val observedCount = fits.sumOf { it.observedFacetCount }
-        val expectedCount = LoveDnaEngine.dimensions.sumOf { it.facets.size }
-        val coverage = if (expectedCount == 0) 0 else
-            (observedCount * 100.0 / expectedCount).roundToInt().coerceIn(0, 100)
         val confidence = when {
-            reportableFits.isEmpty() -> "직접 비교 가능한 세부 응답 부족 · 종합 지수 미산출"
-            coverage >= 75 -> "넓은 응답 범위 · 직접 비교 가능한 영역 ${reportableFits.size}/${fits.size}"
-            coverage >= 35 -> "중간 응답 범위 · 직접 비교 가능한 영역 ${reportableFits.size}/${fits.size} · 추가 응답 권장"
-            else -> "초기 참고 단계 · 직접 비교 가능한 영역 ${reportableFits.size}/${fits.size} · 결과 변동 가능"
+            qualifiedFits.isEmpty() -> "직접 응답 범위 또는 비교 가능 영역 부족 · 종합 지수 미산출"
+            coverage >= 75 -> "넓은 응답 범위 · 직접 비교 가능한 영역 ${qualifiedFits.size}/${fits.size}"
+            else -> "중간 응답 범위 · 직접 비교 가능한 영역 ${qualifiedFits.size}/${fits.size} · 추가 응답 권장"
         }
-        val strongest = reportableFits.sortedByDescending { it.alignmentPercent }.take(3)
-        val discuss = reportableFits.sortedBy { it.alignmentPercent }.take(3)
+        val strongest = qualifiedFits.sortedByDescending { it.alignmentPercent }.take(3)
+        val discuss = qualifiedFits.sortedBy { it.alignmentPercent }.take(3)
         val summary = when {
-            reportableFits.isEmpty() -> "두 사람 모두 직접 답한 세부 항목이 영역별 최소 기준에 도달하지 않았어요. 현재는 신뢰할 만한 종합 유사도나 우선 조율 영역을 제시하지 않고, 검사를 더 진행한 뒤 비교할게요."
+            qualifiedFits.isEmpty() -> "두 사람 모두 직접 답한 세부 항목의 수와 전체 응답 범위가 종합 분석 기준에 아직 도달하지 않았어요. 현재는 신뢰할 만한 종합 유사도나 우선 조율 영역을 제시하지 않고, 검사를 더 진행한 뒤 비교할게요."
             coverage < 35 -> "실제 응답으로 확인된 범위가 아직 적어요. 현재 점수는 초기 참고값으로만 보고, 검사를 더 진행한 뒤 차분히 비교해 주세요."
             score >= 80 -> "이번 응답에서는 서로 비슷한 관계 선호가 많이 나타났어요. 비슷함을 당연하게 여기기보다 서로에게 중요한 이유를 계속 나눠보세요."
             score >= 60 -> "공통점과 조율할 부분이 함께 나타났어요. 차이를 대화로 확인하면 두 사람에게 맞는 관계 방식을 만들어갈 수 있어요."
