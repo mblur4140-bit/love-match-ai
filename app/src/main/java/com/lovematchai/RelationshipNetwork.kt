@@ -31,7 +31,10 @@ internal data class NetworkConnection(
     val requesterType: String, val recipientType: String,
     val status: String, val iAmRequester: Boolean
 )
-internal data class MemberIdSearchResult(val userId: String, val nickname: String, val publicId: String)
+internal data class MemberIdSearchResult(
+    val userId: String, val nickname: String, val publicId: String,
+    val growthBadgeIcon: String = "", val growthBadgeName: String = "", val equippedTitle: String = ""
+)
 internal data class NetworkShare(
     val id: String, val nickname: String, val context: String,
     val summary: JSONObject, val status: String, val iAmOwner: Boolean
@@ -75,7 +78,16 @@ internal object RelationshipNetworkApi {
     suspend fun searchMember(c: SupabaseConnection, publicId: String): MemberIdSearchResult? {
         val rows = JSONArray(rpc(c, "search_member_by_public_id", JSONObject().put("p_public_id", publicId)))
         val row = rows.optJSONObject(0) ?: return null
-        return MemberIdSearchResult(row.optString("user_id"), row.optString("nickname"), row.optString("public_id"))
+        val userId = row.optString("user_id")
+        val badgeRows = runCatching {
+            JSONArray(rpc(c, "get_visible_member_growth_badge", JSONObject().put("p_member_id", userId)))
+        }.getOrDefault(JSONArray())
+        val badge = badgeRows.optJSONObject(0) ?: JSONObject()
+        return MemberIdSearchResult(
+            userId, row.optString("nickname"), row.optString("public_id"),
+            badge.optString("romance_badge_icon"), badge.optString("romance_badge_name"),
+            badge.optString("equipped_character_title")
+        )
     }
     suspend fun requestByMemberId(c: SupabaseConnection, publicId: String, type: String) {
         rpc(c, "create_relationship_request_by_public_id",
@@ -334,6 +346,29 @@ internal fun RelationshipNetworkPanel(
                             Text(appText("모험 동료를 찾았어요!"), fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF8D62B2))
                             Text(memberSearchResult!!.nickname, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                             Text(memberSearchResult!!.publicId, fontSize = 11.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                            if (memberSearchResult!!.growthBadgeName.isNotBlank() || memberSearchResult!!.equippedTitle.isNotBlank()) {
+                                Surface(
+                                    color = Color(0xFFFFF4E7),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7CDA8))
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(memberSearchResult!!.growthBadgeIcon.ifBlank { "🌱" }, fontSize = 22.sp)
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            if (memberSearchResult!!.growthBadgeName.isNotBlank()) {
+                                                Text(memberSearchResult!!.growthBadgeName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF76536D))
+                                            }
+                                            if (memberSearchResult!!.equippedTitle.isNotBlank()) {
+                                                Text("장착 칭호 · " + memberSearchResult!!.equippedTitle, fontSize = 10.sp, color = Color(0xFF806D83))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             Text(appText("어떤 관계로 연결할까요?"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 listOf("friend" to "친구", "family" to "가족", "coworker" to "직장 동료", "romantic" to "연인").forEach { (key,label) ->
