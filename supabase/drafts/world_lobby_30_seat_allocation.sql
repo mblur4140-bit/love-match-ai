@@ -44,7 +44,7 @@ revoke all on table private.world_lobbies, private.world_lobby_members
 
 -- All allocation requests for the same region serialize on one transaction lock.
 -- The count + insert happens while holding that lock, preventing seat 31.
-create or replace function public.allocate_world_lobby(p_party_id uuid default null)
+create or replace function private.allocate_world_lobby_impl(p_party_id uuid default null)
 returns table (lobby_id uuid, member_count integer, capacity integer)
 language plpgsql
 security definer
@@ -136,7 +136,7 @@ begin
 end;
 $$;
 
-create or replace function public.heartbeat_world_lobby()
+create or replace function private.heartbeat_world_lobby_impl()
 returns boolean
 language plpgsql
 security definer
@@ -159,7 +159,7 @@ begin
 end;
 $$;
 
-create or replace function public.release_world_lobby()
+create or replace function private.release_world_lobby_impl()
 returns boolean
 language plpgsql
 security definer
@@ -178,6 +178,42 @@ begin
     return found;
 end;
 $$;
+
+-- Public RPC wrappers are SECURITY INVOKER. Privileged work is isolated in
+-- non-exposed private-schema implementations with explicit auth.uid() checks.
+create or replace function public.allocate_world_lobby(p_party_id uuid default null)
+returns table (lobby_id uuid, member_count integer, capacity integer)
+language sql
+security invoker
+set search_path = pg_catalog, private
+as $function$
+    select * from private.allocate_world_lobby_impl(p_party_id);
+$function$;
+
+create or replace function public.heartbeat_world_lobby()
+returns boolean
+language sql
+security invoker
+set search_path = pg_catalog, private
+as $function$
+    select private.heartbeat_world_lobby_impl();
+$function$;
+
+create or replace function public.release_world_lobby()
+returns boolean
+language sql
+security invoker
+set search_path = pg_catalog, private
+as $function$
+    select private.release_world_lobby_impl();
+$function$;
+
+revoke all on function private.allocate_world_lobby_impl(uuid) from public, anon;
+revoke all on function private.heartbeat_world_lobby_impl() from public, anon;
+revoke all on function private.release_world_lobby_impl() from public, anon;
+grant execute on function private.allocate_world_lobby_impl(uuid) to authenticated;
+grant execute on function private.heartbeat_world_lobby_impl() to authenticated;
+grant execute on function private.release_world_lobby_impl() to authenticated;
 
 revoke all on function public.allocate_world_lobby(uuid) from public, anon;
 revoke all on function public.heartbeat_world_lobby() from public, anon;
@@ -206,9 +242,9 @@ revoke all on function private.is_current_world_lobby_member(text) from public, 
 grant usage on schema private to authenticated;
 grant execute on function private.is_current_world_lobby_member(text) to authenticated;
 
--- Return only the safe profile fields for members sharing the caller's active
--- lobby. The existing profile-visibility and block rules remain authoritative.
-create or replace function public.world_lobby_profiles()
+-- Return only safe profile fields for members sharing the caller's active lobby.
+-- The existing profile-visibility and block rules remain authoritative.
+create or replace function private.world_lobby_profiles_impl()
 returns table (
     player_id uuid,
     nickname text,
@@ -218,7 +254,7 @@ returns table (
 language plpgsql
 security definer
 set search_path = pg_catalog, private, auth, public
-as $
+as $function$
 declare
     v_user_id uuid := auth.uid();
     v_lobby_id uuid;
@@ -246,8 +282,24 @@ begin
        and private.can_view_profile(p.id)
      order by p.nickname;
 end;
-$;
+$function$;
 
+create or replace function public.world_lobby_profiles()
+returns table (
+    player_id uuid,
+    nickname text,
+    avatar_gender text,
+    avatar_style integer
+)
+language sql
+security invoker
+set search_path = pg_catalog, private
+as $function$
+    select * from private.world_lobby_profiles_impl();
+$function$;
+
+revoke all on function private.world_lobby_profiles_impl() from public, anon;
+grant execute on function private.world_lobby_profiles_impl() to authenticated;
 revoke all on function public.world_lobby_profiles() from public, anon;
 grant execute on function public.world_lobby_profiles() to authenticated;
 
