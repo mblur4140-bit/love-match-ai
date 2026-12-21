@@ -3985,7 +3985,7 @@ private fun ReportInventoryScreen(
     val selected = reports.getOrNull(selectedIndex)
     Column(
         modifier.fillMaxSize()
-            .background(if (WorldThemeState.selectedId == "theme1") Theme1Palette.Canvas else Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7))))
+            .then(if (WorldThemeState.selectedId == "theme1") Modifier.background(Theme1Palette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7)))))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
@@ -4002,7 +4002,7 @@ private fun ReportInventoryScreen(
                 ) { Text("🎒", fontSize = 32.sp) }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("ADVENTURER'S BAG", color = if (WorldThemeState.selectedId == "theme1") Color.White.copy(alpha = .76f) else Color(0xFFFFD99C)), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+                    Text("ADVENTURER'S BAG", color = if (WorldThemeState.selectedId == "theme1") Color.White.copy(alpha = .76f) else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
                     Text("추억의 기록 보관함", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text("검사로 발견한 나의 이야기를 수집하세요", color = Color(0xFFD8CEE5), fontSize = 11.sp)
                 }
@@ -4085,7 +4085,7 @@ private fun ReportInventoryScreen(
                                                 Text("✧", color = Color(0xFFFFF0C8), fontSize = 12.sp)
                                             }
                                         }
-                                        Text(item.first, color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFF45364A)), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                                        Text(item.first, color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFF45364A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
                                             maxLines = 2, lineHeight = 13.sp)
                                     }
                                 }
