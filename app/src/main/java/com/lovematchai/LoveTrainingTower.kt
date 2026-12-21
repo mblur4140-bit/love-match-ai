@@ -124,7 +124,7 @@ internal fun loveTrainingCharacterLetter(type:String, stage:String, partnerName:
         "spark" -> " 당신과 나눈 작은 대화가 오늘도 기분 좋은 여운으로 남았어요."
         else -> " 아직은 서로 알아가는 중이지만, 편안한 첫 인사를 건네고 싶었어요."
     }
-    return "$partnerName의 편지\n$letter$stageLine"
+    return "${partnerName}의 편지\n$letter$stageLine"
 }
 
 internal fun loveTrainingLetterReply(type:String, choiceIndex:Int, partnerName:String):String {
