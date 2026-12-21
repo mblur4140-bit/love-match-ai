@@ -568,20 +568,20 @@ internal fun LoveTrainingTowerExperienceScreen(
             verticalArrangement=Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Surface(color=if (theme1) Theme1Palette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) Theme1Palette.Outline else Color(0x66F5D6B5))) {
+                Surface(color=if (theme1) Theme1Palette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) Theme1Palette.Border else Color(0x66F5D6B5))) {
                     TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=12.dp,vertical=3.dp)) {
                         Text("‹ 뒤로",color=if (theme1) Theme1Palette.Primary else Color(0xFFFFE9D5),fontWeight=FontWeight.Bold,fontSize=11.sp)
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Surface(color=if (theme1) Theme1Palette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) Theme1Palette.Outline else Color(0x66E9C6F3))) {
+                Surface(color=if (theme1) Theme1Palette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) Theme1Palette.Border else Color(0x66E9C6F3))) {
                     Text("✦ LOVE TRAINING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=if (theme1) Theme1Palette.Primary else Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
             }
             Surface(
                 color=if (theme1) Theme1Palette.Surface else Color(0x553B4A50),
                 shape=RoundedCornerShape(13.dp),
-                border=BorderStroke(1.dp,if (theme1) Theme1Palette.Outline else Color(0x668ED0B7))
+                border=BorderStroke(1.dp,if (theme1) Theme1Palette.Border else Color(0x668ED0B7))
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     Text("⚔",color=Color(0xFFBCE4CF),fontSize=13.sp)
@@ -593,7 +593,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             Card(
                 colors=CardDefaults.cardColors(containerColor=Color.Transparent),
-                border=BorderStroke(1.dp,if (theme1) Theme1Palette.Outline else Color(0xFFE8C9F1)),
+                border=BorderStroke(1.dp,if (theme1) Theme1Palette.Border else Color(0xFFE8C9F1)),
                 shape=RoundedCornerShape(26.dp)
             ) {
                 Column(
