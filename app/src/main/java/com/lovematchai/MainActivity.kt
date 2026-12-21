@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.coroutineScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -885,6 +886,14 @@ private fun HomeScreen(
     var playerFacing by remember { mutableStateOf("↓") }
     var playerStep by remember { mutableIntStateOf(0) }
     var playerMoving by remember { mutableStateOf(false) }
+    var realtimeSession by remember { mutableStateOf<WorldLobbyRealtimeSession?>(null) }
+    var lobbyStatus by remember { mutableStateOf("월드 연결 중") }
+    var lobbyCapacity by remember { mutableIntStateOf(WorldLobbyContract.MAX_PLAYERS_PER_LOBBY) }
+    var profileReady by remember { mutableStateOf(false) }
+    val remotePlayers by remember(realtimeSession) {
+        realtimeSession?.remotePlayers ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList())
+    }.collectAsState()
+    val worldNetworkScope = rememberCoroutineScope()
     var lastProximityPlace by remember { mutableStateOf<String?>(null) }
     val walkTransition = rememberInfiniteTransition(label = "world_player_walk")
     val walkBounce by walkTransition.animateFloat(
@@ -899,6 +908,9 @@ private fun HomeScreen(
         playerY = nextY
         playerFacing = direction
         playerStep = 1 - playerStep
+        worldNetworkScope.launch {
+            realtimeSession?.sendMovement(nextX.coerceAtLeast(0f), nextY.coerceAtLeast(0f), direction)
+        }
 
         // Approximate landmark coordinates in the walkable world-map area.
         val landmarks = listOf(
@@ -947,6 +959,42 @@ private fun HomeScreen(
                 wings = prefs[EquippedWingsKey].orEmpty(),
                 aura = prefs[EquippedAuraKey].orEmpty()
             )
+            profileReady = true
+        }
+    }
+    LaunchedEffect(connection.accessToken, profileReady) {
+        if (!profileReady) return@LaunchedEffect
+        var assignment: WorldLobbyAssignment? = null
+        var connected: WorldLobbyRealtimeSession? = null
+        try {
+            lobbyStatus = "월드 입장 중"
+            assignment = WorldLobbyApi.allocate(connection)
+            lobbyCapacity = assignment.capacity
+            connected = WorldLobbyRealtimeSession.connect(
+                connection = connection,
+                assignment = assignment,
+                nickname = worldNickname,
+                avatarGender = sharedAppearance.avatarGender,
+                avatarStyle = sharedAppearance.avatarStyle,
+                x = playerX.coerceAtLeast(0f),
+                y = playerY.coerceAtLeast(0f),
+                facing = playerFacing
+            )
+            realtimeSession = connected
+            lobbyStatus = "온라인"
+            while (isActive) {
+                delay(25_000L)
+                if (!WorldLobbyApi.heartbeat(connection, assignment.sessionId)) {
+                    throw IllegalStateException("월드 접속 시간이 만료되었습니다.")
+                }
+            }
+        } catch (error: Exception) {
+            lobbyStatus = error.message?.take(48) ?: "월드 연결을 확인해 주세요"
+            realtimeSession = null
+        } finally {
+            realtimeSession = null
+            runCatching { connected?.close() }
+            assignment?.let { runCatching { WorldLobbyApi.release(connection, it.sessionId) } }
         }
     }
     var attendanceMessage by remember { mutableStateOf("오늘의 출석 보물이 기다리고 있어요.") }
@@ -1039,6 +1087,7 @@ private fun HomeScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(color=Color(0xB92A3C36),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.6f))) {
+                    Text("${if (lobbyStatus == "온라인") "🟢" else "🟡"} ${remotePlayers.size + if (lobbyStatus == "온라인") 1 else 0}/$lobbyCapacity",Modifier.padding(horizontal=8.dp,vertical=6.dp),color=Color(0xFFFFE8B5),fontSize=9.sp,fontWeight=FontWeight.Bold)
                     Text("🧭 월드맵",Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
                 }
             }
@@ -1049,6 +1098,13 @@ private fun HomeScreen(
                 WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
                 WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
                 WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
+                // Other real members in this authenticated 30-seat lobby.
+                remotePlayers.forEach { remote ->
+                    WorldRemoteCharacter(
+                        player = remote,
+                        modifier = Modifier.align(Alignment.Center).offset(x = remote.x.dp, y = remote.y.dp)
+                    )
+                }
                 // Player avatar is independently movable over the world scene.
                 Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
