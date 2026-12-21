@@ -104,8 +104,9 @@ internal object WorldLobbyApi {
         return assignment
     }
 
-    suspend fun heartbeat(connection: SupabaseConnection) {
-        rpc(connection, HEARTBEAT_RPC)
+    suspend fun heartbeat(connection: SupabaseConnection): Boolean {
+        return rpc(connection, HEARTBEAT_RPC).trim().toBooleanStrictOrNull()
+            ?: throw WorldLobbyApiException("월드 접속 갱신 응답이 올바르지 않아요.")
     }
 
     suspend fun release(connection: SupabaseConnection) {
