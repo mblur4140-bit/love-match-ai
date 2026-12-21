@@ -62,4 +62,24 @@ class AdaptiveQuestionEngineTest {
         assertTrue(plan.candidates.isEmpty())
         assertEquals(null, plan.primaryGap)
     }
+    @Test
+    fun meaningQuestionsUseExistingNbtiAxisToExploreValuesAndBehaviorWithoutTypingTheUser() {
+        val plan = AdaptiveQuestionEngine.plan(
+            listOf(
+                QuestionEvidenceSnapshot(
+                    axisCode = "TF",
+                    answeredCount = 8,
+                    consistencyPercent = 82,
+                    hasBehaviorExample = true,
+                    hasMeaningExploration = false
+                )
+            )
+        )
+        val candidate = plan.candidates.first { it.gap == QuestionEvidenceGap.MOTIVATION_AND_MEANING }
+        assertTrue(candidate.prompt.contains("원칙과 일관성"))
+        assertTrue(candidate.prompt.contains("상대의 감정"))
+        assertTrue(candidate.prompt.contains("실제 사례") || candidate.prompt.contains("실제"))
+        assertTrue(candidate.rationale.contains("특정 성향을 전제하지"))
+    }
+
 }
