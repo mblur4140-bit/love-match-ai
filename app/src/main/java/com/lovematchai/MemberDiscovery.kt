@@ -176,7 +176,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     var members by remember { mutableStateOf<List<DiscoverableMember>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("서버가 공개 범위, 궁합 기준, 양방향 차단 여부를 확인한 회원만 표시합니다.") }
+    var message by remember { mutableStateOf("인연찾기 노출에 동의하고, 연인 찾기가 켜져 있으며, 궁합·연령·차단 조건을 통과한 회원만 표시합니다.") }
     var selectedMember by remember { mutableStateOf<DiscoverableMember?>(null) }
     var selectedFriendForNote by remember { mutableStateOf<DiscoverableMember?>(null) }
     var requestBusy by remember { mutableStateOf(false) }
@@ -260,7 +260,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     }
                 }
             }
-            Text(appText("공개 범위와 궁합 기준, 차단 설정을 서버에서 확인한 프로필만 안전하게 보여드립니다."),
+            Text(appText("인연찾기 노출 동의와 연인 찾기 설정, 궁합·연령·차단 조건을 서버에서 다시 확인한 프로필만 보여드립니다."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
