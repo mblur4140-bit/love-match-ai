@@ -43,9 +43,9 @@ private fun worldPalette(id: String) = when (id) {
     "garden" -> WorldPalette(Color(0xFF9C565D), Color(0xFF713B43), Color(0xFFF8E5E3),
         Color(0xFF5E785F), Color(0xFF354D3B), Color(0xFFFFF8F1), Color(0xFFFFFDF9),
         Color(0xFFF0F2E8), Color(0xFF3A3731), Color(0xFF77756A), Color(0xFFE7DDD0))
-    "moon" -> WorldPalette(Color(0xFF637A9D), Color(0xFF3C5276), Color(0xFFE8EDF5),
-        Color(0xFF9185A8), Color(0xFF514965), Color(0xFFF5F6FA), Color(0xFFFCFCFF),
-        Color(0xFFEEF0F7), Color(0xFF2D3443), Color(0xFF697184), Color(0xFFDCE1EB))
+    "moon" -> WorldPalette(Color(0xFF5B4BC4), Color(0xFF352A82), Color(0xFFEAE7FF),
+        Color(0xFF008F9C), Color(0xFF064C54), Color(0xFFF4F5FF), Color(0xFFFFFFFF),
+        Color(0xFFE9EEFA), Color(0xFF252544), Color(0xFF656783), Color(0xFFD8D9EF))
     else -> WorldPalette(Color(0xFF8A766B), Color(0xFF5C5149), Color(0xFFECEDE4),
         Color(0xFF718779), Color(0xFF40574B), Color(0xFFF7F5EE), Color(0xFFFFFEF9),
         Color(0xFFF0F0E7), Color(0xFF343A34), Color(0xFF6C746B), Color(0xFFE0E1D6))
