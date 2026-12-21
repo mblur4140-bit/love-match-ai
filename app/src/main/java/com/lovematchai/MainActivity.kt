@@ -750,7 +750,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val destinations = if (WorldThemeState.selectedId == "starlight") listOf(
+                                val destinations = if (WorldThemeState.selectedId == "celestial") listOf(
+                                    Triple(0, "⌂", "홈"), Triple(1, "♙", "나를 알기"),
+                                    Triple(2, "♡", "궁합"), Triple(11, "▥", "상세 리포트"),
+                                    Triple(6, "🎁", "혜택·이벤트")
+                                ) else if (WorldThemeState.selectedId == "starlight") listOf(
                                     Triple(0, "⌂", "홈"), Triple(1, "⌕", "나를 알기"),
                                     Triple(2, "♡", "궁합"), Triple(11, "✧", "결과"),
                                     Triple(3, "☺", "프로필")
@@ -796,7 +800,19 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> if (WorldThemeState.selectedId == "starlight") {
+                            0 -> if (WorldThemeState.selectedId == "celestial") {
+                                CelestialThemeHomeScreen(
+                                    modifier = Modifier.fillMaxSize(),
+                                    onStart = { playGameSound(); selectedTab = 1 },
+                                    onLove = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
+                                    onFriend = { selectedRelationshipContextName = RelationshipContext.FRIENDSHIP.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
+                                    onWork = { selectedRelationshipContextName = RelationshipContext.WORKPLACE.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
+                                    onFamily = { selectedRelationshipContextName = RelationshipContext.FAMILY.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
+                                    onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
+                                    onResults = { selectedTab = 11 }, onBenefits = { selectedTab = 6 },
+                                    onSettings = { selectedTab = 16 }, onNotices = { selectedTab = 5 }
+                                )
+                            } else if (WorldThemeState.selectedId == "starlight") {
                                 StarlightThemeHomeScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     onStart = { playGameSound(); selectedTab = 1 },
@@ -924,6 +940,32 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
         when (themeId) {
+            "celestial" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF071C69), Color(0xFF2749B9), Color(0xFF8B67C7), Color(0xFFFFC7DD))))
+                val moonCenter = Offset(w * .78f, h * .14f)
+                drawCircle(Color(0xFFFFE7B2).copy(alpha = .92f), w * .075f, moonCenter)
+                drawCircle(Color(0xFFFFF5D8).copy(alpha = .22f), w * .095f, moonCenter)
+                val stars = listOf(.06f to .08f, .18f to .19f, .31f to .07f, .48f to .16f, .61f to .06f,
+                    .92f to .09f, .86f to .28f, .11f to .39f, .72f to .37f, .35f to .48f, .95f to .52f)
+                stars.forEachIndexed { index, point ->
+                    val radius = (1.8f + (index % 3) * 1.1f) * shimmer
+                    drawCircle(Color(0xFFFFF2C8).copy(alpha = .65f + .3f * shimmer), radius,
+                        Offset(w * point.first + drift * 5f, h * point.second))
+                }
+                val castle = Path().apply {
+                    moveTo(w * .62f, h * .49f); lineTo(w * .62f, h * .28f); lineTo(w * .66f, h * .34f)
+                    lineTo(w * .66f, h * .24f); lineTo(w * .70f, h * .32f); lineTo(w * .70f, h * .20f)
+                    lineTo(w * .74f, h * .31f); lineTo(w * .79f, h * .31f); lineTo(w * .79f, h * .22f)
+                    lineTo(w * .83f, h * .32f); lineTo(w * .87f, h * .27f); lineTo(w * .87f, h * .49f); close()
+                }
+                drawPath(castle, Color(0xFFB7A8F4).copy(alpha = .62f))
+                drawCircle(Color(0xFFFFD5EC).copy(alpha = .55f), w * .018f, Offset(w * .75f, h * .43f))
+                val cloud = Path().apply {
+                    moveTo(0f, h * .68f); cubicTo(w * .20f, h * .58f, w * .35f, h * .73f, w * .53f, h * .65f)
+                    cubicTo(w * .73f, h * .57f, w * .88f, h * .69f, w, h * .61f); lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(cloud, Color(0xFFFFE4F5).copy(alpha = .35f))
+            }
             "starlight" -> {
                 drawRect(Brush.verticalGradient(listOf(Color(0xFF1648C7), Color(0xFF6C68D8), Color(0xFFFFC7B2))))
                 val stars = listOf(.08f to .10f, .21f to .18f, .36f to .08f, .52f to .22f, .69f to .09f, .84f to .17f, .94f to .06f,
@@ -5766,6 +5808,120 @@ private fun StarlightActionCard(icon: String, title: String, subtitle: String, o
             Text(icon, fontSize = 22.sp)
             Text(title, color = Color(0xFF332B59), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
             Text(subtitle, color = Color(0xFF756C91), fontSize = 9.sp)
+        }
+    }
+}
+
+
+@Composable
+private fun CelestialThemeHomeScreen(
+    modifier: Modifier = Modifier,
+    onStart: () -> Unit, onLove: () -> Unit, onFriend: () -> Unit,
+    onWork: () -> Unit, onFamily: () -> Unit, onCompatibility: () -> Unit,
+    onResults: () -> Unit, onBenefits: () -> Unit, onSettings: () -> Unit, onNotices: () -> Unit
+) {
+    val cards = listOf(
+        Triple("⭐", "나의 본질", "CORE DNA · 나의 기본 성향") to onStart,
+        Triple("💗", "사랑 속의 나", "LOVE NBTI · 연애와 사랑") to onLove,
+        Triple("🤝", "우정 속의 나", "FRIEND NBTI · 친구와 우정") to onFriend,
+        Triple("💼", "일하는 나", "WORK NBTI · 업무와 협업") to onWork,
+        Triple("👨‍👩‍👧", "가족 속의 나", "FAMILY NBTI · 가족 관계") to onFamily
+    )
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 13.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(shape = RoundedCornerShape(27.dp), colors = CardDefaults.cardColors(containerColor = Color(0xEE182F91)),
+            border = BorderStroke(1.5.dp, Color(0xFFFFD889))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("💗  LOVE MATCH AI", color = Color(0xFFFFD889), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onNotices) { Text("🔔", fontSize = 19.sp) }
+                    TextButton(onClick = onSettings) { Text("⚙", color = Color.White, fontSize = 19.sp) }
+                }
+                Text("사랑과 인연을 더 특별하게!", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("나를 알기 💗", color = Color(0xFFFFE2F4), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("지금, 당신의 진짜 모습을\n발견해보세요!", color = Color.White, fontSize = 13.sp, lineHeight = 19.sp)
+                        Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD36E), contentColor = Color(0xFF302A75)),
+                            shape = RoundedCornerShape(22.dp)) { Text("검사 시작하기  ›", fontWeight = FontWeight.ExtraBold) }
+                    }
+                    Box(Modifier.size(90.dp).background(Color(0xFFFFE8F6), RoundedCornerShape(28.dp)), contentAlignment = Alignment.Center) {
+                        Text("🐱", fontSize = 57.sp)
+                    }
+                }
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFCEBFA))) {
+                    Row(Modifier.fillMaxWidth().clickable(onClick = onStart).padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("⭐", fontSize = 21.sp)
+                        Text("다양한 관계 속에서 빛나는 나의 성향을 확인해보세요!",
+                            Modifier.weight(1f).padding(horizontal = 8.dp), color = Color(0xFF42356F), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("➜", color = Color(0xFFE83C9A), fontSize = 20.sp)
+                    }
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("다섯 가지 관계별 검사", color = Color(0xFF252B68), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.weight(1f))
+            Text("5 TYPES", color = Color(0xFF666DA0), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
+        cards.chunked(2).forEachIndexed { rowIndex, rowCards ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                rowCards.forEachIndexed { colIndex, entry ->
+                    val index = rowIndex * 2 + colIndex
+                    val card = entry.first
+                    val accent = when (index) {
+                        0 -> Color(0xFF2585F4); 1 -> Color(0xFFE94E9B); 2 -> Color(0xFF35B96A)
+                        3 -> Color(0xFF8651E8); else -> Color(0xFFF29A28)
+                    }
+                    Card(Modifier.weight(1f).heightIn(min = 188.dp).clickable { entry.second() },
+                        shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFDFBFF)),
+                        border = BorderStroke(1.5.dp, accent.copy(alpha = .75f))) {
+                        Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Box(Modifier.fillMaxWidth().height(67.dp).background(
+                                Brush.verticalGradient(listOf(accent.copy(alpha = .24f), accent.copy(alpha = .08f))), RoundedCornerShape(15.dp)),
+                                contentAlignment = Alignment.Center) { Text(card.first, fontSize = 37.sp) }
+                            Text(card.second, color = accent, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(card.third, color = Color(0xFF45466F), fontSize = 10.sp, lineHeight = 15.sp, minLines = 2)
+                            Spacer(Modifier.weight(1f))
+                            Button(onClick = entry.second, modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 7.dp), shape = RoundedCornerShape(18.dp)) {
+                                Text("검사 시작  ›", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                    }
+                }
+                if (rowCards.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CelestialFeatureCard("🏆", "깊이 있는 분석", "정확한 성향 리포트", onResults, Modifier.weight(1f))
+            CelestialFeatureCard("💎", "5가지 관계 검사", "다양한 나의 모습", onStart, Modifier.weight(1f))
+            CelestialFeatureCard("💌", "관계 맞춤 조언", "행복한 관계 가이드", onCompatibility, Modifier.weight(1f))
+        }
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF3EEFF)),
+            border = BorderStroke(1.dp, Color(0xFFD8C7FF))) {
+            Row(Modifier.fillMaxWidth().clickable(onClick = onBenefits).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("🎁", fontSize = 25.sp)
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text("혜택 · 이벤트", color = Color(0xFF34316D), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    Text("나를 알아가는 특별한 보상", color = Color(0xFF6D6B9A), fontSize = 10.sp)
+                }
+                Text("›", color = Color(0xFF8D55CF), fontSize = 22.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CelestialFeatureCard(icon: String, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(modifier.clickable(onClick = onClick), shape = RoundedCornerShape(17.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F0FF)), border = BorderStroke(1.dp, Color(0xFFD5D8FF))) {
+        Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(icon, fontSize = 23.sp)
+            Text(title, color = Color(0xFF30336E), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+            Text(subtitle, color = Color(0xFF6D6B9A), fontSize = 8.sp, lineHeight = 11.sp)
         }
     }
 }
