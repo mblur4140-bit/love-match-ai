@@ -117,7 +117,8 @@ internal fun LoveTrainingTowerExperienceScreen(
         else -> "🤔"
     }
     var showCharacterInitiatedEvent by rememberSaveable(selectedType) { mutableStateOf(false) }
-    var selectedEventReply by rememberSaveable(selectedType,relationshipStage) { mutableStateOf<String?>(null) }
+    var selectedEventReply by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
+    var selectedEventReplyText by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     val specialEventText=when {
         sessionAffinity>=10 -> "${character.name}: 오늘은 우리 둘이 함께 해보고 싶은 일이 있어요. 서로의 생각을 맞춰가며 작은 약속을 만들어 볼까요?"
         sessionAffinity>=6 -> "${character.name}: 요즘 당신과 이야기하면 서로 다른 점도 재미있게 느껴져요. 다음에는 어떤 이야기를 나눠볼까요?"
@@ -259,6 +260,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         sessionAffinity+=1
                                         affinityPrefs.edit().putInt(affinityKey,sessionAffinity).putBoolean(stageKey,true).apply()
                                     }
+                                    selectedEventReplyText=reply
                                     selectedEventReply=when(choice) {
                                         0 -> "${character.name}: 저도 부담 없이 천천히 알아가고 싶어요. 이렇게 솔직하게 말해줘서 고마워요."
                                         1 -> "${character.name}: 좋아요! 서로 다르게 생각하는 부분도 존중하면서 이야기해봐요."
@@ -272,7 +274,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
                                 Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                     Text("나의 답장",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                    Text(listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.").firstOrNull { it in listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.") } ?: "",color=Color.White,fontSize=10.sp)
+                                    Text(selectedEventReplyText.orEmpty(),color=Color.White,fontSize=10.sp,lineHeight=16.sp)
                                     Text(selectedEventReply.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                 }
                             }
