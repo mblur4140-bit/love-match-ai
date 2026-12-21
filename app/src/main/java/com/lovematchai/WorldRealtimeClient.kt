@@ -2,6 +2,9 @@ package com.lovematchai
 
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.realtime.Realtime
+import io.github.jan.supabase.realtime.channel
+import io.github.jan.supabase.realtime.realtime
+import io.github.jan.supabase.realtime.broadcast.BroadcastPayload
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -16,6 +19,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.util.UUID
@@ -156,7 +160,7 @@ internal class WorldLobbyRealtimeSession private constructor(
         }
         channel.broadcast(
             event = "player_move",
-            payload = movementEnvelope(x, y, normalizedFacing, nextSequence)
+            payload = BroadcastPayload.Json(movementEnvelope(x, y, normalizedFacing, nextSequence))
         )
     }
 
@@ -182,7 +186,9 @@ internal class WorldLobbyRealtimeSession private constructor(
         }
         channel.broadcast(
             event = "player_state",
-            payload = movementEnvelope(snapshot.x, snapshot.y, snapshot.facing, snapshot.sequence)
+            payload = BroadcastPayload.Json(
+                movementEnvelope(snapshot.x, snapshot.y, snapshot.facing, snapshot.sequence)
+            )
         )
     }
 
@@ -219,7 +225,7 @@ internal class WorldLobbyRealtimeSession private constructor(
             require(assignment.hasValidCapacity) { "유효하지 않은 월드 로비 배정입니다." }
             val client = WorldRealtimeClientFactory.create(connection)
             client.realtime.connect()
-            val channel = client.realtime.createChannel("world:lobby:${assignment.lobbyId}") {
+            val channel = client.channel("world:lobby:${assignment.lobbyId}") {
                 isPrivate = true
                 presence { key = playerId }
             }
@@ -238,10 +244,18 @@ internal class WorldLobbyRealtimeSession private constructor(
                 }
             }
             session.jobs += sessionScope.launch {
-                channel.broadcastFlow<JsonObject>(event = "player_move").collect(session::acceptMovement)
+                channel.broadcastFlow("player_move").collect { broadcast ->
+                    val payload = broadcast.payload as? BroadcastPayload.Json ?: return@collect
+                    val json = payload.value as? JsonObject ?: return@collect
+                    session.acceptMovement(json)
+                }
             }
             session.jobs += sessionScope.launch {
-                channel.broadcastFlow<JsonObject>(event = "player_state").collect(session::acceptMovement)
+                channel.broadcastFlow("player_state").collect { broadcast ->
+                    val payload = broadcast.payload as? BroadcastPayload.Json ?: return@collect
+                    val json = payload.value as? JsonObject ?: return@collect
+                    session.acceptMovement(json)
+                }
             }
 
             try {
