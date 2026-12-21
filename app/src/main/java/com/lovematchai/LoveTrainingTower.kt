@@ -562,7 +562,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
     Box(modifier.fillMaxSize()) {
-        Box(Modifier.matchParentSize().background(if (theme1) Theme1Palette.Canvas else Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50)))))
+        Box(Modifier.matchParentSize().then(if (theme1) Modifier.background(Theme1Palette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50))))))
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)
