@@ -2446,6 +2446,7 @@ private fun CompatibilityScreen(
                                 AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
                                 answers.clear()
                                 selectedNbtiQuestions = fresh
+                                nbtiCurrentQuestionIndex = 0
                                 showResult = false
                             } catch (error: Exception) {
                                 nbtiQuestionError = error.message ?: "새 질문을 준비하지 못했어요."
