@@ -1154,15 +1154,33 @@ private fun HomeScreen(
                     translationX = worldMapPanX
                     translationY = worldMapPanY
                 }) {
-                WorldPortal("🕯️","마음의 동굴","상대의 성향과 숨은 마음을 살펴보는 탐험",Modifier.align(Alignment.CenterStart).padding(start=2.dp,top=20.dp),Color(0xFF9FC5DB)) { selectedWorldPlace="cave" }
-                WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
-                WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
-                WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
-                WorldPortal("🗼","러브트레이딩","NBTI별 이성과 대화하고 연애 상황을 체험하며 성장해요",Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=128.dp),Color(0xFFE6A5F5),special=true) { selectedWorldPlace="training" }
-                // Three relationship districts extend the existing world without replacing its original landmarks.
-                WorldPortal("🤝","우정의 광장","친구와의 소통과 우정 성향을 알아봐요",Modifier.align(Alignment.TopStart).padding(start=2.dp,top=122.dp),Color(0xFF9EDBC6),compact=true) { selectedWorldPlace="friendship" }
-                WorkplaceCastleLandmark(Modifier.align(Alignment.TopEnd).padding(end=2.dp,top=112.dp)) { selectedWorldPlace="workplace" }
-                WorldPortal("🏡","가족의 집","가족 안에서의 마음과 관계를 알아봐요",Modifier.align(Alignment.BottomStart).padding(start=2.dp,bottom=72.dp),Color(0xFFFFC98F),compact=true) { selectedWorldPlace="family" }
+                // Unified fantasy-world composition: balanced landmark rows frame the central player.
+                Row(
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=4.dp, vertical=12.dp),
+                    horizontalArrangement=Arrangement.SpaceEvenly,
+                    verticalAlignment=Alignment.Top
+                ) {
+                    WorldPortal("🤝","우정의 광장","친구와 소통하는 공간",Modifier,Color(0xFF9EDBC6),compact=true) { selectedWorldPlace="friendship" }
+                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier,Color(0xFFFFA9D0),special=true,compact=true) { selectedWorldPlace="romance" }
+                    WorkplaceCastleLandmark(Modifier) { selectedWorldPlace="workplace" }
+                }
+                Row(
+                    Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(horizontal=3.dp),
+                    horizontalArrangement=Arrangement.SpaceBetween,
+                    verticalAlignment=Alignment.CenterVertically
+                ) {
+                    WorldPortal("🕯️","마음의 동굴","상대의 마음 탐험",Modifier,Color(0xFF9FC5DB),compact=true) { selectedWorldPlace="cave" }
+                    WorldPortal("🔮","마음의 연구소","CORE DNA 발견",Modifier,Color(0xFFB8D9A7),compact=true) { selectedWorldPlace="lab" }
+                }
+                Row(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal=4.dp, vertical=14.dp),
+                    horizontalArrangement=Arrangement.SpaceEvenly,
+                    verticalAlignment=Alignment.Bottom
+                ) {
+                    WorldPortal("🏡","가족의 집","가족의 마음과 배려",Modifier,Color(0xFFFFC98F),compact=true) { selectedWorldPlace="family" }
+                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier,Color(0xFFFFD28D),compact=true) { selectedWorldPlace="treasure" }
+                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier,Color(0xFFE6A5F5),compact=true) { selectedWorldPlace="training" }
+                }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
                         Modifier.align(Alignment.TopStart).padding(start=5.dp, top=5.dp),
@@ -1506,8 +1524,8 @@ private fun WorkplaceCastleLandmark(modifier: Modifier = Modifier, onClick: () -
 
 @Composable
 private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,compact:Boolean=false,onClick:()->Unit) {
-    Column(modifier.widthIn(min=if(compact) 96.dp else 132.dp,max=if(compact) 112.dp else 154.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.size(if(special) 76.dp else if(compact) 48.dp else 66.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
+    Column(modifier.widthIn(min=if(compact) 92.dp else 108.dp,max=if(compact) 106.dp else 124.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(if(special) 62.dp else if(compact) 46.dp else 56.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
             Box(Modifier.size(if(special) 55.dp else if(compact) 35.dp else 47.dp).background(Color(0xAA172A30),RoundedCornerShape(24.dp)).border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
                 Text(symbol,fontSize=if(special) 31.sp else if(compact) 20.sp else 26.sp)
             }
