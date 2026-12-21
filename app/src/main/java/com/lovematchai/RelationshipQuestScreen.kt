@@ -35,7 +35,13 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                 avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
                 avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
                 photoUri = prefs[ProfilePhotoUriKey],
-                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty(),
+                outfit = prefs[EquippedOutfitKey].orEmpty(),
+                hairstyle = prefs[EquippedHairKey].orEmpty(),
+                hat = prefs[EquippedHatKey].orEmpty(),
+                accessory = prefs[EquippedAccessoryKey].orEmpty(),
+                wings = prefs[EquippedWingsKey].orEmpty(),
+                aura = prefs[EquippedAuraKey].orEmpty()
             )
         }
     }
@@ -60,6 +66,9 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         avatarStyle = sharedAppearance.avatarStyle,
                         photoUri = sharedAppearance.photoUri,
                         equippedAppearance = sharedAppearance.equippedAppearance,
+                        outfit = sharedAppearance.outfit, hairstyle = sharedAppearance.hairstyle,
+                        hat = sharedAppearance.hat, accessory = sharedAppearance.accessory,
+                        wings = sharedAppearance.wings, aura = sharedAppearance.aura,
                         modifier = Modifier.fillMaxSize().padding(3.dp),
                         fontSize = 29.sp
                     )
