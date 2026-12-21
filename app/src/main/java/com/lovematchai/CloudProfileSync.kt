@@ -486,7 +486,7 @@ fun CloudProfileSyncCard(
                                     CloudProfileApi.clearOwnPhoto(connection)
                                     signedPhotoUrl = null
                                 }
-                                message = "프로필, 인연찾기 노출 동의, 사진 설정을 서버에 저장했습니다. 실제 연결은 상대방의 요청 수락 후에만 이루어집니다."
+                                message = "프로필과 인연찾기 노출 동의를 저장했습니다. 친구 연결은 요청 수락 후, 연인 매칭은 양쪽의 별도 동의 후 확정됩니다."
                             } catch (e: Exception) { message = e.message ?: "저장에 실패했습니다." }
                             finally { busy = false }
                         }
