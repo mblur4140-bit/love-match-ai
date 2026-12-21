@@ -79,7 +79,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
                         Text("HP",color=visual.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
                         Row(horizontalArrangement=Arrangement.spacedBy(2.dp)){
-                            repeat(3){index->Text(if(index<progress.hp)"♥" else "♡",color=if(index<progress.hp)visual.heartelse visual.heartMuted,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)}
+                            repeat(3){index->Text(if(index<progress.hp)"♥" else "♡",color=if(index<progress.hp)visual.heart else visual.heartMuted,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)}
                         }
                         Text("${progress.hp}/3",color=visual.accent,fontSize=9.sp,fontWeight=FontWeight.Bold)
                     }
@@ -106,7 +106,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
         if(q!=null)item {
             Card(colors=CardDefaults.cardColors(containerColor=visual.questPanelAlt),border=BorderStroke(1.dp,visual.accent),shape=RoundedCornerShape(20.dp)){Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${q.label} · ${q.title}",color=visual.accentAlt,fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Text("CHAPTER ${q.chapterOrder} · ${q.chapter}   ${"★".repeat(q.difficulty)}",color=visual.accent,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(q.scene,color=visual.questText,fontSize=14.sp)
                 val alreadyDone=q.id in progress.completedQuestIds
-                q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone)answer=i},color=if(answer==i)visual.questOptionSelectedelse visual.questOption,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,visual.questBorder)){Text(opt,Modifier.padding(12.dp),color=visual.questText,fontSize=12.sp)}}
+                q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone)answer=i},color=if(answer==i)visual.questOptionSelected else visual.questOption,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,visual.questBorder)){Text(opt,Modifier.padding(12.dp),color=visual.questText,fontSize=12.sp)}}
                 if(alreadyDone){Divider();Text("이미 완료한 이야기예요 · ${q.attributeLabel} 기록 반영 완료",color=visual.success,fontWeight=FontWeight.Bold,fontSize=11.sp);if(answer>=0){q.choiceReflections.getOrNull(answer)?.let{Text("선택 해설",color=visual.accent,fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=visual.questText,fontSize=12.sp)};q.practicalSteps.getOrNull(answer)?.let{Text("생활 속 실천",color=visual.accent,fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=visual.questText,fontSize=12.sp)}};Text(q.wisdom,color=visual.questText,fontSize=12.sp)}
                 else if(answer>=0){Divider();Text(if(answer==q.unsureOption)"모르는 상황은 성향 점수에서 제외돼요." else "선택을 확인한 뒤 성장 기록에 반영할 수 있어요.",color=visual.accent,fontWeight=FontWeight.Bold,fontSize=11.sp);Button(onClick={
                     val before=progress
@@ -134,7 +134,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             }}
         } else items(allQuests.filter{realm=="all"||it.realm==realm}){quest->
             val done=quest.id in progress.completedQuestIds
-            Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=progress.selectedAnswers[quest.id] ?: -1},color=visual.questPanel,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)visual.successelse visual.questBorder)){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("${quest.label} · ${quest.title}",color=visual.questText,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("${quest.chapter} · 난이도 ${quest.difficulty}/3 · ${quest.attributeLabel}",color=visual.questMuted,fontSize=10.sp);Text("${if (done) "완료" else "새 이야기"} · CHAPTER ${quest.chapterOrder}",color=visual.accent,fontSize=9.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=visual.accent,fontSize=11.sp)}}
+            Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=progress.selectedAnswers[quest.id] ?: -1},color=visual.questPanel,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)visual.success else visual.questBorder)){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("${quest.label} · ${quest.title}",color=visual.questText,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("${quest.chapter} · 난이도 ${quest.difficulty}/3 · ${quest.attributeLabel}",color=visual.questMuted,fontSize=10.sp);Text("${if (done) "완료" else "새 이야기"} · CHAPTER ${quest.chapterOrder}",color=visual.accent,fontSize=9.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=visual.accent,fontSize=11.sp)}}
         }
         item{OutlinedButton(onClick=onGuessOther,modifier=Modifier.fillMaxWidth()){Text("다른 사람의 NBTI 추측 검사",color=visual.accent)}}
     }
