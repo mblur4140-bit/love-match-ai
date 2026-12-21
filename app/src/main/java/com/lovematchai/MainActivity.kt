@@ -1438,6 +1438,18 @@ private fun HomeScreen(
         else -> "신비로운 숲속 마을"
     }
 
+    // Keep portal identity and color language synchronized with every selectable world.
+    val portalTints = when (activeWorldTheme) {
+        "pixel" -> listOf(Color(0xFFFFC56B), Color(0xFF69D7CB), Color(0xFFFFA5C3), Color(0xFF91B9FF))
+        "starlight" -> listOf(Color(0xFFFFC7B2), Color(0xFFB8D0FF), Color(0xFFE6A5F5), Color(0xFFFFE8A8))
+        "celestial" -> listOf(Color(0xFFFFD889), Color(0xFFFF8FC7), Color(0xFFB9A7FF), Color(0xFFFFE7B0))
+        "moon" -> listOf(Color(0xFFD8D9E6), Color(0xFFA9C4DB), Color(0xFFB9B2D0), Color(0xFFE8E8F5))
+        "garden" -> listOf(Color(0xFFFFA9B8), Color(0xFF9BBE82), Color(0xFFFFD28D), Color(0xFF9FC5A8))
+        "atelier" -> listOf(Color(0xFFE4C59C), Color(0xFF9DBCC0), Color(0xFFC6A5C9), Color(0xFFD4B58A))
+        "afterglow" -> listOf(Color(0xFFFFA6A1), Color(0xFFD99AB8), Color(0xFFFFC58A), Color(0xFFB5A5D5))
+        else -> listOf(Color(0xFFFFA9D0), Color(0xFFE6A5F5), Color(0xFFFFD28D), Color(0xFF9FC5F2))
+    }
+
     Box(modifier.fillMaxSize()) {
         // The lobby is a continuous fantasy world, not a menu of cards.
         FantasyStorybookBackdrop(Modifier.matchParentSize())
@@ -1581,6 +1593,69 @@ private fun HomeScreen(
                             Offset(point.x - 1.dp.toPx(), point.y - 1.dp.toPx()))
                     }
 
+                    // Each world receives its own map-level signature, not just a different UI palette.
+                    when (activeWorldTheme) {
+                        "pixel" -> {
+                            val tile = 9.dp.toPx()
+                            for (i in 0..5) {
+                                val x = w * (.12f + i * .15f)
+                                val y = h * if (i % 2 == 0) .91f else .87f
+                                drawRect(Color(0xFF91B9FF).copy(alpha = .42f), Offset(x, y), Size(tile, tile))
+                                drawRect(Color(0xFFFFC56B).copy(alpha = .58f), Offset(x + tile, y - tile), Size(tile, tile))
+                            }
+                        }
+                        "starlight" -> {
+                            val constellation = listOf(Offset(w*.18f,h*.23f), Offset(w*.29f,h*.17f), Offset(w*.39f,h*.24f), Offset(w*.48f,h*.15f))
+                            constellation.zipWithNext().forEach { (a,b) ->
+                                drawLine(Color(0xFFFFE8A8).copy(alpha=.55f), a, b, 1.dp.toPx())
+                            }
+                            constellation.forEach { drawCircle(Color(0xFFFFF3C4), 2.2.dp.toPx(), it) }
+                        }
+                        "celestial" -> {
+                            val orbit = Offset(w*.79f,h*.18f)
+                            drawCircle(Color(0xFFFFE7B0).copy(alpha=.42f), h*.105f, orbit, style=Stroke(width=1.5.dp.toPx()))
+                            drawCircle(Color(0xFFFF8FC7).copy(alpha=.34f), h*.13f, orbit, style=Stroke(width=1.dp.toPx()))
+                            drawCircle(Color(0xFFFFE7B0), 3.dp.toPx(), Offset(orbit.x+h*.10f,orbit.y))
+                        }
+                        "moon" -> {
+                            for (i in 0..3) {
+                                val y = h*(.82f+i*.035f)
+                                drawLine(Color(0xFFD8D9E6).copy(alpha=.24f), Offset(w*.18f,y), Offset(w*.82f,y), 1.dp.toPx())
+                            }
+                        }
+                        "garden" -> {
+                            val blossoms = listOf(Offset(w*.13f,h*.84f),Offset(w*.86f,h*.82f),Offset(w*.23f,h*.42f),Offset(w*.77f,h*.39f))
+                            blossoms.forEachIndexed { index,p ->
+                                val petal = if(index%2==0) Color(0xFFFFC2CF) else Color(0xFFFFE8A8)
+                                for (angle in 0..3) {
+                                    val dx = if(angle%2==0) 0f else 4.dp.toPx()*(if(angle==1) 1 else -1)
+                                    val dy = if(angle%2==0) 4.dp.toPx()*(if(angle==0) -1 else 1) else 0f
+                                    drawCircle(petal.copy(alpha=.72f), 3.dp.toPx(), Offset(p.x+dx,p.y+dy))
+                                }
+                                drawCircle(Color(0xFFE6C879), 1.5.dp.toPx(), p)
+                            }
+                        }
+                        "atelier" -> {
+                            val windowColor = Color(0xFFFFE2B2).copy(alpha=.52f)
+                            listOf(Offset(w*.12f,h*.58f),Offset(w*.88f,h*.57f),Offset(w*.20f,h*.69f),Offset(w*.80f,h*.68f)).forEach { p ->
+                                drawRoundRect(Color(0xFF344A50).copy(alpha=.55f), Offset(p.x-5.dp.toPx(),p.y-7.dp.toPx()), Size(10.dp.toPx(),14.dp.toPx()), CornerRadius(2.dp.toPx()))
+                                drawRect(windowColor, Offset(p.x-2.dp.toPx(),p.y-4.dp.toPx()), Size(4.dp.toPx(),8.dp.toPx()))
+                            }
+                        }
+                        "afterglow" -> {
+                            listOf(Offset(w*.16f,h*.31f),Offset(w*.83f,h*.34f),Offset(w*.25f,h*.75f),Offset(w*.75f,h*.76f)).forEach { p ->
+                                drawCircle(Color(0xFFFFC2A0).copy(alpha=.18f), 12.dp.toPx(), p)
+                                drawCircle(Color(0xFFFFD2A8).copy(alpha=.85f), 2.8.dp.toPx(), p)
+                            }
+                        }
+                        else -> {
+                            listOf(Offset(w*.18f,h*.26f),Offset(w*.84f,h*.34f),Offset(w*.23f,h*.71f),Offset(w*.79f,h*.73f)).forEach { p ->
+                                drawCircle(Color(0xFFFFF2B8).copy(alpha=.18f), 11.dp.toPx(), p)
+                                drawCircle(Color(0xFFFFE9A0).copy(alpha=.82f), 2.dp.toPx(), p)
+                            }
+                        }
+                    }
+
                     drawCircle(mapLightColor.copy(alpha = .72f), radius = h * .075f, center = Offset(w * .78f, h * .17f))
                     drawCircle(mapLightColor.copy(alpha = .18f), radius = h * .12f, center = Offset(w * .78f, h * .17f))
                     listOf(Offset(w * .18f, h * .18f), Offset(w * .48f, h * .12f), Offset(w * .91f, h * .29f)).forEach { p ->
@@ -1611,12 +1686,12 @@ private fun HomeScreen(
                     horizontalAlignment=Alignment.CenterHorizontally
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
-                        WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier,Color(0xFFFFA9D0),special=true,compact=true) { selectedWorldPlace="romance" }
-                        WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier,Color(0xFFE6A5F5),compact=true) { selectedWorldPlace="training" }
+                        WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier,portalTints[0],special=true,compact=true) { selectedWorldPlace="romance" }
+                        WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier,portalTints[1],compact=true) { selectedWorldPlace="training" }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
-                        WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier,Color(0xFFFFD28D),compact=true) { selectedWorldPlace="treasure" }
-                        WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier,Color(0xFF9FC5F2),compact=true) { selectedWorldPlace="lab" }
+                        WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier,portalTints[2],compact=true) { selectedWorldPlace="treasure" }
+                        WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier,portalTints[3],compact=true) { selectedWorldPlace="lab" }
                     }
                 }
                 if (worldMapVisitors.isNotEmpty()) {
