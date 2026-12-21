@@ -222,6 +222,65 @@ object RomanceStoryEngine {
         )
     }
 
+
+    /** A small Korean intent parser; no network or generative model is used. */
+    fun respondToText(
+        character: RomanceCharacterProfile,
+        state: RomanceStoryState,
+        message: String,
+        now: Long = System.currentTimeMillis()
+    ): RomanceTurn {
+        val text = message.trim().take(240)
+        require(text.isNotBlank()) { "대화 내용을 입력해 주세요." }
+        val normalized = text.lowercase()
+        val action = when {
+            listOf("미안", "사과", "잘못했", "용서").any { it in normalized } -> RomancePlayerAction.APOLOGIZE
+            listOf("기다릴", "혼자", "시간을 줄", "쉬어", "부담 주지").any { it in normalized } -> RomancePlayerAction.GIVE_SPACE
+            listOf("데이트", "만나자", "같이 가", "놀러", "약속 잡").any { it in normalized } -> RomancePlayerAction.INVITE
+            listOf("기억", "약속", "전에 말한").any { it in normalized } -> RomancePlayerAction.REMEMBER_PROMISE
+            listOf("힘들", "속상", "슬퍼", "걱정", "마음 아파").any { it in normalized } -> RomancePlayerAction.EMPATHIZE
+            listOf("왜", "솔직", "내 생각", "사실은", "좋아해", "싫어").any { it in normalized } -> RomancePlayerAction.DIRECT
+            listOf("ㅋㅋ", "ㅎㅎ", "농담", "장난", "웃겨").any { it in normalized } -> RomancePlayerAction.TEASE
+            else -> RomancePlayerAction.LISTEN
+        }
+        val turn = respond(character, state, action, now)
+        val contextual = when (action) {
+            RomancePlayerAction.APOLOGIZE -> "네 말에서 관계를 풀어가려는 마음이 느껴져."
+            RomancePlayerAction.GIVE_SPACE -> "내 마음과 속도를 존중해 주는구나."
+            RomancePlayerAction.INVITE -> "우리 둘이 함께할 장면을 상상해 봤어."
+            RomancePlayerAction.REMEMBER_PROMISE -> "우리 사이에 쌓인 기억을 소중히 여기는구나."
+            RomancePlayerAction.EMPATHIZE -> "내 감정을 알아주려고 해서 고마워."
+            RomancePlayerAction.DIRECT -> "네 마음을 솔직하게 들려줘서 고마워."
+            RomancePlayerAction.TEASE -> "너와 대화하니 분위기가 한결 부드러워졌어."
+            RomancePlayerAction.LISTEN -> "조금 더 이야기해도 괜찮을 것 같아."
+        }
+        return turn.copy(reply = "$contextual ${turn.reply}")
+    }
+
+    fun episode(state: RomanceStoryState): RomanceEpisode {
+        val index = (state.turnCount / 3).coerceAtMost(5)
+        return when (index) {
+            0 -> RomanceEpisode("first-meeting", "첫 만남의 어색한 인사",
+                "작은 카페 창가. 상대가 따뜻한 차잔을 두 손으로 감싸며 조심스럽게 웃어요.",
+                "어떤 분위기로 첫 대화를 이어갈까요?")
+            1 -> RomanceEpisode("shared-secret", "조금씩 열리는 마음",
+                "산책길이 조용해지자 상대가 평소 누구에게도 하지 않던 고민을 꺼내요.",
+                "상대의 이야기에 어떻게 반응할까요?")
+            2 -> RomanceEpisode("rainy-day", "갑작스러운 비",
+                "갑자기 비가 내려 처마 밑에 함께 서게 됐어요. 상대의 표정에 작은 망설임이 보여요.",
+                "이 순간을 어떻게 기억하게 만들까요?")
+            3 -> RomanceEpisode("misunderstanding", "엇갈린 마음",
+                "서로의 말이 다르게 전해져 잠시 어색한 침묵이 흘러요.",
+                "서운함을 어떻게 풀어갈까요?")
+            4 -> RomanceEpisode("promise-day", "함께 정한 약속",
+                "둘이 처음 이야기했던 장소 앞에 다시 섰어요. 상대가 그날의 약속을 떠올려요.",
+                "쌓아 온 마음을 어떻게 표현할까요?")
+            else -> RomanceEpisode("confession", "마음을 전하는 밤",
+                "하루가 저물고 조용한 불빛 아래, 상대가 당신의 눈을 바라보며 대답을 기다려요.",
+                "지금까지의 관계를 바탕으로 마음을 전해 보세요.")
+        }
+    }
+
     fun ending(state: RomanceStoryState): String = when {
         state.affection >= 75 && state.trust >= 65 -> "서로의 마음을 확인한 깊은 사랑 엔딩"
         state.affection >= 55 && state.trust >= 40 -> "천천히 마음을 맞춰 가는 해피 엔딩"
