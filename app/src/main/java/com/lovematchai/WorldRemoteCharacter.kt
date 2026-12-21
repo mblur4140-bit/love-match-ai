@@ -33,6 +33,7 @@ internal fun WorldRemoteCharacter(
     player: WorldRemotePlayer,
     modifier: Modifier = Modifier
 ) {
+    val visual = WorldVisuals.palette
     val direction = when (player.facing) {
         WorldFacing.UP -> "↑"
         WorldFacing.DOWN -> "↓"
@@ -54,11 +55,11 @@ internal fun WorldRemoteCharacter(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
-        Text(direction, color = Color(0xFFFFF0C8), fontSize = 12.sp, fontWeight = FontWeight.Black)
+        Text(direction, color = visual.title, fontSize = 12.sp, fontWeight = FontWeight.Black)
         Box(
             Modifier.size(42.dp)
-                .background(Color(0xCC243B36), RoundedCornerShape(21.dp))
-                .border(1.5.dp, Color(0xFFBFE4F0), RoundedCornerShape(21.dp)),
+                .background(visual.hudPanelAlt, RoundedCornerShape(21.dp))
+                .border(1.5.dp, visual.hudBorder, RoundedCornerShape(21.dp)),
             contentAlignment = Alignment.Center
         ) {
             SharedCharacterAvatar(
