@@ -109,10 +109,11 @@ class WorldLobbyContractTest {
     }
 
     @Test fun allocationResponseMustRespectTheThirtySeatContract() {
-        assertTrue(WorldLobbyAssignment("lobby-a", 30, 30).hasValidCapacity)
-        assertTrue(WorldLobbyAssignment("lobby-b", 1, 30).hasValidCapacity)
-        assertFalse(WorldLobbyAssignment("lobby-c", 31, 30).hasValidCapacity)
-        assertFalse(WorldLobbyAssignment("", 1, 30).hasValidCapacity)
-        assertFalse(WorldLobbyAssignment("lobby-d", 1, 40).hasValidCapacity)
+        assertTrue(WorldLobbyAssignment("lobby-a", 30, 30, "session-a").hasValidCapacity)
+        assertTrue(WorldLobbyAssignment("lobby-b", 1, 30, "session-b").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-c", 31, 30, "session-c").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("", 1, 30, "session-d").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-d", 1, 40, "session-e").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-e", 1, 30, "").hasValidCapacity)
     }
 }
