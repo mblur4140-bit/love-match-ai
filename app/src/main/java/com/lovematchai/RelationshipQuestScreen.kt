@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.delay
 
 @Composable
@@ -27,6 +28,17 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     var activeId by rememberSaveable { mutableStateOf("") }
     var answer by rememberSaveable { mutableIntStateOf(-1) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
+    var sharedAppearance by remember(accessToken) { mutableStateOf(SharedCharacterAppearance()) }
+    LaunchedEffect(accessToken) {
+        context.profileDataStore.data.collect { prefs ->
+            sharedAppearance = SharedCharacterAppearance(
+                avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
+                avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
+                photoUri = prefs[ProfilePhotoUriKey],
+                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+            )
+        }
+    }
     LaunchedEffect(accessToken) { while(true) { delay(30_000L); progress=CharacterQuestProgressStore.load(context,accessToken) } }
     var rewardNotice by rememberSaveable { mutableStateOf<String?>(null) }
     val tabs=listOf("all" to "모든 세계","romantic" to "연인의 성","friendship" to "우정의 숲","workplace" to "일의 탑","family" to "가족의 정원")
@@ -43,7 +55,14 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
         item {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                 Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(2.dp,Color(0xFFFFD99C)),modifier=Modifier.size(58.dp)){
-                    Box(contentAlignment=Alignment.Center){Text("🧝🏻‍♀️",fontSize=30.sp)}
+                    SharedCharacterAvatar(
+                        avatarGender = sharedAppearance.avatarGender,
+                        avatarStyle = sharedAppearance.avatarStyle,
+                        photoUri = sharedAppearance.photoUri,
+                        equippedAppearance = sharedAppearance.equippedAppearance,
+                        modifier = Modifier.fillMaxSize().padding(3.dp),
+                        fontSize = 29.sp
+                    )
                 }
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                     Text("모험가 · Lv.${progress.totalXp/300+1}",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
