@@ -230,7 +230,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     val newAttributeLevel=(progress.attributePoints[q.attribute]?:0)+1
                     rewardNotice=buildString {
                         append("퀘스트 보상 +$gainedXp XP")
-                        if(affinityGain>0) append("\\n💗 스토리 호감도 +$affinityGain · 성장 보너스 +$storyBonusXp XP")
+                        if(affinityGain>0) append("\n💗 스토리 호감도 +$affinityGain · 성장 보너스 +$storyBonusXp XP")
                         if(healthDamage>0) append("\\n💔 위험한 선택으로 HP 1 감소 · 현재 ${progress.hp}/3")
                         else append("\\n♥ HP 피해 없음")
                         if(newCharacterLevel>oldCharacterLevel) append("\n✨ 모험가 레벨 업! Lv.$oldCharacterLevel → Lv.$newCharacterLevel")
