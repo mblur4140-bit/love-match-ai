@@ -1004,6 +1004,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 ) { Text("답장 보내기") }
                             }
                             Text("작성한 문장은 표현 연습으로 남고, 아래 선택지는 대화 전략을 돌아보는 학습에 사용돼요.",color=Color(0xFFEADFF0),fontSize=9.sp,lineHeight=14.sp)
+                            Surface(color=Color(0xCC34424B),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF8CA99A))) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                    Text("답장 보내기 전 스스로 점검해요",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text("✓ 상대가 편하게 답하거나 거절할 여지를 남겼나요?",color=Color.White,fontSize=9.sp)
+                                    Text("✓ 추측이나 재촉 대신 확인 가능한 표현을 썼나요?",color=Color.White,fontSize=9.sp)
+                                    Text("✓ 내 의도와 감정을 무리 없이 전달했나요?",color=Color.White,fontSize=9.sp)
+                                }
+                            }
                             Text("어떤 대화 전략을 선택할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         } else if(selectedMode=="story") {
                             Surface(color=Color(0xFFFFF0D8),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFE7C27D))) {
