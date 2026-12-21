@@ -1,7 +1,5 @@
 package com.lovematchai
 
-import kotlin.math.abs
-
 /**
  * Client-side contract for the 30-player world lobby.
  *
