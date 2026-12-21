@@ -70,6 +70,16 @@ internal fun loveTrainingPartnerName(type: String, playerGender: String): String
     }
 }
 
+internal fun loveTrainingPartnerExpression(playerGender: String, mood: String): String {
+    val face = when (mood) {
+        "happy" -> "😊"
+        "warm" -> "🥰"
+        "thinking" -> "🤔"
+        "gentle" -> "🙂"
+        else -> "😊"
+    }
+    return face + " " + loveTrainingPartnerAvatar(playerGender)
+}
 private fun loveTrainingCharacter(type:String):LoveTrainingCharacter {
     val profile=when(type) {
         "ENFP" -> listOf("하린","반짝이는 아이디어 메이커","🌷","밝고 다정하게 이야기를 넓혀 가요.","새로운 경험을 함께하며 가까워져요.")
@@ -188,6 +198,13 @@ internal fun LoveTrainingTowerExperienceScreen(
         quest?.let { selectedAnswer==it.unsureOption || it.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요") }==true -> "🙂"
         else -> "🤔"
     }
+    val partnerMood = when {
+        !showFeedback -> "gentle"
+        selectedAnswer==quest?.thoughtfulOption -> "warm"
+        quest?.let { selectedAnswer==it.unsureOption || it.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요") }==true -> "gentle"
+        else -> "thinking"
+    }
+    val partnerExpression = loveTrainingPartnerExpression(playerAppearance.avatarGender, partnerMood)
     var showCharacterInitiatedEvent by rememberSaveable(selectedType) { mutableStateOf(false) }
     var selectedEventReply by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     var selectedEventReplyText by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
@@ -287,7 +304,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC3D344F)),border=BorderStroke(1.dp,Color(0xFFE4B9F3)),shape=RoundedCornerShape(18.dp)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text(character.avatar,fontSize=42.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
+                    Text(partnerExpression,fontSize=31.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         Text("오늘의 훈련 상대 · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                         Text(character.name+" · "+character.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
@@ -653,7 +670,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                         LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                            Text(character.avatar,fontSize=27.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
+                            Text(partnerExpression,fontSize=23.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
                             Column {
                                 Text(character.name+" · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 Text(character.title,color=Color(0xFFEAD8F0),fontSize=9.sp)
