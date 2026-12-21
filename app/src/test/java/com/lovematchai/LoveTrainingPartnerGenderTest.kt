@@ -27,6 +27,31 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("🙂 👨🏻", loveTrainingPartnerExpression("female", "gentle"))
     }
 
+
+    @Test fun episodeRepliesReflectDifferentNbtiStyles() {
+        val enfp=loveTrainingEpisodeReply("ENFP","spark",0,"하린")
+        val intj=loveTrainingEpisodeReply("INTJ","spark",0,"서현")
+        val infp=loveTrainingEpisodeReply("INFP","spark",0,"나린")
+        assertEquals(true,enfp.contains("설렘"))
+        assertEquals(true,intj.contains("기준"))
+        assertEquals(true,infp.contains("진심"))
+        assertEquals(false,enfp==intj)
+        assertEquals(false,intj==infp)
+    }
+
+    @Test fun episodeReplyIncludesRelationshipStageAndPartnerName() {
+        val reply=loveTrainingEpisodeReply("ISFJ","promise",1,"수아")
+        assertEquals(true,reply.startsWith("수아:"))
+        assertEquals(true,reply.contains("약속"))
+    }
+
+    @Test fun everyNbtiTypeHasAnEpisodeReply() {
+        val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
+        types.forEach { type ->
+            assertEquals(true,loveTrainingEpisodeReply(type,"first_meet",0,"상대").startsWith("상대:"))
+        }
+    }
+
     @Test fun genderMatchingIsCaseInsensitive() {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
