@@ -712,7 +712,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     )
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=LoveUi.RoseDark.copy(alpha = .88f)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9F86B7))) {
+            Card(colors=CardDefaults.cardColors(containerColor=LoveUi.RoseDark.copy(alpha = .88f)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,LoveUi.LavenderAccent)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                         Text("함께 열어가는 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
