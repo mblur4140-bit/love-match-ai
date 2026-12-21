@@ -3743,6 +3743,7 @@ private fun ReportInventoryScreen(
 
 @Composable
 private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection, seekingRomantic: Boolean, onSeekingRomanticChange: (Boolean) -> Unit, onAccountDeleted: () -> Unit) {
+    val visual = WorldVisuals.palette
     var minimumMatch by rememberSaveable { mutableIntStateOf(80) }
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
@@ -4329,7 +4330,7 @@ private fun CharacterStatTile(label: String, value: String, caption: String, mod
     Column(modifier.background(WorldVisuals.palette.questPanelAlt, RoundedCornerShape(14.dp)).padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(label, color = WorldVisuals.palette.questMuted, fontSize = 9.sp, fontWeight = FontWeight.Medium)
-        Text(value, color = visual.accentAlt, fontSize = 16.sp, fontWeight = FontWeight.Black)
+        Text(value, color = WorldVisuals.palette.accentAlt, fontSize = 16.sp, fontWeight = FontWeight.Black)
         Text(caption, color = WorldVisuals.palette.questMuted, fontSize = 9.sp)
     }
 }
