@@ -99,6 +99,56 @@ internal fun loveTrainingEpisodeReply(type:String, stage:String, choiceIndex:Int
     return "$partnerName: $style$stageLine"
 }
 
+internal fun loveTrainingCharacterLetter(type:String, stage:String, partnerName:String):String {
+    val letter=when(type) {
+        "ENFP" -> "오늘 길을 걷다가 재미있는 가게를 발견했어요. 다음에 같이 구경하면 분명 즐거울 것 같아 가장 먼저 당신이 떠올랐어요!"
+        "ENFJ" -> "오늘 하루는 어땠나요? 잘 지냈는지 궁금했어요. 기쁜 일도 힘든 일도 편한 만큼 나눠주면 좋겠어요."
+        "ENTP" -> "문득 재미있는 질문이 떠올랐어요. 완전히 다른 취향을 가진 두 사람이 친해지는 가장 좋은 방법은 뭘까요? 당신 생각이 궁금해요."
+        "ENTJ" -> "서로의 시간을 존중하면서도 좋은 관계를 만들어갈 수 있다고 생각해요. 언젠가 함께 해보고 싶은 일이 있는지 듣고 싶어요."
+        "ESFP" -> "오늘 정말 예쁜 노을을 봤어요! 이런 순간은 누군가와 함께 나누면 더 즐겁잖아요. 당신도 오늘 작은 즐거움이 있었나요?"
+        "ESFJ" -> "전에 나눴던 이야기가 생각나 안부를 전해요. 요즘 잘 지내고 있나요? 당신이 편안하고 즐겁게 지냈으면 좋겠어요."
+        "ESTP" -> "이번 주에 가볍게 새로운 걸 해보면 어떨까요? 거창한 계획보다 직접 경험하면서 알아가는 것도 좋을 것 같아요."
+        "ESTJ" -> "서로 편한 연락 방식이나 약속을 조금씩 알아가면 좋겠어요. 당신에게 부담 없는 속도는 어떤지 궁금해요."
+        "INFP" -> "오늘 마음에 오래 남는 문장을 읽었어요. 누군가와 진심을 나누는 일은 참 소중한 것 같아요. 당신의 요즘 마음도 궁금해요."
+        "INFJ" -> "대화를 나눈 뒤에도 당신이 했던 말의 의미를 가끔 생각하게 돼요. 서두르지 않고 서로를 깊이 알아가면 좋겠어요."
+        "INTP" -> "요즘 사람마다 편안함을 느끼는 대화 방식이 다르다는 생각을 해요. 당신은 어떤 대화를 할 때 가장 자연스러운가요?"
+        "INTJ" -> "좋은 관계에는 솔직함과 일관성이 중요하다고 생각해요. 서로 중요하게 여기는 가치가 무엇인지 차분히 나눠보고 싶어요."
+        "ISFP" -> "오늘 우연히 예쁜 풍경을 봤어요. 말없이 함께 바라봐도 편안한 사람과 이런 순간을 나누고 싶다는 생각이 들었어요."
+        "ISFJ" -> "요즘 잘 지내는지 궁금해서 조심스럽게 편지를 보내요. 답장은 편할 때 해도 괜찮아요. 당신의 하루를 응원할게요."
+        "ISTP" -> "요즘 관심 가는 활동이 생겼어요. 말로 길게 설명하기보다 언젠가 같이 해보면 재미있겠네요. 당신은 쉬는 날에 뭘 하나요?"
+        else -> "서로에게 한 말과 약속을 소중히 여기며 천천히 알아가고 싶어요. 당신이 중요하게 생각하는 것은 무엇인가요?"
+    }
+    val stageLine=when(stage) {
+        "promise" -> " 우리 사이에 쌓인 신뢰를 바탕으로 함께 지킬 작은 약속도 만들어 보고 싶어요."
+        "understanding" -> " 서로 다른 점도 편견 없이 이해할 수 있으면 좋겠어요."
+        "spark" -> " 당신과 나눈 작은 대화가 오늘도 기분 좋은 여운으로 남았어요."
+        else -> " 아직은 서로 알아가는 중이지만, 편안한 첫 인사를 건네고 싶었어요."
+    }
+    return "$partnerName의 편지\n$letter$stageLine"
+}
+
+internal fun loveTrainingLetterReply(type:String, choiceIndex:Int, partnerName:String):String {
+    val response=when(type) {
+        "ENFP" -> listOf("와, 답장을 기다렸어요! 다음엔 서로의 취향을 하나씩 공유해요.","좋아요! 부담 없이 즐거운 이야기를 계속 만들어가요.","당신의 이야기도 듣고 싶어요. 편한 만큼 들려주세요.","물론이죠. 답장은 천천히 해도 괜찮아요.")[choiceIndex.coerceIn(0,3)]
+        "ENFJ" -> listOf("마음을 나눠줘서 고마워요. 당신의 생각도 세심하게 듣고 싶어요.","서로 편안한 속도를 확인하며 따뜻하게 이어가요.","당신의 이야기를 존중하며 귀 기울일게요.","괜찮아요. 당신의 마음과 시간이 먼저예요.")[choiceIndex.coerceIn(0,3)]
+        "ENTP" -> listOf("흥미로운 답장이네요! 그 생각의 이유도 더 들어보고 싶어요.","좋아요. 서로 다른 관점을 나누면 더 재미있겠어요.","당신만의 관점을 들려주세요. 반론도 환영이에요!","좋아요, 답할 준비가 될 때 새로운 질문을 가져올게요.")[choiceIndex.coerceIn(0,3)]
+        "ENTJ" -> listOf("솔직하게 말해줘서 고마워요. 서로의 기대를 명확히 알아가요.","좋아요. 가능한 속도와 방식을 함께 조율해 봐요.","당신의 생각을 먼저 듣고 존중하겠어요.","알겠어요. 서두르지 않고 기다릴게요.")[choiceIndex.coerceIn(0,3)]
+        "ESFP" -> listOf("답장만으로도 기분이 좋아졌어요! 다음엔 즐거운 이야기도 나눠요.","좋아요! 작은 즐거움을 함께 찾아봐요.","당신의 하루에서 재미있었던 일도 들려주세요.","괜찮아요! 편해질 때 이야기해요.")[choiceIndex.coerceIn(0,3)]
+        "ESFJ" -> listOf("답장해줘서 고마워요. 서로의 하루를 자주 살펴봐요.","좋아요. 작은 배려를 주고받으며 가까워져요.","당신의 이야기도 소중히 듣고 기억할게요.","물론이에요. 편안할 때 답해줘도 충분해요.")[choiceIndex.coerceIn(0,3)]
+        "ESTP" -> listOf("좋아요! 다음엔 가볍게 함께 해볼 만한 걸 찾아봐요.","말보다 경험으로 천천히 알아가도 좋겠어요.","당신이 좋아하는 활동부터 알려주세요.","알겠어요. 준비되면 편하게 이야기해요.")[choiceIndex.coerceIn(0,3)]
+        "ESTJ" -> listOf("고마워요. 서로 지킬 수 있는 약속부터 차근차근 정해봐요.","좋아요. 부담 없는 연락 방식부터 맞춰가요.","당신의 기준도 분명히 듣고 싶어요.","괜찮아요. 정해진 속도보다 서로의 동의가 중요하죠.")[choiceIndex.coerceIn(0,3)]
+        "INFP" -> listOf("진심을 나눠줘서 고마워요. 그 마음을 소중히 간직할게요.","천천히 마음을 열어가도 좋아요. 당신의 속도를 존중해요.","당신의 이야기를 판단하지 않고 듣고 싶어요.","괜찮아요. 마음이 준비될 때까지 기다릴게요.")[choiceIndex.coerceIn(0,3)]
+        "INFJ" -> listOf("당신의 생각을 조금 더 깊이 이해할 수 있어 기뻐요.","서로의 가치와 속도를 존중하며 이어가요.","말하지 않은 마음까지 단정하지 않고 물어볼게요.","물론이에요. 침묵도 존중받아야 하니까요.")[choiceIndex.coerceIn(0,3)]
+        "INTP" -> listOf("좋은 관점이에요. 그 생각을 더 탐구해 보고 싶네요.","서로 질문하고 답하면서 자연스럽게 알아가요.","당신의 생각을 논리와 감정 모두 열린 마음으로 들을게요.","좋아요. 답이 떠오를 때 편하게 이야기해요.")[choiceIndex.coerceIn(0,3)]
+        "INTJ" -> listOf("명확하고 솔직한 답변 고마워요. 신뢰를 차근차근 쌓아가요.","좋아요. 서로 중요하게 여기는 기준을 존중해요.","당신의 가치관을 충분히 이해하고 싶어요.","알겠어요. 개인의 시간과 경계를 존중할게요.")[choiceIndex.coerceIn(0,3)]
+        "ISFP" -> listOf("따뜻한 답장이네요. 작은 순간을 함께 소중히 여겨요.","좋아요. 부담 없이 자연스럽게 가까워져요.","당신이 편한 방식으로 마음을 표현해 주세요.","괜찮아요. 편안해질 때까지 기다릴게요.")[choiceIndex.coerceIn(0,3)]
+        "ISFJ" -> listOf("답장해줘서 고마워요. 당신의 마음을 세심히 살필게요.","서로에게 무리가 되지 않는 꾸준함을 만들어가요.","당신의 하루와 작은 이야기도 소중히 듣고 싶어요.","물론이죠. 답장에 부담을 느끼지 않았으면 해요.")[choiceIndex.coerceIn(0,3)]
+        "ISTP" -> listOf("좋아요. 부담 없이 편하게 이야기하다가 함께 경험도 나눠요.","각자의 공간을 지키면서 자연스럽게 알아가요.","당신이 좋아하는 것을 직접 보여줘도 좋아요.","알겠어요. 필요할 때 편하게 연락해요.")[choiceIndex.coerceIn(0,3)]
+        else -> listOf("솔직한 답변 고마워요. 서로의 약속을 소중히 여겨요.","좋아요. 차근차근 신뢰를 쌓아가요.","당신의 생각도 충분히 듣고 싶어요.","괜찮아요. 준비될 때까지 기다릴게요.")[choiceIndex.coerceIn(0,3)]
+    }
+    return "$partnerName: $response"
+}
+
 private fun loveTrainingCharacter(type:String):LoveTrainingCharacter {
     val profile=when(type) {
         "ENFP" -> listOf("하린","반짝이는 아이디어 메이커","🌷","밝고 다정하게 이야기를 넓혀 가요.","새로운 경험을 함께하며 가까워져요.")
@@ -229,12 +279,13 @@ internal fun LoveTrainingTowerExperienceScreen(
     var showCharacterInitiatedEvent by rememberSaveable(selectedType) { mutableStateOf(false) }
     var selectedEventReply by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     var selectedEventReplyText by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
-    val specialEventText=when {
-        sessionAffinity>=10 -> "${character.name}: 오늘은 우리 둘이 함께 해보고 싶은 일이 있어요. 서로의 생각을 맞춰가며 작은 약속을 만들어 볼까요?"
-        sessionAffinity>=6 -> "${character.name}: 요즘 당신과 이야기하면 서로 다른 점도 재미있게 느껴져요. 다음에는 어떤 이야기를 나눠볼까요?"
-        sessionAffinity>=2 -> "${character.name}: 문득 당신이 어떻게 지내는지 궁금해졌어요. 오늘은 기분이 어때요?"
-        else -> "${character.name}: 안녕하세요! 부담 없이 천천히 이야기 나눠봐요. 요즘 즐겨 하는 일이 있나요?"
+    val letterStage=when {
+        sessionAffinity>=10 -> "promise"
+        sessionAffinity>=6 -> "understanding"
+        sessionAffinity>=2 -> "spark"
+        else -> "first_meet"
     }
+    val specialEventText=loveTrainingCharacterLetter(selectedType,letterStage,character.name)
     val totalCompleted=progress.completedQuestIds.count { it.startsWith("tower_") }
     val attributeLabels=listOf(
         "empathy" to "공감 능력",
@@ -471,19 +522,15 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text(specialEventText,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                         if(selectedEventReply==null) {
                             Text("어떤 답장을 보내볼까요?",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                            listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.").forEachIndexed { choice,reply ->
+                            listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.","오늘은 천천히 답하고 싶어요.").forEachIndexed { choice,reply ->
                                 OutlinedButton(onClick={
                                     val stageKey="event_reply_"+accessToken.hashCode()+"_"+selectedType+"_"+relationshipStage
-                                    if(!affinityPrefs.getBoolean(stageKey,false)) {
+                                    if(choice!=3 && !affinityPrefs.getBoolean(stageKey,false)) {
                                         sessionAffinity+=1
                                         affinityPrefs.edit().putInt(affinityKey,sessionAffinity).putBoolean(stageKey,true).apply()
                                     }
                                     selectedEventReplyText=reply
-                                    selectedEventReply=when(choice) {
-                                        0 -> "${character.name}: 저도 부담 없이 천천히 알아가고 싶어요. 이렇게 솔직하게 말해줘서 고마워요."
-                                        1 -> "${character.name}: 좋아요! 서로 다르게 생각하는 부분도 존중하면서 이야기해봐요."
-                                        else -> "${character.name}: 당신 이야기도 듣고 싶었어요. 편한 만큼 들려주세요."
-                                    }
+                                    selectedEventReply=loveTrainingLetterReply(selectedType,choice,character.name)
                                 },modifier=Modifier.fillMaxWidth()) {
                                     Text(reply,color=Color.White,fontSize=10.sp)
                                 }
