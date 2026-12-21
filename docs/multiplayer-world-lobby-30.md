@@ -39,7 +39,7 @@ The migration `world_lobby_30_seat_auto_scaling` has now been applied successful
 
 ## Server SQL review draft
 
-The migration source is committed at `supabase/migrations/20261222060000_world_lobby_30_seat_auto_scaling.sql`; the original review copy remains at `supabase/drafts/world_lobby_30_seat_allocation.sql`. It has been applied to the production Supabase project under migration history name `world_lobby_30_seat_auto_scaling`.
+The migration source is committed at `supabase/migrations/20261221172651_world_lobby_30_seat_auto_scaling.sql`; the original review copy remains at `supabase/drafts/world_lobby_30_seat_allocation.sql`. It has been applied to the production Supabase project under migration history name `world_lobby_30_seat_auto_scaling`.
 
 - `private.world_lobbies` and `private.world_lobby_members` hold lobby allocation and short-lived seat leases only.
 - A transaction-scoped advisory lock serializes allocation for the region, and the allocator checks capacity before inserting a member. It prefers the least-populated lobby with a free seat and creates a new lobby only when no existing lobby has room.
