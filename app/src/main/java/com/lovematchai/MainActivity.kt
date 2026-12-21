@@ -1141,7 +1141,7 @@ private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
 }
 
 @Composable
-private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit,onClick:()->Unit) {
+private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},onClick:()->Unit) {
     Surface(
         modifier=Modifier.size(35.dp).pointerInput(onClick) {
             detectTapGestures(onPress = {
