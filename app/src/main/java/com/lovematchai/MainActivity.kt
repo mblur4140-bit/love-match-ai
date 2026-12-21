@@ -750,11 +750,13 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val destinations = listOf(
-                                    Triple(0, "⌂", "홈"),
-                                    Triple(1, "✦", "탐험"),
-                                    Triple(2, "♡", "관계망"),
-                                    Triple(4, "☏", "도움말"),
+                                val destinations = if (WorldThemeState.selectedId == "starlight") listOf(
+                                    Triple(0, "⌂", "홈"), Triple(1, "⌕", "나를 알기"),
+                                    Triple(2, "♡", "궁합"), Triple(11, "✧", "결과"),
+                                    Triple(3, "☺", "프로필")
+                                ) else listOf(
+                                    Triple(0, "⌂", "홈"), Triple(1, "✦", "탐험"),
+                                    Triple(2, "♡", "관계망"), Triple(4, "☏", "도움말"),
                                     Triple(9, "🎁", "출석")
                                 )
                                 destinations.forEach { (tab, symbol, label) ->
@@ -794,7 +796,19 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> if (WorldThemeState.selectedId == "pixel") {
+                            0 -> if (WorldThemeState.selectedId == "starlight") {
+                                StarlightThemeHomeScreen(
+                                    modifier = Modifier.fillMaxSize(),
+                                    onStart = { playGameSound(); selectedTab = 1 },
+                                    onLove = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
+                                    onFriend = { selectedRelationshipContextName = RelationshipContext.FRIENDSHIP.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
+                                    onWork = { selectedRelationshipContextName = RelationshipContext.WORKPLACE.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
+                                    onFamily = { selectedRelationshipContextName = RelationshipContext.FAMILY.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
+                                    onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
+                                    onResults = { selectedTab = 11 }, onProfile = { selectedTab = 3 },
+                                    onSettings = { selectedTab = 16 }, onDiscover = { selectedTab = 13 }
+                                )
+                            } else if (WorldThemeState.selectedId == "pixel") {
                                 PixelAdventureHomeScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     onStart = { playGameSound(); selectedTab = 1 },
