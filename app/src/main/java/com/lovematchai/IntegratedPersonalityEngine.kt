@@ -221,7 +221,8 @@ object IntegratedPersonalityEngine {
     fun planFollowUpQuestions(
         contextProfiles: List<ContextNbtiProfile>,
         alreadyAskedIds: Set<String> = emptySet(),
-        maxQuestions: Int = 3
+        maxQuestions: Int = 3,
+        completedFollowUpGaps: Set<QuestionEvidenceGap> = emptySet()
     ): AdaptiveQuestionPlan {
         val uniqueProfiles = contextProfiles.groupBy { it.context }
             .mapNotNull { (_, profiles) -> profiles.maxByOrNull { profileQuality(it.report) } }
@@ -241,7 +242,9 @@ object IntegratedPersonalityEngine {
                 consistencyPercent = observations.map { it.directionalConsistencyPercent }.average().toInt(),
                 contextCount = observations.size,
                 contextScoreRange = scores.max() - scores.min(),
-                hasContradictorySignals = observations.map { it.preferredCode }.distinct().size > 1
+                hasContradictorySignals = observations.map { it.preferredCode }.distinct().size > 1,
+                hasBehaviorExample = QuestionEvidenceGap.BEHAVIORAL_VALIDATION in completedFollowUpGaps,
+                hasMeaningExploration = QuestionEvidenceGap.MOTIVATION_AND_MEANING in completedFollowUpGaps
             )
         }
         return AdaptiveQuestionEngine.plan(snapshots, alreadyAskedIds, maxQuestions)
