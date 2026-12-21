@@ -151,7 +151,7 @@ object RelationshipCompatibilityEngine {
         val strongest = qualifiedFits.sortedByDescending { it.alignmentPercent }.take(3)
         val discuss = qualifiedFits.sortedBy { it.alignmentPercent }.take(3)
         val summary = when {
-            qualifiedFits.isEmpty() -> "두 사람 모두 직접 답한 세부 항목의 수와 전체 응답 범위가 종합 분석 기준에 아직 도달하지 않았어요. 현재는 신뢰할 만한 종합 유사도나 우선 조율 영역을 제시하지 않고, 검사를 더 진행한 뒤 비교할게요."
+            qualifiedFits.isEmpty() -> "두 사람 모두 직접 답한 세부 항목의 수와 전체 응답 범위가 최소 기준에 아직 도달하지 않았어요. 현재는 신뢰할 만한 종합 유사도나 우선 조율 영역을 제시하지 않고, 검사를 더 진행한 뒤 비교할게요."
             coverage < 35 -> "실제 응답으로 확인된 범위가 아직 적어요. 현재 점수는 초기 참고값으로만 보고, 검사를 더 진행한 뒤 차분히 비교해 주세요."
             score >= 80 -> "이번 응답에서는 서로 비슷한 관계 선호가 많이 나타났어요. 비슷함을 당연하게 여기기보다 서로에게 중요한 이유를 계속 나눠보세요."
             score >= 60 -> "공통점과 조율할 부분이 함께 나타났어요. 차이를 대화로 확인하면 두 사람에게 맞는 관계 방식을 만들어갈 수 있어요."
