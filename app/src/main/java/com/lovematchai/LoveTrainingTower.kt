@@ -130,6 +130,13 @@ internal fun loveTrainingPartnerMoodCaption(mood: String): String = when (mood) 
     else -> "편안하게 듣고 있어요"
 }
 
+internal fun loveTrainingFeedbackReview(mode:String):Pair<String,String> = when(mode) {
+    "talk" -> Pair("NBTI 대화 되돌아보기","상대의 성향을 단정하지 말고, 들은 말과 확인한 감정을 바탕으로 다음 질문을 골라보세요.")
+    "chat" -> Pair("LOVE TALK 메시지 점검","상대가 답할 여유를 남겼는지, 내 의도가 짧고 분명하게 전달됐는지 돌아보세요.")
+    "growth" -> Pair("관계 역량 성장 기록","이번 선택에서 잘한 점 하나와 다음에 다르게 시도할 점 하나를 정리해 보세요. 점수는 성격 판정이 아닌 연습 기록이에요.")
+    else -> Pair("상황극 되돌아보기","한 번의 선택으로 관계가 결정되지는 않아요. 다음 장면에서 대화와 행동으로 조율할 수 있어요.")
+}
+
 internal fun loveTrainingPartnerFollowUp(mood:String, mode:String, partnerName:String):String {
     val response=when {
         mood=="warm" && mode=="chat" -> "그렇게 마음을 전해줘서 고마워요. 부담 없이 이어갈 수 있도록 천천히 답할게요."
@@ -1288,12 +1295,10 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     if(selectedMode=="talk") {
                                         Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Text(typeTip,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
-                                    } else if(selectedMode=="chat") {
-                                        Text("LOVE TALK 메시지 점검",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                        Text("상대가 답할 여유를 남겼는지, 내 의도가 짧고 분명하게 전달됐는지 돌아보세요.",color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     } else {
-                                        Text("상황극 되돌아보기",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                        Text("한 번의 선택으로 관계가 결정되지는 않아요. 다음 장면에서 대화와 행동으로 조율할 수 있어요.",color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                        val review=loveTrainingFeedbackReview(selectedMode)
+                                        Text(review.first,color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text(review.second,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     }
                                     Surface(
                                         color=if(rewardXp>0) Color(0xFF51436A) else Color(0x553A4651),
