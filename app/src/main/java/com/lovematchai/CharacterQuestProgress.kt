@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.security.MessageDigest
 
 internal object CharacterQuestProgressStore {
-    data class Progress(val totalXp:Int, val completedQuestIds:Set<String>, val attributePoints:Map<String,Int>, val realmPoints:Map<String,Int>, val selectedAnswers:Map<String,Int> = emptyMap(), val hp:Int = 3, val hpRecoveryRemainingMs:Long = 30L*60L*1000L)
+    data class Progress(val totalXp:Int, val completedQuestIds:Set<String>, val attributePoints:Map<String,Int>, val realmPoints:Map<String,Int>, val selectedAnswers:Map<String,Int> = emptyMap(), val hp:Int = 3, val hpRecoveryRemainingMs:Long = 30L*60L*1000L, val romanceAffinity:Int = 0)
     private fun key(token:String):String? {
         val sub=runCatching {
             val p=token.split(".").getOrNull(1)?:error("JWT")
@@ -45,20 +45,20 @@ internal object CharacterQuestProgressStore {
                 j.put("hp",hp).put(HP_RECOVERY_KEY,recoveryAt)
                 prefs.edit().putString(k,j.toString()).apply()
             }
-            Progress(j.optInt("xp").coerceAtLeast(0),ids,map("attrs"),map("realms"),map("answers"),hp,remaining)
+            Progress(j.optInt("xp").coerceAtLeast(0),ids,map("attrs"),map("realms"),map("answers"),hp,remaining,j.optInt("romanceAffinity").coerceIn(0,100))
         }.getOrDefault(Progress(0,emptySet(),emptyMap(),emptyMap()))
     }
-    fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true,selectedAnswer:Int=-1,healthDamage:Int=0):Progress {
+    fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true,selectedAnswer:Int=-1,healthDamage:Int=0,storyBonusXp:Int=0,affinityGain:Int=0):Progress {
         val k=key(token)?:return load(context,token); val old=load(context,token)
         if(quest in old.completedQuestIds)return old
-        val xp=60+if(bonus)20 else 0
+        val xp=60+if(bonus)20 else 0+storyBonusXp.coerceAtLeast(0)
         val attrs=old.attributePoints.toMutableMap().apply { if(score)this[attribute]=(this[attribute]?:0)+1 }
         val realms=old.realmPoints.toMutableMap().apply { if(score)this[realm]=(this[realm]?:0)+1 }
         val answers=old.selectedAnswers.toMutableMap().apply { if(selectedAnswer>=0)this[quest]=selectedAnswer }; val hp=(old.hp-healthDamage.coerceAtLeast(0)).coerceIn(0,3)
         fun obj(m:Map<String,Int>)=JSONObject().apply { m.forEach{(x,v)->put(x,v)} }
-        val now=System.currentTimeMillis(); val recoveryAt=if(hp>=3 || healthDamage>0)now else now-(HP_RECOVERY_INTERVAL_MS-old.hpRecoveryRemainingMs).coerceIn(0L,HP_RECOVERY_INTERVAL_MS); val j=JSONObject().put("xp",old.totalXp+xp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms)).put("answers",obj(answers)).put("hp",hp).put(HP_RECOVERY_KEY,recoveryAt)
+        val affinity=(old.romanceAffinity+affinityGain.coerceAtLeast(0)).coerceIn(0,100); val now=System.currentTimeMillis(); val recoveryAt=if(hp>=3 || healthDamage>0)now else now-(HP_RECOVERY_INTERVAL_MS-old.hpRecoveryRemainingMs).coerceIn(0L,HP_RECOVERY_INTERVAL_MS); val j=JSONObject().put("xp",old.totalXp+xp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms)).put("answers",obj(answers)).put("hp",hp).put("romanceAffinity",affinity).put(HP_RECOVERY_KEY,recoveryAt)
         context.getSharedPreferences("love_match_rpg",Context.MODE_PRIVATE).edit().putString(k,j.toString()).apply()
-        return Progress(old.totalXp+xp,old.completedQuestIds+quest,attrs,realms,answers,hp,if(hp>=3)HP_RECOVERY_INTERVAL_MS else if(healthDamage>0)HP_RECOVERY_INTERVAL_MS else old.hpRecoveryRemainingMs)
+        return Progress(old.totalXp+xp,old.completedQuestIds+quest,attrs,realms,answers,hp,if(hp>=3)HP_RECOVERY_INTERVAL_MS else if(healthDamage>0)HP_RECOVERY_INTERVAL_MS else old.hpRecoveryRemainingMs,affinity)
     }
 }
 
