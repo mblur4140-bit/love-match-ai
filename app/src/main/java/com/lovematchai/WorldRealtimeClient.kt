@@ -2,8 +2,6 @@ package com.lovematchai
 
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.realtime.Realtime
-import io.github.jan.supabase.realtime.decodeJoinsAs
-import io.github.jan.supabase.realtime.decodeLeavesAs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -33,14 +31,7 @@ internal object WorldRealtimeClientFactory {
 
 @Serializable
 private data class WorldPresenceState(
-    val playerId: String,
-    val nickname: String,
-    val avatarGender: String,
-    val avatarStyle: Int,
-    val x: Float,
-    val y: Float,
-    val facing: String,
-    val sequence: Long
+    val online: Boolean = true
 )
 
 /**
@@ -52,6 +43,7 @@ internal class WorldLobbyRealtimeSession private constructor(
     private val channel: io.github.jan.supabase.realtime.RealtimeChannel,
     private val localPlayerId: String,
     private val sessionId: String,
+    private val connection: SupabaseConnection,
     private val sessionScope: CoroutineScope
 ) {
     private val reducer = WorldMovementReducer()
@@ -71,32 +63,34 @@ internal class WorldLobbyRealtimeSession private constructor(
         else -> WorldFacing.DOWN
     }
 
-    private fun acceptPresence(state: WorldPresenceState) {
-        if (state.playerId == localPlayerId || state.playerId.isBlank() ||
-            state.nickname.isBlank() || state.nickname.length > 20 ||
-            state.avatarGender !in setOf("female", "male") ||
-            state.avatarStyle !in 0..7 ||
-            !WorldLobbyContract.isValidCoordinate(state.x) ||
-            !WorldLobbyContract.isValidCoordinate(state.y) ||
-            state.sequence < 0L
-        ) return
-        val player = WorldRemotePlayer(
-            playerId = state.playerId,
-            nickname = state.nickname,
-            x = state.x,
-            y = state.y,
-            facing = facing(state.facing),
-            appearance = SharedCharacterAppearance(
-                avatarGender = state.avatarGender,
-                avatarStyle = state.avatarStyle
-            ),
-            sequence = state.sequence
-        )
-        if (player.isValid()) {
-            remote[state.playerId] = player
-            reducer.accept(WorldPlayerMove(state.playerId, state.x, state.y, player.facing, state.sequence))
-            publishRoster()
-        }
+    /**
+     * The roster identity comes from the membership-scoped server RPC, never from
+     * client-controlled Presence metadata. Presence only signals that the roster
+     * may have changed.
+     */
+    private suspend fun refreshRoster() {
+        val members = WorldLobbyApi.profiles(connection)
+        val next = members.asSequence()
+            .filter { it.playerId != localPlayerId }
+            .associate { member ->
+                member.playerId to WorldRemotePlayer(
+                    playerId = member.playerId,
+                    nickname = member.nickname,
+                    x = 120f,
+                    y = 140f,
+                    facing = WorldFacing.DOWN,
+                    appearance = SharedCharacterAppearance(
+                        avatarGender = member.avatarGender,
+                        avatarStyle = member.avatarStyle
+                    ),
+                    sequence = 0L
+                )
+            }
+        remote.keys.toList().filterNot { it in next }.forEach(reducer::forget)
+        remote.clear()
+        remote.putAll(next)
+        reducer.clear()
+        publishRoster()
     }
 
     private fun acceptMovement(payload: JsonObject) {
@@ -177,16 +171,12 @@ internal class WorldLobbyRealtimeSession private constructor(
                 presence { key = playerId }
             }
             val sessionScope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
-            val session = WorldLobbyRealtimeSession(client, channel, playerId, assignment.sessionId, sessionScope)
+            val session = WorldLobbyRealtimeSession(client, channel, playerId, assignment.sessionId, connection, sessionScope)
 
             session.jobs += sessionScope.launch {
-                channel.presenceChangeFlow().collect { action ->
-                    action.decodeJoinsAs<WorldPresenceState>().forEach(session::acceptPresence)
-                    action.decodeLeavesAs<WorldPresenceState>().forEach { left ->
-                        session.remote.remove(left.playerId)
-                        session.reducer.forget(left.playerId)
-                        session.publishRoster()
-                    }
+                channel.presenceChangeFlow().collect {
+                    kotlinx.coroutines.delay(250L)
+                    runCatching { session.refreshRoster() }
                 }
             }
             session.jobs += sessionScope.launch {
@@ -195,18 +185,8 @@ internal class WorldLobbyRealtimeSession private constructor(
 
             try {
                 channel.join(blockUntilJoined = true)
-                channel.track(
-                    WorldPresenceState(
-                        playerId = playerId,
-                        nickname = nickname.trim().take(20).ifBlank { "모험가" },
-                        avatarGender = avatarGender,
-                        avatarStyle = avatarStyle.coerceIn(0, 7),
-                        x = x.coerceIn(0f, 10_000f),
-                        y = y.coerceIn(0f, 10_000f),
-                        facing = facing,
-                        sequence = 0L
-                    )
-                )
+                channel.track(WorldPresenceState())
+                session.refreshRoster()
             } catch (error: Exception) {
                 session.close()
                 throw error
