@@ -66,7 +66,7 @@ Deno.serve(async (request) => {
     return new Response("invalid_user", { status: 400 });
   }
   const isPoints = rewardAmount === "20" && rewardItem === "LOVE_POINTS" && customData === "love-match-ai-points-v1";
-  const reportMatch = customData?.match(/^love-match-ai-report-v1:(core|romantic|friendship|workplace|family):([0-9a-f]{64})$/);
+  const reportMatch = customData?.match(/^love-match-ai-report-v2:(core|romantic|friendship|workplace|family):([0-9a-f]{64})$/);
   const isReport = rewardAmount === "1" && rewardItem === "LOVE_REPORT_UNLOCK" && reportMatch != null;
   if (!isPoints && !isReport) return new Response("unexpected_reward", { status: 400 });
 
@@ -163,7 +163,7 @@ Deno.serve(async (request) => {
     } : {
       p_user_id: userId,
       p_report_key: reportMatch![2],
-      p_relationship_context: reportMatch![1],
+      p_report_scope: reportMatch![1],
       p_report_version: 1,
       p_ad_transaction_id: transactionId,
     };
