@@ -101,6 +101,26 @@ class LoveTrainingPartnerGenderTest {
         }
     }
 
+    @Test fun growthSnapshotAdvancesEveryTenPoints() {
+        assertEquals(1,loveTrainingGrowthSnapshot(0).level)
+        assertEquals(0f,loveTrainingGrowthSnapshot(0).progress)
+        assertEquals(10,loveTrainingGrowthSnapshot(0).pointsToNextLevel)
+        assertEquals(1,loveTrainingGrowthSnapshot(9).level)
+        assertEquals(0.9f,loveTrainingGrowthSnapshot(9).progress)
+        assertEquals(2,loveTrainingGrowthSnapshot(10).level)
+        assertEquals(10,loveTrainingGrowthSnapshot(10).pointsToNextLevel)
+    }
+
+    @Test fun growthSnapshotNeverAcceptsNegativePoints() {
+        assertEquals(loveTrainingGrowthSnapshot(0),loveTrainingGrowthSnapshot(-20))
+    }
+
+    @Test fun everyRelationshipSkillHasPracticalGrowthGuidance() {
+        listOf("empathy","boundaries","trust","insight","pattern","evidence").forEach { key ->
+            assertEquals(true,loveTrainingGrowthTip(key).isNotBlank())
+        }
+    }
+
     @Test fun genderMatchingIsCaseInsensitive() {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
