@@ -134,6 +134,13 @@ internal object NoteInboxApi {
 
 @Composable
 fun NoteInboxCard(connection: SupabaseConnection) {
+    val isTheme1 = WorldThemeState.selectedId == "theme1"
+    val ink = if (isTheme1) Theme1Palette.Ink else ink
+    val muted = if (isTheme1) Theme1Palette.InkMuted else muted
+    val cardSurface = if (isTheme1) Theme1Palette.Surface else Color(0xFFFFF4DD)
+    val softSurface = if (isTheme1) Theme1Palette.SurfaceMuted else softSurface
+    val primary = if (isTheme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary
+    val accentSurface = if (isTheme1) Theme1Palette.AccentSoft else accentSurface
     val scope = rememberCoroutineScope()
     var threads by remember { mutableStateOf<List<NoteThreadSummary>>(emptyList()) }
     var selected by remember { mutableStateOf<NoteThreadSummary?>(null) }
@@ -163,18 +170,18 @@ fun NoteInboxCard(connection: SupabaseConnection) {
 
     Card(
         shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+        colors = CardDefaults.cardColors(containerColor = cardSurface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (isTheme1) Theme1Palette.Border else Color(0xFFD9B879)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(color = Color(0xFF51436D), shape = RoundedCornerShape(14.dp)) {
-                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.titleLarge)
+                Surface(color = if (isTheme1) Theme1Palette.PrimaryDeep else Color(0xFF51436D), shape = RoundedCornerShape(14.dp)) {
+                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = if (isTheme1) Theme1Palette.AccentSoft else Color(0xFFFFD6A5), style = MaterialTheme.typography.titleLarge)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFF29483C))
-                    Text(appText("마음이 오간 대화를 한곳에서"), color = Color(0xFF6E7968), style = MaterialTheme.typography.bodySmall)
+                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = if (isTheme1) Theme1Palette.Ink else Color(0xFF29483C))
+                    Text(appText("마음이 오간 대화를 한곳에서"), color = if (isTheme1) Theme1Palette.InkMuted else Color(0xFF6E7968), style = MaterialTheme.typography.bodySmall)
                 }
                 Surface(shape = RoundedCornerShape(50), color = Color(0xFF51436D)) {
                     Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.labelLarge)
@@ -228,7 +235,7 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                                     blockedStatus = error.message ?: "차단을 해제하지 못했습니다."
                                 }
                             }
-                        }) { Text(appText("차단 해제"), color = MaterialTheme.colorScheme.primary) }
+                        }) { Text(appText("차단 해제"), color = primary) }
                     }
                 }
             }
@@ -265,7 +272,7 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                                     }
                                     Text(thread.preview.ifBlank { "대화를 열어 편지를 확인해 보세요." }, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
                                 }
-                                Text(appText("›"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
+                                Text(appText("›"), color = primary, style = MaterialTheme.typography.headlineMedium)
                             }
                         }
                     }
