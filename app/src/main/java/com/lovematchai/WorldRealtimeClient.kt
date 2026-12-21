@@ -53,8 +53,10 @@ internal class WorldLobbyRealtimeSession private constructor(
     private val jobs = mutableListOf<Job>()
     private var sequence = 0L
     private val rateLimiter = WorldMovementRateLimiter()
+    private val rosterLock = Any()
+    private val sendLock = Any()
 
-    private fun publishRoster() { _remotePlayers.value = remote.values.toList() }
+    private fun publishRoster() = synchronized(rosterLock) { _remotePlayers.value = remote.values.toList() }
 
     private fun facing(value: String): WorldFacing = when (value) {
         "↑", "UP" -> WorldFacing.UP
@@ -73,7 +75,14 @@ internal class WorldLobbyRealtimeSession private constructor(
         val next = members.asSequence()
             .filter { it.playerId != localPlayerId }
             .associate { member ->
-                member.playerId to WorldRemotePlayer(
+                val previous = synchronized(rosterLock) { remote[member.playerId] }
+                member.playerId to (previous?.copy(
+                    nickname = member.nickname,
+                    appearance = SharedCharacterAppearance(
+                        avatarGender = member.avatarGender,
+                        avatarStyle = member.avatarStyle
+                    )
+                ) ?: WorldRemotePlayer(
                     playerId = member.playerId,
                     nickname = member.nickname,
                     x = 120f,
@@ -84,13 +93,14 @@ internal class WorldLobbyRealtimeSession private constructor(
                         avatarStyle = member.avatarStyle
                     ),
                     sequence = 0L
-                )
+                ))
             }
-        remote.keys.toList().filterNot { it in next }.forEach(reducer::forget)
-        remote.clear()
-        remote.putAll(next)
-        reducer.clear()
-        publishRoster()
+        synchronized(rosterLock) {
+            remote.keys.toList().filterNot { it in next }.forEach(reducer::forget)
+            remote.clear()
+            remote.putAll(next)
+            publishRoster()
+        }
     }
 
     private fun acceptMovement(payload: JsonObject) {
@@ -101,18 +111,21 @@ internal class WorldLobbyRealtimeSession private constructor(
         val direction = payload["facing"]?.jsonPrimitive?.contentOrNull ?: return
         val seq = payload["sequence"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: return
         val move = WorldPlayerMove(playerId, x, y, facing(direction), seq)
-        if (!reducer.accept(move)) return
-        val previous = remote[playerId] ?: return
-        remote[playerId] = previous.copy(x = move.x, y = move.y, facing = move.facing, sequence = move.sequence)
-        publishRoster()
+        synchronized(rosterLock) {
+            if (!reducer.accept(move)) return
+            val previous = remote[playerId] ?: return
+            remote[playerId] = previous.copy(x = move.x, y = move.y, facing = move.facing, sequence = move.sequence)
+            publishRoster()
+        }
     }
 
     suspend fun sendMovement(x: Float, y: Float, facing: String) {
-        if (!WorldLobbyContract.isValidCoordinate(x) ||
-            !WorldLobbyContract.isValidCoordinate(y) ||
-            !rateLimiter.shouldSend(android.os.SystemClock.elapsedRealtime())
-        ) return
-        sequence += 1L
+        if (!WorldLobbyContract.isValidCoordinate(x) || !WorldLobbyContract.isValidCoordinate(y)) return
+        val nextSequence = synchronized(sendLock) {
+            if (!rateLimiter.shouldSend(android.os.SystemClock.elapsedRealtime())) return
+            sequence += 1L
+            sequence
+        }
         val normalizedFacing = when (facing) {
             "↑" -> "UP"
             "←" -> "LEFT"
@@ -127,7 +140,7 @@ internal class WorldLobbyRealtimeSession private constructor(
                 put("x", x)
                 put("y", y)
                 put("facing", normalizedFacing)
-                put("sequence", sequence)
+                put("sequence", nextSequence)
             }
         )
     }
@@ -138,9 +151,11 @@ internal class WorldLobbyRealtimeSession private constructor(
         sessionScope.cancel()
         runCatching { channel.untrack() }
         runCatching { client.realtime.removeChannel(channel) }
-        remote.clear()
-        reducer.clear()
-        publishRoster()
+        synchronized(rosterLock) {
+            remote.clear()
+            reducer.clear()
+            publishRoster()
+        }
     }
 
     companion object {
