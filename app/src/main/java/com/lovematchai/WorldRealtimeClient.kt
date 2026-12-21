@@ -57,7 +57,8 @@ internal data class WorldPlayerLeaveWire(
 
 @Serializable
 internal data class WorldPlayerPingWire(
-    @SerialName("player_id") val playerId: String
+    @SerialName("player_id") val playerId: String,
+    @SerialName("session_id") val sessionId: String
 )
 
 internal data class WorldRemotePlayerWire(
@@ -261,7 +262,7 @@ internal class WorldRealtimeSession(
         channel.subscribe(blockUntilSubscribed = true)
         channel.track(buildJsonObject { put("online", true) })
         announce(initialState)
-        runCatching { channel.broadcast(event = "player_ping", message = WorldPlayerPingWire(playerId)) }
+        runCatching { channel.broadcast(event = "player_ping", message = WorldPlayerPingWire(playerId, sessionId)) }
         runCatching { refreshProfiles(force = true) }
     }
 
