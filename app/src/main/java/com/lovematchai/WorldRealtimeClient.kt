@@ -6,6 +6,7 @@ import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.realtime
 import io.github.jan.supabase.realtime.broadcast.BroadcastPayload
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Job
@@ -228,7 +229,7 @@ internal class WorldLobbyRealtimeSession private constructor(
                 client, channel, playerId, assignment.sessionId, connection, sessionScope, x, y, facing
             )
 
-            session.jobs += sessionScope.launch {
+            session.jobs += sessionScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 channel.presenceChangeFlow().collectLatest {
                     kotlinx.coroutines.delay(300L)
                     runCatching {
