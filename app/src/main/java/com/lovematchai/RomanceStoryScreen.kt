@@ -19,6 +19,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.first
+import org.json.JSONArray
 import org.json.JSONObject
 
 private fun sharedRomanceSeed(share: NetworkShare): RomanceCharacterSeed {
@@ -59,6 +63,52 @@ private fun sharedRomanceSeed(share: NetworkShare): RomanceCharacterSeed {
     )
 }
 
+
+private fun romanceStorageKey(sourceMemberId: String) =
+    stringPreferencesKey("romance_story_" + java.security.MessageDigest.getInstance("SHA-256")
+        .digest(sourceMemberId.toByteArray(Charsets.UTF_8))
+        .take(12).joinToString("") { "%02x".format(it) })
+
+private suspend fun saveRomanceStory(context: android.content.Context, sourceMemberId: String, state: RomanceStoryState) {
+    val memories = JSONArray()
+    state.memories.takeLast(100).forEach { memory ->
+        memories.put(JSONObject().put("id", memory.id).put("tag", memory.tag)
+            .put("summary", memory.summary).put("createdAt", memory.createdAt))
+    }
+    val json = JSONObject()
+        .put("version", RomanceStoryEngine.ENGINE_VERSION)
+        .put("affection", state.affection).put("trust", state.trust).put("comfort", state.comfort)
+        .put("mood", state.mood.name).put("stage", state.stage.name)
+        .put("turnCount", state.turnCount)
+        .put("lastAction", state.lastAction?.name ?: JSONObject.NULL)
+        .put("memories", memories)
+    context.profileDataStore.edit { it[romanceStorageKey(sourceMemberId)] = json.toString() }
+}
+
+private suspend fun loadRomanceStory(context: android.content.Context, sourceMemberId: String): RomanceStoryState {
+    val raw = context.profileDataStore.data.first()[romanceStorageKey(sourceMemberId)] ?: return RomanceStoryState()
+    return runCatching {
+        val json = JSONObject(raw)
+        val memoriesJson = json.optJSONArray("memories") ?: JSONArray()
+        val memories = (0 until memoriesJson.length()).mapNotNull { index ->
+            memoriesJson.optJSONObject(index)?.let { item ->
+                RomanceMemory(item.optString("id"), item.optString("tag"),
+                    item.optString("summary"), item.optLong("createdAt"))
+            }
+        }.takeLast(100)
+        RomanceStoryState(
+            affection = json.optInt("affection").coerceIn(0, 100),
+            trust = json.optInt("trust").coerceIn(0, 100),
+            comfort = json.optInt("comfort").coerceIn(0, 100),
+            mood = runCatching { RomanceMood.valueOf(json.optString("mood")) }.getOrDefault(RomanceMood.CALM),
+            stage = runCatching { RomanceStage.valueOf(json.optString("stage")) }.getOrDefault(RomanceStage.FIRST_MEETING),
+            turnCount = json.optInt("turnCount").coerceAtLeast(0),
+            memories = memories,
+            lastAction = runCatching { RomancePlayerAction.valueOf(json.optString("lastAction")) }.getOrNull()
+        )
+    }.getOrDefault(RomanceStoryState())
+}
+
 private data class RomanceActionOption(val action: RomancePlayerAction, val label: String, val description: String)
 
 @Composable
@@ -68,6 +118,7 @@ internal fun RomanceStoryScreen(
     onBack: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var sharedResults by remember { mutableStateOf<List<NetworkShare>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf("") }
@@ -172,11 +223,17 @@ internal fun RomanceStoryScreen(
                     val kind = if (share.context == "romantic") "LOVE DNA" else "CORE DNA"
                     Card(
                         Modifier.fillMaxWidth().clickable {
-                            val seed = sharedRomanceSeed(share)
-                            character = RomanceStoryEngine.createCharacter(seed)
-                            story = RomanceStoryState()
-                            latestReply = "${share.nickname}의 공유된 검사 특성을 참고해 가상 주인공을 만들었어요. 어떤 대화부터 시작할까요?"
-                            evidenceNote = character?.profileNotice.orEmpty()
+                            scope.launch {
+                                val seed = sharedRomanceSeed(share)
+                                val created = RomanceStoryEngine.createCharacter(seed)
+                                val restored = loadRomanceStory(context, created.sourceMemberId)
+                                character = created
+                                story = restored
+                                latestReply = if (restored.turnCount > 0)
+                                    "${share.nickname}과 이어서 이야기를 시작해요. 지난 선택과 약속을 기억하고 있어요."
+                                else "${share.nickname}의 공유된 검사 특성을 참고해 가상 주인공을 만들었어요. 어떤 대화부터 시작할까요?"
+                                evidenceNote = created.profileNotice
+                            }
                         },
                         colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)),
                         border = BorderStroke(1.dp, Color(0xFFFFD7E6)),
@@ -230,6 +287,7 @@ internal fun RomanceStoryScreen(
                         Modifier.fillMaxWidth().clickable(enabled = !showEnding) {
                             val turn = RomanceStoryEngine.respond(character!!, story, option.action)
                             story = turn.state
+                            scope.launch { runCatching { saveRomanceStory(context, character!!.sourceMemberId, turn.state) } }
                             latestReply = turn.reply
                             evidenceNote = turn.explanation
                         },
@@ -255,7 +313,7 @@ internal fun RomanceStoryScreen(
                             Text("다른 이야기 시작하기", color = Color(0xFFFFDCEB))
                         }
                     }
-                    Text("이 화면은 첫 번째 플레이 가능한 시제품입니다. 대화 기억의 기기 저장, 장면 확장, 캐릭터별 성격 프로필 정교화는 다음 개발 단계에서 연결합니다.", color = Color(0xFFD5E0E8), fontSize = 10.sp, lineHeight = 15.sp)
+                    Text("진행도와 대화 기억은 이 기기에 자동 저장됩니다. 같은 친구를 다시 선택하면 이전 이야기에서 이어집니다.", color = Color(0xFFD5E0E8), fontSize = 10.sp, lineHeight = 15.sp)
                 }
             }
         }
