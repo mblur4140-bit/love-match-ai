@@ -131,8 +131,9 @@ fun InnerMindPanel(
 
     fun saveAndContinue() {
         if (saving) return
-        val submitted = currentQuestions.filter { answers[it.id].orEmpty().trim().isNotEmpty() }
-        if (submitted.isEmpty()) {
+        val hasSubmittedAnswer = currentQuestions.any { answers[it.id].orEmpty().trim().isNotEmpty() } ||
+            adaptiveCandidates.any { answers[it.id].orEmpty().trim().isNotEmpty() }
+        if (!hasSubmittedAnswer) {
             status = "답변하고 싶은 질문에 실제 경험이나 생각을 적어주세요. 건너뛰어도 괜찮아요."
             return
         }
@@ -222,7 +223,7 @@ fun InnerMindPanel(
             }
             if (loading) {
                 Text("이전 탐색 기록을 확인하고 있어요.", color = LoveUi.MutedStrong, fontSize = 13.sp)
-            } else if (currentQuestions.isEmpty()) {
+            } else if (currentQuestions.isEmpty() && adaptiveCandidates.isEmpty()) {
                 Text(
                     status.ifBlank { "현재 추가 질문이 없어요. 저장된 답변은 결과의 참고 근거로 유지됩니다." },
                     color = LoveUi.MutedStrong, fontSize = 13.sp
