@@ -24,6 +24,28 @@ class RelationshipCompatibilityEngineTest {
     }
 
     @Test
+    fun oneSharedFacetIsNotEnoughToPublishAHeadlineScoreOrFinding() {
+        val sparseQuestions = LoveDnaEngine.questionsForDepth(2)
+            .groupBy { it.dimensionId }
+            .values.mapNotNull { it.firstOrNull() }
+        val first = LoveDnaEngine.buildReport(
+            2, sparseQuestions.map { LoveAnswer(it.id, 2) }, sparseQuestions
+        )
+        val second = LoveDnaEngine.buildReport(
+            2, sparseQuestions.map { LoveAnswer(it.id, 4) }, sparseQuestions
+        )
+
+        val report = RelationshipCompatibilityEngine.analyze(
+            first, second, RelationshipContext.ROMANTIC
+        )
+
+        assertEquals(0, report.alignmentIndex)
+        assertTrue(report.strongestAlignment.isEmpty())
+        assertTrue(report.areasToDiscuss.isEmpty())
+        assertTrue(report.summary.contains("최소 기준"))
+    }
+
+    @Test
     fun everyRelationshipContextReturnsContextualConversationGuidance() {
         val first = completeReport(1)
         val second = completeReport(5)
@@ -50,7 +72,7 @@ class RelationshipCompatibilityEngineTest {
 
         assertTrue(report.observedCoveragePercent < 100)
         assertTrue(report.confidenceLabel.isNotBlank())
-        assertTrue(report.summary.contains("초기 참고값"))
+        assertTrue(report.summary.contains("최소 기준"))
         assertEquals(0, report.alignmentIndex)
         assertTrue(report.strongestAlignment.isEmpty())
         assertTrue(report.areasToDiscuss.isEmpty())
