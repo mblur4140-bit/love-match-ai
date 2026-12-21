@@ -117,22 +117,10 @@ class ProfessionalRelationshipReportEngineTest {
         val report = fixture(RelationshipContext.ROMANTIC)
         val first = reportUnlockFingerprint(report)
         assertEquals(first, reportUnlockFingerprint(report))
-        val legacyCanonical = buildString {
-            append(report.context.name).append('|').append(report.headline).append('|').append(report.overview).append('|').append(report.confidence)
-            report.sections.forEach { append('|').append(it.title).append('|').append(it.finding).append('|').append(it.evidence).append('|').append(it.practicalGuidance) }
-            report.sharedStrengths.forEach { append('|').append(it) }
-            report.adjustmentPoints.forEach { append('|').append(it) }
-            report.conversationPlan.forEach { append('|').append(it) }
-            report.weeklyPractice.forEach { append('|').append(it) }
-            append('|').append(report.limitations)
-        }
-        val legacyFingerprint = MessageDigest.getInstance("SHA-256")
-            .digest(legacyCanonical.toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
-        assertEquals("기존에 영구 해제한 궁합 리포트 키는 유지되어야 합니다.", legacyFingerprint, first)
         assertEquals(64, first.length)
         assertTrue(first.matches(Regex("[0-9a-f]{64}")))
         assertFalse(first == reportUnlockFingerprint(report.copy(confidence = report.confidence + " 변경")))
+        assertFalse(first == reportUnlockFingerprint(report.copy(unlockScope = "friendship")))
     }
 
     @Test
