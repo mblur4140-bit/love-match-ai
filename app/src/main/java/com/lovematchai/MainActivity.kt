@@ -1577,7 +1577,7 @@ private fun QuestionIllustration(index: Int, answered: Boolean = false) {
     Box(
         Modifier.fillMaxWidth().height(174.dp)
             .background(
-                Brush.linearGradient(listOf(visual.romanceCard, visual.primarySoft, visual.background)),
+                Brush.linearGradient(listOf(visual.romanceCard, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.background)),
                 RoundedCornerShape(22.dp)
             )
     ) {
@@ -1613,7 +1613,7 @@ private fun QuestionIllustration(index: Int, answered: Boolean = false) {
         Column(Modifier.align(Alignment.BottomStart).padding(start = 17.dp, bottom = 13.dp)) {
             Text(appText("SCENE ") + (index.mod(scenes.size) + 1),
                 color = visual.accent, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-            Text(appText(scene.second), color = visual.ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text(appText(scene.second), color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
