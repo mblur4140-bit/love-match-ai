@@ -1564,7 +1564,8 @@ private fun WorldJoystick(
                     }
                     latestOnMove(nx * 5.5f, ny * 5.5f, direction)
                 }
-                detectDragGestures(
+                coroutineScope {
+                    detectDragGestures(
                     onDragStart = { point ->
                         currentOffset = clampOffset(point - Offset(size.width / 2f, size.height / 2f))
                         knobOffset = currentOffset
@@ -1596,7 +1597,8 @@ private fun WorldJoystick(
                         knobOffset = Offset.Zero
                         latestOnMovingChange(false)
                     }
-                )
+                    )
+                }
             },
         contentAlignment = Alignment.Center
     ) {
