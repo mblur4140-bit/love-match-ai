@@ -40,6 +40,14 @@ enum class RomancePlayerAction {
 enum class RomanceMood { CALM, HAPPY, SHY, WORRIED, HURT, TRUSTING }
 enum class RomanceStage { FIRST_MEETING, GETTING_CLOSER, DATING, DEEP_BOND, ENDING }
 
+/** Story beat presented to the player for the current relationship state. */
+data class RomanceEpisode(
+    val id: String,
+    val title: String,
+    val scene: String,
+    val prompt: String
+)
+
 data class RomanceMemory(
     val id: String,
     val tag: String,
