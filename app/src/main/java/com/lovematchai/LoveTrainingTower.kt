@@ -460,6 +460,19 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Text("✦ LOVE TRADING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFFF3D8FF),fontSize=9.sp,fontWeight=FontWeight.Black)
                 }
             }
+            Surface(
+                color=Color(0x553B4A50),
+                shape=RoundedCornerShape(13.dp),
+                border=BorderStroke(1.dp,Color(0x668ED0B7))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                    Text("⚔",color=Color(0xFFBCE4CF),fontSize=13.sp)
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                        Text("TRAINING MODE  ·  연습용 시뮬레이션",color=Color(0xFFBCE4CF),fontSize=9.sp,fontWeight=FontWeight.Black)
+                        Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=Color(0xFFE0E8E4),fontSize=9.sp,lineHeight=13.sp)
+                    }
+                }
+            }
             Card(
                 colors=CardDefaults.cardColors(containerColor=Color.Transparent),
                 border=BorderStroke(1.dp,Color(0xFFE8C9F1)),
