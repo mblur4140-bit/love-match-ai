@@ -794,7 +794,20 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 }, onLoveTraining = { selectedTab = 18 }, onOpenRelationship = { context -> selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 }, coreReport = latestLoveReport)
+                            0 -> if (WorldThemeState.selectedId == "pixel") {
+                                PixelAdventureHomeScreen(
+                                    connection = connection,
+                                    modifier = Modifier.fillMaxSize(),
+                                    onStart = { playGameSound(); selectedTab = 1 },
+                                    onFindPartner = { playGameSound(); selectedTab = 13 },
+                                    onInventory = { selectedTab = 11 },
+                                    onOpenMail = { selectedTab = 10 },
+                                    onOpenNotice = { selectedTab = 5 },
+                                    onOpenSettings = { selectedTab = 16 },
+                                    onLoveTraining = { selectedTab = 18 },
+                                    onOpenRelationship = { context -> selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 }
+                                )
+                            } else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 }, onLoveTraining = { selectedTab = 18 }, onOpenRelationship = { context -> selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 }, coreReport = latestLoveReport)
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
@@ -897,6 +910,40 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
         when (themeId) {
+            "pixel" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF11182F), Color(0xFF202D50), Color(0xFF34466D))))
+                val block = 26.dp.toPx()
+                for (row in 0..(h / block).toInt()) {
+                    for (col in 0..(w / block).toInt()) {
+                        if ((row + col) % 3 == 0) {
+                            drawRect(Color(0xFF8EA9D8).copy(alpha = .08f),
+                                Offset(col * block, row * block), Size(block * .34f, block * .34f))
+                        }
+                    }
+                }
+                val ridge = Path().apply {
+                    moveTo(0f, h * .67f)
+                    lineTo(w * .18f, h * .48f); lineTo(w * .31f, h * .60f)
+                    lineTo(w * .52f, h * .37f); lineTo(w * .69f, h * .58f)
+                    lineTo(w * .83f, h * .45f); lineTo(w, h * .61f)
+                    lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(ridge, Color(0xFF283B61))
+                val groundY = h * .82f
+                for (col in 0..(w / block).toInt()) {
+                    val x = col * block
+                    drawRect(if (col % 2 == 0) Color(0xFF344B6B) else Color(0xFF3B5575),
+                        Offset(x, groundY), Size(block, block * 1.5f))
+                    drawRect(Color(0xFF647FA0).copy(alpha = .65f), Offset(x, groundY), Size(block, 2.dp.toPx()))
+                }
+                val stars = listOf(Offset(w*.12f,h*.17f), Offset(w*.31f,h*.29f), Offset(w*.54f,h*.13f), Offset(w*.78f,h*.22f), Offset(w*.91f,h*.11f))
+                stars.forEachIndexed { index, point ->
+                    val pulse = shimmer * if (index % 2 == 0) 1f else .65f
+                    drawRect(Color(0xFFFFD47A).copy(alpha = pulse), point, Size((3 + index % 2).dp.toPx(), (3 + index % 2).dp.toPx()))
+                }
+                drawRect(Color(0xFF69D7CB).copy(alpha = .8f), Offset(w*.08f,h*.72f), Size(5.dp.toPx(),5.dp.toPx()))
+                drawRect(Color(0xFFFFA5C3).copy(alpha = .8f), Offset(w*.88f,h*.76f), Size(5.dp.toPx(),5.dp.toPx()))
+            }
             "garden" -> {
                 drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D8D0), Color(0xFFE5E9C9), Color(0xFFFFE8C9), Color(0xFFFFF0DB))))
                 drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF8D9).copy(alpha = .9f), Color.Transparent)), radius = w * .34f, center = Offset(w * .78f, h * .20f))
@@ -966,6 +1013,93 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
                     drawCircle(Color(0xFFFFF2B8).copy(alpha=alpha*.22f),13.dp.toPx(),p)
                     drawCircle(Color(0xFFFFE9A0).copy(alpha=alpha),2.2.dp.toPx(),p)
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun PixelGameTile(
+    icon: String,
+    title: String,
+    subtitle: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF263252)),
+        border = BorderStroke(2.dp, accent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier.size(38.dp).background(accent.copy(alpha = .18f), RoundedCornerShape(6.dp))
+                        .border(1.dp, accent, RoundedCornerShape(6.dp)),
+                    contentAlignment = Alignment.Center
+                ) { Text(icon, fontSize = 21.sp) }
+                Text("▶", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Black)
+            }
+            Text(title, color = Color(0xFFFFF4D9), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            Text(subtitle, color = Color(0xFFB9C8E3), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 2)
+            Spacer(Modifier.weight(1f))
+            Text("STAGE SELECT  ›", color = accent, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .6.sp)
+        }
+    }
+}
+
+@Composable
+private fun PixelAdventureHomeScreen(
+    connection: SupabaseConnection,
+    modifier: Modifier = Modifier,
+    onStart: () -> Unit,
+    onFindPartner: () -> Unit,
+    onInventory: () -> Unit,
+    onOpenMail: () -> Unit,
+    onOpenNotice: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onLoveTraining: () -> Unit,
+    onOpenRelationship: (RelationshipContext) -> Unit
+) {
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xE91D2948)),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(2.dp, Color(0xFFFFC56B))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("✦ PIXEL ADVENTURE ✦", color = Color(0xFFFFC56B), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                    Text("나를 발견하는 여섯 개의 스테이지", color = Color(0xFFFFF4D9), fontSize = 20.sp, fontWeight = FontWeight.Black, lineHeight = 26.sp)
+                    Text("원하는 공간을 선택해 나와 관계의 새로운 장면을 탐험하세요.", color = Color(0xFFC7D5EB), fontSize = 11.sp, lineHeight = 17.sp)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                PixelGameTile("🔮", "CORE DNA", "나의 기본 성향과 마음 탐색", Color(0xFFFFC56B), Modifier.weight(1f).height(132.dp), onStart)
+                PixelGameTile("💗", "LOVE DNA", "사랑과 관계 속의 나", Color(0xFFFF8EAD), Modifier.weight(1f).height(132.dp), onFindPartner)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                PixelGameTile("🤝", "FRIEND NBTI", "친구와 소통하는 방식", Color(0xFF74D8C8), Modifier.weight(1f).height(132.dp)) { onOpenRelationship(RelationshipContext.FRIENDSHIP) }
+                PixelGameTile("🧭", "WORK NBTI", "일과 협업 속의 나", Color(0xFF91B9FF), Modifier.weight(1f).height(132.dp)) { onOpenRelationship(RelationshipContext.WORKPLACE) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                PixelGameTile("🏡", "FAMILY NBTI", "가족 안에서의 나", Color(0xFFFFB978), Modifier.weight(1f).height(132.dp)) { onOpenRelationship(RelationshipContext.FAMILY) }
+                PixelGameTile("⚔️", "LOVE TRAINING", "대화 훈련과 상황극", Color(0xFFC5A2FF), Modifier.weight(1f).height(132.dp), onLoveTraining)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onInventory, modifier = Modifier.weight(1f)) { Text("🎒 기록 보관함", color = Color(0xFFFFD58C), fontSize = 11.sp) }
+                TextButton(onClick = onOpenMail, modifier = Modifier.weight(1f)) { Text("✉ 쪽지함", color = Color(0xFFFFD58C), fontSize = 11.sp) }
+                TextButton(onClick = onOpenNotice, modifier = Modifier.weight(1f)) { Text("📜 공지", color = Color(0xFFFFD58C), fontSize = 11.sp) }
+                TextButton(onClick = onOpenSettings, modifier = Modifier.weight(1f)) { Text("⚙ 설정", color = Color(0xFFFFD58C), fontSize = 11.sp) }
             }
         }
     }
@@ -2033,6 +2167,59 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (!started && !showReport) item {
+            if (WorldThemeState.selectedId == "pixel") {
+                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Card(
+                        shape = RoundedCornerShape(8.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1D2948)),
+                        border = BorderStroke(2.dp, Color(0xFFFFC56B))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("CORE DNA · QUEST SELECT", color = Color(0xFFFFC56B), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                            Text("나를 이해하는 여섯 개의 스테이지", color = Color(0xFFFFF4D9), fontSize = 19.sp, fontWeight = FontWeight.Black)
+                            Text("각 스테이지를 선택해 성향과 관계를 탐험하세요.", color = Color(0xFFC7D5EB), fontSize = 11.sp)
+                        }
+                    }
+                    val pixelMenus = listOf(
+                        Triple("core", "CORE DNA", "나의 본질과 기본 성향"),
+                        Triple("love", "LOVE DNA", "사랑과 관계 속의 나"),
+                        Triple("friend", "FRIEND NBTI", "친구와의 소통과 신뢰"),
+                        Triple("work", "WORK NBTI", "일과 협업 속의 나"),
+                        Triple("family", "FAMILY NBTI", "가족과 함께하는 나"),
+                        Triple("scene", "SITUATION QUEST", "연애 상황극으로 탐험")
+                    )
+                    pixelMenus.chunked(2).forEach { rowMenus ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            rowMenus.forEach { menu ->
+                                val accent = when (menu.first) {
+                                    "core" -> Color(0xFFFFC56B)
+                                    "love" -> Color(0xFFFF8EAD)
+                                    "friend" -> Color(0xFF74D8C8)
+                                    "work" -> Color(0xFF91B9FF)
+                                    "family" -> Color(0xFFFFB978)
+                                    else -> Color(0xFFC5A2FF)
+                                }
+                                PixelGameTile(
+                                    icon = when (menu.first) { "core" -> "🔮"; "love" -> "💗"; "friend" -> "🤝"; "work" -> "🧭"; "family" -> "🏡"; else -> "⚔️" },
+                                    title = menu.second,
+                                    subtitle = menu.third,
+                                    accent = accent,
+                                    modifier = Modifier.weight(1f).height(118.dp)
+                                ) {
+                                    when (menu.first) {
+                                        "core" -> startAssessment(0, false)
+                                        "love" -> onOpenRelationship(RelationshipContext.ROMANTIC, 0)
+                                        "friend" -> onOpenRelationship(RelationshipContext.FRIENDSHIP, 0)
+                                        "work" -> onOpenRelationship(RelationshipContext.WORKPLACE, 0)
+                                        "family" -> onOpenRelationship(RelationshipContext.FAMILY, 0)
+                                        else -> startAssessment(0, true)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
             Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Card(shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -2067,6 +2254,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         if (rowMenus.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
+            }
             }
         }
         item {
