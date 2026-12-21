@@ -44,14 +44,17 @@ object BehavioralPsychologyReportEngine {
             val domainAnswers = validAnswers.filter { it.domain == domain }
             if (domainAnswers.isEmpty()) return@mapNotNull null
             val evidence = innerReport.domains.first { it.domain == domain }
-            val matchingPattern = when (domain) {
-                InnerMindDomain.EMOTIONAL_ROOTS -> integrated.dynamics.firstOrNull { it.axisCode == "TF" }
-                InnerMindDomain.ATTACHMENT_SECURITY -> integrated.dynamics.firstOrNull { it.axisCode == "EI" }
-                InnerMindDomain.RELATIONSHIP_REPETITION -> integrated.dynamics.firstOrNull { it.axisCode == "EI" || it.axisCode == "JP" }
-                InnerMindDomain.LOVE_NEEDS -> integrated.dynamics.firstOrNull { it.axisCode == "TF" || it.axisCode == "EI" }
-                InnerMindDomain.PROTECTIVE_PATTERNS -> integrated.dynamics.firstOrNull { it.axisCode == "EI" || it.axisCode == "TF" }
-                InnerMindDomain.INNER_CONFLICT -> integrated.dynamics.firstOrNull { it.axisCode == "JP" || it.axisCode == "TF" }
+            val matchingAxes = when (domain) {
+                InnerMindDomain.EMOTIONAL_ROOTS -> setOf("TF")
+                InnerMindDomain.ATTACHMENT_SECURITY -> setOf("EI")
+                InnerMindDomain.RELATIONSHIP_REPETITION -> setOf("EI", "JP")
+                InnerMindDomain.LOVE_NEEDS -> setOf("TF", "EI")
+                InnerMindDomain.PROTECTIVE_PATTERNS -> setOf("EI", "TF")
+                InnerMindDomain.INNER_CONFLICT -> setOf("JP", "TF")
             }
+            val matchingPattern = integrated.dynamics.firstOrNull { it.axisCode in matchingAxes }
+            val stablePattern = integrated.stablePatterns.firstOrNull { it.axisCode in matchingAxes }
+            val contextualPattern = integrated.contextualPatterns.firstOrNull { it.axisCode in matchingAxes }
             val coreContext = integrated.coreAnchors.firstOrNull()?.let {
                 "CORE DNA에서 직접 관찰된 '${it.title}: ${it.tendency}'와 함께 살펴볼 수 있습니다. 두 자료가 같은 특성을 측정한다는 뜻은 아닙니다."
             } ?: "CORE DNA에서 이 영역과 직접 연결되는 충분한 관찰 단서는 아직 없습니다."
@@ -71,9 +74,12 @@ object BehavioralPsychologyReportEngine {
                 InnerMindDomain.PROTECTIVE_PATTERNS -> "잠시 거리가 필요하다면 이유와 다시 대화할 시점을 함께 알려 침묵이 단절로 해석되지 않도록 해보세요."
                 InnerMindDomain.INNER_CONFLICT -> "상충하는 두 필요를 모두 적고, 각 필요를 조금씩 충족하는 1개의 작은 행동을 정해보세요."
             }
-            val relationship = matchingPattern?.let {
-                "${it.title}: ${it.interpretation} 근거 수준은 '${it.confidenceLabel}'이며, 관계별 차이를 보조적으로 참고합니다."
-            } ?: "현재 관계별 NBTI 자료에서는 이 주제와 연결해 비교할 만큼 충분한 패턴이 확인되지 않았습니다."
+            val relationship = when {
+                matchingPattern != null -> "${matchingPattern.title}: ${matchingPattern.interpretation} 근거 수준은 '${matchingPattern.confidenceLabel}'이며, 관계별 차이를 보조적으로 참고합니다."
+                stablePattern != null -> "${stablePattern.title}: ${stablePattern.interpretation} 근거 수준은 '${stablePattern.confidenceLabel}'이며, 여러 관계에서 비슷하게 관찰된 경향을 보조적으로 참고합니다."
+                contextualPattern != null -> "${contextualPattern.title}: ${contextualPattern.interpretation} 근거 수준은 '${contextualPattern.confidenceLabel}'이며, 관계별 차이를 보조적으로 참고합니다."
+                else -> "현재 관계별 NBTI 자료에서는 이 주제와 연결해 비교할 만큼 충분한 패턴이 확인되지 않았습니다."
+            }
             BehavioralPsychologyFinding(
                 domainTitle = domain.title,
                 evidenceSummary = "${domainAnswers.size}개 자기보고 응답 · 구체적 경험 단서 ${evidence.substantiveAnswerCount}개 · ${if (evidence.needsConcreteExample) "실제 장면 추가 확인 필요" else if (evidence.substantiveAnswerCount > 0) "구체적 경험 단서 확인" else "초기 단서"}",
