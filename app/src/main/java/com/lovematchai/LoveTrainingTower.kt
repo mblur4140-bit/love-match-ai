@@ -998,6 +998,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             Text("작성한 문장은 표현 연습으로 남고, 아래 선택지는 대화 전략을 돌아보는 학습에 사용돼요.",color=Color(0xFFEADFF0),fontSize=9.sp,lineHeight=14.sp)
                             Text("어떤 대화 전략을 선택할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        } else if(selectedMode=="story") {
+                            Surface(color=Color(0xFFFFF0D8),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFE7C27D))) {
+                                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                                    Text("🌹 STORY EPISODE · CHAPTER ${quest.chapterOrder}",color=Color(0xFF81552E),fontSize=9.sp,fontWeight=FontWeight.Black)
+                                    Text(quest.chapter,color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(quest.scene,color=Color(0xFF493A36),fontSize=13.sp,lineHeight=21.sp)
+                                    Text("장면 난이도  " + "★".repeat(quest.difficulty),color=Color(0xFF9A6840),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                }
+                            }
+                            Text("이 장면에서 어떤 선택을 할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         } else {
                             Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
                         }
