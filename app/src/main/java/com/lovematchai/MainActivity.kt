@@ -993,9 +993,10 @@ private fun HomeScreen(
     var playerMoving by remember { mutableStateOf(false) }
     val worldRealtimeScope = rememberCoroutineScope()
     var worldRealtimeSession by remember { mutableStateOf<WorldRealtimeSession?>(null) }
-    var remoteWorldPlayers by remember { mutableStateOf<List<WorldPlayerStateWire>>(emptyList()) }
+    var remoteWorldPlayers by remember { mutableStateOf<List<WorldRemotePlayerWire>>(emptyList()) }
     var worldOnlineCount by remember { mutableIntStateOf(0) }
     var movementSequence by remember { mutableLongStateOf(0L) }
+    val movementSessionId = remember { java.util.UUID.randomUUID().toString() }
     val movementRateLimiter = remember { WorldMovementRateLimiter() }
     var worldMapScale by remember { mutableFloatStateOf(1f) }
     var worldMapPanX by remember { mutableFloatStateOf(0f) }
@@ -1127,7 +1128,7 @@ private fun HomeScreen(
             try {
                 val assignment = WorldLobbyApi.allocate(connection)
                 allocated = true
-                val session = WorldRealtimeSession(connection, assignment.lobbyId, playerId)
+                val session = WorldRealtimeSession(connection, assignment.lobbyId, playerId, movementSessionId)
                 activeSession = session
                 val hash = playerId.hashCode()
                 val spawnX = ((hash and 0x7fffffff) % 161 - 80).toFloat()
@@ -1138,9 +1139,7 @@ private fun HomeScreen(
                 }
                 val initial = WorldPlayerStateWire(
                     playerId = playerId,
-                    nickname = sharedNickname.take(20).ifBlank { "모험가" },
-                    avatarGender = sharedAppearance.avatarGender,
-                    avatarStyle = sharedAppearance.avatarStyle.coerceIn(0, 7),
+                    sessionId = movementSessionId,
                     x = playerX, y = playerY,
                     facing = when (playerFacing) { "↑" -> "UP"; "←" -> "LEFT"; "→" -> "RIGHT"; else -> "DOWN" },
                     sequence = movementSequence
