@@ -96,6 +96,7 @@ internal val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")
 internal val ProfilePhotoUriKey = stringPreferencesKey("photo_uri")
 private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
+private val ProfileDiscoveryAllowedKey = stringPreferencesKey("discovery_allowed")
 private val MinimumMatchKey = stringPreferencesKey("minimum_match")
 private val ReceiveMessagesKey = stringPreferencesKey("receive_messages")
 internal fun characterTitleStorageKeys(accessToken: String): Pair<androidx.datastore.preferences.core.Preferences.Key<String>, androidx.datastore.preferences.core.Preferences.Key<String>>? {
@@ -4312,6 +4313,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var showGrowthBadgePublic by rememberSaveable { mutableStateOf(false) }
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
+    var profileDiscoveryAllowed by rememberSaveable { mutableStateOf(true) }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
     var showAccountDeletionDialog by remember { mutableStateOf(false) }
     var accountDeletionBusy by remember { mutableStateOf(false) }
@@ -4358,10 +4360,11 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         selectedInterests = saved[ProfileInterestsKey]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
+        profileDiscoveryAllowed = saved[ProfileDiscoveryAllowedKey]?.toBooleanStrictOrNull() ?: true
         profileLoaded = true
     }
 
-    LaunchedEffect(profileLoaded, displayName, introduction, avatarGender, avatarStyle, photoUri, selectedInterests, profileVisibility, seekingRomantic) {
+    LaunchedEffect(profileLoaded, displayName, introduction, avatarGender, avatarStyle, photoUri, selectedInterests, profileVisibility, profileDiscoveryAllowed, seekingRomantic) {
         if (profileLoaded) {
             context.profileDataStore.edit { saved ->
                 saved[ProfileNameKey] = displayName
@@ -4371,6 +4374,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 if (photoUri == null) saved.remove(ProfilePhotoUriKey) else saved[ProfilePhotoUriKey] = photoUri!!
                 saved[ProfileInterestsKey] = selectedInterests.joinToString("|")
                 saved[ProfileVisibilityKey] = profileVisibility
+                saved[ProfileDiscoveryAllowedKey] = profileDiscoveryAllowed.toString()
             }
         }
     }
@@ -4409,6 +4413,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 introduction = introduction,
                 interests = selectedInterests,
                 visibility = profileVisibility,
+                allowDiscovery = profileDiscoveryAllowed,
                 minimumMatch = minimumMatch,
                 allowMessages = receiveMessages,
                 seekingRomantic = seekingRomantic,
@@ -4420,7 +4425,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 equippedCharacterTitle = profileEquippedTitle,
                 showGrowthBadgePublic = showGrowthBadgePublic,
                 context = context,
-                onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedSeekingRomantic, savedGender, savedStyle, savedShowGrowthBadgePublic ->
+                onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedSeekingRomantic, savedAllowDiscovery, savedGender, savedStyle, savedShowGrowthBadgePublic ->
                     displayName = name
                     introduction = intro
                     selectedInterests = interests
@@ -4428,6 +4433,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     avatarStyle = savedStyle.coerceIn(0, 7)
                     showGrowthBadgePublic = savedShowGrowthBadgePublic
                     profileVisibility = visibility
+                    profileDiscoveryAllowed = savedAllowDiscovery
                     onMinimumMatchChange(threshold)
                     onReceiveMessagesChange(allowMessages)
                     onSeekingRomanticChange(savedSeekingRomantic)
@@ -4494,24 +4500,22 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(
-                    checked = profileVisibility != "비공개",
-                    onCheckedChange = { allowed ->
-                        profileVisibility = if (allowed) "매칭 회원만" else "비공개"
-                    }
+                    checked = profileDiscoveryAllowed,
+                    onCheckedChange = { profileDiscoveryAllowed = it }
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("프로필 공개 허용", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("인연찾기 프로필 노출 허용", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        if (profileVisibility == "비공개")
-                            "현재 비공개입니다. 체크하면 기본 공개 범위인 ‘매칭 회원만’으로 전환됩니다."
+                        if (profileDiscoveryAllowed)
+                            "허용하면 인연찾기에 내 프로필 카드가 표시될 수 있어요. 친구 요청은 내가 수락해야 연결됩니다."
                         else
-                            "기본 허용 · 아래 공개 범위 설정에 따라 프로필을 노출합니다. 언제든 체크를 해제할 수 있어요.",
+                            "현재 인연찾기에서 비노출 상태입니다. 켜거나 끄는 설정은 서버에 저장해야 적용됩니다.",
                         fontSize = 11.sp, color = LoveUi.MutedSoft
                     )
                 }
             }
-            Text(appText("프로필 공개 범위"), fontWeight = FontWeight.Bold)
-            Text(appText("공개 대상을 직접 선택하세요. 높은 궁합 회원만 선택하면 아래에서 설정한 최소 유사도 기준을 충족하는 회원에게만 프로필을 노출하는 방식입니다."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
+            Text(appText("일반 프로필 열람 범위"), fontWeight = FontWeight.Bold)
+            Text(appText("이 설정은 인연찾기 노출 동의와 별개로, 다른 프로필 화면의 열람 범위를 정합니다. 인연찾기는 위 체크박스로 따로 허용하거나 중단할 수 있습니다."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(
                     listOf("전체 공개", "매칭 회원만"),
@@ -4778,6 +4782,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             avatarStyle = 0
                             selectedInterests = emptySet()
                             profileVisibility = "매칭 회원만"
+                            profileDiscoveryAllowed = true
                             showDeleteProfileDialog = false
                         }) { Text(appText("기기 입력 초기화"), color = LoveUi.RoseAccent) }
                     },
