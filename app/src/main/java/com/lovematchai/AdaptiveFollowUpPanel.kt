@@ -101,9 +101,9 @@ fun AdaptiveFollowUpPanel(
 
     fun persistAndContinue() {
         if (saving) return
-        val answered = candidates.filter { !responses[it.id].isNullOrBlank() }
+        val answered = candidates.filter { responses[it.id].orEmpty().trim().length >= 12 }
         if (answered.isEmpty()) {
-            status = "답변을 입력하면 다음 분석에 반영할 수 있어요."
+            status = "실제 경험을 확인할 수 있도록 12자 이상으로 조금 더 구체적으로 적어주세요."
             return
         }
         scope.launch {
