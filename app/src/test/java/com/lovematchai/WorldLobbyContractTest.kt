@@ -6,6 +6,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WorldLobbyContractTest {
+    @Test fun worldNameplateLevelMatchesCharacterProgressionXp() {
+        assertEquals(1, WorldLobbyContract.levelFor(0))
+        assertEquals(1, WorldLobbyContract.levelFor(299))
+        assertEquals(2, WorldLobbyContract.levelFor(300))
+        assertEquals(3, WorldLobbyContract.levelFor(600))
+        assertEquals(11, WorldLobbyContract.levelFor(3_000))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun worldLevelRejectsNegativeExperience() {
+        WorldLobbyContract.levelFor(-1)
+    }
+
     @Test fun lobbyCountScalesAtThirtyPlayerBoundaries() {
         assertEquals(0, WorldLobbyContract.lobbyCountFor(0))
         assertEquals(1, WorldLobbyContract.lobbyCountFor(1))
