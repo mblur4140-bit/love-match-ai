@@ -3055,6 +3055,12 @@ private fun CharacterProfileOverviewCard(
                         avatarStyle = avatarStyle,
                         photoUri = photoUri,
                         equippedAppearance = equippedAppearance,
+                        outfit = equippedSlots["outfit"].orEmpty(),
+                        hairstyle = equippedSlots["hair"].orEmpty(),
+                        hat = equippedSlots["hat"].orEmpty(),
+                        accessory = equippedSlots["accessory"].orEmpty(),
+                        wings = equippedSlots["wings"].orEmpty(),
+                        aura = equippedSlots["aura"].orEmpty(),
                         modifier = Modifier.fillMaxSize()
                     )
                 }
