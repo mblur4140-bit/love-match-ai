@@ -94,6 +94,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     var encounterCount by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(encounterKey,0)) }
     var lastEncounterDate by remember(selectedType,accessToken) { mutableStateOf(affinityPrefs.getString(encounterDateKey,"").orEmpty()) }
     var encounterMessage by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
+    var selectedDatePlace by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
+    var dateStoryResult by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     val hasMetToday=lastEncounterDate==todayKey
     val encounterScenes=listOf(
         "첫 만남의 인사" to "${character.name}: 오늘은 서로의 취향을 하나씩 알아가 볼까요? 좋아하는 작은 행복이 무엇인지 궁금해요.",
@@ -324,11 +326,50 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text(if(hasMetToday) "오늘의 만남 완료" else "오늘의 만남 시작하기")
                     }
                     if(sessionAffinity>=6) {
-                        Text("💐 데이트 약속 연습",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                        Text("상대의 취향과 일정, 편안함을 함께 고려해 데이트를 제안해 보세요.",color=Color(0xFFEADFF0),fontSize=10.sp)
-                        listOf("조용한 카페에서 이야기 나눌까요?","공원 산책은 어때요? 편한 시간에 맞출게요.","좋아하는 활동이 있는지 먼저 물어볼게요.").forEach { invite ->
-                            OutlinedButton(onClick={encounterMessage="${character.name}: 좋은 제안이에요. 제 취향도 이야기하고 서로 편한 방식으로 정해봐요.\n나의 제안: $invite"},modifier=Modifier.fillMaxWidth()) {
-                                Text(invite,color=Color.White,fontSize=10.sp)
+                        Text("💐 데이트 스테이지",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text("장소를 고르고, 그곳에서 어떤 시간을 보낼지 함께 결정해 보세요.",color=Color(0xFFEADFF0),fontSize=10.sp)
+                        val datePlaces=listOf(
+                            Triple("☕ 별빛 카페","조용한 음악과 따뜻한 음료가 있는 아늑한 공간","창가 자리에 앉아 서로 좋아하는 음악과 소소한 일상을 이야기해요."),
+                            Triple("🌳 달빛 정원","은은한 조명과 꽃길이 이어지는 산책 정원","천천히 걸으며 각자 편안한 속도로 이야기를 나눠요."),
+                            Triple("🎨 추억 공방","작은 소품을 함께 만들 수 있는 아기자기한 공방","서로의 취향을 담은 작은 기념품을 만들어 봐요.")
+                        )
+                        datePlaces.forEach { place ->
+                            Surface(
+                                Modifier.fillMaxWidth().clickable { selectedDatePlace=place.first; dateStoryResult=null },
+                                color=if(selectedDatePlace==place.first) Color(0xCC66506D) else Color(0x882D3549),
+                                shape=RoundedCornerShape(12.dp),
+                                border=BorderStroke(if(selectedDatePlace==place.first)2.dp else 1.dp,if(selectedDatePlace==place.first)Color(0xFFFFD995) else Color(0xFF8F789D))
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                    Text(place.first,color=Color(0xFFFFE4B5),fontSize=12.sp,fontWeight=FontWeight.Bold)
+                                    Text(place.second,color=Color(0xFFEADFF0),fontSize=9.sp)
+                                }
+                            }
+                        }
+                        val chosenPlace=datePlaces.firstOrNull { it.first==selectedDatePlace }
+                        if(chosenPlace!=null) {
+                            Text(chosenPlace.third,color=Color.White,fontSize=10.sp,lineHeight=16.sp)
+                            Text("어떤 방식으로 시간을 보내고 싶나요?",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            listOf(
+                                "상대가 편한지 먼저 물어보고 함께 정할래요.",
+                                "제가 좋아하는 것도 솔직하게 소개할래요.",
+                                "조금 어색해도 천천히 대화를 이어갈래요."
+                            ).forEachIndexed { index,choice ->
+                                OutlinedButton(onClick={
+                                    dateStoryResult=when(index) {
+                                        0 -> "${character.name}: 배려해줘서 고마워요. 저도 원하는 걸 이야기할게요. 우리 둘 다 편안한 계획으로 맞춰봐요."
+                                        1 -> "${character.name}: 당신이 좋아하는 걸 알게 되어 기뻐요. 제 취향도 나눠볼게요!"
+                                        else -> "${character.name}: 괜찮아요. 어색함도 자연스러운 과정이죠. 서두르지 말고 천천히 이야기해요."
+                                    }
+                                },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
+                            }
+                            if(dateStoryResult!=null) {
+                                Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                                    Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                        Text("선택한 장소 · ${chosenPlace.first}",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text(dateStoryResult.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    }
+                                }
                             }
                         }
                     }
