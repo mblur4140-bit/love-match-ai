@@ -910,6 +910,30 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
         when (themeId) {
+            "starlight" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF1648C7), Color(0xFF6C68D8), Color(0xFFFFC7B2))))
+                val stars = listOf(.08f to .10f, .21f to .18f, .36f to .08f, .52f to .22f, .69f to .09f, .84f to .17f, .94f to .06f,
+                    .14f to .37f, .42f to .34f, .75f to .39f, .90f to .31f)
+                stars.forEachIndexed { index, point ->
+                    val radius = (2.2f + (index % 3) * 1.4f) * shimmer
+                    drawCircle(Color(0xFFFFF5C9).copy(alpha = .55f + .35f * shimmer), radius,
+                        Offset(w * point.first + drift * 7f, h * point.second))
+                    if (index % 2 == 0) drawCircle(Color.White.copy(alpha = .25f), radius * 2.7f,
+                        Offset(w * point.first + drift * 7f, h * point.second))
+                }
+                val farHill = Path().apply {
+                    moveTo(0f, h * .61f); cubicTo(w * .22f, h * .44f, w * .38f, h * .57f, w * .57f, h * .47f)
+                    cubicTo(w * .76f, h * .36f, w * .88f, h * .55f, w, h * .43f); lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(farHill, Color(0xFF6376C6).copy(alpha = .72f))
+                val nearHill = Path().apply {
+                    moveTo(0f, h * .75f); cubicTo(w * .22f, h * .58f, w * .42f, h * .76f, w * .61f, h * .64f)
+                    cubicTo(w * .82f, h * .53f, w * .91f, h * .69f, w, h * .59f); lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(nearHill, Color(0xFF466D9B).copy(alpha = .72f))
+                for (i in 0..8) drawCircle(Color(0xFFFFE8A8).copy(alpha = .65f), 2.3.dp.toPx(),
+                    Offset(w * (i / 8f), h * (.82f + (i % 3) * .035f)))
+            }
             "pixel" -> {
                 drawRect(Brush.verticalGradient(listOf(Color(0xFF11182F), Color(0xFF202D50), Color(0xFF34466D))))
                 val block = 26.dp.toPx()
