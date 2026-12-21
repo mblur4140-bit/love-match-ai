@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +31,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.VolumeOff
+import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,18 +80,19 @@ internal fun Theme1TopBar(
                 Text("LOVE MATCH", color = Theme1Palette.Ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                 Text("관계를 이해하는 새로운 방식", color = Theme1Palette.InkMuted, fontSize = 10.sp)
             }
-            TextButton(onClick = onProfile) {
-                Text("프로필", color = Theme1Palette.Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onProfile) {
+                Icon(Icons.Outlined.PersonOutline, contentDescription = "프로필", tint = Theme1Palette.Primary)
             }
-            TextButton(onClick = onMessages) {
-                Text("쪽지", color = Theme1Palette.Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onMessages) {
+                Icon(Icons.Outlined.MailOutline, contentDescription = "쪽지", tint = Theme1Palette.Primary)
             }
-            TextButton(onClick = onSoundToggle) {
-                Text(if (soundEnabled) "♪" else "♫", color = Theme1Palette.Primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onSoundToggle) {
+                Icon(if (soundEnabled) Icons.Outlined.VolumeUp else Icons.Outlined.VolumeOff,
+                    contentDescription = "소리 설정", tint = Theme1Palette.Primary)
             }
             Box {
-                TextButton(onClick = { expanded = true }) {
-                    Text("⋯", color = Theme1Palette.Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                IconButton(onClick = { expanded = true }) {
+                    Icon(Icons.Outlined.MoreHoriz, contentDescription = "더 보기", tint = Theme1Palette.Ink)
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     (listOf("공지사항", "친구", "가방", "고객 지원", "러브 트레이닝", "관계 기록", "설정") +
@@ -97,11 +115,11 @@ internal fun Theme1BottomNav(
     onSelect: (Int) -> Unit
 ) {
     val items = listOf(
-        Triple(0, "⌂", "홈"),
-        Triple(1, "◎", "자기이해"),
-        Triple(2, "♡", "관계분석"),
-        Triple(13, "✧", "인연찾기"),
-        Triple(3, "◉", "프로필")
+        Triple(0, Icons.Outlined.Home, "홈"),
+        Triple(1, Icons.Outlined.Psychology, "자기이해"),
+        Triple(2, Icons.Outlined.FavoriteBorder, "관계분석"),
+        Triple(13, Icons.Outlined.Explore, "인연찾기"),
+        Triple(3, Icons.Outlined.PersonOutline, "프로필")
     )
     Surface(
         color = Theme1Palette.Surface,
@@ -113,7 +131,7 @@ internal fun Theme1BottomNav(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            items.forEach { (tab, glyph, label) ->
+            items.forEach { (tab, icon, label) ->
                 val selected = selectedTab == tab
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
@@ -123,7 +141,7 @@ internal fun Theme1BottomNav(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text(glyph, color = if (selected) Theme1Palette.Primary else Theme1Palette.InkMuted, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Icon(icon, contentDescription = label, tint = if (selected) Theme1Palette.Primary else Theme1Palette.InkMuted, modifier = Modifier.size(21.dp))
                     Text(label, color = if (selected) Theme1Palette.Primary else Theme1Palette.InkMuted, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
                 }
             }
@@ -173,14 +191,14 @@ internal fun Theme1HomeScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Theme1FeatureTile("관계 분석", "서로의 성향과 궁합 이해하기", "♡", Modifier.weight(1f), onCompatibility)
-                Theme1FeatureTile("인연 찾기", "새로운 관계와 연결 탐색", "✧", Modifier.weight(1f), onFindPartner)
+                Theme1FeatureTile("관계 분석", "서로의 성향과 궁합 이해하기", Icons.Outlined.FavoriteBorder, Modifier.weight(1f), onCompatibility)
+                Theme1FeatureTile("인연 찾기", "새로운 관계와 연결 탐색", Icons.Outlined.Explore, Modifier.weight(1f), onFindPartner)
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Theme1FeatureTile("러브 트레이닝", "대화와 관계 역량 성장", "✦", Modifier.weight(1f), onLoveTraining)
-                Theme1FeatureTile("관계 기록", "소중한 순간과 변화 돌아보기", "▤", Modifier.weight(1f), onJournal)
+                Theme1FeatureTile("러브 트레이닝", "대화와 관계 역량 성장", Icons.Outlined.AutoAwesome, Modifier.weight(1f), onLoveTraining)
+                Theme1FeatureTile("관계 기록", "소중한 순간과 변화 돌아보기", Icons.Outlined.MenuBook, Modifier.weight(1f), onJournal)
             }
         }
         item {
@@ -188,10 +206,10 @@ internal fun Theme1HomeScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Theme1QuickAction("공지사항", "▣", Modifier.weight(1f), onNotice)
-                Theme1QuickAction("쪽지", "✉", Modifier.weight(1f), onMessages)
-                Theme1QuickAction("가방", "▤", Modifier.weight(1f), onInventory)
-                Theme1QuickAction("설정", "⚙", Modifier.weight(1f), onSettings)
+                Theme1QuickAction("공지사항", Icons.Outlined.Campaign, Modifier.weight(1f), onNotice)
+                Theme1QuickAction("쪽지", Icons.Outlined.MailOutline, Modifier.weight(1f), onMessages)
+                Theme1QuickAction("가방", Icons.Outlined.Inventory2, Modifier.weight(1f), onInventory)
+                Theme1QuickAction("설정", Icons.Outlined.Settings, Modifier.weight(1f), onSettings)
             }
         }
         item {
@@ -204,7 +222,7 @@ internal fun Theme1HomeScreen(
 private fun Theme1FeatureTile(
     title: String,
     description: String,
-    glyph: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -221,7 +239,7 @@ private fun Theme1FeatureTile(
             Box(
                 Modifier.size(35.dp).clip(CircleShape).background(Theme1Palette.AccentSoft),
                 contentAlignment = Alignment.Center
-            ) { Text(glyph, color = Theme1Palette.Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            ) { Icon(icon, contentDescription = title, tint = Theme1Palette.Primary, modifier = Modifier.size(21.dp)) }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, color = Theme1Palette.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(description, color = Theme1Palette.InkMuted, fontSize = 11.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -233,7 +251,7 @@ private fun Theme1FeatureTile(
 @Composable
 private fun Theme1QuickAction(
     title: String,
-    glyph: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -243,7 +261,7 @@ private fun Theme1QuickAction(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Text(glyph, color = Theme1Palette.Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Icon(icon, contentDescription = title, tint = Theme1Palette.Primary, modifier = Modifier.size(20.dp))
         Text(title, color = Theme1Palette.Ink, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }
 }
