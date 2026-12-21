@@ -76,12 +76,12 @@ internal val Ink = LoveUi.Ink
 internal val Lavender = LoveUi.Lavender
 private val Cream = LoveUi.Canvas
 
-private val Context.profileDataStore by preferencesDataStore(name = "member_profile")
+internal val Context.profileDataStore by preferencesDataStore(name = "member_profile")
 private val ProfileNameKey = stringPreferencesKey("display_name")
 private val ProfileIntroKey = stringPreferencesKey("introduction")
-private val ProfileAvatarGenderKey = stringPreferencesKey("avatar_gender")
-private val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")
-private val ProfilePhotoUriKey = stringPreferencesKey("photo_uri")
+internal val ProfileAvatarGenderKey = stringPreferencesKey("avatar_gender")
+internal val ProfileAvatarStyleKey = stringPreferencesKey("avatar_style")
+internal val ProfilePhotoUriKey = stringPreferencesKey("photo_uri")
 private val ProfileInterestsKey = stringPreferencesKey("interests")
 private val ProfileVisibilityKey = stringPreferencesKey("visibility")
 private val MinimumMatchKey = stringPreferencesKey("minimum_match")
@@ -156,7 +156,7 @@ private val CharacterAppearanceRewards = listOf(
     Triple(1000, "우주의 수호자 장식", "🪄")
 )
 private val ClaimedAppearanceKey = stringPreferencesKey("claimed_character_appearances")
-private val EquippedAppearanceKey = stringPreferencesKey("equipped_character_appearance")
+internal val EquippedAppearanceKey = stringPreferencesKey("equipped_character_appearance")
 
 
 
@@ -2972,14 +2972,13 @@ private fun CharacterProfileOverviewCard(
                         .padding(4.dp).background(Color(0xFFFAF0D9), RoundedCornerShape(18.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (!photoUri.isNullOrBlank()) {
-                        Image(painter = rememberAsyncImagePainter(photoUri), contentDescription = appText("내 프로필 사진"),
-                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
-                    } else Text(avatars.getOrElse(avatarStyle) { avatars.first() }, fontSize = 43.sp)
-                    if (equippedAppearance.isNotBlank()) {
-                        val appearanceIcon = CharacterAppearanceRewards.firstOrNull { it.second == equippedAppearance }?.third
-                        if (appearanceIcon != null) Text(appearanceIcon, modifier = Modifier.align(Alignment.TopEnd).padding(2.dp), fontSize = 19.sp)
-                    }
+                    SharedCharacterAvatar(
+                        avatarGender = avatarGender,
+                        avatarStyle = avatarStyle,
+                        photoUri = photoUri,
+                        equippedAppearance = equippedAppearance,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(nickname, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
