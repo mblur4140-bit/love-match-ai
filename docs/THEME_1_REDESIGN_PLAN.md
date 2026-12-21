@@ -134,3 +134,6 @@ Never describe planned work as completed work.
 - Verify all small-screen, accessibility, loading, empty, and error states.
 - Android unit tests and APK build are not yet verified for the current design branch; no successful workflow run was found for the current branch head.
 - Do not call Theme 1 complete until those checks pass.
+
+
+- Applied Theme 1 canvas, surface, muted-surface, accent, and ink tokens to customer support and announcements. Their forms, ticket/message API calls, unread counts, read acknowledgements, and navigation behavior remain unchanged; legacy theme colors remain in place.
