@@ -40,6 +40,13 @@ internal val loveTrainingTalkQuestIds=listOf("rom_09","rom_10","rom_01","rom_04"
 internal val loveTrainingChatQuestIds=listOf("rom_chat_01","rom_chat_02","rom_chat_03","rom_chat_04","rom_chat_05","rom_chat_06")
 internal val loveTrainingStoryQuestIds=listOf("rom_11","rom_12","rom_13","rom_08","rom_15","rom_16")
 
+internal fun loveTrainingUnlockedEpisodeCount(affinity:Int):Int = when {
+    affinity>=10 -> 4
+    affinity>=6 -> 3
+    affinity>=2 -> 2
+    else -> 1
+}
+
 internal fun loveTrainingQuestSequence(ids:List<String>):List<RelationshipQuest> =
     ids.mapNotNull { id -> RelationshipQuestBook.allQuests.firstOrNull { it.id==id && it.realm=="romantic" } }
 
@@ -373,12 +380,8 @@ internal fun LoveTrainingTowerExperienceScreen(
         animationSpec=spring(dampingRatio=0.48f,stiffness=360f),
         label="training-character-reaction"
     )
-    val unlockedEpisodes=when {
-        sessionAffinity>=10 -> listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기","함께 만드는 약속")
-        sessionAffinity>=6 -> listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기")
-        sessionAffinity>=2 -> listOf("첫 번째 설렘","마음이 통하는 순간")
-        else -> listOf("첫 번째 설렘")
-    }
+    val unlockedEpisodes=listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기","함께 만드는 약속")
+        .take(loveTrainingUnlockedEpisodeCount(sessionAffinity))
     val relationshipStage = when {
         sessionAffinity >= 10 -> "마음이 통하는 사이"
         sessionAffinity >= 6 -> "서로 알아가는 사이"
@@ -632,7 +635,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     val episodeNames=listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기","함께 만드는 약속")
                     val episodeThresholds=listOf(0,2,6,10)
                     episodeNames.forEachIndexed { index,episode ->
-                        val isUnlocked=sessionAffinity>=episodeThresholds[index]
+                        val isUnlocked=index<unlockedEpisodes.size
                         Row(
                             Modifier.fillMaxWidth()
                                 .background(if(isUnlocked) Color(0x554D665D) else Color(0x44302D40),RoundedCornerShape(10.dp))
@@ -660,7 +663,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text("📚 관계 스토리 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("📚 관계 스토리 에피소드  ·  OPEN ${unlockedEpisodes.size}/4",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     val episodeSceneTitle=when {
                         sessionAffinity >= 10 -> "별빛 아래, 우리만의 약속"
                         sessionAffinity >= 6 -> "달빛 정원에서 나누는 진심"
