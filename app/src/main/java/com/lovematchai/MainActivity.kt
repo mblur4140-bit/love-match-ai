@@ -1087,8 +1087,10 @@ private fun HomeScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(color=Color(0xB92A3C36),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.6f))) {
-                    Text("${if (lobbyStatus == "온라인") "🟢" else "🟡"} ${remotePlayers.size + if (lobbyStatus == "온라인") 1 else 0}/$lobbyCapacity",Modifier.padding(horizontal=8.dp,vertical=6.dp),color=Color(0xFFFFE8B5),fontSize=9.sp,fontWeight=FontWeight.Bold)
-                    Text("🧭 월드맵",Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Text("${if (lobbyStatus == "온라인") "🟢" else "🟡"} ${remotePlayers.size + if (lobbyStatus == "온라인") 1 else 0}/$lobbyCapacity",Modifier.padding(start=9.dp,top=6.dp,bottom=6.dp),color=Color(0xFFFFE8B5),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        Text("🧭 월드맵",Modifier.padding(horizontal=10.dp,vertical=6.dp),color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    }
                 }
             }
 
