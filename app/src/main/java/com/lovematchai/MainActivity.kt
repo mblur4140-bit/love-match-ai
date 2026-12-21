@@ -614,7 +614,7 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
                         badge,
                         Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
                         color = Color.White,
-                        fontSize = 7.sp,
+                        fontSize = 8.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1
                     )
@@ -624,7 +624,7 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
         Text(
             appText(label),
             color = if (selected) jewel else Color(0xFFFFF0D0),
-            fontSize = 7.sp,
+            fontSize = 8.sp,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
             maxLines = 1
         )
@@ -714,7 +714,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         Text("LOVE MATCH WORLD", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
                         Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 10.sp, maxLines = 1)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
                         WorldQuickIcon("💌", "친구", selectedTab == 14, { playGameSound(); selectedTab = 14 }, if (pendingFriendRequestCount > 0) if (pendingFriendRequestCount > 99) "99+" else pendingFriendRequestCount.toString() else null)
                         WorldQuickIcon("✉️", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
@@ -1312,7 +1312,7 @@ private fun HomeScreen(
                                 Surface(color=Color(0xD923302F),shape=RoundedCornerShape(6.dp)) {
                                     Column(Modifier.padding(horizontal=5.dp,vertical=2.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                         Text(visitor.nickname, color=Color(0xFFFFE8B5), fontSize=7.sp, fontWeight=FontWeight.Bold, maxLines=1)
-                                        if (visitor.badgeName.isNotBlank()) Text(visitor.badgeName,color=Color(0xFFBFE6D1),fontSize=6.sp,maxLines=1)
+                                        if (visitor.badgeName.isNotBlank()) Text(visitor.badgeName,color=Color(0xFFBFE6D1),fontSize=7.sp,maxLines=1)
                                         if (visitor.equippedTitle.isNotBlank()) Text("✦ ${visitor.equippedTitle}",color=Color(0xFFFFD995),fontSize=6.sp,maxLines=1)
                                     }
                                 }
@@ -1359,9 +1359,9 @@ private fun HomeScreen(
                         }
                         Surface(color=Color(0xDD24332F),shape=RoundedCornerShape(8.dp)) {
                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                                Text(sharedNickname,Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
-                                if (sharedEquippedTitle.isNotBlank()) Text("✦ $sharedEquippedTitle",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFFFD995),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                                if (sharedMemoryBadgeName.isNotBlank()) Text("🏅 $sharedMemoryBadgeName",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFBFE6D1),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                Text(sharedNickname,Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                if (sharedEquippedTitle.isNotBlank()) Text("✦ $sharedEquippedTitle",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFFFD995),fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                if (sharedMemoryBadgeName.isNotBlank()) Text("🏅 $sharedMemoryBadgeName",Modifier.padding(horizontal=5.dp,vertical=1.dp),color=Color(0xFFBFE6D1),fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)
                             }
                         }
                     }
@@ -1648,8 +1648,8 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
             Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFF0F0D9),fontSize=if(compact) 8.sp else 9.sp,lineHeight=11.sp,textAlign=TextAlign.Center,maxLines=2)
-                Text("입장하기  ›",color=tint,fontSize=8.sp,fontWeight=FontWeight.ExtraBold)
+                Text(subtitle,color=Color(0xFFF0F0D9),fontSize=if(compact) 9.sp else 10.sp,lineHeight=12.sp,textAlign=TextAlign.Center,maxLines=2)
+                Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
             }
         }
     }
