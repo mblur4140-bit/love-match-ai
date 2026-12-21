@@ -2934,14 +2934,14 @@ private fun CompatibilityScreen(
     ) {
         if (relationshipContext == RelationshipContext.ROMANTIC) {
             item {
-                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF30264D)),
-                    border = BorderStroke(1.dp, Color(0xFFD8B5E8))) {
+                Card(shape = RoundedCornerShape(if (WorldThemeState.selectedId == "theme1") Theme1Corners.feature else 24.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF30264D)),
+                    border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Accent else Color(0xFFD8B5E8))) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("✦  ROMANCE CONSTELLATION", color = Color(0xFFFFDDA8), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
                         Text("두 사람의 별자리 궁합", color = Color(0xFFFFF1F7), fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = Color(0xFF514267)),
-                                shape = RoundedCornerShape(18.dp)) {
+                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFF514267)),
+                                shape = RoundedCornerShape(18.dp), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Outline) else null) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text("🧑‍🚀", fontSize = 31.sp)
@@ -2951,8 +2951,8 @@ private fun CompatibilityScreen(
                                 }
                             }
                             Card(Modifier.weight(1f).clickable { showFriendPicker = true },
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFF514267)),
-                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Color(0xFFFFDDA8))) {
+                                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFF514267)),
+                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Accent else Color(0xFFFFDDA8))) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text(if (selectedFriend == null) "＋" else "🧑‍🚀", color = Color(0xFFFFDDA8), fontSize = 31.sp)
@@ -2982,8 +2982,8 @@ private fun CompatibilityScreen(
         }
         if (selectedPairReportKind.isNotBlank() && selectedFriend != null) {
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FC)),
-                    border = BorderStroke(1.dp, Color(0xFFE8C6D8))) {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFFFFF8FC)),
+                    border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Outline else Color(0xFFE8C6D8))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(if (selectedPairReportKind == "professional") "PROFESSIONAL PAIR REPORT" else "LOVE MATCH PAIR REPORT",
                             color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
@@ -3024,8 +3024,8 @@ private fun CompatibilityScreen(
                                     LinearProgressIndicator(
                                         progress = { selectedPairCompatibility.alignmentIndex / 100f },
                                         modifier = Modifier.fillMaxWidth().height(8.dp),
-                                        color = Rose,
-                                        trackColor = Color(0xFFF5EAF0)
+                                        color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Primary else Rose,
+                                        trackColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.SurfaceMuted else Color(0xFFF5EAF0)
                                     )
                                 }
                                 Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
@@ -3192,7 +3192,7 @@ private fun CompatibilityScreen(
                     Text(appText("LEVEL 1–3"), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color.White), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Outline) else null) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("🫶"), fontSize = 23.sp)
                     Spacer(Modifier.width(10.dp))
@@ -3206,7 +3206,7 @@ private fun CompatibilityScreen(
                 item { MatchQueueCard(connection) }
                 item { MemberDiscoveryCard(connection) }
             } else item {
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F3FC))) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.SurfaceMuted else Color(0xFFF7F3FC)), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Outline) else null) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("연인 찾기는 현재 꺼져 있어요"), color = Ink, fontWeight = FontWeight.Bold)
                         Text(appText("연인 추천과 회원 탐색은 중단되어 있지만, 연인 관계 NBTI 검사와 두 사람의 궁합 분석은 계속 이용할 수 있어요."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
