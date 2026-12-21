@@ -2940,9 +2940,16 @@ private fun CompatibilityScreen(
                                             Text(appText("다른 가능성 · ${finding.alternativeExplanations}"), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
                                             Text(appText("실천 제안 · ${finding.practicalExperiment}"), color = LoveUi.RoseAccent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 17.sp)
                                             Text(appText("근거 수준 · ${finding.confidenceLabel}"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                            Text(appText("근거의 범위 · ${finding.evidenceBoundary}"), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
+                                            Text(appText("추가 확인 기준 · ${finding.verificationTarget}"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp)
+                                            Text(appText("해석 수정 조건 · ${finding.interpretationChangeCondition}"), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
                                         }
                                     }
                                 }
+                                Text(appText("분석 근거 점검"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                behavioral.evidenceAudit.forEach { item -> Text(appText("• $item"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp) }
+                                Text(appText("다음 검토 기준"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                behavioral.nextReviewCriteria.forEach { item -> Text(appText("• $item"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp) }
                                 Text(appText(behavioral.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
                             }
                             Text(appText("관계에 따라 달라지는 성향"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
