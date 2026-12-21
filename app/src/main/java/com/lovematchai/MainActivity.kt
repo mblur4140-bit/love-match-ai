@@ -787,7 +787,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 }, onLoveTraining = { selectedTab = 18 }, onOpenRelationship = { context -> selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 }, coreReport = latestLoveReport)
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
@@ -923,7 +923,7 @@ private fun HomeScreen(
     onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean,
     seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit,
     onOpenMail: () -> Unit = {}, onOpenNotice: () -> Unit = {}, onOpenSettings: () -> Unit = {},
-    onLoveTraining: () -> Unit = {}, coreReport: LoveDnaReport? = null
+    onLoveTraining: () -> Unit = {}, onOpenRelationship: (RelationshipContext) -> Unit = {}, coreReport: LoveDnaReport? = null
 ) {
     val context = LocalContext.current
     val worldQuestProgress = remember(connection.accessToken) { CharacterQuestProgressStore.load(context, connection.accessToken) }
@@ -964,7 +964,10 @@ private fun HomeScreen(
             Triple("romance", 0f, -88f),
             Triple("lab", 88f, 0f),
             Triple("treasure", 0f, 112f),
-            Triple("training", 88f, 112f)
+            Triple("training", 88f, 112f),
+            Triple("friendship", -88f, -112f),
+            Triple("workplace", 88f, -112f),
+            Triple("family", -88f, 112f)
         )
         val nearest = landmarks.minByOrNull { place ->
             val x = nextX - place.second
@@ -1156,6 +1159,10 @@ private fun HomeScreen(
                 WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
                 WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
                 WorldPortal("🗼","러브트레이딩","NBTI별 이성과 대화하고 연애 상황을 체험하며 성장해요",Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=128.dp),Color(0xFFE6A5F5),special=true) { selectedWorldPlace="training" }
+                // Three relationship districts extend the existing world without replacing its original landmarks.
+                WorldPortal("🤝","우정의 광장","친구와의 소통과 우정 성향을 알아봐요",Modifier.align(Alignment.TopStart).padding(start=2.dp,top=122.dp),Color(0xFF9EDBC6),compact=true) { selectedWorldPlace="friendship" }
+                WorldPortal("🏢","직장인의 성","협업과 업무 관계의 성향을 살펴봐요",Modifier.align(Alignment.TopEnd).padding(end=2.dp,top=122.dp),Color(0xFFAFC5F5),compact=true) { selectedWorldPlace="workplace" }
+                WorldPortal("🏡","가족의 집","가족 안에서의 마음과 관계를 알아봐요",Modifier.align(Alignment.BottomStart).padding(start=2.dp,bottom=72.dp),Color(0xFFFFC98F),compact=true) { selectedWorldPlace="family" }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
                         Modifier.align(Alignment.TopStart).padding(start=5.dp, top=5.dp),
@@ -1307,6 +1314,9 @@ private fun HomeScreen(
             "cave" -> "🕯️ 마음의 동굴"
             "treasure" -> "🏛️ 기억의 보물창고"
             "training" -> "🗼 러브트레이딩"
+            "friendship" -> "🤝 우정의 광장"
+            "workplace" -> "🏢 직장인의 성"
+            "family" -> "🏡 가족의 집"
             "mail" -> "✉ 쪽지함"
             "notice" -> "📜 공지와 이벤트"
             "settings" -> "⚙ 설정"
@@ -1318,12 +1328,15 @@ private fun HomeScreen(
             "cave" -> "동굴의 등불을 따라 상대의 성향을 탐험해요. 모르는 내용은 억지로 추측하지 않고 '잘 모르겠어요'라고 선택할 수 있어요."
             "treasure" -> "지금까지 모은 검사 결과와 리포트를 보관하는 기록의 방이에요."
             "training" -> "NBTI 성향별 이성과 대화하고, 첫 만남부터 갈등 해결까지 체험하는 러브트레이딩 탑이에요. 네 가지 훈련실에서 경험과 관계 능력을 키워 보세요."
+            "friendship" -> "우정의 광장에서는 친구와 가까워지는 방식, 소통과 신뢰, 편안한 거리감을 살펴볼 수 있어요."
+            "workplace" -> "직장인의 성에서는 업무 소통, 협업, 의사결정과 피드백 속에서 드러나는 관계 성향을 알아봐요."
+            "family" -> "가족의 집에서는 가족에게 마음을 표현하는 방식과 생활 속 배려, 서로의 경계를 살펴봐요."
             "mail" -> "받은 쪽지와 대화를 확인하는 곳입니다."
             "notice" -> "새로운 소식과 이벤트, 모험의 공지를 확인해요."
             "settings" -> "게임의 환경과 계정 설정을 관리합니다."
             else -> ""
         }
-        if(selectedWorldPlace != null && selectedWorldPlace in listOf("lab","romance","cave","treasure","training")) {
+        if(selectedWorldPlace != null && selectedWorldPlace in listOf("lab","romance","cave","treasure","training","friendship","workplace","family")) {
             AlertDialog(
                 onDismissRequest={selectedWorldPlace=null},containerColor=Color(0xFF302D3B),
                 title={Text(placeTitle,color=Color(0xFFFFE8B5),fontWeight=FontWeight.Black)},
@@ -1338,6 +1351,9 @@ private fun HomeScreen(
                             "cave" -> onGuessOther()
                             "treasure" -> onInventory()
                             "training" -> onLoveTraining()
+                            "friendship" -> onOpenRelationship(RelationshipContext.FRIENDSHIP)
+                            "workplace" -> onOpenRelationship(RelationshipContext.WORKPLACE)
+                            "family" -> onOpenRelationship(RelationshipContext.FAMILY)
                         }
                     }) { Text("탐험 시작하기  ›",color=Color(0xFFFFD995),fontWeight=FontWeight.Bold) }
                 },
@@ -1432,11 +1448,11 @@ private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},on
 }
 
 @Composable
-private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,onClick:()->Unit) {
-    Column(modifier.widthIn(min=132.dp,max=154.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.size(if(special) 76.dp else 66.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
-            Box(Modifier.size(if(special) 55.dp else 47.dp).background(Color(0xAA172A30),RoundedCornerShape(24.dp)).border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
-                Text(symbol,fontSize=if(special) 31.sp else 26.sp)
+private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,compact:Boolean=false,onClick:()->Unit) {
+    Column(modifier.widthIn(min=if(compact) 96.dp else 132.dp,max=if(compact) 112.dp else 154.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(if(special) 76.dp else if(compact) 48.dp else 66.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
+            Box(Modifier.size(if(special) 55.dp else if(compact) 35.dp else 47.dp).background(Color(0xAA172A30),RoundedCornerShape(24.dp)).border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
+                Text(symbol,fontSize=if(special) 31.sp else if(compact) 20.sp else 26.sp)
             }
         }
         // Always-visible speech-bubble description: no tap required to understand the destination.
@@ -1446,9 +1462,9 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
             border=BorderStroke(1.dp,tint.copy(alpha=.9f)),
             shadowElevation=7.dp
         ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal=9.dp,vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title,color=Color(0xFFFFF0CF),fontSize=10.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFF0E8E0),fontSize=8.sp,lineHeight=11.sp,textAlign=TextAlign.Center,maxLines=3)
+            Column(Modifier.fillMaxWidth().padding(horizontal=if(compact) 5.dp else 9.dp,vertical=if(compact) 5.dp else 7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Text(title,color=Color(0xFFFFF0CF),fontSize=if(compact) 9.sp else 10.sp,fontWeight=FontWeight.Black,maxLines=1)
+                Text(subtitle,color=Color(0xFFF0E8E0),fontSize=if(compact) 7.sp else 8.sp,lineHeight=if(compact) 9.sp else 11.sp,textAlign=TextAlign.Center,maxLines=3)
                 Text("탭하여 자세히 보기  ›",color=tint,fontSize=7.sp,fontWeight=FontWeight.Bold)
             }
         }
