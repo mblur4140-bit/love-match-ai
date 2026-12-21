@@ -778,13 +778,13 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 })
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 }, onLoveTraining = { selectedTab = 18 })
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
-                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
+                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 })
                             7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
@@ -793,6 +793,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
                             17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onOpenReports = { selectedTab = 11 })
+                            18 -> LoveTrainingTowerScreen(Modifier.fillMaxSize(), onBack = { selectedTab = 0 })
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onGuessOther = { selectedTab = 8 }, initialRealm = "romantic")
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
@@ -912,7 +913,8 @@ private fun HomeScreen(
     modifier: Modifier = Modifier, connection: SupabaseConnection, onStart: () -> Unit,
     onFindPartner: () -> Unit, onPremium: () -> Unit, showPremium: Boolean,
     seekingRomantic: Boolean, onGuessOther: () -> Unit, onInventory: () -> Unit,
-    onOpenMail: () -> Unit = {}, onOpenNotice: () -> Unit = {}, onOpenSettings: () -> Unit = {}
+    onOpenMail: () -> Unit = {}, onOpenNotice: () -> Unit = {}, onOpenSettings: () -> Unit = {},
+    onLoveTraining: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var selectedWorldPlace by remember { mutableStateOf<String?>(null) }
@@ -941,7 +943,8 @@ private fun HomeScreen(
             Triple("cave", -88f, 0f),
             Triple("romance", 0f, -88f),
             Triple("lab", 88f, 0f),
-            Triple("treasure", 0f, 112f)
+            Triple("treasure", 0f, 112f),
+            Triple("training", 88f, 112f)
         )
         val nearest = landmarks.minByOrNull { place ->
             val x = nextX - place.second
@@ -1079,6 +1082,7 @@ private fun HomeScreen(
                 WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
                 WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
                 WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
+                WorldPortal("🗼","사랑의 훈련탑","NBTI별 대화와 연애 상황을 연습하고 성장해요",Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=128.dp),Color(0xFFE6A5F5),special=true) { selectedWorldPlace="training" }
                 // Player avatar is independently movable over the world scene.
                 Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
@@ -1153,6 +1157,7 @@ private fun HomeScreen(
             "romance" -> "🌹 로맨스 가든"
             "cave" -> "🕯️ 마음의 동굴"
             "treasure" -> "🏛️ 기억의 보물창고"
+            "training" -> "🗼 사랑의 훈련탑"
             "mail" -> "✉ 쪽지함"
             "notice" -> "📜 공지와 이벤트"
             "settings" -> "⚙ 설정"
@@ -1163,12 +1168,13 @@ private fun HomeScreen(
             "romance" -> "별빛과 장미가 피어나는 정원에서 사랑할 때의 나를 발견하고, 상대의 마음과 두 사람의 인연을 살펴봐요."
             "cave" -> "동굴의 등불을 따라 상대의 성향을 탐험해요. 모르는 내용은 억지로 추측하지 않고 '잘 모르겠어요'라고 선택할 수 있어요."
             "treasure" -> "지금까지 모은 검사 결과와 리포트를 보관하는 기록의 방이에요."
+            "training" -> "NBTI 성향별 이성과 대화하고, 첫 만남부터 갈등 해결까지 다양한 연애 상황을 연습하는 성장의 탑이에요. 네 가지 훈련실에서 경험을 쌓아 보세요."
             "mail" -> "받은 쪽지와 대화를 확인하는 곳입니다."
             "notice" -> "새로운 소식과 이벤트, 모험의 공지를 확인해요."
             "settings" -> "게임의 환경과 계정 설정을 관리합니다."
             else -> ""
         }
-        if(selectedWorldPlace != null && selectedWorldPlace in listOf("lab","romance","cave","treasure")) {
+        if(selectedWorldPlace != null && selectedWorldPlace in listOf("lab","romance","cave","treasure","training")) {
             AlertDialog(
                 onDismissRequest={selectedWorldPlace=null},containerColor=Color(0xFF302D3B),
                 title={Text(placeTitle,color=Color(0xFFFFE8B5),fontWeight=FontWeight.Black)},
@@ -1182,6 +1188,7 @@ private fun HomeScreen(
                             "romance" -> onFindPartner()
                             "cave" -> onGuessOther()
                             "treasure" -> onInventory()
+                            "training" -> onLoveTraining()
                         }
                     }) { Text("탐험 시작하기  ›",color=Color(0xFFFFD995),fontWeight=FontWeight.Bold) }
                 },
@@ -1193,6 +1200,79 @@ private fun HomeScreen(
                 text={Text(placeDescription,color=Color(0xFFF0E8E0),fontSize=13.sp)},
                 confirmButton={TextButton(onClick={selectedWorldPlace=null}) { Text("확인",color=Color(0xFFFFD995)) }})
         }
+    }
+}
+
+
+@Composable
+private fun LoveTrainingTowerScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
+    var selectedRoom by rememberSaveable { mutableStateOf<String?>(null) }
+    val rooms = listOf(
+        Triple("01", "💗  NBTI 대화 훈련", "서로 다른 성향의 이성과 자연스럽게 대화하는 연습"),
+        Triple("02", "💬  카톡 연애 훈련", "첫 메시지, 답장, 연락의 온도와 타이밍 연습"),
+        Triple("03", "🌹  연애 상황극", "첫 만남부터 데이트, 고백, 갈등 해결까지"),
+        Triple("04", "✨  연애 능력 성장실", "공감·표현·경청·관계 조율 능력 키우기")
+    )
+    val detail = rooms.firstOrNull { it.first == selectedRoom }
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("‹ 월드맵", color = Color(0xFFFFE5F0), fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.weight(1f))
+                Text("TRAINING WORLD", color = Color(0xFFE8C5FA), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xE64A315B)),
+                border = BorderStroke(1.dp, Color(0xFFE8B7FA))
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 22.dp, horizontal = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text("✦ LOVE TRAINING TOWER ✦", color = Color(0xFFECCBFF), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                    Text("🗼", fontSize = 62.sp)
+                    Text("사랑의 훈련탑", color = Color(0xFFFFF0FF), fontSize = 26.sp, fontWeight = FontWeight.Black)
+                    Text("다른 마음을 이해하고, 더 좋은 관계를 연습하는 곳", color = Color(0xFFEAD8F0), fontSize = 11.sp, textAlign = TextAlign.Center)
+                }
+            }
+            Text("🌟  훈련실 선택", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            rooms.forEach { room ->
+                RomanceGardenStage(
+                    number = room.first,
+                    symbol = room.second.substringBefore("  "),
+                    title = room.second.substringAfter("  "),
+                    subtitle = room.third,
+                    detail = "훈련실 둘러보기",
+                    tint = Color(0xFFB58ACD),
+                    onClick = { selectedRoom = room.first }
+                )
+            }
+            Text(
+                "훈련에서 얻는 경험치는 캐릭터 성장과 연결하고, 각 훈련의 결과는 실제 대화 능력 향상에 도움이 되도록 설계합니다.",
+                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                color = Color(0xFFEBDDF0), fontSize = 11.sp, lineHeight = 17.sp
+            )
+        }
+    }
+    if (detail != null) {
+        AlertDialog(
+            onDismissRequest = { selectedRoom = null },
+            containerColor = Color(0xFF302D3B),
+            title = { Text(detail.second, color = Color(0xFFFFE8B5), fontWeight = FontWeight.Black) },
+            text = { Text(detail.third + "\n\n훈련 콘텐츠를 이 공간에 단계별로 연결합니다.", color = Color(0xFFF0E8E0), fontSize = 13.sp, lineHeight = 20.sp) },
+            confirmButton = {
+                TextButton(onClick = { selectedRoom = null }) {
+                    Text("훈련실로 돌아가기", color = Color(0xFFFFD995), fontWeight = FontWeight.Bold)
+                }
+            }
+        )
     }
 }
 
