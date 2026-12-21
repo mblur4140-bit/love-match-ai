@@ -78,6 +78,26 @@ class RomanceStoryEngineTest {
         assertEquals("misunderstanding", later.id)
     }
 
+    @Test fun episodeBranchesBasedOnTrustAndMood() {
+        val hurt = RomanceStoryEngine.episode(
+            RomanceStoryState(turnCount = 9, mood = RomanceMood.HURT)
+        )
+        val trusting = RomanceStoryEngine.episode(
+            RomanceStoryState(turnCount = 9, trust = 30)
+        )
+        assertEquals("misunderstanding-repair", hurt.id)
+        assertEquals("trusting-secret", trusting.id)
+    }
+
+    @Test fun finalEpisodeReflectsRelationshipProgress() {
+        val strong = RomanceStoryEngine.episode(
+            RomanceStoryState(turnCount = 15, affection = 60, trust = 45)
+        )
+        val cautious = RomanceStoryEngine.episode(RomanceStoryState(turnCount = 15))
+        assertEquals("confession", strong.id)
+        assertEquals("open-ending", cautious.id)
+    }
+
     @Test fun endingDependsOnRelationshipState() {
         assertTrue(RomanceStoryEngine.ending(RomanceStoryState(80, 70, 60)).contains("깊은 사랑"))
         assertTrue(RomanceStoryEngine.ending(RomanceStoryState(10, 60, 60)).contains("우정"))
