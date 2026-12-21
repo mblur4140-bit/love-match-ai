@@ -45,6 +45,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -61,6 +62,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -70,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -1105,7 +1108,16 @@ private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
 @Composable
 private fun WorldMoveButton(symbol:String,onClick:()->Unit) {
     Surface(
-        modifier=Modifier.size(35.dp).clickable(onClick=onClick),
+        modifier=Modifier.size(35.dp).pointerInput(onClick) {
+            detectTapGestures(onPress = {
+                onClick()
+                val repeatMove = launch {
+                    while (true) { delay(155); onClick() }
+                }
+                tryAwaitRelease()
+                repeatMove.cancel()
+            })
+        },
         color=Color(0xDD263B39),shape=RoundedCornerShape(11.dp),
         border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.8f)),shadowElevation=4.dp
     ) {
