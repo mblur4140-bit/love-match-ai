@@ -273,13 +273,13 @@ fun ProfessionalReportOverviewCard(
 
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF8FB)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFF0DDE7))
+        colors = CardDefaults.cardColors(containerColor = LoveUi.Surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
             Text(appText(report.headline), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
-            Text(appText("분석 범위 · ${report.confidence}"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(appText("분석 범위 · ${report.confidence}"), color = LoveUi.SecondaryText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text(appText("일반 리포트 · 무료"), color = Ink, fontWeight = FontWeight.ExtraBold)
             Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
             if (report.sharedStrengths.isNotEmpty()) {
@@ -290,14 +290,14 @@ fun ProfessionalReportOverviewCard(
                 Text(appText(if (report.isPairReport) "대화로 조율할 부분" else "내가 연습해 볼 부분"), color = Ink, fontWeight = FontWeight.Bold)
                 report.adjustmentPoints.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
             }
-            Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
+            Divider(color = LoveUi.Outline)
             if (unlocked || AppFeatureFlags.reportAdsEnabled) {
                 Text(appText(if (unlocked) "심층 리포트 · 해제 완료" else if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"),
-                    color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
+                    color = LoveUi.SecondaryText, fontWeight = FontWeight.ExtraBold)
             }
             if (unlocked) {
                 if (report.isPairReport) {
-                    Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
+                    Divider(color = LoveUi.Outline)
                     Text(appText("나의 강점으로 활용할 수 있는 성향"), color = Rose, fontWeight = FontWeight.ExtraBold)
                     if (report.firstPersonStrengths.isEmpty()) {
                         Text(appText("직접 측정된 세부 응답이 아직 충분하지 않아 강점 후보를 단정하지 않았습니다. 검사를 더 완료하면 근거가 보강됩니다."),
@@ -343,7 +343,7 @@ fun ProfessionalReportOverviewCard(
                 report.conversationPlan.forEachIndexed { index, item -> Text(appText("${index + 1}. $item"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
                 Text(appText("이번 주 실천"), color = Ink, fontWeight = FontWeight.Bold)
                 report.weeklyPractice.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
-                Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp)
+                Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = LoveUi.Muted, fontSize = 11.sp)
             } else if (AppFeatureFlags.reportAdsEnabled) {
                 report.sections.forEach { section ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -352,7 +352,7 @@ fun ProfessionalReportOverviewCard(
                     }
                 }
                 Text(appText(if (report.isPairReport) "심층 분석에는 두 사람의 응답 근거, 상호작용 차이, 구체적인 대화 제안과 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다." else "심층 분석에는 영역별 응답 근거, 성향의 강점과 주의점, 개인에게 맞춘 대화 예시와 주간 실천 방법이 포함됩니다. 광고 시청 실패 시에도 무료 결과와 답변은 그대로 유지됩니다."),
-                    color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
+                    color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
                 if (!autoStartUnlock) {
                     Button(
                         onClick = { startRewardedUnlock() },
@@ -376,8 +376,8 @@ fun ProfessionalReportOverviewCard(
                 }
             }
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(appText(message), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
-            Text(appText(report.limitations), color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
+            Text(appText(message), color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText(report.limitations), color = LoveUi.Muted, fontSize = 10.sp, lineHeight = 16.sp)
         }
     }
 }
