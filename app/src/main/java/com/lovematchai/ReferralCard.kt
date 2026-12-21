@@ -44,7 +44,7 @@ fun CloudReferralCard(connection: SupabaseConnection) {
                 Text(appText("나의 초대 코드") + "  $inviteCode", color = Rose, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("초대 가입" to invited, "검사 완료" to qualified, "보상 완료" to rewarded).forEach { (label, value) ->
-                        Surface(color = androidx.compose.ui.graphics.Color.White, shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) {
+                        Surface(color = androidx.compose.ui.graphics.LoveUi.Surface, shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) {
                             Column(Modifier.padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(value.toString(), color = Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                                 Text(appText(label), color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.labelSmall)
