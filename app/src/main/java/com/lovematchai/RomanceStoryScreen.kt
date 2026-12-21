@@ -25,14 +25,28 @@ import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 
-private fun sharedRomanceSeed(share: NetworkShare): RomanceCharacterSeed {
-    val summary = share.summary
-    val dimensions = summary.optJSONArray("dimensions")
-    val traits = linkedMapOf<String, Pair<Int, RomanceEvidence>>()
-    if (dimensions != null) {
+private fun romanceTraitKey(label: String): String? {
+    val name = label.lowercase().replace(" ", "")
+    return when {
+        listOf("정서표현", "감정표현", "표현성", "expression", "감정개방").any { it in name } -> "expression"
+        listOf("공감", "소통", "경청", "communication", "empathy", "정서이해").any { it in name } -> "empathy"
+        listOf("자율", "독립", "독립성", "independence", "개인공간").any { it in name } -> "independence"
+        listOf("즐거움", "유머", "장난", "놀이", "여가", "playfulness", "play").any { it in name } -> "playfulness"
+        listOf("미래", "계획", "계획성", "의사결정", "planning", "decision").any { it in name } -> "planning"
+        listOf("갈등", "민감", "갈등민감", "conflict", "갈등대처").any { it in name } -> "conflictSensitivity"
+        listOf("배려", "따뜻", "온정", "care", "warmth", "친밀").any { it in name } -> "warmth"
+        else -> null
+    }
+}
+
+private fun sharedRomanceSeed(shares: List<NetworkShare>): RomanceCharacterSeed {
+    require(shares.isNotEmpty())
+    val collected = linkedMapOf<String, MutableList<Pair<Int, RomanceEvidence>>>()
+    shares.forEach { share ->
+        val dimensions = share.summary.optJSONArray("dimensions") ?: return@forEach
         for (index in 0 until dimensions.length()) {
             val item = dimensions.optJSONObject(index) ?: continue
-            val title = item.optString("dimension").lowercase()
+            val title = item.optString("dimension")
             val percent = item.optInt("percent", 50).coerceIn(0, 100)
             val facets = item.optJSONArray("facets")
             val evidence = if (facets == null) RomanceEvidence.SHARED_RESULT else {
@@ -41,24 +55,32 @@ private fun sharedRomanceSeed(share: NetworkShare): RomanceCharacterSeed {
                 }
                 if (direct) RomanceEvidence.SHARED_RESULT else RomanceEvidence.ESTIMATED_RESULT
             }
-            val key = when {
-                "정서" in title || "emotion" in title -> "expression"
-                "소통" in title || "communication" in title -> "empathy"
-                "자율" in title || "independence" in title -> "independence"
-                "즐거움" in title || "play" in title || "여가" in title -> "playfulness"
-                "미래" in title || "의사결정" in title || "decision" in title -> "planning"
-                "갈등" in title || "conflict" in title -> "conflictSensitivity"
-                "배려" in title || "care" in title -> "warmth"
-                else -> null
+            romanceTraitKey(title)?.let { key -> collected.getOrPut(key) { mutableListOf() }.add(percent to evidence) }
+            if (facets != null) {
+                for (facetIndex in 0 until facets.length()) {
+                    val facet = facets.optJSONObject(facetIndex) ?: continue
+                    val facetName = facet.optString("facet", facet.optString("name", facet.optString("title")))
+                    val key = romanceTraitKey(facetName) ?: romanceTraitKey(title) ?: continue
+                    val value = facet.optInt("percent", facet.optInt("value", percent)).coerceIn(0, 100)
+                    val facetEvidence = if (facet.has("estimated") && !facet.optBoolean("estimated")) {
+                        RomanceEvidence.SHARED_RESULT
+                    } else evidence
+                    collected.getOrPut(key) { mutableListOf() }.add(value to facetEvidence)
+                }
             }
-            if (key != null) traits[key] = percent to evidence
         }
     }
-    // These are game-oriented interpretations, not clinical personality labels.
+    val traits = collected.mapValues { (_, values) ->
+        val direct = values.filter { it.second == RomanceEvidence.SHARED_RESULT }
+        val source = if (direct.isNotEmpty()) direct else values
+        (source.map { it.first }.average().toInt().coerceIn(0, 100)) to
+            if (direct.isNotEmpty()) RomanceEvidence.SHARED_RESULT else RomanceEvidence.ESTIMATED_RESULT
+    }.toMutableMap()
     if ("empathy" in traits && "warmth" !in traits) traits["warmth"] = traits.getValue("empathy")
+    val first = shares.first()
     return RomanceCharacterSeed(
-        sourceMemberId = share.ownerId.ifBlank { share.connectionId },
-        displayName = share.nickname.ifBlank { "친구 캐릭터" },
+        sourceMemberId = first.ownerId.ifBlank { first.connectionId },
+        displayName = first.nickname.ifBlank { "친구 캐릭터" },
         sharedTraits = traits
     )
 }
@@ -135,7 +157,7 @@ internal fun RomanceStoryScreen(
             sharedResults = RelationshipNetworkApi.shares(connection)
                 .filter { it.status.equals("accepted", ignoreCase = true) && !it.iAmOwner }
                 .filter { it.context == "core" || it.context == "romantic" }
-                .distinctBy { it.ownerId to it.context }
+                .distinctBy { it.id }
         } catch (error: Exception) {
             loadError = error.message?.take(180) ?: "공유된 검사결과를 불러오지 못했어요."
         } finally {
@@ -219,19 +241,20 @@ internal fun RomanceStoryScreen(
                         }
                     }
                 }
-                items(sharedResults, key = { it.id }) { share ->
-                    val kind = if (share.context == "romantic") "LOVE DNA" else "CORE DNA"
+                items(sharedResults.groupBy { it.ownerId.ifBlank { it.connectionId } }.values.toList(), key = { group -> group.first().ownerId.ifBlank { group.first().connectionId } }) { shares ->
+                    val share = shares.first()
+                    val kinds = shares.map { if (it.context == "romantic") "LOVE DNA" else "CORE DNA" }.distinct().joinToString(" + ")
                     Card(
                         Modifier.fillMaxWidth().clickable {
                             scope.launch {
-                                val seed = sharedRomanceSeed(share)
+                                val seed = sharedRomanceSeed(shares)
                                 val created = RomanceStoryEngine.createCharacter(seed)
                                 val restored = loadRomanceStory(context, created.sourceMemberId)
                                 character = created
                                 story = restored
                                 latestReply = if (restored.turnCount > 0)
                                     "${share.nickname}과 이어서 이야기를 시작해요. 지난 선택과 약속을 기억하고 있어요."
-                                else "${share.nickname}의 공유된 검사 특성을 참고해 가상 주인공을 만들었어요. 어떤 대화부터 시작할까요?"
+                                else "${share.nickname}의 동의된 검사 공유 이력 ${shares.size}개를 종합해 가상 주인공을 만들었어요. 어떤 대화부터 시작할까요?"
                                 evidenceNote = created.profileNotice
                             }
                         },
@@ -244,7 +267,7 @@ internal fun RomanceStoryScreen(
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(share.nickname, color = Color(0xFF493244), fontWeight = FontWeight.ExtraBold)
-                                Text("$kind · 공유 수락 완료", color = Color(0xFF796675), fontSize = 10.sp)
+                                Text("$kinds · ${shares.size}개 공유 검사이력 반영", color = Color(0xFF796675), fontSize = 10.sp)
                             }
                             Text("주인공 만들기  ›", color = Color(0xFF9C6287), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
