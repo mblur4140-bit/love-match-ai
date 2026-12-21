@@ -82,10 +82,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 
-internal val Rose = LoveUi.Rose
-internal val Ink = LoveUi.Ink
-internal val Lavender = LoveUi.Lavender
-private val Cream = LoveUi.Canvas
+internal val Rose get() = LoveUi.Rose
+internal val Ink get() = LoveUi.Ink
+internal val Lavender get() = LoveUi.Lavender
+private val Cream get() = LoveUi.Canvas
 
 internal val Context.profileDataStore by preferencesDataStore(name = "member_profile")
 internal val ProfileNameKey = stringPreferencesKey("display_name")
@@ -589,14 +589,14 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            if (selected) Color(0xFF78618F) else Color(0xFF4B4665),
-                            Color(0xFF252D42)
+                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            MaterialTheme.colorScheme.surface
                         )
                     ),
                     RoundedCornerShape(12.dp)
                 )
                 .border(
-                    BorderStroke(if (selected) 1.8.dp else 1.dp, jewel.copy(alpha = if (selected) 1f else .78f)),
+                    BorderStroke(if (selected) 1.8.dp else 1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (selected) 1f else .55f)),
                     RoundedCornerShape(12.dp)
                 ),
             contentAlignment = Alignment.Center
@@ -623,7 +623,7 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
         }
         Text(
             appText(label),
-            color = if (selected) jewel else Color(0xFFFFF0D0),
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize=9.sp,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
             maxLines = 1
@@ -706,13 +706,13 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        Modifier.size(38.dp).background(Color(0xFF51436D), RoundedCornerShape(13.dp)),
+                        Modifier.size(38.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center
-                    ) { Text("✦", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
+                    ) { Text("✦", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 23.sp) }
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("LOVE MATCH WORLD", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
-                        Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 9.sp, maxLines = 1)
+                        Text("LOVE MATCH WORLD", color = MaterialTheme.colorScheme.onBackground, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
+                        Text("별빛을 따라 나와 관계를 탐험해요", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, maxLines = 1)
                     }
                     Row(Modifier.weight(.8f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
@@ -722,10 +722,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         WorldQuickIcon("🧑‍🚀", "캐릭터", selectedTab == 3, { playGameSound(); selectedTab = 3 })
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
-                        Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 17.sp)
+                        Text(if (gameSoundEnabled) "🔊" else "🔇", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp)
                     }
                     Box {
-                        TextButton(onClick = { showWorldMenu = true }) { Text("⋯", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
+                        TextButton(onClick = { showWorldMenu = true }) { Text("⋯", color = MaterialTheme.colorScheme.primary, fontSize = 23.sp) }
                         DropdownMenu(expanded = showWorldMenu, onDismissRequest = { showWorldMenu = false }) {
                             DropdownMenuItem(text = { Text(appText("고객 지원")) }, onClick = { showWorldMenu = false; selectedTab = 4 })
                             if (premiumAvailable) DropdownMenuItem(text = { Text(appText("프리미엄 공간")) }, onClick = { showWorldMenu = false; selectedTab = 6 })
@@ -739,7 +739,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     containerColor = Cream,
                     bottomBar = {
                         Surface(
-                            color = Color(0xFF211B38),
+                            color = MaterialTheme.colorScheme.surface,
                             tonalElevation = 8.dp,
                             shadowElevation = 12.dp
                         ) {
@@ -762,7 +762,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     Column(
                                         Modifier.width(62.dp)
                                             .clip(RoundedCornerShape(15.dp))
-                                            .background(if (selected) Color(0xFF51436D) else Color.Transparent)
+                                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                                             .clickable { playGameSound(); selectedTab = tab }
                                             .padding(vertical = 5.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -771,16 +771,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         Box(
                                             Modifier.size(30.dp)
                                                 .background(
-                                                    if (selected) Color(0xFFFFD6A5) else Color(0xFF39304F),
+                                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                                     RoundedCornerShape(11.dp)
                                                 ),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(symbol, color = if (selected) Color(0xFF302344) else Color(0xFFE5D9EE), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                            Text(symbol, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Text(
                                             appText(label),
-                                            color = if (selected) Color(0xFFFFD6A5) else Color(0xFFC9BEDA),
+                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 9.sp,
                                             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                             maxLines = 1
