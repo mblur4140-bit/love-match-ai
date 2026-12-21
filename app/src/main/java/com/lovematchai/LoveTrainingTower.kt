@@ -29,6 +29,36 @@ private data class LoveTrainingMode(
     val questIds:Set<String>
 )
 
+private data class LoveTrainingCharacter(
+    val name:String,
+    val title:String,
+    val avatar:String,
+    val voice:String,
+    val pace:String
+)
+
+private fun loveTrainingCharacter(type:String):LoveTrainingCharacter {
+    val profile=when(type) {
+        "ENFP" -> listOf("하린","반짝이는 아이디어 메이커","🌷","밝고 다정하게 이야기를 넓혀 가요.","새로운 경험을 함께하며 가까워져요.")
+        "ENFJ" -> listOf("서윤","마음을 살피는 리더","🌸","따뜻하게 질문하고 상대의 마음을 확인해요.","서로의 마음을 나누며 천천히 가까워져요.")
+        "ENTP" -> listOf("도윤","재치 있는 토론가","🦊","재미있는 질문과 재치 있는 농담을 좋아해요.","호기심을 나누며 자연스럽게 가까워져요.")
+        "ENTJ" -> listOf("시온","당당한 목표 지향가","🦅","분명하고 솔직한 대화를 선호해요.","서로의 목표와 시간을 존중하며 가까워져요.")
+        "ESFP" -> listOf("유나","오늘을 즐기는 분위기 메이커","🦋","생생한 경험과 즐거운 반응을 나눠요.","함께하는 즐거운 순간을 통해 가까워져요.")
+        "ESFJ" -> listOf("지민","세심한 다정이","🐰","작은 안부와 구체적인 배려를 소중히 여겨요.","꾸준한 관심과 약속으로 신뢰를 쌓아요.")
+        "ESTP" -> listOf("태오","솔직한 행동파","🐯","간결하고 직접적인 대화를 편하게 느껴요.","함께 활동하며 서로를 알아가요.")
+        "ESTJ" -> listOf("준호","믿음직한 계획가","🐻","명확한 약속과 책임감 있는 태도를 중요하게 여겨요.","일관된 행동으로 안정감을 쌓아요.")
+        "INFP" -> listOf("나린","감성적인 이야기 수집가","🧸","진심이 담긴 말과 섬세한 감정 표현을 좋아해요.","안전하고 편안한 분위기에서 마음을 열어요.")
+        "INFJ" -> listOf("이안","깊은 마음의 관찰자","🦢","말의 의미와 진정성 있는 대화를 소중히 여겨요.","서로의 가치관을 이해하며 깊어져요.")
+        "INTP" -> listOf("은우","호기심 많은 사색가","🐱","흥미로운 주제와 생각을 나누는 대화를 좋아해요.","서로의 생각을 존중하며 천천히 가까워져요.")
+        "INTJ" -> listOf("현우","차분한 전략가","🐺","논리적이고 목적이 분명한 대화를 편하게 느껴요.","신뢰와 일관성을 바탕으로 관계를 쌓아요.")
+        "ISFP" -> listOf("채원","조용한 감성 예술가","🦌","부드럽고 부담 없는 표현에 마음을 열어요.","작은 순간을 함께하며 자연스럽게 가까워져요.")
+        "ISFJ" -> listOf("수아","따뜻한 배려가","🐣","세심한 관심과 안정적인 태도를 소중히 여겨요.","꾸준한 배려와 신뢰로 마음을 나눠요.")
+        "ISTP" -> listOf("건우","담백한 문제 해결사","🐼","간결하고 실용적인 대화를 선호해요.","각자의 공간을 존중하며 경험을 나눠요.")
+        else -> listOf("민재","차분한 원칙주의자","🦉","구체적이고 솔직한 대화를 편하게 느껴요.","약속을 지키며 천천히 신뢰를 쌓아요.")
+    }
+    return LoveTrainingCharacter(profile[0],profile[1],profile[2],profile[3],profile[4])
+}
+
 @Composable
 internal fun LoveTrainingTowerExperienceScreen(
     accessToken:String,
@@ -51,7 +81,10 @@ internal fun LoveTrainingTowerExperienceScreen(
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
-    var sessionAffinity by rememberSaveable(selectedType) { mutableIntStateOf(0) }
+    val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
+    val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
+    var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0)) }
+    val character=loveTrainingCharacter(selectedType)
     val relationshipStage = when {
         sessionAffinity >= 10 -> "마음이 통하는 사이"
         sessionAffinity >= 6 -> "서로 알아가는 사이"
@@ -99,7 +132,10 @@ internal fun LoveTrainingTowerExperienceScreen(
             affinityGain=if(thoughtful) 2 else 0
         )
         completedCount+=if(wasCompleted) 0 else 1
-        if (!wasCompleted && thoughtful) sessionAffinity += 2
+        if (!wasCompleted && thoughtful) {
+            sessionAffinity += 2
+            affinityPrefs.edit().putInt(affinityKey,sessionAffinity).apply()
+        }
         showFeedback=true
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
@@ -146,6 +182,18 @@ internal fun LoveTrainingTowerExperienceScreen(
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 nbtiTypes.forEach { type ->
                     FilterChip(selected=selectedType==type,onClick={selectedType=type},label={Text(type,fontSize=10.sp)})
+                }
+            }
+            Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC3D344F)),border=BorderStroke(1.dp,Color(0xFFE4B9F3)),shape=RoundedCornerShape(18.dp)) {
+                Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Text(character.avatar,fontSize=42.sp)
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text("오늘의 훈련 상대 · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text(character.name+" · "+character.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(character.voice,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        Text(character.pace,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        Text("관계 단계: "+relationshipStage+"  ·  호감도 "+sessionAffinity,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    }
                 }
             }
             Text("② 훈련실 선택",color=Color(0xFFFFF0D2),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
@@ -197,7 +245,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Text("${questionIndex+1}/${questPool.size}",color=Color(0xFFEAD8F0),fontSize=10.sp)
                         }
                         LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
-                        Text("상대 NBTI · $selectedType",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                            Text(character.avatar,fontSize=23.sp)
+                            Column {
+                                Text(character.name+" · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text(character.title,color=Color(0xFFEAD8F0),fontSize=9.sp)
+                            }
+                        }
                         Text(quest.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                         Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
                         quest.options.forEachIndexed { index,option ->
@@ -261,7 +315,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                     Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(personaLine,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
-                                    Text(counterpartReply,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text(character.name+": "+counterpartReply.substringAfter("상대: "),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                     Text(relationshipStageLine,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(nextPrompt,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
