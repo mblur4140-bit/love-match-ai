@@ -154,8 +154,9 @@ fun InnerMindPanel(
                 val count = answers.keys.count { id ->
                     InnerMindQuestionEngine.questionById(id)?.domain == domain && answers[id].orEmpty().isNotBlank()
                 }
+                val progressLabel = if (count > 0) "탐색 중" else "대기"
                 Text(
-                    "${domain.title} · ${if (count > 0) "탐색 중" else "대기"}",
+                    "${domain.title} · $progressLabel",
                     color = if (count > 0) LoveUi.RoseAccent else LoveUi.MutedStrong,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp
