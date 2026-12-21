@@ -79,6 +79,34 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun pairReportWithSparseResponsesDoesNotInventRelationshipPatterns() {
+        val sparseQuestions = LoveDnaEngine.questionsForDepth(2)
+            .groupBy { it.dimensionId }
+            .values.mapNotNull { it.firstOrNull() }
+        val first = LoveDnaEngine.buildReport(
+            2, sparseQuestions.map { LoveAnswer(it.id, 2) }, sparseQuestions
+        )
+        val second = LoveDnaEngine.buildReport(
+            2, sparseQuestions.map { LoveAnswer(it.id, 4) }, sparseQuestions
+        )
+        val compatibility = RelationshipCompatibilityEngine.analyze(
+            first, second, RelationshipContext.ROMANTIC
+        )
+        val report = ProfessionalRelationshipReportEngine.create(
+            compatibility, first, second, RelationshipCoachEngine.create(first, second)
+        )
+
+        assertEquals("추가 응답이 필요한 이유", report.sections.first().title)
+        assertTrue(report.sharedStrengths.isEmpty())
+        assertTrue(report.adjustmentPoints.isEmpty())
+        assertTrue(report.firstPersonStrengths.isEmpty())
+        assertTrue(report.firstPersonGrowthAreas.isEmpty())
+        assertTrue(report.secondPersonGrowthAreas.isEmpty())
+        assertTrue(report.mutualDynamics.isEmpty())
+        assertTrue(report.limitations.contains("자기보고"))
+    }
+
+    @Test
     fun coreProfessionalReportUsesMeasuredEvidenceAndSeparateUnlockScope() {
         val questions = LoveDnaEngine.questionsForDepth(1)
         val answers = questions.map { LoveAnswer(it.id, 4) }
