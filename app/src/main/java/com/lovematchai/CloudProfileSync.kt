@@ -24,6 +24,11 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
+internal data class SelfKnowledgeLevels(
+    val core: Int = 0, val romantic: Int = 0, val friend: Int = 0,
+    val work: Int = 0, val family: Int = 0, val innerMind: Int = 0
+) { val total: Int get() = core + romantic + friend + work + family + innerMind }
+
 internal object CloudProfileApi {
     private suspend fun request(connection: SupabaseConnection, method: String, path: String, body: JSONObject? = null): String =
         withContext(Dispatchers.IO) {
@@ -87,23 +92,51 @@ internal object CloudProfileApi {
         }
     }
 
-    suspend fun updateMyLoveAssessmentLevel(connection: SupabaseConnection, level: Int) {
-        val id = currentUserId(connection)
-        val rows = JSONArray(request(connection, "GET",
-            "/rest/v1/profiles?select=love_assessment_level&id=eq.$id"))
-        val previous = if (rows.length() > 0) rows.getJSONObject(0).optInt("love_assessment_level", 0) else 0
-        val highest = maxOf(previous, level.coerceIn(1, 3))
-        request(connection, "PATCH", "/rest/v1/profiles?id=eq.$id",
-            JSONObject().put("love_assessment_level", highest))
+    suspend fun updateMyCoreAssessmentLevel(connection: SupabaseConnection, level: Int) {
+        updateMyAssessmentLevel(connection, "core_assessment_level", level)
     }
 
-    suspend fun getMyLoveAssessmentLevel(connection: SupabaseConnection): Int {
+    suspend fun updateMyAssessmentLevel(connection: SupabaseConnection, field: String, level: Int) {
+        val allowed = setOf("core_assessment_level", "romantic_assessment_level", "friend_assessment_level", "work_assessment_level", "family_assessment_level", "inner_mind_assessment_level")
+        require(field in allowed) { "지원하지 않는 자기이해 영역입니다." }
         val id = currentUserId(connection)
-        val rows = JSONArray(request(connection, "GET",
-            "/rest/v1/profiles?select=love_assessment_level&id=eq.$id"))
-        return if (rows.length() > 0) {
-            rows.getJSONObject(0).optInt("love_assessment_level", 0).coerceIn(0, 3)
-        } else 0
+        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=$field&id=eq.$id"))
+        val previous = if (rows.length() > 0) rows.getJSONObject(0).optInt(field, 0) else 0
+        request(connection, "PATCH", "/rest/v1/profiles?id=eq.$id", JSONObject().put(field, maxOf(previous, level.coerceIn(1, 3))))
+    }
+
+    suspend fun updateRelationshipAssessmentLevel(connection: SupabaseConnection, relationship: RelationshipContext, level: Int) {
+        val field = when (relationship) {
+            RelationshipContext.ROMANTIC -> "romantic_assessment_level"
+            RelationshipContext.FRIENDSHIP -> "friend_assessment_level"
+            RelationshipContext.WORKPLACE -> "work_assessment_level"
+            RelationshipContext.FAMILY -> "family_assessment_level"
+        }
+        updateMyAssessmentLevel(connection, field, level)
+        if (relationship == RelationshipContext.ROMANTIC) {
+            val id = currentUserId(connection)
+            request(connection, "PATCH", "/rest/v1/profiles?id=eq.$id", JSONObject().put("love_assessment_level", level.coerceIn(1, 3)))
+        }
+    }
+
+    suspend fun getMyCoreAssessmentLevel(connection: SupabaseConnection): Int {
+        val id = currentUserId(connection)
+        val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=core_assessment_level&id=eq.$id"))
+        return rows.optJSONObject(0)?.optInt("core_assessment_level", 0)?.coerceIn(0, 3) ?: 0
+    }
+
+    suspend fun getMySelfKnowledgeLevels(connection: SupabaseConnection): SelfKnowledgeLevels {
+        val id = currentUserId(connection)
+        val fields = "core_assessment_level,romantic_assessment_level,friend_assessment_level,work_assessment_level,family_assessment_level,inner_mind_assessment_level"
+        val row = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=$fields&id=eq.$id")).optJSONObject(0) ?: return SelfKnowledgeLevels()
+        return SelfKnowledgeLevels(
+            row.optInt("core_assessment_level", 0).coerceIn(0, 3),
+            row.optInt("romantic_assessment_level", 0).coerceIn(0, 3),
+            row.optInt("friend_assessment_level", 0).coerceIn(0, 3),
+            row.optInt("work_assessment_level", 0).coerceIn(0, 3),
+            row.optInt("family_assessment_level", 0).coerceIn(0, 3),
+            row.optInt("inner_mind_assessment_level", 0).coerceIn(0, 3)
+        )
     }
 
     suspend fun getMyReferralCode(connection: SupabaseConnection): String {
