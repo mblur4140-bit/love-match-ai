@@ -634,7 +634,8 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
 
 @Composable
 fun LoveMatchApp(initialTab: Int = 0) {
-    AuthGate { signedInEmail, connection, onSignOut ->
+    LoveMatchTheme("forest") {
+        AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
@@ -887,6 +888,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         }
     }
 }
+    }
 
 @Composable
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
