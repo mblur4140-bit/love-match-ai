@@ -906,7 +906,7 @@ private fun HomeScreen(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     WorldAdventureMenu("🔮","마음의 연구소","CORE DNA · 나를 발견하기",Color(0xFF526B55),onStart,Modifier.weight(1f))
-                    WorldAdventureMenu("💗","연인관계 특별관","LOVE NBTI · 사랑 속의 나를 알아봐요",Color(0xFFB65F91),onFindPartner,Modifier.weight(1f),special=true)
+                    WorldAdventureMenu("💗","로맨스 가든","LOVE NBTI · 사랑과 인연을 가꾸는 정원",Color(0xFFB65F91),onFindPartner,Modifier.weight(1f),special=true)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     WorldAdventureMenu("🧭","상대 마음 탐험","상대 성향을 조심스럽게 살펴봐요",Color(0xFF596783),onGuessOther,Modifier.weight(1f))
