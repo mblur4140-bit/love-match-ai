@@ -36,3 +36,37 @@ A simple `REVOKE UPDATE (core_assessment_level, love_assessment_level)` is not s
 - Keep development on the existing GitHub feature branch.
 - Before production rollout: inspect every profile INSERT/UPDATE caller; design least-privilege grants; run Supabase security advisors; test RPC idempotency, replay, invalid IDs, incomplete answer sets, account deletion, and concurrent completion calls.
 - No Android build or tests are claimed by this review.
+
+## Follow-up source and schema audit (2026-12-21)
+
+A second pass inspected the Android completion calculation and the exact columns of the two related Supabase tables.
+
+### Android completion evidence
+
+- `loadCompletedCharacterStages()` reads CORE DNA progress from `CoreDnaProgressStore`. It marks stages complete when the locally stored selected question IDs all have locally stored answers; the stage tier is inferred from the number of selected IDs (16, 48, or 128).
+- The same function reads each relationship NBTI tier from `RelationshipNbtiProgressStore` on the device and derives completion from local answer counts, `completedLevel`, and `showResult`.
+- The current implementation therefore has no server-verifiable completion receipt for either assessment family. A modified client can fabricate local progress or completion flags.
+- `CharacterQuestProgressStore` is also device-local in the current implementation; its XP total and completion IDs must not be accepted as authoritative server inputs.
+
+### Supabase evidence tables
+
+Read-only schema inspection found:
+
+- `public.assessment_question_history`: `user_id`, `assessment_key`, `question_id`, `seen_at`. It records that a question was issued, not the user's answer or a verified completion.
+- `public.relationship_assessment_snapshots`: owner/connection IDs, relationship context, alignment and coverage numbers, a JSON dimension summary, and creation time. It is an analysis/share snapshot, not a canonical answer ledger.
+- No assessment-answer, canonical completion-receipt, quest-ledger, or character-XP table was found among the targeted public/private tables whose names include assessment, answer, quest, progress, or stage.
+
+### Updated implementation decision
+
+Do not add a client-to-server XP upload endpoint and do not import the local XP total as trusted progress. The next implementation prerequisite is a server-verifiable assessment protocol:
+
+1. Define a versioned, server-owned assessment catalog (assessment key, stage/tier, allowed question IDs, answer range, required answer count, and scoring/completion rules).
+2. Persist answer submissions under the authenticated user identity. The server must validate question membership, answer range, catalog version, and duplicate/replay behavior; a client-provided `completed=true`, question count, XP, or level is never proof.
+3. Issue an idempotent completion receipt only after server-side validation. Use a unique key such as user + assessment key + stage + catalog version to prevent duplicate rewards.
+4. For quests, define a server-owned quest catalog and award XP only after validating a permitted completion event. Device-only quest IDs/XP are provisional display data.
+5. Derive total XP and level in a server-owned ledger/function. The world-character snapshot reads only this derived level.
+6. Before rollout, decide how existing local progress is treated. Preserve it as a provisional legacy display until a transparent migration/reconciliation policy is approved; do not silently convert it into trusted XP.
+
+### Scope and safety
+
+This audit was read-only. No production schema, grants, policies, rows, or functions were changed. No paid Supabase resources were created. No Android build or test run is claimed.
