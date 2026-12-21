@@ -3,9 +3,9 @@ package com.lovematchai
 import kotlin.random.Random
 
 /**
- * A balanced, non-repeating question pool.
- * The original 128 questions remain intact; 256 additional prompts provide
- * 24 distinct questions for each of the 16 relationship dimensions.
+ * Versioned, balanced, non-repeating CORE DNA question rotation.
+ * Uses universal life-context prompts rather than relationship-only scenarios.
+ * Each of 16 dimensions has 8 facets sampled across 3 everyday-life contexts.
  */
 object AssessmentQuestionRotation {
     const val ASSESSMENT_KEY = "core_dna_v2"
