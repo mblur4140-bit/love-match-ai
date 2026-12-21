@@ -1,6 +1,9 @@
 package com.lovematchai
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -198,6 +201,37 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall)
+            if (members.isNotEmpty()) {
+                Text("🌿 인연의 정원", style = MaterialTheme.typography.titleMedium,
+                    color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                Text("공개 설정을 허용한 실제 회원 캐릭터예요. 캐릭터를 누르면 프로필과 쪽지를 확인할 수 있어요.",
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    members.take(12).forEach { member ->
+                        val faces = if (member.avatarGender == "male")
+                            listOf("👨🏻", "👨🏼", "👨🏽", "👨🏻‍🦱", "👨🏻‍🦰", "👨🏼‍🦰", "👨🏾", "👨🏿")
+                        else listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
+                        Column(
+                            modifier = Modifier.width(82.dp).clickable { selectedMember = member },
+                            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            MemberAvatar(connection, member, faces[member.avatarStyle])
+                            Text(member.nickname, style = MaterialTheme.typography.labelMedium,
+                                color = Color(0xFF29483C), maxLines = 1)
+                            Text(if (member.similarity != null) "궁합 참고 ${member.similarity}%" else "새로운 인연",
+                                style = MaterialTheme.typography.labelSmall, color = Color(0xFF8B6A8D),
+                                maxLines = 1)
+                        }
+                    }
+                }
+                Divider(color = Color(0xFFD9B879))
+                Text("추천 인연 카드", style = MaterialTheme.typography.titleMedium,
+                    color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+            }
             members.forEach { member ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -267,5 +301,62 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             recipientNickname = member.nickname,
             onDismiss = { selectedMember = null }
         )
+    }
+}
+
+
+@Composable
+internal fun RomanceDiscoveryScreen(
+    connection: SupabaseConnection,
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit
+) {
+    Box(
+        modifier = modifier.background(
+            androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(Color(0xFF26384B), Color(0xFF526477), Color(0xFFE9DCCF))
+            )
+        )
+    ) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                TextButton(onClick = onBack) {
+                    Text("‹ 로맨스 가든", color = Color(0xFFFFE7D0), fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.weight(1f))
+                Text("DESTINY DISCOVERY", color = Color(0xFFFFD6A5),
+                    style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(26.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xE64A3858)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD6A5))
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                ) {
+                    Text("✦  THE GARDEN OF CONNECTIONS  ✦",
+                        color = Color(0xFFFFD6A5), style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Black)
+                    Text("인연의 정원", color = Color.White,
+                        style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                    Text("월드처럼 둘러보고, 추천 카드로 천천히 알아가요.",
+                        color = Color(0xFFFFE9E0), style = MaterialTheme.typography.bodyMedium)
+                    Text("서로의 공개 설정과 차단 여부를 존중하며, 공개를 허용한 프로필만 표시합니다.",
+                        color = Color(0xFFE8DCEB), style = MaterialTheme.typography.bodySmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+            MemberDiscoveryCard(connection)
+            Text("궁합은 대화를 시작하기 위한 참고 정보이며, 사람의 가치나 관계의 성공을 판정하지 않습니다.",
+                color = Color(0xFF493E4D), style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
