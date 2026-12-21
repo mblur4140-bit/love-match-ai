@@ -559,17 +559,63 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onClick: () -> Unit, badge: String? = null) {
-    Column(Modifier.width(34.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        Box {
-            Text(symbol, fontSize = 23.sp, color = if (selected) Color(0xFFFFE5A6) else Color.White)
-            if (!badge.isNullOrBlank()) Surface(Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-3).dp),
-                shape = RoundedCornerShape(50), color = Color(0xFFE74755)) {
-                Text(badge, Modifier.padding(horizontal = 4.dp, vertical = 1.dp), color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+    val jewel = when (label) {
+        "공지" -> Color(0xFFFFC66D)
+        "친구" -> Color(0xFFF29AB8)
+        "쪽지" -> Color(0xFF9ED9F0)
+        "가방" -> Color(0xFFB9D99A)
+        "캐릭터" -> Color(0xFFC8B2F0)
+        else -> Color(0xFFFFD995)
+    }
+    Column(
+        Modifier.width(36.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Box(
+            Modifier.fillMaxWidth().height(36.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            if (selected) Color(0xFF78618F) else Color(0xFF4B4665),
+                            Color(0xFF252D42)
+                        )
+                    ),
+                    RoundedCornerShape(12.dp)
+                )
+                .border(
+                    BorderStroke(if (selected) 1.8.dp else 1.dp, jewel.copy(alpha = if (selected) 1f else .78f)),
+                    RoundedCornerShape(12.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.fillMaxSize().padding(2.dp).border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(9.dp)))
+            Text(symbol, fontSize = 20.sp)
+            if (!badge.isNullOrBlank()) {
+                Surface(
+                    Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp),
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xFFE74755),
+                    border = BorderStroke(1.dp, Color(0xFFFFE7B0))
+                ) {
+                    Text(
+                        badge,
+                        Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                        color = Color.White,
+                        fontSize = 7.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1
+                    )
+                }
             }
         }
-        Text(appText(label), color = Color(0xFFFFF3D7), fontSize = 7.sp,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
+        Text(
+            appText(label),
+            color = if (selected) jewel else Color(0xFFFFF0D0),
+            fontSize = 7.sp,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+            maxLines = 1
+        )
     }
 }
 
