@@ -43,13 +43,31 @@ data class ContextDynamicsFinding(
     val evidenceSummary: String
 )
 
+enum class CrossContextPatternType { STABLE_ACROSS_CONTEXTS, CONTEXT_SENSITIVE }
+
+data class CrossContextPatternFinding(
+    val axisCode: String,
+    val title: String,
+    val type: CrossContextPatternType,
+    val observations: List<ContextAxisObservation>,
+    val scoreRange: Int,
+    val confidenceLabel: String,
+    val evidenceSummary: String,
+    val interpretation: String,
+    val reflectionQuestion: String
+)
+
 data class IntegratedPersonalityReport(
     val coreEvidence: CoreDnaEvidenceQuality,
     val coreAnchors: List<CoreDnaAnchor>,
     val contextCount: Int,
     val dynamics: List<ContextDynamicsFinding>,
     val hypotheses: List<String>,
-    val limitations: String
+    val limitations: String,
+    val stablePatterns: List<CrossContextPatternFinding> = emptyList(),
+    val contextualPatterns: List<CrossContextPatternFinding> = emptyList(),
+    val discoveryCandidates: List<String> = emptyList(),
+    val dataReadinessLabel: String = "초기 참고 단계"
 )
 
 /**
@@ -92,6 +110,9 @@ object IntegratedPersonalityEngine {
             .sortedByDescending { abs(it.rightPercent - 50) }
             .take(3)
 
+        val stablePatterns = mutableListOf<CrossContextPatternFinding>()
+        val contextualPatterns = mutableListOf<CrossContextPatternFinding>()
+
         val dynamics = axisDefinitions.mapNotNull { axis ->
             val observations = uniqueProfiles.mapNotNull { profile ->
                 val result = profile.report.axes.firstOrNull {
@@ -109,7 +130,10 @@ object IntegratedPersonalityEngine {
             }
             if (observations.size < 2) return@mapNotNull null
             val range = observations.maxOf { it.rightPercent } - observations.minOf { it.rightPercent }
-            if (range < 20) return@mapNotNull null
+            val directions = observations.map { it.preferredCode }.distinct()
+            val isStable = range <= 12 && directions.size == 1
+            val isContextSensitive = range >= 20 || (directions.size > 1 && range >= 12)
+            if (!isStable && !isContextSensitive) return@mapNotNull null
 
             val averageConsistency = observations.map { it.consistencyPercent }.average().toInt()
             val minAnswers = observations.minOf { it.answeredCount }
@@ -119,12 +143,24 @@ object IntegratedPersonalityEngine {
                 else -> "탐색적 단서"
             }
             val contexts = observations.joinToString("·") { it.context.label }
-            val interpretation = when (axis.code) {
-                "EI" -> "교류와 에너지 사용 방식이 관계 맥락에 따라 달라질 가능성이 있습니다."
-                "SN" -> "구체적 사실과 큰 흐름 중 무엇에 주목하는지가 관계 맥락에 따라 달라질 가능성이 있습니다."
-                "TF" -> "판단할 때 원칙·논리와 감정·관계 영향을 고려하는 비중이 관계 맥락에 따라 달라질 가능성이 있습니다."
-                else -> "계획을 세우는 방식과 유연하게 조정하는 방식의 선호가 관계 맥락에 따라 달라질 가능성이 있습니다."
-            }
+            val interpretation = if (isStable) stableInterpretation(axis.code) else contextualInterpretation(axis.code)
+            val evidence = "${contexts}에서 동일 축의 응답 점수 범위가 ${range}점이었고, 축별 유효 응답은 각 4개 이상입니다."
+            val finding = CrossContextPatternFinding(
+                axisCode = axis.code,
+                title = axis.title,
+                type = if (isStable) CrossContextPatternType.STABLE_ACROSS_CONTEXTS else CrossContextPatternType.CONTEXT_SENSITIVE,
+                observations = observations,
+                scoreRange = range,
+                confidenceLabel = confidence,
+                evidenceSummary = evidence,
+                interpretation = interpretation,
+                reflectionQuestion = if (isStable)
+                    "서로 다른 관계에서도 이 경향이 나타나는지, 예외가 있었던 상황은 무엇인지 떠올려 보세요."
+                else
+                    "점수가 달라진 관계에서 상대, 역할, 기대, 갈등 상황 중 무엇이 달랐는지 실제 경험과 비교해 보세요."
+            )
+            if (isStable) stablePatterns += finding else contextualPatterns += finding
+            if (!isContextSensitive) return@mapNotNull null
             ContextDynamicsFinding(
                 axisCode = axis.code,
                 title = axis.title,
@@ -132,7 +168,7 @@ object IntegratedPersonalityEngine {
                 scoreRange = range,
                 interpretation = interpretation,
                 confidenceLabel = confidence,
-                evidenceSummary = "${contexts}에서 동일 축의 응답 점수 범위가 ${range}점이었고, 축별 유효 응답은 각 4개 이상입니다."
+                evidenceSummary = evidence
             )
         }
 
@@ -151,8 +187,31 @@ object IntegratedPersonalityEngine {
             contextCount = uniqueProfiles.size,
             dynamics = dynamics,
             hypotheses = hypotheses,
-            limitations = "CORE DNA와 관계별 NBTI는 서로 다른 문항 체계이므로 점수를 직접 합산하거나 같은 척도라고 단정하지 않습니다. 숨은 심리나 무의식적 동기를 판정하지 않으며, 통합 분석의 추론은 여러 관계에서 반복된 자기보고 차이에 근거한 탐색적 가설입니다. 반복 검사와 실제 행동 기록으로 확인하기 전에는 확정적 성격 특성으로 해석하지 않습니다."
+            limitations = "CORE DNA와 관계별 NBTI는 서로 다른 문항 체계이므로 점수를 직접 합산하지 않습니다. 분석은 관계별 자기보고 응답에 근거한 탐색적 가설이며, 무의식적 동기나 정신질환을 판정하지 않습니다. 실제 행동과 반복 검사로 확인하기 전에는 확정적 성격 특성으로 해석하지 않습니다.",
+            stablePatterns = stablePatterns,
+            contextualPatterns = contextualPatterns,
+            discoveryCandidates = (stablePatterns + contextualPatterns).map { "${it.title}: ${it.interpretation}" },
+            dataReadinessLabel = when {
+                uniqueProfiles.size < 2 -> "관계별 비교 자료 부족"
+                stablePatterns.isEmpty() && contextualPatterns.isEmpty() -> "추가 응답 및 반복 관찰 필요"
+                uniqueProfiles.size >= 4 && stablePatterns.size + contextualPatterns.size >= 2 -> "다양한 관계의 비교 단서 확보"
+                else -> "관계별 비교 단서 확보"
+            }
         )
+    }
+
+    private fun stableInterpretation(code: String): String = when (code) {
+        "EI" -> "교류와 혼자만의 시간에 대한 선호가 비교한 관계들에서 비슷하게 나타납니다."
+        "SN" -> "구체적 사실과 큰 흐름 중 주목하는 방식이 비교한 관계들에서 비슷하게 나타납니다."
+        "TF" -> "판단할 때 원칙·논리와 감정·관계 영향을 고려하는 경향이 비교한 관계들에서 비슷하게 나타납니다."
+        else -> "계획과 유연성에 대한 선호가 비교한 관계들에서 비슷하게 나타납니다."
+    }
+
+    private fun contextualInterpretation(code: String): String = when (code) {
+        "EI" -> "교류와 에너지 사용 방식이 관계 맥락에 따라 달라질 가능성이 있습니다."
+        "SN" -> "구체적 사실과 큰 흐름 중 무엇에 주목하는지가 관계 맥락에 따라 달라질 가능성이 있습니다."
+        "TF" -> "판단할 때 원칙·논리와 감정·관계 영향을 고려하는 비중이 관계 맥락에 따라 달라질 가능성이 있습니다."
+        else -> "계획을 세우는 방식과 유연하게 조정하는 방식의 선호가 관계 맥락에 따라 달라질 가능성이 있습니다."
     }
 
     private fun assessCoreEvidence(report: LoveDnaReport): CoreDnaEvidenceQuality {
