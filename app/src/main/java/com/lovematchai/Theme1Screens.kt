@@ -1,0 +1,244 @@
+package com.lovematchai
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+internal fun Theme1TopBar(
+    onProfile: () -> Unit,
+    onMessages: () -> Unit,
+    onMenuAction: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Surface(color = Theme1Palette.Surface, shadowElevation = 2.dp) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(Theme1Palette.Primary),
+                contentAlignment = Alignment.Center
+            ) { Text("L", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold) }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text("LOVE MATCH", color = Theme1Palette.Ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                Text("관계를 이해하는 새로운 방식", color = Theme1Palette.InkMuted, fontSize = 10.sp)
+            }
+            TextButton(onClick = onProfile) {
+                Text("프로필", color = Theme1Palette.Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            TextButton(onClick = onMessages) {
+                Text("쪽지", color = Theme1Palette.Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            Box {
+                TextButton(onClick = { expanded = true }) {
+                    Text("⋯", color = Theme1Palette.Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    listOf(
+                        "공지사항", "친구", "가방", "고객 지원", "러브 트레이닝",
+                        "관계 기록", "설정", "관리자 메뉴", "로그아웃"
+                    ).forEach { label ->
+                        DropdownMenuItem(
+                            text = { Text(label) },
+                            onClick = { expanded = false; onMenuAction(label) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Theme1BottomNav(
+    selectedTab: Int,
+    onSelect: (Int) -> Unit
+) {
+    val items = listOf(
+        Triple(0, "⌂", "홈"),
+        Triple(1, "◎", "자기이해"),
+        Triple(2, "♡", "관계분석"),
+        Triple(13, "✧", "인연찾기"),
+        Triple(3, "◉", "프로필")
+    )
+    Surface(
+        color = Theme1Palette.Surface,
+        shadowElevation = 10.dp,
+        tonalElevation = 2.dp
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEach { (tab, glyph, label) ->
+                val selected = selectedTab == tab
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                        .background(if (selected) Theme1Palette.AccentSoft else Color.Transparent)
+                        .clickable { onSelect(tab) }
+                        .padding(vertical = 5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(glyph, color = if (selected) Theme1Palette.Primary else Theme1Palette.InkMuted, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(label, color = if (selected) Theme1Palette.Primary else Theme1Palette.InkMuted, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Theme1HomeScreen(
+    modifier: Modifier = Modifier,
+    onStart: () -> Unit,
+    onCompatibility: () -> Unit,
+    onFindPartner: () -> Unit,
+    onLoveTraining: () -> Unit,
+    onJournal: () -> Unit,
+    onNotice: () -> Unit,
+    onMessages: () -> Unit,
+    onInventory: () -> Unit,
+    onSettings: () -> Unit
+) {
+    LazyColumn(
+        modifier.fillMaxSize().background(Theme1Palette.Canvas),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = Theme1Spacing.lg, vertical = Theme1Spacing.lg
+        ),
+        verticalArrangement = Arrangement.spacedBy(Theme1Spacing.lg)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("WELCOME TO LOVE MATCH", color = Theme1Palette.Primary, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Text("나를 이해하고,\n관계를 더 깊이 알아가다", color = Theme1Palette.Ink, fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+                Text("당신의 생각과 마음을 발견하는 여정을 시작해 보세요.", color = Theme1Palette.InkMuted, fontSize = 13.sp)
+            }
+        }
+        item {
+            Theme1PhotoFeatureCard(
+                imageModel = painterResource(id = R.drawable.world_theme1_game_background),
+                eyebrow = "YOUR STORY STARTS HERE",
+                title = "나를 알아가는 시간",
+                description = "CORE DNA부터 나의 관계 성향까지",
+                height = 224.dp,
+                onClick = onStart
+            )
+        }
+        item {
+            Theme1SectionHeading("주요 기능", "각 기능은 독립된 화면에서 이어집니다.")
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Theme1FeatureTile("관계 분석", "서로의 성향과 궁합 이해하기", "♡", Modifier.weight(1f), onCompatibility)
+                Theme1FeatureTile("인연 찾기", "새로운 관계와 연결 탐색", "✧", Modifier.weight(1f), onFindPartner)
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Theme1FeatureTile("러브 트레이닝", "대화와 관계 역량 성장", "✦", Modifier.weight(1f), onLoveTraining)
+                Theme1FeatureTile("관계 기록", "소중한 순간과 변화 돌아보기", "▤", Modifier.weight(1f), onJournal)
+            }
+        }
+        item {
+            Theme1SectionHeading("빠른 메뉴")
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Theme1QuickAction("공지사항", "▣", Modifier.weight(1f), onNotice)
+                Theme1QuickAction("쪽지", "✉", Modifier.weight(1f), onMessages)
+                Theme1QuickAction("가방", "▤", Modifier.weight(1f), onInventory)
+                Theme1QuickAction("설정", "⚙", Modifier.weight(1f), onSettings)
+            }
+        }
+        item {
+            Text("LOVE MATCH · 나와 관계를 이해하는 여정", color = Theme1Palette.InkMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+@Composable
+private fun Theme1FeatureTile(
+    title: String,
+    description: String,
+    glyph: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.height(142.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(Theme1Corners.card),
+        colors = CardDefaults.cardColors(containerColor = Theme1Palette.Surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(15.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Box(
+                Modifier.size(35.dp).clip(CircleShape).background(Theme1Palette.AccentSoft),
+                contentAlignment = Alignment.Center
+            ) { Text(glyph, color = Theme1Palette.Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = Theme1Palette.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(description, color = Theme1Palette.InkMuted, fontSize = 11.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Theme1QuickAction(
+    title: String,
+    glyph: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier.clip(RoundedCornerShape(15.dp)).background(Theme1Palette.Surface)
+            .clickable(onClick = onClick).padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Text(glyph, color = Theme1Palette.Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Theme1Palette.Ink, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
