@@ -62,7 +62,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     var message by rememberSaveable { mutableStateOf("") }
     val moods=listOf("설렘","행복","고마움","고민","서운함","배움")
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(LoveUi.RoseDark,LoveUi.RoseDark.copy(alpha = .94f),LoveUi.RoseDark)))) {
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(LoveUi.Canvas,LoveUi.SurfaceSoft,LoveUi.Canvas)))) {
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item {
                 Row(Modifier.fillMaxWidth()) {
@@ -70,7 +70,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                     Spacer(Modifier.weight(1f))
                     Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=LoveUi.LavenderAccent,fontSize=11.sp,fontWeight=FontWeight.Black)
                 }
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xE84B304F)),shape=RoundedCornerShape(24.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=LoveUi.Surface),shape=RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
                         Text("📖",fontSize=40.sp)
                         Text("사랑의 기록장",color=LoveUi.Ink,fontSize=24.sp,fontWeight=FontWeight.Black)
@@ -85,7 +85,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 }
             }
             item {
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xF8FFF9FC)),shape=RoundedCornerShape(20.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=LoveUi.Surface),shape=RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Text("✦ 오늘의 마음 기록하기",color=LoveUi.Ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         OutlinedTextField(value=title,onValueChange={title=it.take(50)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("기록 제목")},placeholder={Text("오늘 마음에 남은 순간")})
@@ -122,7 +122,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 }
             }
             items(entries,key={it.id}) { e ->
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xF8FFF9FC)),shape=RoundedCornerShape(17.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=LoveUi.Surface),shape=RoundedCornerShape(17.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row {
                             Text(e.mood,color=LoveUi.SecondaryText,fontWeight=FontWeight.Bold,fontSize=11.sp)
