@@ -3124,6 +3124,11 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var profileLoaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
+        context.profileDataStore.data.collect { prefs ->
+            equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+        }
+    }
+    LaunchedEffect(Unit) {
         val saved = context.profileDataStore.data.first()
         displayName = saved[ProfileNameKey].orEmpty()
         introduction = saved[ProfileIntroKey].orEmpty()
