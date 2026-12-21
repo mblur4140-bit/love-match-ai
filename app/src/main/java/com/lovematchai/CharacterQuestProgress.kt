@@ -51,7 +51,7 @@ internal object CharacterQuestProgressStore {
     fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true,selectedAnswer:Int=-1,healthDamage:Int=0,storyBonusXp:Int=0,affinityGain:Int=0):Progress {
         val k=key(token)?:return load(context,token); val old=load(context,token)
         if(quest in old.completedQuestIds)return old
-        val xp=60+if(bonus)20 else 0+storyBonusXp.coerceAtLeast(0)
+        val xp=60+(if(bonus)20 else 0)+storyBonusXp.coerceAtLeast(0)
         val attrs=old.attributePoints.toMutableMap().apply { if(score)this[attribute]=(this[attribute]?:0)+1 }
         val realms=old.realmPoints.toMutableMap().apply { if(score)this[realm]=(this[realm]?:0)+1 }
         val answers=old.selectedAnswers.toMutableMap().apply { if(selectedAnswer>=0)this[quest]=selectedAnswer }; val hp=(old.hp-healthDamage.coerceAtLeast(0)).coerceIn(0,3)
