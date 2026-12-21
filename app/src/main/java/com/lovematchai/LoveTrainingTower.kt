@@ -87,6 +87,19 @@ internal fun LoveTrainingTowerExperienceScreen(
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
     val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
     var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0)) }
+    val encounterKey="encounters_"+accessToken.hashCode()+"_"+selectedType
+    val encounterDateKey="last_encounter_"+accessToken.hashCode()+"_"+selectedType
+    val todayKey=java.text.SimpleDateFormat("yyyyMMdd",java.util.Locale.US).format(java.util.Date())
+    var encounterCount by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(encounterKey,0)) }
+    var lastEncounterDate by remember(selectedType,accessToken) { mutableStateOf(affinityPrefs.getString(encounterDateKey,"").orEmpty()) }
+    var encounterMessage by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
+    val hasMetToday=lastEncounterDate==todayKey
+    val encounterScenes=listOf(
+        "첫 만남의 인사" to "${character.name}: 오늘은 서로의 취향을 하나씩 알아가 볼까요? 좋아하는 작은 행복이 무엇인지 궁금해요.",
+        "두 번째 만남" to "${character.name}: 지난번 나눈 이야기가 생각났어요. 요즘 새롭게 관심이 생긴 일이 있나요?",
+        "함께하는 산책" to "${character.name}: 날씨 좋은 날 천천히 산책하며 이야기하면 좋겠어요. 걷는 속도도 서로 맞춰봐요.",
+        "마음을 나누는 데이트" to "${character.name}: 오늘은 서로에게 편안한 데이트를 상상해봐요. 무엇을 하든 서로의 의견이 중요하니까요."
+    )
     val character=loveTrainingCharacter(selectedType)
     val avatarScale by animateFloatAsState(
         targetValue=if(showFeedback) 1.12f else 1f,
@@ -285,6 +298,39 @@ internal fun LoveTrainingTowerExperienceScreen(
                     } else {
                         Text(character.name+"에게서 먼저 편지가 도착했어요. 관계 단계에 맞는 짧은 에피소드를 열어보세요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
                         Button(onClick={showCharacterInitiatedEvent=true},modifier=Modifier.fillMaxWidth()) { Text("편지 열어보기") }
+                    }
+                }
+            }
+            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
+                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text("🌙 오늘의 만남",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("만남 기록 ${encounterCount}일 · ${if(sessionAffinity>=6) "데이트 에피소드가 열렸어요" else "서로 알아가는 중이에요"}",color=Color(0xFFEADFF0),fontSize=10.sp)
+                    if(encounterMessage!=null) {
+                        Text(encounterMessage.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                    } else {
+                        Text(if(hasMetToday) "오늘의 만남을 완료했어요. 내일 새로운 이야기가 기다려요." else "하루에 한 번, 새로운 대화 에피소드를 이어갈 수 있어요.",color=Color(0xFFEADFF0),fontSize=10.sp)
+                    }
+                    Button(onClick={
+                        if(!hasMetToday) {
+                            val nextCount=encounterCount+1
+                            encounterCount=nextCount
+                            lastEncounterDate=todayKey
+                            val scene=encounterScenes[(nextCount-1)%encounterScenes.size]
+                            encounterMessage="${scene.first}\n${scene.second}"
+                            sessionAffinity+=1
+                            affinityPrefs.edit().putInt(encounterKey,nextCount).putString(encounterDateKey,todayKey).putInt(affinityKey,sessionAffinity).apply()
+                        }
+                    },enabled=!hasMetToday,modifier=Modifier.fillMaxWidth()) {
+                        Text(if(hasMetToday) "오늘의 만남 완료" else "오늘의 만남 시작하기")
+                    }
+                    if(sessionAffinity>=6) {
+                        Text("💐 데이트 약속 연습",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text("상대의 취향과 일정, 편안함을 함께 고려해 데이트를 제안해 보세요.",color=Color(0xFFEADFF0),fontSize=10.sp)
+                        listOf("조용한 카페에서 이야기 나눌까요?","공원 산책은 어때요? 편한 시간에 맞출게요.","좋아하는 활동이 있는지 먼저 물어볼게요.").forEach { invite ->
+                            OutlinedButton(onClick={encounterMessage="${character.name}: 좋은 제안이에요. 제 취향도 이야기하고 서로 편한 방식으로 정해봐요.\n나의 제안: $invite"},modifier=Modifier.fillMaxWidth()) {
+                                Text(invite,color=Color.White,fontSize=10.sp)
+                            }
+                        }
                     }
                 }
             }
