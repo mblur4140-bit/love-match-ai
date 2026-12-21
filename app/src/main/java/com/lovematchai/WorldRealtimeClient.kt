@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -33,11 +32,6 @@ internal object WorldRealtimeClientFactory {
         install(Realtime) { jwtToken = connection.accessToken }
     }
 }
-
-@Serializable
-private data class WorldPresenceState(
-    val online: Boolean = true
-)
 
 private data class WorldLocalSnapshot(
     val x: Float,
