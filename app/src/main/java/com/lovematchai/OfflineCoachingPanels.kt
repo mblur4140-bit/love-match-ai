@@ -42,25 +42,25 @@ internal fun OfflineConversationCoachPanel() {
     }
     Column(Modifier.fillMaxWidth().background(Color(0xFFFFF7FA), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(appText("오프라인 대화 코치"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-        Text(appText("입력 내용과 결과는 현재 이 기기에 저장되며 서버로 전송되지 않습니다. 상대를 알아볼 수 있는 개인정보는 입력하지 마세요."), fontSize = 10.sp, lineHeight = 15.sp)
-        Text(appText("관계 유형"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(appText("입력 내용과 결과는 현재 이 기기에 저장되며 서버로 전송되지 않습니다. 상대를 알아볼 수 있는 개인정보는 입력하지 마세요."), fontSize = 12.sp, lineHeight = 15.sp)
+        Text(appText("관계 유형"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             RelationshipContext.values().forEach { item ->
-                FilterChip(selected = context == item, onClick = { context = item; result = null }, label = { Text(appText(item.label), fontSize = 10.sp) })
+                FilterChip(selected = context == item, onClick = { context = item; result = null }, label = { Text(appText(item.label), fontSize = 12.sp) })
             }
         }
-        Text(appText("대화 목표"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(appText("대화 목표"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         ConversationGoal.values().asList().chunked(2).forEach { group ->
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 group.forEach { item ->
-                    FilterChip(selected = goal == item, onClick = { goal = item; result = null }, label = { Text(appText(item.label), fontSize = 10.sp) })
+                    FilterChip(selected = goal == item, onClick = { goal = item; result = null }, label = { Text(appText(item.label), fontSize = 12.sp) })
                 }
             }
         }
-        Text(appText("표현 방식"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(appText("표현 방식"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             ConversationTone.values().forEach { item ->
-                FilterChip(selected = tone == item, onClick = { tone = item; result = null }, label = { Text(appText(item.label), fontSize = 10.sp) })
+                FilterChip(selected = tone == item, onClick = { tone = item; result = null }, label = { Text(appText(item.label), fontSize = 12.sp) })
             }
         }
         OutlinedTextField(value = situation, onValueChange = { situation = it.take(1200); result = null },
@@ -76,18 +76,18 @@ internal fun OfflineConversationCoachPanel() {
         result?.let { report ->
             HorizontalDivider()
             Text(appText(report.headline), fontWeight = FontWeight.ExtraBold, color = Color(0xFFB66F91))
-            Text(appText(report.contextLens), fontSize = 11.sp)
-            report.observedSignals.forEach { Text(appText("• ") + appText(it), fontSize = 11.sp) }
+            Text(appText(report.contextLens), fontSize = 12.sp)
+            report.observedSignals.forEach { Text(appText("• ") + appText(it), fontSize = 12.sp) }
             Text(appText("추천 대화 문장"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
             Text(appText(report.suggestedMessage), fontSize = 12.sp, lineHeight = 19.sp)
             Text(appText("다른 표현"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            Text(appText(report.alternativeMessage), fontSize = 11.sp)
+            Text(appText(report.alternativeMessage), fontSize = 12.sp)
             Text(appText("피하면 좋은 표현"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            report.avoidExpressions.forEach { Text(appText("• ") + appText(it), fontSize = 11.sp) }
+            report.avoidExpressions.forEach { Text(appText("• ") + appText(it), fontSize = 12.sp) }
             Text(appText("다음 단계"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            report.nextSteps.forEachIndexed { index, step -> Text((index + 1).toString() + ". " + step, fontSize = 11.sp) }
-            Text(appText(report.safetyNote), color = Color(0xFF9B6B35), fontSize = 10.sp)
-            Text(appText(report.methodNote), fontSize = 9.sp)
+            report.nextSteps.forEachIndexed { index, step -> Text((index + 1).toString() + ". " + step, fontSize = 12.sp) }
+            Text(appText(report.safetyNote), color = Color(0xFF9B6B35), fontSize = 12.sp)
+            Text(appText(report.methodNote), fontSize = 12.sp)
         }
     }
 }
@@ -116,26 +116,26 @@ internal fun OfflineRelationshipGrowthPanel() {
     }
     Column(Modifier.fillMaxWidth().background(Color(0xFFF5FAF4), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(appText("오프라인 관계 성장 플래너"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-        Text(appText("관계 유형과 성장 목표에 따라 7일 또는 30일 실천 계획을 기기 안에서 생성하고 저장합니다. 서버로 전송하지 않으며, 상대 개인정보는 입력하지 마세요."), fontSize = 10.sp)
+        Text(appText("관계 유형과 성장 목표에 따라 7일 또는 30일 실천 계획을 기기 안에서 생성하고 저장합니다. 서버로 전송하지 않으며, 상대 개인정보는 입력하지 마세요."), fontSize = 12.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             RelationshipContext.values().forEach { item ->
-                FilterChip(selected = context == item, onClick = { context = item; plan = null }, label = { Text(appText(item.label), fontSize = 10.sp) })
+                FilterChip(selected = context == item, onClick = { context = item; plan = null }, label = { Text(appText(item.label), fontSize = 12.sp) })
             }
         }
         GrowthFocus.values().asList().chunked(2).forEach { group ->
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 group.forEach { item ->
-                    FilterChip(selected = focus == item, onClick = { focus = item; plan = null }, label = { Text(appText(item.label), fontSize = 10.sp) })
+                    FilterChip(selected = focus == item, onClick = { focus = item; plan = null }, label = { Text(appText(item.label), fontSize = 12.sp) })
                 }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(appText("기간"), fontSize = 11.sp)
+            Text(appText("기간"), fontSize = 12.sp)
             FilterChip(selected = duration == 7, onClick = { duration = 7; plan = null }, label = { Text(appText("7일")) })
             FilterChip(selected = duration == 30, onClick = { duration = 30; plan = null }, label = { Text(appText("30일")) })
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(appText("하루 시간"), fontSize = 11.sp)
+            Text(appText("하루 시간"), fontSize = 12.sp)
             listOf(5, 10, 15, 20).forEach { value ->
                 FilterChip(selected = minutes == value, onClick = { minutes = value; plan = null }, label = { Text(value.toString() + "분") })
             }
@@ -151,17 +151,17 @@ internal fun OfflineRelationshipGrowthPanel() {
         plan?.let { generated ->
             HorizontalDivider()
             Text(appText(generated.title), fontWeight = FontWeight.ExtraBold, color = Color(0xFFB66F91))
-            Text(appText(generated.introduction), fontSize = 11.sp)
-            generated.weeklyMilestones.forEach { Text(appText("• ") + appText(it), fontSize = 11.sp) }
+            Text(appText(generated.introduction), fontSize = 12.sp)
+            generated.weeklyMilestones.forEach { Text(appText("• ") + appText(it), fontSize = 12.sp) }
             generated.tasks.forEach { task ->
                 Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(10.dp)) {
-                    Text(appText("DAY ") + task.day + " · " + task.title, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(appText(task.action), fontSize = 11.sp)
-                    Text(appText("돌아보기: ") + task.reflection, fontSize = 10.sp)
+                    Text(appText("DAY ") + task.day + " · " + task.title, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(appText(task.action), fontSize = 12.sp)
+                    Text(appText("돌아보기: ") + task.reflection, fontSize = 12.sp)
                 }
             }
-            Text(appText(generated.progressGuidance), fontSize = 10.sp)
-            Text(appText(generated.limitation), fontSize = 10.sp, color = Color(0xFF9B6B35))
+            Text(appText(generated.progressGuidance), fontSize = 12.sp)
+            Text(appText(generated.limitation), fontSize = 12.sp, color = Color(0xFF9B6B35))
         }
     }
 }
