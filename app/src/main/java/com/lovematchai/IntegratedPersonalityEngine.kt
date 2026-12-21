@@ -165,9 +165,9 @@ object IntegratedPersonalityEngine {
         val label: String
         val explanation: String
         when {
-            report.completionPercent < 35 || observedDimensions < 8 -> {
+            report.completionPercent < 35 || observedDimensions < 8 || medianObserved <= 1 -> {
                 label = "초기 참고 단계"
-                explanation = "아직 응답 범위가 제한적입니다. 현재 결과는 잠정적인 자기이해 자료로 보는 것이 적절합니다."
+                explanation = "응답이 완료되었더라도 차원별 반복 관찰 문항이 아직 적습니다. 현재 결과는 잠정적인 자기이해 자료로 보는 것이 적절합니다."
             }
             medianObserved >= 3 && observedDimensions >= 12 -> {
                 label = "반복 문항 근거 확보"
