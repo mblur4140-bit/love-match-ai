@@ -1299,47 +1299,7 @@ private fun HomeScreen(
 
     Box(modifier.fillMaxSize()) {
         // The lobby is a continuous fantasy world, not a menu of cards.
-        FantasyStorybookBackdrop(Modifier.matchParentSize()) {
-            val w = size.width
-            val h = size.height
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF172C4A), Color(0xFF526E83), Color(0xFF9BAE91), Color(0xFF385B48))))
-            // Enchanted dusk atmosphere: soft moonlight, layered mist and scattered firefly stars.
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9B8).copy(alpha=.72f), Color(0xFFFFE9B8).copy(alpha=.12f), Color.Transparent)), w*.24f, Offset(w*.78f,h*.20f))
-            for (i in 0..24) {
-                val x=w*((i*37%97)/100f); val y=h*((i*19%83)/100f)
-                drawCircle(Color(0xFFFFF1C7).copy(alpha=if(i%3==0) .72f else .34f), if(i%4==0) 2.4f else 1.3f, Offset(x,y))
-            }
-            drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color(0xFFB8CBAA).copy(alpha=.12f),Color.Transparent)),Offset(0f,h*.38f),androidx.compose.ui.geometry.Size(w,h*.24f))
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE7B0).copy(alpha=.78f), Color.Transparent)), w*.20f, Offset(w*.78f,h*.24f))
-            val far = Path().apply {
-                moveTo(0f,h*.48f); cubicTo(w*.16f,h*.24f,w*.30f,h*.36f,w*.45f,h*.43f)
-                cubicTo(w*.63f,h*.20f,w*.78f,h*.31f,w,h*.43f); lineTo(w,h); lineTo(0f,h); close()
-            }
-            drawPath(far,Color(0xFF405C57))
-            val near = Path().apply {
-                moveTo(0f,h*.63f); cubicTo(w*.18f,h*.48f,w*.33f,h*.58f,w*.48f,h*.62f)
-                cubicTo(w*.67f,h*.48f,w*.83f,h*.55f,w,h*.61f); lineTo(w,h); lineTo(0f,h); close()
-            }
-            drawPath(near,Color(0xFF294A3C))
-            // Winding trail leading toward the portals.
-            val trail = Path().apply {
-                moveTo(w*.48f,h); cubicTo(w*.55f,h*.83f,w*.36f,h*.78f,w*.49f,h*.68f)
-                cubicTo(w*.63f,h*.59f,w*.53f,h*.54f,w*.64f,h*.46f)
-            }
-            drawPath(trail,Color(0xFFC8B58A).copy(alpha=.78f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.075f,cap=androidx.compose.ui.graphics.StrokeCap.Round))
-            // Forest silhouettes along both edges.
-            for (i in 0..5) {
-                val xL=w*(.04f+i*.075f); val xR=w*(.96f-i*.075f)
-                val y=h*(.57f+(i%2)*.045f)
-                drawCircle(Color(0xFF18382F),w*.065f,Offset(xL,y))
-                drawCircle(Color(0xFF1D4034),w*.058f,Offset(xR,y-.025f*h))
-            }
-            // Cave mouth and two magical gateways.
-            drawRoundRect(Color(0xFF17242B),Offset(w*.075f,h*.39f),androidx.compose.ui.geometry.Size(w*.25f,h*.20f),androidx.compose.ui.geometry.CornerRadius(w*.12f))
-            drawArc(Color(0xFF8CA4A0),180f,180f,false,Offset(w*.075f,h*.34f),androidx.compose.ui.geometry.Size(w*.25f,h*.20f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.018f))
-            drawCircle(Color(0xFFB7D8F4).copy(alpha=.22f),w*.12f,Offset(w*.78f,h*.49f))
-            drawCircle(Color(0xFFFFD2E6).copy(alpha=.20f),w*.12f,Offset(w*.50f,h*.38f))
-        }
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
 
         Column(Modifier.fillMaxSize().padding(horizontal=12.dp, vertical=10.dp)) {
             // MMORPG-style player HUD.
