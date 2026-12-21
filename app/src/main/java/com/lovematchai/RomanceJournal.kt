@@ -68,7 +68,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 Row(Modifier.fillMaxWidth()) {
                     TextButton(onClick=onBack) { Text("‹ 로맨스 가든",color=Color(0xFFFFE5C2),fontWeight=FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
-                    Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Color(0xFFFFD7E7),fontSize=9.sp,fontWeight=FontWeight.Black)
+                    Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Color(0xFFFFD7E7),fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE84B304F)),shape=RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
@@ -126,7 +126,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row {
                             Text(e.mood,color=Color(0xFF895A79),fontWeight=FontWeight.Bold,fontSize=10.sp)
-                            Spacer(Modifier.weight(1f));Text(e.date,color=Color(0xFF9A8798),fontSize=9.sp)
+                            Spacer(Modifier.weight(1f));Text(e.date,color=Color(0xFF9A8798),fontSize=10.sp)
                         }
                         Text(e.title,color=Color(0xFF493649),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
                         Text(e.body,color=Color(0xFF655565),fontSize=12.sp,lineHeight=18.sp)
