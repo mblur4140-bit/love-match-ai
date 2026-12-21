@@ -83,10 +83,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 
-internal val Rose = LoveUi.Rose
-internal val Ink = LoveUi.Ink
-internal val Lavender = LoveUi.Lavender
-private val Cream = LoveUi.Canvas
+internal val Rose get() = LoveUi.Rose
+internal val Ink get() = LoveUi.Ink
+internal val Lavender get() = LoveUi.Lavender
+private val Cream get() = LoveUi.Canvas
 
 internal val Context.profileDataStore by preferencesDataStore(name = "member_profile")
 internal val ProfileNameKey = stringPreferencesKey("display_name")
@@ -702,18 +702,18 @@ fun LoveMatchApp(initialTab: Int = 0) {
         LoveMatchTheme(selectedWorldTheme) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(
-                    Modifier.fillMaxWidth().background(Color.Transparent)
+                    Modifier.fillMaxWidth().background(LoveUi.Surface)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        Modifier.size(38.dp).background(Color(0xFF51436D), RoundedCornerShape(13.dp)),
+                        Modifier.size(38.dp).background(LoveUi.RoseDark, RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center
-                    ) { Text("✦", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
+                    ) { Text("✦", color = Color(0xFFE7C58C), fontSize = 23.sp) }
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("LOVE MATCH WORLD", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
-                        Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 9.sp, maxLines = 1)
+                        Text("LOVE MATCH WORLD", color = LoveUi.Ink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
+                        Text("별빛을 따라 나와 관계를 탐험해요", color = LoveUi.Muted, fontSize = 9.sp, maxLines = 1)
                     }
                     Row(Modifier.weight(.8f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
@@ -723,10 +723,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         WorldQuickIcon("🧑‍🚀", "캐릭터", selectedTab == 3, { playGameSound(); selectedTab = 3 })
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
-                        Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 17.sp)
+                        Text(if (gameSoundEnabled) "🔊" else "🔇", color = LoveUi.LavenderAccent, fontSize = 17.sp)
                     }
                     Box {
-                        TextButton(onClick = { showWorldMenu = true }) { Text("⋯", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
+                        TextButton(onClick = { showWorldMenu = true }) { Text("⋯", color = LoveUi.LavenderAccent, fontSize = 23.sp) }
                         DropdownMenu(expanded = showWorldMenu, onDismissRequest = { showWorldMenu = false }) {
                             DropdownMenuItem(text = { Text(appText("고객 지원")) }, onClick = { showWorldMenu = false; selectedTab = 4 })
                             if (premiumAvailable) DropdownMenuItem(text = { Text(appText("프리미엄 공간")) }, onClick = { showWorldMenu = false; selectedTab = 6 })
@@ -740,7 +740,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     containerColor = Cream,
                     bottomBar = {
                         Surface(
-                            color = Color(0xFF211B38),
+                            color = LoveUi.RoseDark,
                             tonalElevation = 8.dp,
                             shadowElevation = 12.dp
                         ) {
@@ -763,7 +763,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     Column(
                                         Modifier.width(62.dp)
                                             .clip(RoundedCornerShape(15.dp))
-                                            .background(if (selected) Color(0xFF51436D) else Color.Transparent)
+                                            .background(if (selected) LoveUi.Rose.copy(alpha = .30f) else Color.Transparent)
                                             .clickable { playGameSound(); selectedTab = tab }
                                             .padding(vertical = 5.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -772,16 +772,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         Box(
                                             Modifier.size(30.dp)
                                                 .background(
-                                                    if (selected) Color(0xFFFFD6A5) else Color(0xFF39304F),
+                                                    if (selected) LoveUi.LavenderAccent else LoveUi.Rose.copy(alpha = .55f),
                                                     RoundedCornerShape(11.dp)
                                                 ),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(symbol, color = if (selected) Color(0xFF302344) else Color(0xFFE5D9EE), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                            Text(symbol, color = if (selected) LoveUi.SecondaryText else Color(0xFFF4EBDD), fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Text(
                                             appText(label),
-                                            color = if (selected) Color(0xFFFFD6A5) else Color(0xFFC9BEDA),
+                                            color = if (selected) Color(0xFFF0D39C) else Color(0xFFE3E8DE),
                                             fontSize = 9.sp,
                                             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                             maxLines = 1
