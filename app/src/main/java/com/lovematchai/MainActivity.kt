@@ -1849,8 +1849,37 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                 Text(appText("QUEST CLEAR"), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                             }
                         }
-                        Text(appText("🌷  마음 탐험을 완료했어요!"), color = Color(0xFFFFD58A), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                        Text(appText("🌷  마음 탐험을 완료했어요!"), color = Color(0xFFFFD58A), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                         Text(appText("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다."), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp)
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFF4B3A60),
+                            shape = RoundedCornerShape(16.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x66FFD58A))
+                        ) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(appText("이번 탐험의 기록"), color = Color(0xFFFFE7B5), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(Modifier.weight(1f))
+                                    Text(appText("LEVEL ${depth + 1}"), color = Color(0xFFFFD58A), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(
+                                        "${report.answeredCount}개 답변 완료" to "✦",
+                                        "${report.dimensions.size}개 마음 영역" to "♡"
+                                    ).forEach { (label, symbol) ->
+                                        Surface(color = Color(0xFF604B75), shape = RoundedCornerShape(11.dp)) {
+                                            Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                Text(symbol, color = Color(0xFFFFD58A), fontSize = 12.sp)
+                                                Spacer(Modifier.width(5.dp))
+                                                Text(appText(label), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                            }
+                                        }
+                                    }
+                                }
+                                Text(appText("한 문항씩 쌓아 온 답변이 나만의 관계 이야기가 되었어요."), color = Color(0xFFE0D5E8), fontSize = 11.sp, lineHeight = 17.sp)
+                            }
+                        }
                         Text(appText("검사 결과는 당신을 규정하는 이름표가 아니라, 스스로를 이해하기 위한 작은 거울입니다."), color = Color(0xFFE0D5E8), fontSize = 12.sp, lineHeight = 19.sp)
                         OutlinedButton(onClick = {
                             answers.remove(questions.last().id)
