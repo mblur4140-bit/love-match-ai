@@ -3985,14 +3985,14 @@ private fun ReportInventoryScreen(
     val selected = reports.getOrNull(selectedIndex)
     Column(
         modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7))))
+            .background(if (WorldThemeState.selectedId == "theme1") Theme1Palette.Canvas else Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7))))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         Card(
             shape = RoundedCornerShape(23.dp),
-            border = BorderStroke(1.dp, Color(0xFFB99B70)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))
+            border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Border else Color(0xFFB99B70)),
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF302747))
         ) {
             Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -4002,7 +4002,7 @@ private fun ReportInventoryScreen(
                 ) { Text("🎒", fontSize = 32.sp) }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("ADVENTURER'S BAG", color = Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+                    Text("ADVENTURER'S BAG", color = if (WorldThemeState.selectedId == "theme1") Color.White.copy(alpha = .76f) else Color(0xFFFFD99C)), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
                     Text("추억의 기록 보관함", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text("검사로 발견한 나의 이야기를 수집하세요", color = Color(0xFFD8CEE5), fontSize = 11.sp)
                 }
@@ -4013,15 +4013,15 @@ private fun ReportInventoryScreen(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("✦  소중한 두루마리", color = Color(0xFFFFE8C8), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text("✦  소중한 두루마리", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFFFFE8C8)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
-            Text("터치하여 선택", color = Color(0xFFD8CEE5), fontSize = 10.sp)
+            Text("터치하여 선택", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.InkMuted else Color(0xFFD8CEE5)), fontSize = 10.sp)
         }
         if (reports.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F0E4))
+                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFFF8F0E4))
             ) {
                 Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center) {
@@ -4060,8 +4060,8 @@ private fun ReportInventoryScreen(
                                         selectedIndex = if (isSelected) -1 else index
                                     },
                                     shape = RoundedCornerShape(17.dp),
-                                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, frame),
-                                    colors = CardDefaults.cardColors(containerColor = if (isSelected) Color(0xFFFFEAC5) else Color(0xFFF5E9D7)),
+                                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Accent else frame),
+                                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") { if (isSelected) Theme1Palette.AccentSoft else Theme1Palette.Surface } else if (isSelected) Color(0xFFFFEAC5) else Color(0xFFF5E9D7)),
                                     elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 8.dp else 3.dp)
                                 ) {
                                     Column(Modifier.fillMaxSize().padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -4085,7 +4085,7 @@ private fun ReportInventoryScreen(
                                                 Text("✧", color = Color(0xFFFFF0C8), fontSize = 12.sp)
                                             }
                                         }
-                                        Text(item.first, color = Color(0xFF45364A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                                        Text(item.first, color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFF45364A)), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
                                             maxLines = 2, lineHeight = 13.sp)
                                     }
                                 }
@@ -4098,7 +4098,7 @@ private fun ReportInventoryScreen(
                 Card(
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, Color(0xFFD9B77E)),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF5E6))
+                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFFFFF5E6))
                 ) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -4117,7 +4117,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFD6B77F)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF453954))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF453954))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4160,7 +4160,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFD6B77F)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF302747))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4192,7 +4192,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFB9D9B2)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF35443F))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Primary else Color(0xFF35443F))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
