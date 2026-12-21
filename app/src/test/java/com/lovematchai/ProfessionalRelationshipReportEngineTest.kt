@@ -70,6 +70,11 @@ class ProfessionalRelationshipReportEngineTest {
             assertTrue(report.sections.all { it.evidence.contains("첫 번째 응답 경향") })
             assertTrue(report.weeklyPractice.isNotEmpty())
             assertTrue(report.limitations.contains("숨은 의도"))
+            assertTrue(report.firstPersonStrengths.isNotEmpty())
+            assertTrue(report.secondPersonStrengths.isNotEmpty())
+            assertTrue(report.firstPersonGrowthAreas.isNotEmpty())
+            assertTrue(report.secondPersonGrowthAreas.isNotEmpty())
+            assertTrue(report.mutualDynamics.isNotEmpty())
         }
     }
 
