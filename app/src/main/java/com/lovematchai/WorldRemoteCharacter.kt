@@ -77,7 +77,7 @@ internal fun WorldRemoteCharacter(
                 fontSize = 30.sp
             )
         }
-        Surface(color = Color(0xE62A3435), shape = RoundedCornerShape(7.dp)) {
+        Surface(color = visual.hudPanel, shape = RoundedCornerShape(7.dp)) {
             androidx.compose.foundation.layout.Row(
                 Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -85,7 +85,7 @@ internal fun WorldRemoteCharacter(
             ) {
                 Text(
                     player.nickname,
-                    color = Color.White,
+                    color = visual.title,
                     fontSize = 8.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
