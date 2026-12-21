@@ -874,7 +874,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 OutlinedButton(onClick={
                                     val stageKey="event_reply_"+storageId+"_"+selectedType+"_"+relationshipStage
                                     if(choice!=3 && !affinityPrefs.getBoolean(stageKey,false)) {
-                                        sessionAffinity+=1
+                                        sessionAffinity=loveTrainingNextAffinity(sessionAffinity,1)
                                         affinityPrefs.edit().putInt(affinityKey,sessionAffinity).putBoolean(stageKey,true).apply()
                                     }
                                     selectedEventReplyText=reply
@@ -917,7 +917,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             lastEncounterDate=todayKey
                             val scene=encounterScenes[(nextCount-1)%encounterScenes.size]
                             encounterMessage="${scene.first}\n${scene.second}"
-                            sessionAffinity+=1
+                            sessionAffinity=loveTrainingNextAffinity(sessionAffinity,1)
                             affinityPrefs.edit().putInt(encounterKey,nextCount).putString(encounterDateKey,todayKey).putInt(affinityKey,sessionAffinity).apply()
                         }
                     },enabled=!hasMetToday,modifier=Modifier.fillMaxWidth()) {
