@@ -77,6 +77,21 @@ class IntegratedPersonalityEngineTest {
 
 
     @Test
+    fun stablePatternRequiresConsistentEvidenceAcrossContexts() {
+        val report = IntegratedPersonalityEngine.analyze(
+            coreReport(),
+            listOf(
+                contextReport(RelationshipContext.ROMANTIC, mapOf("EI" to 2, "SN" to 2, "TF" to 2, "JP" to 2)),
+                contextReport(RelationshipContext.FAMILY, mapOf("EI" to 2, "SN" to 2, "TF" to 2, "JP" to 2))
+            )
+        )
+
+        assertTrue(report.stablePatterns.any { it.axisCode == "EI" })
+        assertTrue(report.stablePatterns.first { it.axisCode == "EI" }.scoreRange == 0)
+        assertTrue(report.stablePatterns.first { it.axisCode == "EI" }.evidenceSummary.contains("응답"))
+    }
+
+    @Test
     fun lowWithinContextConsistencyDoesNotBecomeCrossContextPersonalityClaim() {
         fun inconsistent(context: RelationshipContext): ContextNbtiProfile {
             val profile = contextReport(
