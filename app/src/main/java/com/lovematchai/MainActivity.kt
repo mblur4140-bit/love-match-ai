@@ -871,7 +871,7 @@ private fun HomeScreen(
     )
     fun movePlayer(dx: Float, dy: Float, direction: String) {
         val nextX = (playerX + dx).coerceIn(-105f, 105f)
-        val nextY = (playerY + dy).coerceIn(-105f, 35f)
+        val nextY = (playerY + dy).coerceIn(-120f, 145f)
         playerX = nextX
         playerY = nextY
         playerFacing = direction
@@ -879,10 +879,10 @@ private fun HomeScreen(
 
         // Approximate landmark coordinates in the walkable world-map area.
         val landmarks = listOf(
-            Triple("cave", -88f, -44f),
+            Triple("cave", -88f, 0f),
             Triple("romance", 0f, -88f),
-            Triple("lab", 88f, -44f),
-            Triple("treasure", 0f, 28f)
+            Triple("lab", 88f, 0f),
+            Triple("treasure", 0f, 112f)
         )
         val nearest = landmarks.minByOrNull { place ->
             val x = nextX - place.second
@@ -1019,7 +1019,7 @@ private fun HomeScreen(
                 WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
                 WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
                 // Player avatar is independently movable over the world scene.
-                Box(Modifier.align(Alignment.BottomCenter).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
+                Box(Modifier.align(Alignment.Center).offset(x=playerX.dp,y=playerY.dp),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(0.dp)) {
                         Text(playerFacing,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
                         Box(Modifier.size(48.dp).offset(y=if(playerMoving) walkBounce.dp else 0.dp)
