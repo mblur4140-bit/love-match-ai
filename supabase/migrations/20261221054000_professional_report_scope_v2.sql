@@ -4,6 +4,9 @@ alter table public.professional_report_unlocks
   rename column relationship_context to report_scope;
 
 alter table public.professional_report_unlocks
+  drop constraint if exists professional_report_unlocks_relationship_context_check;
+
+alter table public.professional_report_unlocks
   add constraint professional_report_unlocks_report_scope_check
   check (report_scope in ('core','romantic','friendship','workplace','family'));
 
