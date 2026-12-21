@@ -241,6 +241,19 @@ fun InnerMindPanel(
                     fontSize = 12.sp
                 )
             }
+            val exploredDomains = InnerMindAnalysisEngine.analyze(answers.toInnerMindAnswers(dynamicDomains)).sufficientlyExploredDomainCount
+            val displayedLevel = when {
+                exploredDomains >= 6 -> 3
+                exploredDomains >= 4 -> 2
+                exploredDomains >= 2 -> 1
+                else -> 0
+            }
+            Text(
+                "나를 아는 레벨 · 심층분석 LEVEL $displayedLevel/3  ·  충분히 살펴본 영역 $exploredDomains/6",
+                color = LoveUi.RoseAccent,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp
+            )
             if (loading) {
                 Text("이전 탐색 기록을 확인하고 있어요.", color = LoveUi.MutedStrong, fontSize = 13.sp)
             } else if (currentQuestions.isEmpty() && adaptiveCandidates.isEmpty()) {
