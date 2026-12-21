@@ -10,8 +10,9 @@ import java.net.URL
 /**
  * Network adapter for the server-authoritative world-lobby RPC contract.
  *
- * The matching SQL RPCs and Realtime authorization are intentionally not deployed yet.
- * Do not call this adapter from HomeScreen until the reviewed server migration exists.
+ * The matching SQL RPCs and Realtime authorization remain a reviewed draft and must
+ * be deployed before this adapter can connect successfully. HomeScreen retries safely
+ * and retains the existing visitor fallback while the server contract is unavailable.
  * The existing AuthGate remains responsible for refreshing the access token.
  */
 internal data class WorldLobbyAssignment(
