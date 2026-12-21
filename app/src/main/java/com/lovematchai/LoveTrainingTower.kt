@@ -253,6 +253,13 @@ internal fun LoveTrainingTowerExperienceScreen(
         if (!wasCompleted && thoughtful) {
             sessionAffinity += 2
             affinityPrefs.edit().putInt(affinityKey,sessionAffinity).apply()
+            // Save a meaningful training moment to the same illustrated memory album as dates.
+            val sceneDate=java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())
+            val sceneMemory="$sceneDate · 마음이 통하는 순간\n$selectedType 상대와의 대화 훈련: ${current.title}\n나의 선택: ${current.options[selectedAnswer]}\n${character.name}: 서로의 마음을 존중하며 한 걸음 가까워졌어요."
+            dateMemories=(dateMemories+sceneMemory).takeLast(20)
+            val savedScenes=org.json.JSONArray()
+            dateMemories.forEach { savedScenes.put(it) }
+            affinityPrefs.edit().putString(memoryKey,savedScenes.toString()).apply()
         }
         showFeedback=true
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
