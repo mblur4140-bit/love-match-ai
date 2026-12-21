@@ -31,16 +31,16 @@ internal data class NetworkConnection(
     val requesterType: String, val recipientType: String,
     val status: String, val iAmRequester: Boolean
 )
-private data class MemberIdSearchResult(val userId: String, val nickname: String, val publicId: String)
-private data class NetworkShare(
+internal data class MemberIdSearchResult(val userId: String, val nickname: String, val publicId: String)
+internal data class NetworkShare(
     val id: String, val nickname: String, val context: String,
     val summary: JSONObject, val status: String, val iAmOwner: Boolean
 )
-private data class NetworkGrowthEntry(
+internal data class NetworkGrowthEntry(
     val id: String, val title: String, val body: String,
     val context: String, val status: String, val iAmOwner: Boolean
 )
-private data class NetworkSnapshot(
+internal data class NetworkSnapshot(
     val id: String, val score: Int, val coverage: Int,
     val dimensions: JSONArray, val createdAt: String
 )
