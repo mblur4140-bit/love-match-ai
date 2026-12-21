@@ -1315,24 +1315,25 @@ private fun HomeScreen(
                     translationX = worldMapPanX
                     translationY = worldMapPanY
                 }) {
-                // Four destination hubs only: the world map is a gateway, not a directory of sub-areas.
-                Column(
-                    Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=10.dp, vertical=12.dp),
-                    verticalArrangement=Arrangement.spacedBy(26.dp),
-                    horizontalAlignment=Alignment.CenterHorizontally
-                ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
-                        WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier,Color(0xFFFFA9D0),special=true,compact=true) { selectedWorldPlace="romance" }
-                        WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier,Color(0xFFE6A5F5),compact=true) { selectedWorldPlace="training" }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly, verticalAlignment=Alignment.CenterVertically) {
-                        WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier,Color(0xFFFFD28D),compact=true) { selectedWorldPlace="treasure" }
-                        WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier,Color(0xFF9FC5F2),compact=true) { selectedWorldPlace="lab" }
-                    }
+                // Portrait-first world layout: four existing destinations frame the central player.
+                // Keep every portal's original destination and tap callback unchanged.
+                Box(Modifier.fillMaxSize()) {
+                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",
+                        Modifier.align(Alignment.CenterStart).offset(x=2.dp,y=(-104).dp),
+                        Color(0xFFFFA9D0),special=true,compact=true) { selectedWorldPlace="romance" }
+                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",
+                        Modifier.align(Alignment.CenterEnd).offset(x=(-2).dp,y=(-104).dp),
+                        Color(0xFFE6A5F5),compact=true) { selectedWorldPlace="training" }
+                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",
+                        Modifier.align(Alignment.CenterStart).offset(x=2.dp,y=104.dp),
+                        Color(0xFFFFD28D),compact=true) { selectedWorldPlace="treasure" }
+                    WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",
+                        Modifier.align(Alignment.CenterEnd).offset(x=(-2).dp,y=104.dp),
+                        Color(0xFF9FC5F2),compact=true) { selectedWorldPlace="lab" }
                 }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
-                        Modifier.align(Alignment.TopStart).padding(start=5.dp, top=5.dp),
+                        Modifier.align(Alignment.TopCenter).padding(top=5.dp),
                         horizontalArrangement=Arrangement.spacedBy(7.dp),
                         verticalAlignment=Alignment.Top
                     ) {
