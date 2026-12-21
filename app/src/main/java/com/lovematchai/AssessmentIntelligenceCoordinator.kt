@@ -18,12 +18,14 @@ object AssessmentIntelligenceCoordinator {
         maxFollowUpRounds: Int = 3,
         remainingQuestionBudget: Int = 6,
         minimumEvidenceSatisfied: Boolean = false,
-        maxQuestionsPerTurn: Int = 3
+        maxQuestionsPerTurn: Int = 3,
+        completedFollowUpGaps: Set<QuestionEvidenceGap> = emptySet()
     ): IntelligenceCycleDirective {
         val analysisDrivenPlan = IntegratedPersonalityEngine.planFollowUpQuestions(
             contextProfiles = contextProfiles,
             alreadyAskedIds = alreadyAskedQuestionIds,
-            maxQuestions = maxQuestionsPerTurn.coerceAtLeast(0)
+            maxQuestions = maxQuestionsPerTurn.coerceAtLeast(1),
+            completedFollowUpGaps = completedFollowUpGaps
         )
         return QuestionAnalysisOrchestrator.coordinate(
             IntelligenceCycleSnapshot(
