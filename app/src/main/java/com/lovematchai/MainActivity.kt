@@ -5905,6 +5905,72 @@ private fun WorldSettingsScreen(
     onBack: () -> Unit,
     onSignOut: () -> Unit
 ) {
+    if (WorldThemeState.selectedId == "theme1") {
+        Column(
+            modifier.fillMaxSize().background(Theme1Palette.Canvas).verticalScroll(rememberScrollState())
+                .padding(Theme1Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Theme1Spacing.md)
+        ) {
+            TextButton(onClick = onBack) {
+                Text("‹ 뒤로", color = Theme1Palette.Primary, fontWeight = FontWeight.Bold)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("PREFERENCES", color = Theme1Palette.Primary, fontSize = Theme1TypeScale.label,
+                    fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+                Text("설정", color = Theme1Palette.Ink, fontSize = Theme1TypeScale.headline, fontWeight = FontWeight.Bold)
+                Text("앱 환경과 계정 정보를 편리하게 관리하세요.", color = Theme1Palette.InkMuted,
+                    fontSize = Theme1TypeScale.supporting)
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(Theme1Corners.card),
+                colors = CardDefaults.cardColors(containerColor = Theme1Palette.Surface),
+                border = BorderStroke(1.dp, Theme1Palette.Border)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(Theme1Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("게임 효과음", color = Theme1Palette.Ink, fontWeight = FontWeight.Bold)
+                        Text("메뉴 이동과 게임 효과음 재생 여부", color = Theme1Palette.InkMuted,
+                            fontSize = Theme1TypeScale.supporting)
+                    }
+                    Switch(checked = soundEnabled, onCheckedChange = onSoundChange)
+                }
+            }
+            @Composable
+            fun Theme1SettingsAction(title: String, detail: String, symbol: String, action: () -> Unit) {
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = action),
+                    shape = RoundedCornerShape(Theme1Corners.card),
+                    colors = CardDefaults.cardColors(containerColor = Theme1Palette.Surface),
+                    border = BorderStroke(1.dp, Theme1Palette.Border)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(Theme1Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(42.dp).background(Theme1Palette.AccentSoft, RoundedCornerShape(14.dp)),
+                            contentAlignment = Alignment.Center) {
+                            Text(symbol, color = Theme1Palette.Primary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Column(Modifier.weight(1f).padding(start = Theme1Spacing.sm),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(title, color = Theme1Palette.Ink, fontWeight = FontWeight.Bold)
+                            Text(detail, color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.label)
+                        }
+                        Text("›", color = Theme1Palette.Primary, fontSize = 24.sp)
+                    }
+                }
+            }
+            Theme1SettingsAction("내 프로필", "닉네임과 캐릭터, 공개 설정 관리", "◎", onProfile)
+            Theme1SettingsAction("고객 지원", "문의와 도움말 확인", "?", onSupport)
+            if (showPremium) Theme1SettingsAction("프리미엄 공간", "추가 관계 도구 살펴보기", "✦", onPremium)
+            OutlinedButton(
+                onClick = onSignOut,
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = RoundedCornerShape(Theme1Corners.control),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Theme1Palette.Error)
+            ) { Text("로그아웃", fontWeight = FontWeight.Bold) }
+            Text("계정과 개인정보는 내 프로필 및 고객 지원에서 관리할 수 있어요.",
+                color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.label)
+        }
+    } else {
     Column(
         modifier.fillMaxSize().background(Color(0xFF202B38)).verticalScroll(rememberScrollState())
             .padding(18.dp),
@@ -5952,6 +6018,7 @@ private fun WorldSettingsScreen(
         }
         Text("계정과 개인정보는 내 프로필 및 고객 지원에서 관리할 수 있어요.",
             color = Color(0xFFBDB4C9), fontSize = 10.sp)
+    }
     }
 }
 
