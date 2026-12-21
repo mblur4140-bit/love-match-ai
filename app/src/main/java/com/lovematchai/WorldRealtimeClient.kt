@@ -44,7 +44,10 @@ internal class WorldLobbyRealtimeSession private constructor(
     private val localPlayerId: String,
     private val sessionId: String,
     private val connection: SupabaseConnection,
-    private val sessionScope: CoroutineScope
+    private val sessionScope: CoroutineScope,
+    initialX: Float,
+    initialY: Float,
+    initialFacing: String
 ) {
     private val reducer = WorldMovementReducer()
     private val remote = linkedMapOf<String, WorldRemotePlayer>()
@@ -52,9 +55,14 @@ internal class WorldLobbyRealtimeSession private constructor(
     val remotePlayers: StateFlow<List<WorldRemotePlayer>> = _remotePlayers.asStateFlow()
     private val jobs = mutableListOf<Job>()
     private var sequence = 0L
-    private var localX = 120f
-    private var localY = 140f
-    private var localFacing = "DOWN"
+    private var localX = initialX
+    private var localY = initialY
+    private var localFacing = when (initialFacing) {
+        "↑" -> "UP"
+        "←" -> "LEFT"
+        "→" -> "RIGHT"
+        else -> "DOWN"
+    }
     private val rateLimiter = WorldMovementRateLimiter()
     private val rosterLock = Any()
     private val sendLock = Any()
@@ -187,9 +195,6 @@ internal class WorldLobbyRealtimeSession private constructor(
         suspend fun connect(
             connection: SupabaseConnection,
             assignment: WorldLobbyAssignment,
-            nickname: String,
-            avatarGender: String,
-            avatarStyle: Int,
             x: Float,
             y: Float,
             facing: String
@@ -211,7 +216,9 @@ internal class WorldLobbyRealtimeSession private constructor(
                 presence { key = playerId }
             }
             val sessionScope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
-            val session = WorldLobbyRealtimeSession(client, channel, playerId, assignment.sessionId, connection, sessionScope)
+            val session = WorldLobbyRealtimeSession(
+                client, channel, playerId, assignment.sessionId, connection, sessionScope, x, y, facing
+            )
 
             session.jobs += sessionScope.launch {
                 channel.presenceChangeFlow().collect {
