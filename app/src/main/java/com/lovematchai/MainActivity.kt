@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import android.os.Bundle
+import org.json.JSONArray
 import android.os.SystemClock
 import android.content.Context
 import android.media.AudioManager
@@ -5128,6 +5129,73 @@ private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, d
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) { Text(detail, Modifier.padding(20.dp), lineHeight = 25.sp) }
         Text(appText("이 기능은 다음 개발 단계에서 실제 분석·매칭 시스템과 연결됩니다."), color = Color(0xFF526B59), fontSize = 13.sp)
         }
+    }
+    if (showFriendPicker) {
+        AlertDialog(
+            onDismissRequest = { showFriendPicker = false },
+            title = { Text("궁합을 볼 친구 선택") },
+            text = {
+                Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (compatibilityFriends.isEmpty()) {
+                        Text("아직 연결된 친구가 없습니다. 인연 탐색에서 친구 연결을 완료해 주세요.")
+                    } else {
+                        compatibilityFriends.forEach { friend ->
+                            Card(onClick = {
+                                selectedFriendConnectionId = friend.id
+                                selectedPairReportKind = ""
+                                showFriendPicker = false
+                                pairReportMessage = ""
+                            }, modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor =
+                                    if (selectedFriendConnectionId == friend.id) Color(0xFFFFEAF2) else Color(0xFFF7F3FC)),
+                                shape = RoundedCornerShape(15.dp)) {
+                                Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("🧑‍🚀", fontSize = 27.sp)
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(friend.nickname, color = Ink, fontWeight = FontWeight.Bold)
+                                        Text("친구 연결 완료", color = LoveUi.Muted, fontSize = 10.sp)
+                                    }
+                                    if (selectedFriendConnectionId == friend.id) Text("선택됨", color = Rose, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showFriendPicker = false }) { Text("닫기") } }
+        )
+    }
+    if (showPairReportPicker) {
+        AlertDialog(
+            onDismissRequest = { showPairReportPicker = false },
+            title = { Text("궁합 리포트 선택") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("${selectedFriend?.nickname ?: "친구"}와의 궁합을 어떤 깊이로 볼까요?")
+                    Card(onClick = {
+                        selectedPairReportKind = "normal"
+                        showPairReportPicker = false
+                    }, colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F1FA))) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp)) {
+                            Text("✦ 일반 리포트", color = Ink, fontWeight = FontWeight.Bold)
+                            Text("궁합 지수, 공통점, 차이점과 대화 주제를 간결하게 확인합니다.", color = LoveUi.MutedStrong, fontSize = 11.sp)
+                        }
+                    }
+                    Card(onClick = {
+                        selectedPairReportKind = "professional"
+                        showPairReportPicker = false
+                    }, colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F6))) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp)) {
+                            Text("✧ 전문 리포트", color = Ink, fontWeight = FontWeight.Bold)
+                            Text("응답 근거, 영역별 해석, 조율 전략과 실천 계획까지 자세히 확인합니다.", color = LoveUi.MutedStrong, fontSize = 11.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showPairReportPicker = false }) { Text("취소") } }
+        )
     }
 }
 
