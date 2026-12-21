@@ -217,6 +217,7 @@ class LoveTrainingPartnerGenderTest {
     }
 
     @Test fun partnerMoodCaptionsMatchCharacterReactions() {
+        assertEquals("기분이 좋아요",loveTrainingPartnerMoodCaption("happy"))
         assertEquals("마음이 따뜻해요",loveTrainingPartnerMoodCaption("warm"))
         assertEquals("조금 더 생각 중",loveTrainingPartnerMoodCaption("thinking"))
         assertEquals("편안하게 듣고 있어요",loveTrainingPartnerMoodCaption("gentle"))
