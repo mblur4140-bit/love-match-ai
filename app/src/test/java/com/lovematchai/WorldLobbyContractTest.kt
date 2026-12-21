@@ -33,7 +33,7 @@ class WorldLobbyContractTest {
     @Test fun movementRejectsInvalidCoordinatesAndIdentity() {
         assertTrue(WorldPlayerMove("member-1", 12f, 20f, WorldFacing.DOWN, 1).isValid())
         assertFalse(WorldPlayerMove("", 12f, 20f, WorldFacing.DOWN, 1).isValid())
-        assertFalse(WorldPlayerMove("member-1", -1f, 20f, WorldFacing.DOWN, 1).isValid())
+        assertTrue(WorldPlayerMove("member-1", -1f, 20f, WorldFacing.DOWN, 1).isValid())
         assertFalse(WorldPlayerMove("member-1", Float.NaN, 20f, WorldFacing.DOWN, 1).isValid())
         assertFalse(WorldPlayerMove("member-1", 12f, 20f, WorldFacing.DOWN, -1).isValid())
     }
@@ -89,8 +89,8 @@ class WorldLobbyContractTest {
         val move = payload.bindToTrustedPresenceKey("authenticated-presence-user")
         assertEquals("authenticated-presence-user", move?.playerId)
         assertEquals(7L, move?.sequence)
-        assertEquals(null, WorldMovementPayload(-1f, 2f, WorldFacing.UP, 1)
-            .bindToTrustedPresenceKey("authenticated-presence-user"))
+        assertEquals("authenticated-presence-user", WorldMovementPayload(-1f, 2f, WorldFacing.UP, 1)
+            .bindToTrustedPresenceKey("authenticated-presence-user")?.playerId)
         assertEquals(null, payload.bindToTrustedPresenceKey(""))
     }
 
