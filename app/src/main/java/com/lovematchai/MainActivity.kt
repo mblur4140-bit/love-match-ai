@@ -800,42 +800,26 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> if (WorldThemeState.selectedId == "celestial") {
-                                CelestialThemeHomeScreen(
-                                    modifier = Modifier.fillMaxSize(),
-                                    onStart = { playGameSound(); selectedTab = 1 },
-                                    onLove = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
-                                    onFriend = { selectedRelationshipContextName = RelationshipContext.FRIENDSHIP.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
-                                    onWork = { selectedRelationshipContextName = RelationshipContext.WORKPLACE.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
-                                    onFamily = { selectedRelationshipContextName = RelationshipContext.FAMILY.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
-                                    onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
-                                    onResults = { selectedTab = 11 }, onBenefits = { selectedTab = 6 },
-                                    onSettings = { selectedTab = 16 }, onNotices = { selectedTab = 5 }
-                                )
-                            } else if (WorldThemeState.selectedId == "starlight") {
-                                StarlightThemeHomeScreen(
-                                    modifier = Modifier.fillMaxSize(),
-                                    onStart = { playGameSound(); selectedTab = 1 },
-                                    onLove = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
-                                    onFriend = { selectedRelationshipContextName = RelationshipContext.FRIENDSHIP.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
-                                    onWork = { selectedRelationshipContextName = RelationshipContext.WORKPLACE.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
-                                    onFamily = { selectedRelationshipContextName = RelationshipContext.FAMILY.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 },
-                                    onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
-                                    onResults = { selectedTab = 11 }, onProfile = { selectedTab = 3 },
-                                    onSettings = { selectedTab = 16 }, onDiscover = { selectedTab = 13 }
-                                )
-                            } else if (WorldThemeState.selectedId == "pixel") {
-                                PixelAdventureHomeScreen(
-                                    modifier = Modifier.fillMaxSize(),
-                                    onStart = { playGameSound(); selectedTab = 1 },
-                                    onInventory = { selectedTab = 11 },
-                                    onOpenMail = { selectedTab = 10 },
-                                    onOpenNotice = { selectedTab = 5 },
-                                    onOpenSettings = { selectedTab = 16 },
-                                    onLoveTraining = { selectedTab = 18 },
-                                    onOpenRelationship = { context -> selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 }
-                                )
-                            } else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onOpenMail = { selectedTab = 10 }, onOpenNotice = { selectedTab = 5 }, onOpenSettings = { selectedTab = 16 }, onLoveTraining = { selectedTab = 18 }, onOpenRelationship = { context -> selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = 1; selectedTab = 2 }, coreReport = latestLoveReport)
+                            0 -> HomeScreen(
+                                Modifier.fillMaxSize(), connection,
+                                onStart = { playGameSound(); selectedTab = 1 },
+                                onFindPartner = { playGameSound(); selectedTab = 13 },
+                                onPremium = { selectedTab = 6 },
+                                showPremium = premiumAvailable,
+                                seekingRomantic = seekingRomantic,
+                                onGuessOther = { selectedTab = 12 },
+                                onInventory = { selectedTab = 11 },
+                                onOpenMail = { selectedTab = 10 },
+                                onOpenNotice = { selectedTab = 5 },
+                                onOpenSettings = { selectedTab = 16 },
+                                onLoveTraining = { selectedTab = 18 },
+                                onOpenRelationship = { context ->
+                                    selectedRelationshipContextName = context.name
+                                    selectedRelationshipNbtiLevel = 1
+                                    selectedTab = 2
+                                },
+                                coreReport = latestLoveReport
+                            )
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
