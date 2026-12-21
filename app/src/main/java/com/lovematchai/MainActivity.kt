@@ -2937,17 +2937,17 @@ private fun CompatibilityScreen(
                 Card(shape = RoundedCornerShape(if (WorldThemeState.selectedId == "theme1") Theme1Corners.feature else 24.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF30264D)),
                     border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Accent else Color(0xFFD8B5E8))) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("✦  ROMANCE CONSTELLATION", color = Color(0xFFFFDDA8), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
-                        Text("두 사람의 별자리 궁합", color = Color(0xFFFFF1F7), fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                        Text("✦  ROMANCE CONSTELLATION", color = if (WorldThemeState.selectedId == "theme1") Color.White.copy(alpha = .78f) else Color(0xFFFFDDA8), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                        Text("두 사람의 별자리 궁합", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFF514267)),
                                 shape = RoundedCornerShape(18.dp), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Outline) else null) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text("🧑‍🚀", fontSize = 31.sp)
-                                    Text("나의 프로필", color = Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("나의 프로필", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Text(if (selfReport == null) "LOVE DNA 미완료" else "검사 완료 · ${selfReport.completionPercent}%",
-                                        color = Color(0xFFE6D9F0), fontSize = 10.sp)
+                                        color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.InkMuted else Color(0xFFE6D9F0), fontSize = 10.sp)
                                 }
                             }
                             Card(Modifier.weight(1f).clickable { showFriendPicker = true },
