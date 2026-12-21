@@ -307,7 +307,6 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
-    var pendingVerificationEmail by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf("login") }
     var countryServiceLoaded by remember { mutableStateOf(false) }
     var countryServiceAvailable by remember { mutableStateOf(false) }
@@ -634,7 +633,6 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                         if (token.isNotBlank()) {
                                             storeSession(AuthSession(token, result.optString("refresh_token"), email))
                                         } else {
-                                            pendingVerificationEmail = email.trim()
                                             message = appText("가입 요청이 접수됐습니다. 이메일 받은편지함과 스팸함에서 인증 메일을 확인해 주세요. 메일이 없다면 아래에서 인증 메일을 다시 보낼 수 있습니다.")
                                             mode = "login"
                                         }
@@ -648,12 +646,10 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                 val detail = error.message ?: "요청 중 오류가 발생했습니다."
                                 if (mode == "login" && (detail.contains("Email not confirmed", ignoreCase = true) ||
                                     detail.contains("email_not_confirmed", ignoreCase = true))) {
-                                    pendingVerificationEmail = email.trim()
                                     message = appText("이메일 인증이 아직 완료되지 않았습니다. 인증 메일을 확인하거나 아래에서 다시 보내 주세요.")
                                 } else {
                                     if (mode == "signup" && (detail.contains("already registered", ignoreCase = true) ||
                                         detail.contains("already been registered", ignoreCase = true))) {
-                                        pendingVerificationEmail = email.trim()
                                     }
                                     message = appText(detail)
                                 }
@@ -679,7 +675,6 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         scope.launch {
                             try {
                                 SupabaseAuth.resendSignupConfirmation(baseUrl, anonKey, email)
-                                pendingVerificationEmail = email.trim()
                                 message = appText("인증 메일을 다시 요청했습니다. 받은편지함과 스팸함을 확인해 주세요.")
                             } catch (error: Exception) {
                                 message = appText(error.message ?: "인증 메일을 다시 보내지 못했습니다. 잠시 후 다시 시도해 주세요.")
