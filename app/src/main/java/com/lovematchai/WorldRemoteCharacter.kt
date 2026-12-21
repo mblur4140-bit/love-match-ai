@@ -63,14 +63,26 @@ internal fun WorldRemoteCharacter(
             )
         }
         Surface(color = Color(0xE62A3435), shape = RoundedCornerShape(7.dp)) {
-            Text(
-                player.nickname,
+            androidx.compose.foundation.layout.Row(
                 Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                color = Color.White,
-                fontSize = 8.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
-            )
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Lv.${player.level}",
+                    color = Color(0xFFFFD99C),
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Black,
+                    maxLines = 1
+                )
+                Text(
+                    player.nickname,
+                    color = Color.White,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
