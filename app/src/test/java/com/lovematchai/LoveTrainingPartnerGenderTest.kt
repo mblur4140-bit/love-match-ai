@@ -256,6 +256,18 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(true,thinkingChatSafe(gentle))
     }
 
+    @Test fun storyEpisodeUnlocksFollowAffinityMilestones() {
+        assertEquals(1,loveTrainingUnlockedEpisodeCount(0))
+        assertEquals(1,loveTrainingUnlockedEpisodeCount(1))
+        assertEquals(2,loveTrainingUnlockedEpisodeCount(2))
+        assertEquals(2,loveTrainingUnlockedEpisodeCount(5))
+        assertEquals(3,loveTrainingUnlockedEpisodeCount(6))
+        assertEquals(3,loveTrainingUnlockedEpisodeCount(9))
+        assertEquals(4,loveTrainingUnlockedEpisodeCount(10))
+        assertEquals(4,loveTrainingUnlockedEpisodeCount(100))
+        assertEquals(1,loveTrainingUnlockedEpisodeCount(-10))
+    }
+
     @Test fun loveTalkShowsAnExplicitSimulatedPartnerReplyAfterSending() {
         val reply=loveTrainingChatPracticeReply("하린")
         assertEquals(true,reply.startsWith("하린:"))
