@@ -29,6 +29,10 @@ class InnerMindEngineTest {
         )
         assertTrue(next.questions.none { it.id in first.questions.map { q -> q.id }.toSet() })
         assertEquals(3, next.questions.size)
+        assertEquals(
+            setOf(InnerMindDomain.LOVE_NEEDS, InnerMindDomain.PROTECTIVE_PATTERNS, InnerMindDomain.INNER_CONFLICT),
+            next.questions.map { it.domain }.toSet()
+        )
     }
 
     @Test
