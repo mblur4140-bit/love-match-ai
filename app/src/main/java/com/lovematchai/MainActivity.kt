@@ -1320,8 +1320,8 @@ private fun HomeScreen(
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     // Reserve the top strip for visitors and the bottom corners for controls.
                     // The upper pair sits beside the visitor lane; the lower pair stays above the joystick.
-                    val upperPortalOffset = -(maxHeight * .27f)
-                    val lowerPortalOffset = 0.dp
+                    val upperPortalOffset = -(maxHeight * .32f)
+                    val lowerPortalOffset = -(maxHeight * .03f)
                     WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",
                         Modifier.align(Alignment.CenterStart).offset(x=3.dp,y=upperPortalOffset),
                         Color(0xFFFFB6CF),special=true,compact=true) { selectedWorldPlace="romance" }
@@ -1631,7 +1631,7 @@ private fun WorldJoystick(
 
     Box(
         modifier = modifier
-            .size(116.dp)
+            .size(96.dp)
             .pointerInput(Unit) {
                 var movementJob: kotlinx.coroutines.Job? = null
                 var currentOffset = Offset.Zero
@@ -1775,7 +1775,7 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
         horizontalAlignment=Alignment.CenterHorizontally,
         verticalArrangement=Arrangement.spacedBy(3.dp)
     ) {
-        Box(Modifier.size(if(special) 78.dp else if(compact) 68.dp else 82.dp),contentAlignment=Alignment.Center) {
+        Box(Modifier.size(if(compact) 54.dp else if(special) 78.dp else 82.dp),contentAlignment=Alignment.Center) {
             // Layered stone arch, softly lit crystal core and a small brass crown detail.
             Box(Modifier.fillMaxSize(.98f)
                 .background(
@@ -1783,7 +1783,7 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
                     RoundedCornerShape(topStart=38.dp,topEnd=38.dp,bottomStart=16.dp,bottomEnd=16.dp)
                 )
                 .border(1.4.dp,tint.copy(alpha=aura),RoundedCornerShape(topStart=38.dp,topEnd=38.dp,bottomStart=16.dp,bottomEnd=16.dp)))
-            Box(Modifier.size(if(special) 60.dp else if(compact) 52.dp else 62.dp)
+            Box(Modifier.size(if(compact) 44.dp else if(special) 60.dp else 62.dp)
                 .background(
                     Brush.verticalGradient(listOf(Color(0xFF879B78),Color(0xFF526D50),Color(0xFF304B3D))),
                     RoundedCornerShape(topStart=31.dp,topEnd=31.dp,bottomStart=11.dp,bottomEnd=11.dp)
@@ -1798,7 +1798,7 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
                     ),
                     contentAlignment=Alignment.Center
                 ) {
-                    Text(symbol,fontSize=if(special) 33.sp else if(compact) 28.sp else 32.sp)
+                    Text(symbol,fontSize=if(compact) 25.sp else if(special) 33.sp else 32.sp)
                 }
             }
             Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-6).dp,y=5.dp),
@@ -1813,14 +1813,14 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
             shadowElevation=7.dp
         ) {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal=5.dp,vertical=5.dp),
+                Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=3.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,
                 verticalArrangement=Arrangement.spacedBy(1.dp)
             ) {
-                Text(title,color=Color(0xFFFFF1D2),fontSize=if(compact) 9.sp else 11.sp,
+                Text(title,color=Color(0xFFFFF1D2),fontSize=if(compact) 8.sp else 11.sp,
                     fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFDCE6D4),fontSize=if(compact) 8.sp else 10.sp,
-                    lineHeight=10.sp,textAlign=TextAlign.Center,maxLines=1)
+                Text(subtitle,color=Color(0xFFDCE6D4),fontSize=if(compact) 7.sp else 10.sp,
+                    lineHeight=9.sp,textAlign=TextAlign.Center,maxLines=1)
                 if (!compact) Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
             }
         }
