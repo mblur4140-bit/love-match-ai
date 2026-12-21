@@ -93,27 +93,27 @@ object AdaptiveQuestionEngine {
 
         if (item.hasContradictorySignals) {
             result += candidate(axis, QuestionEvidenceGap.POSSIBLE_CONTRADICTION, 100,
-                "어떤 상황에서는 $title에 대해 한쪽 방식으로 행동하고, 다른 상황에서는 다르게 행동한다고 느끼나요? 최근 실제 사례 두 가지를 비교해 주세요.",
+                "어떤 상황에서는 ${title}에 대해 한쪽 방식으로 행동하고, 다른 상황에서는 다르게 행동한다고 느끼나요? 최근 실제 사례 두 가지를 비교해 주세요.",
                 "서로 다른 응답을 오류로 취급하지 않고 상황 차이인지 확인합니다.")
         }
         if (item.consistencyPercent < 65 && item.answeredCount >= 4) {
             result += candidate(axis, QuestionEvidenceGap.LOW_CONSISTENCY, 95,
-                "최근 $title와 관련해 평소와 다르게 행동했던 상황이 있었나요? 그때 주변 상황과 달라진 행동을 설명해 주세요.",
+                "최근 ${title}와 관련해 평소와 다르게 행동했던 상황이 있었나요? 그때 주변 상황과 달라진 행동을 설명해 주세요.",
                 "응답의 흔들림이 상황 영향인지 추가로 확인합니다.")
         }
         if (item.contextCount >= 2 && item.contextScoreRange >= 12) {
             result += candidate(axis, QuestionEvidenceGap.CROSS_CONTEXT_DIFFERENCE, 90,
-                "연애·가족·직장·우정 중 어떤 관계에서 $title가 가장 다르게 나타나나요? 상대와 역할, 기대 중 무엇이 달랐나요?",
+                "연애·가족·직장·우정 중 어떤 관계에서 ${title}가 가장 다르게 나타나나요? 상대와 역할, 기대 중 무엇이 달랐나요?",
                 "관계별 점수 차이를 구체적인 맥락과 연결합니다.")
         }
         if (item.answeredCount < 4) {
             result += candidate(axis, QuestionEvidenceGap.INSUFFICIENT_RESPONSES, 85,
-                "$title와 관련해 최근 반복해서 나타난 행동은 무엇인가요? 한 가지 구체적인 장면을 떠올려 설명해 주세요.",
+                "${title}와 관련해 최근 반복해서 나타난 행동은 무엇인가요? 한 가지 구체적인 장면을 떠올려 설명해 주세요.",
                 "판단에 필요한 최소한의 추가 사례를 확보합니다.")
         }
         if (!item.hasBehaviorExample) {
             result += candidate(axis, QuestionEvidenceGap.BEHAVIORAL_VALIDATION, 70,
-                "$title와 관련해 최근 실제로 선택하거나 행동했던 일을 하나 떠올려 주세요. 당시 무엇을 했고 결과는 어땠나요?",
+                "${title}와 관련해 최근 실제로 선택하거나 행동했던 일을 하나 떠올려 주세요. 당시 무엇을 했고 결과는 어땠나요?",
                 "추상적인 자기평가를 관찰 가능한 경험으로 보완합니다.")
         }
         if (!item.hasMeaningExploration && item.answeredCount >= 4) {
