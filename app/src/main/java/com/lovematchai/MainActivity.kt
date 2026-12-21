@@ -1334,6 +1334,7 @@ private fun RomanceGardenScreen(
     onStory: () -> Unit,
     onBack: () -> Unit
 ) {
+    val visual = WorldVisuals.palette
     val transition = rememberInfiniteTransition(label = "romance_garden_menu")
     val glow by transition.animateFloat(
         initialValue = 0.35f, targetValue = 0.9f,
@@ -1347,15 +1348,15 @@ private fun RomanceGardenScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("‹ 로비", color = Color(0xFFFFE5F0), fontWeight = FontWeight.Bold) }
+                TextButton(onClick = onBack) { Text("‹ 로비", color = visual.romanceText, fontWeight = FontWeight.Bold) }
                 Spacer(Modifier.weight(1f))
-                Text("SPECIAL WORLD", color = Color(0xFFFFC8DF), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+                Text("SPECIAL WORLD", color = visual.romanceMuted, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
             }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xE64B294B)),
-                border = BorderStroke(1.dp, Color(0xFFFFC1DC).copy(alpha = glow))
+                colors = CardDefaults.cardColors(containerColor = visual.romancePanel),
+                border = BorderStroke(1.dp, visual.romanceBorder.copy(alpha = glow))
             ) {
                 Box(Modifier.fillMaxWidth().padding(vertical = 23.dp, horizontal = 20.dp)) {
                     Column(
@@ -1363,45 +1364,45 @@ private fun RomanceGardenScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("✦  ROMANCE GARDEN  ✦", color = Color(0xFFFFD8E9), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Text("✦  ROMANCE GARDEN  ✦", color = visual.romanceText, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                         Box(
                             Modifier.size(116.dp)
-                                .background(Color(0xFFFFD6E8).copy(alpha = 0.10f + glow * 0.10f), RoundedCornerShape(60.dp))
-                                .border(1.dp, Color(0xFFFFC6E1).copy(alpha = glow), RoundedCornerShape(60.dp)),
+                                .background(visual.romanceBorder.copy(alpha = 0.10f + glow * 0.10f), RoundedCornerShape(60.dp))
+                                .border(1.dp, visual.romanceBorder.copy(alpha = glow), RoundedCornerShape(60.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text("🌹", fontSize = 58.sp)
                         }
-                        Text("로맨스 가든", color = Color(0xFFFFF0F6), fontSize = 27.sp, fontWeight = FontWeight.Black)
-                        Text("사랑을 발견하고, 마음을 이해하고, 인연을 가꾸는 곳", color = Color(0xFFFFD9E9), fontSize = 12.sp)
-                        Text("YOUR LOVE STORY BEGINS HERE", color = Color(0xFFECC5D9), fontSize = 9.sp, letterSpacing = 1.2.sp)
+                        Text("로맨스 가든", color = visual.romanceText, fontSize = 27.sp, fontWeight = FontWeight.Black)
+                        Text("사랑을 발견하고, 마음을 이해하고, 인연을 가꾸는 곳", color = visual.romanceMuted, fontSize = 12.sp)
+                        Text("YOUR LOVE STORY BEGINS HERE", color = visual.romanceMuted, fontSize = 9.sp, letterSpacing = 1.2.sp)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("🌸  정원에서 시작하기", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text("🌸  정원에서 시작하기", color = visual.romanceText, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                Text("4개의 스테이지", color = Color(0xFFFFD5E5), fontSize = 10.sp)
+                Text("4개의 스테이지", color = visual.romanceMuted, fontSize = 10.sp)
             }
             RomanceGardenStage(
                 number = "01", symbol = "💗", title = "LOVE NBTI",
                 subtitle = "사랑할 때 드러나는 나의 모습 발견하기",
-                detail = "나의 연애 성향 알아보기", tint = Color(0xFFB95D8C), onClick = onLoveNbti
+                detail = "나의 연애 성향 알아보기", tint = visual.accent, onClick = onLoveNbti
             )
             RomanceGardenStage(
                 number = "02", symbol = "🔎", title = "인연 탐색",
                 subtitle = "상대의 마음과 성향을 조심스럽게 살펴보기",
-                detail = "상대 성향 탐색", tint = Color(0xFF9272B4), onClick = onDiscover
+                detail = "상대 성향 탐색", tint = visual.portalLab, onClick = onDiscover
             )
             RomanceGardenStage(
                 number = "03", symbol = "💞", title = "궁합의 별자리",
                 subtitle = "서로 다른 마음이 만나는 지점 알아보기",
-                detail = "연인 궁합 분석", tint = Color(0xFFC17B91), onClick = onCompatibility
+                detail = "연인 궁합 분석", tint = visual.portalRomance, onClick = onCompatibility
             )
             RomanceGardenStage(
                 number = "04", symbol = "📜", title = "연인 시나리오",
                 subtitle = "선택에 따라 이어지는 관계 이야기와 퀘스트",
-                detail = "이야기 시작하기", tint = Color(0xFF9B805D), onClick = onStory
+                detail = "이야기 시작하기", tint = visual.portalArchive, onClick = onStory
             )
             Text(
                 "서로를 점수로 판단하기보다, 마음을 이해하는 모험을 시작해 보세요.",
@@ -1422,11 +1423,12 @@ private fun RomanceGardenStage(
     tint: Color,
     onClick: () -> Unit
 ) {
+    val visual = WorldVisuals.palette
     Card(
         modifier = Modifier.fillMaxWidth().heightIn(min = 94.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)),
-        border = BorderStroke(1.dp, Color(0xFFFFD7E6)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, visual.romanceBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Row(
@@ -1441,8 +1443,8 @@ private fun RomanceGardenStage(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("STAGE $number", color = tint, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
-                Text(title, color = Color(0xFF493244), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                Text(subtitle, color = Color(0xFF796675), fontSize = 11.sp, lineHeight = 15.sp)
+                Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
                 Text(detail, color = tint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             Text("›", color = tint, fontSize = 28.sp, fontWeight = FontWeight.Bold)
