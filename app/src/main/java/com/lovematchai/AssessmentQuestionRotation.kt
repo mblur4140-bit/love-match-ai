@@ -8,7 +8,7 @@ import kotlin.random.Random
  * 24 distinct questions for each of the 16 relationship dimensions.
  */
 object AssessmentQuestionRotation {
-    const val ASSESSMENT_KEY = "love_dna"
+    const val ASSESSMENT_KEY = "core_dna_v2"
 
     private val additionalPrompts = mapOf(
         "emotion" to listOf(
@@ -301,34 +301,7 @@ object AssessmentQuestionRotation {
         )
     )
 
-    val allQuestions: List<LoveQuestion> by lazy {
-        val existing = LoveDnaEngine.questionsForDepth(2)
-        val extras = LoveDnaEngine.dimensions.flatMap { dimension ->
-            val base = LoveDnaEngine.coreQuestions.first { it.dimensionId == dimension.id }
-            additionalPrompts.getValue(dimension.id).mapIndexed { index, prompt ->
-                LoveQuestion(
-                    id = "rotation_${dimension.id}_${index + 1}",
-                    dimensionId = dimension.id,
-                    prompt = prompt,
-                    context = "이번에는 구체적인 경험을 떠올려 보세요. 정답은 없으며 실제 나와 가까운 응답을 골라주세요.",
-                    leftChoice = base.leftChoice,
-                    rightChoice = base.rightChoice,
-                    facetIndex = index % 8
-                )
-            }
-        }
-        (existing + extras).also { questions ->
-            check(questions.map { it.id }.distinct().size == questions.size) {
-                "Assessment question IDs must be unique."
-            }
-            check(questions.size == 384) {
-                "Expected 384 questions, found ${questions.size}."
-            }
-            check(LoveDnaEngine.dimensions.all { dimension ->
-                questions.count { it.dimensionId == dimension.id } == 24
-            }) { "Every dimension must contain exactly 24 questions." }
-        }
-    }
+    val allQuestions: List<LoveQuestion> by lazy { CoreDnaQuestionBank.allQuestions }
 
     fun select(depth: Int, seenQuestionIds: Set<String>, random: Random = Random.Default): List<LoveQuestion> {
         val perDimension = when (depth) {
