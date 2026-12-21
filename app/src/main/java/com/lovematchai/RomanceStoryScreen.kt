@@ -126,6 +126,7 @@ internal fun RomanceStoryScreen(
     var story by remember { mutableStateOf(RomanceStoryState()) }
     var latestReply by remember { mutableStateOf("먼저 친구가 직접 공유하고 수락한 검사결과를 선택해 주세요.") }
     var evidenceNote by remember { mutableStateOf("") }
+    var messageDraft by rememberSaveable { mutableStateOf("") }
     var showEnding by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(connection.accessToken) {
@@ -273,6 +274,16 @@ internal fun RomanceStoryScreen(
                     }
                 }
                 item {
+                    val episode = RomanceStoryEngine.episode(story)
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xE8F4E5D7)), shape = RoundedCornerShape(17.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("EPISODE · ${episode.title}", color = Color(0xFF754E55), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                            Text(episode.scene, color = Color(0xFF493244), fontSize = 13.sp, lineHeight = 19.sp)
+                            Text(episode.prompt, color = Color(0xFF8D6475), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                item {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFDF7FA)), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(character!!.displayName, color = Color(0xFF493244), fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -281,7 +292,34 @@ internal fun RomanceStoryScreen(
                         }
                     }
                 }
-                item { Text("② 어떻게 반응할까요?", color = Color(0xFFFFF0D2), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
+                item {
+                    OutlinedTextField(
+                        value = messageDraft,
+                        onValueChange = { messageDraft = it.take(240) },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("하고 싶은 말을 직접 입력해 보세요.") },
+                        label = { Text("나의 대화") },
+                        minLines = 2,
+                        maxLines = 4,
+                        enabled = !showEnding
+                    )
+                    Button(
+                        onClick = {
+                            val message = messageDraft.trim()
+                            if (message.isNotEmpty()) {
+                                val turn = RomanceStoryEngine.respondToText(character!!, story, message)
+                                story = turn.state
+                                scope.launch { runCatching { saveRomanceStory(context, character!!.sourceMemberId, turn.state) } }
+                                latestReply = turn.reply
+                                evidenceNote = turn.explanation + " · 입력 문장을 규칙으로 분류해 반응했어요."
+                                messageDraft = ""
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = messageDraft.isNotBlank() && !showEnding
+                    ) { Text("대화 보내기") }
+                }
+                item { Text("③ 빠른 선택 대화", color = Color(0xFFFFF0D2), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
                 items(actions) { option ->
                     Surface(
                         Modifier.fillMaxWidth().clickable(enabled = !showEnding) {
