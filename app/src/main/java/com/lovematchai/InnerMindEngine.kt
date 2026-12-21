@@ -151,6 +151,7 @@ object InnerMindQuestionEngine {
     ): InnerMindQuestionPlan {
         require(maxQuestions > 0)
         val selected = report.domains
+            .filter { it.needsConcreteExample || it.answerCount == 0 }
             .sortedWith(compareBy<InnerMindDomainEvidence> { if (it.needsConcreteExample) 0 else 1 }.thenBy { it.substantiveAnswerCount })
             .mapNotNull { evidence ->
                 questions.firstOrNull { it.domain == evidence.domain && it.id !in alreadyAskedIds }
