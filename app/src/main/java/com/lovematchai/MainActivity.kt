@@ -4508,7 +4508,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     Text("인연찾기 프로필 노출 허용", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Text(
                         if (profileDiscoveryAllowed)
-                            "허용하면 인연찾기에 내 프로필 카드가 표시될 수 있어요. 친구 요청은 내가 수락해야 연결됩니다."
+                            "허용하면 인연찾기에 내 프로필 카드가 표시될 수 있어요. 친구 연결과 연인 매칭은 별도이며, 연인 매칭은 양쪽이 각각 동의해야 확정됩니다."
                         else
                             "현재 인연찾기에서 비노출 상태입니다. 켜거나 끄는 설정은 서버에 저장해야 적용됩니다.",
                         fontSize = 11.sp, color = LoveUi.MutedSoft
