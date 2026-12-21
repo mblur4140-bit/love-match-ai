@@ -60,6 +60,9 @@ internal fun loveTrainingGrowthSnapshot(points:Int):LoveTrainingGrowthSnapshot {
     )
 }
 
+internal fun loveTrainingGrowthScore(thoughtful:Boolean, unsure:Boolean):Boolean =
+    thoughtful && !unsure
+
 internal fun loveTrainingGrowthTip(attributeKey:String):String = when(attributeKey) {
     "empathy" -> "상대의 말을 먼저 요약하고, 어떤 감정인지 확인한 뒤 조언을 건네 보세요."
     "boundaries" -> "상대의 선택권과 나의 한계를 함께 말하고, 서로 동의할 수 있는 범위를 정해 보세요."
@@ -396,7 +399,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             realm="romantic",
             attribute=current.attribute,
             bonus=thoughtful,
-            score=!unsure,
+            score=loveTrainingGrowthScore(thoughtful,unsure),
             selectedAnswer=selectedAnswer,
             healthDamage=0,
             affinityGain=if(thoughtful) 2 else 0
@@ -942,7 +945,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text("다음 단계까지 ${skill.pointsToNextLevel}점",color=Color(0xFFD9CDE2),fontSize=9.sp)
                     }
                 }
-                Text("성장 점수는 각 상황을 처음 완료할 때 쌓여요. '잘 모르겠어요'를 선택해도 훈련은 기록되지만 성향·역량 점수에는 반영하지 않아요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=15.sp)
+                Text("역량 점수는 성찰에 도움이 되는 선택을 했을 때 처음 완료 시 쌓여요. 다른 선택도 XP와 학습 기록은 남지만, '잘 모르겠어요'는 역량 점수에서 제외해요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=15.sp)
                 Text("공감·경계 존중·신뢰·통찰·패턴 이해·근거 판단은 실제 성격을 판정하는 점수가 아니라 연습 기록이에요.",color=Color(0xFFD8C9DF),fontSize=9.sp,lineHeight=14.sp)
             } else if(quest==null) {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),shape=RoundedCornerShape(18.dp)) {
