@@ -15,11 +15,12 @@ Branch: `feat/world-realtime-sync`
 
 - `WorldLobbyContract.kt`: 30-seat constants, movement bounds, 10 Hz rate limiter, packet reducer and validation.
 - `WorldLobbyApi.kt`: authenticated REST RPC adapter for allocate, heartbeat and release. It never accepts a client-supplied user ID.
-- `WorldRealtimeClient.kt`: private channel client, Presence occupancy, Broadcast state/movement/leave events, stale snapshot cleanup and sender identity validation.
+- `WorldRealtimeClient.kt`: private channel client, Presence occupancy, Broadcast state/movement/ping/leave events, per-session sequence protection, stale snapshot cleanup and sender identity validation.
+- `world_lobby_profiles()` returns only nickname and avatar fields for current-lobby members who pass the existing `private.can_view_profile` block/visibility rules. Client-supplied nickname/avatar data is not accepted as authoritative.
 - `MainActivity.kt`: HomeScreen integration point, existing world scene remote-avatar rendering, local movement Broadcast and reconnect/lease lifecycle.
 - Remote users render with nickname, avatar gender/style, facing and synchronized map coordinates. Their level is omitted until a server-authoritative progression value exists.
 - Remote snapshots reject stale sequence numbers and malformed facing/avatar values. Remote state expires locally after 75 seconds without a packet.
-- The client uses a 100 ms movement rate limit (at most 10 updates/second).
+- The client uses a 100 ms movement rate limit (at most 10 updates/second). Each app session has a UUID so a restarted client can safely reset its sequence without being rejected as stale. A new member sends a ping and existing clients answer with their current position snapshot.
 - Presence uses a unique per-device session key. It is for online occupancy only; character identity comes from the authenticated Broadcast payload, checked against `auth.uid()` by the server policy.
 - Character position is not stored in Presence and is not persisted to the database.
 
