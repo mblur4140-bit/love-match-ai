@@ -205,6 +205,8 @@ internal fun LoveTrainingTowerExperienceScreen(
         else -> "thinking"
     }
     val partnerExpression = loveTrainingPartnerExpression(playerAppearance.avatarGender, partnerMood)
+    var episodeChoice by rememberSaveable(selectedType, sessionAffinity >= 10, sessionAffinity >= 6, sessionAffinity >= 2) { mutableStateOf<String?>(null) }
+    var episodeReply by rememberSaveable(selectedType, sessionAffinity >= 10, sessionAffinity >= 6, sessionAffinity >= 2) { mutableStateOf<String?>(null) }
     var showCharacterInitiatedEvent by rememberSaveable(selectedType) { mutableStateOf(false) }
     var selectedEventReply by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     var selectedEventReplyText by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
@@ -344,6 +346,53 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text("📚 관계 스토리 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Text(when {
+                        sessionAffinity >= 10 -> character.name+"와 함께 작은 약속을 정하는 장면이에요. 서로의 바람을 나누며 둘만의 속도를 찾아가요."
+                        sessionAffinity >= 6 -> character.name+"와 서로의 차이를 알아가는 장면이에요. 판단하기보다 이유를 물으며 이해의 폭을 넓혀요."
+                        sessionAffinity >= 2 -> character.name+"와 조금 더 가까워지는 장면이에요. 부담스럽지 않은 관심을 표현하고 반응을 존중해요."
+                        else -> character.name+"와 처음 인사를 나누는 장면이에요. 편안한 질문으로 서로를 알아가기 시작해요."
+                    },color=Color.White,fontSize=10.sp,lineHeight=16.sp)
+                    Text("이 장면에서 어떻게 이야기할까요?",color=Color(0xFFFFE7B7),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    val episodeChoices = when {
+                        sessionAffinity >= 10 -> listOf("서로 지킬 수 있는 작은 약속부터 정해봐요.","각자의 바람을 듣고 함께 계획해요.")
+                        sessionAffinity >= 6 -> listOf("다른 생각을 하게 된 이유를 먼저 물어볼게요.","제 생각도 차분히 설명하고 공통점을 찾아볼게요.")
+                        sessionAffinity >= 2 -> listOf("요즘 즐거웠던 일을 하나씩 나눠볼까요?","편한 주제로 천천히 이야기해도 좋아요.")
+                        else -> listOf("안녕하세요, 요즘 가장 좋아하는 일이 뭐예요?","반가워요. 편하게 서로 소개해 볼까요?")
+                    }
+                    episodeChoices.forEachIndexed { index, choice ->
+                        OutlinedButton(onClick={
+                            episodeChoice=choice
+                            episodeReply=when {
+                                sessionAffinity >= 10 && index==0 -> character.name+": 좋아요. 서로 부담 없이 지킬 수 있는 약속부터 함께 정해봐요."
+                                sessionAffinity >= 10 -> character.name+": 서로의 바람을 듣고 맞춰가는 과정이 소중하네요."
+                                sessionAffinity >= 6 && index==0 -> character.name+": 이유를 물어봐 줘서 고마워요. 제 생각도 이야기해 볼게요."
+                                sessionAffinity >= 6 -> character.name+": 차분하게 이야기해 주니 저도 편하게 마음을 나눌 수 있겠어요."
+                                sessionAffinity >= 2 && index==0 -> character.name+": 좋아요. 작은 즐거움을 나누며 서로를 알아가요."
+                                sessionAffinity >= 2 -> character.name+": 천천히 이야기해요. 편안한 대화가 가장 좋으니까요."
+                                index==0 -> character.name+": 요즘은 새로운 음악을 찾아 듣는 게 즐거움이에요. 당신은요?"
+                                else -> character.name+": 반가워요. 서두르지 말고 서로의 이야기를 나눠봐요."
+                            }
+                            val episodeMemoryKey="episode_memory_"+accessToken.hashCode()+"_"+selectedType+"_"+if(sessionAffinity>=10) "promise" else if(sessionAffinity>=6) "understanding" else if(sessionAffinity>=2) "spark" else "first_meet"
+                            if(!affinityPrefs.getBoolean(episodeMemoryKey,false)) {
+                                val date=java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())
+                                val memory=date+" · 관계 스토리\n"+unlockedEpisodes.last()+"\n나의 선택: "+choice+"\n"+(episodeReply.orEmpty())
+                                dateMemories=(dateMemories+memory).takeLast(20)
+                                val album=org.json.JSONArray()
+                                dateMemories.forEach { album.put(it) }
+                                affinityPrefs.edit().putString(memoryKey,album.toString()).putBoolean(episodeMemoryKey,true).apply()
+                            }
+                        },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
+                    }
+                    if(episodeReply!=null) {
+                        Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                Text("나의 선택 · "+episodeChoice.orEmpty(),color=Color(0xFFFFD995),fontSize=9.sp)
+                                Text(episodeReply.orEmpty(),color=Color.White,fontSize=10.sp,lineHeight=16.sp)
+                                Text("이야기의 순간을 추억 앨범에 기록했어요.",color=Color(0xFFBFE6D1),fontSize=9.sp)
+                            }
+                        }
+                    }
                     Text("💌 특별한 순간",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     if(showCharacterInitiatedEvent) {
                         Text(specialEventText,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
