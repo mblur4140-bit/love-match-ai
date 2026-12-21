@@ -100,6 +100,10 @@ internal class WorldRealtimeSession(
                     state.nickname.isBlank() || state.nickname.length > 20 ||
                     !WorldLobbyContract.isValidCoordinate(state.x) ||
                     !WorldLobbyContract.isValidCoordinate(state.y)) return@collect
+                val previous = states.value[state.playerId]
+                if (previous != null && state.sequence < previous.sequence) return@collect
+                if (state.facing !in setOf("UP", "DOWN", "LEFT", "RIGHT") ||
+                    state.avatarStyle !in 0..7) return@collect
                 states.value = states.value + (state.playerId to state)
                 lastSeenAt[state.playerId] = SystemClock.elapsedRealtime()
                 publishRemoteState()
