@@ -89,3 +89,31 @@ internal class WorldMovementRateLimiter(
         lastSentAtMillis = null
     }
 }
+
+
+/**
+ * Wire payload for Broadcast. It intentionally omits playerId: the receiver
+ * must obtain identity from the authenticated Presence key, never from payload.
+ */
+internal data class WorldMovementPayload(
+    val x: Float,
+    val y: Float,
+    val facing: WorldFacing,
+    val sequence: Long
+) {
+    fun isValid(): Boolean =
+        WorldLobbyContract.isValidCoordinate(x) &&
+            WorldLobbyContract.isValidCoordinate(y) &&
+            sequence >= 0L
+
+    fun bindToTrustedPresenceKey(presenceKey: String): WorldPlayerMove? {
+        if (presenceKey.isBlank() || !isValid()) return null
+        return WorldPlayerMove(
+            playerId = presenceKey,
+            x = x,
+            y = y,
+            facing = facing,
+            sequence = sequence
+        )
+    }
+}
