@@ -2769,6 +2769,12 @@ private fun CompatibilityScreen(
                 )
             }
             item {
+                InnerMindPanel(
+                    accessToken = accessToken,
+                    relationshipContext = relationshipContext
+                )
+            }
+            item {
                 Text(appText("LEVEL ${nbtiLevel + 1} 분석을 완료했어요."), color = Rose, fontWeight = FontWeight.Bold)
                 if (nbtiLevel < 2) {
                     Button(
