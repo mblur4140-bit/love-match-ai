@@ -1101,7 +1101,7 @@ private fun HomeScreen(
                 remotePlayers.forEach { remote ->
                     WorldRemoteCharacter(
                         player = remote,
-                        modifier = Modifier.align(Alignment.Center).offset(x = (remote.x - 120f).dp, y = (remote.y - 140f).dp)
+                        modifier = Modifier.align(Alignment.Center)
                     )
                 }
                 // Player avatar is independently movable over the world scene.
