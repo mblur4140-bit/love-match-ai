@@ -219,8 +219,10 @@ alter table private.character_xp_ledger enable row level security;
 
 /*
 No policies are created in this draft. With RLS enabled and no applicable
-policies, direct client access is denied. The future RPC implementation must
-use a narrow, reviewed access path and explicitly enforce auth.uid().
+policies, row access is denied even if a role has table privileges. The future
+RPC implementation must use a narrow, reviewed access path and explicitly
+enforce auth.uid(). Existing schema/table ACLs and default privileges must be
+inspected before implementation; this draft intentionally does not alter them.
 
 Do not add SECURITY DEFINER functions until:
 - auth.uid() is checked and null rejected;
@@ -250,6 +252,22 @@ Expected server validation:
 
 This file is not a migration. Do not run it against production.
 rollback;
+
+/*
+Read-only preflight queries for the implementation phase.
+Run manually in the approved test project; do not change global ACLs.
+*/
+-- select n.nspname, c.relname, c.relacl
+-- from pg_class c join pg_namespace n on n.oid = c.relnamespace
+-- where n.nspname = 'private' and c.relname like 'assessment_%';
+--
+-- select defaclrole::regrole, defaclnamespace::regnamespace,
+--        defaclobjtype, defaclacl
+-- from pg_default_acl
+-- where defaclnamespace = 'private'::regnamespace;
+--
+-- select has_schema_privilege('anon', 'private', 'USAGE') as anon_schema_usage,
+--        has_schema_privilege('authenticated', 'private', 'USAGE') as auth_schema_usage;
 
 /*
 After review, convert the approved DDL into a timestamped Supabase migration
