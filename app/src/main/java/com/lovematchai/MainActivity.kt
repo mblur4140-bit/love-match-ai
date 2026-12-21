@@ -1970,6 +1970,25 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                     IllustratedCharacter(false)
                                 }
                             }
+                            Surface(
+                                color = Color(0x66594B6A),
+                                shape = RoundedCornerShape(50.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x66FFE0B2))
+                            ) {
+                                Row(
+                                    Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
+                                    Text("✦", color = Color(0xFFFFDCA8), fontSize = 11.sp)
+                                    Text(
+                                        appText("응답 기반 자기이해 리포트 · ${report.dimensions.size}개 영역"),
+                                        color = Color(0xFFF4EAF5),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                             discoveryHighlights.forEachIndexed { index, highlight ->
                                 Surface(
                                     color = Color(0xFF59466B),
@@ -2626,6 +2645,25 @@ private fun CompatibilityScreen(
                                 }
                                 Text(self.type, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                                 Text(appText("확정된 성격 판정이 아닌, 현재 응답을 바탕으로 한 자기이해용 추정이에요."), color = Color(0xFFE3D8E9), fontSize = 11.sp, lineHeight = 17.sp)
+                            }
+                            Surface(
+                                color = Color(0x66594B6A),
+                                shape = RoundedCornerShape(50.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x66FFE0B2))
+                            ) {
+                                Row(
+                                    Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
+                                    Text("✦", color = Color(0xFFFFDCA8), fontSize = 11.sp)
+                                    Text(
+                                        appText("응답 기반 자기이해 리포트 · ${self.answeredCount}개 응답"),
+                                        color = Color(0xFFF4EAF5),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }
