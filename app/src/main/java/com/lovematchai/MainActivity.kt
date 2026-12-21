@@ -1151,7 +1151,7 @@ private fun HomeScreen(
                     launch { session.onlineCount.collect { worldOnlineCount = it } }
                     while (true) {
                         delay(30_000L)
-                        WorldLobbyApi.heartbeat(connection)
+                        if (!WorldLobbyApi.heartbeat(connection)) error("월드 접속 임대가 만료되었어요.")
                         session.announce(initial.copy(
                             x = playerX, y = playerY,
                             facing = when (playerFacing) { "↑" -> "UP"; "←" -> "LEFT"; "→" -> "RIGHT"; else -> "DOWN" },
@@ -1362,7 +1362,7 @@ private fun HomeScreen(
                         WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier,Color(0xFF9FC5F2),compact=true) { selectedWorldPlace="lab" }
                     }
                 }
-                if (remoteWorldPlayers.isEmpty() && worldMapVisitors.isNotEmpty()) {
+                if (worldRealtimeSession == null && worldMapVisitors.isNotEmpty()) {
                     Row(
                         Modifier.align(Alignment.TopStart).padding(start=5.dp, top=5.dp),
                         horizontalArrangement=Arrangement.spacedBy(7.dp),
