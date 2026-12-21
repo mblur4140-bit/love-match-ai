@@ -65,6 +65,54 @@ internal object CharacterQuestProgressStore {
     }
 }
 
+/**
+ * Counts only assessment stages that are actually complete. The same calculation
+ * is shared by the world map, character profile and Love Training HUD.
+ */
+internal fun completedCharacterAssessmentStages(
+    context:Context,
+    accessToken:String,
+    coreReport:LoveDnaReport? = null
+):Set<String> {
+    val earned=mutableSetOf<String>()
+    val core=coreReport
+    if(core!=null && core.answeredCount==core.totalCount && core.totalCount>0) {
+        val levels=when {
+            core.totalCount>=128 -> 3
+            core.totalCount>=48 -> 2
+            core.totalCount>=16 -> 1
+            else -> 0
+        }
+        (1..levels).forEach { earned += "core_$it" }
+    } else if(core==null) {
+        val saved=CoreDnaProgressStore.load(context,accessToken)
+        if(saved!=null && saved.showReport && saved.questionIds.isNotEmpty() &&
+            saved.questionIds.all { saved.answers[it]!=null }) {
+            val levels=when(saved.questionIds.size) {
+                in 128..Int.MAX_VALUE -> 3
+                in 48..127 -> 2
+                in 16..47 -> 1
+                else -> 0
+            }
+            (1..levels).forEach { earned += "core_$it" }
+        }
+    }
+    RelationshipContext.values().forEach { relationship ->
+        (0..2).forEach { levelIndex ->
+            val saved=RelationshipNbtiProgressStore.load(context,accessToken,relationship,levelIndex)
+            val fullyAnswered=saved!=null && saved.questionIds.isNotEmpty() &&
+                saved.questionIds.all { saved.answers[it]!=null }
+            val complete=when(levelIndex) {
+                0 -> saved!=null && (saved.completedLevel>=1 || (saved.showResult && fullyAnswered))
+                1 -> saved!=null && (saved.completedLevel>=2 || (saved.showResult && fullyAnswered))
+                else -> saved!=null && saved.showResult && fullyAnswered
+            }
+            if(complete) earned += "${relationship.name.lowercase()}_${levelIndex+1}"
+        }
+    }
+    return earned
+}
+
 internal data class RelationshipQuest(val id:String,val realm:String,val label:String,val title:String,val scene:String,val options:List<String>,val wisdom:String,val attribute:String,val attributeLabel:String,val thoughtfulOption:Int,val unsureOption:Int=3,val choiceReflections:List<String> = emptyList(),val practicalSteps:List<String> = emptyList(),val learningFocus:String = "",val chapter:String = "마음의 관찰",val difficulty:Int = 1,val chapterOrder:Int = 1,val healthRiskOptions:Set<Int> = emptySet())
 internal object RelationshipQuestBook {
     val quests=listOf(
