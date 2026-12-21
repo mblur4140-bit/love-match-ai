@@ -103,8 +103,8 @@ internal object RelationshipNetworkApi {
                 runCatching {
                     val rows = JSONArray(rpc(c, "get_visible_member_growth_badge", JSONObject().put("p_member_id", peer.peerId)))
                     val row = rows.optJSONObject(0) ?: return@runCatching null
-                    if (row.optString("romance_badge_name").isBlank() &&
-                        row.optString("equipped_character_title").isBlank()) return@runCatching null
+                    // Every accepted connection can appear as a world-map character.
+                    // Badges and titles are optional decorations, not visibility requirements.
                     WorldMapVisitor(
                         peer.peerId, peer.nickname,
                         row.optString("romance_badge_icon"), row.optString("romance_badge_name"),
