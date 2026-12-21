@@ -849,13 +849,15 @@ private fun HomeScreen(
                 avatarGender = prefs[ProfileAvatarGenderKey] ?: "female",
                 avatarStyle = prefs[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0,
                 photoUri = prefs[ProfilePhotoUriKey],
-                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty(),
-                outfit = prefs[EquippedOutfitKey].orEmpty(),
-                hairstyle = prefs[EquippedHairKey].orEmpty(),
-                hat = prefs[EquippedHatKey].orEmpty(),
-                accessory = prefs[EquippedAccessoryKey].orEmpty(),
-                wings = prefs[EquippedWingsKey].orEmpty(),
-                aura = prefs[EquippedAuraKey].orEmpty()
+                equippedAppearance = prefs[EquippedAppearanceKey].orEmpty()
+            equippedSlots = mapOf(
+                "outfit" to prefs[EquippedOutfitKey].orEmpty(),
+                "hair" to prefs[EquippedHairKey].orEmpty(),
+                "hat" to prefs[EquippedHatKey].orEmpty(),
+                "accessory" to prefs[EquippedAccessoryKey].orEmpty(),
+                "wings" to prefs[EquippedWingsKey].orEmpty(),
+                "aura" to prefs[EquippedAuraKey].orEmpty()
+            )
             )
         }
     }
@@ -2585,7 +2587,8 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var characterPhotoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var claimedCharacterTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var equippedCharacterTitle by remember { mutableStateOf("") }
-    var equippedAppearance by remember { mutableStateOf("") }\n    var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var equippedAppearance by remember { mutableStateOf("") }
+    var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showTitlePicker by remember { mutableStateOf(false) }
     var showAppearancePicker by remember { mutableStateOf(false) }
@@ -2598,13 +2601,15 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         equippedCharacterTitle = titleKeys?.let { saved[it.second] }.orEmpty()
         claimedAppearances = saved[ClaimedAppearanceKey].orEmpty()
             .split("|").filter { it.isNotBlank() }.toSet()
-        equippedAppearance = saved[EquippedAppearanceKey].orEmpty()\n        equippedSlots = mapOf(\n            "outfit" to saved[EquippedOutfitKey].orEmpty(), "hair" to saved[EquippedHairKey].orEmpty(),\n            "hat" to saved[EquippedHatKey].orEmpty(), "accessory" to saved[EquippedAccessoryKey].orEmpty(),\n            "wings" to saved[EquippedWingsKey].orEmpty(), "aura" to saved[EquippedAuraKey].orEmpty()\n        ),
-                outfit = saved[EquippedOutfitKey].orEmpty(),
-                hairstyle = saved[EquippedHairKey].orEmpty(),
-                hat = saved[EquippedHatKey].orEmpty(),
-                accessory = saved[EquippedAccessoryKey].orEmpty(),
-                wings = saved[EquippedWingsKey].orEmpty(),
-                aura = saved[EquippedAuraKey].orEmpty()
+        equippedAppearance = saved[EquippedAppearanceKey].orEmpty()
+        equippedSlots = mapOf(
+            "outfit" to saved[EquippedOutfitKey].orEmpty(),
+            "hair" to saved[EquippedHairKey].orEmpty(),
+            "hat" to saved[EquippedHatKey].orEmpty(),
+            "accessory" to saved[EquippedAccessoryKey].orEmpty(),
+            "wings" to saved[EquippedWingsKey].orEmpty(),
+            "aura" to saved[EquippedAuraKey].orEmpty()
+        )
     }
     LaunchedEffect(Unit) {
         val profile = context.profileDataStore.data.first()
@@ -3194,13 +3199,15 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         avatarGender = saved[ProfileAvatarGenderKey] ?: "female"
         avatarStyle = saved[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
         photoUri = saved[ProfilePhotoUriKey]
-        equippedAppearance = saved[EquippedAppearanceKey].orEmpty(),
-                outfit = saved[EquippedOutfitKey].orEmpty(),
-                hairstyle = saved[EquippedHairKey].orEmpty(),
-                hat = saved[EquippedHatKey].orEmpty(),
-                accessory = saved[EquippedAccessoryKey].orEmpty(),
-                wings = saved[EquippedWingsKey].orEmpty(),
-                aura = saved[EquippedAuraKey].orEmpty()
+        equippedAppearance = saved[EquippedAppearanceKey].orEmpty()
+        equippedSlots = mapOf(
+            "outfit" to saved[EquippedOutfitKey].orEmpty(),
+            "hair" to saved[EquippedHairKey].orEmpty(),
+            "hat" to saved[EquippedHatKey].orEmpty(),
+            "accessory" to saved[EquippedAccessoryKey].orEmpty(),
+            "wings" to saved[EquippedWingsKey].orEmpty(),
+            "aura" to saved[EquippedAuraKey].orEmpty()
+        )
         selectedInterests = saved[ProfileInterestsKey]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
