@@ -210,7 +210,7 @@ fun AdaptiveFollowUpPanel(
                 Text(status, color = LoveUi.MutedStrong, fontSize = 12.sp)
             }
             if (askedIds.isNotEmpty()) {
-                Text("추가 질문 응답 ${askedIds.size}개 저장됨", color = LoveUi.MutedStrong, fontSize = 11.sp)
+                Text("추가 질문 응답 ${askedIds.size}개 저장됨", color = LoveUi.MutedStrong, fontSize = 12.sp)
             }
         }
     }
