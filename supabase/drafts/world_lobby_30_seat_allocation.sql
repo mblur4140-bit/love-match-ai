@@ -74,7 +74,7 @@ begin
     delete from private.world_lobby_members
     where lease_expires_at <= clock_timestamp();
 
-    -- Idempotent re-entry: keep the existing live assignment.
+    -- Re-entry keeps the existing lobby but rotates the lease token so an old device cannot release the new session.
     select m.lobby_id
       into v_lobby_id
       from private.world_lobby_members m
@@ -283,7 +283,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = pg_catalog, private, auth, public
+set search_path = pg_catalog, private, auth
 as $function$
 declare
     v_user_id uuid := auth.uid();
