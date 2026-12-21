@@ -1928,7 +1928,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             showReport = saved.showReport && validIds.isNotEmpty() && validIds.all { answers[it] != null }
             currentQuestionIndex = saved.currentQuestionIndex.coerceIn(0, (validIds.size - 1).coerceAtLeast(0))
         }
-        runCatching { CloudProfileApi.getMyLoveAssessmentLevel(connection) }
+        runCatching { CloudProfileApi.getMyCoreAssessmentLevel(connection) }
             .onSuccess { serverLevel -> completedDepth = maxOf(completedDepth, serverLevel - 1) }
         progressRestored = true
     }
@@ -2150,7 +2150,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             started = false
                             showReport = true
                             shareScope.launch {
-                                runCatching { CloudProfileApi.updateMyLoveAssessmentLevel(connection, depth + 1) }
+                                runCatching { CloudProfileApi.updateMyCoreAssessmentLevel(connection, depth + 1) }
                             }
                         }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text(appText("나의 이야기 만나기")) }
                     }
@@ -2725,6 +2725,9 @@ private fun CompatibilityScreen(
                 RelationshipNbtiProgressStore.saveCompletedLevel(
                     context, accessToken, relationshipContext, nbtiCompletedLevel
                 )
+                nbtiScope.launch {
+                    runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) }
+                }
                 showResult = true
             },
                 enabled = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size,
@@ -2777,6 +2780,7 @@ private fun CompatibilityScreen(
             }
             item {
                 InnerMindPanel(
+                    connection = connection,
                     accessToken = accessToken,
                     relationshipContext = relationshipContext,
                     nbtiProfile = ContextNbtiProfile(relationshipContext, nuance),
@@ -2792,6 +2796,9 @@ private fun CompatibilityScreen(
                             RelationshipNbtiProgressStore.saveCompletedLevel(
                                 context, accessToken, relationshipContext, nbtiCompletedLevel
                             )
+                            nbtiScope.launch {
+                                runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) }
+                            }
                             nbtiLevel += 1
                             showResult = false
                         },
@@ -3704,6 +3711,11 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var showTitlePicker by remember { mutableStateOf(false) }
     var showAppearancePicker by remember { mutableStateOf(false) }
     val totalCharacterTitleCount = (CharacterTitleRewards + CharacterLevelTitleRewards + CharacterAttributeTitleRewards.map { it.second to it.third }).map { it.second }.distinct().size
+    var selfKnowledgeLevels by remember(connection.accessToken) { mutableStateOf(SelfKnowledgeLevels()) }
+    LaunchedEffect(connection.accessToken) {
+        selfKnowledgeLevels = runCatching { CloudProfileApi.getMySelfKnowledgeLevels(connection) }
+            .getOrDefault(SelfKnowledgeLevels())
+    }
     LaunchedEffect(connection.accessToken) {
         val saved = context.profileDataStore.data.first()
         val titleKeys = characterTitleStorageKeys(connection.accessToken)
@@ -3760,6 +3772,38 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
         item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp) }
+        item {
+            val domains = listOf(
+                "CORE DNA" to selfKnowledgeLevels.core,
+                "LOVE DNA" to selfKnowledgeLevels.romantic,
+                "FRIEND DNA" to selfKnowledgeLevels.friend,
+                "WORK DNA" to selfKnowledgeLevels.work,
+                "FAMILY DNA" to selfKnowledgeLevels.family,
+                "심층분석" to selfKnowledgeLevels.innerMind
+            )
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)), border = BorderStroke(1.dp, Color(0xFFB99B70))) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("나를 아는 레벨", color = Color(0xFFFFD99C), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("6개 DNA 영역 · 각 3단계", color = Color(0xFFD8CFE5), fontSize = 10.sp)
+                        }
+                        Text("${selfKnowledgeLevels.total}/18", color = Color(0xFFFFE7B2), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                    LinearProgressIndicator(progress = { selfKnowledgeLevels.total / 18f }, modifier = Modifier.fillMaxWidth(), color = Color(0xFFFFD28D), trackColor = Color(0xFF574B68))
+                    domains.forEach { (label, level) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            repeat(3) { index ->
+                                Box(Modifier.padding(start = 4.dp).size(width = 23.dp, height = 7.dp).background(if (index < level) Color(0xFFFFD28D) else Color(0xFF5A5068), RoundedCornerShape(8.dp)))
+                            }
+                            Text(" ${level}/3", color = Color(0xFFD8CFE5), fontSize = 10.sp)
+                        }
+                    }
+                    Text("각 단계의 검사를 완료하면 레벨이 누적돼요.", color = Color(0xFFD8CFE5), fontSize = 10.sp)
+                }
+            }
+        }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
                 border = BorderStroke(1.dp, Color(0xFFB99B70))) {
