@@ -1150,7 +1150,7 @@ private fun HomeScreen(
                         }
                         if (sharedMemoryBadgeIcon.isNotBlank()) {
                             Surface(
-                                modifier=Modifier.align(Alignment.TopEnd).offset(x=5.dp,y=(-5).dp),
+                                modifier=Modifier.align(Alignment.CenterHorizontally).offset(x=5.dp,y=(-5).dp),
                                 color=Color(0xFF493B5D),shape=RoundedCornerShape(50),
                                 border=BorderStroke(1.dp,Color(0xFFFFD995)),shadowElevation=4.dp
                             ) {
