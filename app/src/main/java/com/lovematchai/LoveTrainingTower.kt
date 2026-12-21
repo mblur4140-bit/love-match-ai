@@ -62,7 +62,7 @@ internal fun migrateLoveTrainingStorageKeys(
     accessToken:String,
     stableAccountId:String
 ) {
-    val legacySuffix="_"+storageId+"_"
+    val legacySuffix="_"+accessToken.hashCode()+"_"
     val editor=prefs.edit()
     var changed=false
     prefs.all.keys.filter { it.contains(legacySuffix) }.forEach { oldKey ->
@@ -418,18 +418,18 @@ internal fun LoveTrainingTowerExperienceScreen(
     var chatDraftSent by rememberSaveable(selectedMode,selectedType,questionIndex) { mutableStateOf(false) }
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
     val storageId=remember(accessToken) { loveTrainingAccountStorageId(accessToken).also { migrateLoveTrainingStorageKeys(affinityPrefs,accessToken,it) } }
-    val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
+    val affinityKey="affinity_"+storageId+"_"+selectedType
     var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0).coerceIn(0,10)) }
     val character=loveTrainingCharacter(selectedType).copy(name=loveTrainingPartnerName(selectedType,playerAppearance.avatarGender))
-    val encounterKey="encounters_"+accessToken.hashCode()+"_"+selectedType
-    val encounterDateKey="last_encounter_"+accessToken.hashCode()+"_"+selectedType
+    val encounterKey="encounters_"+storageId+"_"+selectedType
+    val encounterDateKey="last_encounter_"+storageId+"_"+selectedType
     val todayKey=java.text.SimpleDateFormat("yyyyMMdd",java.util.Locale.US).format(java.util.Date())
     var encounterCount by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(encounterKey,0)) }
     var lastEncounterDate by remember(selectedType,accessToken) { mutableStateOf(affinityPrefs.getString(encounterDateKey,"").orEmpty()) }
     var encounterMessage by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     var selectedDatePlace by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     var dateStoryResult by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
-    val memoryKey="date_memories_"+accessToken.hashCode()+"_"+selectedType
+    val memoryKey="date_memories_"+storageId+"_"+selectedType
     var showAllMemories by rememberSaveable(selectedType) { mutableStateOf(false) }
     var dateMemories by remember(selectedType,accessToken) {
         mutableStateOf(runCatching {
@@ -831,13 +831,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 sessionAffinity>=2 -> "spark"
                                 else -> "first_meet"
                             }
-                            val episodeRewardKey="episode_reward_"+accessToken.hashCode()+"_"+selectedType+"_"+episodeStageId
+                            val episodeRewardKey="episode_reward_"+storageId+"_"+selectedType+"_"+episodeStageId
                             val firstClear=!affinityPrefs.getBoolean(episodeRewardKey,false)
                             if(firstClear) {
                                 sessionAffinity=loveTrainingNextAffinity(sessionAffinity,1)
                                 affinityPrefs.edit().putInt(affinityKey,sessionAffinity).putBoolean(episodeRewardKey,true).apply()
                             }
-                            val episodeMemoryKey="episode_memory_"+accessToken.hashCode()+"_"+selectedType+"_"+episodeStageId
+                            val episodeMemoryKey="episode_memory_"+storageId+"_"+selectedType+"_"+episodeStageId
                             if(!affinityPrefs.getBoolean(episodeMemoryKey,false)) {
                                 val date=java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())
                                 val stageTitle=when(episodeStageId) {
@@ -872,7 +872,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Text("어떻게 대화를 이어갈까요?",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                             listOf("저도 더 알아가고 싶어요. 편하게 이야기해요.","좋아요! 서로의 생각을 천천히 나눠봐요.","고마워요. 먼저 제 이야기도 들려드릴게요.","오늘은 천천히 답하고 싶어요.").forEachIndexed { choice,reply ->
                                 OutlinedButton(onClick={
-                                    val stageKey="event_reply_"+accessToken.hashCode()+"_"+selectedType+"_"+relationshipStage
+                                    val stageKey="event_reply_"+storageId+"_"+selectedType+"_"+relationshipStage
                                     if(choice!=3 && !affinityPrefs.getBoolean(stageKey,false)) {
                                         sessionAffinity+=1
                                         affinityPrefs.edit().putInt(affinityKey,sessionAffinity).putBoolean(stageKey,true).apply()
