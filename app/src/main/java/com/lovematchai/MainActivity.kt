@@ -2710,6 +2710,31 @@ private fun CompatibilityScreen(
                                         color = Rose,
                                         trackColor = Color(0xFFF5EAF0)
                                     )
+                                    val nuanceAxis = nuance.axes.getOrNull(index)
+                                    if (nuanceAxis != null) {
+                                        Surface(
+                                            color = Color(0xFFF8F5FC),
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Column(
+                                                Modifier.fillMaxWidth().padding(11.dp),
+                                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                                            ) {
+                                                Text(
+                                                    appText("응답에서 보인 패턴 · ${nuanceAxis.pattern}"),
+                                                    color = LoveUi.LavenderAccent,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    appText(nuanceAxis.explanation),
+                                                    color = LoveUi.MutedStrong,
+                                                    fontSize = 12.sp,
+                                                    lineHeight = 19.sp
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
