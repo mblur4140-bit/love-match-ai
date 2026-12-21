@@ -5646,3 +5646,88 @@ private fun WorldSettingsScreen(
             color = Color(0xFFBDB4C9), fontSize = 10.sp)
     }
 }
+
+
+@Composable
+private fun StarlightThemeHomeScreen(
+    modifier: Modifier = Modifier,
+    onStart: () -> Unit, onLove: () -> Unit, onFriend: () -> Unit,
+    onWork: () -> Unit, onFamily: () -> Unit, onCompatibility: () -> Unit,
+    onResults: () -> Unit, onProfile: () -> Unit, onSettings: () -> Unit, onDiscover: () -> Unit
+) {
+    val cards = listOf(
+        Triple("🌟", "나의 본질 · CORE DNA", "진짜 나를 알아가는 첫 번째 별") to onStart,
+        Triple("💗", "사랑 속의 나 · LOVE NBTI", "사랑할 때 드러나는 나의 모습") to onLove,
+        Triple("🤝", "우정 속의 나 · FRIEND NBTI", "친구와 함께하는 관계 탐험") to onFriend,
+        Triple("🏰", "일하는 나 · WORK NBTI", "일과 협업 속의 나") to onWork,
+        Triple("🌷", "가족 속의 나 · FAMILY NBTI", "가족 안에서 발견하는 나") to onFamily
+    )
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color(0xCC173B9B)),
+            border = BorderStroke(1.dp, Color(0xFFFFD98B))) {
+            Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("✦  LOVE MATCH AI", color = Color(0xFFFFE8B2), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onSettings) { Text("⚙", color = Color.White, fontSize = 20.sp) }
+                }
+                Text("별빛 아래,\n진짜 나를 만나는 곳", color = Color.White, fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+                Text("다양한 관계 속에서 나를 발견하고\n소중한 인연을 이해해 보세요.", color = Color(0xFFE4E9FF), fontSize = 13.sp, lineHeight = 20.sp)
+                Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD36E), contentColor = Color(0xFF593C75)),
+                    shape = RoundedCornerShape(22.dp)) { Text("지금 시작하기  ›", fontWeight = FontWeight.ExtraBold) }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("나를 알아가는 별의 길", color = Color(0xFF29264A), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.weight(1f))
+            Text("5개 관계 영역", color = Color(0xFF716B91), fontSize = 10.sp)
+        }
+        cards.forEachIndexed { index, entry ->
+            val card = entry.first
+            Card(modifier = Modifier.fillMaxWidth().clickable { entry.second() }, shape = RoundedCornerShape(21.dp),
+                colors = CardDefaults.cardColors(containerColor = if (index % 2 == 0) Color(0xF8FFFFFF) else Color(0xF8F5F0FF)),
+                border = BorderStroke(1.dp, Color(0xFFD9D0F5))) {
+                Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(48.dp).background(Color(0xFFEAE5FF), RoundedCornerShape(17.dp)), contentAlignment = Alignment.Center) {
+                        Text(card.first, fontSize = 25.sp)
+                    }
+                    Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(card.second, color = Color(0xFF332B59), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(card.third, color = Color(0xFF756C91), fontSize = 10.sp)
+                    }
+                    Text("›", color = Color(0xFF8661C5), fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            StarlightActionCard("💞", "궁합 분석", "두 사람의 마음", onCompatibility, Modifier.weight(1f))
+            StarlightActionCard("🗺️", "인연 탐색", "새로운 만남", onDiscover, Modifier.weight(1f))
+            StarlightActionCard("📖", "나의 결과", "검사 기록", onResults, Modifier.weight(1f))
+        }
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFDF7FF)),
+            border = BorderStroke(1.dp, Color(0xFFE5D4F4))) {
+            Row(Modifier.fillMaxWidth().clickable(onClick = onProfile).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("👑", fontSize = 26.sp)
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text("내 프로필", color = Color(0xFF332B59), fontWeight = FontWeight.ExtraBold)
+                    Text("나의 레벨과 성장 배지를 확인해요", color = Color(0xFF756C91), fontSize = 10.sp)
+                }
+                Text("›", color = Color(0xFF8661C5), fontSize = 23.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StarlightActionCard(icon: String, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(modifier.clickable(onClick = onClick), shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F5FF)),
+        border = BorderStroke(1.dp, Color(0xFFD9D0F5))) {
+        Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(icon, fontSize = 22.sp)
+            Text(title, color = Color(0xFF332B59), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+            Text(subtitle, color = Color(0xFF756C91), fontSize = 9.sp)
+        }
+    }
+}
