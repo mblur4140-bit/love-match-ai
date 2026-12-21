@@ -50,6 +50,26 @@ internal fun loveTrainingPartnerGender(playerGender: String): String =
 internal fun loveTrainingPartnerAvatar(playerGender: String): String =
     if (loveTrainingPartnerGender(playerGender) == "male") "👨🏻" else "👩🏻"
 
+internal fun loveTrainingPartnerName(type: String, playerGender: String): String {
+    val maleNames = mapOf(
+        "ENFP" to "하준", "ENFJ" to "서준", "ENTP" to "도윤", "ENTJ" to "시온",
+        "ESFP" to "민호", "ESFJ" to "지민", "ESTP" to "태오", "ESTJ" to "준호",
+        "INFP" to "도현", "INFJ" to "이안", "INTP" to "은우", "INTJ" to "현우",
+        "ISFP" to "지후", "ISFJ" to "수호", "ISTP" to "건우", "ISTJ" to "민재"
+    )
+    val femaleNames = mapOf(
+        "ENFP" to "하린", "ENFJ" to "서윤", "ENTP" to "다은", "ENTJ" to "시아",
+        "ESFP" to "유나", "ESFJ" to "지민", "ESTP" to "수빈", "ESTJ" to "예린",
+        "INFP" to "나린", "INFJ" to "이안", "INTP" to "은비", "INTJ" to "서현",
+        "ISFP" to "채원", "ISFJ" to "수아", "ISTP" to "지우", "ISTJ" to "수민"
+    )
+    return if (loveTrainingPartnerGender(playerGender) == "male") {
+        maleNames[type] ?: "민재"
+    } else {
+        femaleNames[type] ?: "수민"
+    }
+}
+
 private fun loveTrainingCharacter(type:String):LoveTrainingCharacter {
     val profile=when(type) {
         "ENFP" -> listOf("하린","반짝이는 아이디어 메이커","🌷","밝고 다정하게 이야기를 넓혀 가요.","새로운 경험을 함께하며 가까워져요.")
@@ -115,7 +135,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
     val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
     var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0)) }
-    val character=loveTrainingCharacter(selectedType)
+    val character=loveTrainingCharacter(selectedType).copy(name=loveTrainingPartnerName(selectedType,playerAppearance.avatarGender))
     val encounterKey="encounters_"+accessToken.hashCode()+"_"+selectedType
     val encounterDateKey="last_encounter_"+accessToken.hashCode()+"_"+selectedType
     val todayKey=java.text.SimpleDateFormat("yyyyMMdd",java.util.Locale.US).format(java.util.Date())
