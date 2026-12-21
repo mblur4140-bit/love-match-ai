@@ -224,6 +224,13 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("편안하게 듣고 있어요",loveTrainingPartnerMoodCaption("unknown"))
     }
 
+    @Test fun growthRoomHidesRomanceCompanionAndDatePanels() {
+        assertEquals(true,loveTrainingShowsCompanionPanels("talk"))
+        assertEquals(true,loveTrainingShowsCompanionPanels("chat"))
+        assertEquals(true,loveTrainingShowsCompanionPanels("story"))
+        assertEquals(false,loveTrainingShowsCompanionPanels("growth"))
+    }
+
     @Test fun feedbackReviewCopyMatchesEachTrainingRoom() {
         val talk=loveTrainingFeedbackReview("talk")
         val chat=loveTrainingFeedbackReview("chat")
