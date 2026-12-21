@@ -744,11 +744,12 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
                             14 -> FriendRequestsInboxScreen(connection, Modifier.fillMaxSize(), onPendingCountChanged = { pendingFriendRequestCount = it })
+                            15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onGuessOther = { selectedTab = 8 })
                             13 -> RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
                                 onLoveNbti = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
-                                onDiscover = { selectedTab = 8 },
+                                onDiscover = { selectedTab = 15 },
                                 onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
                                 onStory = { selectedTab = 12 },
                                 onBack = { selectedTab = 0 }
