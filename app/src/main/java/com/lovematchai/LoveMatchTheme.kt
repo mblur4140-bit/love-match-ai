@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 internal object WorldThemeState {
     var selectedId by mutableStateOf("forest")
         private set
-    fun update(id: String) { selectedId = id.takeIf { it in setOf("forest", "garden", "moon", "atelier", "afterglow", "pixel") } ?: "forest" }
+    fun update(id: String) { selectedId = id.takeIf { it in setOf("forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight") } ?: "forest" }
 }
 
 private data class WorldPalette(
@@ -55,6 +55,9 @@ private fun worldPalette(id: String) = when (id) {
     "pixel" -> WorldPalette(Color(0xFFFFB84D), Color(0xFFB96C2B), Color(0xFF493A5A),
         Color(0xFF62D8D0), Color(0xFF173F50), Color(0xFF11182F), Color(0xFF202A49),
         Color(0xFF2B3658), Color(0xFFF5F2E9), Color(0xFFB9C7DE), Color(0xFF56658A))
+    "starlight" -> WorldPalette(Color(0xFF315FD4), Color(0xFF183B9A), Color(0xFFE8EEFF),
+        Color(0xFFB66BEA), Color(0xFF603B8A), Color(0xFFF3F5FF), Color(0xFFFFFCFF),
+        Color(0xFFF0E9FF), Color(0xFF29264A), Color(0xFF716B91), Color(0xFFDAD6F0))
     else -> WorldPalette(Color(0xFF8A766B), Color(0xFF5C5149), Color(0xFFECEDE4),
         Color(0xFF718779), Color(0xFF40574B), Color(0xFFF7F5EE), Color(0xFFFFFEF9),
         Color(0xFFF0F0E7), Color(0xFF343A34), Color(0xFF6C746B), Color(0xFFE0E1D6))
