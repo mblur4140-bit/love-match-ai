@@ -2326,6 +2326,7 @@ private fun CompatibilityScreen(
     var nbtiPreparing by remember { mutableStateOf(false) }
     var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
+    var integratedPersonalityReport by remember { mutableStateOf<IntegratedPersonalityReport?>(null) }
     var progressLoadedFor by remember { mutableStateOf("") }
     val progressIdentity = "${connection.accessToken}:${relationshipContext.name}:${nbtiLevel}"
     val context = LocalContext.current
@@ -2388,6 +2389,59 @@ private fun CompatibilityScreen(
     }
     val contextInsight = remember(relationshipContext, nuance) {
         RelationshipContextInsightEngine.analyze(relationshipContext, nuance)
+    }
+    LaunchedEffect(showResult, relationshipContext, nbtiLevel, nbtiCompletedLevel, selectedNbtiQuestions, answers.toMap(), selfReport, accessToken) {
+        if (!showResult || selfReport == null) {
+            integratedPersonalityReport = null
+        } else {
+            val profiles = mutableListOf<ContextNbtiProfile>()
+            RelationshipContext.values().forEach { candidate ->
+                val storedCompleted = RelationshipNbtiProgressStore.loadCompletedLevel(context, accessToken, candidate)
+                val completedCount = if (candidate == relationshipContext) {
+                    maxOf(storedCompleted, nbtiCompletedLevel, nbtiLevel + 1).coerceIn(0, 3)
+                } else storedCompleted.coerceIn(0, 3)
+                val combinedQuestions = mutableListOf<MbtiQuestion>()
+                val combinedAnswers = mutableMapOf<String, Int>()
+                val poolById = RelationshipNbtiQuestionBank.questionsFor(candidate).associateBy { it.id }
+
+                for (level in 0 until completedCount) {
+                    if (candidate == relationshipContext && level == nbtiLevel) {
+                        if (selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(level) &&
+                            answers.size == selectedNbtiQuestions.size
+                        ) {
+                            combinedQuestions += selectedNbtiQuestions
+                            combinedAnswers.putAll(answers.toMap())
+                        }
+                    } else {
+                        val saved = RelationshipNbtiProgressStore.load(context, accessToken, candidate, level)
+                        if (saved?.showResult != true ||
+                            saved.questionIds.size != RelationshipNbtiQuestionBank.questionsForLevel(level) ||
+                            saved.answers.size != saved.questionIds.size
+                        ) continue
+                        val restored = saved.questionIds.mapNotNull { poolById[it] }
+                        if (restored.size == saved.questionIds.size &&
+                            restored.map { it.id }.distinct().size == restored.size &&
+                            saved.answers.keys.all { id -> restored.any { it.id == id } }
+                        ) {
+                            combinedQuestions += restored
+                            combinedAnswers.putAll(saved.answers)
+                        }
+                    }
+                }
+
+                val uniqueQuestions = combinedQuestions.distinctBy { it.id }
+                if (uniqueQuestions.isNotEmpty() &&
+                    uniqueQuestions.size == combinedQuestions.size &&
+                    combinedAnswers.size == uniqueQuestions.size
+                ) {
+                    profiles += ContextNbtiProfile(
+                        candidate,
+                        MbtiNuanceEngine.analyze(combinedAnswers, uniqueQuestions)
+                    )
+                }
+            }
+            integratedPersonalityReport = IntegratedPersonalityEngine.analyze(selfReport, profiles)
+        }
     }
     val partner = partnerType.trim().uppercase()
     val validPartner = partner.matches(Regex("[EI][SN][TF][JP]"))
@@ -2745,6 +2799,49 @@ private fun CompatibilityScreen(
                                 }
                                 LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
                             }
+                        }
+                    }
+                }
+            }
+            integratedPersonalityReport?.let { integrated ->
+                item {
+                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F5FC))) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text(appText("나의 통합 성향 지도"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                            Text(appText("CORE DNA를 기본 성향의 기준으로 두고, 완료한 관계별 NBTI에서 반복되거나 달라지는 반응을 살펴봅니다. 서로 다른 검사의 점수를 억지로 합산하지 않습니다."), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                            Text(appText("CORE DNA 근거 수준 · ${integrated.coreEvidence.label}"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(appText(integrated.coreEvidence.explanation), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                            if (integrated.coreAnchors.isNotEmpty()) {
+                                Text(appText("반복 응답으로 관찰된 핵심 단서"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                integrated.coreAnchors.forEach { anchor ->
+                                    Text(appText("• ${anchor.title}: ${anchor.tendency} · 관찰 문항 ${anchor.observedItemCount}개"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                }
+                            }
+                            Divider(color = LoveUi.SurfaceTint)
+                            Text(appText("관계에 따라 달라지는 성향"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text(appText("완료한 관계 검사 ${integrated.contextCount}/4개"), color = LoveUi.MutedSoft, fontSize = 11.sp)
+                            if (integrated.dynamics.isEmpty()) {
+                                Text(appText("서로 다른 관계의 결과가 두 가지 이상 쌓이면 상황에 따른 차이를 비교할 수 있어요. 현재는 숨은 성향을 추측해 단정하지 않습니다."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                            } else {
+                                integrated.dynamics.forEach { finding ->
+                                    Surface(color = Color.White, shape = RoundedCornerShape(14.dp)) {
+                                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Text(appText(finding.title), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                                            Text(appText(finding.interpretation), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                                            Text(appText(finding.evidenceSummary), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
+                                            Text(appText("근거 수준 · ${finding.confidenceLabel}"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                            finding.observations.forEach { observation ->
+                                                Text(appText("${observation.context.label}: ${observation.preferredCode} · 응답 ${observation.answeredCount}개 · 일관성 ${observation.consistencyPercent}%"), color = LoveUi.MutedSoft, fontSize = 10.sp)
+                                            }
+                                        }
+                                    }
+                                }
+                                Text(appText("심리학적 추론 가설"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                integrated.hypotheses.forEach { hypothesis ->
+                                    Text(appText("• $hypothesis"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                                }
+                            }
+                            Text(appText(integrated.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
                         }
                     }
                 }
