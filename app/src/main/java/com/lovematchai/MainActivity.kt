@@ -582,12 +582,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onClick: () -> Unit, badge: String? = null) {
+    val visual = WorldVisuals.palette
     Column(Modifier.width(34.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp)) {
         Box {
-            Text(symbol, fontSize = 23.sp, color = if (selected) Color(0xFFFFE5A6) else Color.White)
+            Text(symbol, fontSize = 23.sp, color = if (selected) visual.accentAlt else Color.White)
             if (!badge.isNullOrBlank()) Surface(Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-3).dp),
-                shape = RoundedCornerShape(50), color = Color(0xFFE74755)) {
+                shape = RoundedCornerShape(50), color = visual.heart) {
                 Text(badge, Modifier.padding(horizontal = 4.dp, vertical = 1.dp), color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
@@ -598,6 +599,7 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
 
 @Composable
 fun LoveMatchApp(initialTab: Int = 0) {
+    val visual = WorldVisuals.palette
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
@@ -664,13 +666,13 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        Modifier.size(38.dp).background(Color(0xFF51436D), RoundedCornerShape(13.dp)),
+                        Modifier.size(38.dp).background(LoveUi.RoseDark, RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center
-                    ) { Text("✦", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
+                    ) { Text("✦", color = visual.accentAlt, fontSize = 23.sp) }
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text("LOVE MATCH WORLD", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
-                        Text("별빛을 따라 나와 관계를 탐험해요", color = Color(0xFFCFC4DE), fontSize = 10.sp, maxLines = 1)
+                        Text("별빛을 따라 나와 관계를 탐험해요", color = visual.questMuted, fontSize = 10.sp, maxLines = 1)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
@@ -679,10 +681,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         WorldQuickIcon("🧑‍🚀", "캐릭터", selectedTab == 3, { playGameSound(); selectedTab = 3 })
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
-                        Text(if (gameSoundEnabled) "🔊" else "🔇", color = Color(0xFFFFD6A5), fontSize = 17.sp)
+                        Text(if (gameSoundEnabled) "🔊" else "🔇", color = visual.accentAlt, fontSize = 17.sp)
                     }
                     Box {
-                        TextButton(onClick = { showWorldMenu = true }) { Text("⋯", color = Color(0xFFFFD6A5), fontSize = 23.sp) }
+                        TextButton(onClick = { showWorldMenu = true }) { Text("⋯", color = visual.accentAlt, fontSize = 23.sp) }
                         DropdownMenu(expanded = showWorldMenu, onDismissRequest = { showWorldMenu = false }) {
                             DropdownMenuItem(text = { Text(appText("고객 지원")) }, onClick = { showWorldMenu = false; selectedTab = 4 })
                             if (premiumAvailable) DropdownMenuItem(text = { Text(appText("프리미엄 공간")) }, onClick = { showWorldMenu = false; selectedTab = 6 })
@@ -696,7 +698,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     containerColor = Cream,
                     bottomBar = {
                         Surface(
-                            color = Color(0xFF211B38),
+                            color = visual.questPanel,
                             tonalElevation = 8.dp,
                             shadowElevation = 12.dp
                         ) {
@@ -719,7 +721,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     Column(
                                         Modifier.width(62.dp)
                                             .clip(RoundedCornerShape(15.dp))
-                                            .background(if (selected) Color(0xFF51436D) else Color.Transparent)
+                                            .background(if (selected) LoveUi.RoseDark else Color.Transparent)
                                             .clickable { playGameSound(); selectedTab = tab }
                                             .padding(vertical = 5.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -728,16 +730,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         Box(
                                             Modifier.size(30.dp)
                                                 .background(
-                                                    if (selected) Color(0xFFFFD6A5) else Color(0xFF39304F),
+                                                    if (selected) visual.accentAlt else visual.questOption,
                                                     RoundedCornerShape(11.dp)
                                                 ),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(symbol, color = if (selected) Color(0xFF302344) else Color(0xFFE5D9EE), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                            Text(symbol, color = if (selected) visual.questText else visual.questMuted, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Text(
                                             appText(label),
-                                            color = if (selected) Color(0xFFFFD6A5) else Color(0xFFC9BEDA),
+                                            color = if (selected) visual.accentAlt else visual.questMuted,
                                             fontSize = 9.sp,
                                             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                             maxLines = 1
@@ -3252,6 +3254,7 @@ private fun CompatibilityScreen(
 
 @Composable
 private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
+    val visual = WorldVisuals.palette
     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.SurfaceSoft)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("🧭 두 사람의 관계 개선 코치"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
@@ -4763,6 +4766,7 @@ private fun MatchSafetySettingsCard(
 }
 @Composable
 private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: SupabaseConnection) {
+    val visual = WorldVisuals.palette
     var busy by remember { mutableStateOf(false) }
     var claimed by rememberSaveable { mutableStateOf(false) }
     var rewardText by rememberSaveable { mutableStateOf("") }
@@ -4780,8 +4784,8 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
             )
             fireflies.forEachIndexed { index, point ->
                 val pulse = .35f + glow * .55f
-                drawCircle(Color(0xFFFFE7A1).copy(alpha=pulse), radius=(2.2f + glow*2.4f).dp.toPx(), center=point)
-                if (index % 2 == 0) drawCircle(Color(0xFFFFF4C8).copy(alpha=pulse*.28f), radius=(7f + glow*5f).dp.toPx(), center=point)
+                drawCircle(visual.accentAlt.copy(alpha=pulse), radius=(2.2f + glow*2.4f).dp.toPx(), center=point)
+                if (index % 2 == 0) drawCircle(visual.accentAlt.copy(alpha=pulse*.28f), radius=(7f + glow*5f).dp.toPx(), center=point)
             }
             if (claimed) {
                 repeat(28) { index ->
@@ -4789,36 +4793,36 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                     val travel = (0.25f + drift * .75f) * (34f + (index % 5) * 12f)
                     val point = Offset(size.width*.5f + kotlin.math.cos(angle).toFloat()*travel.dp.toPx(),
                         size.height*.48f + kotlin.math.sin(angle).toFloat()*travel.dp.toPx())
-                    drawCircle(Color(0xFFFFE7A1).copy(alpha=(1f-drift)*.85f), radius=(1.5f+(index%3)).dp.toPx(), center=point)
+                    drawCircle(visual.accentAlt.copy(alpha=(1f-drift)*.85f), radius=(1.5f+(index%3)).dp.toPx(), center=point)
                 }
             }
         }
         Column(Modifier.fillMaxSize().padding(17.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(11.dp)) {
             Row(Modifier.fillMaxWidth()) {
-                Text("✦ FOREST FESTIVAL",color=Color(0xFFFFE6A8),fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp)
+                Text("✦ FOREST FESTIVAL",color=visual.accent,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp)
                 Spacer(Modifier.weight(1f))
-                Text("DAILY EVENT",color=Color(0xFFD4E5C9),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text("DAILY EVENT",color=visual.questMuted,fontSize=10.sp,fontWeight=FontWeight.Bold)
             }
-            Text("별빛이 머무는 숲",color=Color(0xFFFFF4D7),fontSize=29.sp,fontWeight=FontWeight.Black)
-            Text("오늘도 찾아와 줘서 고마워요",color=Color(0xFFD6E7D0),fontSize=14.sp)
-            Box(Modifier.fillMaxWidth().weight(1f).background(Brush.verticalGradient(listOf(Color(0xFF355C49),Color(0xFF17362D))),RoundedCornerShape(30.dp)).padding(14.dp),contentAlignment=Alignment.Center) {
+            Text("별빛이 머무는 숲",color=visual.title,fontSize=29.sp,fontWeight=FontWeight.Black)
+            Text("오늘도 찾아와 줘서 고마워요",color=visual.questMuted,fontSize=14.sp)
+            Box(Modifier.fillMaxWidth().weight(1f).background(Brush.verticalGradient(listOf(visual.canopy,visual.canopyDeep)),RoundedCornerShape(30.dp)).padding(14.dp),contentAlignment=Alignment.Center) {
                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text("🌙  숲의 보물 지도  🌙",color=Color(0xFFFFE7AE),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("🌙  숲의 보물 지도  🌙",color=visual.accentAlt,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                         (1..7).forEach { day ->
-                            Column(Modifier.weight(1f).background(if(day==1) Color(0xFFB58A45).copy(alpha=.35f+glow*.18f) else Color(0xFF102B26),RoundedCornerShape(12.dp)).padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                Text("${day}일",color=Color(0xFFFFE6A8),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Column(Modifier.weight(1f).background(if(day==1) visual.accent.copy(alpha=.35f+glow*.18f) else visual.questPanel,RoundedCornerShape(12.dp)).padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                Text("${day}일",color=visual.accent,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 Text(if(day==1 && claimed) "🌟" else if(day==1) "🎁" else "🔒",fontSize=17.sp)
                             }
                         }
                     }
-                    Box(Modifier.size(190.dp).background(Color(0xFFFFD98C).copy(alpha=glow*.20f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
-                        Box(Modifier.size(154.dp).background(Color(0xFFFFE7AE).copy(alpha=glow*.12f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
+                    Box(Modifier.size(190.dp).background(visual.accent.copy(alpha=glow*.20f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
+                        Box(Modifier.size(154.dp).background(visual.accentAlt.copy(alpha=glow*.12f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
                             Text(if(claimed) "🎉✨🎉" else "🎁",fontSize=(88f+glow*12f).sp)
                         }
                     }
-                    Text(if(claimed) "✨ 보물상자가 열렸어요! ✨" else "✧ 오늘의 보물상자가 반짝이고 있어요 ✧",color=Color(0xFFFFE7AE),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
-                    if(rewardText.isNotBlank()) Text(rewardText,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Black) else Text("상자를 눌러 오늘의 선물을 받아보세요",color=Color(0xFFD3E4CF),fontSize=12.sp)
+                    Text(if(claimed) "✨ 보물상자가 열렸어요! ✨" else "✧ 오늘의 보물상자가 반짝이고 있어요 ✧",color=visual.accentAlt,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                    if(rewardText.isNotBlank()) Text(rewardText,color=visual.title,fontSize=19.sp,fontWeight=FontWeight.Black) else Text("상자를 눌러 오늘의 선물을 받아보세요",color=Color(0xFFD3E4CF),fontSize=12.sp)
                     Button(onClick={
                         scope.launch {
                             busy=true
@@ -4830,7 +4834,7 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                             } catch(e:Exception) { rewardText=e.message ?: "잠시 후 다시 시도해 주세요." }
                             finally { busy=false }
                         }
-                    },enabled=!busy && !claimed,modifier=Modifier.fillMaxWidth().height(56.dp),shape=RoundedCornerShape(19.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFD98C),contentColor=Color(0xFF30483A),disabledContainerColor=Color(0xFF7B927B))) {
+                    },enabled=!busy && !claimed,modifier=Modifier.fillMaxWidth().height(56.dp),shape=RoundedCornerShape(19.dp),colors=ButtonDefaults.buttonColors(containerColor=visual.accent,contentColor=visual.questText,disabledContainerColor=visual.success)) {
                         Text(if(busy) "✨ 마법이 펼쳐지는 중…" else if(claimed) "✓ 오늘의 보상 획득 완료" else "🎁  보물상자 열기!",fontSize=16.sp,fontWeight=FontWeight.Black)
                     }
                 }
@@ -4861,6 +4865,7 @@ private fun AssessmentAnswerScale(
     rightLabel: String,
     onSelect: (Int) -> Unit
 ) {
+    val visual = WorldVisuals.palette
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(13.dp)
@@ -4873,22 +4878,22 @@ private fun AssessmentAnswerScale(
             (1..5).forEach { value ->
                 val isSelected = selected == value
                 val gemColor = when (value) {
-                    1 -> Color(0xFFE7A7BC)
-                    2 -> Color(0xFFD6B5E8)
-                    3 -> Color(0xFFB9B2D8)
-                    4 -> Color(0xFFA9C7E9)
-                    else -> Color(0xFF91B9D8)
+                    1 -> visual.portalRomance
+                    2 -> visual.accentAlt
+                    3 -> visual.portalLab
+                    4 -> visual.portalCave
+                    else -> visual.portalArchive
                 }
                 Card(
                     onClick = { onSelect(value) },
                     modifier = Modifier.weight(1f).height(58.dp),
                     shape = RoundedCornerShape(17.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) Color(0xFF49365F) else Color(0xFFFFFBFF)
+                        containerColor = if (isSelected) visual.questPanel else LoveUi.Surface
                     ),
                     border = androidx.compose.foundation.BorderStroke(
                         if (isSelected) 2.dp else 1.dp,
-                        if (isSelected) Color(0xFFFFD58A) else Color(0xFFE8DDED)
+                        if (isSelected) visual.accent else LoveUi.Outline
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 5.dp else 1.dp)
                 ) {
@@ -4899,12 +4904,12 @@ private fun AssessmentAnswerScale(
                     ) {
                         Text(
                             if (isSelected) "✦" else "◆",
-                            color = if (isSelected) Color(0xFFFFD58A) else gemColor,
+                            color = if (isSelected) visual.accent else gemColor,
                             fontSize = if (isSelected) 14.sp else 11.sp
                         )
                         Text(
                             value.toString(),
-                            color = if (isSelected) Color.White else Color(0xFF493B57),
+                            color = if (isSelected) visual.questText else LoveUi.Ink,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
@@ -4916,20 +4921,20 @@ private fun AssessmentAnswerScale(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("① 왼쪽에 가까워요", color = Color(0xFF985B78), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("⑤ 오른쪽에 가까워요", color = Color(0xFF6E6098), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("① 왼쪽에 가까워요", color = visual.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("⑤ 오른쪽에 가까워요", color = visual.accentAlt, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Card(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F6)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF1DCE7))
+                colors = CardDefaults.cardColors(containerColor = LoveUi.RoseSoft),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
             ) {
                 Text(
                     appText(leftLabel),
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    color = Color(0xFF493B4A),
+                    color = LoveUi.Ink,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -4938,13 +4943,13 @@ private fun AssessmentAnswerScale(
             Card(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF3F0FC)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE4DDF2))
+                colors = CardDefaults.cardColors(containerColor = LoveUi.SurfaceSoft),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
             ) {
                 Text(
                     appText(rightLabel),
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    color = Color(0xFF493B4A),
+                    color = LoveUi.Ink,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -4952,7 +4957,7 @@ private fun AssessmentAnswerScale(
             }
         }
         Surface(
-            color = Color(0xFFF7F2FC),
+            color = LoveUi.SurfaceSoft,
             shape = RoundedCornerShape(12.dp)
         ) {
             Row(
@@ -4960,10 +4965,10 @@ private fun AssessmentAnswerScale(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                Text("✧", color = Color(0xFF9A79B8), fontSize = 16.sp)
+                Text("✧", color = visual.accentAlt, fontSize = 16.sp)
                 Text(
                     appText("1은 왼쪽, 5는 오른쪽에 가까워요. 3은 두 성향의 중간이에요."),
-                    color = Color(0xFF6B5D78),
+                    color = LoveUi.Muted,
                     fontSize = 11.sp,
                     lineHeight = 16.sp
                 )
@@ -4980,17 +4985,18 @@ private fun AssessmentQuestionPrompt(
     context: String,
     section: String
 ) {
+    val visual = WorldVisuals.palette
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF352947)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD8B9E7)),
+        colors = CardDefaults.cardColors(containerColor = visual.questPanel),
+        border = androidx.compose.foundation.BorderStroke(1.dp, visual.questBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         Box(
             modifier = Modifier.fillMaxWidth().background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF49345F), Color(0xFF352947), Color(0xFF2F2A45))
+                    listOf(visual.questPanelAlt, visual.questPanel, visual.questPanel)
                 )
             )
         ) {
@@ -5000,7 +5006,7 @@ private fun AssessmentQuestionPrompt(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
-                        color = Color(0xFF665078),
+                        color = visual.questOptionSelected,
                         shape = RoundedCornerShape(50.dp)
                     ) {
                         Row(
@@ -5008,10 +5014,10 @@ private fun AssessmentQuestionPrompt(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text("✦", color = Color(0xFFFFD99A), fontSize = 12.sp)
+                            Text("✦", color = visual.accent, fontSize = 12.sp)
                             Text(
                                 appText(section),
-                                color = Color(0xFFFFE9D0),
+                                color = visual.accentAlt,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -5020,7 +5026,7 @@ private fun AssessmentQuestionPrompt(
                     Spacer(Modifier.weight(1f))
                     Text(
                         "QUEST  %02d".format(number),
-                        color = Color(0xFFFFD99A),
+                        color = visual.accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 1.sp
@@ -5031,10 +5037,10 @@ private fun AssessmentQuestionPrompt(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("✧", color = Color(0xFFFFD99A), fontSize = 19.sp)
+                    Text("✧", color = visual.accent, fontSize = 19.sp)
                     Text(
                         appText("마음의 조각을 발견하는 중"),
-                        color = Color(0xFFDCCBEA),
+                        color = visual.questMuted,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -5049,20 +5055,20 @@ private fun AssessmentQuestionPrompt(
                 if (context.isNotBlank()) {
                     Text(
                         appText(context),
-                        color = Color(0xFFE3D9EB),
+                        color = visual.questMuted,
                         fontSize = 13.sp,
                         lineHeight = 20.sp
                     )
                 }
-                Divider(color = Color(0x55E8D5F5))
+                Divider(color = visual.questBorder.copy(alpha = .35f))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Text("♡", color = Color(0xFFFFC6D8), fontSize = 15.sp)
+                    Text("♡", color = visual.accentAlt, fontSize = 15.sp)
                     Text(
                         appText("정답은 없어요. 나에게 가장 가까운 선택을 해주세요."),
-                        color = Color(0xFFE8DDED),
+                        color = visual.questBorder,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )
