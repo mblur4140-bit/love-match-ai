@@ -722,18 +722,26 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
+                            0 -> HomeScreen(Modifier.fillMaxSize(), connection, onStart = { playGameSound(); selectedTab = 1 }, onFindPartner = { playGameSound(); selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
-                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
+                            6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 })
                             7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onGuessOther = { selectedTab = 8 })
+                            13 -> RomanceGardenScreen(
+                                Modifier.fillMaxSize(),
+                                onLoveNbti = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
+                                onDiscover = { selectedTab = 8 },
+                                onCompatibility = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedRelationshipNbtiLevel = 0; selectedTab = 2 },
+                                onStory = { selectedTab = 12 },
+                                onBack = { selectedTab = 0 }
+                            )
                             11 -> ReportInventoryScreen(
                                 Modifier.fillMaxSize(), connection,
                                 onOpenCore = { playGameSound(); selectedTab = 1 },
@@ -935,6 +943,131 @@ private fun HomeScreen(
             }
             if(showPremium) TextButton(onClick=onPremium) { Text("✦ 프리미엄 성장 기능", color=Color(0xFFFFE7B2), fontSize=11.sp) }
             Text("사람을 등급 매기지 않고, 서로를 이해하도록 돕습니다.", color=Color.White.copy(alpha=.78f), fontSize=10.sp)
+        }
+    }
+}
+
+@Composable
+private fun RomanceGardenScreen(
+    modifier: Modifier = Modifier,
+    onLoveNbti: () -> Unit,
+    onDiscover: () -> Unit,
+    onCompatibility: () -> Unit,
+    onStory: () -> Unit,
+    onBack: () -> Unit
+) {
+    val transition = rememberInfiniteTransition(label = "romance_garden_menu")
+    val glow by transition.animateFloat(
+        initialValue = 0.35f, targetValue = 0.9f,
+        animationSpec = infiniteRepeatable(tween(1800), RepeatMode.Reverse),
+        label = "garden_glow"
+    )
+    Box(modifier.fillMaxSize()) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("‹ 로비", color = Color(0xFFFFE5F0), fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.weight(1f))
+                Text("SPECIAL WORLD", color = Color(0xFFFFC8DF), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xE64B294B)),
+                border = BorderStroke(1.dp, Color(0xFFFFC1DC).copy(alpha = glow))
+            ) {
+                Box(Modifier.fillMaxWidth().padding(vertical = 23.dp, horizontal = 20.dp)) {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("✦  ROMANCE GARDEN  ✦", color = Color(0xFFFFD8E9), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Box(
+                            Modifier.size(116.dp)
+                                .background(Color(0xFFFFD6E8).copy(alpha = 0.10f + glow * 0.10f), RoundedCornerShape(60.dp))
+                                .border(1.dp, Color(0xFFFFC6E1).copy(alpha = glow), RoundedCornerShape(60.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("🌹", fontSize = 58.sp)
+                        }
+                        Text("로맨스 가든", color = Color(0xFFFFF0F6), fontSize = 27.sp, fontWeight = FontWeight.Black)
+                        Text("사랑을 발견하고, 마음을 이해하고, 인연을 가꾸는 곳", color = Color(0xFFFFD9E9), fontSize = 12.sp)
+                        Text("YOUR LOVE STORY BEGINS HERE", color = Color(0xFFECC5D9), fontSize = 9.sp, letterSpacing = 1.2.sp)
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("🌸  정원에서 시작하기", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                Text("4개의 스테이지", color = Color(0xFFFFD5E5), fontSize = 10.sp)
+            }
+            RomanceGardenStage(
+                number = "01", symbol = "💗", title = "LOVE NBTI",
+                subtitle = "사랑할 때 드러나는 나의 모습 발견하기",
+                detail = "나의 연애 성향 알아보기", tint = Color(0xFFB95D8C), onClick = onLoveNbti
+            )
+            RomanceGardenStage(
+                number = "02", symbol = "🔎", title = "인연 탐색",
+                subtitle = "상대의 마음과 성향을 조심스럽게 살펴보기",
+                detail = "상대 성향 탐색", tint = Color(0xFF9272B4), onClick = onDiscover
+            )
+            RomanceGardenStage(
+                number = "03", symbol = "💞", title = "궁합의 별자리",
+                subtitle = "서로 다른 마음이 만나는 지점 알아보기",
+                detail = "연인 궁합 분석", tint = Color(0xFFC17B91), onClick = onCompatibility
+            )
+            RomanceGardenStage(
+                number = "04", symbol = "📜", title = "연인 시나리오",
+                subtitle = "선택에 따라 이어지는 관계 이야기와 퀘스트",
+                detail = "이야기 시작하기", tint = Color(0xFF9B805D), onClick = onStory
+            )
+            Text(
+                "서로를 점수로 판단하기보다, 마음을 이해하는 모험을 시작해 보세요.",
+                Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                color = Color(0xFFFFE7F0), fontSize = 11.sp, lineHeight = 17.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun RomanceGardenStage(
+    number: String,
+    symbol: String,
+    title: String,
+    subtitle: String,
+    detail: String,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 94.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)),
+        border = BorderStroke(1.dp, Color(0xFFFFD7E6)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(54.dp).background(tint.copy(alpha = 0.15f), RoundedCornerShape(17.dp))
+                    .border(1.dp, tint.copy(alpha = 0.35f), RoundedCornerShape(17.dp)),
+                contentAlignment = Alignment.Center
+            ) { Text(symbol, fontSize = 27.sp) }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("STAGE $number", color = tint, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                Text(title, color = Color(0xFF493244), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(subtitle, color = Color(0xFF796675), fontSize = 11.sp, lineHeight = 15.sp)
+                Text(detail, color = tint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("›", color = tint, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
