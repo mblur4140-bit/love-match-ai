@@ -917,6 +917,7 @@ private fun HomeScreen(
     onLoveTraining: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val worldQuestProgress = remember(connection.accessToken) { CharacterQuestProgressStore.load(context, connection.accessToken) }
     var selectedWorldPlace by remember { mutableStateOf<String?>(null) }
     var playerX by remember { mutableFloatStateOf(0f) }
     var playerY by remember { mutableFloatStateOf(0f) }
@@ -1040,7 +1041,7 @@ private fun HomeScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.width(112.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("$sharedNickname  Lv. 1",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text("$sharedNickname  Lv. ${worldQuestProgress.totalXp/300+1}",color=Color(0xFFFFE8B5),fontSize=11.sp,fontWeight=FontWeight.Black)
                             Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF452B32),RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(Color(0xFFE45B68),RoundedCornerShape(8.dp)))
                             }
