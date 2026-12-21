@@ -283,6 +283,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var chatDraft by rememberSaveable(selectedMode,questionIndex) { mutableStateOf("") }
+    var chatDraftSent by rememberSaveable(selectedMode,questionIndex) { mutableStateOf(false) }
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
     val affinityKey="affinity_"+accessToken.hashCode()+"_"+selectedType
     var sessionAffinity by remember(selectedType,accessToken) { mutableIntStateOf(affinityPrefs.getInt(affinityKey,0)) }
@@ -970,6 +972,32 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Surface(color=Color(0xFFEEF0F8),shape=RoundedCornerShape(topStart=4.dp,topEnd=15.dp,bottomEnd=15.dp,bottomStart=15.dp)) {
                                 Text(quest.scene,Modifier.fillMaxWidth().padding(12.dp),color=Color(0xFF30364B),fontSize=12.sp,lineHeight=19.sp)
                             }
+                            if(chatDraftSent) {
+                                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
+                                    Surface(color=Color(0xFFDDF3D8),shape=RoundedCornerShape(topStart=15.dp,topEnd=4.dp,bottomEnd=15.dp,bottomStart=15.dp)) {
+                                        Text(chatDraft.trim(),Modifier.widthIn(max=260.dp).padding(11.dp),color=Color(0xFF263A2B),fontSize=12.sp,lineHeight=18.sp)
+                                    }
+                                }
+                            }
+                            Text("직접 답장 작성",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            OutlinedTextField(
+                                value=chatDraft,
+                                onValueChange={chatDraft=it},
+                                modifier=Modifier.fillMaxWidth(),
+                                enabled=!chatDraftSent && !showFeedback,
+                                placeholder={Text("상대에게 보낼 답장을 직접 작성해 보세요.",fontSize=11.sp)},
+                                minLines=2,
+                                maxLines=4
+                            )
+                            if(!chatDraftSent) {
+                                OutlinedButton(
+                                    onClick={chatDraftSent=true},
+                                    enabled=chatDraft.trim().isNotEmpty() && !showFeedback,
+                                    modifier=Modifier.fillMaxWidth()
+                                ) { Text("답장 보내기") }
+                            }
+                            Text("작성한 문장은 표현 연습으로 남고, 아래 선택지는 대화 전략을 돌아보는 학습에 사용돼요.",color=Color(0xFFEADFF0),fontSize=9.sp,lineHeight=14.sp)
+                            Text("어떤 대화 전략을 선택할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         } else {
                             Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
                         }
