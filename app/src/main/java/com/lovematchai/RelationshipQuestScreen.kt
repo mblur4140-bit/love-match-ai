@@ -110,13 +110,24 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF2B3F51)),border=BorderStroke(1.dp,Color(0xFFB99B70)),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY ADVENTURE" else "RELATIONSHIP ADVENTURE",color=Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=Color(0xFFD5E0E8),fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 스토리 호감도 성장 보너스 XP · 반복 보상 없음",color=Color(0xFFFFE5B5),fontSize=10.sp)}}
             if(progress.hp==0) Text("생명력이 모두 소진됐어요. 30분마다 HP가 자동 회복되니 잠시 기다려 주세요.",color=Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
-        item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1;selectedEpisode=-1},label={Text(label,fontSize=10.sp)})}}}
+        item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1;followUpAnswer=-1;selectedEpisode=if(id=="romantic") 0 else -1},label={Text(label,fontSize=10.sp)})}}}
         if(initialRealm=="romantic" && realm=="romantic") item {
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF342F4D)),border=BorderStroke(1.dp,Color(0xFFFFD99C)),shape=RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Text("💞 OUR STORY · 함께 걷는 두 사람",color=Color(0xFFFFE5B5),fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(1.dp,Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) { Box(contentAlignment=Alignment.Center){Text("🧑‍🚀",fontSize=29.sp)} }
+                        Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(1.dp,Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) {
+                            SharedCharacterAvatar(
+                                avatarGender=sharedAppearance.avatarGender,
+                                avatarStyle=sharedAppearance.avatarStyle,
+                                photoUri=sharedAppearance.photoUri,
+                                equippedAppearance=sharedAppearance.equippedAppearance,
+                                outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle,
+                                hat=sharedAppearance.hat, accessory=sharedAppearance.accessory,
+                                wings=sharedAppearance.wings, aura=sharedAppearance.aura,
+                                modifier=Modifier.fillMaxSize().padding(2.dp), fontSize=29.sp
+                            )
+                        }
                         Text("♥",color=Color(0xFFFF8EA5),fontSize=18.sp)
                         Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(1.dp,Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) { Box(contentAlignment=Alignment.Center){Text("👩‍🚀",fontSize=29.sp)} }
                         Column(Modifier.weight(1f)) {
