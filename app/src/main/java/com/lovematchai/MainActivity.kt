@@ -1459,7 +1459,7 @@ private fun HomeScreen(
                     onMovingChange = { playerMoving = it },
                     onMove = { dx, dy, direction -> movePlayer(dx, dy, direction) }
                 )
-                Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
+                Surface(Modifier.align(Alignment.BottomEnd).padding(end=8.dp,bottom=4.dp),color=Color(0xB923302F),shape=RoundedCornerShape(12.dp)) {
                     Text("네 곳의 장소를 선택해 모험을 시작하세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=Color(0xFFFFE8B5),fontSize=9.sp)
                 }
             }
@@ -1637,7 +1637,7 @@ private fun WorldJoystick(
                         ny < -.35f -> "↑"
                         else -> "↓"
                     }
-                    latestOnMove(nx * 5.5f, ny * 5.5f, direction)
+                    latestOnMove(nx * 1.6f, ny * 1.6f, direction)
                 }
                 coroutineScope {
                     detectDragGestures(
@@ -1649,7 +1649,7 @@ private fun WorldJoystick(
                         movementJob = launch {
                             while (true) {
                                 emitMovement(currentOffset)
-                                delay(55)
+                                delay(16)
                             }
                         }
                     },
