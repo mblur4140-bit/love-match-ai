@@ -184,6 +184,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     var minimumCoreLevel by rememberSaveable { mutableIntStateOf(1) }
     var minimumMatchScore by rememberSaveable { mutableIntStateOf(80) }
     var sortMode by rememberSaveable { mutableStateOf("compatibility") }
+    var visibleMemberCount by rememberSaveable { mutableIntStateOf(6) }
     val displayMembers = remember(members, sortMode) {
         when (sortMode) {
             "self" -> members.sortedWith(compareByDescending<DiscoverableMember> { it.selfKnowledgeLevel }.thenByDescending { it.similarity ?: -1 })
@@ -191,6 +192,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             else -> members.sortedWith(compareByDescending<DiscoverableMember> { it.similarity ?: -1 }.thenByDescending { it.selfKnowledgeLevel })
         }
     }
+
+    val visibleMembers = displayMembers.take(visibleMemberCount)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -223,7 +226,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             Text(appText("선택한 점수 이상으로 분석된 회원을 우선해서 보여드려요."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(60, 70, 80, 90, 95).forEach { score ->
-                    FilterChip(selected = minimumMatchScore == score, onClick = { minimumMatchScore = score; loaded = false; members = emptyList() }, label = { Text(appText("${score}점")) })
+                    FilterChip(selected = minimumMatchScore == score, onClick = { minimumMatchScore = score; loaded = false; members = emptyList(); visibleMemberCount = 6 }, label = { Text(appText("${score}점")) })
                 }
             }
             Divider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -235,7 +238,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         FilterChip(
                             modifier = Modifier.weight(1f),
                             selected = minimumCoreLevel == level,
-                            onClick = { minimumCoreLevel = level; loaded = false; members = emptyList() },
+                            onClick = { minimumCoreLevel = level; loaded = false; members = emptyList(); visibleMemberCount = 6 },
                             label = { Text(appText("$level")) }
                         )
                     }
@@ -271,6 +274,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     scope.launch {
                         try {
                             members = MemberDiscoveryApi.load(connection, minimumCoreLevel, minimumMatchScore)
+                            visibleMemberCount = 6
                             connectionStates = runCatching { DiscoveryFriendApi.connectionStates(connection) }
                                 .getOrDefault(emptyMap())
                             loaded = true
@@ -295,16 +299,16 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text("나에게 맞는 방식으로 살펴보기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = sortMode == "compatibility", onClick = { sortMode = "compatibility" }, label = { Text("궁합 우선") })
-                        FilterChip(selected = sortMode == "self", onClick = { sortMode = "self" }, label = { Text("자기이해 우선") })
-                        FilterChip(selected = sortMode == "profile", onClick = { sortMode = "profile" }, label = { Text("이름순") })
+                        FilterChip(selected = sortMode == "compatibility", onClick = { sortMode = "compatibility"; visibleMemberCount = 6 }, label = { Text("궁합 우선") })
+                        FilterChip(selected = sortMode == "self", onClick = { sortMode = "self"; visibleMemberCount = 6 }, label = { Text("자기이해 우선") })
+                        FilterChip(selected = sortMode == "profile", onClick = { sortMode = "profile"; visibleMemberCount = 6 }, label = { Text("이름순") })
                     }
-                    Text("${displayMembers.size}명의 프로필 · 정렬 기준은 언제든 바꿀 수 있어요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    Text("발견한 인연 ${visibleMembers.size} / ${displayMembers.size}명 · 정렬 기준은 언제든 바꿀 수 있어요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 }
             }
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall)
-            displayMembers.forEach { member ->
+            visibleMembers.forEach { member ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
@@ -398,6 +402,20 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             }
                         }
                     }
+                }
+            }
+            if (visibleMemberCount < displayMembers.size) {
+                OutlinedButton(
+                    onClick = { visibleMemberCount = (visibleMemberCount + 6).coerceAtMost(displayMembers.size) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(vertical = 12.dp)
+                ) {
+                    Text("✦ 다음 인연 6명 더 보기  (${displayMembers.size - visibleMemberCount}명 남음)")
+                }
+            } else if (displayMembers.size > 6) {
+                TextButton(onClick = { visibleMemberCount = 6 }, modifier = Modifier.fillMaxWidth()) {
+                    Text("처음 6명으로 돌아가기")
                 }
             }
             Text(appText("궁합 수치는 대화의 참고 지표이며 관계의 성공 가능성을 뜻하지 않습니다. 사진과 쪽지는 별도의 권한 확인 후 제공됩니다."),
