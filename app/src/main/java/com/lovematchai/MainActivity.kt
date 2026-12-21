@@ -678,7 +678,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
             selectedWorldTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
             WorldThemeState.update(selectedWorldTheme)
             runCatching { AdRuntimeConfigApi.refresh(connection) }
-            isAdmin = runCatching { CloudAdminApi.dashboard(connection); true }.getOrDefault(false)
+            isAdmin = runCatching { CloudAdminApi.myAdminRole(connection).isNotBlank() }.getOrDefault(false)
             AppFeatureFlags.setAdminSession(isAdmin)
             if (!isAdmin && selectedTab == 7) selectedTab = 0
         }
