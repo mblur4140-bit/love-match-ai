@@ -358,7 +358,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         dateMemories.takeLast(3).asReversed().forEachIndexed { index,memory ->
                             val memoryLines = memory.lines()
                             val memoryHeading = memoryLines.firstOrNull().orEmpty()
-                            val memoryDetail = memoryLines.drop(1).joinToString("\\n")
+                            val memoryDetail = memoryLines.drop(1).joinToString("\n")
                             Surface(
                                 modifier=Modifier.fillMaxWidth(),
                                 color=Color(0xAA342E49),
