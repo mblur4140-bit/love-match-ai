@@ -1487,7 +1487,6 @@ private fun WorldMapLandmark(
 @Composable
 private fun WorldAdventureMenu(symbol:String,title:String,subtitle:String,tint:Color,onClick:()->Unit,modifier:Modifier=Modifier,special:Boolean=false) {
     val visual = WorldVisuals.palette
-    val visual = WorldVisuals.palette
     Surface(
         modifier=modifier.height(62.dp).clickable(onClick=onClick),
         color=if(special) visual.portalRomance else visual.hudPanel,
@@ -2286,7 +2285,6 @@ private fun CompatibilityScreen(
     initialContext: RelationshipContext = RelationshipContext.ROMANTIC,
     initialNbtiLevel: Int = 0
 ) {
-    val visual = WorldVisuals.palette
     val visual = WorldVisuals.palette
     val answers = remember { mutableStateMapOf<String, Int>() }
     val partnerAnswers = remember { mutableStateMapOf<String, Int>() }
