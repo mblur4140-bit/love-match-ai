@@ -4313,7 +4313,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var showGrowthBadgePublic by rememberSaveable { mutableStateOf(false) }
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
-    var profileDiscoveryAllowed by rememberSaveable { mutableStateOf(true) }
+    var profileDiscoveryAllowed by rememberSaveable { mutableStateOf(false) }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
     var showAccountDeletionDialog by remember { mutableStateOf(false) }
     var accountDeletionBusy by remember { mutableStateOf(false) }
@@ -4360,8 +4360,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         selectedInterests = saved[ProfileInterestsKey]
             ?.split("|")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         profileVisibility = saved[ProfileVisibilityKey] ?: "매칭 회원만"
-        profileDiscoveryAllowed = saved[ProfileDiscoveryAllowedKey]?.toBooleanStrictOrNull()
-            ?: (saved[ProfileNameKey].isNullOrBlank() && saved[ProfileIntroKey].isNullOrBlank())
+        profileDiscoveryAllowed = saved[ProfileDiscoveryAllowedKey]?.toBooleanStrictOrNull() ?: false
         profileLoaded = true
     }
 
@@ -4426,6 +4425,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 equippedCharacterTitle = profileEquippedTitle,
                 showGrowthBadgePublic = showGrowthBadgePublic,
                 context = context,
+                onDiscoveryConsentLoaded = { allowed -> profileDiscoveryAllowed = allowed },
                 onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedSeekingRomantic, savedAllowDiscovery, savedGender, savedStyle, savedShowGrowthBadgePublic ->
                     displayName = name
                     introduction = intro
