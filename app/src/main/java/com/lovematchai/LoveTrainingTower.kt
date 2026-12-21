@@ -80,6 +80,25 @@ internal fun loveTrainingPartnerExpression(playerGender: String, mood: String): 
     }
     return face + " " + loveTrainingPartnerAvatar(playerGender)
 }
+internal fun loveTrainingEpisodeReply(type:String, stage:String, choiceIndex:Int, partnerName:String):String {
+    val style=when(type) {
+        "ENFP","ESFP" -> if(choiceIndex==0) "좋아요! 그 이야기만으로도 벌써 즐거워요. 서로의 설렘을 나눠봐요." else "멋진 생각이에요! 새로운 추억을 하나씩 만들어 가요."
+        "ENFJ","ESFJ","ISFJ" -> if(choiceIndex==0) "제 마음을 세심하게 살펴줘서 고마워요. 당신의 마음도 소중히 듣고 싶어요." else "서로 편안한지 확인하면서 따뜻하게 맞춰가요."
+        "ENTP","INTP" -> if(choiceIndex==0) "흥미로운 관점이네요. 왜 그렇게 생각했는지 더 듣고 싶어요." else "그 생각을 조금 더 함께 탐구해 보면 재미있겠어요."
+        "ENTJ","ESTJ","INTJ","ISTJ" -> if(choiceIndex==0) "좋아요. 서로 지킬 수 있는 기준을 분명히 정하면 믿음이 생기겠어요." else "현실적인 계획이네요. 가능한 방법을 차근차근 맞춰봐요."
+        "ESTP","ISTP" -> if(choiceIndex==0) "말로만 정하기보다 직접 함께 경험해 보면 좋겠어요." else "좋아요. 부담 없이 해보고 서로 느낌을 나눠봐요."
+        "INFP","INFJ","ISFP" -> if(choiceIndex==0) "그 마음이 참 다정하게 느껴져요. 서두르지 않고 진심을 나누고 싶어요." else "조용히 마음을 나눌 수 있어서 좋아요. 당신의 속도도 존중할게요."
+        else -> if(choiceIndex==0) "좋아요. 서로의 생각을 존중하며 천천히 알아가요." else "고마워요. 편안한 대화를 이어가 봐요."
+    }
+    val stageLine=when(stage) {
+        "promise" -> " 우리에게 의미 있는 약속으로 기억해 둘게요."
+        "understanding" -> " 서로 다른 점을 이해하는 시간이 되었어요."
+        "spark" -> " 오늘의 작은 설렘을 소중히 간직할게요."
+        else -> " 이렇게 인사하게 되어 반가워요."
+    }
+    return "$partnerName: $style$stageLine"
+}
+
 private fun loveTrainingCharacter(type:String):LoveTrainingCharacter {
     val profile=when(type) {
         "ENFP" -> listOf("하린","반짝이는 아이디어 메이커","🌷","밝고 다정하게 이야기를 넓혀 가요.","새로운 경험을 함께하며 가까워져요.")
@@ -399,16 +418,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                     episodeChoices.forEachIndexed { index, choice ->
                         OutlinedButton(onClick={
                             episodeChoice=choice
-                            val reply=when {
-                                sessionAffinity >= 10 && index==0 -> character.name+": 좋아요. 서로 부담 없이 지킬 수 있는 약속부터 함께 정해봐요."
-                                sessionAffinity >= 10 -> character.name+": 서로의 바람을 듣고 맞춰가는 과정이 소중하네요."
-                                sessionAffinity >= 6 && index==0 -> character.name+": 이유를 물어봐 줘서 고마워요. 제 생각도 이야기해 볼게요."
-                                sessionAffinity >= 6 -> character.name+": 차분하게 이야기해 주니 저도 편하게 마음을 나눌 수 있겠어요."
-                                sessionAffinity >= 2 && index==0 -> character.name+": 좋아요. 작은 즐거움을 나누며 서로를 알아가요."
-                                sessionAffinity >= 2 -> character.name+": 천천히 이야기해요. 편안한 대화가 가장 좋으니까요."
-                                index==0 -> character.name+": 요즘은 새로운 음악을 찾아 듣는 게 즐거움이에요. 당신은요?"
-                                else -> character.name+": 반가워요. 서두르지 말고 서로의 이야기를 나눠봐요."
+                            val replyStage=when {
+                                sessionAffinity >= 10 -> "promise"
+                                sessionAffinity >= 6 -> "understanding"
+                                sessionAffinity >= 2 -> "spark"
+                                else -> "first_meet"
                             }
+                            val reply=loveTrainingEpisodeReply(selectedType,replyStage,index,character.name)
                             episodeReply=reply
                             val episodeStageId=when {
                                 sessionAffinity>=10 -> "promise"
