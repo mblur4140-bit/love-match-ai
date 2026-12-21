@@ -374,6 +374,7 @@ fun ProfessionalReportOverviewCard(
                         }))
                     }
                 }
+            }
             if (rewardPending) LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(appText(message), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp, lineHeight = 17.sp)
             Text(appText(report.limitations), color = androidx.compose.ui.graphics.Color(0xFF988A94), fontSize = 10.sp, lineHeight = 16.sp)
