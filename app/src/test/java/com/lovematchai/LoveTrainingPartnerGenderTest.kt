@@ -103,10 +103,10 @@ class LoveTrainingPartnerGenderTest {
     @Test fun loveTalkAndNbtiTrainingUseDifferentScenarios() {
         assertEquals(6,loveTrainingTalkQuestIds.size)
         assertEquals(6,loveTrainingChatQuestIds.size)
-        assertEquals(0,loveTrainingTalkQuestIds.intersect(loveTrainingChatQuestIds).size)
-        assertEquals(0,loveTrainingStoryQuestIds.intersect(loveTrainingChatQuestIds).size)
-        assertEquals(0,loveTrainingTalkQuestIds.intersect(loveTrainingStoryQuestIds).size)
-        val allIds=loveTrainingTalkQuestIds+loveTrainingChatQuestIds+loveTrainingStoryQuestIds
+        assertEquals(0,loveTrainingTalkQuestIds.toSet().intersect(loveTrainingChatQuestIds.toSet()).size)
+        assertEquals(0,loveTrainingStoryQuestIds.toSet().intersect(loveTrainingChatQuestIds.toSet()).size)
+        assertEquals(0,loveTrainingTalkQuestIds.toSet().intersect(loveTrainingStoryQuestIds.toSet()).size)
+        val allIds=(loveTrainingTalkQuestIds+loveTrainingChatQuestIds+loveTrainingStoryQuestIds).toSet()
         assertEquals(18,allIds.size)
         allIds.forEach { id ->
             assertEquals(true,RelationshipQuestBook.allQuests.any { it.id==id && it.realm=="romantic" })
@@ -151,6 +151,17 @@ class LoveTrainingPartnerGenderTest {
         listOf("empathy","boundaries","trust","insight","pattern","evidence").forEach { key ->
             assertEquals(true,loveTrainingGrowthTip(key).isNotBlank())
         }
+    }
+
+    @Test fun storyAndChatEpisodesKeepTheirDesignedOrder() {
+        assertEquals(
+            listOf("rom_11","rom_12","rom_13","rom_08","rom_15","rom_16"),
+            loveTrainingQuestSequence(loveTrainingStoryQuestIds).map { it.id }
+        )
+        assertEquals(
+            listOf("rom_chat_01","rom_chat_02","rom_chat_03","rom_chat_04","rom_chat_05","rom_chat_06"),
+            loveTrainingQuestSequence(loveTrainingChatQuestIds).map { it.id }
+        )
     }
 
     @Test fun everyLoveTrainingStoryScenarioHasChapterMetadata() {
