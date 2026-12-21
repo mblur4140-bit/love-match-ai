@@ -248,6 +248,30 @@ revoke all on function private.is_current_world_lobby_member(text) from public, 
 grant usage on schema private to authenticated;
 grant execute on function private.is_current_world_lobby_member(text) to authenticated;
 
+-- Bind every Broadcast to the current server-issued device session. This makes
+-- an old device unable to publish after a newer login replaces its lease.
+create or replace function private.is_current_world_lobby_session(
+    p_topic text,
+    p_session_id text
+)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, private, auth
+as $function$
+    select exists (
+        select 1
+          from private.world_lobby_members m
+         where m.user_id = auth.uid()
+           and m.session_id::text = p_session_id
+           and m.lease_expires_at > clock_timestamp()
+           and p_topic = 'world:lobby:' || m.lobby_id::text
+    );
+$function$;
+
+revoke all on function private.is_current_world_lobby_session(text, text) from public, anon;
+grant execute on function private.is_current_world_lobby_session(text, text) to authenticated;
+
 -- Return only safe profile fields for members sharing the caller's active lobby.
 -- The existing profile-visibility and block rules remain authoritative.
 create or replace function private.world_lobby_profiles_impl()
@@ -333,6 +357,10 @@ with check (
         or (
             realtime.messages.extension = 'broadcast'
             and realtime.messages.payload ->> 'player_id' = (select auth.uid())::text
+            and (select private.is_current_world_lobby_session(
+                (select realtime.topic()),
+                realtime.messages.payload ->> 'session_id'
+            ))
             and realtime.messages.event in ('player_state', 'player_move', 'player_leave', 'player_ping')
         )
     )
