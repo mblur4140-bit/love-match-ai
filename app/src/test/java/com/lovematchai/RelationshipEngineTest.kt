@@ -18,7 +18,15 @@ class RelationshipEngineTest {
         val bank = AssessmentQuestionRotation.allQuestions
         assertEquals(384, bank.size)
         assertEquals(bank.size, bank.map { it.id }.distinct().size)
-        assertEquals(bank.size, bank.map { it.prompt.trim() }.distinct().size)
+        // Prompts intentionally repeat across three life contexts; the full scenario is unique.
+        assertEquals(bank.size, bank.map { it.prompt.trim() to it.context.trim() }.distinct().size)
+        LoveDnaEngine.dimensions.forEach { dimension ->
+            val dimensionQuestions = bank.filter { it.dimensionId == dimension.id }
+            assertEquals(8, dimensionQuestions.map { it.prompt.trim() }.distinct().size)
+            dimensionQuestions.groupBy { it.prompt.trim() }.values.forEach { variants ->
+                assertEquals(3, variants.map { it.context.trim() }.distinct().size)
+            }
+        }
         LoveDnaEngine.dimensions.forEach { dimension ->
             assertEquals(24, bank.count { it.dimensionId == dimension.id })
             (0 until 8).forEach { facet ->
