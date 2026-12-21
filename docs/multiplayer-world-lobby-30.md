@@ -209,8 +209,8 @@ Important remaining work:
 ## 2026-12-22 Android Realtime wiring
 
 - The world screen now requests a server seat after the local profile preferences are loaded, then opens the exact assigned private topic `world:lobby:<lobby UUID>` with the current access token.
-- Presence tracks only the authenticated player's UUID, nickname, base avatar gender/style, and initial world position. The local player's own Presence entry is excluded from the remote-character list.
-- Presence join/leave events create and remove remote avatar snapshots. The client never displays another member's private photo URI or a fabricated level; remote nameplates show the verified nickname only until a server-authoritative progression value is available.
+- Presence tracks only a minimal online marker. It is not trusted for identity or profile data because a client controls its Presence payload and key.
+- The initial roster and every Presence join/leave refresh come from the membership-scoped `world_lobby_profiles()` RPC. Remote identity, nickname, and base avatar style therefore come from server-authorized membership records; the local player is filtered out. The client never displays another member's private photo URI or a fabricated level; remote nameplates show the verified nickname only until a server-authoritative progression value is available.
 - Player movement is sent through the authorized `player_move` Broadcast event with the current user's `player_id`, the locally held `session_id`, bounded world coordinates, facing, and a monotonic sequence. The server's INSERT policy verifies player identity and session membership.
 - Movement is throttled to the existing 10 updates/second contract. The position remains transient; no movement RPC or per-packet database write was added.
 - The client renews its 90-second seat lease every 25 seconds and attempts a session-scoped release when the HomeScreen coroutine is cancelled or the screen leaves composition.
