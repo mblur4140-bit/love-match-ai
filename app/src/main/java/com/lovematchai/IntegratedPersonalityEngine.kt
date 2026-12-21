@@ -156,7 +156,7 @@ object IntegratedPersonalityEngine {
             }
             val contexts = observations.joinToString("·") { it.context.label }
             val interpretation = if (isStable) stableInterpretation(axis.code) else contextualInterpretation(axis.code)
-            val evidence = "${contexts}에서 동일 축의 응답 점수 범위는 ${range}%p이며, 관계별 유효 응답 수와 일관성을 함께 확인했습니다. 최소 응답 수와 일관성 기준을 충족한 자료만 패턴 판별에 포함했습니다."
+            val evidence = observations.joinToString(" · ") { "${it.context.label}: ${it.rightPercent}% (${it.answeredCount}개 응답, 일관성 ${it.consistencyPercent}%)" } + " / 관계 간 점수 범위 ${range}%p. 최소 응답 수와 일관성 기준을 충족한 자료만 패턴 판별에 포함했습니다."
             val finding = CrossContextPatternFinding(
                 axisCode = axis.code,
                 title = axis.title,
