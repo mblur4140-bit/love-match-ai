@@ -347,6 +347,42 @@ internal fun LoveTrainingTowerExperienceScreen(
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text("📚 관계 스토리 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    val episodeSceneTitle=when {
+                        sessionAffinity >= 10 -> "별빛 아래, 우리만의 약속"
+                        sessionAffinity >= 6 -> "달빛 정원에서 나누는 진심"
+                        sessionAffinity >= 2 -> "카페 창가의 작은 설렘"
+                        else -> "처음 마주한 별빛 광장"
+                    }
+                    val episodeSceneEmoji=when {
+                        sessionAffinity >= 10 -> "🌌  ✨  🌙"
+                        sessionAffinity >= 6 -> "🌿  🌸  🦋"
+                        sessionAffinity >= 2 -> "☕  🌷  ✨"
+                        else -> "⭐  🌠  ⭐"
+                    }
+                    Surface(color=Color(0xFF252B48),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                            Text(episodeSceneTitle,color=Color(0xFFFFE5B0),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                            Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(listOf(Color(0xFF55466F),Color(0xFF283B56),Color(0xFF243D4A))),RoundedCornerShape(12.dp))) {
+                                Text(episodeSceneEmoji,Modifier.align(Alignment.TopCenter).padding(top=7.dp),fontSize=17.sp)
+                                Row(Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=24.dp),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically) {
+                                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                        Box(Modifier.size(54.dp).background(Color(0x66FFF0D5),RoundedCornerShape(27.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(27.dp))) {
+                                            SharedCharacterAvatar(avatarGender=playerAppearance.avatarGender,avatarStyle=playerAppearance.avatarStyle,photoUri=playerAppearance.photoUri,equippedAppearance=playerAppearance.equippedAppearance,outfit=playerAppearance.outfit,hairstyle=playerAppearance.hairstyle,hat=playerAppearance.hat,accessory=playerAppearance.accessory,wings=playerAppearance.wings,aura=playerAppearance.aura,modifier=Modifier.fillMaxSize().padding(2.dp),fontSize=33.sp)
+                                        }
+                                        Text("나",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
+                                    }
+                                    Text("♥",color=Color(0xFFFFD99C),fontSize=21.sp)
+                                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                        Box(Modifier.size(54.dp).background(Color(0x66FFF0D5),RoundedCornerShape(27.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(27.dp)),contentAlignment=Alignment.Center) {
+                                            Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=34.sp)
+                                        }
+                                        Text(character.name,color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
+                                    }
+                                }
+                                Text("LOVE STORY · "+relationshipStage,Modifier.align(Alignment.BottomCenter).padding(bottom=5.dp),color=Color(0xFFFFE9C4),fontSize=7.sp,fontWeight=FontWeight.Black)
+                            }
+                        }
+                    }
                     Text(when {
                         sessionAffinity >= 10 -> character.name+"와 함께 작은 약속을 정하는 장면이에요. 서로의 바람을 나누며 둘만의 속도를 찾아가요."
                         sessionAffinity >= 6 -> character.name+"와 서로의 차이를 알아가는 장면이에요. 판단하기보다 이유를 물으며 이해의 폭을 넓혀요."
