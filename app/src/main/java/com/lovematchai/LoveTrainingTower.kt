@@ -326,7 +326,8 @@ private fun loveTrainingCharacter(type:String):LoveTrainingCharacter {
 internal fun LoveTrainingTowerExperienceScreen(
     accessToken:String,
     modifier:Modifier=Modifier,
-    onBack:()->Unit
+    onBack:()->Unit,
+    coreReport:LoveDnaReport?=null
 ) {
     val context= LocalContext.current
     val scope = rememberCoroutineScope()
@@ -361,6 +362,10 @@ internal fun LoveTrainingTowerExperienceScreen(
     var showFeedback by rememberSaveable { mutableStateOf(false) }
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
+    val assessmentStageCount=remember(accessToken,coreReport?.answeredCount,coreReport?.totalCount) {
+        completedCharacterAssessmentStages(context,accessToken,coreReport).size.coerceIn(0,15)
+    }
+    val totalCharacterXp=assessmentStageCount*100+progress.totalXp
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var rewardXp by rememberSaveable { mutableIntStateOf(0) }
     var rewardAffinity by rememberSaveable { mutableIntStateOf(0) }
@@ -447,7 +452,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         "evidence" to "상황 판단"
     )
 
-    val characterLevel=loveCharacterLevelSnapshot(progress.totalXp)
+    val characterLevel=loveCharacterLevelSnapshot(totalCharacterXp)
     val growthValues=attributeLabels.map { (key,label) -> Triple(key,label,progress.attributePoints[key] ?: 0) }
     val totalGrowthPoints=growthValues.sumOf { it.third }
     val growthSnapshot=loveTrainingGrowthSnapshot(totalGrowthPoints)
@@ -558,7 +563,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Text("이해하고, 대화하고, 함께 성장하는 연애 모험",color=Color(0xFFF3E8F2),fontSize=11.sp,textAlign=TextAlign.Center)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                         listOf(
-                            Triple("${progress.totalXp}","누적 XP","✦"),
+                            Triple("$totalCharacterXp","누적 XP","✦"),
                             Triple("$totalCompleted","완료 퀘스트","✓"),
                             Triple("${characterLevel.level}","캐릭터 Lv.","♛")
                         ).forEach { stat ->
