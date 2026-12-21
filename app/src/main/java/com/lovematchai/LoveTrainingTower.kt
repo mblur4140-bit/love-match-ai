@@ -424,7 +424,16 @@ internal fun LoveTrainingTowerExperienceScreen(
             Text("상대의 유형은 대화 방식을 생각해 보는 참고 정보예요. 같은 유형이어도 사람마다 다를 수 있어요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=15.sp)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 nbtiTypes.forEach { type ->
-                    FilterChip(selected=selectedType==type,onClick={selectedType=type},label={Text(type,fontSize=10.sp)})
+                    FilterChip(selected=selectedType==type,onClick={
+                        if(selectedType!=type) {
+                            selectedType=type
+                            questionIndex=0
+                            selectedAnswer=-1
+                            showFeedback=false
+                            rewardMessage=null
+                            completedCount=0
+                        }
+                    },label={Text(type,fontSize=10.sp)})
                 }
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC3D344F)),border=BorderStroke(1.dp,Color(0xFFE4B9F3)),shape=RoundedCornerShape(18.dp)) {
@@ -916,7 +925,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             val thoughtful=selectedAnswer==quest.thoughtfulOption
                             val counterpartReply = loveTrainingDialogueReply(selectedType,thoughtful,unsure,character.name)
                             val personaLine = character.voice + " " + character.pace
-                            val relationshipStageLine = "현재 관계 단계: $relationshipStage · 이번 훈련 호감도 +$sessionAffinity"
+                            val relationshipStageLine = "현재 관계 단계: $relationshipStage · 누적 호감도 $sessionAffinity"
                             val nextPrompt = when {
                                 unsure -> "다음 대화: 상대에게 부담을 주지 않으면서 궁금한 점을 한 가지 질문해 보세요."
                                 selectedType.startsWith("E") -> "다음 대화: 상대의 이야기를 들은 뒤, 당신의 경험도 짧게 나눠보세요."
