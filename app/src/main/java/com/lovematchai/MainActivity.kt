@@ -4314,6 +4314,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var selectedInterests by remember { mutableStateOf(setOf<String>()) }
     var profileVisibility by rememberSaveable { mutableStateOf("매칭 회원만") }
     var profileDiscoveryAllowed by rememberSaveable { mutableStateOf(false) }
+    var profileDiscoveryConsentTouched by remember { mutableStateOf(false) }
     var showDeleteProfileDialog by remember { mutableStateOf(false) }
     var showAccountDeletionDialog by remember { mutableStateOf(false) }
     var accountDeletionBusy by remember { mutableStateOf(false) }
@@ -4425,7 +4426,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 equippedCharacterTitle = profileEquippedTitle,
                 showGrowthBadgePublic = showGrowthBadgePublic,
                 context = context,
-                onDiscoveryConsentLoaded = { allowed -> profileDiscoveryAllowed = allowed },
+                onDiscoveryConsentLoaded = { allowed -> if (!profileDiscoveryConsentTouched) profileDiscoveryAllowed = allowed },
                 onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedSeekingRomantic, savedAllowDiscovery, savedGender, savedStyle, savedShowGrowthBadgePublic ->
                     displayName = name
                     introduction = intro
@@ -4435,6 +4436,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     showGrowthBadgePublic = savedShowGrowthBadgePublic
                     profileVisibility = visibility
                     profileDiscoveryAllowed = savedAllowDiscovery
+                    profileDiscoveryConsentTouched = false
                     onMinimumMatchChange(threshold)
                     onReceiveMessagesChange(allowMessages)
                     onSeekingRomanticChange(savedSeekingRomantic)
@@ -4502,7 +4504,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
             ) {
                 Checkbox(
                     checked = profileDiscoveryAllowed,
-                    onCheckedChange = { profileDiscoveryAllowed = it }
+                    onCheckedChange = { profileDiscoveryConsentTouched = true; profileDiscoveryAllowed = it }
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("인연찾기 프로필 노출 허용", fontSize = 13.sp, fontWeight = FontWeight.Bold)
