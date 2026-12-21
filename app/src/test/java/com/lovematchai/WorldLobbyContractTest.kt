@@ -99,6 +99,15 @@ class WorldLobbyContractTest {
         assertFalse(WorldLobbyContract.isValidPlayerCount(31))
     }
 
+    @Test fun lobbyProfileRequiresSafeServerDisplayFields() {
+        assertTrue(WorldLobbyProfile("member-1", "별빛", "female", 0).isDisplaySafe)
+        assertFalse(WorldLobbyProfile("", "별빛", "female", 0).isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "", "female", 0).isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "별빛", "unknown", 0).isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "별빛", "female", 8).isDisplaySafe)
+        assertFalse(WorldLobbyProfile("member-1", "이름이너무길어서20자를넘어가는닉네임", "female", 0).isDisplaySafe)
+    }
+
     @Test fun allocationResponseMustRespectTheThirtySeatContract() {
         assertTrue(WorldLobbyAssignment("lobby-a", 30, 30).hasValidCapacity)
         assertTrue(WorldLobbyAssignment("lobby-b", 1, 30).hasValidCapacity)
