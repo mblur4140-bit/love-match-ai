@@ -560,7 +560,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         listOf(
                             Triple("${progress.totalXp}","누적 XP","✦"),
                             Triple("$totalCompleted","완료 퀘스트","✓"),
-                            Triple("${progress.totalXp/300+1}","캐릭터 Lv.","♛")
+                            Triple("${characterLevel.level}","캐릭터 Lv.","♛")
                         ).forEach { stat ->
                             Surface(
                                 Modifier.weight(1f),
