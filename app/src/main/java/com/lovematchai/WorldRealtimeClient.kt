@@ -28,7 +28,6 @@ internal data class WorldPresenceMarker(val online: Boolean = true)
 internal data class WorldPlayerStateWire(
     @SerialName("player_id") val playerId: String,
     val nickname: String,
-    val level: Int,
     @SerialName("avatar_gender") val avatarGender: String,
     @SerialName("avatar_style") val avatarStyle: Int,
     val x: Float,
@@ -99,8 +98,7 @@ internal class WorldRealtimeSession(
         scope.launch {
             stateFlow.collect { state ->
                 if (state.playerId.isBlank() || state.playerId == playerId ||
-                    state.nickname.isBlank() || state.level < 1 ||
-                    state.nickname.length > 20 ||
+                    state.nickname.isBlank() || state.nickname.length > 20 ||
                     !WorldLobbyContract.isValidCoordinate(state.x) ||
                     !WorldLobbyContract.isValidCoordinate(state.y)) return@collect
                 states.value = states.value + (state.playerId to state)
