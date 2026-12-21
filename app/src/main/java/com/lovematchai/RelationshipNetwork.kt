@@ -152,6 +152,28 @@ internal object RelationshipNetworkApi {
         rpc(c, "create_relationship_result_share", JSONObject().put("p_connection_id", connectionId)
             .put("p_assessment_context", "core").put("p_result_summary", summary))
     }
+    suspend fun shareLoveDnaResult(c: SupabaseConnection, connectionId: String, report: LoveDnaReport) {
+        val dimensions = JSONArray()
+        report.dimensions.forEach { d ->
+            val facets = JSONArray()
+            d.facets.forEach { facet ->
+                facets.put(JSONObject().put("name", facet.name)
+                    .put("percent", facet.rightPercent).put("estimated", facet.isEstimated))
+            }
+            dimensions.put(JSONObject().put("id", d.dimension.id)
+                .put("dimension", d.dimension.title).put("tendency", d.tendency)
+                .put("percent", d.rightPercent).put("facets", facets))
+        }
+        val summary = JSONObject().put("report_title", "LOVE DNA · ROMANTIC")
+            .put("completion_percent", report.completionPercent)
+            .put("dimensions", dimensions)
+            .put("notice", "본인이 직접 작성한 연인 관계 LOVE DNA 결과이며, 비교 참고용입니다.")
+        rpc(c, "create_relationship_result_share", JSONObject()
+            .put("p_connection_id", connectionId)
+            .put("p_assessment_context", "romantic")
+            .put("p_result_summary", summary))
+    }
+
     suspend fun shares(c: SupabaseConnection): List<NetworkShare> {
         val rows = JSONArray(rpc(c, "list_my_relationship_result_shares"))
         return (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i)?.let { o ->
@@ -635,6 +657,19 @@ internal fun RelationshipNetworkPanel(
                                 finally { busy = false }
                             }
                         }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(appText("CORE DNA 결과 공유 요청")) }
+                        Button(onClick = {
+                            scope.launch {
+                                busy = true
+                                try {
+                                    RelationshipNetworkApi.shareLoveDnaResult(connection, selectedConnection, selfReport)
+                                    refresh()
+                                    message = "연인 LOVE DNA 상세 결과 공유 요청을 보냈어요. 상대방이 수락하면 궁합 분석에 사용할 수 있습니다."
+                                } catch (e: Exception) { message = e.message ?: "LOVE DNA 공유 요청을 보내지 못했어요." }
+                                finally { busy = false }
+                            }
+                        }, enabled = !busy && selectedConnection.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                            Text(appText("연인 LOVE DNA 상세 결과 공유 요청"))
+                        }
                     }
                 }
             }
