@@ -176,7 +176,12 @@ internal class WorldRealtimeSession(
                 lastSeenAt[state.playerId] = SystemClock.elapsedRealtime()
                 publishRemoteState()
                 val profile = profiles.value[state.playerId]
-                if (profile == null || profile.sessionId != state.sessionId) {
+                val shouldRefresh = if (profile == null) {
+                    synchronized(stateLock) { state.playerId !in profileLookupAttempted }
+                } else {
+                    profile.sessionId != state.sessionId
+                }
+                if (shouldRefresh) {
                     synchronized(stateLock) { profileLookupAttempted.remove(state.playerId) }
                     scope.launch { runCatching { refreshProfiles() } }
                 }
