@@ -99,11 +99,26 @@ class WorldLobbyContractTest {
         assertFalse(WorldLobbyContract.isValidPlayerCount(31))
     }
 
+    @Test fun lobbyMemberSnapshotContainsOnlyValidDisplayFields() {
+        val member = WorldLobbyMember(
+            playerId = "member-1",
+            nickname = "별빛모험가",
+            avatarGender = "female",
+            avatarStyle = 3
+        )
+        assertTrue(member.isValid())
+        assertFalse(member.copy(nickname = "").isValid())
+        assertFalse(member.copy(nickname = "이름이너무길어서20자를넘어가는닉네임").isValid())
+        assertFalse(member.copy(avatarGender = "unknown").isValid())
+        assertFalse(member.copy(avatarStyle = 8).isValid())
+    }
+
     @Test fun allocationResponseMustRespectTheThirtySeatContract() {
-        assertTrue(WorldLobbyAssignment("lobby-a", 30, 30).hasValidCapacity)
-        assertTrue(WorldLobbyAssignment("lobby-b", 1, 30).hasValidCapacity)
-        assertFalse(WorldLobbyAssignment("lobby-c", 31, 30).hasValidCapacity)
-        assertFalse(WorldLobbyAssignment("", 1, 30).hasValidCapacity)
-        assertFalse(WorldLobbyAssignment("lobby-d", 1, 40).hasValidCapacity)
+        assertTrue(WorldLobbyAssignment("lobby-a", 30, 30, "session-a").hasValidCapacity)
+        assertTrue(WorldLobbyAssignment("lobby-b", 1, 30, "session-b").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-c", 31, 30, "session-c").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("", 1, 30, "session-d").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-d", 1, 40, "session-e").hasValidCapacity)
+        assertFalse(WorldLobbyAssignment("lobby-e", 1, 30, "").hasValidCapacity)
     }
 }
