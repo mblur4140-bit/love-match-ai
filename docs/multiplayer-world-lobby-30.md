@@ -31,17 +31,15 @@ Branch: `feat/world-realtime-sync`
 
 `BuildConfig.WORLD_REALTIME_ENABLED` is currently `false`. Until the reviewed server migration and private-channel authorization are installed, HomeScreen does not call the new RPCs or create a Realtime connection. The existing visitor display continues to work and the app does not repeatedly poll nonexistent RPCs.
 
-The production Supabase project was checked read-only on 2026-12-22:
-- `private.world_lobbies`: absent
-- `private.world_lobby_members`: absent
-- Realtime message policies: none
-- `allocate_world_lobby`, `heartbeat_world_lobby`, `release_world_lobby`: absent
+The production Supabase project was checked before migration on 2026-12-22:
+- `private.world_lobbies` and `private.world_lobby_members` were absent before deployment.
+- No Realtime message policies existed before deployment.
 
-No production schema, user data, Realtime setting, or existing policy was changed.
+The migration `world_lobby_30_seat_auto_scaling` has now been applied successfully. Read-only verification confirms both private tables, all 10 expected public/private functions, and exactly two new Realtime authorization policies. No existing user rows were modified, and no movement coordinates or movement actions are stored in these tables. The project-wide Realtime **Allow public access** setting has not been changed.
 
 ## Server SQL review draft
 
-The reviewed migration candidate is staged at `supabase/migrations/20261222060000_world_lobby_30_seat_auto_scaling.sql`; the original review copy remains at `supabase/drafts/world_lobby_30_seat_allocation.sql`. The migration is committed but has not been applied to the production Supabase project.
+The migration source is committed at `supabase/migrations/20261222060000_world_lobby_30_seat_auto_scaling.sql`; the original review copy remains at `supabase/drafts/world_lobby_30_seat_allocation.sql`. It has been applied to the production Supabase project under migration history name `world_lobby_30_seat_auto_scaling`.
 
 - `private.world_lobbies` and `private.world_lobby_members` hold lobby allocation and short-lived seat leases only.
 - A transaction-scoped advisory lock serializes allocation for the region, and the allocator checks capacity before inserting a member. It prefers the least-populated lobby with a free seat and creates a new lobby only when no existing lobby has room.
@@ -53,7 +51,7 @@ The reviewed migration candidate is staged at `supabase/migrations/2026122206000
 - The project already uses the `private` schema. The draft revokes privileges only on the two new tables and does not alter schema-wide grants.
 - Party allocation is explicitly rejected until server-side friend-party membership can be verified atomically.
 
-Before production deployment, validate the staged migration's syntax and security and test concurrent allocation in a non-production Supabase environment. Then disable Realtime **Allow public access to channels** so the client's private-channel configuration is enforced. This project-wide setting is not changed by SQL and must be reviewed separately.
+Before enabling the Android feature flag, verify private-channel behavior and concurrent allocation in a non-production environment, and disable Realtime **Allow public access to channels** in the Dashboard. This project-wide setting is not changed by SQL and can disconnect existing Realtime clients when changed.
 
 ## Verification checklist
 
