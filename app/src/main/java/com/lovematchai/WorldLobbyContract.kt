@@ -11,7 +11,7 @@ internal object WorldLobbyContract {
     const val MOVE_UPDATES_PER_SECOND: Int = 10
     const val MIN_MOVE_INTERVAL_MILLIS: Long = 100L
     const val MAX_COORDINATE: Float = 10_000f
-    const val MIN_COORDINATE: Float = 0f
+    const val MIN_COORDINATE: Float = -10_000f
 
     fun lobbyCountFor(players: Int): Int {
         require(players >= 0) { "Player count cannot be negative." }
