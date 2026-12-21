@@ -62,4 +62,21 @@ class InnerMindPortfolioEngineTest {
         assertTrue(indicator.limitations.contains("진단하지"))
         assertTrue(indicator.limitations.contains("점수를 변경"))
     }
+
+    @Test
+    fun persistedNbtiGuidedAnswersContributeToInnerMindAuxiliaryEvidence() {
+        val answers = listOf(
+            InnerMindAnswer(
+                "adaptive_tf_motivation_and_meaning",
+                InnerMindDomain.INNER_CONFLICT,
+                "최근 실제 사례에서 원칙과 상대의 감정을 함께 고려했고, 그 선택으로 지키려던 가치는 서로에 대한 존중이었어요."
+            )
+        )
+        val indicator = InnerMindAuxiliaryIndicatorEngine.analyze(answers)
+        val domain = indicator.domains.first { it.domain == InnerMindDomain.INNER_CONFLICT }
+
+        assertEquals(1, indicator.totalAnswerCount)
+        assertEquals(1, domain.answerCount)
+        assertEquals("구체적 근거", domain.evidenceLevel)
+    }
 }
