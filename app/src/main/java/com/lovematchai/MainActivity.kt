@@ -397,7 +397,7 @@ private fun createRelationshipSelfShareCard(
     text(appText("이번 응답에서 가까웠던 유형"), 145f, 545f, 26f, android.graphics.Color.rgb(145, 110, 137), true)
     text(result.type, 140f, 665f, 104f, android.graphics.Color.rgb(65, 49, 78), true)
     text(appText(relationship.label) + "  ·  NBTI", 148f, 710f, 25f, android.graphics.Color.rgb(181, 104, 145), true)
-    text(appText("응답 ${self.answeredCount}개 · 자기이해를 위한 참고 결과"), 145f, 745f, 20f, android.graphics.Color.rgb(130, 108, 139))
+    text(appText("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과"), 145f, 745f, 20f, android.graphics.Color.rgb(130, 108, 139))
     text(appText("이 관계에서 나타난 나의 모습"), 112f, 845f, 30f, android.graphics.Color.rgb(53, 43, 58), true)
     val overviewEnd = wrapped(appText(insight.overview), 112f, 895f, 850f, 25f, android.graphics.Color.rgb(100, 88, 108), 4)
     paint.color = android.graphics.Color.rgb(239, 229, 239)
@@ -2159,7 +2159,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             }
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(appText("DISCOVERY ${(index + 1).toString().padStart(2, '0')}"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                Text(appText("DISCOVERY ${if (index + 1 < 10) "0" else ""}${index + 1}"), color = LoveUi.LavenderAccent, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                                 Text(appText(result.dimension.title), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                             }
                             Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(50.dp)) {
