@@ -645,7 +645,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     val options = listOf(
                         WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
                         WorldThemeOption("garden", "꽃잎의 인연 정원", "살구빛 꽃잎과 싱그러운 세이지 숲 · 부드러운 봄 햇살 · 고요한 정원", listOf(Color(0xFF55745D), Color(0xFF955B62), Color(0xFF8A7658))),
-                        WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9)))
+                        WorldThemeOption("moon", "오로라 크리스탈 시티", "오로라가 흐르는 유리빛 도시 · 청록의 빛 회랑 · 보랏빛 성운과 별의 정원", listOf(Color(0xFF29245D), Color(0xFF087F91), Color(0xFF8A6BD1)))
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         options.forEach { option ->
@@ -661,7 +661,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                             when (option.id) {
                                                 "forest" -> "구름 사이로 스며드는 저녁 햇살\n고요한 숲과 반딧불의 빛"
                                                 "garden" -> "바람이 지나가는 꽃의 언덕\n따뜻한 햇살과 봄의 향기"
-                                                else -> "별이 내려앉은 푸른 호수\n고요한 밤과 은은한 달빛"
+                                                else -> "오로라가 유리 첨탑 사이로 흐르고\n청록빛 별의 정원이 깨어나는 도시"
                                             },
                                             color = Color.White, fontWeight = FontWeight.SemiBold,
                                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
