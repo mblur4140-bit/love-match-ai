@@ -2607,30 +2607,27 @@ private fun CompatibilityScreen(
                 }
             }
             item {
-                OutlinedButton(
-                    onClick = {
-                        nbtiPreparing = true
-                        nbtiQuestionError = ""
-                        nbtiScope.launch {
-                            try {
-                                val historyKey = "nbti_${relationshipContext.name.lowercase()}"
-                                val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
-                                val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, nbtiLevel, seen)
-                                AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
-                                answers.clear()
-                                selectedNbtiQuestions = fresh
-                                nbtiCurrentQuestionIndex = 0
-                                showResult = false
-                            } catch (error: Exception) {
-                                nbtiQuestionError = error.message ?: "새 질문을 준비하지 못했어요."
-                            } finally {
-                                nbtiPreparing = false
+                Card(
+                    shape = RoundedCornerShape(17.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9FC)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF0E5EE))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text(appText("나의 관계 리포트 읽는 순서"), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                            listOf("유형 발견", "응답 패턴", "관계 해석", "실천 제안").forEachIndexed { index, label ->
+                                if (index > 0) Text("›", color = LoveUi.MutedSoft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Surface(
+                                    modifier = Modifier.weight(1f),
+                                    color = if (index == 0) Color(0xFFF7E8EF) else Color.White,
+                                    shape = RoundedCornerShape(9.dp)
+                                ) {
+                                    Text(appText(label), modifier = Modifier.padding(horizontal = 3.dp, vertical = 8.dp), color = if (index == 0) LoveUi.RoseAccent else LoveUi.MutedStrong, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
+                                }
                             }
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !nbtiPreparing
-                ) { Text(appText("새로운 질문으로 다시 검사하기")) }
+                    }
+                }
             }
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -2863,6 +2860,32 @@ private fun CompatibilityScreen(
                     ProfessionalAssessmentReportEngine.createContext(contextInsight, nuance),
                     connection
                 )
+            }
+            item {
+                OutlinedButton(
+                    onClick = {
+                        nbtiPreparing = true
+                        nbtiQuestionError = ""
+                        nbtiScope.launch {
+                            try {
+                                val historyKey = "nbti_${relationshipContext.name.lowercase()}"
+                                val seen = AssessmentQuestionHistory.loadSeen(context, connection, historyKey)
+                                val fresh = RelationshipNbtiQuestionBank.selectFresh(relationshipContext, nbtiLevel, seen)
+                                AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
+                                answers.clear()
+                                selectedNbtiQuestions = fresh
+                                nbtiCurrentQuestionIndex = 0
+                                showResult = false
+                            } catch (error: Exception) {
+                                nbtiQuestionError = error.message ?: "새 질문을 준비하지 못했어요."
+                            } finally {
+                                nbtiPreparing = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !nbtiPreparing
+                ) { Text(appText("다른 질문으로 다시 탐험하기")) }
             }
             item {
                 Text(appText("상대방 MBTI"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
