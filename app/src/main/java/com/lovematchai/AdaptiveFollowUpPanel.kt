@@ -141,11 +141,11 @@ fun AdaptiveFollowUpPanel(
                 // The updated evidence-quality state then drives the next question plan.
                 val next = AssessmentIntelligenceCoordinator.nextStep(
                     contextProfiles = profile,
-                    alreadyAskedQuestionIds = askedIds,
+                    alreadyAskedQuestionIds = askedIds.toSet(),
                     followUpRoundsUsed = roundsUsed,
                     maxFollowUpRounds = 3,
                     remainingQuestionBudget = (6 - askedIds.size).coerceAtLeast(0),
-                    completedFollowUpGaps = completedGaps
+                    completedFollowUpGaps = completedGaps.toSet()
                 )
                 candidates = next.nextQuestions
                 status = when (next.action) {
