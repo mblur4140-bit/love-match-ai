@@ -1,0 +1,103 @@
+# LOVE MATCH WORLD — Theme 1 Full Redesign Charter
+
+Date: 2026-12-22
+Branch: design/theme-1-redesign
+Base: main
+Status: Phase 1 design audit and implementation charter
+
+## Product decision
+
+Theme 1 is a complete visual redesign, not a cosmetic refresh of the existing world-map/game lobby. Rebuild the visual shell and presentation layer from a clean design direction while preserving existing product capabilities, route destinations, business rules, data, and user progress.
+
+The eight existing world-map place menus are not part of Theme 1 navigation. This is a presentation/navigation-surface exclusion only: do not delete their underlying features, data, engines, or stored progress unless a separate explicit product decision is made.
+
+## Non-negotiable constraints
+
+1. Do not add product features or menu destinations.
+2. Do not rename existing features or alter their business behavior.
+3. Do not delete or migrate user data, progress, profile information, or stored settings.
+4. Do not rewrite assessment, relationship, matching, messaging, points, authentication, privacy, or backend engines as part of visual redesign.
+5. Major feature destinations receive their own focused screens; do not stack unrelated major features in one long scrolling page.
+6. Profile and related account information remain grouped in a coherent profile screen; do not split each profile field into separate screens.
+7. Use real photography / high-quality raster imagery as the primary visual medium. Use vector artwork only where a functional UI icon or simple symbol is appropriate.
+8. Use one coherent icon family, type scale, spacing system, corner system, color system, and motion language.
+9. Preserve accessibility, touch targets, text scaling, loading/error/empty states, and small-screen behavior.
+10. No claim of completion until code, build, tests, and navigation regression checks have actually passed.
+
+## Repository baseline discovered
+
+- Native Android app using Kotlin and Jetpack Compose.
+- Main UI composition and tab routing are currently concentrated in `app/src/main/java/com/lovematchai/MainActivity.kt`.
+- Shared palette, typography, shapes, and reusable UI primitives are in `LoveMatchTheme.kt`.
+- Existing top quick-actions include notices, friend requests, notes, inventory, character/profile, sound, and overflow actions.
+- Existing bottom navigation varies by legacy theme and exposes Home, assessment, relationship network, help/attendance, reports/profile/benefits depending on theme.
+- Existing routes include Home, assessment, compatibility, profile, support, announcements, premium services, admin, guess-other-NBTI, attendance, notes, friend requests, member discovery, settings, romance journal, training tower, romance story, and relationship quest.
+- The HomeScreen currently contains world-map/game presentation and must not be treated as the desired Theme 1 visual direction.
+- Existing shared data stores, network clients, engines, and feature screens are outside the redesign scope unless a presentation-only adapter is required.
+
+## Theme 1 design direction
+
+Create a premium, editorial, photography-led native app experience:
+- Distinctive real-image art direction with consistent lighting, color temperature, subject scale, and crop behavior.
+- Sophisticated but restrained palette with strong text contrast.
+- Professional, consistent iconography; avoid emoji as primary navigation iconography.
+- Clear hierarchy: one primary action per screen, secondary actions grouped.
+- Focused feature entry cards on the home screen; each major feature opens its own existing feature screen.
+- A single integrated profile screen for avatar, nickname, level, and existing account/profile information.
+- Native-feeling bottom navigation and top-level utility access without a horizontal strip of many unrelated actions.
+- Purposeful transitions and feedback, reduced-motion support, and polished loading/empty/error states.
+- No web landing-page pattern and no long page that lists every major feature vertically.
+
+## Implementation sequence
+
+### Phase A — Audit and foundation
+1. Confirm repository baseline and permissions.
+2. Inventory current route IDs, menu labels, entry points, and callbacks.
+3. Map each existing destination to its new presentation location without changing the destination behavior.
+4. Identify all world-map place menu entry points to exclude from Theme 1 UI.
+5. Define design tokens: palette, typography, spacing, radii, elevation, icon sizing, motion.
+6. Define image sourcing, asset licensing, density, crop, loading, and fallback rules.
+7. Define screen classes: home hub, focused feature, integrated profile, utility/inbox, settings.
+8. Create navigation and state preservation regression checklist.
+
+### Phase B — New visual shell
+9. Implement Theme 1 tokens and components separately from legacy theme styling.
+10. Implement new top-level app shell and navigation.
+11. Implement new home hub using only existing destinations.
+12. Connect existing feature screens through adapters/callbacks.
+13. Keep profile information grouped in its existing profile destination.
+14. Remove the eight world-map place menus from Theme 1 presentation only.
+15. Preserve existing utility actions and route access.
+16. Add real-image assets only after source/license and visual consistency checks.
+
+### Phase C — Feature screen presentation
+17. Restyle existing feature screens one by one without changing their behavior.
+18. Improve information hierarchy, typography, spacing, iconography, and visual feedback.
+19. Preserve all existing forms, question flows, result semantics, and actions.
+20. Add robust image placeholders and failure handling.
+
+### Phase D — Verification
+21. Run unit tests and Android debug build.
+22. Verify all existing route destinations and callbacks.
+23. Verify profile edits, nickname, avatar, level, preferences, and persisted progress.
+24. Verify assessments, reports, relationship flows, messaging, notes, and settings remain functional.
+25. Verify Theme 1 contains no world-map place-menu navigation.
+26. Verify no new product destination or business rule was introduced.
+27. Inspect small-screen layout, text scaling, TalkBack labels, contrast, and touch targets.
+28. Record changed files, commit IDs, test results, and known limitations.
+
+## Definition of done
+
+Theme 1 is complete only when the redesigned shell and all in-scope feature presentations are implemented, existing functionality and user data are preserved, the eight world-map place menus are absent from Theme 1 navigation, and the Android build plus regression checks pass. A design mockup or a documentation commit alone is not completion.
+
+## Reporting format
+
+Each progress report must distinguish:
+- inspected / planned,
+- implemented,
+- committed,
+- build result,
+- test result,
+- remaining work.
+
+Never describe planned work as completed work.
