@@ -123,6 +123,14 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     var selectedMember by remember { mutableStateOf<DiscoverableMember?>(null) }
     var minimumCoreLevel by rememberSaveable { mutableIntStateOf(1) }
     var minimumMatchScore by rememberSaveable { mutableIntStateOf(80) }
+    var sortMode by rememberSaveable { mutableStateOf("compatibility") }
+    val displayMembers = remember(members, sortMode) {
+        when (sortMode) {
+            "self" -> members.sortedWith(compareByDescending<DiscoverableMember> { it.selfKnowledgeLevel }.thenByDescending { it.similarity ?: -1 })
+            "profile" -> members.sortedBy { it.nickname.lowercase() }
+            else -> members.sortedWith(compareByDescending<DiscoverableMember> { it.similarity ?: -1 }.thenByDescending { it.selfKnowledgeLevel })
+        }
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -167,6 +175,24 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 }
             }
             Text(appText("LEVEL 1 기본 · LEVEL 2 심화 · LEVEL 3 깊이 있는 자기이해"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFFFFEAF1),
+                shape = RoundedCornerShape(18.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEBC7D8))
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("🌷 혼합형 인연 탐색", color = Color(0xFF70445F), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
+                    Text("먼저 나에게 맞는 기준을 정하고, 추천된 프로필을 직접 살펴본 뒤 마음이 가는 사람에게 천천히 인사를 건네세요.", color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        listOf("① 기준 설정", "② 회원 발견", "③ 마음 전하기").forEach { label ->
+                            Surface(color = Color.White.copy(alpha = 0.8f), shape = RoundedCornerShape(10.dp)) {
+                                Text(label, Modifier.padding(horizontal = 7.dp, vertical = 6.dp), color = Color(0xFF80566E), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
             Text(appText("공개 범위와 궁합 기준, 차단 설정을 서버에서 확인한 프로필만 안전하게 보여드립니다."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -196,9 +222,20 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 Text(if (loading) "회원 확인 중..." else if (loaded) "새로고침" else "공개된 회원 만나보기")
             }
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (members.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("나에게 맞는 방식으로 살펴보기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = sortMode == "compatibility", onClick = { sortMode = "compatibility" }, label = { Text("궁합 우선") })
+                        FilterChip(selected = sortMode == "self", onClick = { sortMode = "self" }, label = { Text("자기이해 우선") })
+                        FilterChip(selected = sortMode == "profile", onClick = { sortMode = "profile" }, label = { Text("이름순") })
+                    }
+                    Text("${displayMembers.size}명의 프로필 · 정렬 기준은 언제든 바꿀 수 있어요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                }
+            }
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall)
-            members.forEach { member ->
+            displayMembers.forEach { member ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
