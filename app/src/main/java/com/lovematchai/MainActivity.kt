@@ -2859,7 +2859,7 @@ private fun CompatibilityScreen(
                                             Text(appText(axis.axis), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                                         }
                                         Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(50.dp)) {
-                                            Text(appText(axis.preference), Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text(appText(axis.preference.toString()), Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
