@@ -36,7 +36,11 @@ alter table private.world_lobby_members enable row level security;
 
 -- Do not change schema-wide privileges: this project already uses private
 -- for other protected services. Revoke access only to the new tables below.
-revoke all on all tables in schema private from public, anon, authenticated;
+
+-- Revoke direct access only to these new tables; do not alter grants on other
+-- tables already present in the shared private schema.
+revoke all on table private.world_lobbies, private.world_lobby_members
+    from public, anon, authenticated;
 
 -- All allocation requests for the same region serialize on one transaction lock.
 -- The count + insert happens while holding that lock, preventing seat 31.
@@ -202,13 +206,30 @@ revoke all on function private.is_current_world_lobby_member(text) from public, 
 grant usage on schema private to authenticated;
 grant execute on function private.is_current_world_lobby_member(text) to authenticated;
 
--- Review note: realtime.messages is managed by Supabase; add narrowly-scoped
--- SELECT/INSERT policies only after confirming existing policy names and intent.
--- Expected predicates:
---   USING ((select private.is_current_world_lobby_member((select realtime.topic())))
---          AND realtime.messages.extension IN ('broadcast','presence'))
---   WITH CHECK ((select private.is_current_world_lobby_member((select realtime.topic())))
---          AND realtime.messages.extension IN ('broadcast','presence'))
--- Do not enable public channel access for world lobby topics.
+-- The existing realtime.messages policy inventory was empty at draft time.
+-- These policies authorize only authenticated members with a live lease on
+-- the exact topic assigned by the allocator. Presence and Broadcast share the
+-- same membership gate; no client-supplied user ID is trusted by this helper.
+create policy world_lobby_member_read_realtime
+on realtime.messages
+for select
+to authenticated
+using (
+    (select private.is_current_world_lobby_member((select realtime.topic())))
+    and realtime.messages.extension in ('broadcast', 'presence')
+);
+
+create policy world_lobby_member_write_realtime
+on realtime.messages
+for insert
+to authenticated
+with check (
+    (select private.is_current_world_lobby_member((select realtime.topic())))
+    and realtime.messages.extension in ('broadcast', 'presence')
+);
+
+-- Dashboard prerequisite: disable Realtime "Allow public access" so clients
+-- must join these channels as private channels. This setting is not changed
+-- by SQL. The Android client must use private = true for this topic.
 
 commit;
