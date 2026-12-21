@@ -90,6 +90,17 @@ class LoveTrainingPartnerGenderTest {
         }
     }
 
+    @Test fun everyNbtiTrainingScenarioAllowsThePlayerNotToGuess() {
+        val trainingQuestIds=listOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")
+        trainingQuestIds.forEach { id ->
+            val quest=RelationshipQuestBook.allQuests.single { it.id==id && it.realm=="romantic" }
+            assertEquals(true,quest.options.contains("잘 모르겠어요"))
+            assertEquals(quest.options.indexOf("잘 모르겠어요"),quest.unsureOption)
+            assertEquals(true,quest.thoughtfulOption in quest.options.indices)
+            assertEquals(false,quest.thoughtfulOption==quest.unsureOption)
+        }
+    }
+
     @Test fun genderMatchingIsCaseInsensitive() {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
