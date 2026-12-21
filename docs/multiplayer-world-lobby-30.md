@@ -39,7 +39,7 @@ Do not expose membership table writes directly to clients. Enable RLS and grant 
 - Topic: one private channel per lobby UUID, e.g. `world:lobby:<uuid>`.
 - Presence key: authenticated user UUID. Track only stable profile/character identity and the allocated lobby; never use Presence updates for movement.
 - Presence `sync/join/leave` drives the list of real connected members and UI count.
-- Broadcast event `player_move`: bounded normalized x/y, facing enum, and a monotonically increasing per-session sequence number. Validate ranges and ignore stale sequence numbers.
+- Broadcast event `player_move`: bounded x/y, facing enum, and a monotonically increasing per-session sequence number. The wire payload deliberately contains no player ID; the receiver binds it to the authenticated Presence key, preventing a client from impersonating another avatar. Validate ranges and ignore stale sequence numbers.
 - Throttle movement packets (target 8-12 updates/second while moving), interpolate remote positions on the client, and send a final stationary state on stop.
 - Broadcast authorization must ensure the user can publish/receive only on their currently allocated lobby topic. The server allocation is authoritative; a client-supplied topic name is not proof of membership.
 
@@ -122,3 +122,21 @@ This SQL has not been executed. The production database has not been modified. I
 - No Supabase development branch or additional paid compute resource has been created.
 
 The production database must not be modified until the migration is generated through the required CLI workflow and its SQL has been reviewed. Android compilation and unit tests have not yet been run in this environment, so the new code remains unverified by a local build.
+
+
+## Realtime authorization and movement payload review
+
+A second non-deployable review artifact extends `supabase/drafts/world_lobby_30_seat_allocation.sql`:
+- The production `realtime.messages` policy inventory was read-only checked and returned no existing policies at review time.
+- Two narrowly scoped policies authorize SELECT and INSERT only for authenticated users whose active membership lease matches the exact `world:lobby:<uuid>` topic.
+- Both Broadcast and Presence are covered; the private-channel dashboard setting remains a manual prerequisite and was not changed.
+- Important correction: direct table revokes are scoped to the two newly added lobby tables. Existing grants on unrelated tables in the shared `private` schema are preserved.
+- The policy uses Supabase's documented `realtime.topic()` helper and checks the message extension. Authorization is evaluated when joining/updating channel auth, not for every movement packet.
+
+Android protocol contract:
+- Added `WorldMovementPayload`, which carries only x/y/facing/sequence and has no sender identity field.
+- Receivers must bind the payload to the authenticated Presence key via `bindToTrustedPresenceKey`; a client-supplied player ID is never trusted.
+- Existing sequence reduction and 10 Hz rate limiting remain in place.
+- Remote character interpolation and live HomeScreen rendering are still pending; no live multiplayer UI is claimed.
+
+The SQL remains a draft only. No database policy or table has been applied, and no Realtime dashboard setting has been changed.
