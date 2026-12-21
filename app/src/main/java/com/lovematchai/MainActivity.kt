@@ -2146,6 +2146,8 @@ private fun ReportInventoryScreen(
     var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var attributeGrowthCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var equippedAppearance by remember { mutableStateOf("") }
+    var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var pendingAppearance by remember { mutableStateOf<Triple<Int, String, String>?>(null) }
     var celebrationAppearance by remember { mutableStateOf<String?>(null) }
     var pendingTitle by remember { mutableStateOf<String?>(null) }
@@ -2182,6 +2184,15 @@ private fun ReportInventoryScreen(
         claimedTitles = titleKeys?.let { titlePrefs[it.first] }.orEmpty()
             .split("|").filter { it.isNotBlank() }.toSet()
         claimedAppearances = titlePrefs[ClaimedAppearanceKey].orEmpty().split("|").filter { it.isNotBlank() }.toSet()
+        equippedAppearance = titlePrefs[EquippedAppearanceKey].orEmpty()
+        equippedSlots = mapOf(
+            "outfit" to titlePrefs[EquippedOutfitKey].orEmpty(),
+            "hair" to titlePrefs[EquippedHairKey].orEmpty(),
+            "hat" to titlePrefs[EquippedHatKey].orEmpty(),
+            "accessory" to titlePrefs[EquippedAccessoryKey].orEmpty(),
+            "wings" to titlePrefs[EquippedWingsKey].orEmpty(),
+            "aura" to titlePrefs[EquippedAuraKey].orEmpty()
+        )
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
         val core = CoreDnaProgressStore.load(context, connection.accessToken)
         if (core != null && core.showReport && core.questionIds.isNotEmpty() &&
@@ -2674,7 +2685,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     val totalCharacterXp = completedStageCount * 100 + characterQuestProgress.totalXp
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
-        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, totalCharacterXp) }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp) }
         item {
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
                 border = BorderStroke(1.dp, Color(0xFFB99B70))) {
@@ -3004,7 +3015,7 @@ private fun nextCharacterTitleRemaining(count: Int): Int = when {
 private fun CharacterProfileOverviewCard(
     nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
     completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>, equippedTitle: String,
-    equippedAppearance: String, totalCharacterXp: Int
+    equippedAppearance: String, equippedSlots: Map<String, String>, totalCharacterXp: Int
 ) {
     val playerLevel = totalCharacterXp / 300 + 1
     val currentLevelXp = totalCharacterXp % 300
