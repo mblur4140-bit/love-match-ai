@@ -792,81 +792,97 @@ fun LoveMatchApp(initialTab: Int = 0) {
 @Composable
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
     val themeId = WorldThemeState.selectedId
+    val visual = WorldVisuals.palette
     val motion = rememberInfiniteTransition(label = "storybook_world")
     val drift by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(5200), RepeatMode.Reverse), label = "world_drift")
     val shimmer by motion.animateFloat(0.25f, 0.85f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "world_shimmer")
     ComposeCanvas(modifier = modifier) {
         val w = size.width
         val h = size.height
+        drawRect(Brush.verticalGradient(listOf(visual.skyTop, visual.skyMid, visual.horizon, visual.nearLand)))
+        drawCircle(
+            brush = Brush.radialGradient(listOf(visual.glowA.copy(alpha = .48f + shimmer * .18f), Color.Transparent)),
+            radius = w * .32f, center = Offset(w * .78f, h * .20f)
+        )
+        val far = Path().apply {
+            moveTo(0f, h * .52f)
+            cubicTo(w * .18f, h * .34f, w * .36f, h * .43f, w * .52f, h * .49f)
+            cubicTo(w * .72f, h * .34f, w * .86f, h * .40f, w, h * .48f)
+            lineTo(w, h); lineTo(0f, h); close()
+        }
+        drawPath(far, visual.farLand.copy(alpha = .78f))
+        val near = Path().apply {
+            moveTo(0f, h * .68f)
+            cubicTo(w * .20f, h * .50f, w * .40f, h * .62f, w * .58f, h * .60f)
+            cubicTo(w * .78f, h * .49f, w * .90f, h * .57f, w, h * .64f)
+            lineTo(w, h); lineTo(0f, h); close()
+        }
+        drawPath(near, visual.nearLand.copy(alpha = .88f))
+
         when (themeId) {
-            "garden" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D8D0), Color(0xFFE5E9C9), Color(0xFFFFE8C9), Color(0xFFFFF0DB))))
-                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF8D9).copy(alpha = .9f), Color.Transparent)), radius = w * .34f, center = Offset(w * .78f, h * .20f))
-                val distant = Path().apply {
-                    moveTo(0f, h * .50f); cubicTo(w * .22f, h * .34f, w * .40f, h * .44f, w * .56f, h * .48f)
-                    cubicTo(w * .76f, h * .37f, w * .88f, h * .40f, w, h * .48f); lineTo(w, h); lineTo(0f, h); close()
+            "moon" -> {
+                // Crystal city: translucent towers and luminous connecting bridges.
+                val towers = listOf(
+                    Triple(.12f, .37f, .17f), Triple(.28f, .29f, .24f),
+                    Triple(.49f, .40f, .15f), Triple(.69f, .25f, .28f), Triple(.87f, .36f, .19f)
+                )
+                towers.forEachIndexed { index, tower ->
+                    val x = w * tower.first
+                    val top = h * tower.second
+                    val width = w * .075f
+                    val height = h * tower.third
+                    drawRoundRect(visual.canopy.copy(alpha = .70f), Offset(x, top), androidx.compose.ui.geometry.Size(width, height), androidx.compose.ui.geometry.CornerRadius(width * .25f))
+                    drawLine(visual.accentAlt.copy(alpha = .75f), Offset(x + width * .5f, top - height * .18f), Offset(x + width * .5f, top + height), 1.5.dp.toPx())
+                    if (index % 2 == 0) drawCircle(visual.glowB.copy(alpha = shimmer), 3.dp.toPx(), Offset(x + width * .5f, top + height * .24f))
                 }
-                drawPath(distant, Color(0xFF9CB99A).copy(alpha = .55f))
-                val meadow = Path().apply {
-                    moveTo(0f, h * .66f); cubicTo(w * .24f, h * .50f, w * .43f, h * .63f, w * .58f, h * .59f)
-                    cubicTo(w * .76f, h * .50f, w * .90f, h * .57f, w, h * .62f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(meadow, Color(0xFF8DA77B).copy(alpha = .66f))
-                val flowers = listOf(Offset(w*.12f,h*.76f),Offset(w*.25f,h*.68f),Offset(w*.43f,h*.83f),Offset(w*.67f,h*.72f),Offset(w*.86f,h*.78f))
-                flowers.forEachIndexed { index, p ->
-                    val sway = drift * 5f * if (index % 2 == 0) 1f else -1f
-                    drawLine(Color(0xFF64845F), Offset(p.x,p.y+12.dp.toPx()), Offset(p.x+sway,p.y-10.dp.toPx()), 2.dp.toPx())
-                    drawCircle(if(index%2==0) Color(0xFFFFF3D6) else Color(0xFFF2B9B0), 4.dp.toPx(), Offset(p.x+sway,p.y-13.dp.toPx()))
-                    drawCircle(Color(0xFFE6C879), 1.5.dp.toPx(), Offset(p.x+sway,p.y-13.dp.toPx()))
+                for (i in 0..8) {
+                    val x = w * (i + 1) / 10f
+                    val y = h * (.14f + (i % 3) * .08f)
+                    drawCircle(visual.accentAlt.copy(alpha = shimmer * .8f), 1.7.dp.toPx(), Offset(x, y))
                 }
             }
-            "moon" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF202D4B), Color(0xFF465875), Color(0xFF8996A7), Color(0xFFD2C9C0))))
-                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFE8E8F5).copy(alpha=.32f), Color.Transparent)), radius=w*.25f, center=Offset(w*.76f,h*.20f))
-                drawCircle(Color(0xFFF1EBD9), w*.065f, Offset(w*.76f,h*.20f))
-                val ridge = Path().apply {
-                    moveTo(0f,h*.56f); cubicTo(w*.18f,h*.38f,w*.34f,h*.48f,w*.50f,h*.55f)
-                    cubicTo(w*.68f,h*.39f,w*.83f,h*.43f,w,h*.54f); lineTo(w,h);lineTo(0f,h);close()
-                }
-                drawPath(ridge,Color(0xFF394C66).copy(alpha=.88f))
-                val lake = Path().apply {
-                    moveTo(w*.30f,h*.64f); cubicTo(w*.48f,h*.59f,w*.67f,h*.61f,w,h*.64f)
-                    lineTo(w,h);lineTo(w*.18f,h);close()
-                }
-                drawPath(lake,Brush.verticalGradient(listOf(Color(0xFF8799AE),Color(0xFF354B68))))
-                drawLine(Color(0xFFD8D9E6).copy(alpha=.55f),Offset(w*.55f,h*.70f),Offset(w*.95f,h*.70f),1.dp.toPx())
-                val stars=listOf(Offset(w*.13f,h*.16f),Offset(w*.31f,h*.25f),Offset(w*.48f,h*.12f),Offset(w*.91f,h*.31f),Offset(w*.62f,h*.35f),Offset(w*.22f,h*.40f))
-                stars.forEachIndexed { index,p ->
-                    val alpha=shimmer*if(index%2==0).9f else .55f
-                    drawCircle(Color(0xFFFFF1D1).copy(alpha=alpha),if(index%3==0)2.dp.toPx() else 1.3.dp.toPx(),p)
+            "atelier" -> {
+                // Architectural atelier: clean blocks, arches and restrained accent lines.
+                val blocks = listOf(Triple(.06f, .43f, .18f), Triple(.31f, .34f, .22f), Triple(.62f, .40f, .16f), Triple(.81f, .30f, .25f))
+                blocks.forEachIndexed { index, block ->
+                    val x = w * block.first
+                    val top = h * block.second
+                    val width = w * .13f
+                    val height = h * block.third
+                    drawRect(visual.canopy.copy(alpha = .78f), Offset(x, top), androidx.compose.ui.geometry.Size(width, height))
+                    drawLine(visual.accent.copy(alpha = .8f), Offset(x, top), Offset(x + width, top), 2.dp.toPx())
+                    if (index % 2 == 0) drawRect(visual.glowA.copy(alpha = .22f), Offset(x + width * .25f, top + height * .2f), androidx.compose.ui.geometry.Size(width * .5f, height * .52f))
                 }
             }
             else -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFFB9D9DF), Color(0xFFDDE8D0), Color(0xFFF4E5C8), Color(0xFFF8EBD5))))
-                val farHill = Path().apply {
-                    moveTo(0f, h * .48f); cubicTo(w * .18f, h * .30f, w * .34f, h * .39f, w * .49f, h * .47f)
-                    cubicTo(w * .68f, h * .32f, w * .82f, h * .35f, w, h * .46f); lineTo(w, h); lineTo(0f, h); close()
+                // Forest, garden and afterglow: layered trees with drifting light.
+                val treeSpots = listOf(
+                    Triple(w * .04f, h * .59f, w * .14f), Triple(w * .96f, h * .57f, w * .16f),
+                    Triple(w * .16f, h * .72f, w * .10f), Triple(w * .88f, h * .71f, w * .12f)
+                )
+                treeSpots.forEachIndexed { index, tree ->
+                    val x = tree.first
+                    val y = tree.second
+                    val radius = tree.third
+                    drawRoundRect(visual.trail.copy(alpha = .42f), Offset(x - radius * .10f, y), androidx.compose.ui.geometry.Size(radius * .20f, h * .34f), androidx.compose.ui.geometry.CornerRadius(radius * .08f))
+                    drawCircle(visual.canopy.copy(alpha = .82f), radius, Offset(x, y - radius * .12f))
+                    drawCircle(visual.canopyDeep.copy(alpha = .78f), radius * .68f, Offset(x + radius * .38f, y - radius * .45f))
+                    if (themeId == "garden") {
+                        drawCircle(visual.glowB.copy(alpha = .88f), 3.dp.toPx(), Offset(x - radius * .25f, y - radius * .54f))
+                        drawCircle(visual.accentAlt.copy(alpha = .9f), 2.dp.toPx(), Offset(x + radius * .35f, y - radius * .32f))
+                    } else if (themeId == "afterglow" && index % 2 == 0) {
+                        drawCircle(visual.glowB.copy(alpha = .78f), 2.5.dp.toPx(), Offset(x + radius * .28f, y - radius * .36f))
+                    }
                 }
-                drawPath(farHill, Color(0xFF9CBDA0).copy(alpha = .55f))
-                val nearHill = Path().apply {
-                    moveTo(0f, h * .64f); cubicTo(w * .22f, h * .49f, w * .38f, h * .61f, w * .56f, h * .58f)
-                    cubicTo(w * .76f, h * .48f, w * .88f, h * .55f, w, h * .62f); lineTo(w, h); lineTo(0f, h); close()
-                }
-                drawPath(nearHill, Color(0xFF6F9876).copy(alpha = .62f))
-                drawCircle(brush = Brush.radialGradient(listOf(Color(0xFFFFF5C8).copy(alpha = .72f), Color.Transparent)), radius = w * .30f, center = Offset(w * .78f, h * .22f))
-                val treeSpots = listOf(Triple(w * .02f, h * .55f, w * .15f), Triple(w * .98f, h * .53f, w * .17f), Triple(w * .12f, h * .70f, w * .11f), Triple(w * .90f, h * .72f, w * .12f))
-                treeSpots.forEach { tree ->
-                    val x=tree.first; val y=tree.second; val r=tree.third
-                    drawRoundRect(Color(0xFF80694C).copy(alpha=.62f),Offset(x-r*.10f,y),androidx.compose.ui.geometry.Size(r*.20f,h*.34f),CornerRadius(r*.08f))
-                    drawCircle(Color(0xFF527B5D).copy(alpha=.78f),r,Offset(x,y-r*.12f))
-                    drawCircle(Color(0xFF789B6D).copy(alpha=.78f),r*.72f,Offset(x+r*.42f,y-r*.48f))
-                    drawCircle(Color(0xFF91AD7B).copy(alpha=.62f),r*.56f,Offset(x-r*.38f,y-r*.50f))
-                }
-                val lights=listOf(Offset(w*.18f,h*(.22f+drift*.035f)),Offset(w*.31f,h*(.43f-drift*.025f)),Offset(w*.70f,h*(.29f+drift*.03f)),Offset(w*.84f,h*(.42f-drift*.02f)),Offset(w*.55f,h*(.72f+drift*.02f)))
-                lights.forEachIndexed { index,p ->
-                    val alpha=shimmer*if(index%2==0).8f else .55f
-                    drawCircle(Color(0xFFFFF2B8).copy(alpha=alpha*.22f),13.dp.toPx(),p)
-                    drawCircle(Color(0xFFFFE9A0).copy(alpha=alpha),2.2.dp.toPx(),p)
+                val lights = listOf(
+                    Offset(w * .18f, h * (.22f + drift * .035f)), Offset(w * .31f, h * (.43f - drift * .025f)),
+                    Offset(w * .70f, h * (.29f + drift * .03f)), Offset(w * .84f, h * (.42f - drift * .02f)),
+                    Offset(w * .55f, h * (.72f + drift * .02f))
+                )
+                lights.forEachIndexed { index, point ->
+                    val alpha = shimmer * if (index % 2 == 0) .8f else .55f
+                    drawCircle(visual.glowA.copy(alpha = alpha * .22f), 13.dp.toPx(), point)
+                    drawCircle((if (themeId == "garden") visual.glowB else visual.accentAlt).copy(alpha = alpha), 2.2.dp.toPx(), point)
                 }
             }
         }
