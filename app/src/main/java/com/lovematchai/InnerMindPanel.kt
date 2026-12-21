@@ -50,17 +50,17 @@ internal object InnerMindProgressStore {
                     val id = item.optString("questionId")
                     val answer = item.optString("answer").trim()
                     val question = InnerMindQuestionEngine.questionById(id)
-                    if (question == null || answer.isBlank()) null
-                    else InnerMindAnswer(id, question.domain, answer)
+                    val domain = question?.domain ?: runCatching { InnerMindDomain.valueOf(item.optString("domain")) }.getOrNull()
+                    if (domain == null || answer.isBlank()) null else InnerMindAnswer(id, domain, answer)
                 }
             }.getOrDefault(emptyList())
         }.distinctBy { it.questionId to it.answer }
     }
 }
 
-private fun Map<String, String>.toInnerMindAnswers(): List<InnerMindAnswer> = mapNotNull { (id, answer) ->
-    val question = InnerMindQuestionEngine.questionById(id) ?: return@mapNotNull null
-    InnerMindAnswer(id, question.domain, answer)
+private fun Map<String, String>.toInnerMindAnswers(dynamicDomains: Map<String, InnerMindDomain> = emptyMap()): List<InnerMindAnswer> = mapNotNull { (id, answer) ->
+    val domain = InnerMindQuestionEngine.questionById(id)?.domain ?: dynamicDomains[id] ?: return@mapNotNull null
+    InnerMindAnswer(id, domain, answer)
 }
 
 /** Six-domain reflective questions, presented with the existing follow-up card style. */
@@ -68,6 +68,7 @@ private fun Map<String, String>.toInnerMindAnswers(): List<InnerMindAnswer> = ma
 fun InnerMindPanel(
     accessToken: String,
     relationshipContext: RelationshipContext,
+    nbtiProfile: ContextNbtiProfile? = null,
     modifier: Modifier = Modifier,
     onAnswersSaved: () -> Unit = {}
 ) {
@@ -75,6 +76,10 @@ fun InnerMindPanel(
     val scope = rememberCoroutineScope()
     val answers = remember { mutableStateMapOf<String, String>() }
     val askedIds = remember { mutableStateMapOf<String, Boolean>() }
+    val dynamicDomains = remember { mutableStateMapOf<String, InnerMindDomain>() }
+    val dynamicPrompts = remember { mutableStateMapOf<String, String>() }
+    var adaptiveCandidates by remember { mutableStateOf<List<AdaptiveQuestionCandidate>>(emptyList()) }
+    var completedAdaptiveGaps by remember { mutableStateOf<Set<String>>(emptySet()) }
     var currentQuestions by remember { mutableStateOf<List<InnerMindQuestion>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
@@ -96,7 +101,11 @@ fun InnerMindPanel(
                 for (i in 0 until savedAnswers.length()) {
                     val item = savedAnswers.optJSONObject(i) ?: continue
                     val id = item.optString("questionId")
-                    if (id.isNotBlank()) answers[id] = item.optString("answer")
+                    if (id.isNotBlank()) {
+                        answers[id] = item.optString("answer")
+                        runCatching { InnerMindDomain.valueOf(item.optString("domain")) }.getOrNull()?.let { dynamicDomains[id] = it }
+                        item.optString("prompt").takeIf { it.isNotBlank() }?.let { dynamicPrompts[id] = it }
+                    }
                 }
                 val ids = saved.optJSONArray("askedIds") ?: JSONArray()
                 for (i in 0 until ids.length()) {
@@ -104,11 +113,15 @@ fun InnerMindPanel(
                     if (id.isNotBlank()) askedIds[id] = true
                 }
             }
-            currentQuestions = InnerMindCycleEngine.nextPlan(
-                answers = answers.toInnerMindAnswers(),
-                alreadyAskedIds = askedIds.keys,
-                roundsUsed = roundsUsed
-            ).questions
+            val allAnswers = answers.toInnerMindAnswers(dynamicDomains)
+            currentQuestions = InnerMindCycleEngine.nextPlan(allAnswers, askedIds.keys, roundsUsed).questions
+            completedAdaptiveGaps = if (raw.isNullOrBlank()) emptySet() else {
+                val gaps = JSONObject(raw).optJSONArray("completedAdaptiveGaps") ?: JSONArray()
+                (0 until gaps.length()).map { gaps.optString(it) }.toSet()
+            }
+            adaptiveCandidates = nbtiProfile?.let { profile ->
+                IntegratedPersonalityEngine.planFollowUpQuestions(listOf(profile), askedIds.keys, 3, completedAdaptiveGaps).candidates
+            }.orEmpty()
         }.onFailure {
             status = "이전 탐색 기록을 불러오지 못했어요. 새 탐색을 시작합니다."
             currentQuestions = InnerMindQuestionEngine.initialPlan().questions
@@ -127,17 +140,31 @@ fun InnerMindPanel(
             saving = true
             status = ""
             runCatching {
-                currentQuestions.forEach { askedIds[it.id] = true }
+                currentQuestions.filter { answers[it.id].orEmpty().isNotBlank() }.forEach { askedIds[it.id] = true }
+                adaptiveCandidates.filter { answers[it.id].orEmpty().trim().isNotEmpty() }.forEach { candidate ->
+                    askedIds[candidate.id] = true
+                    dynamicDomains[candidate.id] = when (candidate.axisCode) {
+                        "EI" -> InnerMindDomain.ATTACHMENT_SECURITY
+                        "SN" -> InnerMindDomain.EMOTIONAL_ROOTS
+                        "TF" -> InnerMindDomain.INNER_CONFLICT
+                        else -> InnerMindDomain.PROTECTIVE_PATTERNS
+                    }
+                    dynamicPrompts[candidate.id] = candidate.prompt
+                    completedAdaptiveGaps = completedAdaptiveGaps + "${candidate.axisCode}:${candidate.gap.name}"
+                }
                 roundsUsed += 1
                 val saved = JSONObject().apply {
+                    put("completedAdaptiveGaps", JSONArray(completedAdaptiveGaps.toList()))
                     put("roundsUsed", roundsUsed)
                     put("askedIds", JSONArray(askedIds.keys.toList()))
                     put("answers", JSONArray().apply {
                         answers.forEach { (id, answer) ->
-                            val question = InnerMindQuestionEngine.questionById(id) ?: return@forEach
+                            val question = InnerMindQuestionEngine.questionById(id)
+                            if (question == null && id !in dynamicDomains) return@forEach
                             put(JSONObject().apply {
                                 put("questionId", id)
-                                put("domain", question.domain.code)
+                                put("domain", (question?.domain ?: dynamicDomains[id])?.name.orEmpty())
+                                put("prompt", question?.prompt ?: dynamicPrompts[id].orEmpty())
                                 put("answer", answer)
                             })
                         }
@@ -145,14 +172,18 @@ fun InnerMindPanel(
                 }
                 context.profileDataStore.edit { it[storageKey] = saved.toString() }
                 onAnswersSaved()
-                val report = InnerMindAnalysisEngine.analyze(answers.toInnerMindAnswers())
+                val allAnswers = answers.toInnerMindAnswers(dynamicDomains)
+                val report = InnerMindAnalysisEngine.analyze(allAnswers)
                 val plan = InnerMindCycleEngine.nextPlan(
-                    answers = answers.toInnerMindAnswers(),
+                    answers = allAnswers,
                     alreadyAskedIds = askedIds.keys,
                     roundsUsed = roundsUsed
                 )
                 currentQuestions = plan.questions
-                status = if (plan.shouldFinalize) {
+                adaptiveCandidates = nbtiProfile?.let { profile ->
+                    IntegratedPersonalityEngine.planFollowUpQuestions(listOf(profile), askedIds.keys, 3, completedAdaptiveGaps).candidates
+                }.orEmpty()
+                status = if (plan.shouldFinalize && adaptiveCandidates.isEmpty()) {
                     "여섯 영역의 현재 탐색을 마쳤어요. 답변 범위와 한계가 함께 유지됩니다."
                 } else {
                     "답변을 저장했어요. ${report.answeredDomainCount}/6개 영역을 살펴봤고, 다음 질문을 준비했어요."
@@ -210,6 +241,14 @@ fun InnerMindPanel(
                         minLines = 2,
                         maxLines = 5
                     )
+                }
+                if (adaptiveCandidates.isNotEmpty()) {
+                    Text("기존 NBTI 결과를 바탕으로 더 깊이 살펴볼 질문", color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text("현재 ${relationshipContext.label} 검사에서 확인된 축을 출발점으로 삼습니다. 성향을 단정하지 않고 선택의 이유·감정·실제 행동을 확인합니다.", color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                    adaptiveCandidates.forEachIndexed { index, candidate ->
+                        Text("${index + 1}. ${candidate.prompt}", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp)
+                        OutlinedTextField(value = answers[candidate.id].orEmpty(), onValueChange = { answers[candidate.id] = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("실제 경험과 그때의 생각·감정을 적어주세요.") }, minLines = 2, maxLines = 5)
+                    }
                 }
                 Button(
                     onClick = { saveAndContinue() },
