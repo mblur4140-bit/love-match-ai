@@ -28,7 +28,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     var activeId by rememberSaveable { mutableStateOf("") }
     var answer by rememberSaveable { mutableIntStateOf(-1) }
     var followUpAnswer by rememberSaveable { mutableIntStateOf(-1) }
-    var selectedEpisode by rememberSaveable { mutableIntStateOf(-1) }
+    var selectedEpisode by rememberSaveable { mutableIntStateOf(if(initialRealm=="romantic") 0 else -1) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var sharedAppearance by remember(accessToken) { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(accessToken) {
