@@ -1112,6 +1112,15 @@ private fun HomeScreen(
                                 modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=34.sp
                             )
                         }
+                        if (sharedMemoryBadgeIcon.isNotBlank()) {
+                            Surface(
+                                modifier=Modifier.align(Alignment.TopEnd).offset(x=5.dp,y=(-5).dp),
+                                color=Color(0xFF493B5D),shape=RoundedCornerShape(50),
+                                border=BorderStroke(1.dp,Color(0xFFFFD995)),shadowElevation=4.dp
+                            ) {
+                                Text(sharedMemoryBadgeIcon,Modifier.padding(horizontal=5.dp,vertical=2.dp),fontSize=11.sp)
+                            }
+                        }
                         Surface(color=Color(0xDD24332F),shape=RoundedCornerShape(8.dp)) {
                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {
                                 Text(sharedNickname,Modifier.padding(horizontal=8.dp,vertical=2.dp),color=Color(0xFFFFE8B5),fontSize=8.sp,fontWeight=FontWeight.Bold)
