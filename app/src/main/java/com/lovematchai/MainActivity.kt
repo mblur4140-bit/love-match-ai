@@ -3401,6 +3401,12 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             avatarStyle = avatarStyle,
                             photoUri = null,
                             equippedAppearance = equippedAppearance,
+                            outfit = equippedSlots["outfit"].orEmpty(),
+                            hairstyle = equippedSlots["hair"].orEmpty(),
+                            hat = equippedSlots["hat"].orEmpty(),
+                            accessory = equippedSlots["accessory"].orEmpty(),
+                            wings = equippedSlots["wings"].orEmpty(),
+                            aura = equippedSlots["aura"].orEmpty(),
                             modifier = Modifier.size(76.dp),
                             fontSize = 54.sp
                         )
