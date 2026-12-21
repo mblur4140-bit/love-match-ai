@@ -111,6 +111,8 @@ Never describe planned work as completed work.
 - Kept the private admin theme-update function restricted from `anon`; the public wrapper remains SECURITY INVOKER and requires authenticated execution.
 - Added `Theme1Screens.kt` with a photo-led home hub, consistent Material outlined icon family, compact utility top bar, and five-item bottom navigation.
 - Connected Theme 1 home actions and menu entries to existing route IDs; retained legacy home, legacy navigation, and legacy world-map presentation for all other themes.
+- Added a focused Theme 1 presentation for ROMANCE GARDEN while preserving its existing discovery, compatibility, and scenario callbacks.
+- Changed shared storybook backdrops to a clean Theme 1 surface and restyled the integrated profile overview and supporting profile cards with the signature palette.
 - Confirmed the bundled `world_theme1_game_background.jpg` resource exists and is referenced by the new home hero.
 
 ### Still pending
