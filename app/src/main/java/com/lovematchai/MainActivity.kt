@@ -2653,43 +2653,49 @@ private fun CompatibilityScreen(
                 }
             }
         }
-        if (selectedPairReportKind.isNotBlank() && selectedPairCompatibility != null) {
+        if (selectedPairReportKind.isNotBlank() && selectedFriend != null) {
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FC)),
                     border = BorderStroke(1.dp, Color(0xFFE8C6D8))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(if (selectedPairReportKind == "professional") "PROFESSIONAL PAIR REPORT" else "LOVE MATCH PAIR REPORT",
                             color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
-                        Text("${selectedFriend?.nickname ?: "선택한 친구"}와의 궁합 결과", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                        if (selectedFriendLoveReport == null) {
-                            Text("상대방이 연인 LOVE DNA 상세 결과를 공유하고 수락해야 정확한 두 사람 비교 리포트를 만들 수 있습니다. 친구에게 관계망에서 ‘연인 LOVE DNA 상세 결과 공유 요청’을 보내 달라고 안내해 주세요.",
-                                color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
-                        } else if (selectedPairReportKind == "professional" && selectedPairProfessional != null) {
-                            Text(selectedPairProfessional.headline, color = Ink, fontWeight = FontWeight.Bold)
-                            Text(selectedPairProfessional.overview, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
-                            Text("분석 신뢰도 · ${selectedPairProfessional.confidence}", color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            selectedPairProfessional.sections.forEach { section ->
-                                Text(section.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text(section.finding, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                Text("근거: ${section.evidence}", color = LoveUi.Muted, fontSize = 11.sp, lineHeight = 17.sp)
-                                Text("실천 제안: ${section.practicalGuidance}", color = Ink, fontSize = 11.sp, lineHeight = 17.sp)
+                        Text("${selectedFriend.nickname}와의 궁합 결과", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                        when {
+                            selectedFriendLoveReport == null -> {
+                                Text("상대방이 연인 LOVE DNA 상세 결과를 공유하고 수락해야 정확한 두 사람 비교 리포트를 만들 수 있습니다. 친구에게 관계망에서 ‘연인 LOVE DNA 상세 결과 공유 요청’을 보내 달라고 안내해 주세요.",
+                                    color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
                             }
-                            Text("함께 키울 강점", color = Ink, fontWeight = FontWeight.Bold)
-                            selectedPairProfessional.sharedStrengths.forEach { Text("• $it", color = LoveUi.MutedStrong, fontSize = 11.sp) }
-                            Text("조율하면 좋을 부분", color = Ink, fontWeight = FontWeight.Bold)
-                            selectedPairProfessional.adjustmentPoints.forEach { Text("• $it", color = LoveUi.MutedStrong, fontSize = 11.sp) }
-                            Text(selectedPairProfessional.limitations, color = LoveUi.Muted, fontSize = 10.sp, lineHeight = 16.sp)
-                        } else {
-                            Text("궁합 지수  ${selectedPairCompatibility.alignmentIndex}점", color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-                            Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
-                            Text("응답 확인 범위 ${selectedPairCompatibility.observedCoveragePercent}% · ${selectedPairCompatibility.confidenceLabel}",
-                                color = LoveUi.Muted, fontSize = 11.sp)
-                            selectedPairCompatibility.strongestAlignment.forEach {
-                                Text("✦ ${it.title} · ${it.alignmentPercent}% — ${it.explanation}", color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                            selectedPairCompatibility == null -> {
+                                Text("두 사람의 응답을 분석하고 있습니다. 잠시 후 다시 확인해 주세요.",
+                                    color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
                             }
-                            Text("함께 대화해 볼 주제", color = Ink, fontWeight = FontWeight.Bold)
-                            selectedPairCompatibility.areasToDiscuss.forEach {
-                                Text("• ${it.title}: ${it.conversationPrompt}", color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                            selectedPairReportKind == "professional" && selectedPairProfessional != null -> {
+                                ProfessionalReportOverviewCard(
+                                    report = selectedPairProfessional,
+                                    connection = connection,
+                                    autoStartUnlock = true
+                                )
+                            }
+                            selectedPairReportKind == "professional" -> {
+                                Text("전문 리포트를 준비하지 못했습니다. 두 사람의 공유된 LOVE DNA 응답을 확인해 주세요.",
+                                    color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
+                            }
+                            else -> {
+                                Text("궁합 지수  ${selectedPairCompatibility.alignmentIndex}점",
+                                    color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+                                Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
+                                Text("응답 확인 범위 ${selectedPairCompatibility.observedCoveragePercent}% · ${selectedPairCompatibility.confidenceLabel}",
+                                    color = LoveUi.Muted, fontSize = 11.sp)
+                                selectedPairCompatibility.strongestAlignment.forEach {
+                                    Text("✦ ${it.title} · ${it.alignmentPercent}% — ${it.explanation}",
+                                        color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                }
+                                Text("함께 대화해 볼 주제", color = Ink, fontWeight = FontWeight.Bold)
+                                selectedPairCompatibility.areasToDiscuss.forEach {
+                                    Text("• ${it.title}: ${it.conversationPrompt}",
+                                        color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                                }
                             }
                         }
                     }
@@ -5189,7 +5195,13 @@ private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, d
                     }, colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F6))) {
                         Column(Modifier.fillMaxWidth().padding(13.dp)) {
                             Text("✧ 전문 리포트", color = Ink, fontWeight = FontWeight.Bold)
-                            Text("응답 근거, 영역별 해석, 조율 전략과 실천 계획까지 자세히 확인합니다.", color = LoveUi.MutedStrong, fontSize = 11.sp)
+                            Text(
+                                if (AppFeatureFlags.reportAdsEnabled)
+                                    "응답 근거, 영역별 해석, 조율 전략과 실천 계획까지 확인합니다. 선택하면 광고 시청 후 전문 리포트가 열립니다."
+                                else
+                                    "응답 근거, 영역별 해석, 조율 전략과 실천 계획까지 광고 없이 확인합니다.",
+                                color = LoveUi.MutedStrong, fontSize = 11.sp
+                            )
                         }
                     }
                 }
