@@ -108,7 +108,7 @@ private object MemberDiscoveryApi {
             }
             try {
                 http.outputStream.use {
-                    it.write(JSONObject().put("result_limit", 30).put("minimum_core_level", minimumCoreLevel.coerceIn(1, 3)).put("minimum_match_score", minimumMatchScore.coerceIn(60, 100)).toString().toByteArray(Charsets.UTF_8))
+                    it.write(JSONObject().put("result_limit", 30).put("minimum_core_level", minimumCoreLevel.coerceIn(1, 16)).put("minimum_match_score", minimumMatchScore.coerceIn(60, 100)).toString().toByteArray(Charsets.UTF_8))
                 }
                 val status = http.responseCode
                 val response = (if (status in 200..299) http.inputStream else http.errorStream)
@@ -136,7 +136,7 @@ private object MemberDiscoveryApi {
                         allowMessages = row.optBoolean("allow_messages", true),
                         similarity = score,
                         assessmentLevel = row.optInt("love_assessment_level", 0).coerceIn(0, 3),
-                        selfKnowledgeLevel = row.optInt("core_assessment_level", 0).coerceIn(0, 3)
+                        selfKnowledgeLevel = row.optInt("core_assessment_level", 0).coerceIn(0, 18)
                     )
                 }
             } finally {
@@ -227,14 +227,21 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 }
             }
             Divider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text(appText("상대방의 자기이해 레벨"), style = MaterialTheme.typography.titleSmall)
-            Text(appText("나를 알아가는 검사를 선택한 레벨 이상 완료한 회원을 찾아요. 레벨은 사람의 우열이 아니라 자기탐색의 깊이를 뜻합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                (1..3).forEach { level ->
-                    FilterChip(selected = minimumCoreLevel == level, onClick = { minimumCoreLevel = level; loaded = false; members = emptyList() }, label = { Text(appText("LEVEL $level")) })
+            Text(appText("상대방의 나를 아는 레벨"), style = MaterialTheme.typography.titleSmall)
+            Text(appText("CORE·LOVE·FRIEND·WORK·FAMILY DNA와 심층분석의 완료 단계를 합산한 레벨입니다. 선택한 단계 이상인 회원을 탐색합니다. 사람의 우열이 아닌 자기탐색의 누적 깊이를 뜻합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            (1..16).toList().chunked(4).forEach { levels ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    levels.forEach { level ->
+                        FilterChip(
+                            modifier = Modifier.weight(1f),
+                            selected = minimumCoreLevel == level,
+                            onClick = { minimumCoreLevel = level; loaded = false; members = emptyList() },
+                            label = { Text(appText("$level")) }
+                        )
+                    }
                 }
             }
-            Text(appText("LEVEL 1 기본 · LEVEL 2 심화 · LEVEL 3 깊이 있는 자기이해"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(appText("탐색 기준 LEVEL 1~16 · 프로필의 전체 자기이해 진행도는 최대 18레벨"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color(0xFFFFEAF1),
@@ -314,7 +321,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             MemberAvatar(connection, member, faces[member.avatarStyle])
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium)
-                                Text(appText("자기이해 LEVEL ${member.selfKnowledgeLevel} 완료"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                Text(appText("나를 아는 LEVEL ${member.selfKnowledgeLevel}/18"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                                 if (member.assessmentLevel > 0) Text(appText("연인 성향 LEVEL ${member.assessmentLevel} 완료"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(if (member.photoPath != null) "사진 프로필" else "나만의 캐릭터 프로필", style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
