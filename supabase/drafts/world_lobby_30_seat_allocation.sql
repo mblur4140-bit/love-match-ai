@@ -114,6 +114,7 @@ begin
         )
         on conflict (user_id) do update
             set lobby_id = excluded.lobby_id,
+                session_id = excluded.session_id,
                 joined_at = excluded.joined_at,
                 last_heartbeat_at = excluded.last_heartbeat_at,
                 lease_expires_at = excluded.lease_expires_at;
@@ -187,7 +188,7 @@ $$;
 -- Public RPC wrappers are SECURITY INVOKER. Privileged work is isolated in
 -- non-exposed private-schema implementations with explicit auth.uid() checks.
 create or replace function public.allocate_world_lobby(p_party_id uuid default null)
-returns table (lobby_id uuid, member_count integer, capacity integer)
+returns table (lobby_id uuid, member_count integer, capacity integer, session_id uuid)
 language sql
 security invoker
 set search_path = pg_catalog, private
