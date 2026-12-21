@@ -224,7 +224,11 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             }
             Text(appText("⚔ 탐험 조건  01 · 궁합의 별"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
             Text(appText("선택한 점수 이상으로 분석된 회원을 우선해서 보여드려요."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 listOf(60, 70, 80, 90, 95).forEach { score ->
                     FilterChip(selected = minimumMatchScore == score, onClick = { minimumMatchScore = score; loaded = false; members = emptyList(); visibleMemberCount = 6 }, label = { Text(appText("${score}점")) })
                 }
@@ -298,7 +302,11 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             if (members.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text("나에게 맞는 방식으로 살펴보기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         FilterChip(selected = sortMode == "compatibility", onClick = { sortMode = "compatibility"; visibleMemberCount = 6 }, label = { Text("궁합 우선") })
                         FilterChip(selected = sortMode == "self", onClick = { sortMode = "self"; visibleMemberCount = 6 }, label = { Text("자기이해 우선") })
                         FilterChip(selected = sortMode == "profile", onClick = { sortMode = "profile"; visibleMemberCount = 6 }, label = { Text("이름순") })
