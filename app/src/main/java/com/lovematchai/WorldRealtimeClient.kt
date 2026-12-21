@@ -124,6 +124,7 @@ internal class WorldRealtimeSession(
             .filter { it.playerId != playerId }
             .mapNotNull { state ->
                 val profile = profileMap[state.playerId] ?: return@mapNotNull null
+                if (profile.sessionId != state.sessionId) return@mapNotNull null
                 WorldRemotePlayerWire(
                     playerId = state.playerId,
                     nickname = profile.nickname,
@@ -174,11 +175,10 @@ internal class WorldRealtimeSession(
                 }
                 lastSeenAt[state.playerId] = SystemClock.elapsedRealtime()
                 publishRemoteState()
-                if (profiles.value[state.playerId] == null) {
-                    val shouldLookup = synchronized(stateLock) {
-                        state.playerId !in profileLookupAttempted
-                    }
-                    if (shouldLookup) scope.launch { runCatching { refreshProfiles() } }
+                val profile = profiles.value[state.playerId]
+                if (profile == null || profile.sessionId != state.sessionId) {
+                    synchronized(stateLock) { profileLookupAttempted.remove(state.playerId) }
+                    scope.launch { runCatching { refreshProfiles() } }
                 }
             }
         }
@@ -187,6 +187,7 @@ internal class WorldRealtimeSession(
                 val accepted = synchronized(stateLock) {
                     val old = states.value[move.playerId] ?: return@synchronized null
                     if (move.playerId == playerId || move.sessionId != old.sessionId ||
+                        profiles.value[move.playerId]?.sessionId != move.sessionId ||
                         move.sequence <= old.sequence ||
                         move.facing !in setOf("UP", "DOWN", "LEFT", "RIGHT") ||
                         !WorldLobbyContract.isValidCoordinate(move.x) ||
@@ -222,15 +223,23 @@ internal class WorldRealtimeSession(
         scope.launch {
             pingFlow.collect { ping ->
                 if (ping.playerId.isBlank() || ping.playerId == playerId) return@collect
-                val response = synchronized(stateLock) {
+                val pingKey = "${ping.playerId}:${ping.sessionId}"
+                val shouldRespond = synchronized(stateLock) {
                     val now = SystemClock.elapsedRealtime()
-                    val previous = lastPingResponseAt[ping.playerId] ?: 0L
-                    if (now - previous < 500L) null
+                    val previous = lastPingResponseAt[pingKey] ?: 0L
+                    if (now - previous < 500L) false
                     else {
-                        lastPingResponseAt[ping.playerId] = now
-                        localState
+                        lastPingResponseAt[pingKey] = now
+                        true
                     }
-                } ?: return@collect
+                }
+                if (!shouldRespond) return@collect
+                if (profiles.value[ping.playerId]?.sessionId != ping.sessionId) {
+                    synchronized(stateLock) { profileLookupAttempted.remove(ping.playerId) }
+                    runCatching { refreshProfiles(force = true) }
+                }
+                if (profiles.value[ping.playerId]?.sessionId != ping.sessionId) return@collect
+                val response = synchronized(stateLock) { localState } ?: return@collect
                 runCatching { channel.broadcast(event = "player_state", message = response) }
             }
         }
