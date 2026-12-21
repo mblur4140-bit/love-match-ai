@@ -36,6 +36,61 @@ private data class DiscoverableMember(
     val selfKnowledgeLevel: Int
 )
 
+
+private object DiscoveryFriendApi {
+    private suspend fun rpc(connection: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
+        withContext(Dispatchers.IO) {
+            val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 15000
+                doOutput = true
+                setRequestProperty("apikey", connection.anonKey)
+                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+            }
+            try {
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val status = http.responseCode
+                val response = (if (status in 200..299) http.inputStream else http.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (status !in 200..299) {
+                    val detail = runCatching { JSONObject(response).optString("message") }.getOrNull().orEmpty()
+                    throw IllegalStateException(detail.ifBlank { "친구 요청을 보내지 못했습니다. ($status)" })
+                }
+                response
+            } finally {
+                http.disconnect()
+            }
+        }
+
+    suspend fun sendRequest(
+        connection: SupabaseConnection,
+        memberId: String,
+        minimumCoreLevel: Int,
+        minimumMatchScore: Int
+    ) {
+        rpc(connection, "create_friend_request_from_discovery",
+            JSONObject()
+                .put("p_recipient_id", memberId)
+                .put("p_minimum_core_level", minimumCoreLevel)
+                .put("p_minimum_match_score", minimumMatchScore))
+    }
+
+    suspend fun connectionStates(connection: SupabaseConnection): Map<String, Pair<String, Boolean>> {
+        val rows = JSONArray(rpc(connection, "list_my_relationship_connections"))
+        return buildMap {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val peerId = row.optString("peer_id")
+                if (peerId.isNotBlank()) {
+                    put(peerId, row.optString("status") to row.optBoolean("i_am_requester"))
+                }
+            }
+        }
+    }
+}
+
 private object MemberDiscoveryApi {
     suspend fun load(connection: SupabaseConnection, minimumCoreLevel: Int, minimumMatchScore: Int): List<DiscoverableMember> =
         withContext(Dispatchers.IO) {
@@ -121,6 +176,9 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
     var loaded by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("서버가 공개 범위, 궁합 기준, 양방향 차단 여부를 확인한 회원만 표시합니다.") }
     var selectedMember by remember { mutableStateOf<DiscoverableMember?>(null) }
+    var selectedFriendForNote by remember { mutableStateOf<DiscoverableMember?>(null) }
+    var requestBusy by remember { mutableStateOf(false) }
+    var connectionStates by remember { mutableStateOf<Map<String, Pair<String, Boolean>>>(emptyMap()) }
     var minimumCoreLevel by rememberSaveable { mutableIntStateOf(1) }
     var minimumMatchScore by rememberSaveable { mutableIntStateOf(80) }
     var sortMode by rememberSaveable { mutableStateOf("compatibility") }
@@ -204,6 +262,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     scope.launch {
                         try {
                             members = MemberDiscoveryApi.load(connection, minimumCoreLevel, minimumMatchScore)
+                            connectionStates = runCatching { DiscoveryFriendApi.connectionStates(connection) }
+                                .getOrDefault(emptyMap())
                             loaded = true
                             message = if (members.isEmpty())
                                 "현재 추천 가능한 회원이 없습니다. 공개 설정과 성향검사 결과의 서버 매칭 분석이 준비된 회원부터 이곳에 표시됩니다."
@@ -276,15 +336,49 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                                 color = MaterialTheme.colorScheme.secondary,
                                 style = MaterialTheme.typography.bodySmall)
                         }
+                        val connectionState = connectionStates[member.id]
+                        val connectionStatus = connectionState?.first
+                        val iAmRequester = connectionState?.second == true
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text(if (member.allowMessages) "쪽지 수신 가능" else "쪽지 수신 설정 꺼짐",
-                                modifier = Modifier.weight(1f),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelSmall)
-                            if (member.allowMessages) {
-                                OutlinedButton(onClick = { selectedMember = member },
-                                    shape = MaterialTheme.shapes.small) {
-                                    Text(appText("마음 전하기  →"))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    when {
+                                        connectionStatus == "accepted" -> "친구로 연결된 사이예요"
+                                        connectionStatus == "pending" && iAmRequester -> "친구 요청을 보냈어요"
+                                        connectionStatus == "pending" -> "친구 요청이 도착했어요"
+                                        else -> "친구 요청은 무료예요"
+                                    },
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                                if (connectionStatus == "pending" && !iAmRequester) {
+                                    Text("친구 모험단의 받은 요청에서 수락하거나 거절할 수 있어요.",
+                                        color = MaterialTheme.colorScheme.secondary,
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                            when {
+                                connectionStatus == "accepted" && member.allowMessages -> {
+                                    OutlinedButton(onClick = { selectedFriendForNote = member },
+                                        shape = MaterialTheme.shapes.small) {
+                                        Text(appText("편지 보내기  →"))
+                                    }
+                                }
+                                connectionStatus == "accepted" -> {
+                                    Text(appText("쪽지 수신 제한"), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                                connectionStatus == "pending" -> {
+                                    OutlinedButton(onClick = {}, enabled = false,
+                                        shape = MaterialTheme.shapes.small) {
+                                        Text(appText(if (iAmRequester) "요청 보냄" else "요청 도착"))
+                                    }
+                                }
+                                else -> {
+                                    Button(onClick = { selectedMember = member },
+                                        shape = MaterialTheme.shapes.small) {
+                                        Text(appText("친구 요청  →"))
+                                    }
                                 }
                             }
                         }
@@ -298,11 +392,56 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         }
     }
     selectedMember?.let { member ->
+        AlertDialog(
+            onDismissRequest = { if (!requestBusy) selectedMember = null },
+            title = { Text(appText("친구 요청을 보낼까요?"), fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(appText("${member.nickname}님에게 친구 요청을 보냅니다. 상대방이 수락하면 친구 목록에 추가돼요."))
+                    Text(appText("친구가 되기 전에는 일반 대화와 쪽지를 보낼 수 없습니다. 친구 요청은 무료이며, 친구가 된 뒤 보내는 편지와 채팅 메시지는 기존 쪽지 포인트 정책이 적용됩니다."),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = !requestBusy,
+                    onClick = {
+                        requestBusy = true
+                        scope.launch {
+                            try {
+                                DiscoveryFriendApi.sendRequest(connection, member.id, minimumCoreLevel, minimumMatchScore)
+                                connectionStates = DiscoveryFriendApi.connectionStates(connection)
+                                message = "${member.nickname}님에게 친구 요청을 보냈어요. 수락을 기다려 주세요."
+                                selectedMember = null
+                            } catch (e: Exception) {
+                                message = when {
+                                    e.message?.contains("relationship_already_exists") == true -> "이미 친구 요청을 보냈거나 친구로 연결되어 있어요."
+                                    e.message?.contains("friend_request_cooldown") == true -> "최근 거절된 요청이에요. 7일 후 다시 요청할 수 있어요."
+                                    e.message?.contains("member_blocked") == true -> "차단 관계에서는 친구 요청을 보낼 수 없어요."
+                                    e.message?.contains("profile_not_discoverable") == true -> "상대방의 공개 설정이나 궁합 조건이 변경되어 요청할 수 없어요. 회원 목록을 새로고침해 주세요."
+                                    else -> e.message ?: "친구 요청을 보내지 못했어요."
+                                }
+                            } finally {
+                                requestBusy = false
+                            }
+                        }
+                    }
+                ) { Text(appText(if (requestBusy) "요청 보내는 중…" else "친구 요청 보내기")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedMember = null }, enabled = !requestBusy) {
+                    Text(appText("취소"))
+                }
+            }
+        )
+    }
+    selectedFriendForNote?.let { member ->
         NoteComposerDialog(
             connection = connection,
             recipientId = member.id,
             recipientNickname = member.nickname,
-            onDismiss = { selectedMember = null }
+            onDismiss = { selectedFriendForNote = null }
         )
     }
 }
