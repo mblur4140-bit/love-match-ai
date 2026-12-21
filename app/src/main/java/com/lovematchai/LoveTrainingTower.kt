@@ -959,7 +959,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),border=BorderStroke(1.dp,Color(0xFFD9B5E8)),shape=RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                            Text(if(selectedMode=="chat") "③ LOVE TALK 메신저 연습" else "③ NBTI 성향 대화 연습",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text(when(selectedMode) { "chat" -> "③ LOVE TALK 메신저 연습"; "story" -> "③ 연애 상황극 · STORY EPISODE"; else -> "③ NBTI 관계 대화 훈련" },color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Black)
                             Text("${questionIndex+1}/${questPool.size}",color=Color(0xFFEAD8F0),fontSize=10.sp)
                         }
                         LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
