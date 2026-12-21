@@ -33,12 +33,15 @@ private data class LoveTrainingMode(
     val title:String,
     val subtitle:String,
     val symbol:String,
-    val questIds:Set<String>
+    val questIds:List<String>
 )
 
-internal val loveTrainingTalkQuestIds=setOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")
-internal val loveTrainingChatQuestIds=setOf("rom_chat_01","rom_chat_02","rom_chat_03","rom_chat_04","rom_chat_05","rom_chat_06")
-internal val loveTrainingStoryQuestIds=setOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08")
+internal val loveTrainingTalkQuestIds=listOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")
+internal val loveTrainingChatQuestIds=listOf("rom_chat_01","rom_chat_02","rom_chat_03","rom_chat_04","rom_chat_05","rom_chat_06")
+internal val loveTrainingStoryQuestIds=listOf("rom_11","rom_12","rom_13","rom_08","rom_15","rom_16")
+
+internal fun loveTrainingQuestSequence(ids:List<String>):List<RelationshipQuest> =
+    ids.mapNotNull { id -> RelationshipQuestBook.allQuests.firstOrNull { it.id==id && it.realm=="romantic" } }
 
 private data class LoveTrainingCharacter(
     val name:String,
@@ -339,7 +342,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     }
     val mode=modes.first { it.id==selectedMode }
     val questPool=remember(selectedMode) {
-        RelationshipQuestBook.allQuests.filter { it.id in mode.questIds && it.realm=="romantic" }
+        loveTrainingQuestSequence(mode.questIds)
     }
     val quest=questPool.getOrNull(questionIndex)
     val reaction=when {
@@ -1016,7 +1019,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         } else if(selectedMode=="story") {
                             Surface(color=Color(0xFFFFF0D8),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFE7C27D))) {
                                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                                    Text("🌹 STORY EPISODE · CHAPTER ${quest.chapterOrder}",color=Color(0xFF81552E),fontSize=9.sp,fontWeight=FontWeight.Black)
+                                    Text("🌹 STORY EPISODE · EPISODE ${questionIndex+1}",color=Color(0xFF81552E),fontSize=9.sp,fontWeight=FontWeight.Black)
                                     Text(quest.chapter,color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(quest.scene,color=Color(0xFF493A36),fontSize=13.sp,lineHeight=21.sp)
                                     Text("장면 난이도  " + "★".repeat(quest.difficulty),color=Color(0xFF9A6840),fontSize=9.sp,fontWeight=FontWeight.Bold)
