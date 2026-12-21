@@ -44,6 +44,16 @@ class WorldLobbyContractTest {
         assertTrue(limiter.shouldSend(1_101L))
     }
 
+    @Test fun broadcastPayloadCannotChooseItsOwnPlayerIdentity() {
+        val payload = WorldMovementPayload(25f, 40f, WorldFacing.LEFT, 7)
+        val move = payload.bindToTrustedPresenceKey("authenticated-presence-user")
+        assertEquals("authenticated-presence-user", move?.playerId)
+        assertEquals(7L, move?.sequence)
+        assertEquals(null, WorldMovementPayload(-1f, 2f, WorldFacing.UP, 1)
+            .bindToTrustedPresenceKey("authenticated-presence-user"))
+        assertEquals(null, payload.bindToTrustedPresenceKey(""))
+    }
+
     @Test fun lobbyNeverAcceptsMoreThanThirtyAsAValidSnapshot() {
         assertTrue(WorldLobbyContract.isValidPlayerCount(30))
         assertFalse(WorldLobbyContract.isValidPlayerCount(31))
