@@ -1127,7 +1127,7 @@ private fun HomeScreen(
                 WorldPortal("🌹","로맨스 가든","나의 연애 성향과 두 사람의 궁합을 알아봐요",Modifier.align(Alignment.TopCenter).padding(top=52.dp),Color(0xFFFFA9D0),special=true) { selectedWorldPlace="romance" }
                 WorldPortal("🔮","마음의 연구소","CORE DNA 검사로 나의 성격과 마음을 발견해요",Modifier.align(Alignment.CenterEnd).padding(end=2.dp,bottom=5.dp),Color(0xFFB8D9A7)) { selectedWorldPlace="lab" }
                 WorldPortal("🏛️","기억의 보물창고","저장한 검사 결과와 모험의 기록을 다시 확인해요",Modifier.align(Alignment.BottomCenter).padding(bottom=20.dp),Color(0xFFFFD28D)) { selectedWorldPlace="treasure" }
-                WorldPortal("🗼","사랑의 훈련탑","NBTI별 대화와 연애 상황을 연습하고 성장해요",Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=128.dp),Color(0xFFE6A5F5),special=true) { selectedWorldPlace="training" }
+                WorldPortal("🗼","러브트레이딩","NBTI별 이성과 대화하고 연애 상황을 체험하며 성장해요",Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=128.dp),Color(0xFFE6A5F5),special=true) { selectedWorldPlace="training" }
                 if (worldMapVisitors.isNotEmpty()) {
                     Row(
                         Modifier.align(Alignment.TopStart).padding(start=5.dp, top=5.dp),
@@ -1267,7 +1267,7 @@ private fun HomeScreen(
             "romance" -> "🌹 로맨스 가든"
             "cave" -> "🕯️ 마음의 동굴"
             "treasure" -> "🏛️ 기억의 보물창고"
-            "training" -> "🗼 사랑의 훈련탑"
+            "training" -> "🗼 러브트레이딩"
             "mail" -> "✉ 쪽지함"
             "notice" -> "📜 공지와 이벤트"
             "settings" -> "⚙ 설정"
@@ -1278,7 +1278,7 @@ private fun HomeScreen(
             "romance" -> "별빛과 장미가 피어나는 정원에서 사랑할 때의 나를 발견하고, 상대의 마음과 두 사람의 인연을 살펴봐요."
             "cave" -> "동굴의 등불을 따라 상대의 성향을 탐험해요. 모르는 내용은 억지로 추측하지 않고 '잘 모르겠어요'라고 선택할 수 있어요."
             "treasure" -> "지금까지 모은 검사 결과와 리포트를 보관하는 기록의 방이에요."
-            "training" -> "NBTI 성향별 이성과 대화하고, 첫 만남부터 갈등 해결까지 다양한 연애 상황을 연습하는 성장의 탑이에요. 네 가지 훈련실에서 경험을 쌓아 보세요."
+            "training" -> "NBTI 성향별 이성과 대화하고, 첫 만남부터 갈등 해결까지 체험하는 러브트레이딩 탑이에요. 네 가지 훈련실에서 경험과 관계 능력을 키워 보세요."
             "mail" -> "받은 쪽지와 대화를 확인하는 곳입니다."
             "notice" -> "새로운 소식과 이벤트, 모험의 공지를 확인해요."
             "settings" -> "게임의 환경과 계정 설정을 관리합니다."
