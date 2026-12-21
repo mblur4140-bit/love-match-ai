@@ -15,7 +15,7 @@ internal object WorldLobbyContract {
 
     fun lobbyCountFor(players: Int): Int {
         require(players >= 0) { "Player count cannot be negative." }
-        return if (players == 0) 0 else (players + MAX_PLAYERS_PER_LOBBY - 1) / MAX_PLAYERS_PER_LOBBY
+        return players / MAX_PLAYERS_PER_LOBBY + if (players % MAX_PLAYERS_PER_LOBBY == 0) 0 else 1
     }
 
     fun isValidPlayerCount(count: Int): Boolean =
