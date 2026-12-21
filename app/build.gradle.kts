@@ -15,7 +15,7 @@ val releaseKeyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").orElse
 android {
     namespace = "com.lovematchai"
     compileSdk = 36
-    defaultConfig { applicationId = "com.lovematchai"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"; buildConfigField("String", "SUPABASE_URL", "\"https://isnltruaultbsvljhxsv.supabase.co\""); buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_r43hC4e_kmpHO677EGdzfg_Onwpf_K1\""); buildConfigField("String", "ADMOB_REWARDED_AD_UNIT_ID", "\"${rewardedAdUnitId}\""); buildConfigField("String", "ADMOB_REPORT_REWARDED_AD_UNIT_ID", "\"${reportRewardedAdUnitId}\"") }
+    defaultConfig { applicationId = "com.lovematchai"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"; buildConfigField("String", "SUPABASE_URL", "\"https://isnltruaultbsvljhxsv.supabase.co\""); buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_r43hC4e_kmpHO677EGdzfg_Onwpf_K1\""); buildConfigField("boolean", "WORLD_REALTIME_ENABLED", "false"); buildConfigField("String", "ADMOB_REWARDED_AD_UNIT_ID", "\"${rewardedAdUnitId}\""); buildConfigField("String", "ADMOB_REPORT_REWARDED_AD_UNIT_ID", "\"${reportRewardedAdUnitId}\"") }
     signingConfigs {
         create("release") {
             if (releaseStoreFilePath.isNotBlank()) storeFile = file(releaseStoreFilePath)
