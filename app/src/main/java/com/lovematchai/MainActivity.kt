@@ -1089,7 +1089,7 @@ private fun HomeScreen(
                             Box(Modifier.fillMaxWidth().height(8.dp).background(visual.hpTrack,RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(visual.hpFill,RoundedCornerShape(8.dp)))
                             }
-                            Text("HP  100 / 100",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
+                            Text("HP  100 / 100",color=visual.title,fontSize=8.sp,fontWeight=FontWeight.Bold)
                             Box(Modifier.fillMaxWidth().height(6.dp).background(visual.xpTrack,RoundedCornerShape(8.dp))) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight().background(visual.xpFill,RoundedCornerShape(8.dp)))
                             }
@@ -1159,7 +1159,7 @@ private fun HomeScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("Lv.$worldLevel", color=visual.accent, fontSize=8.sp, fontWeight=FontWeight.Black)
-                                Text(worldNickname, color=Color.White, fontSize=8.sp, fontWeight=FontWeight.Bold, maxLines=1)
+                                Text(worldNickname, color=visual.title, fontSize=8.sp, fontWeight=FontWeight.Bold, maxLines=1)
                             }
                         }
                     }
@@ -1235,9 +1235,9 @@ private fun HomeScreen(
         }
         if(selectedWorldPlace != null && selectedWorldPlace in listOf("lab","romance","cave","treasure")) {
             AlertDialog(
-                onDismissRequest={selectedWorldPlace=null},containerColor=Color(0xFF302D3B),
+                onDismissRequest={selectedWorldPlace=null},containerColor=visual.questPanel,
                 title={Text(placeTitle,color=visual.title,fontWeight=FontWeight.Black)},
-                text={Text(placeDescription,color=Color(0xFFF0E8E0),fontSize=13.sp,lineHeight=20.sp)},
+                text={Text(placeDescription,color=visual.questText,fontSize=13.sp,lineHeight=20.sp)},
                 confirmButton={
                     TextButton(onClick={
                         val destination=selectedWorldPlace
@@ -1250,12 +1250,12 @@ private fun HomeScreen(
                         }
                     }) { Text("탐험 시작하기  ›",color=visual.hudBorder,fontWeight=FontWeight.Bold) }
                 },
-                dismissButton={TextButton(onClick={selectedWorldPlace=null}) { Text("돌아가기",color=Color(0xFFD8C9D4)) }}
+                dismissButton={TextButton(onClick={selectedWorldPlace=null}) { Text("돌아가기",color=visual.questMuted) }}
             )
         } else if(selectedWorldPlace != null) {
-            AlertDialog(onDismissRequest={selectedWorldPlace=null},containerColor=Color(0xFF302D3B),
+            AlertDialog(onDismissRequest={selectedWorldPlace=null},containerColor=visual.questPanel,
                 title={Text(placeTitle,color=visual.title,fontWeight=FontWeight.Black)},
-                text={Text(placeDescription,color=Color(0xFFF0E8E0),fontSize=13.sp)},
+                text={Text(placeDescription,color=visual.questText,fontSize=13.sp)},
                 confirmButton={TextButton(onClick={selectedWorldPlace=null}) { Text("확인",color=visual.hudBorder) }})
         }
     }
@@ -1263,17 +1263,19 @@ private fun HomeScreen(
 
 @Composable
 private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
-    Surface(Modifier.size(43.dp).clickable(onClick=onClick),color=Color(0xE92B3738),
+    val visual = WorldVisuals.palette
+    Surface(Modifier.size(43.dp).clickable(onClick=onClick),color=visual.hudPanel,
         shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.7f)),shadowElevation=5.dp) {
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Text(symbol,fontSize=17.sp)
-            Text(label,color=Color(0xFFFFEBC1),fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
+            Text(label,color=visual.title,fontSize=7.sp,fontWeight=FontWeight.Bold,maxLines=1)
         }
     }
 }
 
 @Composable
 private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},onClick:()->Unit) {
+    val visual = WorldVisuals.palette
     Surface(
         modifier=Modifier.size(35.dp).pointerInput(onClick) {
             detectTapGestures(onPress = {
@@ -1292,7 +1294,7 @@ private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},on
                 }
             })
         },
-        color=Color(0xDD263B39),shape=RoundedCornerShape(11.dp),
+        color=visual.hudPanelAlt,shape=RoundedCornerShape(11.dp),
         border=BorderStroke(1.dp,visual.hudBorder.copy(alpha=.8f)),shadowElevation=4.dp
     ) {
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
@@ -1303,22 +1305,23 @@ private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},on
 
 @Composable
 private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,onClick:()->Unit) {
+    val visual = WorldVisuals.palette
     Column(modifier.widthIn(min=132.dp,max=154.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.size(if(special) 76.dp else 66.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
-            Box(Modifier.size(if(special) 55.dp else 47.dp).background(Color(0xAA172A30),RoundedCornerShape(24.dp)).border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
+        Box(Modifier.size(if(special) 76.dp else 66.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),visual.hudPanel,Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
+            Box(Modifier.size(if(special) 55.dp else 47.dp).background(visual.hudPanelAlt,RoundedCornerShape(24.dp)).border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
                 Text(symbol,fontSize=if(special) 31.sp else 26.sp)
             }
         }
         // Always-visible speech-bubble description: no tap required to understand the destination.
         Surface(
-            color=if(special) Color(0xF05B304C) else Color(0xEE202F30),
+            color=if(special) visual.portalRomance else visual.hudPanel,
             shape=RoundedCornerShape(topStart=12.dp,topEnd=12.dp,bottomStart=12.dp,bottomEnd=12.dp),
             border=BorderStroke(1.dp,tint.copy(alpha=.9f)),
             shadowElevation=7.dp
         ) {
             Column(Modifier.fillMaxWidth().padding(horizontal=9.dp,vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title,color=Color(0xFFFFF0CF),fontSize=10.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFF0E8E0),fontSize=8.sp,lineHeight=11.sp,textAlign=TextAlign.Center,maxLines=3)
+                Text(title,color=visual.title,fontSize=10.sp,fontWeight=FontWeight.Black,maxLines=1)
+                Text(subtitle,color=visual.questText,fontSize=8.sp,lineHeight=11.sp,textAlign=TextAlign.Center,maxLines=3)
                 Text("탭하여 자세히 보기  ›",color=tint,fontSize=7.sp,fontWeight=FontWeight.Bold)
             }
         }
