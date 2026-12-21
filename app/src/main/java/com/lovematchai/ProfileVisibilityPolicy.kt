@@ -1,8 +1,8 @@
 package com.lovematchai
 
 /**
- * Profile visibility decision shared by discovery, recommendation and messaging layers.
- * The backend must call the same rules using server-trusted settings and scores.
+ * General profile visibility decision for non-romantic-discovery surfaces.
+ * Romantic discovery has a separate explicit allow_discovery consent enforced by the server.
  */
 enum class ProfileVisibility {
     ALL_MEMBERS,
