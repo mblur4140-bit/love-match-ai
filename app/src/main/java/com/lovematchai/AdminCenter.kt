@@ -638,13 +638,13 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             "세계관 테마" -> {
                 item {
                     Text("LOVE MATCH WORLD · 세계관 테마", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
-                    Text("유치한 만화풍 대신 아름다운 자연 풍경과 빛, 계절의 색감으로 앱 전체 분위기를 선택합니다. 선택한 테마는 모든 회원에게 적용됩니다.",
+                    Text("유치한 만화풍이 아닌 자연 풍경과 섬세한 빛으로 앱 전체 분위기를 바꿉니다. 테마를 미리 선택한 뒤 전체 회원에게 적용할 수 있습니다.",
                         color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall, lineHeight = 20.sp)
                 }
                 item {
                     val options = listOf(
                         WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
-                        WorldThemeOption("garden", "꽃잎의 인연 정원", "바람에 흔들리는 들꽃 · 햇살 가득한 정원 · 따뜻한 봄빛", listOf(Color(0xFFB47F79), Color(0xFFE8C9A7), Color(0xFFF3E5D2))),
+                        WorldThemeOption("garden", "꽃잎의 인연 정원", "살구빛 꽃잎과 싱그러운 세이지 숲 · 부드러운 봄 햇살 · 고요한 정원", listOf(Color(0xFF7E9A78), Color(0xFFC77E7C), Color(0xFFF1D9B9))),
                         WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9)))
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
