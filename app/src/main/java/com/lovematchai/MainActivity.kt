@@ -1213,9 +1213,45 @@ private fun HomeScreen(
                 }
             }
 
-            // Full-scene landmarks are placed directly in the world.
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                // Only the world scenery receives map gestures; HUD and movement controls remain independent.
+            // Storybook-inspired forest valley: layered hills, distant mountains and a warm evening sky.
+            Box(
+                Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF91C9D0), Color(0xFFB8D9C4), Color(0xFFE8D8A9), Color(0xFF6E9A70))))
+                    .border(1.5.dp, Color(0xFFFFE6B0).copy(alpha = .9f), RoundedCornerShape(24.dp))
+            ) {
+                ComposeCanvas(Modifier.fillMaxSize()) {
+                    val w = size.width
+                    val h = size.height
+                    val mountains = Path().apply {
+                        moveTo(0f, h * .53f)
+                        cubicTo(w * .16f, h * .27f, w * .22f, h * .36f, w * .38f, h * .49f)
+                        cubicTo(w * .52f, h * .22f, w * .68f, h * .31f, w * .82f, h * .48f)
+                        cubicTo(w * .9f, h * .39f, w * .96f, h * .42f, w, h * .48f)
+                        lineTo(w, h); lineTo(0f, h); close()
+                    }
+                    drawPath(mountains, Color(0xFF779D8A).copy(alpha = .58f))
+                    val farHill = Path().apply {
+                        moveTo(0f, h * .66f)
+                        cubicTo(w * .24f, h * .48f, w * .37f, h * .65f, w * .55f, h * .62f)
+                        cubicTo(w * .76f, h * .51f, w * .87f, h * .55f, w, h * .64f)
+                        lineTo(w, h); lineTo(0f, h); close()
+                    }
+                    drawPath(farHill, Color(0xFF6F9A72).copy(alpha = .75f))
+                    val nearHill = Path().apply {
+                        moveTo(0f, h * .79f)
+                        cubicTo(w * .2f, h * .63f, w * .38f, h * .79f, w * .57f, h * .74f)
+                        cubicTo(w * .77f, h * .65f, w * .9f, h * .72f, w, h * .77f)
+                        lineTo(w, h); lineTo(0f, h); close()
+                    }
+                    drawPath(nearHill, Color(0xFF477B5C).copy(alpha = .72f))
+                    drawCircle(Color(0xFFFFF0C2).copy(alpha = .72f), radius = h * .075f, center = Offset(w * .78f, h * .17f))
+                    drawCircle(Color(0xFFFFF6D9).copy(alpha = .18f), radius = h * .12f, center = Offset(w * .78f, h * .17f))
+                    listOf(Offset(w * .18f, h * .18f), Offset(w * .48f, h * .12f), Offset(w * .91f, h * .29f)).forEach { p ->
+                        drawCircle(Color.White.copy(alpha = .34f), h * .025f, p)
+                        drawCircle(Color.White.copy(alpha = .30f), h * .032f, Offset(p.x + h * .025f, p.y + h * .006f))
+                        drawCircle(Color.White.copy(alpha = .26f), h * .022f, Offset(p.x + h * .052f, p.y + h * .012f))
+                    }
+                }
                 Box(Modifier.fillMaxSize().pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         val nextScale = (gestureMapScale * zoom).coerceIn(1f, 1.75f)
@@ -1589,28 +1625,36 @@ private fun WorkplaceCastleLandmark(modifier: Modifier = Modifier, onClick: () -
 
 @Composable
 private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,compact:Boolean=false,onClick:()->Unit) {
-    Column(modifier.widthIn(min=if(compact) 92.dp else 108.dp,max=if(compact) 106.dp else 124.dp).clickable(onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.size(if(special) 62.dp else if(compact) 46.dp else 56.dp).background(Brush.radialGradient(listOf(tint.copy(alpha=.48f),Color(0x44202B35),Color.Transparent)),androidx.compose.foundation.shape.CircleShape).border(1.dp,tint.copy(alpha=.85f),androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center) {
-            Box(Modifier.size(if(special) 55.dp else if(compact) 35.dp else 47.dp).background(Color(0xAA172A30),RoundedCornerShape(24.dp)).border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
-                Text(symbol,fontSize=if(special) 31.sp else if(compact) 20.sp else 26.sp)
+    val pulse = rememberInfiniteTransition(label = "world_portal_${title}")
+    val aura by pulse.animateFloat(initialValue = .48f, targetValue = .92f,
+        animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse), label = "portal_aura")
+    Column(
+        modifier.widthIn(min=if(compact) 112.dp else 122.dp,max=if(compact) 132.dp else 146.dp).clickable(onClick=onClick),
+        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(5.dp)
+    ) {
+        Box(Modifier.size(if(special) 86.dp else if(compact) 76.dp else 82.dp),contentAlignment=Alignment.Center) {
+            Box(Modifier.fillMaxSize(.98f)
+                .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.52f),tint.copy(alpha=.13f),Color.Transparent)),androidx.compose.foundation.shape.CircleShape)
+                .border(1.5.dp,tint.copy(alpha=aura),androidx.compose.foundation.shape.CircleShape))
+            Box(Modifier.size(if(special) 66.dp else 58.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF526D65),Color(0xFF263E3C))),RoundedCornerShape(24.dp))
+                .border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
+                Text(symbol,fontSize=if(special) 38.sp else 32.sp)
             }
+            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp),color=Color(0xFFFFF0C0),fontSize=13.sp)
+            Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp),color=tint,fontSize=15.sp)
         }
-        // Always-visible speech-bubble description: no tap required to understand the destination.
-        Surface(
-            color=if(special) Color(0xF05B304C) else Color(0xEE202F30),
-            shape=RoundedCornerShape(topStart=12.dp,topEnd=12.dp,bottomStart=12.dp,bottomEnd=12.dp),
-            border=BorderStroke(1.dp,tint.copy(alpha=.9f)),
-            shadowElevation=7.dp
-        ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal=if(compact) 5.dp else 9.dp,vertical=if(compact) 5.dp else 7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title,color=Color(0xFFFFF0CF),fontSize=if(compact) 9.sp else 10.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFF0E8E0),fontSize=if(compact) 7.sp else 8.sp,lineHeight=if(compact) 9.sp else 11.sp,textAlign=TextAlign.Center,maxLines=3)
-                Text("탭하여 자세히 보기  ›",color=tint,fontSize=7.sp,fontWeight=FontWeight.Bold)
+        Surface(color=if(special) Color(0xE85A3A56) else Color(0xE83D5545),
+            shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
+            Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
+                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
+                Text(subtitle,color=Color(0xFFF0F0D9),fontSize=if(compact) 8.sp else 9.sp,lineHeight=11.sp,textAlign=TextAlign.Center,maxLines=2)
+                Text("입장하기  ›",color=tint,fontSize=8.sp,fontWeight=FontWeight.ExtraBold)
             }
         }
     }
 }
-
 @Composable
 private fun RomanceGardenScreen(
     modifier: Modifier = Modifier,
