@@ -47,7 +47,7 @@ fun AdaptiveFollowUpPanel(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val askedIds = remember { mutableStateListOf<String>() }
-    val completedGaps = remember { mutableStateSetOf<String>() }
+    val completedGaps = remember { mutableStateListOf<String>() }
     val responses = remember { mutableStateMapOf<String, String>() }
     var candidates by remember { mutableStateOf<List<AdaptiveQuestionCandidate>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -129,12 +129,12 @@ fun AdaptiveFollowUpPanel(
                 // First return to analysis after receiving new self-report evidence.
                 val reanalysis = AssessmentIntelligenceCoordinator.nextStep(
                     contextProfiles = profile,
-                    alreadyAskedQuestionIds = askedIds,
+                    alreadyAskedQuestionIds = askedIds.toSet(),
                     newEvidenceSinceLastAnalysis = true,
                     followUpRoundsUsed = roundsUsed,
                     maxFollowUpRounds = 3,
                     remainingQuestionBudget = (6 - askedIds.size).coerceAtLeast(0),
-                    completedFollowUpGaps = completedGaps
+                    completedFollowUpGaps = completedGaps.toSet()
                 )
                 check(reanalysis.action == IntelligenceCycleAction.RUN_ANALYSIS)
 
