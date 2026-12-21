@@ -1014,7 +1014,7 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
                     "garden" -> R.drawable.world_garden_valley
                     "atelier" -> R.drawable.world_atelier_valley
                     "afterglow" -> R.drawable.world_afterglow_valley
-                    else -> R.drawable.world_fantasy_cover_test
+                    else -> R.drawable.world_theme1_game_background
                 }
             ),
             contentDescription = null,
