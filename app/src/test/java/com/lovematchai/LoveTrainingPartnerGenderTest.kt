@@ -21,6 +21,12 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("다은", loveTrainingPartnerName("ENTP", "male"))
     }
 
+    @Test fun partnerExpressionReflectsConversationMood() {
+        assertEquals("🥰 👨🏻", loveTrainingPartnerExpression("female", "warm"))
+        assertEquals("🤔 👩🏻", loveTrainingPartnerExpression("male", "thinking"))
+        assertEquals("🙂 👨🏻", loveTrainingPartnerExpression("female", "gentle"))
+    }
+
     @Test fun genderMatchingIsCaseInsensitive() {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
