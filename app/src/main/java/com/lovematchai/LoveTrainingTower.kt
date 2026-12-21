@@ -204,6 +204,21 @@ internal fun LoveTrainingTowerExperienceScreen(
                         if(showFeedback) {
                             val unsure=selectedAnswer==quest.unsureOption || quest.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요")
                             val thoughtful=selectedAnswer==quest.thoughtfulOption
+                            val counterpartReply = when {
+                                unsure -> "상대: 괜찮아요. 모르는 건 천천히 알아가면 되죠. 혹시 어떤 점이 궁금하세요?"
+                                thoughtful -> when {
+                                    selectedType.endsWith("J") -> "상대: 이렇게 차분하게 생각해 주니 마음이 놓여요. 다음에는 우리 계획도 함께 세워봐요."
+                                    selectedType.endsWith("P") -> "상대: 부담 주지 않고 자연스럽게 이야기해 줘서 좋아요. 조금 더 편하게 알아가요."
+                                    else -> "상대: 제 마음도 생각해 줘서 고마워요. 저도 당신을 더 알아가고 싶어요."
+                                }
+                                selectedAnswer % 2 == 0 -> "상대: 아, 그런 생각이군요. 조금 더 이야기해 줄래요? 당신의 생각이 궁금해요."
+                                else -> "상대: 그렇군요. 저는 조금 다르게 느꼈어요. 서로 생각을 나눠보면 좋겠어요."
+                            }
+                            val nextPrompt = when {
+                                unsure -> "다음 대화: 상대에게 부담을 주지 않으면서 궁금한 점을 한 가지 질문해 보세요."
+                                selectedType.startsWith("E") -> "다음 대화: 상대의 이야기를 들은 뒤, 당신의 경험도 짧게 나눠보세요."
+                                else -> "다음 대화: 충분히 생각한 뒤, 상대가 편하게 답할 수 있는 질문을 건네보세요."
+                            }
                             val typeTip=when {
                                 selectedType.startsWith("E") -> "대화를 먼저 제안하되 상대가 말할 여유도 남겨 보세요."
                                 else -> "상대가 생각할 시간과 편안한 대화 속도를 존중해 보세요."
@@ -213,11 +228,17 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }+" "+when(selectedType.getOrNull(2)) {
                                 'T' -> "이유와 해결 방법을 함께 정리해 보세요."
                                 else -> "감정이 어떻게 느껴졌는지 먼저 살펴보세요."
+                            }+" "+when(selectedType.getOrNull(3)) {
+                                'J' -> "약속과 기대를 분명히 확인하면 안정감을 느낄 수 있어요."
+                                else -> "선택지를 열어두고 자연스럽게 조율하면 편안할 수 있어요."
                             }
                             Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                     Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                                     Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(counterpartReply,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text(nextPrompt,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(typeTip,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     Text(rewardMessage.orEmpty(),color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
