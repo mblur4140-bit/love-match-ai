@@ -66,7 +66,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item {
                 Row(Modifier.fillMaxWidth()) {
-                    TextButton(onClick=onBack) { Text("‹ 로맨스 가든",color=Color(0xFFF1D9A8),fontWeight=FontWeight.Bold) }
+                    TextButton(onClick=onBack) { Text("‹ 로맨스 가든",color=LoveUi.SecondaryText,fontWeight=FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
                     Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=LoveUi.LavenderAccent,fontSize=11.sp,fontWeight=FontWeight.Black)
                 }
@@ -115,7 +115,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
             }
             item { Text("🌷  나의 이야기 모음",color=LoveUi.Ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
             if(entries.isEmpty()) item {
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xDDFBF4F8)),shape=RoundedCornerShape(18.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=LoveUi.SurfaceSoft),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
                         Text("🌱",fontSize=28.sp);Text("아직 기록이 없어요",color=LoveUi.Ink,fontWeight=FontWeight.Bold);Text("첫 번째 마음 기록을 남겨 보세요.",color=LoveUi.Muted,fontSize=11.sp)
                     }
