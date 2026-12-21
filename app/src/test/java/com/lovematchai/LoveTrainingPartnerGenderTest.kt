@@ -52,6 +52,22 @@ class LoveTrainingPartnerGenderTest {
         }
     }
 
+    @Test fun everyNbtiTypeHasDistinctInitiatedLetter() {
+        val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
+        val letters=types.map { loveTrainingCharacterLetter(it,"spark","상대") }
+        assertEquals(16,letters.toSet().size)
+        letters.forEach { assertEquals(true,it.contains("상대의 편지")) }
+    }
+
+    @Test fun letterRepliesArePersonalizedAndRespectSlowPace() {
+        val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
+        val replies=types.map { loveTrainingLetterReply(it,0,"상대") }
+        assertEquals(16,replies.toSet().size)
+        val slowReply=loveTrainingLetterReply("INFP",3,"나린")
+        assertEquals(true,slowReply.contains("기다릴게요"))
+        assertEquals(true,slowReply.startsWith("나린:"))
+    }
+
     @Test fun genderMatchingIsCaseInsensitive() {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
