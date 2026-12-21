@@ -30,6 +30,34 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
 
+internal object InnerMindProgressStore {
+    fun storageKey(accessToken: String, relationshipContext: RelationshipContext) = run {
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(accessToken.toByteArray(Charsets.UTF_8))
+            .take(10).joinToString("") { "%02x".format(it) }
+        stringPreferencesKey("inner_mind_${digest}_${relationshipContext.name.lowercase()}")
+    }
+
+    suspend fun loadAll(context: android.content.Context, accessToken: String): List<InnerMindAnswer> {
+        val preferences = context.profileDataStore.data.first()
+        return RelationshipContext.values().flatMap { relationship ->
+            val raw = preferences[storageKey(accessToken, relationship)] ?: return@flatMap emptyList()
+            runCatching {
+                val saved = JSONObject(raw)
+                val rows = saved.optJSONArray("answers") ?: JSONArray()
+                (0 until rows.length()).mapNotNull { index ->
+                    val item = rows.optJSONObject(index) ?: return@mapNotNull null
+                    val id = item.optString("questionId")
+                    val answer = item.optString("answer").trim()
+                    val question = InnerMindQuestionEngine.questionById(id)
+                    if (question == null || answer.isBlank()) null
+                    else InnerMindAnswer(id, question.domain, answer)
+                }
+            }.getOrDefault(emptyList())
+        }.distinctBy { it.questionId to it.answer }
+    }
+}
+
 private fun Map<String, String>.toInnerMindAnswers(): List<InnerMindAnswer> = mapNotNull { (id, answer) ->
     val question = InnerMindQuestionEngine.questionById(id) ?: return@mapNotNull null
     InnerMindAnswer(id, question.domain, answer)
@@ -53,10 +81,7 @@ fun InnerMindPanel(
     var status by remember { mutableStateOf("") }
 
     val storageKey = remember(accessToken, relationshipContext) {
-        val digest = MessageDigest.getInstance("SHA-256")
-            .digest(accessToken.toByteArray(Charsets.UTF_8))
-            .take(10).joinToString("") { "%02x".format(it) }
-        stringPreferencesKey("inner_mind_${digest}_${relationshipContext.name.lowercase()}")
+        InnerMindProgressStore.storageKey(accessToken, relationshipContext)
     }
 
     LaunchedEffect(storageKey) {
