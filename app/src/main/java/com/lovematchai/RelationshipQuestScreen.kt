@@ -29,6 +29,8 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     var answer by rememberSaveable { mutableIntStateOf(-1) }
     var followUpAnswer by rememberSaveable { mutableIntStateOf(-1) }
     var selectedEpisode by rememberSaveable { mutableIntStateOf(if(initialRealm=="romantic") 0 else -1) }
+    var selectedDatePlace by rememberSaveable { mutableStateOf("별빛 카페") }
+    var romanceAffinity by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     var sharedAppearance by remember(accessToken) { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(accessToken) {
@@ -110,6 +112,40 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             if(progress.hp==0) Text("생명력이 모두 소진됐어요. 30분마다 HP가 자동 회복되니 잠시 기다려 주세요.",color=Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
         item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1;selectedEpisode=-1},label={Text(label,fontSize=10.sp)})}}}
+        if(initialRealm=="romantic" && realm=="romantic") item {
+            Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF342F4D)),border=BorderStroke(1.dp,Color(0xFFFFD99C)),shape=RoundedCornerShape(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Text("💞 OUR STORY · 함께 걷는 두 사람",color=Color(0xFFFFE5B5),fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(1.dp,Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) { Box(contentAlignment=Alignment.Center){Text("🧑‍🚀",fontSize=29.sp)} }
+                        Text("♥",color=Color(0xFFFF8EA5),fontSize=18.sp)
+                        Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(1.dp,Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) { Box(contentAlignment=Alignment.Center){Text("👩‍🚀",fontSize=29.sp)} }
+                        Column(Modifier.weight(1f)) {
+                            Text("우리의 관계 여정",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                            Text("서로를 알아가며 함께 성장해요",color=Color(0xFFD5E0E8),fontSize=10.sp)
+                        }
+                    }
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Text("마음의 온도",color=Color(0xFFFFE5B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Spacer(Modifier.width(8.dp))
+                        LinearProgressIndicator(progress={romanceAffinity.coerceIn(0,100)/100f},modifier=Modifier.weight(1f).height(6.dp),color=Color(0xFFFF91AD),trackColor=Color(0xFF596174))
+                        Text(" $romanceAffinity",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    }
+                    Text("오늘의 데이트 장소를 골라보세요",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                        listOf("별빛 카페","장미 정원","바닷가 산책","작은 서점").forEach { place ->
+                            FilterChip(selected=selectedDatePlace==place,onClick={selectedDatePlace=place},label={Text(place,fontSize=10.sp)})
+                        }
+                    }
+                    Text(when(selectedDatePlace) {
+                        "별빛 카페" -> "은은한 조명 아래 따뜻한 차를 마시며 천천히 대화를 나눠요."
+                        "장미 정원" -> "꽃길을 함께 걸으며 서로 좋아하는 풍경을 이야기해요."
+                        "바닷가 산책" -> "파도 소리를 들으며 서두르지 않고 마음을 나눠요."
+                        else -> "책장을 함께 둘러보며 취향과 관심사를 발견해요."
+                    },color=Color(0xFFD5E0E8),fontSize=10.sp,lineHeight=16.sp)
+                }
+            }
+        }
         if(initialRealm=="romantic" && realm=="romantic" && activeId.isBlank()) item {
             Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
                 Text("💗 LOVE STORY · 시즌 1",color=Color(0xFFFFD99C),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
@@ -154,7 +190,13 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         2 -> "대화에 작은 긴장이 생겼어요"
                         else -> "아직 마음을 정하지 못했어요"
                     }
-                    val branchScene = when(answer) {
+                    val placeMood = when(selectedDatePlace) {
+                        "별빛 카페" -> "따뜻한 차가 놓인 별빛 카페에서 "
+                        "장미 정원" -> "장미가 핀 정원 길에서 "
+                        "바닷가 산책" -> "파도 소리가 들리는 바닷가에서 "
+                        else -> "조용한 서점에서 "
+                    }
+                    val branchScene = placeMood + when(answer) {
                         0 -> "상대는 당신의 말에서 의도를 확인하려 합니다. 지금은 판단보다 서로의 생각을 확인할 기회예요."
                         1 -> "상대가 자신의 사정을 조금씩 이야기합니다. 서로의 입장을 듣고 다음 약속을 함께 정할 수 있어요."
                         2 -> "상대도 부담을 느낀 듯 잠시 말을 멈춥니다. 속도를 늦추고 안전한 대화의 조건을 다시 살펴보세요."
@@ -183,6 +225,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     val oldAttributeLevel=(before.attributePoints[q.attribute]?:0)+1
                     val healthDamage=if(answer in q.healthRiskOptions && answer!=q.unsureOption)1 else 0
                     progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,q.thoughtfulOption>=0 && answer==q.thoughtfulOption,answer!=q.unsureOption,answer,healthDamage)
+                    if(q.realm=="romantic" && answer!=q.unsureOption) romanceAffinity=(romanceAffinity + if(q.thoughtfulOption>=0 && answer==q.thoughtfulOption) 8 else 2).coerceAtMost(100)
                     val newCharacterLevel=progress.totalXp/300+1
                     val newAttributeLevel=(progress.attributePoints[q.attribute]?:0)+1
                     rewardNotice=buildString {
