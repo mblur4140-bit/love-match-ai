@@ -108,7 +108,7 @@ object IntegratedPersonalityEngine {
             else CoreDnaAnchor(
                 dimensionId = result.dimension.id,
                 title = result.dimension.title,
-                tendency = result.tendency,
+                tendency = if (measuredPercent < 50) result.dimension.leftPole else result.dimension.rightPole,
                 observedItemCount = observed,
                 rightPercent = measuredPercent
             )
@@ -204,8 +204,8 @@ object IntegratedPersonalityEngine {
             contextualPatterns = contextualPatterns,
             discoveryCandidates = (stablePatterns + contextualPatterns).map { "${it.title}: ${it.interpretation}" },
             dataReadinessLabel = when {
-                dynamics.isEmpty() && stablePatterns.isEmpty() -> "비교 가능한 관계별 응답 부족"
                 uniqueProfiles.size < 2 -> "관계별 비교 자료 부족"
+                dynamics.isEmpty() && stablePatterns.isEmpty() -> "비교 가능한 관계별 응답 부족"
                 uniqueProfiles.size >= 4 && stablePatterns.size + contextualPatterns.size >= 2 ->
                     "다양한 관계의 비교 단서 확보 · 실제 경험으로 추가 확인 필요"
                 else -> "초기 관계별 비교 단서 · 추가 응답 권장"
@@ -234,7 +234,7 @@ object IntegratedPersonalityEngine {
     }
 
     private const val MIN_AXIS_ANSWERS = 4
-    private const val MIN_DIRECTIONAL_CONSISTENCY = 60
+    private const val MIN_DIRECTIONAL_CONSISTENCY = 65
     private const val STABLE_MIN_CONSISTENCY = 70
     private const val STABLE_RANGE_MAX = 12
     private const val CONTEXT_RANGE_MIN = 20
