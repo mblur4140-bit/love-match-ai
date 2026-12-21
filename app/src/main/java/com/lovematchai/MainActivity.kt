@@ -715,8 +715,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
         LoveMatchTheme(selectedWorldTheme) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(
-                    Modifier.fillMaxWidth().background(Color.Transparent)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 5.dp)
+                    .background(Color(0xD91B2948), RoundedCornerShape(18.dp))
+                    .border(1.dp, Color(0x99FFC56B), RoundedCornerShape(18.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
