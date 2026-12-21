@@ -20,9 +20,8 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-
-@Serializable
-internal data class WorldPresenceMarker(val online: Boolean = true)
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 @Serializable
 internal data class WorldPlayerStateWire(
@@ -149,7 +148,7 @@ internal class WorldRealtimeSession(
         require(initialState.playerId == playerId) { "Player identity mismatch." }
         startCollectors()
         channel.subscribe(blockUntilSubscribed = true)
-        channel.track(WorldPresenceMarker())
+        channel.track(buildJsonObject { put("online", true) })
         announce(initialState)
     }
 
