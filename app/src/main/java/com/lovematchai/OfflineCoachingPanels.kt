@@ -152,7 +152,7 @@ internal fun OfflineRelationshipGrowthPanel() {
         }, modifier = Modifier.fillMaxWidth()) { Text(appText("나만의 성장 계획 만들기")) }
         plan?.let { generated ->
             HorizontalDivider()
-            Text(appText(generated.title), fontWeight = FontWeight.ExtraBold, color = Color(0xFFB66F91))
+            Text(appText(generated.title), fontWeight = FontWeight.ExtraBold, color = LoveUi.Rose)
             Text(appText(generated.introduction), fontSize = 11.sp)
             generated.weeklyMilestones.forEach { Text(appText("• ") + appText(it), fontSize = 11.sp) }
             generated.tasks.forEach { task ->
@@ -163,7 +163,7 @@ internal fun OfflineRelationshipGrowthPanel() {
                 }
             }
             Text(appText(generated.progressGuidance), fontSize = 10.sp)
-            Text(appText(generated.limitation), fontSize = 10.sp, color = Color(0xFF9B6B35))
+            Text(appText(generated.limitation), fontSize = 10.sp, color = visual.warning)
         }
     }
 }
