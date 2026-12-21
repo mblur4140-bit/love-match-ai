@@ -147,4 +147,29 @@ class IntegratedPersonalityEngineTest {
         assertEquals("초기 참고 단계", report.coreEvidence.label)
         assertTrue(report.coreEvidence.medianObservedItemsPerDimension <= 1)
     }
+
+    @Test
+    fun completedNarrativeEvidenceIsScopedToItsAxis() {
+        val profile = contextReport(
+            RelationshipContext.ROMANTIC,
+            mapOf("EI" to 2, "SN" to 2, "TF" to 2, "JP" to 2)
+        )
+
+        val plan = IntegratedPersonalityEngine.planFollowUpQuestions(
+            contextProfiles = listOf(profile),
+            maxQuestions = 20,
+            completedFollowUpGaps = setOf("EI:BEHAVIORAL_VALIDATION")
+        )
+
+        assertFalse(plan.candidates.any {
+            it.axisCode == "EI" && it.gap == QuestionEvidenceGap.BEHAVIORAL_VALIDATION
+        })
+        assertTrue(plan.candidates.any {
+            it.axisCode == "SN" && it.gap == QuestionEvidenceGap.BEHAVIORAL_VALIDATION
+        })
+        assertTrue(plan.candidates.any {
+            it.axisCode == "EI" && it.gap == QuestionEvidenceGap.MOTIVATION_AND_MEANING
+        })
+    }
+
 }
