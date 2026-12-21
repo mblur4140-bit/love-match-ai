@@ -170,6 +170,7 @@ private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMem
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MemberDiscoveryCard(connection: SupabaseConnection) {
     val scope = rememberCoroutineScope()
