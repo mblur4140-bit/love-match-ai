@@ -1299,7 +1299,7 @@ private fun HomeScreen(
 
     Box(modifier.fillMaxSize()) {
         // The lobby is a continuous fantasy world, not a menu of cards.
-        ComposeCanvas(Modifier.fillMaxSize().graphicsLayer { scaleX = worldMapScale; scaleY = worldMapScale; translationX = worldMapPanX; translationY = worldMapPanY }) {
+        FantasyStorybookBackdrop(Modifier.matchParentSize()) {
             val w = size.width
             val h = size.height
             drawRect(Brush.verticalGradient(listOf(Color(0xFF172C4A), Color(0xFF526E83), Color(0xFF9BAE91), Color(0xFF385B48))))
@@ -1411,7 +1411,7 @@ private fun HomeScreen(
             // Storybook-inspired forest valley: layered hills, distant mountains and a warm evening sky.
             Box(
                 Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF91C9D0), Color(0xFFB8D9C4), Color(0xFFE8D8A9), Color(0xFF6E9A70))))
+                    .background(Brush.verticalGradient(listOf(Color(0xAA91C9D0), Color(0x99B8D9C4), Color(0x88E8D8A9), Color(0xAA477B5C))))
                     .border(1.5.dp, Color(0xFFFFE6B0).copy(alpha = .9f), RoundedCornerShape(24.dp))
             ) {
                 ComposeCanvas(Modifier.fillMaxSize()) {
