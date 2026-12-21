@@ -44,6 +44,32 @@ private data class LoveTrainingCharacter(
     val pace:String
 )
 
+internal data class LoveTrainingGrowthSnapshot(
+    val level:Int,
+    val progress:Float,
+    val pointsToNextLevel:Int
+)
+
+internal fun loveTrainingGrowthSnapshot(points:Int):LoveTrainingGrowthSnapshot {
+    val safePoints=points.coerceAtLeast(0)
+    val withinLevel=safePoints%10
+    return LoveTrainingGrowthSnapshot(
+        level=safePoints/10+1,
+        progress=withinLevel/10f,
+        pointsToNextLevel=10-withinLevel
+    )
+}
+
+internal fun loveTrainingGrowthTip(attributeKey:String):String = when(attributeKey) {
+    "empathy" -> "상대의 말을 먼저 요약하고, 어떤 감정인지 확인한 뒤 조언을 건네 보세요."
+    "boundaries" -> "상대의 선택권과 나의 한계를 함께 말하고, 서로 동의할 수 있는 범위를 정해 보세요."
+    "trust" -> "작은 약속부터 지키고, 말과 행동이 일치하는지 시간을 두고 확인해 보세요."
+    "insight" -> "사실과 해석을 구분하고, 감정이 생긴 이유와 상황의 맥락을 차분히 살펴보세요."
+    "pattern" -> "한 번의 실수와 반복되는 행동을 구분하고, 변화가 이어지는지 관찰해 보세요."
+    "evidence" -> "추측만으로 결론 내리지 말고, 확인된 정보와 필요한 질문을 바탕으로 판단해 보세요."
+    else -> "서로의 생각과 감정을 확인하고, 편안한 대화 속도를 찾아보세요."
+}
+
 internal fun loveTrainingPartnerGender(playerGender: String): String =
     if (playerGender.equals("female", ignoreCase = true)) "male" else "female"
 
@@ -341,6 +367,12 @@ internal fun LoveTrainingTowerExperienceScreen(
         "pattern" to "패턴 이해",
         "evidence" to "상황 판단"
     )
+
+    val growthValues=attributeLabels.map { (key,label) -> Triple(key,label,progress.attributePoints[key] ?: 0) }
+    val totalGrowthPoints=growthValues.sumOf { it.third }
+    val growthSnapshot=loveTrainingGrowthSnapshot(totalGrowthPoints)
+    val weakestGrowth=growthValues.minByOrNull { it.third } ?: Triple("empathy","공감 능력",0)
+    val strongestGrowth=growthValues.maxByOrNull { it.third } ?: Triple("empathy","공감 능력",0)
     fun switchMode(id:String) {
         selectedMode=id
         questionIndex=0
@@ -873,17 +905,43 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             if(selectedMode=="growth") {
                 Text("연애 능력 성장실",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
-                attributeLabels.forEach { (key,label) ->
-                    val value=progress.attributePoints[key] ?: 0
-                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                            Text(label,color=Color.White,fontSize=11.sp)
-                            Text("$value 단계",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text("훈련에서 쌓은 경험을 여섯 가지 관계 역량으로 확인해요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
+                Surface(color=Color(0xE6333A50),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                            Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                Text("나의 관계 역량",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text("LEVEL ${growthSnapshot.level}",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
+                            }
+                            Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                Text("$totalGrowthPoints 점",color=Color(0xFFFFD995),fontSize=20.sp,fontWeight=FontWeight.Black)
+                                Text("누적 성장 점수",color=Color(0xFFEAD8F0),fontSize=9.sp)
+                            }
                         }
-                        LinearProgressIndicator(progress={(value%10)/10f},modifier=Modifier.fillMaxWidth().height(6.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
+                        LinearProgressIndicator(progress={growthSnapshot.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
+                        Text("다음 레벨까지 ${growthSnapshot.pointsToNextLevel}점 · 훈련 완료 ${totalCompleted}회",color=Color(0xFFEADFF0),fontSize=10.sp)
                     }
                 }
-                Text("세 가지 훈련실에서 다양한 상황을 경험하면 이 능력치가 함께 성장해요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
+                Surface(color=Color(0xCC3C4A4A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Text("다음 성장 목표 · ${weakestGrowth.second}",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(loveTrainingGrowthTip(weakestGrowth.first),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                        Text("현재 가장 높은 역량 · ${strongestGrowth.second}",color=Color(0xFFBCE4CF),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                    }
+                }
+                growthValues.forEach { (key,label,value) ->
+                    val skill=loveTrainingGrowthSnapshot(value)
+                    Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                            Text(label,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text("LEVEL ${skill.level} · $value 점",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        }
+                        LinearProgressIndicator(progress={skill.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
+                        Text("다음 단계까지 ${skill.pointsToNextLevel}점",color=Color(0xFFD9CDE2),fontSize=9.sp)
+                    }
+                }
+                Text("성장 점수는 각 상황을 처음 완료할 때 쌓여요. '잘 모르겠어요'를 선택해도 훈련은 기록되지만 성향·역량 점수에는 반영하지 않아요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=15.sp)
+                Text("공감·경계 존중·신뢰·통찰·패턴 이해·근거 판단은 실제 성격을 판정하는 점수가 아니라 연습 기록이에요.",color=Color(0xFFD8C9DF),fontSize=9.sp,lineHeight=14.sp)
             } else if(quest==null) {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
