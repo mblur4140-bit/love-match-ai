@@ -2099,6 +2099,8 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
     val pulse = rememberInfiniteTransition(label = "world_portal_${title}")
     val aura by pulse.animateFloat(initialValue = .48f, targetValue = .92f,
         animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse), label = "portal_aura")
+    val sparkleRotation by pulse.animateFloat(initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Restart), label = "portal_sparkle_rotation")
     Column(
         modifier.widthIn(min=if(compact) 112.dp else 122.dp,max=if(compact) 132.dp else 146.dp).clickable(onClick=onClick),
         horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(5.dp)
@@ -2112,8 +2114,10 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
                 .border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
                 Text(symbol,fontSize=if(special) 38.sp else 32.sp)
             }
-            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp),color=Color(0xFFFFF0C0),fontSize=13.sp)
-            Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp),color=tint,fontSize=15.sp)
+            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp).graphicsLayer { rotationZ = sparkleRotation },
+                color=Color(0xFFFFF0C0).copy(alpha = aura),fontSize=15.sp)
+            Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp).graphicsLayer { rotationZ = -sparkleRotation * .7f },
+                color=tint.copy(alpha = aura),fontSize=17.sp)
         }
         Surface(color=if(special) Color(0xE85A3A56) else Color(0xE83D5545),
             shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
