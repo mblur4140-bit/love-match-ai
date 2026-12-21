@@ -290,4 +290,17 @@ class LoveTrainingPartnerGenderTest {
     @Test fun characterLevelClampsNegativeExperienceToLevelOne() {
         assertEquals(loveCharacterLevelSnapshot(0),loveCharacterLevelSnapshot(-100))
     }
+
+    @Test fun assessmentAndQuestExperienceShareOneCharacterXpTotal() {
+        assertEquals(0,characterTotalXp(0,0))
+        assertEquals(100,characterTotalXp(1,0))
+        assertEquals(260,characterTotalXp(1,160))
+        assertEquals(300,characterTotalXp(1,200))
+        assertEquals(1600,characterTotalXp(15,100))
+    }
+
+    @Test fun characterXpRejectsNegativeValuesAndCapsAssessmentStages() {
+        assertEquals(0,characterTotalXp(-2,-50))
+        assertEquals(1500,characterTotalXp(20,0))
+    }
 }
