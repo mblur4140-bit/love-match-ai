@@ -895,7 +895,7 @@ private fun HomeScreen(
                 moveTo(w*.48f,h); cubicTo(w*.55f,h*.83f,w*.36f,h*.78f,w*.49f,h*.68f)
                 cubicTo(w*.63f,h*.59f,w*.53f,h*.54f,w*.64f,h*.46f)
             }
-            drawPath(trail,Color(0xFFC8B58A).copy(alpha=.78f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.075f,cap=StrokeCap.Round))
+            drawPath(trail,Color(0xFFC8B58A).copy(alpha=.78f),style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.075f,cap=androidx.compose.ui.graphics.StrokeCap.Round))
             // Forest silhouettes along both edges.
             for (i in 0..5) {
                 val xL=w*(.04f+i*.075f); val xR=w*(.96f-i*.075f)
