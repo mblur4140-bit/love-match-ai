@@ -641,14 +641,17 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             "세계관 테마" -> {
                 item {
                     Text("LOVE MATCH WORLD · 세계관 테마", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
-                    Text("유치한 만화풍 대신 아름다운 자연 풍경과 빛, 계절의 색감으로 앱 전체 분위기를 선택합니다. 선택한 테마는 모든 회원에게 적용됩니다.",
+                    Text("각 테마는 앱의 화면 구성과 배경, 메뉴 표현까지 다른 경험을 제공합니다. 선택한 테마는 모든 회원에게 적용됩니다.",
                         color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall, lineHeight = 20.sp)
                 }
                 item {
                     val options = listOf(
                         WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
                         WorldThemeOption("garden", "꽃잎의 인연 정원", "바람에 흔들리는 들꽃 · 햇살 가득한 정원 · 따뜻한 봄빛", listOf(Color(0xFFB47F79), Color(0xFFE8C9A7), Color(0xFFF3E5D2))),
-                        WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9)))
+                        WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9))),
+                        WorldThemeOption("atelier", "모노크롬 아틀리에", "절제된 건축적 레이아웃 · 미니멀한 타이포그래피 · 따뜻한 금속 포인트", listOf(Color(0xFF263D48), Color(0xFF71858B), Color(0xFFD2B48C))),
+                        WorldThemeOption("afterglow", "애프터글로우", "와인빛과 크림색 · 고급스러운 편집 디자인 · 부드러운 여운", listOf(Color(0xFF542C3A), Color(0xFF9B5E6B), Color(0xFFE4C9B7))),
+                        WorldThemeOption("pixel", "픽셀 어드벤처", "2D 게임 허브 · 2열×3행 스테이지 타일 · 픽셀 배경과 게임형 메뉴", listOf(Color(0xFF11182F), Color(0xFF536A9A), Color(0xFFFFB84D)))
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         options.forEach { option ->
@@ -664,6 +667,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                             when (option.id) {
                                                 "forest" -> "구름 사이로 스며드는 저녁 햇살\n고요한 숲과 반딧불의 빛"
                                                 "garden" -> "바람이 지나가는 꽃의 언덕\n따뜻한 햇살과 봄의 향기"
+                                                "atelier" -> "형태와 여백이 만드는 균형\n모노크롬과 따뜻한 금속빛"
+                                                "afterglow" -> "짙은 장미빛이 머무는 공간\n차분하고 우아한 여운"
+                                                "pixel" -> "PIXEL ADVENTURE\n스테이지를 선택하고 모험을 시작하세요"
                                                 else -> "별이 내려앉은 푸른 호수\n고요한 밤과 은은한 달빛"
                                             },
                                             color = Color.White, fontWeight = FontWeight.SemiBold,
