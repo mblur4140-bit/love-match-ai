@@ -1540,6 +1540,47 @@ private fun HomeScreen(
                         lineTo(w, h); lineTo(0f, h); close()
                     }
                     drawPath(nearHill, mapNearHillColor.copy(alpha = .42f))
+
+                    // A visible winding trail connects the four playable world hubs.
+                    val worldTrail = Path().apply {
+                        moveTo(w * .50f, h * 1.04f)
+                        cubicTo(w * .42f, h * .91f, w * .60f, h * .83f, w * .50f, h * .72f)
+                        cubicTo(w * .38f, h * .60f, w * .61f, h * .54f, w * .50f, h * .43f)
+                        cubicTo(w * .43f, h * .34f, w * .53f, h * .25f, w * .50f, h * .13f)
+                    }
+                    drawPath(worldTrail, Color(0xFF263D35).copy(alpha = .34f), style = Stroke(width = 25.dp.toPx()))
+                    drawPath(worldTrail, Color(0xFFE9D4A5).copy(alpha = .72f), style = Stroke(width = 16.dp.toPx()))
+                    drawPath(worldTrail, Color(0xFFFFE9BD).copy(alpha = .36f), style = Stroke(width = 2.dp.toPx()))
+
+                    // Small clusters of trees and stones give the map a traversable RPG scale.
+                    val treeClusters = listOf(
+                        Triple(.08f, .72f, .050f), Triple(.16f, .88f, .038f),
+                        Triple(.88f, .70f, .052f), Triple(.82f, .91f, .040f),
+                        Triple(.10f, .43f, .034f), Triple(.91f, .40f, .036f)
+                    )
+                    treeClusters.forEachIndexed { index, tree ->
+                        val x = w * tree.first
+                        val y = h * tree.second
+                        val radius = w * tree.third
+                        drawRoundRect(Color(0xFF76563D).copy(alpha = .82f),
+                            Offset(x - radius * .12f, y), Size(radius * .24f, radius * .78f),
+                            CornerRadius(radius * .08f))
+                        drawCircle(Color(0xFF315B43).copy(alpha = .92f), radius, Offset(x, y - radius * .24f))
+                        drawCircle(if (index % 2 == 0) Color(0xFF648A58) else Color(0xFF789966),
+                            radius * .68f, Offset(x + radius * .35f, y - radius * .58f))
+                        drawCircle(Color(0xFF9BB47A).copy(alpha = .72f), radius * .40f,
+                            Offset(x - radius * .30f, y - radius * .65f))
+                    }
+                    listOf(
+                        Offset(w * .31f, h * .83f), Offset(w * .68f, h * .79f),
+                        Offset(w * .25f, h * .53f), Offset(w * .73f, h * .48f),
+                        Offset(w * .36f, h * .28f), Offset(w * .65f, h * .30f)
+                    ).forEachIndexed { index, point ->
+                        drawCircle(Color(0xFF5A5144).copy(alpha = .30f), (3 + index % 2).dp.toPx(), point)
+                        drawCircle(Color(0xFFFFE5B0).copy(alpha = .38f), 1.2.dp.toPx(),
+                            Offset(point.x - 1.dp.toPx(), point.y - 1.dp.toPx()))
+                    }
+
                     drawCircle(mapLightColor.copy(alpha = .72f), radius = h * .075f, center = Offset(w * .78f, h * .17f))
                     drawCircle(mapLightColor.copy(alpha = .18f), radius = h * .12f, center = Offset(w * .78f, h * .17f))
                     listOf(Offset(w * .18f, h * .18f), Offset(w * .48f, h * .12f), Offset(w * .91f, h * .29f)).forEach { p ->
