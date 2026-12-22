@@ -243,6 +243,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 Text(appText("✦  OBSERVE QUEST"), Modifier.padding(horizontal = 11.dp, vertical = 7.dp), color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
             }
         }
+        Theme2Art(R.drawable.theme2_inner, Modifier.fillMaxWidth().height(132.dp))
         LoveScreenHeading(
             "OBSERVE · UNDERSTAND",
             "상대방 NBTI 추측하기",
