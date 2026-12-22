@@ -1,14 +1,14 @@
 package com.lovematchai
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * Native visual identity for Theme 2 only. Its art, navigation and UI never
  * substitute for Theme 1. The administrator still selects a published theme.
  */
 internal object Theme2Design {
-    const val ID = "theme2"
+    const val ID = "celestial"
     val active: Boolean get() = WorldThemeState.selectedId == ID
     val midnight = Color(0xFF18285F)
     val cream = Color(0xFFFFF3DB)
@@ -21,35 +21,27 @@ internal object Theme2Design {
         ink = Color(0xFF30284F), muted = Color(0xFF635A76),
         outline = Color(0xFFE5C593)
     )
-    val tokens = SharedDesignTokens(
-        typography = SharedTypography(
-            family = FontFamily.SansSerif, display = 34f, headline = 26f, title = 19f,
-            body = 15f, supporting = 13f, label = 11f
-        ),
-        spacing = SharedSpacingTokens(unit = 4f, screen = 16f, section = 18f, card = 16f),
-        corners = SharedCornerTokens(control = 20f, card = 24f, feature = 28f, hero = 32f)
-    )
 }
 
 /** Theme 2 owns presentation-only destinations. Business services keep their existing IDs. */
 internal object Theme2Routes {
-    const val SELF = 20
-    const val POINTS = 21
-    const val INNER = 22
-    const val PAIR = 23
-    const val MORE = 24
-    const val ROMANCE = 25
-    const val RECORDS = 26
-    const val TRAINING = 27
-    const val TALK = 28
-    const val CHAT = 29
-    const val STORY = 30
-    const val GROWTH = 31
-    const val TITLES = 32
-    const val APPEARANCE = 33
+    const val SELF = 100
+    const val POINTS = 101
+    const val INNER = 102
+    const val PAIR = 103
+    const val MORE = 104
+    const val ROMANCE = 105
+    const val RECORDS = 106
+    const val TRAINING = 107
+    const val TALK = 108
+    const val CHAT = 109
+    const val STORY = 110
+    const val GROWTH = 111
+    const val TITLES = 112
+    const val APPEARANCE = 113
 
     val primary = listOf(0, SELF, ROMANCE, RECORDS, TRAINING)
-    val presentationOnly = (20..33).toSet()
+    val presentationOnly = (100..113).toSet()
     val modeRoutes = setOf(TALK, CHAT, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.
@@ -129,4 +121,44 @@ internal object Theme2Routes {
         else -> 0
     }
     fun hideBottom(tab: Int): Boolean = tab in setOf(1, 2, INNER) || tab in modeRoutes
+}
+
+internal val LocalThemeScreenKey = staticCompositionLocalOf { "home" }
+
+internal fun themeScreenKey(tab: Int): String = when (tab) {
+    0 -> "home"
+    1 -> "assessment"
+    2 -> "compatibility"
+    3 -> "profile"
+    4 -> "support"
+    5 -> "announcements"
+    6 -> "premium"
+    7 -> "admin"
+    8 -> "guess_other"
+    9 -> "attendance"
+    10 -> "notes"
+    11 -> "reports"
+    12 -> "relationship_quest"
+    13 -> "romance_garden"
+    14 -> "friends"
+    15 -> "discovery"
+    16 -> "settings"
+    17 -> "romance_story"
+    18 -> "training"
+    19 -> "romance_story"
+    Theme2Routes.SELF -> "self_discovery"
+    Theme2Routes.POINTS -> "points"
+    Theme2Routes.INNER -> "inner_mind"
+    Theme2Routes.PAIR -> "pair_landing"
+    Theme2Routes.MORE -> "more"
+    Theme2Routes.ROMANCE -> "romance_garden"
+    Theme2Routes.RECORDS -> "reports"
+    Theme2Routes.TRAINING -> "training_landing"
+    Theme2Routes.TALK -> "training_talk"
+    Theme2Routes.CHAT -> "training_chat"
+    Theme2Routes.STORY -> "training_story"
+    Theme2Routes.GROWTH -> "training_growth"
+    Theme2Routes.TITLES -> "record_titles"
+    Theme2Routes.APPEARANCE -> "record_appearance"
+    else -> "home"
 }
