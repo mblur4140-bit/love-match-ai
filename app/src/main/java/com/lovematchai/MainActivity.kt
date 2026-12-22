@@ -1109,7 +1109,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     }
                                 },
                                 fallbackContent = {
-                                    HomeScreen(                                fallbackContent = {
                                     HomeScreen(
                                         Modifier.fillMaxSize(), connection,
                                         onStart = { playGameSound(); selectedTab = 1 },
