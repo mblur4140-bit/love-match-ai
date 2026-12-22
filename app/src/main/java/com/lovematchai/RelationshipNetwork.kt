@@ -888,7 +888,7 @@ internal fun FriendRequestsInboxScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("💌", fontSize = 29.sp)
+                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(54.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("친구 요청 우편함", color = Color(0xFFFFE7AE), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                         Text("서로의 마음이 닿으면 친구가 될 수 있어요.", color = Color(0xFFD8CFE3), fontSize = 12.sp)
@@ -929,7 +929,7 @@ internal fun FriendRequestsInboxScreen(
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🧚", fontSize = 25.sp)
+                        Theme2Art(R.drawable.theme2_friend, Modifier.size(48.dp))
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(item.nickname.ifBlank { "새로운 모험가" }, color = Color.White, fontWeight = FontWeight.Bold)
                             Text("친구가 되고 싶다는 요청을 보냈어요.", color = Color(0xFFD8CFE3), fontSize = 12.sp)
@@ -976,7 +976,7 @@ internal fun FriendRequestsInboxScreen(
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("✉️", fontSize = 21.sp)
+                        Theme2Art(R.drawable.theme2_scene_chat, Modifier.size(42.dp))
                         Text(item.nickname.ifBlank { "모험가" }, Modifier.weight(1f).padding(start = 10.dp),
                             color = Color.White, fontWeight = FontWeight.SemiBold)
                         TextButton(enabled = !busy, onClick = {
@@ -1007,7 +1007,7 @@ internal fun FriendRequestsInboxScreen(
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🌟", fontSize = 21.sp)
+                        Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(42.dp))
                         Text(item.nickname.ifBlank { "친구" }, Modifier.weight(1f).padding(start = 10.dp),
                             color = Color.White, fontWeight = FontWeight.SemiBold)
                         Text("친구", color = Color(0xFFD6E8C9), fontSize = 12.sp)
