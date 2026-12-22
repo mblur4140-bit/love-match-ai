@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -356,7 +358,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
 }
 
 
-private data class PointShopProduct(val key:String,val title:String,val description:String,val icon:String,val price:Int,val owned:Boolean)
+internal data class PointShopProduct(val key:String,val title:String,val description:String,val icon:String,val price:Int,val owned:Boolean)
 
 internal object PointsShopSettingsApi {
     private suspend fun rpc(connection: SupabaseConnection, name:String, body:JSONObject=JSONObject()):String = withContext(Dispatchers.IO) {
