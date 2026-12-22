@@ -721,7 +721,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
         }
         LoveMatchTheme {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                if (WorldThemeState.isEditorialShell) {
+                ThemeTopBarRenderer(
+                    layoutId = WorldThemeState.layoutId,
+                    theme1Content = {
                     Theme1TopBar(
                         onProfile = { selectedTab = 3 },
                         onMessages = { selectedTab = 10 },
@@ -749,7 +751,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             }
                         }
                     )
-                } else {
+                },
+                    fallbackContent = {
                 Row(
                     Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 5.dp)
@@ -787,14 +790,18 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         }
                     }
                 }
-                }
+                    }
+                )
                 Scaffold(
                     modifier = Modifier.weight(1f),
                     containerColor = WorldThemeState.palette.background,
                     bottomBar = {
-                        if (WorldThemeState.isEditorialShell) {
+                        ThemeBottomNavigationRenderer(
+                            layoutId = WorldThemeState.layoutId,
+                            theme1Content = {
                             Theme1BottomNav(selectedTab) { tab -> playGameSound(); selectedTab = tab }
-                        } else {
+                        },
+                            fallbackContent = {
                         val navigationStyle = WorldThemeState.navigationStyle
                         Surface(
                             color = WorldThemeState.palette.surface,
@@ -861,11 +868,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 }
                             }
                         }
-                        }
+                            }
+                        )
                     }
                 ) { padding ->
                     Box(Modifier.padding(padding).fillMaxSize()) {
-                        FantasyStorybookBackdrop(Modifier.matchParentSize())
+                        ThemeBackdropRenderer(
+                            layoutId = WorldThemeState.layoutId,
+                            theme1Content = { FantasyStorybookBackdrop(Modifier.matchParentSize()) },
+                            fallbackContent = { FantasyStorybookBackdrop(Modifier.matchParentSize()) }
+                        )
                         when (selectedTab) {
                             0 -> ThemeHomeRenderer(
                                 layoutId = WorldThemeState.layoutId,
