@@ -1385,8 +1385,8 @@ internal fun LoveTrainingTowerExperienceScreen(
             } else {
                 val questPanelColors=when(selectedMode) {
                     "chat" -> Pair(Color(0xFFFFF7F0),Color(0xFF9BCDBA))
-                    "story" -> Pair(Color(0xDD654A58),Color(0xFFFFD59A))
-                    else -> Pair(Color(0xDD424064),Color(0xFFDCC2F2))
+                    "story" -> Pair(Color(0xFFFFF3E8),Color(0xFFE3C58E))
+                    else -> Pair(Color(0xFFFFF8F0),Color(0xFFD7BCE8))
                 }
                 Card(
                     colors=CardDefaults.cardColors(containerColor=questPanelColors.first),
@@ -1442,18 +1442,18 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         } else {
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                                Text(when(selectedMode) { "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFFFFE0A6),fontSize=11.sp,fontWeight=FontWeight.Black)
-                                Text("${questionIndex+1}/${questPool.size}",color=Color(0xFFEAD8F0),fontSize=10.sp)
+                                Text(when(selectedMode) { "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFF9A7440),fontSize=11.sp,fontWeight=FontWeight.Black)
+                                Text("${questionIndex+1}/${questPool.size}",color=Color(0xFF796675),fontSize=10.sp)
                             }
-                            LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFFFD99B),trackColor=Color(0xFF5A5064))
+                            LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFD4A45F),trackColor=Color(0xFFE9DFE9))
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                                 Text(partnerExpression,fontSize=23.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
                                 Column {
-                                    Text(character.name+" · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                    Text(character.title,color=Color(0xFFEAD8F0),fontSize=10.sp)
+                                    Text(character.name+" · "+selectedType,color=Color(0xFF493244),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(character.title,color=Color(0xFF796675),fontSize=10.sp)
                                 }
                             }
-                            Text(quest.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(quest.title,color=Color(0xFF493244),fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                         }
                         if(selectedMode=="chat") {
                             // The message options are presented as outgoing chat bubbles below.
@@ -1466,9 +1466,9 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text("장면 난이도  " + "★".repeat(quest.difficulty),color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                             }
-                            Text("이 장면에서 어떤 선택을 할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text("이 장면에서 어떤 선택을 할까요?",color=Color(0xFF493244),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         } else {
-                            Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
+                            Text(quest.scene,color=Color(0xFF493244),fontSize=12.sp,lineHeight=19.sp)
                         }
                         if(selectedMode=="chat") {
                             if(!showFeedback) {
@@ -1520,15 +1520,15 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 val chosen=selectedAnswer==index
                                 Surface(
                                     Modifier.fillMaxWidth().clickable(enabled=!showFeedback){selectedAnswer=index},
-                                    color=if(chosen)questPanelColors.second.copy(alpha=0.30f) else Color(0x55404760),
+                                    color=if(chosen)questPanelColors.second.copy(alpha=0.30f) else Color(0xFFFFFDF8),
                                     shape=RoundedCornerShape(14.dp),
-                                    border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)questPanelColors.second else Color(0x557C8190))
+                                    border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)questPanelColors.second else Color(0xFFE8DDE9))
                                 ) {
                                     Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                                        Surface(color=if(chosen)questPanelColors.second else Color(0x55302E4A),shape=RoundedCornerShape(9.dp)) {
-                                            Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen)Color(0xFF302B43) else Color(0xFFEADFF0),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                        Surface(color=if(chosen)questPanelColors.second else Color(0xFFF0E8F0),shape=RoundedCornerShape(9.dp)) {
+                                            Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen)Color(0xFF302B43) else Color(0xFF796675),fontSize=10.sp,fontWeight=FontWeight.Black)
                                         }
-                                        Text(option,Modifier.weight(1f),color=Color.White,fontSize=11.sp,lineHeight=16.sp)
+                                        Text(option,Modifier.weight(1f),color=Color(0xFF493244),fontSize=11.sp,lineHeight=16.sp)
                                         if(chosen) Text("선택",color=questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     }
                                 }
@@ -1561,13 +1561,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 'J' -> "약속과 기대를 분명히 확인하면 안정감을 느낄 수 있어요."
                                 else -> "선택지를 열어두고 자연스럽게 조율하면 편안할 수 있어요."
                             }
-                            Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                            Surface(color=Color(0xFFFFF9F1),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFFE3C58E))) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                     Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                                    Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text(quest.wisdom,color=Color(0xFF493244),fontSize=11.sp,lineHeight=17.sp)
                                     Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                    Text(personaLine,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
-                                    Text(loveTrainingPartnerFollowUp(partnerMood,selectedMode,character.name),color=Color(0xFFFFE7C2),fontSize=10.sp,lineHeight=16.sp)
+                                    Text(personaLine,color=Color(0xFF796675),fontSize=10.sp,lineHeight=16.sp)
+                                    Text(loveTrainingPartnerFollowUp(partnerMood,selectedMode,character.name),color=Color(0xFF796675),fontSize=10.sp,lineHeight=16.sp)
                                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                                         Text(reaction,fontSize=19.sp)
                                         Text(character.name+": "+counterpartReply.substringAfter("상대: "),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
