@@ -56,10 +56,40 @@ internal data class ThemeLayoutDefinition(
 )
 
 /**
- * The active catalog starts empty during migration. Existing layouts therefore
- * remain the fallback until a theme is explicitly registered.
+ * Process-local active catalog. Updates replace one immutable snapshot, so a
+ * theme removal cannot mutate definitions belonging to any other theme.
  */
-private val ActiveThemeLayouts = ThemeLayoutRegistry.Empty
+internal object ThemeLayoutCatalog {
+    @Volatile
+    private var registry: ThemeLayoutRegistry = ThemeLayoutRegistry.Empty
+
+    @Synchronized
+    fun register(themeId: String, definition: ThemeLayoutDefinition) {
+        registry = registry.withTheme(themeId, definition)
+    }
+
+    @Synchronized
+    fun unregister(themeId: String) {
+        registry = registry.withoutTheme(themeId)
+    }
+
+    fun contains(themeId: String): Boolean = registry.containsTheme(themeId)
+
+    @Composable
+    fun renderTopBar(themeId: String, fallbackContent: @Composable () -> Unit) {
+        registry.renderTopBar(themeId, fallbackContent)
+    }
+
+    @Composable
+    fun renderBottomNavigation(themeId: String, fallbackContent: @Composable () -> Unit) {
+        registry.renderBottomNavigation(themeId, fallbackContent)
+    }
+
+    @Composable
+    fun renderBackdrop(themeId: String, fallbackContent: @Composable () -> Unit) {
+        registry.renderBackdrop(themeId, fallbackContent)
+    }
+}
 
 /** Shared app-shell top bar; each theme can own this slot independently. */
 @Composable
@@ -67,7 +97,7 @@ internal fun ThemeTopBarRenderer(
     layoutId: String,
     fallbackContent: @Composable () -> Unit
 ) {
-    ActiveThemeLayouts.renderTopBar(layoutId, fallbackContent)
+    ThemeLayoutCatalog.renderTopBar(layoutId, fallbackContent)
 }
 
 /** Shared app-shell navigation; destination callbacks remain owned by the caller. */
@@ -76,7 +106,7 @@ internal fun ThemeBottomNavigationRenderer(
     layoutId: String,
     fallbackContent: @Composable () -> Unit
 ) {
-    ActiveThemeLayouts.renderBottomNavigation(layoutId, fallbackContent)
+    ThemeLayoutCatalog.renderBottomNavigation(layoutId, fallbackContent)
 }
 
 /** Shared backdrop boundary; a theme can replace its backdrop without changing others. */
@@ -85,5 +115,5 @@ internal fun ThemeBackdropRenderer(
     layoutId: String,
     fallbackContent: @Composable () -> Unit
 ) {
-    ActiveThemeLayouts.renderBackdrop(layoutId, fallbackContent)
+    ThemeLayoutCatalog.renderBackdrop(layoutId, fallbackContent)
 }
