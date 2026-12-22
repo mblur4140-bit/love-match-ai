@@ -4,6 +4,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Theme2DesignIsolationTest {
+    @Test fun themeThreeHasAnIndependentNumberedWorldThemeSlot() {
+        assertEquals("theme3", Theme3Design.ID)
+        WorldThemeState.update("theme3")
+        assertTrue(Theme3Design.active)
+        assertFalse(Theme2Design.active)
+        WorldThemeState.update("theme2")
+        assertTrue(Theme2Design.active)
+        assertFalse(Theme3Design.active)
+        WorldThemeState.update("forest")
+        assertFalse(Theme2Design.active)
+        assertFalse(Theme3Design.active)
+    }
+
     @Test fun themeTwoUsesItsNumberedWorldThemeSlot() {
         assertEquals("theme2", Theme2Design.ID)
         WorldThemeState.update("theme2")
