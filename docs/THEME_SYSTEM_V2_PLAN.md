@@ -44,6 +44,10 @@ Isolation rules:
 7. Feature routes, relationship/assessment logic, member records, and progression are
    outside the theme package and are never modified by theme operations.
 
+Typography now supports per-theme system font families (`sans`, `serif`, `monospace`, `cursive`) in addition to per-scale sizes. Material typography and shape tokens are generated from the active package; shape radii use the theme's control/card/feature/hero values unless a deliberately pixel or square shape language is selected.
+
+Screen asset roles currently consumed by the app include `home_background` and `screen_background`. The home feature card and relationship/romance story surfaces resolve these from the active theme's own Storage namespace. A custom theme with no uploaded artwork does not inherit another theme's bundled artwork.
+
 The full token contract is extensible by schema version. New fields must be optional with
 safe defaults until all clients understand them. Asset replacement should use immutable
 versioned object paths so cached images from an earlier revision cannot bleed into a new
