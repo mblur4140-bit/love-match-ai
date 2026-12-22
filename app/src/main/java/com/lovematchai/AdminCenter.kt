@@ -59,6 +59,13 @@ internal object CloudAdminApi {
     suspend fun activeWorldTheme(c: SupabaseConnection): JSONObject = JSONObject(rpc(c, "get_active_theme"))
     suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String =
         rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"')
+    suspend fun saveTheme(c: SupabaseConnection, themeId: String, displayName: String, description: String, tokens: JSONObject): String =
+        rpc(c, "admin_save_theme", JSONObject()
+            .put("p_theme_id", themeId)
+            .put("p_display_name", displayName)
+            .put("p_description", description)
+            .put("p_design_tokens", tokens)
+            .put("p_publish", true)).trim().trim('"')
     suspend fun pointPolicy(c: SupabaseConnection) = JSONObject(rpc(c, "admin_get_point_policy"))
     suspend fun updatePointPolicy(c: SupabaseConnection, adPoints: Int, adLimit: Int, attendancePoints: Int) {
         rpc(c, "admin_update_point_policy", JSONObject().put("p_ad_points", adPoints)
@@ -222,6 +229,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var authProviderRows by remember { mutableStateOf<List<AuthProviderRow>>(emptyList()) }
     var themeRows by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var activeThemeId by remember { mutableStateOf(WorldThemeState.DEFAULT_THEME_ID) }
+    var editingThemeId by remember { mutableStateOf<String?>(null) }
+    var editingThemeName by remember { mutableStateOf("") }
+    var editingThemeDescription by remember { mutableStateOf("") }
+    var themeTokenJson by remember { mutableStateOf("") }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
@@ -681,6 +692,16 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     }
                                 }
                                 Text(theme.optString("description"), color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall)
+                                OutlinedButton(
+                                    onClick = {
+                                        editingThemeId = themeId
+                                        editingThemeName = theme.optString("display_name", themeId)
+                                        editingThemeDescription = theme.optString("description")
+                                        themeTokenJson = (theme.optJSONObject("design_tokens") ?: JSONObject()).toString(2)
+                                    },
+                                    enabled = !busy && theme.optString("lifecycle_status") == "published",
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(if (editingThemeId == themeId) "디자인 편집 중" else "디자인 토큰 편집") }
                                 Text("상태: ${theme.optString("lifecycle_status")} · 리소스: ${theme.optInt("asset_count")}개",
                                     color = Ink.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall)
                                 Button(
@@ -701,6 +722,72 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     modifier = Modifier.fillMaxWidth()
                                 ) { Text(if (isActive) "현재 전체 적용 중" else "이 테마를 전체 사용자에게 적용") }
                             }
+                        }
+                    }
+                }
+                if (editingThemeId != null) item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(18.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("테마 디자인 패키지 편집", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text("$editingThemeName · $editingThemeId", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.labelSmall)
+                            OutlinedTextField(
+                                value = themeTokenJson,
+                                onValueChange = { themeTokenJson = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 10,
+                                maxLines = 18,
+                                label = { Text("design_tokens JSON") },
+                                supportingText = { Text("palette, presentation, typography, spacing, corners, effects 및 확장 매니페스트를 편집합니다. 최대 32KB.") }
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        runCatching {
+                                            val tokens = JSONObject(themeTokenJson)
+                                            val preview = JSONObject()
+                                                .put("id", editingThemeId)
+                                                .put("display_name", editingThemeName)
+                                                .put("description", editingThemeDescription)
+                                                .put("design_tokens", tokens)
+                                            WorldThemeState.applyServerTheme(preview)
+                                            message = "관리자 기기에서만 디자인 미리보기를 적용했습니다. 서버에는 저장되지 않았습니다."
+                                        }.onFailure { message = "JSON 확인 필요: " + (it.message ?: "형식 오류") }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    enabled = !busy
+                                ) { Text("기기에서 미리보기") }
+                                Button(
+                                    onClick = {
+                                        scope.launch {
+                                            busy = true
+                                            try {
+                                                val tokens = JSONObject(themeTokenJson)
+                                                require(themeTokenJson.toByteArray(Charsets.UTF_8).size <= 32768) { "디자인 JSON은 32KB 이하여야 합니다." }
+                                                CloudAdminApi.saveTheme(connection, editingThemeId!!, editingThemeName, editingThemeDescription, tokens)
+                                                loadThemeRows()
+                                                editingThemeId = null
+                                                message = "디자인 패키지를 게시했습니다. 전체 사용자는 다음 동기화 때 업데이트됩니다."
+                                            } catch (e: Exception) {
+                                                message = e.message ?: "테마 디자인 저장에 실패했습니다."
+                                            } finally { busy = false }
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    enabled = !busy
+                                ) { Text("전체 게시") }
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    editingThemeId = null
+                                    loadThemeRows()
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = !busy
+                            ) { Text("편집 닫기 및 서버 테마 복원") }
                         }
                     }
                 }
