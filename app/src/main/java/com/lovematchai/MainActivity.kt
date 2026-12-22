@@ -753,22 +753,33 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     )
                 },
                     fallbackContent = {
+                val themedHeader = when (WorldThemeState.selectedId) {
+                    "forest" -> Triple("❀", "숲속의 인연", "초록빛 길에서 마음을 발견해요")
+                    "garden" -> Triple("✿", "꽃피는 정원", "관계의 씨앗을 함께 키워요")
+                    "moon" -> Triple("☾", "달빛 호수", "고요한 별빛 아래 마음을 살펴봐요")
+                    "atelier" -> Triple("✎", "감성 아틀리에", "나와 관계의 이야기를 그려요")
+                    "afterglow" -> Triple("☼", "노을빛 인연", "따뜻한 노을 속에서 인연을 찾아요")
+                    "pixel" -> Triple("⚔", "픽셀 어드벤처", "오늘의 스테이지를 탐험해요")
+                    "starlight" -> Triple("✧", "별빛의 왕국", "별을 따라 나의 이야기를 찾아요")
+                    "celestial" -> Triple("✦", "천상의 별빛 왕국", "더 넓은 마음의 우주를 탐험해요")
+                    else -> Triple("✦", "LOVE MATCH WORLD", "별빛을 따라 나와 관계를 탐험해요")
+                }
                 Row(
                     Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 5.dp)
-                    .background(Color(0xD91B2948), RoundedCornerShape(18.dp))
-                    .border(1.dp, Color(0x99FFC56B), RoundedCornerShape(18.dp))
+                    .background(WorldThemeState.palette.surface.copy(alpha = .96f), RoundedCornerShape(18.dp))
+                    .border(1.dp, WorldThemeState.palette.secondary.copy(alpha = .72f), RoundedCornerShape(18.dp))
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        Modifier.size(38.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(13.dp)),
+                        Modifier.size(38.dp).background(WorldThemeState.palette.primarySoft, RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center
-                    ) { Text("✦", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 23.sp) }
+                    ) { Text(themedHeader.first, color = WorldThemeState.palette.primary, fontSize = 23.sp) }
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("LOVE MATCH WORLD", color = MaterialTheme.colorScheme.onBackground, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
-                        Text("별빛을 따라 나와 관계를 탐험해요", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, maxLines = 1)
+                        Text(themedHeader.second, color = WorldThemeState.palette.ink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
+                        Text(themedHeader.third, color = WorldThemeState.palette.muted, fontSize = 9.sp, maxLines = 1)
                     }
                     Row(Modifier.weight(.8f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
