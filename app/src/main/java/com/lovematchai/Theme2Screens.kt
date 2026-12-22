@@ -230,16 +230,16 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(26.dp))
                             .background(Brush.verticalGradient(listOf(
-                                Color(0xFFF5E8FF), Color(0xFFFFF9EC), Color(0xFFFFE9B9)
+                                Color(0xFF172E70), Color(0xFF244D9A), Color(0xFF392F78)
                             )))
-                            .border(1.5.dp, tile.color.copy(alpha = .72f), RoundedCornerShape(26.dp))
+                            .border(1.8.dp, Theme2Design.gold, RoundedCornerShape(26.dp))
                             .clickable(role = Role.Button, onClick = tile.action)
                             .padding(horizontal = 7.dp, vertical = 10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Box(
-                            Modifier.size(112.dp).clip(CircleShape)
+                            Modifier.size(126.dp).clip(CircleShape)
                                 .background(Color(0xFF30245E), CircleShape)
                                 .border(2.dp, Theme2Design.gold, CircleShape)
                                 .padding(3.dp)
@@ -247,9 +247,9 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                             Image(painter = painterResource(tile.artwork), contentDescription = tile.title,
                                 modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
                         }
-                        Text(tile.title, color = tile.color, fontSize = 14.sp,
+                        Text(tile.title, color = Color(0xFFFFE6A6), fontSize = 14.sp,
                             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1)
-                        Text(tile.subtitle, color = Color(0xFF51446F), fontSize = 10.sp,
+                        Text(tile.subtitle, color = Color(0xFFFFF5DE), fontSize = 10.sp,
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
                     }
                 }
@@ -291,18 +291,18 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
                             .background(Brush.verticalGradient(
-                                listOf(Color(0xFFFFFCF5), Color(0xFFFFF0D8), Color(0xFFF3EAF7))
+                                listOf(Color(0xFF142D70), Color(0xFF24529B), Color(0xFF3D367E))
                             ))
-                            .border(1.dp, Color(0xFFE8C987), RoundedCornerShape(25.dp))
+                            .border(1.dp, Theme2Design.gold, RoundedCornerShape(25.dp))
                             .clickable(role = Role.Button, onClick = entry.action)
                             .padding(7.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Box(Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(19.dp))) {
+                        Box(Modifier.fillMaxWidth().height(146.dp).clip(RoundedCornerShape(19.dp))) {
                             Image(painter = painterResource(entry.art), contentDescription = entry.title,
                                 modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-                                listOf(Color.Transparent, Color(0xCC352442))
+                                listOf(Color.Transparent, Color(0xCC101B4A))
                             )))
                             Text("✧  LOVE MATCH", Modifier.align(Alignment.TopStart).padding(9.dp),
                                 color = Color(0xFFFFE9BB), fontSize = 8.sp, fontWeight = FontWeight.Black)
@@ -311,7 +311,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                                 maxLines = 2, lineHeight = 17.sp)
                         }
                         Text(entry.description, Modifier.fillMaxWidth().padding(horizontal = 5.dp),
-                            color = Color(0xFF685879), fontSize = 10.sp,
+                            color = Color(0xFFECE6FF), fontSize = 10.sp,
                             textAlign = TextAlign.Start, lineHeight = 14.sp, maxLines = 2)
                         Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 2.dp),
                             horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
@@ -464,19 +464,19 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
                             .background(Brush.verticalGradient(
-                                listOf(Color(0xFFFFFCF5), Color(0xFFFFF0D8), Color(0xFFF3EAF7))
+                                listOf(Color(0xFF142D70), Color(0xFF24529B), Color(0xFF3D367E))
                             ))
-                            .border(1.dp, Color(0xFFE5C58A), RoundedCornerShape(24.dp))
+                            .border(1.dp, Theme2Design.gold, RoundedCornerShape(24.dp))
                             .clickable(role = Role.Button, onClick = item.action)
                             .padding(7.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Box(Modifier.fillMaxWidth().height(118.dp).clip(RoundedCornerShape(18.dp))) {
+                        Box(Modifier.fillMaxWidth().height(136.dp).clip(RoundedCornerShape(18.dp))) {
                             Image(painter = painterResource(theme2MenuArtwork(item.label)),
                                 contentDescription = item.label, modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop)
                             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-                                listOf(Color.Transparent, Color(0xCC352442))
+                                listOf(Color.Transparent, Color(0xCC101B4A))
                             )))
                             Text(item.label, Modifier.align(Alignment.BottomStart).padding(9.dp),
                                 color = Color.White, fontWeight = FontWeight.ExtraBold,
@@ -486,7 +486,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                             color = Color(0xFF685879), fontSize = 10.sp, lineHeight = 14.sp,
                             textAlign = TextAlign.Start, maxLines = 2)
                         Text("열어보기  ›", Modifier.fillMaxWidth().padding(horizontal = 5.dp),
-                            color = Color(0xFF68459B), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                            color = Color(0xFFFFE3A0), fontSize = 10.sp, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.End)
                     }
                 }
@@ -710,9 +710,9 @@ internal fun Theme2FeatureHeader(title: String, description: String? = null,
         Box(Modifier.fillMaxWidth().heightIn(min = 142.dp)
             .clip(RoundedCornerShape(19.dp))) {
             Image(painter = painterResource(artwork), contentDescription = title,
-                modifier = Modifier.fillMaxWidth().height(158.dp), contentScale = ContentScale.Crop)
-            Box(Modifier.fillMaxWidth().height(158.dp).background(Brush.verticalGradient(
-                listOf(Color.Transparent, Color(0xD92D2144))
+                modifier = Modifier.fillMaxWidth().height(178.dp), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxWidth().height(178.dp).background(Brush.verticalGradient(
+                listOf(Color.Transparent, Color(0xD9101D50))
             )))
             Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 15.dp, vertical = 13.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
