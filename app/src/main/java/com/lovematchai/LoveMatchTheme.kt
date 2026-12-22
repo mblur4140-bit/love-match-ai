@@ -36,6 +36,9 @@ internal object WorldThemeState {
     private var assets by mutableStateOf<Map<String, String>>(emptyMap())
     var shapeStyle by mutableStateOf("rounded")
         private set
+    var shellStyle by mutableStateOf("classic")
+        private set
+    val isEditorialShell: Boolean get() = shellStyle == "editorial"
 
     fun update(id: String, designTokens: JSONObject? = null, assetManifest: JSONObject? = null) {
         selectedId = id.trim().takeIf { it.matches(Regex("^[a-z0-9][a-z0-9_-]{1,63}$")) } ?: "forest"
@@ -44,6 +47,8 @@ internal object WorldThemeState {
         val presentation = designTokens?.optJSONObject("presentation")
         shapeStyle = presentation?.optString("shape")?.takeIf { it in setOf("rounded", "soft", "square", "pixel") }
             ?: if (selectedId == "pixel") "pixel" else "rounded"
+        shellStyle = presentation?.optString("shell")?.takeIf { it in setOf("classic", "editorial") }
+            ?: if (selectedId == "theme1") "editorial" else "classic"
         fun color(key: String, fallback: Color): Color {
             val value = colors?.optString(key).orEmpty()
             return runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
