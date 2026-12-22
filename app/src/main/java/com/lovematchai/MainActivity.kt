@@ -949,18 +949,22 @@ fun LoveMatchApp(initialTab: Int = 0) {
 
 @Composable
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
-    val motion = rememberInfiniteTransition(label = "shared_storybook_world")
+    if (WorldThemeState.selectedId != "theme1") {
+        WorldThemeBackdrop(modifier)
+        return
+    }
+    val motion = rememberInfiniteTransition(label = "theme1_storybook_world")
     val drift by motion.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(5200), RepeatMode.Reverse),
-        label = "shared_world_drift"
+        label = "theme1_world_drift"
     )
     val shimmer by motion.animateFloat(
         initialValue = .25f,
         targetValue = .85f,
         animationSpec = infiniteRepeatable(tween(1800), RepeatMode.Reverse),
-        label = "shared_world_shimmer"
+        label = "theme1_world_shimmer"
     )
     Box(modifier = modifier) {
         Image(
