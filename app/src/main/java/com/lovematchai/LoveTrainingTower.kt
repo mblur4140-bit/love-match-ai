@@ -1282,16 +1282,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             if(loveTrainingShowsCompanionPanels(selectedMode)) {
-                Surface(
-                    modifier=Modifier.fillMaxWidth().clickable { showCompanionPanels=!showCompanionPanels },
-                    color=Color(0x663A3154),
-                    shape=RoundedCornerShape(13.dp),
-                    border=BorderStroke(1.dp,Color(0x668F91B4))
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Text(if(showCompanionPanels) "−" else "+",color=Color(0xFFFFD995),fontSize=16.sp,fontWeight=FontWeight.Bold)
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+                    .clickable { showCompanionPanels=!showCompanionPanels }) {
+                    Theme2Texture(R.drawable.theme2_nav_bar,Modifier.matchParentSize())
+                    Row(Modifier.fillMaxWidth().border(1.dp,Color(0x99D8B8F2),RoundedCornerShape(13.dp))
+                        .padding(horizontal=12.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Text(if(showCompanionPanels) "−" else "+",color=Color(0xFFFFE3A2),fontSize=16.sp,fontWeight=FontWeight.Bold)
                         Spacer(Modifier.width(8.dp))
-                        Text(if(showCompanionPanels) "상대 프로필과 관계 스토리 접기" else "상대 프로필과 관계 스토리 보기",color=Color(0xFFFFE7C1),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text(if(showCompanionPanels) "상대 프로필과 관계 스토리 접기" else "상대 프로필과 관계 스토리 보기",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
@@ -1302,33 +1300,37 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             modes.forEachIndexed { index,item ->
                 val active=selectedMode==item.id
-                Surface(
-                    Modifier.fillMaxWidth().clickable { switchMode(item.id) },
-                    color=if(active)Color(0xDD655078) else Color(0xAA28334D),
-                    shape=RoundedCornerShape(19.dp),
-                    border=BorderStroke(if(active)2.dp else 1.dp,if(active)Color(0xFFFFD99B) else Color(0x668F91B4))
+                Box(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp))
+                        .clickable { switchMode(item.id) }
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Surface(
-                            color=if(active)Color(0x66FFE4B5) else Color(0x443B4265),
-                            shape=RoundedCornerShape(14.dp),
-                            border=BorderStroke(1.dp,if(active)Color(0x99FFE4B5) else Color(0x558F91B4))
-                        ) {
-                            Box(Modifier.size(48.dp),contentAlignment=Alignment.Center) {
-                                Text(item.symbol,fontSize=25.sp)
+                    Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
+                    Box(Modifier.fillMaxWidth().background(
+                        if(active) Color(0x223F2A75) else Color(0x110D1740),
+                        RoundedCornerShape(19.dp)
+                    ).border(if(active)2.dp else 1.dp,if(active)Color(0xFFFFD99B) else Color(0x99D8B8F2),RoundedCornerShape(19.dp))) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Surface(
+                                color=if(active)Color(0x66FFE4B5) else Color(0x443B4265),
+                                shape=RoundedCornerShape(14.dp),
+                                border=BorderStroke(1.dp,if(active)Color(0x99FFE4B5) else Color(0x558F91B4)
+                            ) {
+                                Box(Modifier.size(48.dp),contentAlignment=Alignment.Center) {
+                                    Text(item.symbol,fontSize=25.sp)
+                                }
                             }
-                        }
-                        Spacer(Modifier.width(11.dp))
-                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("STAGE 0${index+1}  ·  ${item.title}",color=if(active)Color(0xFFFFE6B8) else Color.White,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                            Text(item.subtitle,color=Color(0xFFE2D8E8),fontSize=10.sp,lineHeight=14.sp)
-                        }
-                        if(active) {
-                            Surface(color=Color(0xFFFFD99B),shape=RoundedCornerShape(50)) {
-                                Text("입장 중",Modifier.padding(horizontal=8.dp,vertical=5.dp),color=Color(0xFF49334E),fontSize=10.sp,fontWeight=FontWeight.Black)
+                            Spacer(Modifier.width(11.dp))
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                Text("STAGE 0${index+1}  ·  ${item.title}",color=Color(0xFFFFE3A2),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                                Text(item.subtitle,color=Color.White,fontSize=10.sp,lineHeight=14.sp)
                             }
-                        } else {
-                            Text("›",color=Color(0xFFDFC7EB),fontSize=22.sp,fontWeight=FontWeight.Bold)
+                            if(active) {
+                                Surface(color=Color(0xFFFFD99B),shape=RoundedCornerShape(50)) {
+                                    Text("입장 중",Modifier.padding(horizontal=8.dp,vertical=5.dp),color=Color(0xFF49334E),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                }
+                            } else {
+                                Text("›",color=Color(0xFFFFE3A2),fontSize=22.sp,fontWeight=FontWeight.Bold)
+                            }
                         }
                     }
                 }
