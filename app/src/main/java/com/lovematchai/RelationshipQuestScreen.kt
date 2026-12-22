@@ -100,7 +100,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
                         Text("HP",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Black)
                         Row(horizontalArrangement=Arrangement.spacedBy(2.dp)){
-                            repeat(3){index->Text(if(index<progress.hp)"♥" else "♡",color=if(index<progress.hp)themePalette.errorelse themePalette.muted,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)}
+                            repeat(3){index->Text(if(index<progress.hp)"♥" else "♡",color=if(index<progress.hp)themePalette.error else themePalette.muted,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)}
                         }
                         Text("${progress.hp}/3",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
@@ -224,7 +224,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
         if(q!=null)item {
             Card(colors=CardDefaults.cardColors(containerColor=questPanel),border=BorderStroke(1.dp,questAccent),shape=RoundedCornerShape(20.dp)){Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${q.label} · ${q.title}",color=questAccent,fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Text("CHAPTER ${q.chapterOrder} · ${q.chapter}   ${"★".repeat(q.difficulty)}",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(q.scene,color=questInk,fontSize=14.sp)
                 val alreadyDone=q.id in progress.completedQuestIds
-                q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone){answer=i;followUpAnswer=-1}},color=if(answer==i)themePalette.primaryDarkelse themePalette.surfaceSoft,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,themePalette.outline)){Text(opt,Modifier.padding(12.dp),color=questInk,fontSize=12.sp)}}
+                q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone){answer=i;followUpAnswer=-1}},color=if(answer==i)themePalette.primaryDark else themePalette.surfaceSoft,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,themePalette.outline)){Text(opt,Modifier.padding(12.dp),color=questInk,fontSize=12.sp)}}
                 if(alreadyDone){Divider();Text("이미 완료한 이야기예요 · ${q.attributeLabel} 기록 반영 완료",color=themePalette.success,fontWeight=FontWeight.Bold,fontSize=11.sp);if(answer>=0){q.choiceReflections.getOrNull(answer)?.let{Text("선택 해설",color=questAccent,fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=questInk,fontSize=12.sp)};q.practicalSteps.getOrNull(answer)?.let{Text("생활 속 실천",color=questAccent,fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=questInk,fontSize=12.sp)}};Text(q.wisdom,color=questInk,fontSize=12.sp)}
                 else if(answer>=0){Divider();Text(if(answer==q.unsureOption)"모르는 상황은 성향 점수에서 제외돼요." else "첫 선택에 따라 다음 장면이 달라집니다.",color=questAccent,fontWeight=FontWeight.Bold,fontSize=11.sp)
                     val branchTitle = when(answer) {
@@ -250,7 +250,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Text("다음 장면에서 어떻게 이어갈까요?",color=questInk,fontSize=12.sp,fontWeight=FontWeight.Bold)
                     val followUps = listOf("상대의 이야기를 먼저 듣는다","내 마음과 바라는 점을 차분히 전한다","잠시 생각할 시간을 갖고 다시 이야기한다")
                     followUps.forEachIndexed { index, label ->
-                        Surface(Modifier.fillMaxWidth().clickable { followUpAnswer=index },color=if(followUpAnswer==index)themePalette.primaryDarkelse themePalette.surfaceSoft,shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,if(followUpAnswer==index)questAccentelse themePalette.outline)) {
+                        Surface(Modifier.fillMaxWidth().clickable { followUpAnswer=index },color=if(followUpAnswer==index)themePalette.primaryDark else themePalette.surfaceSoft,shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,if(followUpAnswer==index)questAccent else themePalette.outline)) {
                             Text(label,Modifier.padding(11.dp),color=questInk,fontSize=11.sp)
                         }
                     }
