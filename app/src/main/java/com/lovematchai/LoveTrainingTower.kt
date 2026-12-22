@@ -1370,10 +1370,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=questPanelColors.first),border=BorderStroke(1.dp,questPanelColors.second),shape=RoundedCornerShape(22.dp)) {
                     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))) {
-                        if(selectedMode=="talk") {
-                            Image(painterResource(R.drawable.theme2_scene_talk),null,Modifier.matchParentSize(),
-                                contentScale=ContentScale.Crop,alpha=0.30f)
+                        val questionArtwork=when(selectedMode) {
+                            "talk" -> R.drawable.theme2_scene_talk
+                            "chat" -> R.drawable.theme2_scene_chat
+                            "story" -> R.drawable.theme2_scene_story
+                            else -> R.drawable.theme2_scene_growth
                         }
+                        Image(painterResource(questionArtwork),null,Modifier.matchParentSize(),
+                            contentScale=ContentScale.Crop,alpha=0.30f)
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFFFFE0A6),fontSize=11.sp,fontWeight=FontWeight.Black)
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
