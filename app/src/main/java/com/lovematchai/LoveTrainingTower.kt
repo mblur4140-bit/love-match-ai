@@ -1313,7 +1313,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Surface(
                                 color=if(active)Color(0x66FFE4B5) else Color(0x443B4265),
                                 shape=RoundedCornerShape(14.dp),
-                                border=BorderStroke(1.dp,if(active)Color(0x99FFE4B5) else Color(0x558F91B4)
+                                border=BorderStroke(1.dp,if(active)Color(0x99FFE4B5) else Color(0x558F91B4))
                             ) {
                                 Box(Modifier.size(48.dp),contentAlignment=Alignment.Center) {
                                     Text(item.symbol,fontSize=25.sp)
