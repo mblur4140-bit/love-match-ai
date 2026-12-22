@@ -241,7 +241,9 @@ internal fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable Col
     Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp),
         colors = CardDefaults.cardColors(containerColor = Theme2Design.cream, contentColor = ink),
         border = BorderStroke(1.dp, Theme2Design.gold), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
-        Box(Modifier.fillMaxWidth()) {
+        // The solid cream base remains opaque even where the decorative WebP texture
+        // contains transparent pixels or is scaled to different panel dimensions.
+        Box(Modifier.fillMaxWidth().background(Theme2Design.cream)) {
             Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize())
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
