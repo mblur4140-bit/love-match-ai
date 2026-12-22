@@ -90,7 +90,7 @@ internal fun ThemeManagementScreen(
                             color = LoveUi.Muted, style = MaterialTheme.typography.labelSmall)
                     }
                     Text(theme.description, color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
-                    Text("자산 \${theme.assetCount}개 · \${if (theme.builtIn) "기본 제공" else "사용자 생성"}\${if (theme.fallback) " · 기본 복구 테마" else ""}",
+                    Text("자산 ${theme.assetCount}개 · ${if (theme.builtIn) "기본 제공" else "사용자 생성"}${if (theme.fallback) " · 기본 복구 테마" else ""}",
                         color = LoveUi.Muted, style = MaterialTheme.typography.labelSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(onClick = {
@@ -159,7 +159,7 @@ internal fun ThemeManagementScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("테마를 서버에서 삭제할까요?") },
-            text = { Text("\"\${selected.name}\" 테마 설정과 연결된 서버 이미지 자산이 삭제됩니다. 삭제가 완료되면 복구할 수 없습니다.") },
+            text = { Text("\"${selected.name}\" 테마 설정과 연결된 서버 이미지 자산이 삭제됩니다. 삭제가 완료되면 복구할 수 없습니다.") },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteConfirm = false
@@ -170,7 +170,7 @@ internal fun ThemeManagementScreen(
                             editingId = null; displayName = ""; description = ""
                             tokenJson = "{\n  \"palette\": {},\n  \"presentation\": {}\n}"
                             loadThemes()
-                            onMessage("테마 삭제 완료 · 서버 이미지 \${result.optInt("deleted_storage_objects")}개 삭제")
+                            onMessage("테마 삭제 완료 · 서버 이미지 ${result.optInt("deleted_storage_objects")}개 삭제")
                         } catch (e: Exception) {
                             onMessage(e.message ?: "테마 삭제 실패. 삭제 대기 상태는 재시도할 수 있습니다.")
                             runCatching { loadThemes() }
