@@ -52,7 +52,7 @@ internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            alpha = 1f
+            alpha = if (tab == 0) 1f else 0.70f
         )
     }
 }
