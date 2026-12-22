@@ -511,12 +511,12 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("✦   ♡   ✦", color = Color(0xFFFFD98A),
-                            style = MaterialTheme.typography.headlineMedium)
-                        Text(appText("LOVE MATCH AI"),
-                            color = Color.White,
-                            fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp,
-                            style = MaterialTheme.typography.titleMedium)
+                        Image(
+                            painter = painterResource(R.drawable.theme2_love),
+                            contentDescription = "LOVE MATCH AI 일러스트 로고",
+                            modifier = Modifier.size(76.dp),
+                            contentScale = ContentScale.Fit
+                        )
                         Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
