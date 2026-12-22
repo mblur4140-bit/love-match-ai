@@ -203,7 +203,7 @@ internal fun RomanceStoryScreen(
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
                         Theme2SceneArt(R.drawable.theme2_scene_story,
-                            Modifier.fillMaxWidth().height(174.dp), "연인 시나리오 이야기 장면")
+                            Modifier.fillMaxWidth().height(224.dp), "별빛 정원에서 펼쳐지는 연인 시나리오 장면")
                         Text("연인 시나리오", color = Color(0xFF263D70), fontSize = 23.sp, fontWeight = FontWeight.Black)
                         Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = Color(0xFF5E5B75), fontSize = 11.sp, lineHeight = 17.sp)
                         Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = Color(0xFF9A7440), fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -276,8 +276,10 @@ internal fun RomanceStoryScreen(
                 }
             } else {
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4F8)), shape = RoundedCornerShape(20.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1D9)), border = BorderStroke(1.5.dp, Color(0xFFFFD36B)), shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Theme2SceneArt(R.drawable.theme2_scene_couple,
+                                Modifier.fillMaxWidth().height(158.dp), "가상 주인공과 함께하는 별빛 정원")
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("🌸", fontSize = 28.sp)
                                 Spacer(Modifier.width(9.dp))
