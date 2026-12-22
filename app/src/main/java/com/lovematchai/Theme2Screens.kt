@@ -43,7 +43,7 @@ private val ink = Color(0xFF30284F)
 internal fun Theme2Title(text: String, subtitle: String = "") {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(text, color = titleGold, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold,
+        if (text.isNotBlank()) Text(text, color = titleGold, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center, style = TextStyle(shadow = titleShadow))
         if (subtitle.isNotBlank()) Text(subtitle, color = Color.White, textAlign = TextAlign.Center,
             fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium,
@@ -90,7 +90,8 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             if (tab == 0) Theme2RoundAction(if (sound) "♪" else "×", "효과음", onSound)
             else Theme2RoundAction("‹", "뒤로", onBack)
-            Text(Theme2Routes.title(tab).ifBlank { "LOVE MATCH" }, modifier = Modifier.weight(1f),
+            if (tab == 0) Spacer(Modifier.weight(1f))
+            else Text(Theme2Routes.title(tab), modifier = Modifier.weight(1f),
                 color = titleGold, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center, maxLines = 1)
             if (isAdmin) Theme2RoundAction("♔", "관리자", onAdmin)
@@ -108,7 +109,7 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
 
 @Composable
 private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit, artwork: Int? = null) {
-    Column(Modifier.width(42.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+    Column(Modifier.width(48.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
         .clickable(role = Role.Button, onClick = action).padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(31.dp).background(Color(0xFF11265E), CircleShape)
@@ -154,7 +155,7 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
 }
 
 @Composable
-internal fun Theme2HomeScreen(onStart: () -> Unit, onMore: () -> Unit) {
+internal fun Theme2HomeScreen(onStart: () -> Unit) {
     // Artwork is rendered by the shell. Real controls remain accessible above it.
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
@@ -167,9 +168,7 @@ internal fun Theme2HomeScreen(onStart: () -> Unit, onMore: () -> Unit) {
             style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.weight(1f))
         Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f))
-        TextButton(onClick = onMore, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-            Text("전체 기능 보기", fontWeight = FontWeight.Bold, style = TextStyle(shadow = titleShadow))
-        }
+        Spacer(Modifier.height(14.dp))
     }
 }
 
@@ -186,10 +185,10 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         DiscoveryTile("마음 깊은 곳", "심층분석", R.drawable.theme2_inner, Color(0xFF8660AC), onInner)
     )
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val portrait = (maxHeight / 5.7f).coerceIn(74.dp, 113.dp)
+        val portrait = ((maxHeight - 54.dp) / 3f - 72.dp).coerceIn(66.dp, 113.dp)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Theme2Title("나를 알기", "다양한 관계 속, 진짜 나를 만나보세요.")
+            Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
             tiles.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { tile ->
@@ -229,12 +228,13 @@ internal fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable Col
 private data class Theme2FeatureTile(val title: String, val description: String, val art: Int, val action: () -> Unit)
 
 @Composable
-private fun Theme2SectionGrid(title: String, subtitle: String, entries: List<Theme2FeatureTile>) {
+private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val picture = (maxHeight / (if (entries.size > 4) 5.5f else 4.2f)).coerceIn(83.dp, 134.dp)
+        val rows = ((entries.size + 1) / 2).coerceAtLeast(1)
+        val picture = ((maxHeight - 54.dp) / rows.toFloat() - 92.dp).coerceIn(66.dp, 134.dp)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 13.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Theme2Title(title, subtitle)
+            Theme2Title("", subtitle)
             entries.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                     row.forEach { entry ->
@@ -264,7 +264,7 @@ private fun Theme2SectionGrid(title: String, subtitle: String, entries: List<The
 @Composable
 internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?,
     onGuess: () -> Unit, onRelation: () -> Unit) {
-    Theme2SectionGrid("로맨스 가든", "사랑과 인연, 서로의 마음을 알아가는 곳",
+    Theme2SectionGrid("사랑과 인연, 서로의 마음을 알아가는 곳",
         buildList {
             add(Theme2FeatureTile("궁합의 별자리", "친구와 마음 비교", R.drawable.theme2_scene_couple, onPair))
             add(Theme2FeatureTile("친구", "친구 연결과 요청", R.drawable.theme2_scene_friends, onFriends))
@@ -276,7 +276,7 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
 
 @Composable
 internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, onAppearance: () -> Unit) {
-    Theme2SectionGrid("기억의 보물창고", "나를 알아가며 쌓아 온 소중한 기록",
+    Theme2SectionGrid("나를 알아가며 쌓아 온 소중한 기록",
         listOf(
             Theme2FeatureTile("나의 리포트", "저장된 검사 결과", R.drawable.theme2_scene_archive, onReports),
             Theme2FeatureTile("나의 칭호", "실제 획득한 성장 보상", R.drawable.theme2_scene_growth, onTitles),
@@ -286,7 +286,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
 
 @Composable
 internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
-    Theme2SectionGrid("러브트레이닝", "대화하고 이해하며 관계를 가꾸어 보세요.",
+    Theme2SectionGrid("대화하고 이해하며 관계를 가꾸어 보세요.",
         listOf(
             Theme2FeatureTile("관계 대화 훈련", "NBTI별 대화 연습", R.drawable.theme2_scene_talk) { onOpen(Theme2Routes.TALK) },
             Theme2FeatureTile("LOVE TALK", "메시지 대화 연습", R.drawable.theme2_scene_chat) { onOpen(Theme2Routes.CHAT) },
@@ -299,7 +299,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
 internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Theme2Title("궁합 분석", "두 사람의 마음은 어떻게 이어질까요?")
+        Theme2Title("", "두 사람의 마음은 어떻게 이어질까요?")
         Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(194.dp))
         Theme2Panel {
             Text("두 사람을 이해하는 시간", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
@@ -315,7 +315,7 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
 @Composable
 internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boolean, onAttendance: () -> Unit, onPremium: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Theme2Title("포인트", "보유 포인트와 적립 혜택을 확인하세요.")
+        Theme2Title("", "보유 포인트와 적립 혜택을 확인하세요.")
         PointWalletCard(connection)
         Theme2Panel {
             Text("포인트 혜택", color = ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
@@ -331,7 +331,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
     var relationship by remember { mutableStateOf(RelationshipContext.ROMANTIC) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Theme2Title("심층분석", "관계별 통합 리포트에 참고되는 보조지표예요.")
+        Theme2Title("", "관계별 통합 리포트에 참고되는 보조지표예요.")
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Theme2Art(R.drawable.theme2_inner, Modifier.size(112.dp))
         }
@@ -356,7 +356,6 @@ internal data class Theme2MenuItem(val symbol: String, val label: String, val de
 internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Theme2Title("전체 메뉴")
         items.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 row.forEach { item ->
@@ -382,8 +381,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
     onPremium: (() -> Unit)?, onSignOut: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Theme2Title("설정", "편안한 마음으로 이용할 수 있도록")
-        Spacer(Modifier.height(34.dp))
+        Theme2Title("", "편안한 마음으로 이용할 수 있도록")
         Theme2Panel {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("♪", color = Color(0xFF7953AF), fontSize = 24.sp)
@@ -421,9 +419,9 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
 internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge: Int, completedQuestions: Int,
     avatar: @Composable () -> Unit) {
     Theme2Panel {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Theme2Art(R.drawable.theme2_core, Modifier.size(116.dp))
-            Box(Modifier.padding(start = 8.dp).size(62.dp).clip(CircleShape).border(1.dp, Theme2Design.gold, CircleShape)) { avatar() }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(126.dp).background(Theme2Design.cream, CircleShape)
+                .border(3.dp, Theme2Design.gold, CircleShape).padding(4.dp).clip(CircleShape)) { avatar() }
         }
         Text(nickname, modifier = Modifier.fillMaxWidth(), color = ink, fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)

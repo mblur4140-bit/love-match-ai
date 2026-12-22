@@ -43,3 +43,7 @@ Shared `ThemeScopedAlertDialog` is applied to MainActivity, discovery, notes, po
 - normal, empty, loading, error/retry, offline, permission/flag-disabled, locked/unlocked, saved/restored, success/failure, long labels, system back.
 - Visual snapshots at small/normal/large screens, accessibility font size, actual Android installation, and Theme 1 baseline comparison.
 - Automated unit tests only verify route/registry and existing engine behavior. Passing compile/CI is not a device or complete design verification.
+
+## Simplified layout gate
+
+The home title and primary CTA appear only once; the auxiliary directory is reached through the header. Core and feature selection pages show their title in the header, not twice. Image tile sizes use the available vertical space with readable minimums and scroll fallback. Profile shows the actual user avatar once. Top utility controls have 48dp layout width and height minimum. Image manifest verification is part of CI. Device font scaling and small-screen execution still need verification.

@@ -29,6 +29,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - name: Verify Theme 2 bundled assets
+        run: python3 scripts/verify_theme2_assets.py
       - name: Run relationship engine tests
         run: gradle testDebugUnitTest
       - name: Build debug APK
