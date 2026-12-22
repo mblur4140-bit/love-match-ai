@@ -245,8 +245,8 @@ private fun Theme2BubbleTile(title: String, subtitle: String, artwork: Int, acce
                 verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, maxLines = 1)
-                Text(subtitle, color = Color(0xFFFFEAC0), fontSize = 9.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, maxLines = 1)
+                Text(subtitle, color = Color(0xFFFFEAC0), fontSize = 10.sp, lineHeight = 12.sp,
+                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
             }
             Spacer(Modifier.width(5.dp))
             Text("✦", color = Color(0xFFFFE18A), fontSize = 12.sp)
