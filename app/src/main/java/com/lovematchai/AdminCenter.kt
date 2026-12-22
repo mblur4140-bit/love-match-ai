@@ -1422,10 +1422,23 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
 
 @Composable
 private fun AdminMetric(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(modifier, color = Color.White, shape = RoundedCornerShape(16.dp)) {
-        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(label, color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
-            Text(value, color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+    val artwork = when {
+        label.contains("가입") || label.contains("접속") -> R.drawable.theme2_scene_friends
+        label.contains("신고") -> R.drawable.theme2_scene_chat
+        label.contains("포인트") || label.contains("출석") -> R.drawable.theme2_scene_growth
+        else -> R.drawable.theme2_scene_archive
+    }
+    Surface(modifier, color = Color(0xFF27345F), shape = RoundedCornerShape(20.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Theme2Art(artwork, Modifier.size(38.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, color = Color.White.copy(alpha = .78f), style = MaterialTheme.typography.labelSmall)
+                Text(value, color = Color(0xFFFFD98A), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            }
         }
     }
 }
