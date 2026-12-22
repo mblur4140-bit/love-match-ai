@@ -200,11 +200,11 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(listOf("not_a_real_quest"),loveTrainingMissingQuestIds(listOf("not_a_real_quest")))
     }
 
-    @Test fun allThreePracticeRoomsContainSixDistinctRomanticScenarios() {
+    @Test fun allThreePracticeRoomsContainEveryAssignedRomanticScenario() {
         val roomIds=listOf(loveTrainingTalkQuestIds,loveTrainingChatQuestIds,loveTrainingStoryQuestIds)
         roomIds.forEach { ids ->
             assertEquals(if(ids==loveTrainingTalkQuestIds) 9 else if(ids==loveTrainingStoryQuestIds) 7 else 6,ids.size)
-            assertEquals(6,ids.toSet().size)
+            assertEquals(ids.size,ids.toSet().size)
             ids.forEach { id -> assertEquals(true,RelationshipQuestBook.allQuests.any { it.id==id && it.realm=="romantic" }) }
         }
         assertEquals(22,roomIds.flatten().toSet().size)
