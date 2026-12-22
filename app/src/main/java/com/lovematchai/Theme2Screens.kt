@@ -717,8 +717,13 @@ internal fun Theme2FeatureHeader(title: String, description: String? = null,
                 if (!description.isNullOrBlank()) Text(description, color = Color(0xFFFFF3E4),
                     fontSize = 12.sp, lineHeight = 17.sp, maxLines = 3)
             }
-            Text("✧  LOVE MATCH STORY", Modifier.align(Alignment.TopStart).padding(11.dp),
-                color = Color(0xFFFFE7B8), fontSize = 8.sp, fontWeight = FontWeight.Black)
+            // Keep the page title artwork-led; avoid repeating the same brand caption
+            // on every subpage and let each illustration read as its own story scene.
+            Box(Modifier.align(Alignment.TopEnd).padding(10.dp).size(25.dp)
+                .background(Brush.radialGradient(listOf(Color(0x88FFE8B0), Color.Transparent)), CircleShape),
+                contentAlignment = Alignment.Center) {
+                Text("✧", color = Color(0xFFFFE7B8), fontSize = 19.sp, fontWeight = FontWeight.Black)
+            }
         }
     }
 }
