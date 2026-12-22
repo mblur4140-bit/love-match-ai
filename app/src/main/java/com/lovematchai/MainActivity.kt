@@ -682,11 +682,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
             if (!isAdmin && selectedTab == 7) selectedTab = 0
         }
 
-        // Refresh the global world theme whenever the app returns to the foreground.
-        // Admin theme changes are stored server-side, so other signed-in members must
-        // synchronize without having to sign out and sign back in.
+        // The administrator-selected server theme is the only global source of truth.
+        // Poll while foregrounded so every signed-in member receives an admin change
+        // without signing out or restarting the app. Theme 1 remains the safe startup value.
         LaunchedEffect(connection.accessToken, appForeground) {
             if (appForeground && connection.accessToken.isNotBlank()) {
+                while (true) {
+                    runCatching { CloudAdminApi.activeWorldTheme(connection).optString("id", WorldThemeState.DEFAULT_THEME_ID) }
+                        .onSuccess { WorldThemeState.applyServerTheme(it) }
+                    delay(30_000)
+                }
             }
         }
         LaunchedEffect(connection.accessToken, selectedTab) {
