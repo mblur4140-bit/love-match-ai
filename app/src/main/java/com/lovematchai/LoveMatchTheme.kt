@@ -25,18 +25,36 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal object WorldThemeState {
-    // A single built-in design replaces the former nine-theme runtime system.
-    private val sharedPalette = sharedWorldPalette()
-    private val sharedDefinition = SharedLoveDesignTokens
+    private val forestDefinition = ThemeVisualDefinition(
+        palette = sharedWorldPalette(),
+        designTokens = SharedLoveDesignTokens,
+        shapeStyle = "rounded",
+        navigationStyle = "standard",
+        isEditorialShell = false
+    )
+    private val theme1Definition = ThemeVisualDefinition(
+        palette = theme1WorldPalette(),
+        designTokens = theme1DesignTokens(),
+        shapeStyle = "soft",
+        navigationStyle = "focused",
+        isEditorialShell = true
+    )
+    private val catalog = ThemeVisualRegistry.Empty
+        .withTheme("forest", forestDefinition)
+        .withTheme("theme1", theme1Definition)
 
-    val selectedId: String get() = "forest"
-    val layoutId: String get() = "world"
-    val palette: WorldPalette get() = sharedPalette
-    val shapeStyle: String get() = "rounded"
-    val navigationStyle: String get() = "standard"
-    val isEditorialShell: Boolean get() = false
-    val definition: SharedDesignTokens get() = sharedDefinition
+    // Theme 1 is the retained product design. Other catalog entries can be
+    // removed without mutating this immutable definition or its resources.
+    val selectedId: String get() = "theme1"
+    val layoutId: String get() = selectedId
+    val palette: WorldPalette get() = definitionFor(selectedId).palette
+    val shapeStyle: String get() = definitionFor(selectedId).shapeStyle
+    val navigationStyle: String get() = definitionFor(selectedId).navigationStyle
+    val isEditorialShell: Boolean get() = definitionFor(selectedId).isEditorialShell
+    val definition: SharedDesignTokens get() = definitionFor(selectedId).designTokens
 
+    fun definitionFor(themeId: String): ThemeVisualDefinition =
+        catalog.definitionFor(themeId) ?: forestDefinition
 }
 
 internal data class WorldPalette(
@@ -60,6 +78,44 @@ private fun sharedWorldPalette() = WorldPalette(
     ink = Color(0xFF343A34),
     muted = Color(0xFF6C746B),
     outline = Color(0xFFE0E1D6)
+)
+
+private fun theme1WorldPalette() = WorldPalette(
+    primary = Color(0xFF31594A),
+    primaryDark = Color(0xFF203F35),
+    primarySoft = Color(0xFFE6EEE8),
+    secondary = Color(0xFFB58A58),
+    secondaryInk = Color(0xFF5C4630),
+    background = Color(0xFFF5F3EE),
+    surface = Color(0xFFFFFEFC),
+    surfaceSoft = Color(0xFFECEAE3),
+    ink = Color(0xFF202A26),
+    muted = Color(0xFF68716B),
+    outline = Color(0xFFE2E0D8)
+)
+
+private fun theme1DesignTokens() = SharedDesignTokens(
+    typography = SharedTypography(
+        family = androidx.compose.ui.text.font.FontFamily.SansSerif,
+        display = 34f,
+        headline = 27f,
+        title = 19f,
+        body = 15f,
+        supporting = 13f,
+        label = 11f
+    ),
+    spacing = SharedSpacingTokens(
+        unit = 4f,
+        screen = 20f,
+        section = 24f,
+        card = 18f
+    ),
+    corners = SharedCornerTokens(
+        control = 14f,
+        card = 22f,
+        feature = 28f,
+        hero = 32f
+    )
 )
 
 internal object LoveUi {
@@ -112,7 +168,8 @@ private val LoveMatchShapes = Shapes(
 
 @Composable
 fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Composable () -> Unit) {
-    val p = WorldThemeState.palette
+    val visualDefinition = WorldThemeState.definitionFor(themeId)
+    val p = visualDefinition.palette
     val colors = androidx.compose.material3.lightColorScheme(
         primary = p.primary, onPrimary = Color.White, primaryContainer = p.primarySoft, onPrimaryContainer = p.primaryDark,
         secondary = p.secondary, onSecondary = Color.White, secondaryContainer = p.secondary.copy(alpha = .16f),
@@ -121,7 +178,7 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         surfaceVariant = p.surfaceSoft, onSurfaceVariant = p.muted, outline = p.outline,
         outlineVariant = p.outline.copy(alpha = .6f), error = LoveUi.Error, onError = Color.White
     )
-    val typeScale = WorldThemeState.definition.typography
+    val typeScale = visualDefinition.designTokens.typography
     val activeTypography = LoveMatchTypography.copy(
         displayLarge = LoveMatchTypography.displayLarge.copy(fontFamily = typeScale.family, fontSize = typeScale.display.sp),
         headlineLarge = LoveMatchTypography.headlineLarge.copy(fontFamily = typeScale.family, fontSize = typeScale.headline.sp),
@@ -134,8 +191,8 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         labelMedium = LoveMatchTypography.labelMedium.copy(fontFamily = typeScale.family, fontSize = typeScale.supporting.sp),
         labelSmall = LoveMatchTypography.labelSmall.copy(fontFamily = typeScale.family, fontSize = typeScale.label.sp)
     )
-    val cornerTokens = WorldThemeState.definition.corners
-    val activeShapes = when (WorldThemeState.shapeStyle) {
+    val cornerTokens = visualDefinition.designTokens.corners
+    val activeShapes = when (visualDefinition.shapeStyle) {
         "pixel" -> Shapes(
             extraSmall = RoundedCornerShape(4.dp),
             small = RoundedCornerShape(7.dp),
