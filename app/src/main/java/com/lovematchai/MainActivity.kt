@@ -1314,7 +1314,7 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun WorldThemeBackdrop(themeId: String, modifier: Modifier = Modifier) {
+private fun WorldThemeBackdrop(modifier: Modifier = Modifier) {
     // One shared storybook valley; the former theme-specific scenes are retired.
     ComposeCanvas(modifier) {
         val w = size.width
@@ -1341,7 +1341,6 @@ private fun WorldThemeBackdrop(themeId: String, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
 @Composable
 private fun WorldThemeHomeFrame(
     modifier: Modifier = Modifier,
@@ -1640,7 +1639,7 @@ private fun HomeScreen(
 
     Box(modifier.fillMaxSize()) {
         // The lobby is a continuous fantasy world, not a menu of cards.
-        WorldThemeBackdrop(activeWorldTheme, Modifier.matchParentSize())
+        WorldThemeBackdrop(Modifier.matchParentSize())
 
         Column(Modifier.fillMaxSize()) {
             // MMORPG-style player HUD.
@@ -1705,7 +1704,7 @@ private fun HomeScreen(
                 }) {
                 // Four landmarks are spread through the landscape like explorable RPG locations.
                 Box(Modifier.fillMaxSize().padding(end = 58.dp)) {
-                    WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier.align(Alignment.TopStart).offset(x=22.dp,y=34.dp),portalTints[3],compact=true,themeId=activeWorldTheme) { selectedWorldPlace="lab" }
+                    WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier.align(Alignment.TopStart).offset(x=22.dp,y=34.dp),portalTints[3],compact=true) { selectedWorldPlace="lab" }
                     WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier.align(Alignment.TopEnd).offset(x=(-12).dp,y=92.dp),portalTints[0],special=true,compact=true,themeId=activeWorldTheme) { selectedWorldPlace="romance" }
                     WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier.align(Alignment.BottomStart).offset(x=18.dp,y=(-42).dp),portalTints[2],compact=true,themeId=activeWorldTheme) { selectedWorldPlace="treasure" }
                     WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier.align(Alignment.BottomEnd).offset(x=(-8).dp,y=(-104).dp),portalTints[1],compact=true,themeId=activeWorldTheme) { selectedWorldPlace="training" }
@@ -2076,7 +2075,7 @@ private fun WorkplaceCastleLandmark(modifier: Modifier = Modifier, onClick: () -
 }
 
 @Composable
-private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,compact:Boolean=false,themeId:String="forest",onClick:()->Unit) {
+private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,compact:Boolean=false,onClick:()->Unit) {
     val pulse = rememberInfiniteTransition(label = "world_portal_${title}")
     val aura by pulse.animateFloat(initialValue = .48f, targetValue = .92f,
         animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse), label = "portal_aura")
@@ -2104,8 +2103,12 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
             Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp).graphicsLayer { rotationZ = -sparkleRotation * .7f },
                 color=tint.copy(alpha = aura),fontSize=17.sp)
         }
-        Surface(color=portalLabel,
-            shape=portalShape),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
+        Surface(
+            color = portalLabel,
+            shape = portalShape,
+            border = BorderStroke(1.2.dp, tint.copy(alpha = .95f)),
+            shadowElevation = 9.dp
+        ) {
             Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
