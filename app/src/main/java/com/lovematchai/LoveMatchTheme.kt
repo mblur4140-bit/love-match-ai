@@ -33,14 +33,10 @@ internal object WorldThemeState {
     val layoutId: String get() = "world"
     val palette: WorldPalette get() = sharedPalette
     val shapeStyle: String get() = "rounded"
-    val visualStyle: String get() = "fantasy"
-    val motionStyle: String get() = "standard"
     val navigationStyle: String get() = "standard"
-    val shellStyle: String get() = "classic"
     val isEditorialShell: Boolean get() = false
     val definition: SharedDesignTokens get() = sharedDefinition
 
-    fun asset(role: String): String? = null
 }
 
 internal data class WorldPalette(
