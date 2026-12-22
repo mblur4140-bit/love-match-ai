@@ -146,6 +146,10 @@ internal object CloudAdminApi {
     }
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
+    suspend fun pointsShopEnabled(c: SupabaseConnection): Boolean =
+        rpc(c, "get_points_shop_enabled").trim().trim('"').toBooleanStrictOrNull() ?: true
+    suspend fun setPointsShopEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
+        rpc(c, "admin_set_points_shop_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
     suspend fun worldTheme(c: SupabaseConnection): String = rpc(c, "get_world_theme").trim().trim('"').ifBlank { "forest" }
     suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String = rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"').ifBlank { themeId }
     suspend fun worldThemeRenderId(c: SupabaseConnection, themeId: String): String =
@@ -227,6 +231,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
     var worldThemeId by remember { mutableStateOf("forest") }
+    var pointsShopVisible by remember { mutableStateOf(true) }
     var themeSlotCopies by remember { mutableStateOf(JSONArray()) }
     var copySourceThemeId by remember { mutableStateOf("garden") }
     var copyTargetThemeId by remember { mutableStateOf("moon") }
@@ -342,6 +347,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 loadMonetizationRows()
                 loadCountryRows()
                 worldThemeId = CloudAdminApi.worldTheme(connection)
+                pointsShopVisible = CloudAdminApi.pointsShopEnabled(connection)
                 themeSlotCopies = CloudAdminApi.worldThemeSlotCopies(connection)
                 val adConfig = AdRuntimeConfigApi.refresh(connection)
                 adGlobalEnabled = adConfig.globalEnabled
@@ -383,11 +389,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정", "국가 관리", "세계관 테마") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "포인트 상점", "공지사항", "유료서비스", "서비스 설정", "국가 관리", "세계관 테마") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
-                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
+                        if (navItem == "포인트 상점" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
                     }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
@@ -410,6 +416,38 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
 
         when (page) {
+            "포인트 상점" -> {
+                item {
+                    Text("포인트 상점 노출 설정", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                    Text("앱 우측 상단의 코인 아이콘과 포인트 상점 화면을 회원에게 공개할지 설정합니다. 변경 사항은 서버에 저장되어 앱이 다시 열릴 때 적용됩니다.",
+                        color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                }
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("◈ 포인트 상점 아이콘", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                                    Text(if (pointsShopVisible) "현재 회원 앱에 표시 중" else "현재 회원 앱에서 숨김", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                                }
+                                Switch(checked = pointsShopVisible, onCheckedChange = { pointsShopVisible = it }, enabled = !busy)
+                            }
+                            Button(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        pointsShopVisible = CloudAdminApi.setPointsShopEnabled(connection, pointsShopVisible)
+                                        message = if (pointsShopVisible) "포인트 상점을 회원 앱에 공개했습니다." else "포인트 상점을 회원 앱에서 숨겼습니다."
+                                    } catch (e: Exception) { message = e.message ?: "상점 설정 저장 실패" }
+                                    finally { busy = false }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("상점 노출 설정 저장") }
+                        }
+                    }
+                }
+            }
+
             "현황" -> {
                 val s = stats
                 item { Text("서비스 현황", fontWeight = FontWeight.Bold) }
