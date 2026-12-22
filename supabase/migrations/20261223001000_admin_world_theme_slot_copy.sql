@@ -48,23 +48,25 @@ $$;
 
 create or replace function private.admin_list_world_theme_slot_copies()
 returns jsonb
-language sql
+language plpgsql
 stable
 security definer
 set search_path=''
-as $$
-    select coalesce(
-        jsonb_agg(
+as $
+begin
+    perform private.require_admin(array['super_admin','operations_admin']);
+    return coalesce(
+        (select jsonb_agg(
             jsonb_build_object(
                 'target_theme_id', target_theme_id,
                 'source_theme_id', source_theme_id,
                 'updated_at', updated_at
             ) order by target_theme_id
-        ),
+        ) from private.world_theme_slot_copies),
         '[]'::jsonb
-    )
-    from private.world_theme_slot_copies;
-$$;
+    );
+end;
+$;
 
 create or replace function private.get_world_theme_render_id(p_theme_id text)
 returns text
