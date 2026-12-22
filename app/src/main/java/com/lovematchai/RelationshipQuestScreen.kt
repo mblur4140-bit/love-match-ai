@@ -32,7 +32,6 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     val questAccent = themePalette.secondary
     val questPanel = themePalette.surface
     val questPanelMuted = themePalette.surfaceSoft
-    val screenBackgroundAsset = WorldThemeState.asset("screen_background")
     val context=LocalContext.current
     var realm by rememberSaveable { mutableStateOf(initialRealm) }
     var activeId by rememberSaveable { mutableStateOf("") }
@@ -77,14 +76,6 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
         confirmButton={TextButton(onClick={rewardNotice=null}){Text("계속 모험하기",color=questAccent,fontWeight=FontWeight.Bold)}}
     )
     Box(modifier.fillMaxSize().background(themePalette.background)) {
-    if (screenBackgroundAsset != null) {
-        AsyncImage(
-            model = BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/theme-assets/" + screenBackgroundAsset,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-    }
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
