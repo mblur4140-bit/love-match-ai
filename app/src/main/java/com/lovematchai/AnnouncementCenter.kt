@@ -117,12 +117,20 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            val noticeArt = when(notice.optString("category")) { "update" -> R.drawable.theme2_scene_growth; "event" -> R.drawable.theme2_scene_couple; "maintenance" -> R.drawable.theme2_scene_inner; else -> R.drawable.theme2_scene_chat }
+                            Theme2Art(noticeArt, Modifier.size(58.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("LOVE MATCH · NEWS", color = rose.copy(alpha = .78f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                                Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold)
+                            }
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                             if (notice.optBoolean("is_pinned")) Text(appText("📌 중요 공지"), color = rose, style = MaterialTheme.typography.labelMedium)
                         }
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.weight(1f))
                             if (isUnread) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(30.dp)) {
                                 Text(appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
                             }
