@@ -4,18 +4,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Theme2DesignIsolationTest {
-    @Test fun themeTwoUsesTheExistingCelestialWorldThemeSlot() {
+    @Test fun themeTwoUsesItsNumberedWorldThemeSlot() {
         assertEquals("theme2", Theme2Design.ID)
         WorldThemeState.update("theme2")
         assertTrue(Theme2Design.active)
         WorldThemeState.update("forest")
         assertFalse(Theme2Design.active)
-    }
-
-    @Test fun legacyThemeTwoDatabaseIdResolvesToTheCelestialPresentation() {
-        WorldThemeState.update("theme2")
-        assertEquals("celestial", WorldThemeState.selectedId)
-        assertTrue(Theme2Design.active)
     }
 
     @Test fun newLandingIdsDoNotReplaceExistingFeatureRoutes() {
