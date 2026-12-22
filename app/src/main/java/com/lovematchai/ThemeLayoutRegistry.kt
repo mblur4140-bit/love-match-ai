@@ -18,9 +18,20 @@ internal data class ThemeLayoutRenderer(
 }
 
 internal object ThemeLayoutRegistry {
-    private val registrations = mapOf(
-        "theme1" to ThemeLayoutRenderer("theme1", ThemeLayoutRenderer.Family.THEME1)
-    )
+    // Every shipped theme owns an explicit layout namespace. A shared family is only
+    // a temporary renderer implementation; it never shares identity or theme assets.
+    private val registrations = listOf(
+        "forest", "garden", "moon", "atelier", "afterglow", "pixel",
+        "theme1", "starlight", "celestial"
+    ).associateWith { id ->
+        ThemeLayoutRenderer(
+            layoutId = id,
+            family = if (id == "theme1") ThemeLayoutRenderer.Family.THEME1
+                else ThemeLayoutRenderer.Family.CLASSIC
+        )
+    }
+
+    val registeredLayoutIds: Set<String> get() = registrations.keys
 
     fun resolve(layoutId: String): ThemeLayoutRenderer {
         val safeId = layoutId.trim().takeIf {
