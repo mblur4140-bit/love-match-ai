@@ -827,16 +827,16 @@ private fun FriendInboxSection(
 ) {
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DF)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7C77F))
     ) {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Text(title, color = Color(0xFFFFE7AE), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text(title, color = Color(0xFF49345F), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             if (emptyMessage != null) {
-                Text(emptyMessage, color = Color(0xFFF1E8D7), fontSize = 13.sp, lineHeight = 19.sp)
+                Text(emptyMessage, color = Color(0xFF665777), fontSize = 13.sp, lineHeight = 19.sp)
             }
             content()
         }
@@ -877,7 +877,7 @@ internal fun FriendRequestsInboxScreen(
     val friends = rows.filter { it.status == "accepted" && it.requesterType == "friend" }
 
     Column(
-        modifier.fillMaxSize().background(Color(0xFF241F33))
+        modifier.fillMaxSize().background(Theme2Design.midnight)
             .verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -888,13 +888,13 @@ internal fun FriendRequestsInboxScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("💌", fontSize = 29.sp)
+                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(62.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("친구 요청 우편함", color = Color(0xFFFFE7AE), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("서로의 마음이 닿으면 친구가 될 수 있어요.", color = Color(0xFFD8CFE3), fontSize = 12.sp)
+                        Text("친구 요청 우편함", color = Color(0xFF49345F), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("서로의 마음이 닿으면 친구가 될 수 있어요.", color = Color(0xFF665777), fontSize = 12.sp)
                     }
                 }
-                Text(message, color = Color(0xFFF1E8D7), fontSize = 12.sp, lineHeight = 18.sp)
+                Text(message, color = Color(0xFF665777), fontSize = 12.sp, lineHeight = 18.sp)
                 OutlinedButton(
                     onClick = {
                         scope.launch {
@@ -910,8 +910,8 @@ internal fun FriendRequestsInboxScreen(
                         }
                     },
                     enabled = !busy,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFFE7AE)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF7657B0)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7C77F))
                 ) {
                     Text(if (busy) "확인 중…" else "새로고침", fontWeight = FontWeight.Bold)
                 }
@@ -924,15 +924,15 @@ internal fun FriendRequestsInboxScreen(
         ) {
             incoming.forEach { item ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF403653)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFAF0)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7C77F)),
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🧚", fontSize = 25.sp)
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(item.nickname.ifBlank { "새로운 모험가" }, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("친구가 되고 싶다는 요청을 보냈어요.", color = Color(0xFFD8CFE3), fontSize = 12.sp)
+                            Text("친구가 되고 싶다는 요청을 보냈어요.", color = Color(0xFF665777), fontSize = 12.sp)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             TextButton(enabled = !busy, onClick = {
