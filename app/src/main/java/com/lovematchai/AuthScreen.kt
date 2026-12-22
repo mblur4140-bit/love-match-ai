@@ -49,6 +49,16 @@ import java.util.TimeZone
 import java.text.SimpleDateFormat
 
 
+
+@Composable
+private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = Theme2Design.gold, unfocusedBorderColor = Color(0xFFD8BD91),
+    focusedLabelColor = Color(0xFF7652A8), unfocusedLabelColor = Color(0xFF796A7E),
+    focusedTextColor = Color(0xFF40334B), unfocusedTextColor = Color(0xFF40334B),
+    cursorColor = Color(0xFF7652A8), focusedContainerColor = Color(0xFFFFFBF2),
+    unfocusedContainerColor = Color(0xFFFFFBF2)
+)
+
 private val supportedCountryOptions = listOf(
     "KR" to "South Korea · 한국어",
     "US" to "United States · English",
@@ -536,7 +546,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 }
             }
             Card(shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFE5EEFF))) {
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1D8)),
+                border = BorderStroke(1.5.dp, Theme2Design.gold),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("♡", color = Color(0xFFB27B22), fontSize = 25.sp)
@@ -578,13 +590,31 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 style = MaterialTheme.typography.labelSmall
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text(appText("로그인")) })
-                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text(appText("회원가입")) })
-                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) })
+                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" },
+                    label = { Text(appText("로그인"), fontWeight = FontWeight.Bold) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF7652A8),
+                        selectedLabelColor = Color.White, containerColor = Color(0xFFFFF4DE), labelColor = Color(0xFF604A70)),
+                    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = mode == "login",
+                        borderColor = Theme2Design.gold, selectedBorderColor = Theme2Design.gold))
+                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" },
+                    label = { Text(appText("회원가입"), fontWeight = FontWeight.Bold) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF7652A8),
+                        selectedLabelColor = Color.White, containerColor = Color(0xFFFFF4DE), labelColor = Color(0xFF604A70)),
+                    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = mode == "signup",
+                        borderColor = Theme2Design.gold, selectedBorderColor = Theme2Design.gold))
+                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" },
+                    label = { Text(appText("비밀번호 재설정"), fontWeight = FontWeight.Bold) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF7652A8),
+                        selectedLabelColor = Color.White, containerColor = Color(0xFFFFF4DE), labelColor = Color(0xFF604A70)),
+                    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = mode == "reset",
+                        borderColor = Theme2Design.gold, selectedBorderColor = Theme2Design.gold))
             }
-            if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
+            if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                shape = RoundedCornerShape(17.dp), colors = authFieldColors(), label = { Text(appText("닉네임 (최대 20자)")) })
             if (mode == "signup") {
-                OutlinedButton(onClick = { birthDatePickerOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { birthDatePickerOpen = true }, modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, Theme2Design.gold),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF684A88))) {
                     Text(birthDateMillis?.let { birthDateIso(it) } ?: appText("생년월일 선택"))
                 }
                 Text(appText("생년월일은 공개되지 않습니다. 만 18세 미만 회원은 연인 찾기 기능을 이용할 수 없으며, 다른 관계·자기이해 기능은 이용할 수 있습니다."),
@@ -593,7 +623,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             if (mode == "signup" && countryAvailabilityLoaded && availableSignupCountryCodes.any { it != "KR" }) {
                 Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Box {
-                    OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, Theme2Design.gold),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF684A88))) {
                         Text(countryDisplayName(countryCode))
                     }
                     DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
@@ -611,13 +643,16 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     value = referralCode,
                     onValueChange = { referralCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(16) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    singleLine = true, shape = RoundedCornerShape(17.dp), colors = authFieldColors(),
                     label = { Text(appText("초대 코드 (선택)")) },
                     supportingText = { Text(if (referralCode.isBlank()) "초대 링크로 설치했다면 자동으로 입력됩니다." else "초대 코드가 가입 정보에 함께 등록됩니다.") }
                 )
             }
-            OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("이메일")) })
-            if (mode != "reset") OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(), label = { Text(appText("비밀번호 (8자 이상)")) })
+            OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                shape = RoundedCornerShape(17.dp), colors = authFieldColors(), label = { Text(appText("이메일")) })
+            if (mode != "reset") OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                shape = RoundedCornerShape(17.dp), colors = authFieldColors(),
+                visualTransformation = PasswordVisualTransformation(), label = { Text(appText("비밀번호 (8자 이상)")) })
             if (birthDatePickerOpen) {
                 DatePickerDialog(
                     onDismissRequest = { birthDatePickerOpen = false },
