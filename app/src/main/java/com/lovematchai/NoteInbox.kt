@@ -577,11 +577,13 @@ private fun NoteThreadDialog(
 
 @Composable
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38))))) {
+    Box(modifier.fillMaxSize()) {
+        Theme2Backdrop(tab = 10)
         Column(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Theme2Art(R.drawable.theme2_scene_diary, Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally).size(82.dp))
             Text(
                 appText("마음이 도착하는 곳"),
                 color = Color(0xFFFFF1D4),
