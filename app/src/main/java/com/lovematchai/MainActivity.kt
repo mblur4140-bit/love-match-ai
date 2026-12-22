@@ -817,19 +817,48 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val destinations = if (WorldThemeState.selectedId == "celestial") listOf(
-                                    Triple(0, "⌂", "홈"), Triple(1, "♙", "나를 알기"),
-                                    Triple(2, "♡", "궁합"), Triple(11, "▥", "상세 리포트"),
-                                    Triple(6, "🎁", "혜택·이벤트")
-                                ) else if (WorldThemeState.selectedId == "starlight") listOf(
-                                    Triple(0, "⌂", "홈"), Triple(1, "⌕", "나를 알기"),
-                                    Triple(2, "♡", "궁합"), Triple(11, "✧", "결과"),
-                                    Triple(3, "☺", "프로필")
-                                ) else listOf(
-                                    Triple(0, "⌂", "홈"), Triple(1, "✦", "탐험"),
-                                    Triple(2, "♡", "관계망"), Triple(4, "☏", "도움말"),
-                                    Triple(9, "🎁", "출석")
-                                )
+                                val destinations = when (WorldThemeState.selectedId) {
+                                    "celestial" -> listOf(
+                                        Triple(0, "⌂", "홈"), Triple(1, "♙", "나를 알기"),
+                                        Triple(2, "♡", "궁합"), Triple(11, "▥", "상세 리포트"),
+                                        Triple(6, "🎁", "혜택·이벤트")
+                                    )
+                                    "starlight" -> listOf(
+                                        Triple(0, "⌂", "홈"), Triple(1, "⌕", "나를 알기"),
+                                        Triple(2, "♡", "궁합"), Triple(11, "✧", "결과"),
+                                        Triple(3, "☺", "프로필")
+                                    )
+                                    "garden" -> listOf(
+                                        Triple(0, "⌂", "정원"), Triple(1, "✿", "마음 키우기"),
+                                        Triple(2, "♡", "인연 꽃"), Triple(17, "📖", "추억"),
+                                        Triple(9, "🌷", "출석")
+                                    )
+                                    "moon" -> listOf(
+                                        Triple(0, "⌂", "달빛"), Triple(1, "☾", "자기 탐색"),
+                                        Triple(2, "✧", "궁합 별"), Triple(11, "☷", "리포트"),
+                                        Triple(3, "☺", "프로필")
+                                    )
+                                    "atelier" -> listOf(
+                                        Triple(0, "⌂", "작업실"), Triple(1, "✎", "나의 초상"),
+                                        Triple(2, "♡", "관계 작품"), Triple(17, "▤", "기록"),
+                                        Triple(16, "⚙", "설정")
+                                    )
+                                    "afterglow" -> listOf(
+                                        Triple(0, "⌂", "노을"), Triple(1, "☼", "나를 알기"),
+                                        Triple(2, "♡", "인연"), Triple(13, "✦", "인연 찾기"),
+                                        Triple(9, "🎁", "출석")
+                                    )
+                                    "pixel" -> listOf(
+                                        Triple(0, "⌂", "마을"), Triple(1, "⚔", "스테이지"),
+                                        Triple(2, "♡", "파티"), Triple(11, "▣", "아이템"),
+                                        Triple(9, "🎁", "보상")
+                                    )
+                                    else -> listOf(
+                                        Triple(0, "⌂", "홈"), Triple(1, "✦", "탐험"),
+                                        Triple(2, "♡", "관계망"), Triple(4, "☏", "도움말"),
+                                        Triple(9, "🎁", "출석")
+                                    )
+                                }
                                 destinations.forEach { (tab, symbol, label) ->
                                     val selected = selectedTab == tab
                                     Column(
