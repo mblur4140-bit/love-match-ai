@@ -255,9 +255,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     suspend fun loadThemeRows() {
         val rows = CloudAdminApi.listThemes(connection)
         themeRows = (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }
-        activeThemeId = CloudAdminApi.activeWorldTheme(connection).optString("id", WorldThemeState.DEFAULT_THEME_ID)
+        val activeTheme = CloudAdminApi.activeWorldTheme(connection)
+        activeThemeId = activeTheme.optString("id", WorldThemeState.DEFAULT_THEME_ID)
             .ifBlank { WorldThemeState.DEFAULT_THEME_ID }
-        WorldThemeState.applyServerTheme(activeThemeId)
+        WorldThemeState.applyServerTheme(activeTheme)
     }
 
     suspend fun loadAuthProviderRows() {
@@ -689,7 +690,6 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                             try {
                                                 CloudAdminApi.updateWorldTheme(connection, themeId)
                                                 activeThemeId = themeId
-                                                WorldThemeState.applyServerTheme(themeId)
                                                 loadThemeRows()
                                                 message = "${theme.optString("display_name", themeId)} 테마를 전체 사용자에게 적용했습니다."
                                             } catch (e: Exception) {
