@@ -483,7 +483,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                                 fontSize = 13.sp, maxLines = 1)
                         }
                         Text(item.description, Modifier.fillMaxWidth().padding(horizontal = 5.dp),
-                            color = Color(0xFF685879), fontSize = 10.sp, lineHeight = 14.sp,
+                            color = Color(0xFFECE6FF), fontSize = 10.sp, lineHeight = 14.sp,
                             textAlign = TextAlign.Start, maxLines = 2)
                         Text("열어보기  ›", Modifier.fillMaxWidth().padding(horizontal = 5.dp),
                             color = Color(0xFFFFE3A0), fontSize = 10.sp, fontWeight = FontWeight.Bold,
