@@ -64,7 +64,7 @@ internal fun ThemeManagementScreen(
     var editingId by remember { mutableStateOf<String?>(null) }
     var displayName by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var tokenJson by remember { mutableStateOf("{\n  \"palette\": {},\n  \"presentation\": {}\n}") }
+    var tokenJson by remember { mutableStateOf(defaultThemeTokens) }
     var publish by remember { mutableStateOf(true) }
     var selectedId by remember { mutableStateOf(activeThemeId) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -124,7 +124,7 @@ internal fun ThemeManagementScreen(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = {
                 editingId = null; displayName = ""; description = ""
-                tokenJson = "{\n  \"palette\": {},\n  \"presentation\": {}\n}"; publish = false
+                tokenJson = defaultThemeTokens; publish = false
             }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("새 테마 만들기") }
             OutlinedButton(onClick = {
                 scope.launch {
@@ -279,7 +279,7 @@ internal fun ThemeManagementScreen(
                         try {
                             val result = CloudAdminApi.deleteTheme(connection, selected.id)
                             editingId = null; displayName = ""; description = ""
-                            tokenJson = "{\n  \"palette\": {},\n  \"presentation\": {}\n}"
+                            tokenJson = defaultThemeTokens
                             loadThemes()
                             onMessage("테마 삭제 완료 · 서버 이미지 ${result.optInt("deleted_storage_objects")}개 삭제")
                         } catch (e: Exception) {
