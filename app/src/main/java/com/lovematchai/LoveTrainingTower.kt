@@ -1372,7 +1372,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))) {
                         if(selectedMode=="talk") {
                             Image(painterResource(R.drawable.theme2_scene_talk),null,Modifier.matchParentSize(),
-                                contentScale=ContentScale.Crop,alpha=0.24f)
+                                contentScale=ContentScale.Crop,alpha=0.30f)
                         }
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
