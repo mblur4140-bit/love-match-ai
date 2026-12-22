@@ -1,0 +1,48 @@
+package com.lovematchai
+
+import androidx.compose.ui.graphics.Color
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ThemeLayoutIsolationTest {
+    private val fallback = WorldPalette(
+        primary = Color(0xFF31594A),
+        primaryDark = Color(0xFF203F35),
+        primarySoft = Color(0xFFE6EEE8),
+        secondary = Color(0xFFB58A58),
+        secondaryInk = Color(0xFF5C4630),
+        background = Color(0xFFF5F3EE),
+        surface = Color(0xFFFFFEFC),
+        surfaceSoft = Color(0xFFECEAE3),
+        ink = Color(0xFF202A26),
+        muted = Color(0xFF68716B),
+        outline = Color(0xFFE2E0D8)
+    )
+
+    @Test
+    fun anotherThemeCannotAdoptTheme1LayoutThroughPresentationTokens() {
+        val tokens = JSONObject().put(
+            "presentation",
+            JSONObject().put("shell", "editorial")
+        )
+
+        val theme = ThemeDefinition.fromServer("garden", 1L, tokens, null, fallback)
+
+        assertEquals("garden", theme.layoutId)
+        assertEquals("editorial", theme.shell)
+    }
+
+    @Test
+    fun theme1KeepsItsOwnLayoutIdentityWhenItsShellTokenChanges() {
+        val tokens = JSONObject().put(
+            "presentation",
+            JSONObject().put("shell", "classic")
+        )
+
+        val theme = ThemeDefinition.fromServer("theme1", 1L, tokens, null, fallback)
+
+        assertEquals("theme1", theme.layoutId)
+        assertEquals("classic", theme.shell)
+    }
+}
