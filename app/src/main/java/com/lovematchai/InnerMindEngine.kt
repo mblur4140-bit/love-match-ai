@@ -217,10 +217,10 @@ object InnerMindAnalysisEngine {
             val domainAnswers = valid.filter { it.domain == domain }
             val substantive = domainAnswers.filter {
                 it.answer.trim().length >= MIN_SUBSTANTIVE_CHARS ||
-                    optionsFor(domain).contains(it.answer.trim())
+                    InnerMindQuestionEngine.optionsFor(domain).contains(it.answer.trim())
             }
             val hasExample = substantive.any { answer ->
-                optionsFor(domain).contains(answer.answer.trim()) ||
+                InnerMindQuestionEngine.optionsFor(domain).contains(answer.answer.trim()) ||
                     concreteMarkers.any { marker -> answer.answer.contains(marker, ignoreCase = true) }
             }
             InnerMindDomainEvidence(
