@@ -180,9 +180,9 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(12.dp))
-        Text("LOVE\nMATCH AI", color = Color(0xFFFFF3DA), fontFamily = FontFamily.Serif,
-            fontSize = 40.sp, lineHeight = 46.sp, fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center, style = TextStyle(shadow = Shadow(Color(0xFF7956B5), Offset(1f, 2f), 12f)))
+        Image(painter = painterResource(R.drawable.theme2_love),
+            contentDescription = "LOVE MATCH AI 일러스트 로고",
+            modifier = Modifier.size(124.dp), contentScale = ContentScale.Fit)
         Text("당신의 마음이\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
             style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 8.dp))
