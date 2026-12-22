@@ -21,6 +21,30 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
+private val defaultThemeTokens = """
+{
+  "palette": {
+    "primary": "#243B53",
+    "primaryDark": "#172B3A",
+    "primarySoft": "#E8EFF4",
+    "secondary": "#D39A68",
+    "secondaryInk": "#62452E",
+    "background": "#F6F7F8",
+    "surface": "#FFFFFF",
+    "surfaceSoft": "#EEF1F3",
+    "ink": "#1E2933",
+    "muted": "#64727D",
+    "outline": "#DCE2E6"
+  },
+  "presentation": {
+    "style": "editorial",
+    "shape": "soft",
+    "motion": "minimal",
+    "navigation": "classic"
+  }
+}
+""".trimIndent()
+
 private data class ThemeAdminItem(
     val id: String, val name: String, val description: String, val tokens: JSONObject,
     val status: String, val builtIn: Boolean, val fallback: Boolean, val active: Boolean, val assetCount: Int, val assets: JSONArray
