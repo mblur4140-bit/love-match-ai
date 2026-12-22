@@ -26,11 +26,39 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.json.JSONObject
 
 internal object WorldThemeState {
     var selectedId by mutableStateOf("forest")
         private set
-    fun update(id: String) { selectedId = id.takeIf { it in setOf("forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight", "celestial", "theme1") } ?: "forest" }
+    var palette by mutableStateOf(worldPalette("forest"))
+        private set
+    private var assets by mutableStateOf<Map<String, String>>(emptyMap())
+
+    fun update(id: String, designTokens: JSONObject? = null, assetManifest: JSONObject? = null) {
+        selectedId = id.trim().takeIf { it.matches(Regex("^[a-z0-9][a-z0-9_-]{1,63}$")) } ?: "forest"
+        val base = worldPalette(selectedId)
+        val colors = designTokens?.optJSONObject("palette")
+        fun color(key: String, fallback: Color): Color {
+            val value = colors?.optString(key).orEmpty()
+            return runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
+        }
+        palette = WorldPalette(
+            color("primary", base.primary), color("primaryDark", base.primaryDark),
+            color("primarySoft", base.primarySoft), color("secondary", base.secondary),
+            color("secondaryInk", base.secondaryInk), color("background", base.background),
+            color("surface", base.surface), color("surfaceSoft", base.surfaceSoft),
+            color("ink", base.ink), color("muted", base.muted), color("outline", base.outline)
+        )
+        val roles = mutableMapOf<String, String>()
+        assetManifest?.keys()?.forEach { key ->
+            val path = assetManifest.optString(key)
+            if (path.startsWith("themes/$selectedId/")) roles[key] = path
+        }
+        assets = roles
+    }
+
+    fun asset(role: String): String? = assets[role]
 }
 
 private data class WorldPalette(
@@ -70,7 +98,7 @@ private fun worldPalette(id: String) = when (id) {
 }
 
 internal object LoveUi {
-    private val palette get() = worldPalette(WorldThemeState.selectedId)
+    private val palette get() = WorldThemeState.palette
     val Rose get() = palette.primary
     val RoseDark get() = palette.primaryDark
     val RoseAccent get() = palette.primary
@@ -119,7 +147,7 @@ private val LoveMatchShapes = Shapes(
 
 @Composable
 fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Composable () -> Unit) {
-    val p = worldPalette(themeId)
+    val p = WorldThemeState.palette
     val colors = androidx.compose.material3.lightColorScheme(
         primary = p.primary, onPrimary = Color.White, primaryContainer = p.primarySoft, onPrimaryContainer = p.primaryDark,
         secondary = p.secondary, onSecondary = Color.White, secondaryContainer = p.secondary.copy(alpha = .16f),
