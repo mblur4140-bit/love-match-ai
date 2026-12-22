@@ -649,7 +649,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var compatibilityGateMessage by remember { mutableStateOf("") }
         var checkingCompatibilityAccess by remember { mutableStateOf(false) }
         val appScope = rememberCoroutineScope()
-        var selectedWorldTheme by remember { mutableStateOf("forest") }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
         var selectedRelationshipContextName by rememberSaveable { mutableStateOf(RelationshipContext.ROMANTIC.name) }
@@ -678,10 +677,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
             }
             AppFeatureFlags.beginSession()
             val activeTheme = runCatching { CloudAdminApi.activeTheme(connection) }.getOrNull()
-            selectedWorldTheme = activeTheme?.optString("id")?.takeIf { it.isNotBlank() }
+            val loadedThemeId = activeTheme?.optString("id")?.takeIf { it.isNotBlank() }
                 ?: runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
             WorldThemeState.update(
-                selectedWorldTheme,
+                loadedThemeId,
                 activeTheme?.optJSONObject("design_tokens"),
                 activeTheme?.optJSONObject("assets")
             )
@@ -699,7 +698,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 val latestTheme = runCatching { CloudAdminApi.activeTheme(connection) }.getOrNull()
                 val latestId = latestTheme?.optString("id").orEmpty()
                 if (latestId.isNotBlank()) {
-                    selectedWorldTheme = latestId
                     WorldThemeState.update(latestId, latestTheme?.optJSONObject("design_tokens"), latestTheme?.optJSONObject("assets"))
                 }
             }
@@ -720,9 +718,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
             AppFeatureFlags.updateRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
             seekingRomantic = runCatching { CloudProfileApi.load(connection).optBoolean("seeking_romantic", false) }.getOrDefault(false)
         }
-        LoveMatchTheme(selectedWorldTheme) {
+        LoveMatchTheme {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                if (selectedWorldTheme == "theme1") {
+                if (WorldThemeState.isEditorialShell) {
                     Theme1TopBar(
                         onProfile = { selectedTab = 3 },
                         onMessages = { selectedTab = 10 },
@@ -791,9 +789,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 }
                 Scaffold(
                     modifier = Modifier.weight(1f),
-                    containerColor = if (selectedWorldTheme == "theme1") Theme1Palette.Canvas else Cream,
+                    containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Canvas else Cream,
                     bottomBar = {
-                        if (selectedWorldTheme == "theme1") {
+                        if (WorldThemeState.isEditorialShell) {
                             Theme1BottomNav(selectedTab) { tab -> playGameSound(); selectedTab = tab }
                         } else {
                         Surface(
@@ -907,7 +905,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
-                            0 -> if (selectedWorldTheme == "theme1") Theme1HomeScreen(
+                            0 -> if (WorldThemeState.isEditorialShell) Theme1HomeScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 onStart = { playGameSound(); selectedTab = 1 },
                                 onCompatibility = { playGameSound(); selectedTab = 2 },
@@ -944,7 +942,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
                             6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
-                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
@@ -1036,7 +1034,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
     val themeId = WorldThemeState.selectedId
     val remoteBackground = WorldThemeState.asset("home_background")
-    if (themeId == "theme1" && remoteBackground == null) {
+    if (WorldThemeState.isEditorialShell && remoteBackground == null) {
         Box(modifier.fillMaxSize().background(Theme1Palette.Canvas))
         return
     }
@@ -1943,7 +1941,7 @@ private fun RomanceGardenScreen(
     onRomanceScenario: () -> Unit,
     onBack: () -> Unit
 ) {
-    if (WorldThemeState.selectedId == "theme1") {
+    if (WorldThemeState.isEditorialShell) {
         Theme1RomanceGardenScreen(modifier, onDiscover, onCompatibility, onRomanceScenario, onBack)
         return
     }
@@ -2319,7 +2317,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         FantasyStorybookBackdrop(Modifier.matchParentSize())
         Box(
             Modifier.matchParentSize().background(
-                if (WorldThemeState.selectedId == "theme1") Theme1Palette.Canvas
+                if (WorldThemeState.isEditorialShell) Theme1Palette.Canvas
                 else Color(0xCCFFF9F4)
             )
         )
@@ -2381,7 +2379,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         }
                     }
                 }
-            } else if (WorldThemeState.selectedId == "theme1") {
+            } else if (WorldThemeState.isEditorialShell) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Theme1Palette.Primary)) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2515,7 +2513,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     progress = { (index + if (selected > 0) 1 else 0).toFloat() / questions.size.toFloat() },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color.White), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Border) else null) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         QuestionIllustration(index)
                         AssessmentQuestionPrompt(
@@ -2524,7 +2522,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             context = question.context,
                             section = "CORE DNA · 나를 알아가는 시간"
                         )
-                        Text(appText("정답은 없어요. 평소의 나와 더 가까운 모습을 골라주세요."), color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.InkMuted else Color(0xFF65566B), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
+                        Text(appText("정답은 없어요. 평소의 나와 더 가까운 모습을 골라주세요."), color = if (WorldThemeState.isEditorialShell) Theme1Palette.InkMuted else Color(0xFF65566B), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
                         AssessmentAnswerScale(
                             selected = selected,
                             leftLabel = question.leftChoice,
@@ -2545,7 +2543,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
         } else if (started) {
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color.White), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Border) else null) {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(appText("🌷  잠시, 당신의 마음을 바라보세요"), color = Rose, fontWeight = FontWeight.Bold)
                         Text(appText("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다."), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
@@ -2960,25 +2958,25 @@ private fun CompatibilityScreen(
     ) {
         if (relationshipContext == RelationshipContext.ROMANTIC) {
             item {
-                Card(shape = RoundedCornerShape(if (WorldThemeState.selectedId == "theme1") Theme1Corners.feature else 24.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF30264D)),
-                    border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Accent else Color(0xFFD8B5E8))) {
+                Card(shape = RoundedCornerShape(if (WorldThemeState.isEditorialShell) Theme1Corners.feature else 24.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.PrimaryDeep else Color(0xFF30264D)),
+                    border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Accent else Color(0xFFD8B5E8))) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("✦  ROMANCE CONSTELLATION", color = if (WorldThemeState.selectedId == "theme1") Color.White.copy(alpha = .78f) else Color(0xFFFFDDA8), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                        Text("✦  ROMANCE CONSTELLATION", color = if (WorldThemeState.isEditorialShell) Color.White.copy(alpha = .78f) else Color(0xFFFFDDA8), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
                         Text("두 사람의 별자리 궁합", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFF514267)),
-                                shape = RoundedCornerShape(18.dp), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Border) else null) {
+                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFF514267)),
+                                shape = RoundedCornerShape(18.dp), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text("🧑‍🚀", fontSize = 31.sp)
-                                    Text("나의 프로필", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("나의 프로필", color = if (WorldThemeState.isEditorialShell) Theme1Palette.Ink else Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Text(if (selfReport == null) "LOVE DNA 미완료" else "검사 완료 · ${selfReport.completionPercent}%",
-                                        color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.InkMuted else Color(0xFFE6D9F0), fontSize = 10.sp)
+                                        color = if (WorldThemeState.isEditorialShell) Theme1Palette.InkMuted else Color(0xFFE6D9F0), fontSize = 10.sp)
                                 }
                             }
                             Card(Modifier.weight(1f).clickable { showFriendPicker = true },
-                                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFF514267)),
-                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Accent else Color(0xFFFFDDA8))) {
+                                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFF514267)),
+                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Accent else Color(0xFFFFDDA8))) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text(if (selectedFriend == null) "＋" else "🧑‍🚀", color = Color(0xFFFFDDA8), fontSize = 31.sp)
@@ -3008,8 +3006,8 @@ private fun CompatibilityScreen(
         }
         if (selectedPairReportKind.isNotBlank() && selectedFriend != null) {
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFFFFF8FC)),
-                    border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Border else Color(0xFFE8C6D8))) {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFFFFF8FC)),
+                    border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Border else Color(0xFFE8C6D8))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(if (selectedPairReportKind == "professional") "PROFESSIONAL PAIR REPORT" else "LOVE MATCH PAIR REPORT",
                             color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
@@ -3050,8 +3048,8 @@ private fun CompatibilityScreen(
                                     LinearProgressIndicator(
                                         progress = { selectedPairCompatibility.alignmentIndex / 100f },
                                         modifier = Modifier.fillMaxWidth().height(8.dp),
-                                        color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Primary else Rose,
-                                        trackColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.SurfaceMuted else Color(0xFFF5EAF0)
+                                        color = if (WorldThemeState.isEditorialShell) Theme1Palette.Primary else Rose,
+                                        trackColor = if (WorldThemeState.isEditorialShell) Theme1Palette.SurfaceMuted else Color(0xFFF5EAF0)
                                     )
                                 }
                                 Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
@@ -3218,7 +3216,7 @@ private fun CompatibilityScreen(
                     Text(appText("LEVEL 1–3"), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color.White), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Border) else null) {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("🫶"), fontSize = 23.sp)
                     Spacer(Modifier.width(10.dp))
@@ -3232,7 +3230,7 @@ private fun CompatibilityScreen(
                 item { MatchQueueCard(connection) }
                 item { MemberDiscoveryCard(connection) }
             } else item {
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.SurfaceMuted else Color(0xFFF7F3FC)), border = if (WorldThemeState.selectedId == "theme1") BorderStroke(1.dp, Theme1Palette.Border) else null) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.SurfaceMuted else Color(0xFFF7F3FC)), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("연인 찾기는 현재 꺼져 있어요"), color = Ink, fontWeight = FontWeight.Bold)
                         Text(appText("연인 추천과 회원 탐색은 중단되어 있지만, 연인 관계 NBTI 검사와 두 사람의 궁합 분석은 계속 이용할 수 있어요."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -4010,14 +4008,14 @@ private fun ReportInventoryScreen(
     val selected = reports.getOrNull(selectedIndex)
     Column(
         modifier.fillMaxSize()
-            .then(if (WorldThemeState.selectedId == "theme1") Modifier.background(Theme1Palette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7)))))
+            .then(if (WorldThemeState.isEditorialShell) Modifier.background(Theme1Palette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7)))))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         Card(
             shape = RoundedCornerShape(23.dp),
-            border = BorderStroke(1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Border else Color(0xFFB99B70)),
-            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF302747))
+            border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Border else Color(0xFFB99B70)),
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.PrimaryDeep else Color(0xFF302747))
         ) {
             Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -4027,7 +4025,7 @@ private fun ReportInventoryScreen(
                 ) { Text("🎒", fontSize = 32.sp) }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("ADVENTURER'S BAG", color = if (WorldThemeState.selectedId == "theme1") Color.White.copy(alpha = .76f) else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+                    Text("ADVENTURER'S BAG", color = if (WorldThemeState.isEditorialShell) Color.White.copy(alpha = .76f) else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
                     Text("추억의 기록 보관함", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text("검사로 발견한 나의 이야기를 수집하세요", color = Color(0xFFD8CEE5), fontSize = 11.sp)
                 }
@@ -4038,15 +4036,15 @@ private fun ReportInventoryScreen(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("✦  소중한 두루마리", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFFFFE8C8), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text("✦  소중한 두루마리", color = if (WorldThemeState.isEditorialShell) Theme1Palette.Ink else Color(0xFFFFE8C8), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
-            Text("터치하여 선택", color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
+            Text("터치하여 선택", color = if (WorldThemeState.isEditorialShell) Theme1Palette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
         }
         if (reports.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFFF8F0E4))
+                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFFF8F0E4))
             ) {
                 Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center) {
@@ -4085,8 +4083,8 @@ private fun ReportInventoryScreen(
                                         selectedIndex = if (isSelected) -1 else index
                                     },
                                     shape = RoundedCornerShape(17.dp),
-                                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (WorldThemeState.selectedId == "theme1") Theme1Palette.Accent else frame),
-                                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") { if (isSelected) Theme1Palette.AccentSoft else Theme1Palette.Surface } else if (isSelected) Color(0xFFFFEAC5) else Color(0xFFF5E9D7)),
+                                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Accent else frame),
+                                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) { if (isSelected) Theme1Palette.AccentSoft else Theme1Palette.Surface } else if (isSelected) Color(0xFFFFEAC5) else Color(0xFFF5E9D7)),
                                     elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 8.dp else 3.dp)
                                 ) {
                                     Column(Modifier.fillMaxSize().padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -4110,7 +4108,7 @@ private fun ReportInventoryScreen(
                                                 Text("✧", color = Color(0xFFFFF0C8), fontSize = 12.sp)
                                             }
                                         }
-                                        Text(item.first, color = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Ink else Color(0xFF45364A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                                        Text(item.first, color = if (WorldThemeState.isEditorialShell) Theme1Palette.Ink else Color(0xFF45364A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
                                             maxLines = 2, lineHeight = 13.sp)
                                     }
                                 }
@@ -4123,7 +4121,7 @@ private fun ReportInventoryScreen(
                 Card(
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, Color(0xFFD9B77E)),
-                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Surface else Color(0xFFFFF5E6))
+                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFFFFF5E6))
                 ) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -4142,7 +4140,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFD6B77F)),
-            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF453954))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.PrimaryDeep else Color(0xFF453954))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4185,7 +4183,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFD6B77F)),
-            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.PrimaryDeep else Color(0xFF302747))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.PrimaryDeep else Color(0xFF302747))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4217,7 +4215,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFB9D9B2)),
-            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.selectedId == "theme1") Theme1Palette.Primary else Color(0xFF35443F))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Primary else Color(0xFF35443F))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4382,7 +4380,7 @@ private fun ReportInventoryScreen(
 
 @Composable
 private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?, partnerReport: LoveDnaReport?, connection: SupabaseConnection, seekingRomantic: Boolean, onSeekingRomanticChange: (Boolean) -> Unit, onAccountDeleted: () -> Unit) {
-    val theme1 = WorldThemeState.selectedId == "theme1"
+    val theme1 = WorldThemeState.isEditorialShell
     var minimumMatch by rememberSaveable { mutableIntStateOf(80) }
     var receiveMessages by rememberSaveable { mutableStateOf(true) }
     var safetySettingsLoaded by remember { mutableStateOf(false) }
@@ -4873,7 +4871,7 @@ private fun CharacterProfileOverviewCard(
         Triple("직장 NBTI", "workplace", "직장 관계"),
         Triple("가족 NBTI", "family", "가족 관계")
     )
-    if (WorldThemeState.selectedId == "theme1") {
+    if (WorldThemeState.isEditorialShell) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(Theme1Corners.feature),
@@ -5595,7 +5593,7 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
     val transition = rememberInfiniteTransition(label = "forest_event")
     val glow by transition.animateFloat(0.25f, 0.95f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "glow")
     val drift by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "drift")
-    if (WorldThemeState.selectedId == "theme1") {
+    if (WorldThemeState.isEditorialShell) {
         Column(
             modifier.fillMaxSize()
                 .background(Theme1Palette.Canvas)
@@ -5930,7 +5928,7 @@ private fun WorldSettingsScreen(
     onBack: () -> Unit,
     onSignOut: () -> Unit
 ) {
-    if (WorldThemeState.selectedId == "theme1") {
+    if (WorldThemeState.isEditorialShell) {
         Column(
             modifier.fillMaxSize().background(Theme1Palette.Canvas).verticalScroll(rememberScrollState())
                 .padding(Theme1Spacing.md),
