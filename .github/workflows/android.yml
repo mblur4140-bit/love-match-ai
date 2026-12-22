@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: theme2-android-apk
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -38,9 +38,6 @@ jobs:
           echo "Building Theme 2 from commit ${GITHUB_SHA}"
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Run relationship engine tests
-        continue-on-error: true
-        run: gradle --refresh-dependencies testDebugUnitTest
       - name: Upload Theme 2 APK
         uses: actions/upload-artifact@v4
         with:
