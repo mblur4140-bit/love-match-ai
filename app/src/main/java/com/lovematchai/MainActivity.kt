@@ -676,7 +676,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 pendingFriendRequestCount = runCatching { RelationshipNetworkApi.pendingIncomingCount(connection) }.getOrDefault(0)
             }
             AppFeatureFlags.beginSession()
-            WorldThemeState.update("forest")
             runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.myAdminRole(connection).isNotBlank() }.getOrDefault(false)
             AppFeatureFlags.setAdminSession(isAdmin)
