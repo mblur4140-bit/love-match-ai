@@ -11,9 +11,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
@@ -497,16 +500,21 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
                     Box(
-                        Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(24.dp))
+                        Modifier.fillMaxWidth().height(176.dp).clip(RoundedCornerShape(24.dp))
                             .background(Brush.linearGradient(listOf(Color(0xFFFFDCE8), Color(0xFFFFEAD8), Color(0xFFE4F3E9))))
                     ) {
-                        Box(Modifier.size(88.dp).align(Alignment.Center).clip(CircleShape)
-                            .background(Color(0x66FFFFFF)))
-                        Text("🌷", Modifier.align(Alignment.Center), fontSize = 58.sp)
-                        Text("✦", Modifier.align(Alignment.TopStart).padding(18.dp), color = Color(0xFFB56D91), fontSize = 24.sp)
-                        Text("♡", Modifier.align(Alignment.TopEnd).padding(20.dp), color = Color(0xFFC56E91), fontSize = 30.sp)
-                        Text("✧", Modifier.align(Alignment.BottomStart).padding(start = 34.dp, bottom = 16.dp), color = Color(0xFF8DAE9B), fontSize = 22.sp)
-                        Text("♡", Modifier.align(Alignment.BottomEnd).padding(end = 34.dp, bottom = 12.dp), color = Color(0xFFB56D91), fontSize = 22.sp)
+                        Image(
+                            painter = painterResource(R.drawable.theme2_home),
+                            contentDescription = appText("별빛 왕국의 동화 일러스트"),
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                        Box(Modifier.fillMaxWidth().height(58.dp).align(Alignment.BottomCenter)
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x553D2945)))))
+                        Text("✦  A LITTLE WORLD OF HEARTS  ✦",
+                            Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+                            color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.2.sp)
                     }
                     Text("LOVE MATCH AI", color = Color(0xFF9B5878),
                         fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp, fontSize = 13.sp)
