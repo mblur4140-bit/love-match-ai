@@ -9,6 +9,7 @@ import org.junit.Test
 class SharedDesignSystemTest {
     @Test
     fun applicationUsesThemeOneAsTheRetainedBuiltInDesign() {
+        assertEquals("theme1", WorldThemeState.DEFAULT_THEME_ID)
         assertEquals("theme1", WorldThemeState.selectedId)
         assertEquals("theme1", WorldThemeState.layoutId)
         assertEquals("focused", WorldThemeState.navigationStyle)
