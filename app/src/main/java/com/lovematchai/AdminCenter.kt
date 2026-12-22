@@ -242,8 +242,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var pointsShopVisible by remember { mutableStateOf(false) }
     var pointShopProducts by remember { mutableStateOf(JSONArray()) }
     var themeSlotCopies by remember { mutableStateOf(JSONArray()) }
-    var copySourceThemeId by remember { mutableStateOf("garden") }
-    var copyTargetThemeId by remember { mutableStateOf("moon") }
+    var copySourceThemeId by remember { mutableStateOf("theme2") }
+    var copyTargetThemeId by remember { mutableStateOf("theme3") }
     var sourceMenuExpanded by remember { mutableStateOf(false) }
     var targetMenuExpanded by remember { mutableStateOf(false) }
     var authProviderRows by remember { mutableStateOf<List<AuthProviderRow>>(emptyList()) }
