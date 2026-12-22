@@ -1375,11 +1375,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 contentScale=ContentScale.Crop,alpha=0.30f)
                         }
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                            Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFFFFE0A6),fontSize=11.sp,fontWeight=FontWeight.Black)
-                            Text("${questionIndex+1}/${questPool.size}",color=Color(0xFFEAD8F0),fontSize=10.sp)
+                        Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFFFFE0A6),fontSize=11.sp,fontWeight=FontWeight.Black)
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                            val answeredQuestions=(questionIndex+if(showFeedback) 1 else 0).coerceIn(0,questPool.size)
+                            LinearProgressIndicator(progress={answeredQuestions.toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.weight(1f).height(8.dp),color=Color(0xFFFFD99B),trackColor=Color(0xFF5A5064))
+                            Text("$answeredQuestions / ${questPool.size}",color=Color(0xFFEAD8F0),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                         }
-                        LinearProgressIndicator(progress={(questionIndex+1).toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFFFD99B),trackColor=Color(0xFF5A5064))
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                             Text(partnerExpression,fontSize=23.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
                             Column {
