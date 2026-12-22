@@ -391,6 +391,12 @@ internal object PointsShopSettingsApi {
     suspend fun buy(connection:SupabaseConnection,key:String):JSONObject =
         JSONObject(rpc(connection,"buy_point_shop_product",JSONObject()
             .put("p_product_key",key).put("p_idempotency_key",UUID.randomUUID().toString())))
+    suspend fun inventory(connection:SupabaseConnection):List<JSONObject> {
+        val rows=JSONArray(rpc(connection,"get_my_point_shop_inventory"))
+        return (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }
+    }
+    suspend fun useCoreDnaReset(connection:SupabaseConnection,purchaseId:String):JSONObject =
+        JSONObject(rpc(connection,"use_core_dna_reset",JSONObject().put("p_purchase_id",purchaseId)))
     suspend fun enabled(connection: SupabaseConnection): Boolean = withContext(Dispatchers.IO) {
         val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/get_points_shop_enabled").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
@@ -412,15 +418,20 @@ internal object PointsShopSettingsApi {
 }
 
 @Composable
-internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit = {}) {
+internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit = {}, onCoreDnaResetApplied: () -> Unit = {}) {
     val scope=rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     var products by remember { mutableStateOf<List<PointShopProduct>>(emptyList()) }
+    var inventory by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var wallet by remember { mutableStateOf<PointWallet?>(null) }
+    var pendingResetPurchaseId by remember { mutableStateOf<String?>(null) }
+    var showResetConfirm by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var buying by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf("상점 상품을 불러오는 중입니다.") }
     suspend fun refresh() {
         products=PointsShopSettingsApi.catalog(connection)
+        inventory=PointsShopSettingsApi.inventory(connection)
         wallet=PointWalletApi.load(connection)
     }
     LaunchedEffect(connection.accessToken) {
@@ -453,6 +464,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
         }
         Text("추천 아이템",color=Color(0xFFFFE7B5),fontWeight=FontWeight.ExtraBold,fontSize=18.sp)
         if(loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        val unusedCoreResetItems = inventory.filter { it.optString("product_key") == "core_dna_reset" && it.isNull("consumed_at") }
         products.forEach { product ->
             Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF382B55)),
                 border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFB89B70))) {
@@ -466,7 +478,33 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                         Text(product.description,color=Color(0xFFE7DDF3),fontSize=12.sp)
                         Text("${product.price} P",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold)
                     }
-                    if(product.owned) {
+                    if(product.key == "core_dna_reset") {
+                        Column(horizontalAlignment=androidx.compose.ui.Alignment.End, verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                            Text("보유 ${unusedCoreResetItems.size}개",color=Color(0xFFBCE6C5),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                            Button(onClick={
+                                scope.launch {
+                                    buying=product.key
+                                    try {
+                                        PointsShopSettingsApi.buy(connection,product.key)
+                                        refresh()
+                                        message="코어 DNA 검사 초기화권을 구매했어요. 보유 수량에서 사용할 수 있습니다."
+                                    } catch(e:Exception) { message=e.message ?: "구매에 실패했습니다." }
+                                    finally { buying=null }
+                                }
+                            },enabled=buying==null && !loading,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFD8B36C)),
+                                contentPadding=PaddingValues(horizontal=12.dp,vertical=7.dp)) {
+                                Text(if(buying==product.key) "구매 중" else "구매",color=Color(0xFF302344),fontWeight=FontWeight.Bold)
+                            }
+                            if(unusedCoreResetItems.isNotEmpty()) {
+                                OutlinedButton(onClick={
+                                    pendingResetPurchaseId=unusedCoreResetItems.first().optString("id")
+                                    showResetConfirm=true
+                                },enabled=buying==null && !loading,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
+                                    Text("초기화권 사용",color=Color(0xFFFFD889),fontSize=11.sp)
+                                }
+                            }
+                        }
+                    } else if(product.owned) {
                         Text("보유 중",color=Color(0xFFBCE6C5),fontWeight=FontWeight.Bold,fontSize=12.sp)
                     } else {
                         Button(onClick={
@@ -497,5 +535,29 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
         }},modifier=Modifier.fillMaxWidth(),enabled=!loading && buying==null) {
             Text("상점 새로고침",color=Color(0xFFFFD889))
         }
+    }
+    if(showResetConfirm) {
+        AlertDialog(
+            onDismissRequest={ showResetConfirm=false; pendingResetPurchaseId=null },
+            title={ Text("코어 DNA 검사 초기화") },
+            text={ Text("기존 코어 DNA 검사 진행 상황과 완료 단계, 질문 기록을 초기화하고 처음부터 다시 검사할 수 있게 됩니다. 초기화권 1개를 사용합니다. 계속할까요?") },
+            confirmButton={
+                TextButton(onClick={
+                    val purchaseId=pendingResetPurchaseId
+                    if(purchaseId!=null) scope.launch {
+                        buying="core_dna_reset"
+                        try {
+                            PointsShopSettingsApi.useCoreDnaReset(connection,purchaseId)
+                            CoreDnaProgressStore.clear(context,connection.accessToken)
+                            refresh()
+                            message="코어 DNA 검사가 초기화되었습니다. 첫 단계부터 다시 시작할 수 있어요."
+                            onCoreDnaResetApplied()
+                        } catch(e:Exception) { message=e.message ?: "초기화에 실패했습니다." }
+                        finally { buying=null; showResetConfirm=false; pendingResetPurchaseId=null }
+                    } else showResetConfirm=false
+                },enabled=buying==null) { Text("초기화권 사용") }
+            },
+            dismissButton={ TextButton(onClick={ showResetConfirm=false; pendingResetPurchaseId=null }) { Text("취소") } }
+        )
     }
 }
