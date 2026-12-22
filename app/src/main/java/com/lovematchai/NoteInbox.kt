@@ -301,6 +301,10 @@ private fun NoteThreadDialog(
     var safetyBusy by remember { mutableStateOf(false) }
     var showSafetyMenu by remember { mutableStateOf(false) }
     var showBlockConfirm by remember { mutableStateOf(false) }
+    var goldChatTheme by remember { mutableStateOf(false) }
+    LaunchedEffect(connection.accessToken) {
+        goldChatTheme = runCatching { CloudProfileApi.load(connection).optString("equipped_chat_theme") == "gold_chat" }.getOrDefault(false)
+    }
     var idempotencyKey by remember { mutableStateOf(UUID.randomUUID().toString()) }
     val listState = rememberLazyListState()
 
@@ -423,12 +427,15 @@ private fun NoteThreadDialog(
                                             bottomEnd = if (mine) 5.dp else 18.dp
                                         ),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-                                        )
+                                            containerColor = if (goldChatTheme) {
+                                                if (mine) Color(0xFFFFE3A3) else Color(0xFFFFF4D8)
+                                            } else if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                                        ),
+                                        border = if (goldChatTheme) androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFD5A84E)) else null
                                     ) {
                                         Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            Text(note.body, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-                                            Text(note.createdAt.replace("T", " ").take(16), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                            Text(note.body, color = if(goldChatTheme) Color(0xFF4A3820) else MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                                            Text(note.createdAt.replace("T", " ").take(16), color = if(goldChatTheme) Color(0xFF80663D) else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
                                 }

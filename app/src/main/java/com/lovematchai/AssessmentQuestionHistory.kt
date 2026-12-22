@@ -81,6 +81,17 @@ internal object AssessmentQuestionHistory {
         runCatching { recordRemote(connection, assessmentKey, questionIds.toSet()) }
     }
 
+    suspend fun clearLocal(
+        context: Context,
+        connection: SupabaseConnection,
+        assessmentKey: String
+    ) {
+        val key = localKey(context, connection, assessmentKey)
+        context.assessmentHistoryDataStore.edit { preferences ->
+            preferences.remove(key)
+        }
+    }
+
     private suspend fun fetchRemote(connection: SupabaseConnection, assessmentKey: String): Set<String> =
         withContext(Dispatchers.IO) {
             val path = "/rest/v1/assessment_question_history?select=question_id&assessment_key=eq.$assessmentKey"

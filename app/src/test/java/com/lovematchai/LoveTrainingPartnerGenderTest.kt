@@ -277,7 +277,7 @@ class LoveTrainingPartnerGenderTest {
     }
 
     @Test fun loveTalkShowsAnExplicitSimulatedPartnerReplyAfterSending() {
-        val reply=loveTrainingChatPracticeReply("하린")
+        val reply=loveTrainingChatPracticeReply("하린","서로 편한 속도로 알아가고 싶어. 답장은 준비될 때 편하게 해줘.","첫 대화","INFP")
         assertEquals(true,reply.startsWith("하린:"))
         assertEquals(true,reply.contains("서로 편한 속도"))
         assertEquals(true,reply.contains("답장은 준비될 때"))

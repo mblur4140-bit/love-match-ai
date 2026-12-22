@@ -637,6 +637,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
+        var pointsShopEnabled by remember { mutableStateOf(false) }
+        var coreDnaResetVersion by remember { mutableIntStateOf(0) }
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
@@ -676,7 +678,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 pendingFriendRequestCount = runCatching { RelationshipNetworkApi.pendingIncomingCount(connection) }.getOrDefault(0)
             }
             AppFeatureFlags.beginSession()
-            selectedWorldTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
+            pointsShopEnabled = runCatching { PointsShopSettingsApi.enabled(connection) }.getOrDefault(false)
+            selectedWorldTheme = runCatching {
+                CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
+            }.getOrDefault("forest")
             WorldThemeState.update(selectedWorldTheme)
             runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.myAdminRole(connection).isNotBlank() }.getOrDefault(false)
@@ -689,7 +694,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
         // synchronize without having to sign out and sign back in.
         LaunchedEffect(connection.accessToken, appForeground) {
             if (appForeground && connection.accessToken.isNotBlank()) {
-                val latestTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrNull()
+                val latestTheme = runCatching {
+                    CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
+                }.getOrNull()
                 if (!latestTheme.isNullOrBlank() && latestTheme != selectedWorldTheme) {
                     selectedWorldTheme = latestTheme
                     WorldThemeState.update(latestTheme)
@@ -736,6 +743,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         WorldQuickIcon("💌", "친구", selectedTab == 14, { playGameSound(); selectedTab = 14 }, if (pendingFriendRequestCount > 0) if (pendingFriendRequestCount > 99) "99+" else pendingFriendRequestCount.toString() else null)
                         WorldQuickIcon("✉️", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
                         WorldQuickIcon("🎒", "가방", selectedTab == 11, { playGameSound(); selectedTab = 11 })
+                        if (pointsShopEnabled) WorldQuickIcon("◈", "상점", selectedTab == 20, { playGameSound(); selectedTab = 20 })
                         WorldQuickIcon("🧑‍🚀", "캐릭터", selectedTab == 3, { playGameSound(); selectedTab = 3 })
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
@@ -885,13 +893,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 },
                                 coreReport = latestLoveReport
                             )
-                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
+                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
                             6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
-                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }, onPointsShopVisibilityChanged = { visible -> pointsShopEnabled = visible; if (!visible && selectedTab == 20) selectedTab = 0 }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            20 -> if (pointsShopEnabled) PointsShopScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onCoreDnaResetApplied = { coreDnaResetVersion += 1; latestLoveReport = null }) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
@@ -1081,24 +1090,36 @@ private fun PixelGameTile(
     Card(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF263252)),
-        border = BorderStroke(2.dp, accent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        border = BorderStroke(1.8.dp, Color(0xFFFFD47E)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
     ) {
-        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    Modifier.size(38.dp).background(accent.copy(alpha = .18f), RoundedCornerShape(6.dp))
-                        .border(1.dp, accent, RoundedCornerShape(6.dp)),
-                    contentAlignment = Alignment.Center
-                ) { Text(icon, fontSize = 21.sp) }
-                Text("▶", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Black)
+        Box(Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.world_menu_frame),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.matchParentSize()
+            )
+            // Shared original storybook frame; a translucent accent wash changes
+            // each menu's jewel colour while preserving the gold illustration.
+            Box(Modifier.matchParentSize().background(accent.copy(alpha = .24f)))
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(icon, fontSize = 25.sp)
+                Spacer(Modifier.height(3.dp))
+                Text(title, color = Color(0xFFFFF8E8), fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold, maxLines = 2, textAlign = TextAlign.Center)
+                Text(subtitle, color = Color(0xFFFFEAD5), fontSize = 9.sp,
+                    lineHeight = 12.sp, maxLines = 2, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(3.dp))
+                Text("입장하기  ›", color = Color(0xFFFFE09A), fontSize = 9.sp,
+                    fontWeight = FontWeight.Black)
             }
-            Text(title, color = Color(0xFFFFF4D9), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-            Text(subtitle, color = Color(0xFFB9C8E3), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 2)
-            Spacer(Modifier.weight(1f))
-            Text("STAGE SELECT  ›", color = accent, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .6.sp)
         }
     }
 }
@@ -1287,6 +1308,16 @@ private fun HomeScreen(
                 accessory = prefs[EquippedAccessoryKey].orEmpty(),
                 wings = prefs[EquippedWingsKey].orEmpty(),
                 aura = prefs[EquippedAuraKey].orEmpty()
+            )
+        }
+    }
+    LaunchedEffect(connection.accessToken) {
+        context.profileDataStore.data.first()
+        runCatching { CloudProfileApi.load(connection) }.onSuccess { profile ->
+            sharedAppearance = sharedAppearance.copy(
+                shopFrame = profile.optString("equipped_profile_frame"),
+                shopBadge = profile.optString("equipped_profile_badge"),
+                shopAvatarDecor = profile.optString("equipped_avatar_decor")
             )
         }
     }
@@ -1514,7 +1545,8 @@ private fun HomeScreen(
                                         photoUri=null,
                                         equippedAppearance="",
                                         modifier=Modifier.fillMaxSize().padding(2.dp),
-                                        fontSize=27.sp
+                                        fontSize=27.sp, shopFrame=visitor.shopFrame, shopBadge=visitor.shopBadge,
+                                        shopAvatarDecor=visitor.shopAvatarDecor
                                     )
                                     if (visitor.badgeIcon.isNotBlank()) {
                                         Surface(
@@ -1550,7 +1582,9 @@ private fun HomeScreen(
                                     photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
                                     outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
                                     accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
-                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=32.sp
+                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=32.sp,
+                                    shopFrame=sharedAppearance.shopFrame, shopBadge=sharedAppearance.shopBadge,
+                                    shopAvatarDecor=sharedAppearance.shopAvatarDecor
                                 )
                             }
                             if (worldBadgeTier >= 3) {
@@ -1844,32 +1878,81 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
         animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse), label = "portal_aura")
     val sparkleRotation by pulse.animateFloat(initialValue = 0f, targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Restart), label = "portal_sparkle_rotation")
+    val gardenTheme = WorldThemeState.selectedId == "garden"
+    val medallionSize = if (gardenTheme) { if (special) 100.dp else if (compact) 88.dp else 96.dp }
+        else { if (special) 90.dp else if (compact) 78.dp else 84.dp }
     Column(
-        modifier.widthIn(min=if(compact) 112.dp else 122.dp,max=if(compact) 132.dp else 146.dp).clickable(onClick=onClick),
-        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(5.dp)
+        modifier.widthIn(min = if (compact) 112.dp else 122.dp, max = if (compact) 136.dp else 150.dp)
+            .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (gardenTheme) 3.dp else 5.dp)
     ) {
-        Box(Modifier.size(if(special) 86.dp else if(compact) 76.dp else 82.dp),contentAlignment=Alignment.Center) {
-            Box(Modifier.fillMaxSize(.98f)
-                .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.52f),tint.copy(alpha=.13f),Color.Transparent)),androidx.compose.foundation.shape.CircleShape)
-                .border(1.5.dp,tint.copy(alpha=aura),androidx.compose.foundation.shape.CircleShape))
-            Box(Modifier.size(if(special) 66.dp else 58.dp)
-                .background(Brush.verticalGradient(listOf(Color(0xFF526D65),Color(0xFF263E3C))),RoundedCornerShape(24.dp))
-                .border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
-                Text(symbol,fontSize=if(special) 38.sp else 32.sp)
+        // Shared character medallion: the glow follows the selected portal tint.
+        Box(Modifier.size(medallionSize), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.fillMaxSize()
+                    .background(
+                        Brush.radialGradient(listOf(tint.copy(alpha = aura * .48f), tint.copy(alpha = .12f), Color.Transparent)),
+                        androidx.compose.foundation.shape.CircleShape
+                    )
+                    .border(1.5.dp, tint.copy(alpha = aura), androidx.compose.foundation.shape.CircleShape)
+            )
+            Box(
+                Modifier.size(if (gardenTheme) 70.dp else 62.dp)
+                    .background(
+                        Brush.verticalGradient(listOf(Color(0xFFFFF5E8), tint.copy(alpha = .38f), Color(0xFF3D3854))),
+                        androidx.compose.foundation.shape.CircleShape
+                    )
+                    .border(2.dp, Color(0xFFFFD88A), androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(symbol, fontSize = if (gardenTheme) 39.sp else 34.sp)
             }
-            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp).graphicsLayer { rotationZ = sparkleRotation },
-                color=Color(0xFFFFF0C0).copy(alpha = aura),fontSize=15.sp)
-            Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp).graphicsLayer { rotationZ = -sparkleRotation * .7f },
-                color=tint.copy(alpha = aura),fontSize=17.sp)
+            Text("✦", Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 4.dp)
+                .graphicsLayer { rotationZ = sparkleRotation },
+                color = Color(0xFFFFF0C0).copy(alpha = aura), fontSize = 15.sp)
+            Text("✧", Modifier.align(Alignment.BottomStart).offset(x = 7.dp, y = (-4).dp)
+                .graphicsLayer { rotationZ = -sparkleRotation * .7f },
+                color = tint.copy(alpha = aura), fontSize = 17.sp)
         }
-        Surface(color=if(special) Color(0xE85A3A56) else Color(0xE83D5545),
-            shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
-            Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
-                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFF0F0D9),fontSize=if(compact) 9.sp else 10.sp,lineHeight=12.sp,textAlign=TextAlign.Center,maxLines=2)
-                Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
+
+        // One reusable oval jewel frame. Only its glass fill uses the portal tint;
+        // the gold rim and highlights remain consistent across every menu.
+        Box(Modifier.fillMaxWidth()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                color = Color.Transparent,
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(2.dp, Color(0xFFFFD47E)),
+                shadowElevation = 10.dp
+            ) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    tint.copy(alpha = .96f),
+                                    tint.copy(alpha = .82f),
+                                    Color(0xFF30264D).copy(alpha = .94f)
+                                )
+                            )
+                        )
+                        .border(1.dp, Color(0xFFFFF0C4).copy(alpha = .72f), RoundedCornerShape(22.dp))
+                        .padding(horizontal = 8.dp, vertical = if (gardenTheme) 7.dp else 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(title, color = Color(0xFFFFF8E8), fontSize = if (compact) 10.sp else 11.sp,
+                        fontWeight = FontWeight.Black, maxLines = 1)
+                    Text(subtitle, color = Color(0xFFFFE9D7), fontSize = if (compact) 9.sp else 10.sp,
+                        lineHeight = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
+                    Text("입장하기  ›", color = Color(0xFFFFE09A), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                }
             }
+            Text("✧", Modifier.align(Alignment.TopStart).offset(x = 2.dp, y = (-5).dp),
+                color = Color(0xFFFFE5A1), fontSize = 14.sp)
+            Text("✦", Modifier.align(Alignment.TopEnd).offset(x = (-2).dp, y = (-5).dp),
+                color = Color(0xFFFFE5A1), fontSize = 13.sp)
         }
     }
 }
@@ -2144,7 +2227,7 @@ private fun QuestionIllustration(index: Int) {
 }
 
 @Composable
-private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext, Int) -> Unit = { _, _ -> }) {
+private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, resetVersion: Int = 0, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext, Int) -> Unit = { _, _ -> }) {
     val context = LocalContext.current
     var depth by rememberSaveable { mutableIntStateOf(0) }
     var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
@@ -2163,7 +2246,19 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     val questionScope = rememberCoroutineScope()
     var selectedQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var progressRestored by remember { mutableStateOf(false) }
-    LaunchedEffect(connection.accessToken) {
+    LaunchedEffect(connection.accessToken, resetVersion) {
+        if (resetVersion > 0) {
+            CoreDnaProgressStore.clear(context, connection.accessToken)
+            depth = 0
+            completedDepth = -1
+            started = false
+            showReport = false
+            scenarioMode = false
+            currentQuestionIndex = 0
+            selectedQuestionIds = emptyList()
+            answers.clear()
+            progressRestored = false
+        }
         val saved = CoreDnaProgressStore.load(context, connection.accessToken)
         if (saved != null) {
             val validIds = saved.questionIds.filter { id ->
@@ -3833,6 +3928,9 @@ private fun ReportInventoryScreen(
     var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var attributeGrowthCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var shopFrame by remember { mutableStateOf("") }
+    var shopBadge by remember { mutableStateOf("") }
+    var shopAvatarDecor by remember { mutableStateOf("") }
     var equippedAppearance by remember { mutableStateOf("") }
     var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var pendingAppearance by remember { mutableStateOf<Triple<Int, String, String>?>(null) }
@@ -4289,6 +4387,9 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var equippedCharacterTitle by remember { mutableStateOf("") }
     var equippedAppearance by remember { mutableStateOf("") }
     var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var shopFrame by remember { mutableStateOf("") }
+    var shopBadge by remember { mutableStateOf("") }
+    var shopAvatarDecor by remember { mutableStateOf("") }
     var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showTitlePicker by remember { mutableStateOf(false) }
     var showAppearancePicker by remember { mutableStateOf(false) }
@@ -4297,6 +4398,13 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     LaunchedEffect(connection.accessToken) {
         selfKnowledgeLevels = runCatching { CloudProfileApi.getMySelfKnowledgeLevels(connection) }
             .getOrDefault(SelfKnowledgeLevels())
+    }
+    LaunchedEffect(connection.accessToken) {
+        runCatching { CloudProfileApi.load(connection) }.onSuccess { profile ->
+            shopFrame=profile.optString("equipped_profile_frame")
+            shopBadge=profile.optString("equipped_profile_badge")
+            shopAvatarDecor=profile.optString("equipped_avatar_decor")
+        }
     }
     LaunchedEffect(connection.accessToken) {
         val saved = context.profileDataStore.data.first()
@@ -4356,7 +4464,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         Box(Modifier.matchParentSize().background(Color(0xC9232038)))
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
-        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp) }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp, shopFrame, shopBadge, shopAvatarDecor) }
         item {
             val domains = listOf(
                 "CORE DNA" to selfKnowledgeLevels.core,
@@ -4736,7 +4844,8 @@ private fun nextCharacterTitleRemaining(count: Int): Int = when {
 private fun CharacterProfileOverviewCard(
     nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
     completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>, equippedTitle: String,
-    equippedAppearance: String, equippedSlots: Map<String, String>, totalCharacterXp: Int
+    equippedAppearance: String, equippedSlots: Map<String, String>, totalCharacterXp: Int,
+    shopFrame: String = "", shopBadge: String = "", shopAvatarDecor: String = ""
 ) {
     val playerLevel = totalCharacterXp / 300 + 1
     val currentLevelXp = totalCharacterXp % 300
@@ -4780,6 +4889,11 @@ private fun CharacterProfileOverviewCard(
                 Spacer(Modifier.weight(1f))
                 Text("LOVE MATCH WORLD", color = Color(0xFFCBDFE8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
+            if (shopBadge == "star_badge") {
+                Surface(color=Color(0xFF57436A),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0xFFFFD889))) {
+                    Text("⭐ 별빛 인연 배지",Modifier.padding(horizontal=9.dp,vertical=4.dp),color=Color(0xFFFFE7B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(
                     Modifier.size(82.dp).background(Color(0xFFFFE7B8), RoundedCornerShape(22.dp))
@@ -4797,6 +4911,7 @@ private fun CharacterProfileOverviewCard(
                         accessory = equippedSlots["accessory"].orEmpty(),
                         wings = equippedSlots["wings"].orEmpty(),
                         aura = equippedSlots["aura"].orEmpty(),
+                        shopFrame = shopFrame, shopBadge = shopBadge, shopAvatarDecor = shopAvatarDecor,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
