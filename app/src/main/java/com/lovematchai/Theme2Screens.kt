@@ -180,13 +180,30 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
     // Artwork is rendered by the shell. Real controls remain accessible above it.
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(12.dp))
-        Text("LOVE\nMATCH AI", color = Color(0xFFFFF3DA), fontFamily = FontFamily.Serif,
-            fontSize = 40.sp, lineHeight = 46.sp, fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center, style = TextStyle(shadow = Shadow(Color(0xFF7956B5), Offset(1f, 2f), 12f)))
-        Text("당신의 마음이\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
+        Spacer(Modifier.height(4.dp))
+        // Reuse the existing Theme 2 couple illustration as the home brand mark.
+        // This keeps the logo visually consistent with the app's storybook artwork.
+        Box(
+            Modifier.size(142.dp).clip(RoundedCornerShape(34.dp))
+                .background(Color(0xCC211B50))
+                .border(2.dp, titleGold, RoundedCornerShape(34.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(R.drawable.theme2_scene_couple),
+                contentDescription = "LOVE MATCH AI 일러스트 로고",
+                modifier = Modifier.fillMaxSize().padding(5.dp).clip(RoundedCornerShape(29.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+        Text("LOVE MATCH AI", color = Color(0xFFFFF3DA), fontFamily = FontFamily.Serif,
+            fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center, maxLines = 1,
+            style = TextStyle(shadow = Shadow(Color(0xFF7956B5), Offset(1f, 2f), 12f)),
+            modifier = Modifier.padding(top = 9.dp))
+        Text("당신의 마음이\\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
-            style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 8.dp))
+            style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 5.dp))
         Spacer(Modifier.weight(1f))
         Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f))
         Spacer(Modifier.height(14.dp))
