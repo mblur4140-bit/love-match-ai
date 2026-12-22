@@ -1035,7 +1035,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
 @Composable
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
     val themeId = WorldThemeState.selectedId
-    if (themeId == "theme1") {
+    val remoteBackground = WorldThemeState.asset("home_background")
+    if (themeId == "theme1" && remoteBackground == null) {
         Box(modifier.fillMaxSize().background(Theme1Palette.Canvas))
         return
     }
@@ -1061,23 +1062,40 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
         else -> listOf(Color(0xFF416B58).copy(alpha = .06f), Color(0xFFF3D9A8).copy(alpha = .06f))
     }
     Box(modifier = modifier) {
-        Image(
-            painter = androidx.compose.ui.res.painterResource(
-                id = when (themeId) {
-                    "pixel" -> R.drawable.world_pixel_valley
-                    "starlight" -> R.drawable.world_starlight_valley
-                    "celestial" -> R.drawable.world_celestial_valley
-                    "moon" -> R.drawable.world_moon_valley
-                    "garden" -> R.drawable.world_garden_valley
-                    "atelier" -> R.drawable.world_atelier_valley
-                    "afterglow" -> R.drawable.world_afterglow_valley
-                    else -> R.drawable.world_theme1_game_background
-                }
-            ),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        if (remoteBackground != null) {
+            Image(
+                painter = rememberAsyncImagePainter(
+                    model = BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/theme-assets/" + remoteBackground
+                ),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            val localBackground = when (themeId) {
+                "pixel" -> R.drawable.world_pixel_valley
+                "starlight" -> R.drawable.world_starlight_valley
+                "celestial" -> R.drawable.world_celestial_valley
+                "moon" -> R.drawable.world_moon_valley
+                "garden" -> R.drawable.world_garden_valley
+                "atelier" -> R.drawable.world_atelier_valley
+                "afterglow" -> R.drawable.world_afterglow_valley
+                "forest" -> R.drawable.world_theme1_game_background
+                else -> null
+            }
+            if (localBackground != null) {
+                Image(
+                    painter = painterResource(id = localBackground),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Box(Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface))
+                ))
+            }
+        }
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(atmosphere)
