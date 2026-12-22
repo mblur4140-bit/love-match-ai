@@ -28,14 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal object WorldThemeState {
-    var selectedId by mutableStateOf("forest")
+    var selectedId by mutableStateOf("theme2")
         private set
     fun update(id: String) {
         // Keep the numbered Theme 1/2/3 slot IDs intact. Theme2Design and slot-copy
         // routing use these IDs directly; translating "theme2" breaks activation.
         selectedId = id.takeIf {
             it in setOf("theme1", "theme2", "theme3", "forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight", "celestial")
-        } ?: "forest"
+        } ?: "theme2"
     }
 }
 

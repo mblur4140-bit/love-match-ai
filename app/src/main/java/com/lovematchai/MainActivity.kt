@@ -651,7 +651,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var compatibilityGateMessage by remember { mutableStateOf("") }
         var checkingCompatibilityAccess by remember { mutableStateOf(false) }
         val appScope = rememberCoroutineScope()
-        var selectedWorldTheme by remember { mutableStateOf("forest") }
+        var selectedWorldTheme by remember { mutableStateOf("theme2") }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
         var selectedRelationshipContextName by rememberSaveable { mutableStateOf(RelationshipContext.ROMANTIC.name) }
@@ -734,7 +734,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
             pointsShopEnabled = runCatching { PointsShopSettingsApi.enabled(connection) }.getOrDefault(false)
             selectedWorldTheme = runCatching {
                 CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
-            }.getOrDefault("forest")
+            }.getOrDefault("theme2")
             WorldThemeState.update(selectedWorldTheme)
             runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.myAdminRole(connection).isNotBlank() }.getOrDefault(false)
