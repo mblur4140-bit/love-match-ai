@@ -202,7 +202,8 @@ internal fun RomanceStoryScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("🌹", fontSize = 38.sp)
+                        Theme2SceneArt(R.drawable.theme2_scene_story,
+                            Modifier.fillMaxWidth().height(174.dp), "연인 시나리오 이야기 장면")
                         Text("연인 시나리오", color = Color(0xFF493244), fontSize = 23.sp, fontWeight = FontWeight.Black)
                         Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = Color(0xFF796675), fontSize = 11.sp, lineHeight = 17.sp)
                         Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = Color(0xFF9A7440), fontSize = 10.sp, fontWeight = FontWeight.Bold)
