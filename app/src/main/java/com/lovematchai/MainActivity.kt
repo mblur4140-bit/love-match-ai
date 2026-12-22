@@ -902,6 +902,52 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         onSettings = { selectedTab = 16 }
                                     )
                                 },
+                                pixelContent = {
+                                    PixelAdventureHomeScreen(
+                                        modifier = Modifier.fillMaxSize(),
+                                        onStart = { playGameSound(); selectedTab = 1 },
+                                        onInventory = { selectedTab = 11 },
+                                        onOpenMail = { selectedTab = 10 },
+                                        onOpenNotice = { selectedTab = 5 },
+                                        onOpenSettings = { selectedTab = 16 },
+                                        onLoveTraining = { selectedTab = 18 },
+                                        onOpenRelationship = { context ->
+                                            selectedRelationshipContextName = context.name
+                                            selectedRelationshipNbtiLevel = 1
+                                            selectedTab = 2
+                                        }
+                                    )
+                                },
+                                starlightContent = {
+                                    StarlightThemeHomeScreen(
+                                        modifier = Modifier.fillMaxSize(),
+                                        onStart = { playGameSound(); selectedTab = 1 },
+                                        onLove = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedTab = 2 },
+                                        onFriend = { selectedRelationshipContextName = RelationshipContext.FRIENDSHIP.name; selectedTab = 2 },
+                                        onWork = { selectedRelationshipContextName = RelationshipContext.WORKPLACE.name; selectedTab = 2 },
+                                        onFamily = { selectedRelationshipContextName = RelationshipContext.FAMILY.name; selectedTab = 2 },
+                                        onCompatibility = { selectedTab = 2 },
+                                        onResults = { selectedTab = 11 },
+                                        onProfile = { selectedTab = 3 },
+                                        onSettings = { selectedTab = 16 },
+                                        onDiscover = { selectedTab = 13 }
+                                    )
+                                },
+                                celestialContent = {
+                                    CelestialThemeHomeScreen(
+                                        modifier = Modifier.fillMaxSize(),
+                                        onStart = { playGameSound(); selectedTab = 1 },
+                                        onLove = { selectedRelationshipContextName = RelationshipContext.ROMANTIC.name; selectedTab = 2 },
+                                        onFriend = { selectedRelationshipContextName = RelationshipContext.FRIENDSHIP.name; selectedTab = 2 },
+                                        onWork = { selectedRelationshipContextName = RelationshipContext.WORKPLACE.name; selectedTab = 2 },
+                                        onFamily = { selectedRelationshipContextName = RelationshipContext.FAMILY.name; selectedTab = 2 },
+                                        onCompatibility = { selectedTab = 2 },
+                                        onResults = { selectedTab = 11 },
+                                        onBenefits = { if (premiumAvailable) selectedTab = 6 },
+                                        onSettings = { selectedTab = 16 },
+                                        onNotices = { selectedTab = 5 }
+                                    )
+                                },
                                 fallbackContent = {
                                     HomeScreen(
                                         Modifier.fillMaxSize(), connection,
