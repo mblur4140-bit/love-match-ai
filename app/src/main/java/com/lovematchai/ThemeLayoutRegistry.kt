@@ -1,5 +1,7 @@
 package com.lovematchai
 
+import androidx.compose.runtime.Composable
+
 /**
  * Stable routing contract between a theme identity and its screen layout.
  *
@@ -39,5 +41,24 @@ internal object ThemeLayoutRegistry {
         } ?: "forest"
         return registrations[safeId]
             ?: ThemeLayoutRenderer(safeId, ThemeLayoutRenderer.Family.CLASSIC)
+    }
+}
+
+
+/**
+ * Home-screen renderer boundary. Theme-specific home layouts are supplied as
+ * independent composable slots; shared navigation and business callbacks stay
+ * owned by the app shell.
+ */
+@Composable
+internal fun ThemeHomeRenderer(
+    layoutId: String,
+    theme1Content: @Composable () -> Unit,
+    fallbackContent: @Composable () -> Unit
+) {
+    if (ThemeLayoutRegistry.resolve(layoutId).isTheme1) {
+        theme1Content()
+    } else {
+        fallbackContent()
     }
 }
