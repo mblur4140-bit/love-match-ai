@@ -1080,6 +1080,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             Theme2Routes.TRAINING -> Theme2TrainingLanding { openTheme2(it) }
                             in Theme2Routes.modeRoutes -> LoveTrainingTowerExperienceScreen(
                                 connection.accessToken, Modifier.fillMaxSize(), onBack = { backTheme2() },
+                                initialMode = Theme2Routes.trainingMode(selectedTab) ?: "talk",
                                 coreReport = latestLoveReport
                             )
                             Theme2Routes.TITLES, Theme2Routes.APPEARANCE -> ReportInventoryScreen(
