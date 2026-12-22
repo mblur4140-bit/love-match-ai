@@ -275,7 +275,55 @@ internal fun loveTrainingCharacterOpeningLine(type:String, stage:String, partner
     return "$partnerName: $letter$stageLine"
 }
 
-internal fun loveTrainingChatPracticeReply(partnerName:String):String = "$partnerName: 메시지 고마워요. 서로 편한 속도로 이야기 나눠요. 답장은 준비될 때 해도 괜찮아요."
+internal fun loveTrainingChatPracticeReply(
+    partnerName:String,
+    message:String,
+    scene:String,
+    type:String
+):String {
+    val text=message.trim()
+    val normalized=text.lowercase()
+    val context=scene.lowercase()
+    val reply=when {
+        listOf("미안","죄송","사과","내가 잘못","내 실수").any { normalized.contains(it) } ->
+            "사과해줘서 고마워요. 어떤 마음이었는지 알 것 같아요. 다음에는 서로 편하게 이야기하면서 맞춰가요."
+        listOf("싫","불편","부담","그만","하지 말","어려울 것 같","못 갈","안 될 것").any { normalized.contains(it) } ->
+            "솔직하게 말해줘서 고마워요. 무리해서 맞출 필요는 없어요. 당신이 편안한 선에서 이야기해요."
+        listOf("좋아해","보고 싶","그리워","설레","고마워","예쁘","멋있","소중").any { normalized.contains(it) } ->
+            "그렇게 표현해 주니 기분이 좋네요. 저도 당신과 나누는 대화가 소중해요. 어떤 순간에 그런 마음이 들었는지 더 듣고 싶어요."
+        listOf("만나","데이트","같이 가","놀러","주말","시간 돼","밥 먹").any { normalized.contains(it) } ->
+            "좋아요. 함께하면 즐거울 것 같아요. 서로 가능한 시간과 하고 싶은 걸 편하게 맞춰봐요."
+        listOf("힘들","속상","우울","걱정","불안","화가","서운").any { normalized.contains(it) } ->
+            "그런 마음이 들었군요. 쉽게 넘기지 않고 듣고 싶어요. 괜찮다면 어떤 일이 있었는지 조금 더 이야기해 줄래요?"
+        normalized.contains("?") || normalized.contains("？") || listOf("뭐야","어때","어떻게","왜","언제","어디","좋아해").any { normalized.contains(it) } ->
+            when {
+                listOf("취미","쉬는 날","주말","좋아하는").any { normalized.contains(it) } ->
+                    "저는 편하게 쉬면서 좋아하는 걸 함께 나누는 시간이 좋아요. 당신은 요즘 어떤 걸 가장 즐겨요?"
+                listOf("기분","마음","생각","괜찮").any { normalized.contains(it) } ->
+                    "물어봐 줘서 고마워요. 지금은 당신과 차분히 이야기 나누는 게 좋아요. 당신은 어떤 마음으로 물어본 거예요?"
+                else -> "좋은 질문이네요. 제 생각은 조금 더 이야기해 볼 수 있을 것 같아요. 당신은 어떻게 생각해요?"
+            }
+        listOf("바빠","늦게","답장","연락").any { normalized.contains(it) } ->
+            "상황을 알려줘서 고마워요. 답장이나 연락을 재촉하고 싶지는 않아요. 서로 편한 방식과 시간을 찾아봐요."
+        text.length < 8 ->
+            "짧게라도 마음을 전해줘서 고마워요. 그 말에 담긴 뜻을 조금 더 듣고 싶어요."
+        else -> when(type.uppercase()) {
+            "ENFP","ESFP" -> "당신이 그렇게 생각하는군요! 그 이야기를 더 나누면 재미있겠어요. 어떤 부분이 가장 중요했어요?"
+            "ENFJ","ESFJ","ISFJ" -> "솔직하게 이야기해 줘서 고마워요. 당신의 마음도 잘 이해하고 싶어요. 그렇게 느낀 이유를 더 들려줄래요?"
+            "ENTP","INTP" -> "흥미로운 생각이네요. 다른 관점도 함께 살펴보면 좋겠어요. 그렇게 판단한 이유는 무엇인가요?"
+            "ENTJ","ESTJ","INTJ","ISTJ" -> "무슨 뜻인지 알겠어요. 서로 기대하는 점을 구체적으로 맞춰보면 좋겠네요. 당신이 생각하는 다음 단계는 무엇인가요?"
+            "INFP","INFJ","ISFP" -> "그 말을 들으니 당신의 마음을 조금 더 알고 싶어져요. 서두르지 말고 편하게 더 이야기해 줘요."
+            else -> "이야기해 줘서 고마워요. 당신이 전하려는 뜻을 더 잘 이해하고 싶어요. 조금 더 들려줄래요?"
+        }
+    }
+    val sceneHint=when {
+        context.contains("약속") || context.contains("시간") -> " 약속과 시간은 서로 편한 쪽으로 조율해요."
+        context.contains("오해") || context.contains("서운") -> " 서로의 의도를 확인하면서 오해를 풀어가면 좋겠어요."
+        context.contains("연락") || context.contains("답장") -> " 연락 방식도 서로 부담 없는 선에서 맞춰봐요."
+        else -> ""
+    }
+    return "$partnerName: $reply$sceneHint"
+}
 
 internal fun loveTrainingLetterReply(type:String, choiceIndex:Int, partnerName:String):String {
     val response=when(type) {
@@ -1304,7 +1352,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Surface(color=Color(0xFFE5EAF4),shape=RoundedCornerShape(topStart=4.dp,topEnd=15.dp,bottomEnd=15.dp,bottomStart=15.dp)) {
                                         Column(Modifier.widthIn(max=280.dp).padding(11.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                             Text("상대의 연습용 답장",color=Color(0xFF66718B),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                            Text(loveTrainingChatPracticeReply(character.name),color=Color(0xFF30364B),fontSize=12.sp,lineHeight=18.sp)
+                                            Text(loveTrainingChatPracticeReply(character.name,chatDraft,quest.scene,selectedType),color=Color(0xFF30364B),fontSize=12.sp,lineHeight=18.sp)
                                         }
                                     }
                                 }
