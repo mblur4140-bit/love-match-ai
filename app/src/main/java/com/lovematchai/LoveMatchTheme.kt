@@ -151,6 +151,19 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         surfaceVariant = p.surfaceSoft, onSurfaceVariant = p.muted, outline = p.outline,
         outlineVariant = p.outline.copy(alpha = .6f), error = LoveUi.Error, onError = Color.White
     )
+    val typeScale = WorldThemeState.definition.typography
+    val activeTypography = LoveMatchTypography.copy(
+        displayLarge = LoveMatchTypography.displayLarge.copy(fontSize = typeScale.display.sp),
+        headlineLarge = LoveMatchTypography.headlineLarge.copy(fontSize = typeScale.headline.sp),
+        headlineMedium = LoveMatchTypography.headlineMedium.copy(fontSize = (typeScale.headline - 2f).sp),
+        titleLarge = LoveMatchTypography.titleLarge.copy(fontSize = typeScale.title.sp),
+        bodyLarge = LoveMatchTypography.bodyLarge.copy(fontSize = (typeScale.body + 1f).sp),
+        bodyMedium = LoveMatchTypography.bodyMedium.copy(fontSize = typeScale.body.sp),
+        bodySmall = LoveMatchTypography.bodySmall.copy(fontSize = typeScale.supporting.sp),
+        labelLarge = LoveMatchTypography.labelLarge.copy(fontSize = typeScale.body.sp),
+        labelMedium = LoveMatchTypography.labelMedium.copy(fontSize = typeScale.supporting.sp),
+        labelSmall = LoveMatchTypography.labelSmall.copy(fontSize = typeScale.label.sp)
+    )
     val activeShapes = when (WorldThemeState.shapeStyle) {
         "pixel" -> Shapes(
             extraSmall = RoundedCornerShape(4.dp),
@@ -175,7 +188,7 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         )
         else -> LoveMatchShapes
     }
-    MaterialTheme(colorScheme = colors, typography = LoveMatchTypography, shapes = activeShapes, content = content)
+    MaterialTheme(colorScheme = colors, typography = activeTypography, shapes = activeShapes, content = content)
 }
 
 @Composable
