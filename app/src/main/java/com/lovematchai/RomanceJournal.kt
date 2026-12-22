@@ -2,6 +2,7 @@ package com.lovematchai
 
 import android.content.Context
 import android.util.Base64
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
