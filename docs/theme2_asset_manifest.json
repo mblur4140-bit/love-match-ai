@@ -1,0 +1,147 @@
+{
+  "themeId": "theme2",
+  "scope": "drawable-nodpi",
+  "assetCount": 28,
+  "assets": [
+    {
+      "file": "theme2_home.webp",
+      "blob": "37035ec65b8bff46713e148d2b68f837c0ae2bc9",
+      "bytes": 303164
+    },
+    {
+      "file": "theme2_garden.webp",
+      "blob": "20e21bb5bcf82d8acfb18cec39668fcfee2b9d4c",
+      "bytes": 218426
+    },
+    {
+      "file": "theme2_core.webp",
+      "blob": "d10217f2e1462581b13623253b836bd0af07ba6a",
+      "bytes": 42302
+    },
+    {
+      "file": "theme2_love.webp",
+      "blob": "d1b711af25b651c33e6df86258b2ed333ee7eea4",
+      "bytes": 42710
+    },
+    {
+      "file": "theme2_friend.webp",
+      "blob": "22c0e205e71618917d7633d95a8641b00fbe24e1",
+      "bytes": 45164
+    },
+    {
+      "file": "theme2_work.webp",
+      "blob": "3084faf31a87916727223c86b34782dd0270e501",
+      "bytes": 41866
+    },
+    {
+      "file": "theme2_family.webp",
+      "blob": "9e833d241e255ebc6117dee4144daf6d271a756e",
+      "bytes": 44928
+    },
+    {
+      "file": "theme2_inner.webp",
+      "blob": "149c08c2b3e3deab98433a939e84add471ff8f86",
+      "bytes": 39488
+    },
+    {
+      "file": "theme2_button.webp",
+      "blob": "7cc3b7ae9540b114dde7c8366a4185905a9e1dc6",
+      "bytes": 27498
+    },
+    {
+      "file": "theme2_header_bar.webp",
+      "blob": "7d926eac1cdce9699e1a66caf6f251b066032141",
+      "bytes": 21756
+    },
+    {
+      "file": "theme2_nav_bar.webp",
+      "blob": "0253baf040aa05321a418f6fab11e96b8f7f44b4",
+      "bytes": 16011
+    },
+    {
+      "file": "theme2_nav_book.webp",
+      "blob": "325d19717893f990b98a23639f84fd7c4dec1594",
+      "bytes": 10401
+    },
+    {
+      "file": "theme2_nav_dna.webp",
+      "blob": "9026d325948324d0b10d3aadb301d624cd9c9bb8",
+      "bytes": 10011
+    },
+    {
+      "file": "theme2_nav_garden.webp",
+      "blob": "d85f876ae04b92d4291a1678ff769e11d74db10a",
+      "bytes": 9903
+    },
+    {
+      "file": "theme2_nav_home.webp",
+      "blob": "5eee82962681ecedb8ea90a285236e589f9fdbb4",
+      "bytes": 14739
+    },
+    {
+      "file": "theme2_nav_point.webp",
+      "blob": "b09e1d6f2ccc3a0f0f06661ff9c855cc3ac35bef",
+      "bytes": 9558
+    },
+    {
+      "file": "theme2_nav_profile.webp",
+      "blob": "c6a8a96992ae63e8f1c2a29dc11407f964f24810",
+      "bytes": 10497
+    },
+    {
+      "file": "theme2_nav_settings.webp",
+      "blob": "cd1479638b56cd88cdfd9fbaec4117493d217447",
+      "bytes": 9537
+    },
+    {
+      "file": "theme2_nav_train.webp",
+      "blob": "c10ac5ba6798b1985f9d1d201a57ec9d526b0459",
+      "bytes": 7221
+    },
+    {
+      "file": "theme2_panel.webp",
+      "blob": "d0983a4bee837013e000f577c00f71737188d474",
+      "bytes": 21336
+    },
+    {
+      "file": "theme2_scene_archive.webp",
+      "blob": "ef32bfdbef3b331f5328b3a94d9111abb756dd08",
+      "bytes": 36036
+    },
+    {
+      "file": "theme2_scene_chat.webp",
+      "blob": "0bfbf35ad862eaa2778f56f89604c1926362494e",
+      "bytes": 19611
+    },
+    {
+      "file": "theme2_scene_couple.webp",
+      "blob": "23b13f0bc8919834ddd139f8fb6775f0f75650ce",
+      "bytes": 32832
+    },
+    {
+      "file": "theme2_scene_diary.webp",
+      "blob": "21732312313dbee570b795702f7991a66f18e197",
+      "bytes": 34521
+    },
+    {
+      "file": "theme2_scene_friends.webp",
+      "blob": "5ebe35029b469909f2de9ff662ed91e56ae3af34",
+      "bytes": 40809
+    },
+    {
+      "file": "theme2_scene_growth.webp",
+      "blob": "ed1151127e80592337d76397f78d9e4dc79996f7",
+      "bytes": 31941
+    },
+    {
+      "file": "theme2_scene_story.webp",
+      "blob": "ee736fe32a5839ae3893f63f6c9d614e98bdd492",
+      "bytes": 34956
+    },
+    {
+      "file": "theme2_scene_talk.webp",
+      "blob": "c9d736d241b674822af9ee1d269b437f1d72a6a8",
+      "bytes": 31680
+    }
+  ]
+}

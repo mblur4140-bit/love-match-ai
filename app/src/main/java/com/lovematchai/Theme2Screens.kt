@@ -6,7 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +23,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -46,13 +52,24 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 
 @Composable
 private fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 54.dp),
-        shape = RoundedCornerShape(50),
-        colors = ButtonDefaults.buttonColors(containerColor = Theme2Design.gold, contentColor = Color(0xFF603B29)),
-        border = BorderStroke(2.dp, Color(0xFFFFF2BB)),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)) {
-        Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+    Box(modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(22.dp))) {
+        Image(painterResource(R.drawable.theme2_button), null,
+            modifier = Modifier.matchParentSize(), contentScale = ContentScale.FillBounds,
+            alpha = if (enabled) 1f else .55f)
+        Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+            shape = RoundedCornerShape(22.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent,
+                contentColor = Color(0xFF603B29), disabledContainerColor = Color.Transparent,
+                disabledContentColor = Color(0xFF83735E)),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)) {
+            Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
+        }
     }
+}
+
+@Composable
+internal fun Theme2Texture(resource: Int, modifier: Modifier = Modifier) {
+    Image(painterResource(resource), null, modifier = modifier, contentScale = ContentScale.FillBounds)
 }
 
 @Composable
@@ -64,62 +81,72 @@ internal fun Theme2Art(resource: Int, modifier: Modifier = Modifier, contentDesc
 @Composable
 internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
     onBack: () -> Unit, onHome: () -> Unit, onSound: () -> Unit,
-    onSettings: () -> Unit, onMore: () -> Unit, onAdmin: () -> Unit) {
-    Row(Modifier.fillMaxWidth()
-        .background(Brush.horizontalGradient(listOf(Color(0xFF163478), Color(0xFF343170), Color(0xFF263B85))))
-        .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        if (tab == 0) Theme2RoundAction(if (sound) "♪" else "×", "효과음", onSound)
-        else Theme2RoundAction("‹", "뒤로", onBack)
-        Text(Theme2Routes.title(tab).ifBlank { "LOVE MATCH" }, modifier = Modifier.weight(1f),
-            color = titleGold, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center, maxLines = 1)
-        if (isAdmin) Theme2RoundAction("♔", "관리자", onAdmin)
-        if (tab == 0) {
-            Theme2RoundAction("⚙", "설정", onSettings)
-            Theme2RoundAction("⋯", "메뉴", onMore)
-        } else {
-            Theme2RoundAction("⌂", "홈", onHome)
+    onSettings: () -> Unit, onMore: () -> Unit, onAdmin: () -> Unit, onProfile: () -> Unit) {
+    Box(Modifier.fillMaxWidth()) {
+        Theme2Texture(R.drawable.theme2_header_bar, Modifier.matchParentSize())
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (tab == 0) Theme2RoundAction(if (sound) "♪" else "×", "효과음", onSound)
+            else Theme2RoundAction("‹", "뒤로", onBack)
+            Text(Theme2Routes.title(tab).ifBlank { "LOVE MATCH" }, modifier = Modifier.weight(1f),
+                color = titleGold, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center, maxLines = 1)
+            if (isAdmin) Theme2RoundAction("♔", "관리자", onAdmin)
+            if (tab == 0) {
+                Theme2RoundAction("", "프로필", onProfile, R.drawable.theme2_nav_profile)
+                Theme2RoundAction("", "설정", onSettings, R.drawable.theme2_nav_settings)
+                Theme2RoundAction("⋯", "메뉴", onMore)
+            } else {
+                Theme2RoundAction("", "홈", onHome, R.drawable.theme2_nav_home)
+                Theme2RoundAction("⋯", "메뉴", onMore)
+            }
         }
     }
 }
 
 @Composable
-private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit) {
-    Column(Modifier.width(48.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
-        .clickable(onClick = action).padding(vertical = 3.dp),
+private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit, artwork: Int? = null) {
+    Column(Modifier.width(42.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+        .clickable(role = Role.Button, onClick = action).padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(29.dp).background(Color(0xFF11265E), CircleShape)
+        Box(Modifier.size(31.dp).background(Color(0xFF11265E), CircleShape)
             .border(1.dp, Color(0xFF8DABEE), CircleShape), contentAlignment = Alignment.Center) {
-            Text(symbol, color = titleGold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            if (artwork != null) Image(painterResource(artwork), null,
+                Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+            else Text(symbol, color = titleGold, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         }
         Text(label, color = Color.White, fontSize = 10.sp, maxLines = 1)
     }
 }
 
 @Composable
-internal fun Theme2BottomBar(selectedTab: Int, onSelect: (Int) -> Unit) {
+internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.bottomSelected(selectedTab), onSelect: (Int) -> Unit) {
     val tabs = listOf(
-        Triple(0, "⌂", "홈"), Triple(Theme2Routes.SELF, "✦", "나를 알기"),
-        Triple(Theme2Routes.PAIR, "♡", "궁합"), Triple(Theme2Routes.POINTS, "★", "포인트"),
-        Triple(3, "♙", "프로필")
+        Triple(0, R.drawable.theme2_nav_home, "홈"),
+        Triple(Theme2Routes.SELF, R.drawable.theme2_nav_dna, "DNA"),
+        Triple(Theme2Routes.ROMANCE, R.drawable.theme2_nav_garden, "가든"),
+        Triple(Theme2Routes.RECORDS, R.drawable.theme2_nav_book, "기록"),
+        Triple(Theme2Routes.TRAINING, R.drawable.theme2_nav_train, "훈련")
     )
-    Row(Modifier.fillMaxWidth()
-        .background(Brush.verticalGradient(listOf(Color(0xFF423A8C), Color(0xFF182550))))
-        .border(1.dp, Color(0xFF8E80C5), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-        .padding(horizontal = 4.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-        tabs.forEach { (tab, icon, label) ->
-            val selected = Theme2Routes.bottomSelected(selectedTab) == tab
-            Column(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(14.dp))
-                .background(if (selected) Color(0xFF6857B4) else Color.Transparent)
-                .clickable { onSelect(tab) }.padding(vertical = 5.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text(icon, color = if (selected) titleGold else Color(0xFFE6D9FF), fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold, style = TextStyle(shadow = if (selected) Shadow(Color(0xFFF4B151), Offset.Zero, 7f) else null))
-                Text(label, color = if (selected) titleGold else Color.White, fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold, maxLines = 1)
+    Box(Modifier.fillMaxWidth()) {
+        Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+            tabs.forEach { (tab, artwork, label) ->
+                val selected = selectedRoot == tab
+                Column(Modifier.weight(1f).heightIn(min = 61.dp).clip(RoundedCornerShape(15.dp))
+                    .background(if (selected) Brush.radialGradient(listOf(Color(0x99F2C45D), Color(0x224C3990), Color.Transparent))
+                        else Brush.radialGradient(listOf(Color.Transparent, Color.Transparent)))
+                    .then(if (selected) Modifier.border(1.dp, Theme2Design.gold, RoundedCornerShape(15.dp)) else Modifier)
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }).padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Image(painterResource(artwork), null, Modifier.size(36.dp).clip(CircleShape),
+                        contentScale = ContentScale.Crop, alpha = if (selected) 1f else .83f)
+                    Text(label, color = if (selected) titleGold else Color.White, fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                        style = TextStyle(shadow = if (selected) Shadow(Color(0xFFF4B151), Offset.Zero, 7f) else null))
+                }
             }
         }
     }
@@ -186,12 +213,85 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
 }
 
 @Composable
-private fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Theme2Design.cream.copy(alpha = .97f), contentColor = ink),
+internal fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp),
+        colors = CardDefaults.cardColors(containerColor = Theme2Design.cream, contentColor = ink),
         border = BorderStroke(1.dp, Theme2Design.gold), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+        Box(Modifier.fillMaxWidth()) {
+            Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize())
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+        }
     }
+}
+
+private data class Theme2FeatureTile(val title: String, val description: String, val art: Int, val action: () -> Unit)
+
+@Composable
+private fun Theme2SectionGrid(title: String, subtitle: String, entries: List<Theme2FeatureTile>) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val picture = (maxHeight / (if (entries.size > 4) 5.5f else 4.2f)).coerceIn(83.dp, 134.dp)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Theme2Title(title, subtitle)
+            entries.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    row.forEach { entry ->
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
+                            .clickable(role = Role.Button, onClick = entry.action).padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Theme2Art(entry.art, Modifier.size(picture))
+                            Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
+                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(entry.title, color = titleGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
+                                        textAlign = TextAlign.Center, maxLines = 2)
+                                    Text(entry.description, color = Color.White, fontSize = 11.sp,
+                                        textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 2)
+                                }
+                            }
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?,
+    onGuess: () -> Unit, onRelation: () -> Unit) {
+    Theme2SectionGrid("로맨스 가든", "사랑과 인연, 서로의 마음을 알아가는 곳",
+        buildList {
+            add(Theme2FeatureTile("궁합의 별자리", "친구와 마음 비교", R.drawable.theme2_scene_couple, onPair))
+            add(Theme2FeatureTile("친구", "친구 연결과 요청", R.drawable.theme2_scene_friends, onFriends))
+            if (onExplore != null) add(Theme2FeatureTile("인연 탐색", "새로운 인연 알아보기", R.drawable.theme2_love, onExplore))
+            add(Theme2FeatureTile("상대 성향", "상대 NBTI 알아보기", R.drawable.theme2_scene_diary, onGuess))
+            add(Theme2FeatureTile("관계 분석", "함께 이해하고 성장", R.drawable.theme2_friend, onRelation))
+        })
+}
+
+@Composable
+internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, onAppearance: () -> Unit) {
+    Theme2SectionGrid("기억의 보물창고", "나를 알아가며 쌓아 온 소중한 기록",
+        listOf(
+            Theme2FeatureTile("나의 리포트", "저장된 검사 결과", R.drawable.theme2_scene_archive, onReports),
+            Theme2FeatureTile("나의 칭호", "실제 획득한 성장 보상", R.drawable.theme2_scene_growth, onTitles),
+            Theme2FeatureTile("나의 꾸미기", "보유 장식과 보상", R.drawable.theme2_scene_diary, onAppearance)
+        ))
+}
+
+@Composable
+internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
+    Theme2SectionGrid("러브트레이닝", "대화하고 이해하며 관계를 가꾸어 보세요.",
+        listOf(
+            Theme2FeatureTile("관계 대화 훈련", "NBTI별 대화 연습", R.drawable.theme2_scene_talk) { onOpen(Theme2Routes.TALK) },
+            Theme2FeatureTile("LOVE TALK", "메시지 대화 연습", R.drawable.theme2_scene_chat) { onOpen(Theme2Routes.CHAT) },
+            Theme2FeatureTile("관계 상황극", "다양한 관계 장면", R.drawable.theme2_scene_story) { onOpen(Theme2Routes.STORY) },
+            Theme2FeatureTile("능력 성장실", "나의 실제 성장 기록", R.drawable.theme2_scene_growth) { onOpen(Theme2Routes.GROWTH) }
+        ))
 }
 
 @Composable
@@ -199,7 +299,7 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Theme2Title("궁합 분석", "두 사람의 마음은 어떻게 이어질까요?")
-        Theme2Art(R.drawable.theme2_love, Modifier.size(194.dp))
+        Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(194.dp))
         Theme2Panel {
             Text("두 사람을 이해하는 시간", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text("나와 친구의 실제 검사 결과를 바탕으로 서로의 강점과 조율할 점을 알아보세요.", color = ink, lineHeight = 22.sp)
@@ -286,7 +386,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         Theme2Panel {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("♪", color = Color(0xFF7953AF), fontSize = 24.sp)
-                Text("게임 효과음", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                Text("효과음", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                     fontWeight = FontWeight.Bold, color = ink)
                 Switch(checked = sound, onCheckedChange = onSound)
             }
@@ -361,6 +461,98 @@ internal fun Theme2AnswerScale(selected: Int, left: String, right: String, onSel
                     Text(if (chosen) "♥" else "♡", color = if (chosen) titleGold else Color(0xFF8E69BE), fontSize = 20.sp)
                     Text(appText(answer), color = if (chosen) Color.White else ink, modifier = Modifier.weight(1f).padding(start = 11.dp),
                         fontSize = 14.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium)
+                }
+            }
+        }
+    }
+}
+
+/** Only rendering is theme-specific; entries are supplied by the existing stores. */
+internal data class Theme2RecordEntry(val title: String, val description: String, val state: String = "",
+    val onOpen: (() -> Unit)? = null)
+
+@Composable
+internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entries: List<Theme2RecordEntry>,
+    empty: String, loading: Boolean = false) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        item {
+            Theme2Panel {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Theme2Art(art, Modifier.size(102.dp))
+                }
+                Text(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = ink,
+                    fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                Text(subtitle, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = ink, fontSize = 13.sp)
+            }
+        }
+        if (loading) item {
+            Theme2Panel {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Text("기록을 불러오는 중이에요.", color = ink)
+            }
+        } else if (entries.isEmpty()) item {
+            Theme2Panel {
+                Text(empty, color = ink, fontSize = 15.sp, lineHeight = 21.sp)
+            }
+        } else items(entries) { entry ->
+            Theme2Panel {
+                Row(Modifier.fillMaxWidth().then(if (entry.onOpen != null)
+                    Modifier.clickable(role = Role.Button, onClick = entry.onOpen) else Modifier),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Image(painterResource(if (art == R.drawable.theme2_scene_archive) R.drawable.theme2_nav_book else R.drawable.theme2_nav_point),
+                        null, Modifier.size(44.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(entry.title, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        if (entry.description.isNotBlank()) Text(entry.description, color = ink, fontSize = 12.sp, lineHeight = 17.sp)
+                        if (entry.state.isNotBlank()) Text(entry.state, color = Color(0xFF7953AF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (entry.onOpen != null) Text("›", color = Color(0xFF7953AF), fontSize = 30.sp)
+                }
+            }
+        }
+        item { Theme2Panel { Text("기록과 획득한 보상은 기존 저장 정책에 따라 보관됩니다.", color = ink, fontSize = 11.sp) } }
+    }
+}
+
+/**
+ * Theme-owned modal chrome. The host supplies the original callbacks, labels,
+ * and content. Theme 1 is forwarded to Material3 without changing its arguments.
+ * Android system dialogs and ad SDK screens are not intercepted.
+ */
+@Composable
+internal fun ThemeScopedAlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null,
+    containerColor: Color = AlertDialogDefaults.containerColor
+) {
+    if (!Theme2Design.active) {
+        AlertDialog(onDismissRequest = onDismissRequest, confirmButton = confirmButton,
+            dismissButton = dismissButton, title = title, text = text, containerColor = containerColor)
+    } else {
+        val dark = containerColor != Color.Unspecified && containerColor.luminance() < .32f
+        Dialog(onDismissRequest = onDismissRequest) {
+            Surface(shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, Theme2Design.gold),
+                color = if (dark) Theme2Design.midnight else Theme2Design.cream) {
+                Box(Modifier.fillMaxWidth()) {
+                    Theme2Texture(if (dark) R.drawable.theme2_nav_bar else R.drawable.theme2_panel, Modifier.matchParentSize())
+                    CompositionLocalProvider(LocalContentColor provides if (dark) titleGold else ink) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp),
+                            verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                            if (title != null) ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)) { title() }
+                            if (text != null) Box(Modifier.fillMaxWidth().heightIn(max = 350.dp).verticalScroll(rememberScrollState())) {
+                                ProvideTextStyle(MaterialTheme.typography.bodyMedium) { text() }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                if (dismissButton != null) dismissButton()
+                                confirmButton()
+                            }
+                        }
+                    }
                 }
             }
         }

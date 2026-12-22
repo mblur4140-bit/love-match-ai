@@ -372,11 +372,14 @@ internal fun LoveTrainingTowerExperienceScreen(
     accessToken:String,
     modifier:Modifier=Modifier,
     onBack:()->Unit,
-    coreReport:LoveDnaReport?=null
+    coreReport:LoveDnaReport?=null,
+    initialMode: String? = null
 ) {
     val context= LocalContext.current
     val scope = rememberCoroutineScope()
     val theme1 = WorldThemeState.selectedId == "theme1"
+    val focusedTheme2 = Theme2Design.active && initialMode != null
+    var theme2CompanionPage by rememberSaveable(initialMode) { mutableStateOf(false) }
     var playerAppearance by remember { mutableStateOf(SharedCharacterAppearance()) }
     LaunchedEffect(accessToken) {
         context.profileDataStore.data.collect { prefs ->
@@ -402,7 +405,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     )
     val nbtiTypes=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
     var selectedType by rememberSaveable { mutableStateOf("INFP") }
-    var selectedMode by rememberSaveable { mutableStateOf("talk") }
+    var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode?.takeIf { id -> modes.any { it.id == id } } ?: "talk") }
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
     var showFeedback by rememberSaveable { mutableStateOf(false) }
@@ -562,11 +565,47 @@ internal fun LoveTrainingTowerExperienceScreen(
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
     Box(modifier.fillMaxSize()) {
-        Box(Modifier.matchParentSize().then(if (theme1) Modifier.background(SharedPalette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50))))))
+        if (focusedTheme2) {
+            ThemeAwareBackdrop(Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Color(0x7A182657)))
+        } else Box(Modifier.matchParentSize().then(if (theme1) Modifier.background(SharedPalette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50))))))
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)
         ) {
+            if (focusedTheme2) {
+                Theme2Panel {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Theme2Art(when (selectedMode) {
+                            "chat" -> R.drawable.theme2_scene_chat
+                            "story" -> R.drawable.theme2_scene_story
+                            "growth" -> R.drawable.theme2_scene_growth
+                            else -> R.drawable.theme2_scene_talk
+                        }, Modifier.size(82.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(mode.title, fontSize = 18.sp, color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold)
+                            Text(mode.subtitle, color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 17.sp)
+                        }
+                    }
+                    Text("누적 경험치 $totalCharacterXp · 완료 $totalCompleted · 레벨 ${characterLevel.level}",
+                        color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    LinearProgressIndicator(progress = { characterLevel.progress }, modifier = Modifier.fillMaxWidth(),
+                        color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
+                    if (selectedMode != "growth") {
+                        Text("연습용 시뮬레이션이에요. 실제 이용자에게 메시지가 전송되지 않아요.",
+                            color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 15.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = !theme2CompanionPage, onClick = { theme2CompanionPage = false },
+                                label = { Text("훈련하기") }, modifier = Modifier.weight(1f))
+                            FilterChip(selected = theme2CompanionPage, onClick = { theme2CompanionPage = true },
+                                label = { Text("상대·기록") }, modifier = Modifier.weight(1f))
+                        }
+                        if (!theme2CompanionPage) Text("선택한 상대: $selectedType · ${character.name}",
+                            color = Theme2Design.palette.ink, fontSize = 12.sp)
+                    }
+                }
+            } else {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Surface(color=if (theme1) SharedPalette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) SharedPalette.Border else Color(0x66F5D6B5))) {
                     TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=12.dp,vertical=3.dp)) {
@@ -645,9 +684,10 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
-            if(loveTrainingShowsCompanionPanels(selectedMode)) {
+            }
+            if(loveTrainingShowsCompanionPanels(selectedMode) && (!focusedTheme2 || theme2CompanionPage)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("✦  모험할 상대 선택",color=if (theme1) SharedPalette.Ink else Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                Text(if (focusedTheme2) "훈련 상대 선택" else "✦  모험할 상대 선택",color=if (theme1) SharedPalette.Ink else Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
                 Text("16 TYPES",color=if (theme1) SharedPalette.InkMuted else Color(0xFFD9BDE9),fontSize=10.sp,fontWeight=FontWeight.Black)
             }
@@ -1146,6 +1186,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             }
+            if (!focusedTheme2) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Text("✦  훈련 스테이지",color=if (theme1) SharedPalette.Ink else Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
@@ -1184,6 +1225,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
+            }
+            if (!focusedTheme2 || !theme2CompanionPage) {
             if(selectedMode=="growth") {
                 Text("연애 능력 성장실",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Text("훈련에서 쌓은 경험을 여섯 가지 관계 역량으로 확인해요.",color=if (theme1) SharedPalette.InkMuted else Color(0xFFEBDDF0),fontSize=10.sp)
@@ -1251,7 +1294,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         Text("오늘의 훈련을 모두 살펴봤어요!",color=if (theme1) SharedPalette.Ink else Color(0xFFFFE6B8),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         Text("다른 훈련실도 경험해 보세요. 완료한 상황은 다시 연습할 수 있지만 경험치 보상은 최초 완료 때 한 번만 지급돼요.",color=Color.White,fontSize=11.sp,lineHeight=17.sp)
-                        Button(onClick={switchMode("talk")},modifier=Modifier.fillMaxWidth()) { Text("대화 훈련으로 돌아가기") }
+                        Button(onClick={if (focusedTheme2) onBack() else switchMode("talk")},modifier=Modifier.fillMaxWidth()) { Text(if (focusedTheme2) "훈련 메뉴로 돌아가기" else "대화 훈련으로 돌아가기") }
                     }
                 }
             } else {
@@ -1412,7 +1455,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         border=BorderStroke(1.dp,if(rewardXp>0) if (theme1) SharedPalette.Accent else Color(0xFFFFD995) else Color(0x668DA9A0))
                                     ) {
                                         Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                            Text(if(rewardXp>0) "✦ QUEST CLEAR · 보상 획득" else "✧ TRAINING LOG · 연습 기록",color=if(rewardXp>0) if (theme1) SharedPalette.Accent else Color(0xFFFFD995) else if (theme1) SharedPalette.Success else Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                            Text(if (focusedTheme2) (if (rewardXp > 0) "훈련 보상 획득" else "연습 기록") else if(rewardXp>0) "✦ QUEST CLEAR · 보상 획득" else "✧ TRAINING LOG · 연습 기록",color=if(rewardXp>0) if (theme1) SharedPalette.Accent else Color(0xFFFFD995) else if (theme1) SharedPalette.Success else Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
                                             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                                 Surface(Modifier.weight(1f),color=Color(0x55302B50),shape=RoundedCornerShape(9.dp)) {
                                                     Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
@@ -1447,6 +1490,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                     }
                 }
+            }
             }
             Text("훈련 보상은 최초 완료한 상황에 한 번만 지급돼요. '잘 모르겠어요'는 성향 점수 계산에서 제외하며, 상대의 실제 성격을 단정하지 않아요.",Modifier.fillMaxWidth().padding(bottom=16.dp),color=if (theme1) SharedPalette.InkMuted else Color(0xFFD8C9DF),fontSize=10.sp,lineHeight=14.sp)
         }

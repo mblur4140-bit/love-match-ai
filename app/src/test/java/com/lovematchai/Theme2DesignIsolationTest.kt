@@ -15,15 +15,25 @@ class Theme2DesignIsolationTest {
     }
 
     @Test fun newLandingIdsDoNotReplaceExistingFeatureRoutes() {
-        assertEquals(setOf(20, 21, 22, 23, 24), Theme2Routes.presentationOnly)
+        assertEquals((20..33).toSet(), Theme2Routes.presentationOnly)
         assertTrue(Theme2Routes.presentationOnly.none { it in 0..19 })
         assertEquals(Theme2Routes.SELF, Theme2Routes.parent(1))
         assertEquals(Theme2Routes.SELF, Theme2Routes.parent(Theme2Routes.INNER))
         assertEquals("assessment", themeScreenKey(1))
         assertEquals("compatibility", themeScreenKey(2))
         assertEquals("self_discovery", themeScreenKey(Theme2Routes.SELF))
-        assertEquals(Theme2Routes.POINTS, Theme2Routes.bottomSelected(9))
+        assertEquals(0, Theme2Routes.bottomSelected(9))
         assertTrue(Theme2Routes.hideBottom(1))
         assertFalse(Theme2Routes.hideBottom(0))
+        assertEquals(listOf(0, 20, 25, 26, 27), Theme2Routes.primary)
+        assertEquals(5, Theme2Routes.primary.distinct().size)
+        assertEquals(Theme2Routes.ROMANCE, Theme2Routes.bottomSelected(2, pairMode = true))
+        assertEquals(Theme2Routes.RECORDS, Theme2Routes.bottomSelected(2, listOf(Theme2Routes.RECORDS, 11)))
+        assertEquals(Theme2Routes.RECORDS, Theme2Routes.parent(11))
+        assertEquals(Theme2Routes.TRAINING, Theme2Routes.parent(Theme2Routes.TALK))
+        assertEquals("growth", Theme2Routes.trainingMode(Theme2Routes.GROWTH))
+        assertEquals(setOf("talk", "chat", "story", "growth"), Theme2Routes.modeRoutes.mapNotNull(Theme2Routes::trainingMode).toSet())
+        assertEquals("training_chat", themeScreenKey(Theme2Routes.CHAT))
+        assertEquals(Theme2Routes.presentationOnly.size, Theme2Routes.presentationOnly.map(::themeScreenKey).distinct().size)
     }
 }

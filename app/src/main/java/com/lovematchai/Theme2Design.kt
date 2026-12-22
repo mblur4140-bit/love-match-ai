@@ -31,20 +31,46 @@ internal object Theme2Design {
     )
 }
 
-/** The new landing tabs are presentation entry points, not new services. */
+/** Theme 2 owns presentation-only destinations. Business services keep their existing IDs. */
 internal object Theme2Routes {
     const val SELF = 20
     const val POINTS = 21
     const val INNER = 22
     const val PAIR = 23
     const val MORE = 24
-    val presentationOnly = setOf(SELF, POINTS, INNER, PAIR, MORE)
-    fun bottomSelected(tab: Int): Int = when (tab) {
-        1, INNER, SELF -> SELF
-        2, 13, PAIR -> PAIR
-        9, 6, POINTS -> POINTS
-        3, 16 -> 3
-        else -> 0
+    const val ROMANCE = 25
+    const val RECORDS = 26
+    const val TRAINING = 27
+    const val TALK = 28
+    const val CHAT = 29
+    const val STORY = 30
+    const val GROWTH = 31
+    const val TITLES = 32
+    const val APPEARANCE = 33
+
+    val primary = listOf(0, SELF, ROMANCE, RECORDS, TRAINING)
+    val presentationOnly = (20..33).toSet()
+    val modeRoutes = setOf(TALK, CHAT, STORY, GROWTH)
+
+    fun trainingMode(tab: Int): String? = when (tab) {
+        TALK -> "talk"
+        CHAT -> "chat"
+        STORY -> "story"
+        GROWTH -> "growth"
+        else -> null
+    }
+    fun bottomSelected(tab: Int, history: List<Int> = emptyList(), pairMode: Boolean = false): Int {
+        if (tab in primary) return tab
+        // A saved report opened from Records belongs to Records, not to a new test.
+        if ((tab == 1 || tab == 2) && RECORDS in history) return RECORDS
+        return when (tab) {
+            1, INNER -> SELF
+            2 -> if (pairMode) ROMANCE else SELF
+            PAIR, 8, 12, 13, 14, 15 -> ROMANCE
+            11, TITLES, APPEARANCE, 17 -> RECORDS
+            18, in modeRoutes -> TRAINING
+            else -> history.lastOrNull { it in primary } ?: 0
+        }
     }
     fun title(tab: Int): String = when (tab) {
         0 -> ""
@@ -53,6 +79,15 @@ internal object Theme2Routes {
         INNER -> "심층분석"
         PAIR -> "궁합 분석"
         MORE -> "전체 메뉴"
+        ROMANCE -> "로맨스 가든"
+        RECORDS -> "기억의 보물창고"
+        TRAINING -> "러브트레이닝"
+        TALK -> "관계 대화 훈련"
+        CHAT -> "LOVE TALK"
+        STORY -> "관계 상황극"
+        GROWTH -> "능력 성장실"
+        TITLES -> "나의 칭호"
+        APPEARANCE -> "나의 꾸미기"
         1 -> "CORE DNA"
         2 -> "관계별 분석"
         3 -> "내 프로필"
@@ -74,13 +109,15 @@ internal object Theme2Routes {
         19 -> "관계 이야기"
         else -> "LOVE MATCH"
     }
-    fun parent(tab: Int): Int = when (tab) {
+    fun parent(tab: Int, pairMode: Boolean = false): Int = when (tab) {
         1, INNER -> SELF
-        2 -> SELF
+        2 -> if (pairMode) PAIR else SELF
         6, 9 -> POINTS
-        8, 13, 15, 19 -> PAIR
-        4, 5, 7, 10, 11, 12, 14, 17, 18 -> MORE
+        PAIR, 8, 12, 13, 14, 15 -> ROMANCE
+        11, TITLES, APPEARANCE, 17 -> RECORDS
+        18, in modeRoutes -> TRAINING
+        4, 5, 7, 10, 16, 3, POINTS -> MORE
         else -> 0
     }
-    fun hideBottom(tab: Int): Boolean = tab in setOf(1, 2, INNER)
+    fun hideBottom(tab: Int): Boolean = tab in setOf(1, 2, INNER) || tab in modeRoutes
 }
