@@ -386,7 +386,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Box(Modifier.fillMaxWidth().height(190.dp)) {
-                    Theme2Art(R.drawable.theme2_scene_archive, Modifier.fillMaxSize())
+                    Theme2Texture(R.drawable.theme2_scene_archive, Modifier.fillMaxSize())
                     Box(
                         Modifier.fillMaxSize().background(
                             Brush.verticalGradient(listOf(Color(0x2210183F), Color(0x9910183F), Color(0xF510183F)))
