@@ -1781,10 +1781,10 @@ private fun HomeScreen(
                 }) {
                 // Four landmarks are spread through the landscape like explorable RPG locations.
                 Box(Modifier.fillMaxSize().padding(end = 58.dp)) {
-                    WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier.align(Alignment.TopStart).offset(x=22.dp,y=34.dp),portalTints[3],compact=true) { selectedWorldPlace="lab" }
-                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier.align(Alignment.TopEnd).offset(x=(-12).dp,y=92.dp),portalTints[0],special=true,compact=true) { selectedWorldPlace="romance" }
-                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier.align(Alignment.BottomStart).offset(x=18.dp,y=(-42).dp),portalTints[2],compact=true) { selectedWorldPlace="treasure" }
-                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier.align(Alignment.BottomEnd).offset(x=(-8).dp,y=(-104).dp),portalTints[1],compact=true) { selectedWorldPlace="training" }
+                    WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier.align(Alignment.TopStart).offset(x=22.dp,y=34.dp),portalTints[3],compact=true,themeId=activeWorldTheme) { selectedWorldPlace="lab" }
+                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier.align(Alignment.TopEnd).offset(x=(-12).dp,y=92.dp),portalTints[0],special=true,compact=true,themeId=activeWorldTheme) { selectedWorldPlace="romance" }
+                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier.align(Alignment.BottomStart).offset(x=18.dp,y=(-42).dp),portalTints[2],compact=true,themeId=activeWorldTheme) { selectedWorldPlace="treasure" }
+                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier.align(Alignment.BottomEnd).offset(x=(-8).dp,y=(-104).dp),portalTints[1],compact=true,themeId=activeWorldTheme) { selectedWorldPlace="training" }
                 }
                 // Utility icons form a quiet vertical game HUD rail instead of a crowded icon grid.
                 Column(
@@ -2152,12 +2152,44 @@ private fun WorkplaceCastleLandmark(modifier: Modifier = Modifier, onClick: () -
 }
 
 @Composable
-private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,compact:Boolean=false,onClick:()->Unit) {
+private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modifier=Modifier,tint:Color,special:Boolean=false,compact:Boolean=false,themeId:String="forest",onClick:()->Unit) {
     val pulse = rememberInfiniteTransition(label = "world_portal_${title}")
     val aura by pulse.animateFloat(initialValue = .48f, targetValue = .92f,
         animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse), label = "portal_aura")
     val sparkleRotation by pulse.animateFloat(initialValue = 0f, targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Restart), label = "portal_sparkle_rotation")
+    val portalTop = when (themeId) {
+        "moon", "starlight", "celestial" -> Color(0xFF344B78)
+        "garden" -> Color(0xFF9B6F83)
+        "atelier" -> Color(0xFF8C715F)
+        "afterglow" -> Color(0xFF9B5E68)
+        "pixel" -> Color(0xFF4A725D)
+        else -> Color(0xFF526D65)
+    }
+    val portalBottom = when (themeId) {
+        "moon", "starlight", "celestial" -> Color(0xFF172744)
+        "garden" -> Color(0xFF694D68)
+        "atelier" -> Color(0xFF594C48)
+        "afterglow" -> Color(0xFF633E58)
+        "pixel" -> Color(0xFF284A3C)
+        else -> Color(0xFF263E3C)
+    }
+    val portalLabel = when (themeId) {
+        "moon", "starlight", "celestial" -> Color(0xE82D4165)
+        "garden" -> Color(0xE879526D)
+        "atelier" -> Color(0xE8796254)
+        "afterglow" -> Color(0xE8784A5C)
+        "pixel" -> Color(0xE83B604E)
+        else -> Color(0xE83D5545)
+    }
+    val portalShape = when (themeId) {
+        "pixel" -> RoundedCornerShape(8.dp)
+        "moon", "starlight", "celestial" -> RoundedCornerShape(30.dp)
+        "garden" -> RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
+        "atelier" -> RoundedCornerShape(5.dp)
+        "afterglow" -> RoundedCornerShape(20.dp)
+        else -> RoundedCornerShape(24.dp)
+    }
     Column(
         modifier.widthIn(min=if(compact) 112.dp else 122.dp,max=if(compact) 132.dp else 146.dp).clickable(onClick=onClick),
         horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(5.dp)
@@ -2167,8 +2199,8 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
                 .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.52f),tint.copy(alpha=.13f),Color.Transparent)),androidx.compose.foundation.shape.CircleShape)
                 .border(1.5.dp,tint.copy(alpha=aura),androidx.compose.foundation.shape.CircleShape))
             Box(Modifier.size(if(special) 66.dp else 58.dp)
-                .background(Brush.verticalGradient(listOf(Color(0xFF526D65),Color(0xFF263E3C))),RoundedCornerShape(24.dp))
-                .border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
+                .background(Brush.verticalGradient(listOf(portalTop,portalBottom)),portalShape)
+                .border(2.dp,tint.copy(alpha=.95f),portalShape),contentAlignment=Alignment.Center) {
                 Text(symbol,fontSize=if(special) 38.sp else 32.sp)
             }
             Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp).graphicsLayer { rotationZ = sparkleRotation },
@@ -2176,8 +2208,8 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
             Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp).graphicsLayer { rotationZ = -sparkleRotation * .7f },
                 color=tint.copy(alpha = aura),fontSize=17.sp)
         }
-        Surface(color=if(special) Color(0xE85A3A56) else Color(0xE83D5545),
-            shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
+        Surface(color=portalLabel,
+            shape=portalShape),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
             Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
