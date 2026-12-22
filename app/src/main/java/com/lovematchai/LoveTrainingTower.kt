@@ -700,20 +700,27 @@ internal fun LoveTrainingTowerExperienceScreen(
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
     Box(modifier.fillMaxSize()) {
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50)))))
+        if (Theme2Design.active) {
+            Theme2Backdrop(Modifier.matchParentSize(), tab = 18)
+        } else {
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50)))))
+        }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66F5D6B5))) {
+                Surface(color=if (Theme2Design.active) Theme2Design.palette.surface else Color(0x553A3154),
+                    shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (Theme2Design.active) Theme2Design.gold else Color(0x66F5D6B5))) {
                     TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=12.dp,vertical=3.dp)) {
-                        Text("‹ 월드맵",color=Color(0xFFFFE9D5),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                        Text("‹ 월드맵",color=if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE9D5),fontWeight=FontWeight.Bold,fontSize=11.sp)
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66E9C6F3))) {
-                    Text("✦ LOVE TRADING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Surface(color=if (Theme2Design.active) Theme2Design.palette.surface else Color(0x553A3154),
+                    shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (Theme2Design.active) Theme2Design.gold else Color(0x66E9C6F3))) {
+                    Text("✦ LOVE TRAINING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),
+                        color=if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
             }
             Theme2Panel {
@@ -770,9 +777,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                         border=BorderStroke(if(active)2.dp else 1.dp,if(active)Color(0xFF875DC2) else Theme2Design.gold)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-                            Box(Modifier.size(45.dp).background(Color(0xFFF5E7F5),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) {
-                                Text(item.symbol,fontSize=24.sp)
+                            val stageArtwork=when(item.id) {
+                                "chat" -> R.drawable.theme2_scene_chat
+                                "story" -> R.drawable.theme2_scene_story
+                                "growth" -> R.drawable.theme2_scene_growth
+                                else -> R.drawable.theme2_scene_talk
                             }
+                            Theme2Art(stageArtwork,Modifier.size(58.dp))
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("STAGE 0${index+1} · ${item.title}",color=Color(0xFF30284F),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                                 Text(item.subtitle,color=Color(0xFF635A76),fontSize=10.sp,lineHeight=14.sp)
