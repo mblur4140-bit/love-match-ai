@@ -23,6 +23,7 @@ import org.json.JSONObject
 
 private val defaultThemeTokens = """
 {
+  "schema_version": 1,
   "palette": {
     "primary": "#243B53",
     "primaryDark": "#172B3A",
@@ -128,7 +129,7 @@ internal fun ThemeManagementScreen(
                     val path = CloudAdminApi.uploadThemeAsset(connection, targetThemeId, assetRole, mime, bytes)
                     if (targetThemeId == activeThemeId) {
                         val active = CloudAdminApi.activeTheme(connection)
-                        WorldThemeState.update(targetThemeId, active.optJSONObject("design_tokens"), active.optJSONObject("assets"))
+                        WorldThemeState.update(targetThemeId, active.optJSONObject("design_tokens"), active.optJSONObject("assets"), active.optLong("version", 0L))
                     }
                     loadThemes()
                     onMessage("서버 이미지 업로드 완료 · $path")
@@ -206,7 +207,7 @@ internal fun ThemeManagementScreen(
             modifier = Modifier.fillMaxWidth(), label = { Text("설명") }, minLines = 2)
         OutlinedTextField(value = tokenJson, onValueChange = { tokenJson = it },
             modifier = Modifier.fillMaxWidth(), label = { Text("디자인 토큰 JSON") }, minLines = 8,
-            supportingText = { Text("palette와 presentation을 포함하는 JSON 객체입니다. 색상·형태·모션·레이아웃 토큰을 이 설정으로 관리합니다.") })
+            supportingText = { Text("palette, presentation, typography, spacing, corners, assets 기준의 테마 독립 설정입니다. schema_version은 하위 호환성을 관리합니다.") })
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("저장과 동시에 게시", fontWeight = FontWeight.SemiBold)
@@ -223,7 +224,7 @@ internal fun ThemeManagementScreen(
                     if (savedId == activeThemeId) {
                         val active = CloudAdminApi.activeTheme(connection)
                         val activeId = active.optString("id").ifBlank { "forest" }
-                        WorldThemeState.update(activeId, active.optJSONObject("design_tokens"), active.optJSONObject("assets"))
+                        WorldThemeState.update(activeId, active.optJSONObject("design_tokens"), active.optJSONObject("assets"), active.optLong("version", 0L))
                         if (activeId != savedId) onThemeApplied(activeId)
                     }
                     loadThemes()
@@ -281,7 +282,7 @@ internal fun ThemeManagementScreen(
                     try {
                         val saved = CloudAdminApi.updateWorldTheme(connection, selected.id)
                         val active = CloudAdminApi.activeTheme(connection)
-                        WorldThemeState.update(saved, active.optJSONObject("design_tokens"), active.optJSONObject("assets"))
+                        WorldThemeState.update(saved, active.optJSONObject("design_tokens"), active.optJSONObject("assets"), active.optLong("version", 0L))
                         selectedId = saved; onThemeApplied(saved); loadThemes()
                         onMessage("선택한 테마를 모든 회원에게 적용했습니다.")
                     } catch (e: Exception) { onMessage(e.message ?: "테마 적용 실패") }
