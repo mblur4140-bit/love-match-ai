@@ -91,6 +91,10 @@ internal fun ThemeManagementScreen(
                     require(themes.any { it.id == targetThemeId }) { "먼저 테마를 저장한 뒤 이미지를 등록해 주세요." }
                     val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
                     require(mime in setOf("image/jpeg", "image/png", "image/webp", "image/avif")) { "JPG, PNG, WEBP, AVIF 이미지 파일만 지원합니다." }
+                    val declaredSize = withContext(Dispatchers.IO) {
+                        context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1L
+                    }
+                    require(declaredSize <= 15L * 1024 * 1024 || declaredSize < 0) { "이미지는 15MB 이하만 업로드할 수 있습니다." }
                     val bytes = withContext(Dispatchers.IO) {
                         context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                             ?: throw IllegalStateException("선택한 이미지 파일을 읽을 수 없습니다.")
@@ -261,8 +265,8 @@ internal fun ThemeManagementScreen(
                 Text("선택한 테마 전체 적용")
             }
             OutlinedButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.fillMaxWidth(),
-                enabled = !busy && !selected.active && !selected.fallback && selected.status != "deleting") {
-                Text("선택한 테마 삭제", color = MaterialTheme.colorScheme.error)
+                enabled = !busy && !selected.active && !selected.fallback) {
+                Text(if (selected.status == "deleting") "테마 삭제 재시도" else "선택한 테마 삭제", color = MaterialTheme.colorScheme.error)
             }
             Text("삭제 시 서버 테마 정보와 theme-assets 저장소의 해당 테마 폴더 이미지가 함께 삭제됩니다. 현재 활성 테마와 기본 복구 테마는 삭제할 수 없습니다.",
                 color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
