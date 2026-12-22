@@ -1419,7 +1419,7 @@ private fun HomeScreen(
                         worldMapVisitors.take(3).forEach { visitor ->
                             Column(horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                 Box(Modifier.size(39.dp)
-                                    .background(Color(0xB52B3C42), RoundedCornerShape(22.dp))
+                                    .background(activePalette.primaryDark.copy(alpha = .72f), RoundedCornerShape(22.dp))
                                     .border(1.5.dp, hudAccentColor, RoundedCornerShape(22.dp)),
                                     contentAlignment=Alignment.Center) {
                                     SharedCharacterAvatar(
@@ -1438,7 +1438,7 @@ private fun HomeScreen(
                                         ) { Text(visitor.badgeIcon,Modifier.padding(horizontal=3.dp,vertical=1.dp),fontSize=9.sp) }
                                     }
                                 }
-                                Surface(color=Color(0xD923302F),shape=RoundedCornerShape(6.dp)) {
+                                Surface(color=activePalette.primaryDark.copy(alpha = .84f),shape=RoundedCornerShape(6.dp)) {
                                     Column(Modifier.padding(horizontal=5.dp,vertical=2.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                         Text(visitor.nickname, color=activePalette.secondaryInk, fontSize=9.sp, fontWeight=FontWeight.Bold, maxLines=1)
                                         if (visitor.badgeName.isNotBlank()) Text(visitor.badgeName,color=activePalette.secondaryInk,fontSize=9.sp,maxLines=1)
