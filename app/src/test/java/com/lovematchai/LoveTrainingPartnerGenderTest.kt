@@ -239,6 +239,26 @@ class LoveTrainingPartnerGenderTest {
         assertEquals(false,loveTrainingCompanionPanelInitiallyExpanded("growth"))
     }
 
+    @Test fun everyNbtiTypeHasOneHundredUniqueDialogueScenarios() {
+        val types=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
+        types.forEach { type ->
+            val pool=loveTrainingNbtiQuestionPool(type,loveTrainingTalkQuestIds)
+            assertEquals(100,pool.size)
+            assertEquals(100,pool.map { it.id }.toSet().size)
+            assertEquals(100,pool.map { it.scene }.toSet().size)
+            assertEquals(true,pool.all { it.id.startsWith("nbti_"+type.lowercase()+"_") })
+            assertEquals(true,pool.all { it.options.contains("잘 모르겠어요") })
+        }
+    }
+
+    @Test fun nbtiTypesReceiveDifferentQuestionContexts() {
+        val enfp=loveTrainingNbtiQuestionPool("ENFP",loveTrainingTalkQuestIds)
+        val istj=loveTrainingNbtiQuestionPool("ISTJ",loveTrainingTalkQuestIds)
+        assertEquals(false,enfp.first().scene==istj.first().scene)
+        assertEquals(false,enfp.first().id==istj.first().id)
+        assertEquals(0,enfp.map { it.id }.toSet().intersect(istj.map { it.id }.toSet()).size)
+    }
+
     @Test fun growthRoomHidesRomanceCompanionAndDatePanels() {
         assertEquals(true,loveTrainingShowsCompanionPanels("talk"))
         assertEquals(true,loveTrainingShowsCompanionPanels("chat"))
