@@ -755,38 +755,6 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/300 XP",
                     color=Color(0xFF635A76),fontSize=10.sp,textAlign=TextAlign.End,modifier=Modifier.fillMaxWidth())
             }
-            Theme2Panel {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    Text("훈련 선택",color=Color(0xFF30284F),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-                    Spacer(Modifier.weight(1f))
-                    Text("SELECT STAGE",color=Color(0xFF7953AF),fontSize=9.sp,fontWeight=FontWeight.Black)
-                }
-                modes.forEachIndexed { index,item ->
-                    val active=selectedMode==item.id
-                    Surface(
-                        Modifier.fillMaxWidth().clickable { switchMode(item.id) },
-                        color=if(active) Color(0xFFE8DFFF) else Color(0xFFFFFBF3),
-                        shape=RoundedCornerShape(18.dp),
-                        border=BorderStroke(if(active)2.dp else 1.dp,if(active)Color(0xFF875DC2) else Theme2Design.gold)
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-                            val itemArt=when(item.id) {
-                                "chat" -> R.drawable.theme2_scene_chat
-                                "story" -> R.drawable.theme2_scene_story
-                                "growth" -> R.drawable.theme2_scene_growth
-                                else -> R.drawable.theme2_scene_talk
-                            }
-                            Theme2Art(itemArt,Modifier.size(72.dp))
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                Text("0${index+1}  ${item.title}",color=Color(0xFF30284F),fontSize=12.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
-                                Text(item.subtitle,color=Color(0xFF635A76),fontSize=10.sp,lineHeight=13.sp,maxLines=1)
-                            }
-                            if(active) Text("선택됨",color=Color(0xFF7953AF),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                            else Text("›",color=Color(0xFF7953AF),fontSize=22.sp,fontWeight=FontWeight.Bold)
-                        }
-                    }
-                }
-            }
             if(loveTrainingShowsCompanionPanels(selectedMode) && showCompanionPanels) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Theme2Art(
