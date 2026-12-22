@@ -232,6 +232,13 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("편안하게 듣고 있어요",loveTrainingPartnerMoodCaption("unknown"))
     }
 
+    @Test fun nbtiPracticeOpensTypeSelectionByDefault() {
+        assertEquals(true,loveTrainingCompanionPanelInitiallyExpanded("talk"))
+        assertEquals(false,loveTrainingCompanionPanelInitiallyExpanded("chat"))
+        assertEquals(false,loveTrainingCompanionPanelInitiallyExpanded("story"))
+        assertEquals(false,loveTrainingCompanionPanelInitiallyExpanded("growth"))
+    }
+
     @Test fun growthRoomHidesRomanceCompanionAndDatePanels() {
         assertEquals(true,loveTrainingShowsCompanionPanels("talk"))
         assertEquals(true,loveTrainingShowsCompanionPanels("chat"))
