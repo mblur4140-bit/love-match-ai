@@ -2,7 +2,7 @@
 alter table private.point_shop_purchases
   add column if not exists consumed_at timestamptz;
 
-drop index if exists private.point_shop_purchases_user_id_product_key_key;
+alter table private.point_shop_purchases drop constraint if exists point_shop_purchases_user_id_product_key_key;
 create unique index if not exists point_shop_purchases_unique_non_consumable
   on private.point_shop_purchases(user_id, product_key)
   where product_key <> 'core_dna_reset';
