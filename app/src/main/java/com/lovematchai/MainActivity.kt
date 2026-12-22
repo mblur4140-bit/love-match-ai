@@ -1048,7 +1048,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onBack = { selectedTab = 0 }
                             )
                             11 -> ReportInventoryScreen(
-                                Modifier.fillMaxSize(), connection,
+                                Modifier.fillMaxSize(), connection, section = 11,
                                 onOpenCore = { playGameSound(); selectedTab = 1 },
                                 onOpenRelationship = { relationship, level ->
                                     playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; selectedTab = 2
@@ -1084,7 +1084,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 coreReport = latestLoveReport
                             )
                             Theme2Routes.TITLES, Theme2Routes.APPEARANCE -> ReportInventoryScreen(
-                                Modifier.fillMaxSize(), connection,
+                                Modifier.fillMaxSize(), connection, section = selectedTab,
                                 onOpenCore = { openTheme2(1) },
                                 onOpenRelationship = { relationship, level ->
                                     theme2PairMode = false
@@ -4210,7 +4210,8 @@ private fun ReportInventoryScreen(
     modifier: Modifier = Modifier,
     connection: SupabaseConnection,
     onOpenCore: () -> Unit,
-    onOpenRelationship: (RelationshipContext, Int) -> Unit
+    onOpenRelationship: (RelationshipContext, Int) -> Unit,
+    section: Int = 11
 ) {
     val context = LocalContext.current
     val titleScope = rememberCoroutineScope()
@@ -4299,6 +4300,7 @@ private fun ReportInventoryScreen(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
+        if (section == 11) {
         Card(
             shape = RoundedCornerShape(23.dp),
             border = BorderStroke(1.dp, Color(0xFFB99B70)),
@@ -4424,6 +4426,8 @@ private fun ReportInventoryScreen(
                 }
             }
         }
+        }
+        if (section == Theme2Routes.TITLES) {
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFD6B77F)),
@@ -4534,6 +4538,8 @@ private fun ReportInventoryScreen(
                 }
             }
         }
+        }
+        if (section == Theme2Routes.APPEARANCE) {
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFD6B77F)),
@@ -4565,6 +4571,7 @@ private fun ReportInventoryScreen(
                     }
                 }
             }
+        }
         }
         if (pendingAppearance != null) {
             AlertDialog(
