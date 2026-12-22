@@ -64,6 +64,11 @@ class ThemeLayoutIsolationTest {
         assertEquals("moon", ThemeLayoutRegistry.homeRendererId("moon"))
         assertEquals("atelier", ThemeLayoutRegistry.homeRendererId("atelier"))
         assertEquals("afterglow", ThemeLayoutRegistry.homeRendererId("afterglow"))
+        val dedicatedIds = listOf(
+            "theme1", "pixel", "starlight", "celestial", "forest",
+            "garden", "moon", "atelier", "afterglow"
+        ).map(ThemeLayoutRegistry::homeRendererId)
+        assertEquals(9, dedicatedIds.toSet().size)
         assertEquals("world", ThemeLayoutRegistry.homeRendererId("unknown-theme"))
     }
 
