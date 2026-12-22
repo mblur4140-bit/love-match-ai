@@ -15,12 +15,12 @@ internal object Theme2Design {
     val cream = Color(0xFFFFF3DB)
     val gold = Color(0xFFF8D36F)
     val palette = WorldPalette(
-        primary = Color(0xFF6754B5), primaryDark = Color(0xFF322D70),
-        primarySoft = Color(0xFFE8DFFF), secondary = Color(0xFFE8B855),
-        secondaryInk = Color(0xFF62411C), background = Color(0xFFFFF5E9),
-        surface = Color(0xFFFFFBF3), surfaceSoft = Color(0xFFF5E7F5),
+        primary = Color(0xFF315FB2), primaryDark = Color(0xFF183A83),
+        primarySoft = Color(0xFFDCE9FF), secondary = Color(0xFFFFD36C),
+        secondaryInk = Color(0xFF62411C), background = Color(0xFF18285F),
+        surface = Color(0xFFFFFBF3), surfaceSoft = Color(0xFFFFE8E7),
         ink = Color(0xFF30284F), muted = Color(0xFF635A76),
-        outline = Color(0xFFE5C593)
+        outline = Color(0xFFEBCB83)
     )
 }
 
