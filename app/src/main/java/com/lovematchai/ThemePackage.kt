@@ -1,0 +1,122 @@
+package com.lovematchai
+
+/**
+ * Theme-owned presentation package.
+ *
+ * This contract deliberately contains presentation resources only. It cannot
+ * replace feature routes, question/analysis engines, user data, permissions,
+ * or business callbacks. A package may radically change how a screen looks
+ * while the host continues to own what that screen does.
+ */
+internal data class ThemePackageDefinition(
+    val id: String,
+    val version: Int,
+    val displayName: String,
+    val description: String = "",
+    val tokens: ThemePackageTokens = ThemePackageTokens(),
+    val assets: Map<String, ThemeAssetReference> = emptyMap(),
+    val layouts: Map<String, ThemeLayoutReference> = emptyMap(),
+    val components: Map<String, ThemeComponentReference> = emptyMap(),
+    val motion: Map<String, ThemeMotionReference> = emptyMap(),
+    val audio: Map<String, ThemeAudioReference> = emptyMap(),
+    val scenes: Map<String, ThemeSceneReference> = emptyMap()
+) {
+    init {
+        require(id.matches(Regex("[a-z0-9][a-z0-9_-]{1,63}"))) { "Invalid theme package id" }
+        require(version > 0) { "Theme package version must be positive" }
+        require(displayName.isNotBlank() && displayName.length <= 60) { "Invalid theme display name" }
+        require(description.length <= 500) { "Theme description is too long" }
+        assets.forEach { (key, asset) ->
+            require(key.isNotBlank()) { "Asset key must not be blank" }
+            require(asset.path.startsWith("themes/$id/")) { "Theme assets must stay inside their own package" }
+        }
+        layouts.forEach { (key, layout) ->
+            require(key.isNotBlank() && layout.screenKey.isNotBlank()) { "Invalid theme layout entry" }
+        }
+        components.forEach { (key, component) ->
+            require(key.isNotBlank() && component.assetKey.isNotBlank()) { "Invalid theme component entry" }
+        }
+        motion.forEach { (key, value) ->
+            require(key.isNotBlank() && value.durationMillis in 0..120_000) { "Invalid theme motion entry" }
+        }
+        audio.forEach { (key, value) ->
+            require(key.isNotBlank() && value.assetKey.isNotBlank()) { "Invalid theme audio entry" }
+        }
+        scenes.forEach { (key, value) ->
+            require(key.isNotBlank() && value.layoutKey.isNotBlank()) { "Invalid theme scene entry" }
+        }
+    }
+}
+
+internal data class ThemePackageTokens(
+    val palette: Map<String, String> = emptyMap(),
+    val typography: Map<String, String> = emptyMap(),
+    val spacing: Map<String, Float> = emptyMap(),
+    val shapes: Map<String, Float> = emptyMap(),
+    val effects: Map<String, String> = emptyMap()
+)
+
+internal data class ThemeAssetReference(
+    val path: String,
+    val contentType: String,
+    val checksumSha256: String? = null
+)
+
+internal data class ThemeLayoutReference(
+    val screenKey: String,
+    val assetKey: String? = null,
+    val componentKeys: List<String> = emptyList()
+)
+
+internal data class ThemeComponentReference(
+    val assetKey: String,
+    val variant: String = "default"
+)
+
+internal data class ThemeMotionReference(
+    val durationMillis: Int,
+    val curve: String = "standard",
+    val loop: Boolean = false
+)
+
+internal data class ThemeAudioReference(
+    val assetKey: String,
+    val loop: Boolean = false,
+    val volume: Float = 1f
+) {
+    init { require(volume in 0f..1f) { "Audio volume must be between 0 and 1" } }
+}
+
+internal data class ThemeSceneReference(
+    val layoutKey: String,
+    val backgroundAssetKey: String? = null,
+    val foregroundAssetKeys: List<String> = emptyList(),
+    val effectKeys: List<String> = emptyList(),
+    val motionKeys: List<String> = emptyList(),
+    val audioKeys: List<String> = emptyList()
+)
+
+/**
+ * Copy-on-write registry. Replacing or removing one package creates a new
+ * snapshot and preserves the exact package instances owned by every other id.
+ */
+internal class ThemePackageRegistry private constructor(
+    private val packages: Map<String, ThemePackageDefinition>
+) {
+    fun withPackage(definition: ThemePackageDefinition): ThemePackageRegistry =
+        ThemePackageRegistry(packages + (definition.id to definition))
+
+    fun withoutPackage(themeId: String): ThemePackageRegistry =
+        ThemePackageRegistry(packages - themeId)
+
+    fun packageFor(themeId: String): ThemePackageDefinition? = packages[themeId]
+
+    fun resolve(themeId: String, fallbackThemeId: String): ThemePackageDefinition? =
+        packages[themeId] ?: packages[fallbackThemeId]
+
+    fun contains(themeId: String): Boolean = packages.containsKey(themeId)
+
+    companion object {
+        val Empty = ThemePackageRegistry(emptyMap())
+    }
+}
