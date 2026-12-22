@@ -42,6 +42,26 @@ private val defaultThemeTokens = """
     "motion": "minimal",
     "navigation": "focused",
     "shell": "editorial"
+  },
+  "typography": {
+    "display": 34,
+    "headline": 27,
+    "title": 19,
+    "body": 15,
+    "supporting": 13,
+    "label": 11
+  },
+  "spacing": {
+    "unit": 4,
+    "screen": 20,
+    "section": 24,
+    "card": 18
+  },
+  "corners": {
+    "control": 12,
+    "card": 20,
+    "feature": 26,
+    "hero": 30
   }
 }
 """.trimIndent()
