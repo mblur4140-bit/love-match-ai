@@ -1849,42 +1849,80 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
     val sparkleRotation by pulse.animateFloat(initialValue = 0f, targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Restart), label = "portal_sparkle_rotation")
     val gardenTheme = WorldThemeState.selectedId == "garden"
+    val medallionSize = if (gardenTheme) { if (special) 100.dp else if (compact) 88.dp else 96.dp }
+        else { if (special) 90.dp else if (compact) 78.dp else 84.dp }
     Column(
-        modifier.widthIn(min=if(compact) 112.dp else 122.dp,max=if(compact) 132.dp else 146.dp).clickable(onClick=onClick),
-        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(if(gardenTheme) 4.dp else 5.dp)
+        modifier.widthIn(min = if (compact) 112.dp else 122.dp, max = if (compact) 136.dp else 150.dp)
+            .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (gardenTheme) 3.dp else 5.dp)
     ) {
-        // Theme 2: enlarge the character medallion while keeping its menu label balanced.
-        Box(Modifier.size(
-            if(gardenTheme) { if(special) 96.dp else if(compact) 85.dp else 92.dp }
-            else { if(special) 86.dp else if(compact) 76.dp else 82.dp }
-        ),contentAlignment=Alignment.Center) {
-            Box(Modifier.fillMaxSize(.98f)
-                .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.52f),tint.copy(alpha=.13f),Color.Transparent)),androidx.compose.foundation.shape.CircleShape)
-                .border(1.5.dp,tint.copy(alpha=aura),androidx.compose.foundation.shape.CircleShape))
-            Box(Modifier.size(
-                if(gardenTheme) { if(special) 74.dp else 65.dp }
-                else { if(special) 66.dp else 58.dp }
+        // Shared character medallion: the glow follows the selected portal tint.
+        Box(Modifier.size(medallionSize), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.fillMaxSize()
+                    .background(
+                        Brush.radialGradient(listOf(tint.copy(alpha = aura * .48f), tint.copy(alpha = .12f), Color.Transparent)),
+                        androidx.compose.foundation.shape.CircleShape
+                    )
+                    .border(1.5.dp, tint.copy(alpha = aura), androidx.compose.foundation.shape.CircleShape)
             )
-                .background(Brush.verticalGradient(listOf(Color(0xFF526D65),Color(0xFF263E3C))),RoundedCornerShape(24.dp))
-                .border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
-                Text(symbol,fontSize=if(gardenTheme) { if(special) 42.sp else 36.sp } else { if(special) 38.sp else 32.sp }) 
+            Box(
+                Modifier.size(if (gardenTheme) 70.dp else 62.dp)
+                    .background(
+                        Brush.verticalGradient(listOf(Color(0xFFFFF5E8), tint.copy(alpha = .38f), Color(0xFF3D3854))),
+                        androidx.compose.foundation.shape.CircleShape
+                    )
+                    .border(2.dp, Color(0xFFFFD88A), androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(symbol, fontSize = if (gardenTheme) 39.sp else 34.sp)
             }
-            Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp).graphicsLayer { rotationZ = sparkleRotation },
-                color=Color(0xFFFFF0C0).copy(alpha = aura),fontSize=15.sp)
-            Text("✧",Modifier.align(Alignment.BottomStart).offset(x=8.dp,y=(-4).dp).graphicsLayer { rotationZ = -sparkleRotation * .7f },
-                color=tint.copy(alpha = aura),fontSize=17.sp)
+            Text("✦", Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 4.dp)
+                .graphicsLayer { rotationZ = sparkleRotation },
+                color = Color(0xFFFFF0C0).copy(alpha = aura), fontSize = 15.sp)
+            Text("✧", Modifier.align(Alignment.BottomStart).offset(x = 7.dp, y = (-4).dp)
+                .graphicsLayer { rotationZ = -sparkleRotation * .7f },
+                color = tint.copy(alpha = aura), fontSize = 17.sp)
         }
-        Surface(color=if(special) Color(0xE85A3A56) else Color(0xE83D5545),
-            shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
-            Column(Modifier.fillMaxWidth().padding(
-                horizontal=if(gardenTheme) 7.dp else 8.dp,
-                vertical=if(gardenTheme) 6.dp else 7.dp
-            ),
-                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(if(gardenTheme) 2.dp else 3.dp)) {
-                Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
-                Text(subtitle,color=Color(0xFFF0F0D9),fontSize=if(compact) 9.sp else 10.sp,lineHeight=12.sp,textAlign=TextAlign.Center,maxLines=2)
-                Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
+
+        // One reusable oval jewel frame. Only its glass fill uses the portal tint;
+        // the gold rim and highlights remain consistent across every menu.
+        Box(Modifier.fillMaxWidth()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                color = Color.Transparent,
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(2.dp, Color(0xFFFFD47E)),
+                shadowElevation = 10.dp
+            ) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    tint.copy(alpha = .96f),
+                                    tint.copy(alpha = .82f),
+                                    Color(0xFF30264D).copy(alpha = .94f)
+                                )
+                            )
+                        )
+                        .border(1.dp, Color(0xFFFFF0C4).copy(alpha = .72f), RoundedCornerShape(22.dp))
+                        .padding(horizontal = 8.dp, vertical = if (gardenTheme) 7.dp else 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(title, color = Color(0xFFFFF8E8), fontSize = if (compact) 10.sp else 11.sp,
+                        fontWeight = FontWeight.Black, maxLines = 1)
+                    Text(subtitle, color = Color(0xFFFFE9D7), fontSize = if (compact) 9.sp else 10.sp,
+                        lineHeight = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
+                    Text("입장하기  ›", color = Color(0xFFFFE09A), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                }
             }
+            Text("✧", Modifier.align(Alignment.TopStart).offset(x = 2.dp, y = (-5).dp),
+                color = Color(0xFFFFE5A1), fontSize = 14.sp)
+            Text("✦", Modifier.align(Alignment.TopEnd).offset(x = (-2).dp, y = (-5).dp),
+                color = Color(0xFFFFE5A1), fontSize = 13.sp)
         }
     }
 }
