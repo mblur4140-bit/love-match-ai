@@ -55,6 +55,10 @@ internal object CloudAdminApi {
     suspend fun myAdminRole(c: SupabaseConnection): String =
         rpc(c, "get_my_admin_role").trim().trim('"')
             .takeUnless { it.equals("null", ignoreCase = true) }.orEmpty()
+    suspend fun listThemes(c: SupabaseConnection): JSONArray = JSONArray(rpc(c, "admin_list_themes"))
+    suspend fun activeWorldTheme(c: SupabaseConnection): JSONObject = JSONObject(rpc(c, "get_active_theme"))
+    suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String =
+        rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"')
     suspend fun pointPolicy(c: SupabaseConnection) = JSONObject(rpc(c, "admin_get_point_policy"))
     suspend fun updatePointPolicy(c: SupabaseConnection, adPoints: Int, adLimit: Int, attendancePoints: Int) {
         rpc(c, "admin_update_point_policy", JSONObject().put("p_ad_points", adPoints)
@@ -216,6 +220,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
     var authProviderRows by remember { mutableStateOf<List<AuthProviderRow>>(emptyList()) }
+    var themeRows by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var activeThemeId by remember { mutableStateOf(WorldThemeState.DEFAULT_THEME_ID) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
@@ -244,6 +250,14 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         CloudAdminApi.updateCountrySettings(connection, updated)
         loadCountryRows()
         message = "${updated.name} 국가 운영 설정을 저장했습니다."
+    }
+
+    suspend fun loadThemeRows() {
+        val rows = CloudAdminApi.listThemes(connection)
+        themeRows = (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }
+        activeThemeId = CloudAdminApi.activeWorldTheme(connection).optString("id", WorldThemeState.DEFAULT_THEME_ID)
+            .ifBlank { WorldThemeState.DEFAULT_THEME_ID }
+        WorldThemeState.applyServerTheme(activeThemeId)
     }
 
     suspend fun loadAuthProviderRows() {
@@ -294,6 +308,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
                 if (page == "유료서비스") loadMonetizationRows()
                 if (page == "국가 관리") loadCountryRows()
+                if (page == "테마 관리") loadThemeRows()
                 if (page == "서비스 설정") {
                     romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                     AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
@@ -320,6 +335,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 attendancePoints = policy.optString("attendance_points", "10")
                 loadMonetizationRows()
                 loadCountryRows()
+                loadThemeRows()
                 val adConfig = AdRuntimeConfigApi.refresh(connection)
                 adGlobalEnabled = adConfig.globalEnabled
                 adTestMode = adConfig.testMode
@@ -360,11 +376,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정", "국가 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정", "국가 관리", "테마 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
-                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리") { selectedSupportTicket = null; refresh() }
+                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "테마 관리") { selectedSupportTicket = null; refresh() }
                     }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
@@ -630,6 +646,73 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             finally { busy = false }
                         }
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("국가 설정 새로고침") }
+                }
+            }
+            "테마 관리" -> {
+                item {
+                    Text("전체 사용자 테마", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("여기서 활성 테마를 변경하면 서버에 전역 저장되며, 모든 회원의 앱이 다음 동기화 때 같은 테마로 전환됩니다. 회원 개인 설정으로는 변경되지 않습니다.",
+                        color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                }
+                if (themeRows.isEmpty()) item {
+                    Text("게시된 테마가 없습니다. 테마 카탈로그를 확인해 주세요.", color = Ink.copy(alpha = .65f))
+                }
+                themeRows.forEach { theme ->
+                    item {
+                        val themeId = theme.optString("id")
+                        val isActive = themeId == activeThemeId
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            shape = RoundedCornerShape(18.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, if (isActive) MaterialTheme.colorScheme.primary else LoveUi.Outline)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(theme.optString("display_name", themeId), color = Ink, fontWeight = FontWeight.Bold)
+                                        Text(themeId, color = Ink.copy(alpha = .55f), style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    if (isActive) {
+                                        Surface(color = LoveUi.SuccessSoft, shape = RoundedCornerShape(50.dp)) {
+                                            Text("전체 적용 중", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                                color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                                Text(theme.optString("description"), color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall)
+                                Text("상태: ${theme.optString("lifecycle_status")} · 리소스: ${theme.optInt("asset_count")}개",
+                                    color = Ink.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall)
+                                Button(
+                                    onClick = {
+                                        scope.launch {
+                                            busy = true
+                                            try {
+                                                CloudAdminApi.updateWorldTheme(connection, themeId)
+                                                activeThemeId = themeId
+                                                WorldThemeState.applyServerTheme(themeId)
+                                                loadThemeRows()
+                                                message = "${theme.optString("display_name", themeId)} 테마를 전체 사용자에게 적용했습니다."
+                                            } catch (e: Exception) {
+                                                message = e.message ?: "전체 테마 변경에 실패했습니다."
+                                            } finally { busy = false }
+                                        }
+                                    },
+                                    enabled = !busy && !isActive && theme.optString("lifecycle_status") == "published",
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(if (isActive) "현재 전체 적용 중" else "이 테마를 전체 사용자에게 적용") }
+                            }
+                        }
+                    }
+                }
+                item {
+                    OutlinedButton(onClick = {
+                        scope.launch {
+                            busy = true
+                            try { loadThemeRows(); message = "전역 테마 설정을 새로 불러왔습니다." }
+                            catch (e: Exception) { message = e.message ?: "테마 설정 조회 실패" }
+                            finally { busy = false }
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("테마 목록 새로고침") }
                 }
             }
             "서비스 설정" -> {
