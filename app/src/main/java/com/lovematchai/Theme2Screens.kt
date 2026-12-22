@@ -71,17 +71,18 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 
 @Composable
 internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Box(modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(22.dp))) {
-        Image(painterResource(R.drawable.theme2_nav_bar), null,
-            modifier = Modifier.matchParentSize(), contentScale = ContentScale.FillBounds,
-            alpha = if (enabled) 1f else .55f)
-        Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-            shape = RoundedCornerShape(22.dp),
+    Box(modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp))
+        .background(Brush.verticalGradient(listOf(Color(0xFFFFF4B9), Color(0xFFFFC64D), Color(0xFFE99428))))
+        .border(2.dp, Color(0xFFFFE9A0), RoundedCornerShape(28.dp))) {
+        Box(Modifier.fillMaxWidth().height(18.dp).align(Alignment.TopCenter)
+            .background(Brush.verticalGradient(listOf(Color(0x99FFFFFF), Color.Transparent))))
+        Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent,
-                contentColor = Color(0xFF603B29), disabledContainerColor = Color.Transparent,
+                contentColor = Color(0xFF63351E), disabledContainerColor = Color.Transparent,
                 disabledContentColor = Color(0xFF83735E)),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)) {
-            Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
+            Text("✦  $text  ✦", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
         }
     }
 }
