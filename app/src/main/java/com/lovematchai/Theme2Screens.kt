@@ -188,36 +188,18 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
 
 @Composable
 internal fun Theme2HomeScreen(onStart: () -> Unit) {
-    // Artwork is rendered by the shell. Real controls remain accessible above it.
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
+    // The full-bleed home illustration already contains the heroine, cat,
+    // castle and starry sky. Keep that original scene unobstructed.
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(4.dp))
-        // Reuse the existing couple artwork as a storybook-style circular brand emblem.
-        // No new image asset is generated; only the existing illustration is reframed.
-        Box(
-            Modifier.size(154.dp).clip(CircleShape)
-                .background(Color(0xE6211B50))
-                .border(2.dp, titleGold, CircleShape)
-                .padding(5.dp)
-                .border(1.dp, Color(0x99FFF3DA), CircleShape)
-                .padding(3.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.theme2_scene_couple),
-                contentDescription = "LOVE MATCH AI 일러스트 로고",
-                modifier = Modifier.fillMaxSize().clip(CircleShape),
-                contentScale = ContentScale.Crop
-            )
-        }
+        Spacer(Modifier.height(26.dp))
         Text("LOVE MATCH AI", color = Color(0xFFFFF3DA), fontFamily = FontFamily.Serif,
-            fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold,
+            fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center, maxLines = 1,
-            style = TextStyle(shadow = Shadow(Color(0xFF7956B5), Offset(1f, 2f), 12f)),
-            modifier = Modifier.padding(top = 9.dp))
-        Text("당신의 마음이\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
+            style = TextStyle(shadow = Shadow(Color(0xFF7956B5), Offset(1f, 2f), 14f)))
+        Text("당신의 마음이\\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
-            style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 5.dp))
+            style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 7.dp))
         Spacer(Modifier.weight(1f))
         Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f))
         Spacer(Modifier.height(14.dp))
@@ -233,7 +215,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         DiscoveryTile("사랑 속의 나", "LOVE DNA", R.drawable.theme2_love, Color(0xFFB94D91)) { onRelation(RelationshipContext.ROMANTIC) },
         DiscoveryTile("우정 속의 나", "FRIEND DNA", R.drawable.theme2_friend, Color(0xFF2479A4)) { onRelation(RelationshipContext.FRIENDSHIP) },
         DiscoveryTile("일하는 나", "WORK DNA", R.drawable.theme2_work, Color(0xFF4B68B3)) { onRelation(RelationshipContext.WORKPLACE) },
-        DiscoveryTile("가족 속의 나", "FAMILY DNA", R.drawable.theme2_family, Color(0xFFA67530)) { onRelation(RelationshipContext.FAMILY) },
+        DiscoveryTile("가족 속의 나", "FAMILY NB", R.drawable.theme2_family, Color(0xFFA67530)) { onRelation(RelationshipContext.FAMILY) },
         DiscoveryTile("마음 깊은 곳", "심층분석", R.drawable.theme2_inner, Color(0xFF8660AC), onInner)
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -242,35 +224,33 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         horizontalAlignment = Alignment.CenterHorizontally) {
         Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
         tiles.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp),
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.Top) {
                 row.forEach { tile ->
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
+                        Modifier.weight(1f).clip(RoundedCornerShape(26.dp))
                             .background(Brush.verticalGradient(listOf(
-                                tile.color.copy(alpha = .13f), Color(0xFFFFFCF5), Color(0xFFFFF0D8)
+                                Color(0xFFF5E8FF), Color(0xFFFFF9EC), Color(0xFFFFE9B9)
                             )))
-                            .border(1.dp, tile.color.copy(alpha = .48f), RoundedCornerShape(24.dp))
+                            .border(1.5.dp, tile.color.copy(alpha = .72f), RoundedCornerShape(26.dp))
                             .clickable(role = Role.Button, onClick = tile.action)
-                            .padding(7.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(horizontal = 7.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(18.dp))) {
+                        Box(
+                            Modifier.size(112.dp).clip(CircleShape)
+                                .background(Color(0xFF30245E), CircleShape)
+                                .border(2.dp, Theme2Design.gold, CircleShape)
+                                .padding(3.dp)
+                        ) {
                             Image(painter = painterResource(tile.artwork), contentDescription = tile.title,
-                                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-                                listOf(Color.Transparent, tile.color.copy(alpha = .82f))
-                            )))
-                            Text("✧  DISCOVER YOURSELF", Modifier.align(Alignment.TopStart).padding(8.dp),
-                                color = Color.White.copy(alpha = .94f), fontSize = 7.sp,
-                                fontWeight = FontWeight.Black)
-                            Text(tile.title, Modifier.align(Alignment.BottomStart).padding(9.dp),
-                                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold,
-                                maxLines = 2, lineHeight = 17.sp)
+                                modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
                         }
-                        Text(tile.subtitle, Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 1.dp),
-                            color = tile.color, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
-                            textAlign = TextAlign.Center, maxLines = 1)
+                        Text(tile.title, color = tile.color, fontSize = 14.sp,
+                            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1)
+                        Text(tile.subtitle, color = Color(0xFF51446F), fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -278,7 +258,6 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         }
     }
 }
-
 @Composable
 internal fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp),
