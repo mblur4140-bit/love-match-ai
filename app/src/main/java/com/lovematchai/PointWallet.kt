@@ -413,31 +413,6 @@ internal object PointsShopSettingsApi {
 
 @Composable
 internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit = {}) {
-    Column(
-        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF171B39), Color(0xFF30244E), Color(0xFF171B39))))
-            .verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("‹ 돌아가기", color = Color(0xFFFFD889)) }
-            Spacer(Modifier.weight(1f))
-            Text("◈ LOVE POINT SHOP", color = Color(0xFFFFD889), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-        }
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF33264F)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD889))
-        ) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("마음을 모아 특별한 순간을 열어보세요", color = Color(0xFFFFE7B5), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("포인트 지갑과 적립 가능한 혜택을 한곳에서 확인할 수 있어요.", color = Color(0xFFE7DDF3), fontSize = 13.sp)
-                Text("✦  포인트는 선택형 광고 시청 및 서비스 활동으로 적립됩니다.", color = Color(0xFFFFD889), fontSize = 12.sp)
-            }
-        }
-        PointWalletCard(connection)
-    }
-}@Composable
-internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit = {}) {
     val scope=rememberCoroutineScope()
     var products by remember { mutableStateOf<List<PointShopProduct>>(emptyList()) }
     var wallet by remember { mutableStateOf<PointWallet?>(null) }
