@@ -155,6 +155,50 @@ internal object CloudAdminApi {
             .put("p_description", description)
             .put("p_design_tokens", tokens)
             .put("p_publish", publish)).trim().trim('"')
+    suspend fun uploadThemeAsset(c: SupabaseConnection, themeId: String, role: String, contentType: String, bytes: ByteArray): String = withContext(Dispatchers.IO) {
+        require(bytes.isNotEmpty() && bytes.size <= 15 * 1024 * 1024) { "이미지는 15MB 이하만 업로드할 수 있습니다." }
+        val request = (URL(c.baseUrl.trimEnd('/') + "/functions/v1/theme-admin").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; connectTimeout = 15000; readTimeout = 30000
+            setRequestProperty("apikey", c.anonKey)
+            setRequestProperty("Authorization", "Bearer ${c.accessToken}")
+            setRequestProperty("Content-Type", "application/json")
+            doOutput = true
+        }
+        val uploadInfo = try {
+            request.outputStream.use {
+                it.write(JSONObject().put("action", "create_upload_url").put("theme_id", themeId)
+                    .put("asset_role", role).put("content_type", contentType).toString().toByteArray(Charsets.UTF_8))
+            }
+            val code = request.responseCode
+            val stream = if (code in 200..299) request.inputStream else request.errorStream
+            val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IllegalStateException("업로드 권한 확인 실패 ($code): " + response.take(220))
+            JSONObject(response)
+        } finally { request.disconnect() }
+
+        val path = uploadInfo.getString("path")
+        val put = (URL(uploadInfo.getString("signed_url")).openConnection() as HttpURLConnection).apply {
+            requestMethod = "PUT"; connectTimeout = 20000; readTimeout = 60000
+            setRequestProperty("apikey", c.anonKey)
+            setRequestProperty("Authorization", "Bearer ${c.accessToken}")
+            setRequestProperty("Content-Type", contentType)
+            setRequestProperty("x-upsert", "true")
+            doOutput = true
+        }
+        try {
+            put.outputStream.use { it.write(bytes) }
+            val code = put.responseCode
+            val stream = if (code in 200..299) put.inputStream else put.errorStream
+            val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IllegalStateException("이미지 업로드 실패 ($code): " + response.take(220))
+        } finally { put.disconnect() }
+
+        rpc(c, "admin_register_theme_asset", JSONObject()
+            .put("p_theme_id", themeId).put("p_storage_path", path).put("p_asset_role", role)
+            .put("p_content_type", contentType).put("p_byte_size", bytes.size))
+        path
+    }
+
     suspend fun deleteTheme(c: SupabaseConnection, themeId: String): JSONObject = withContext(Dispatchers.IO) {
         val http = (URL(c.baseUrl.trimEnd('/') + "/functions/v1/theme-admin").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
