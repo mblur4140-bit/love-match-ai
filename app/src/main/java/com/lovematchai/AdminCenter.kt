@@ -769,6 +769,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 item {
                     val options = listOf(
+                        WorldThemeOption("theme1", "테마 1 · 기본 세계관", "기본 숲 테마 슬롯", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
+                        WorldThemeOption("theme2", "테마 2 · 별빛 왕국", "복구된 테마2 화면과 원본 일러스트", listOf(Color(0xFF18285F), Color(0xFF6754B5), Color(0xFFF8D36F))),
+                        WorldThemeOption("theme3", "테마 3 · 복사 슬롯", "테마2 등 다른 테마 디자인을 복사해 사용하는 슬롯", listOf(Color(0xFF18285F), Color(0xFF6754B5), Color(0xFFF8D36F))),
                         WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
                         WorldThemeOption("garden", "꽃잎의 인연 정원", "바람에 흔들리는 들꽃 · 햇살 가득한 정원 · 따뜻한 봄빛", listOf(Color(0xFFB47F79), Color(0xFFE8C9A7), Color(0xFFF3E5D2))),
                         WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9))),
