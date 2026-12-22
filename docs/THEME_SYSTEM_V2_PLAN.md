@@ -6,13 +6,16 @@ Replace the current fixed, code-defined theme selector with a server-managed the
 
 ## Current implementation findings
 
-- The Android client now loads a catalog-driven theme and keeps one immutable runtime snapshot in `WorldThemeState`.
-- Theme 1's spacing, typography, corners, and palette are being migrated to the same design-token package used by all themes.
-- `MainActivity` no longer maintains a competing local theme ID; the active theme is resolved through the shared theme state.
-- The admin console supports server-backed theme creation, editing, publishing, asset upload, and deletion.
-- Supabase stores one global `world_theme_id` in `private.app_runtime_settings`; a database CHECK constraint enumerates the nine IDs.
-- The only existing Storage bucket is `profile-photos`. Current world/theme illustrations are bundled in the Android APK under drawable resources, not stored in Supabase Storage. Therefore deleting a current theme cannot physically delete those already-bundled APK assets from the server: they are not server objects.
-
+- Android now has an immutable `ThemeVisualRegistry` that stores a theme's palette, design tokens, shape style, navigation style, and shell policy as one definition.
+- The app's local built-in default is `theme1`. `LoveMatchTheme(themeId)` resolves the requested ID to its own visual definition; unknown or removed IDs fall back to Theme 1.
+- Theme 1 has its own signature palette and its own typography, spacing, and corner-token instance. The legacy forest definition remains a separate compatibility entry.
+- `MainActivity` uses the Theme 1 editorial-shell branch, Theme 1 brand label, and a theme-aware backdrop boundary. Theme 1 uses the bundled `world_theme1_game_background.jpg`; the non-Theme-1 fallback uses a separate legacy canvas.
+- `ThemeLayoutRegistry` remains a separate immutable registry for top bar, bottom navigation, and backdrop renderers. Theme-specific custom renderers are not yet registered; existing fallback slots continue to render the current shell.
+- Theme 1 presentation is only partially migrated. Several existing destinations have Theme 1 branches, but not every feature destination has received its final visual treatment. The current branch does not contain a separate `Theme1Screens.kt`; some Theme 1 presentation branches remain inline in `MainActivity.kt`.
+- The Supabase catalog still contains nine published themes. The live project has been switched to `theme1` as both the active theme and the protected fallback. The other eight catalog entries remain present and have not been deleted.
+- The `theme-assets` bucket currently has no objects and all catalog asset counts are zero. Theme 1's current background is bundled in the Android APK, so server-side theme deletion does not remove that bundled resource.
+- Server deletion is scoped to `themes/{themeId}/` and blocks deletion of the active or fallback theme. Theme 1 is now protected by both checks; no deletion operation has been run.
+- The Android client currently defaults locally to Theme 1; it does not yet fetch and apply the server-selected theme package dynamically at runtime.
 
 ## Theme isolation contract (implemented baseline)
 
