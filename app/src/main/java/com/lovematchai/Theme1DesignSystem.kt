@@ -47,30 +47,33 @@ internal object Theme1Palette {
 }
 
 internal object Theme1Spacing {
-    val xxs = 4.dp
-    val xs = 8.dp
-    val sm = 12.dp
-    val md = 16.dp
-    val lg = 24.dp
-    val xl = 32.dp
-    val xxl = 40.dp
+    private val s get() = WorldThemeState.definition.spacing
+    val xxs get() = (s.unit).dp
+    val xs get() = (s.unit * 2).dp
+    val sm get() = (s.unit * 3).dp
+    val md get() = (s.unit * 4).dp
+    val lg get() = s.section.dp
+    val xl get() = (s.section + s.unit * 2).dp
+    val xxl get() = (s.section + s.unit * 4).dp
 }
 
 internal object Theme1Corners {
-    val control = 12.dp
-    val card = 20.dp
-    val feature = 26.dp
-    val hero = 30.dp
+    private val c get() = WorldThemeState.definition.corners
+    val control get() = c.control.dp
+    val card get() = c.card.dp
+    val feature get() = c.feature.dp
+    val hero get() = c.hero.dp
     val pill = 100.dp
 }
 
 internal object Theme1TypeScale {
-    val display = 34.sp
-    val headline = 27.sp
-    val title = 19.sp
-    val body = 15.sp
-    val supporting = 13.sp
-    val label = 11.sp
+    private val t get() = WorldThemeState.definition.typography
+    val display get() = t.display.sp
+    val headline get() = t.headline.sp
+    val title get() = t.title.sp
+    val body get() = t.body.sp
+    val supporting get() = t.supporting.sp
+    val label get() = t.label.sp
 }
 
 /**
