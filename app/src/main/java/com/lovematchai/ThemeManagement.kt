@@ -40,7 +40,8 @@ private val defaultThemeTokens = """
     "style": "editorial",
     "shape": "soft",
     "motion": "minimal",
-    "navigation": "classic"
+    "navigation": "focused",
+    "shell": "editorial"
   }
 }
 """.trimIndent()
@@ -123,7 +124,7 @@ internal fun ThemeManagementScreen(
             color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = {
-                editingId = null; displayName = ""; description = ""
+                editingId = null; selectedId = ""; displayName = ""; description = ""
                 tokenJson = defaultThemeTokens; publish = false
             }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("새 테마 만들기") }
             OutlinedButton(onClick = {
