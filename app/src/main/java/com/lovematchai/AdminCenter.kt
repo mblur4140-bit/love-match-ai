@@ -1293,7 +1293,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     val noticeArt = when(notice.optString("category")) {
                         "update" -> R.drawable.theme2_scene_growth
                         "event" -> R.drawable.theme2_scene_couple
-                        "maintenance" -> R.drawable.theme2_scene_inner
+                        "maintenance" -> R.drawable.theme2_inner
                         else -> R.drawable.theme2_scene_chat
                     }
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F6FF)), shape = RoundedCornerShape(20.dp)) {
