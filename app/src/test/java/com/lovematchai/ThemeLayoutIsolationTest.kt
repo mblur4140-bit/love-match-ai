@@ -7,14 +7,69 @@ import org.junit.Test
 
 class SharedDesignSystemTest {
     @Test
-    fun applicationUsesOneStableBuiltInDesign() {
-        assertEquals("forest", WorldThemeState.selectedId)
-        assertEquals("world", WorldThemeState.layoutId)
-        assertEquals("standard", WorldThemeState.navigationStyle)
-        assertFalse(WorldThemeState.isEditorialShell)
+    fun applicationUsesThemeOneAsTheRetainedBuiltInDesign() {
+        assertEquals("theme1", WorldThemeState.selectedId)
+        assertEquals("theme1", WorldThemeState.layoutId)
+        assertEquals("focused", WorldThemeState.navigationStyle)
+        org.junit.Assert.assertTrue(WorldThemeState.isEditorialShell)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFF31594A), WorldThemeState.palette.primary)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF5F3EE), WorldThemeState.palette.background)
         assertEquals(34f, WorldThemeState.definition.typography.display)
         assertEquals(20f, WorldThemeState.definition.spacing.screen)
-        assertEquals(20f, WorldThemeState.definition.corners.card)
+        assertEquals(22f, WorldThemeState.definition.corners.card)
+    }
+
+    @Test
+    fun themeOneVisualDefinitionIsIndependentFromForestDefinition() {
+        val theme1 = WorldThemeState.definitionFor("theme1")
+        val forest = WorldThemeState.definitionFor("forest")
+
+        org.junit.Assert.assertNotSame(theme1, forest)
+        org.junit.Assert.assertNotEquals(theme1.palette.primary, forest.palette.primary)
+        org.junit.Assert.assertNotEquals(theme1.designTokens.corners.card, forest.designTokens.corners.card)
+    }
+}
+
+
+class ThemeVisualRegistryIsolationTest {
+    @Test
+    fun removingAnotherThemePreservesThemeOneVisualDefinitionExactly() {
+        val theme1Definition = WorldThemeState.definitionFor("theme1")
+        val forestDefinition = WorldThemeState.definitionFor("forest")
+        val original = ThemeVisualRegistry.Empty
+            .withTheme("theme1", theme1Definition)
+            .withTheme("forest", forestDefinition)
+
+        val afterRemoval = original.withoutTheme("forest")
+
+        assertFalse(afterRemoval.containsTheme("forest"))
+        org.junit.Assert.assertTrue(afterRemoval.containsTheme("theme1"))
+        assertSame(theme1Definition, afterRemoval.definitionFor("theme1"))
+        assertSame(theme1Definition, original.definitionFor("theme1"))
+    }
+
+    @Test
+    fun replacingAnotherThemeDoesNotChangeThemeOneVisualDefinition() {
+        val theme1Definition = WorldThemeState.definitionFor("theme1")
+        val original = ThemeVisualRegistry.Empty
+            .withTheme("theme1", theme1Definition)
+            .withTheme("forest", WorldThemeState.definitionFor("forest"))
+
+        val updated = original.withTheme("forest", WorldThemeState.definitionFor("theme1"))
+
+        assertSame(theme1Definition, updated.definitionFor("theme1"))
+        assertSame(theme1Definition, original.definitionFor("theme1"))
+    }
+
+    @Test
+    fun removingUnknownThemeLeavesThemeOneDefinitionUnchanged() {
+        val theme1Definition = WorldThemeState.definitionFor("theme1")
+        val original = ThemeVisualRegistry.Empty.withTheme("theme1", theme1Definition)
+
+        val afterRemoval = original.withoutTheme("unknown-theme")
+
+        assertSame(theme1Definition, afterRemoval.definitionFor("theme1"))
+        org.junit.Assert.assertTrue(afterRemoval.containsTheme("theme1"))
     }
 }
 
