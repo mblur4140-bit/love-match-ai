@@ -60,3 +60,9 @@ The inspected `app/build.gradle.kts` on this branch declares versionCode `2` and
 - PointWalletCard references the Supabase access token and the points-ads feature flag, with separate coroutine and rewarded-ad callback classes.
 - Added `CRITICAL_SCREEN_ANALYSIS.md` and the focused DEX reference report to recovery pack v5.
 - Static bytecode references do not establish the cause of backend HTTP errors and are not reconstructed Kotlin source. No app source was changed and no APK was built.
+
+## Theme 2 UI follow-up
+- Kept the Theme 2 backdrop artwork fully opaque (`alpha = 1f`); no global opacity change is needed in the current source.
+- Unified the shared Theme 2 gold button background with the same `theme2_nav_bar` artwork used by Garden feature tiles.
+- Split the Records landing destinations into separate Reports, Titles, and Appearance content sections while keeping their existing local reward/report state and actions in the shared screen implementation.
+- Training screen layout and route-mode wiring changes are in the `LoveTrainingTower.kt` and `MainActivity.kt` history; validate with a clean Android build before distributing an APK.
