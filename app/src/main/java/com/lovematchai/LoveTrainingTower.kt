@@ -725,19 +725,17 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             Theme2Panel {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     val trainingArt=when(selectedMode) {
                         "chat" -> R.drawable.theme2_scene_chat
                         "story" -> R.drawable.theme2_scene_story
                         "growth" -> R.drawable.theme2_scene_growth
                         else -> R.drawable.theme2_scene_talk
                     }
-                    Theme2SceneArt(trainingArt, Modifier.fillMaxWidth().height(158.dp), "${mode.title} 훈련 장면")
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text(mode.title,color=Color(0xFF30284F),fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(mode.subtitle,color=Color(0xFF635A76),fontSize=12.sp,lineHeight=18.sp)
-                        Text("TRAINING MODE · 연습용 시뮬레이션",color=Color(0xFF7953AF),fontSize=9.sp,fontWeight=FontWeight.Black)
-                    }
+                    Theme2SceneArt(trainingArt, Modifier.fillMaxWidth().height(188.dp), "${mode.title} 훈련 장면")
+                    Text(mode.title,color=Color(0xFF30284F),fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
+                    Text(mode.subtitle,color=Color(0xFF635A76),fontSize=12.sp,lineHeight=18.sp)
+                    Text("TRAINING MODE · 연습용 시뮬레이션",color=Color(0xFF7953AF),fontSize=9.sp,fontWeight=FontWeight.Black)
                 }
                 Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=Color(0xFF635A76),fontSize=11.sp,lineHeight=16.sp)
             }
