@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,9 +41,15 @@ internal object WorldThemeState {
         ThemeLayoutCatalog.register("theme1", theme1LayoutDefinition())
     }
 
-    // Theme 1 is the retained product design. Other catalog entries can be
-    // removed without mutating this immutable definition or its resources.
-    val selectedId: String get() = DEFAULT_THEME_ID
+    // The server's administrator-selected theme is the only runtime source of truth.
+    // Theme 1 is the safe initial value until the first server sync completes.
+    private val activeThemeId = mutableStateOf(DEFAULT_THEME_ID)
+    val selectedId: String get() = activeThemeId.value
+
+    fun applyServerTheme(themeId: String) {
+        // Only Theme 1 is currently published in the catalog and implemented locally.
+        activeThemeId.value = themeId.takeIf { it == DEFAULT_THEME_ID } ?: DEFAULT_THEME_ID
+    }
     val layoutId: String get() = selectedId
     val palette: WorldPalette get() = definitionFor(selectedId).palette
     val shapeStyle: String get() = definitionFor(selectedId).shapeStyle
