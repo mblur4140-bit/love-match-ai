@@ -143,7 +143,7 @@ private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit,
         .clickable(role = Role.Button, onClick = action).padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(34.dp)
-            .background(Brush.verticalGradient(listOf(Color(0xFF405A9B), Color(0xFF111F4F)), CircleShape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF405A9B), Color(0xFF111F4F))), CircleShape)
             .border(1.5.dp, Theme2Design.gold, CircleShape), contentAlignment = Alignment.Center) {
             if (artwork != null) Image(painterResource(artwork), null,
                 Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
