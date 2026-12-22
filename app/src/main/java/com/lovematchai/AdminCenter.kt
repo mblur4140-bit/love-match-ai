@@ -146,82 +146,6 @@ internal object CloudAdminApi {
     }
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
-    suspend fun themes(c: SupabaseConnection): JSONArray = JSONArray(rpc(c, "admin_list_themes"))
-    suspend fun activeTheme(c: SupabaseConnection): JSONObject = JSONObject(rpc(c, "get_active_theme"))
-    suspend fun saveTheme(c: SupabaseConnection, id: String?, name: String, description: String, tokens: JSONObject, publish: Boolean): String =
-        rpc(c, "admin_save_theme", JSONObject()
-            .put("p_theme_id", id ?: JSONObject.NULL)
-            .put("p_display_name", name)
-            .put("p_description", description)
-            .put("p_design_tokens", tokens)
-            .put("p_publish", publish)).trim().trim('"')
-    suspend fun uploadThemeAsset(c: SupabaseConnection, themeId: String, role: String, contentType: String, bytes: ByteArray): String = withContext(Dispatchers.IO) {
-        require(bytes.isNotEmpty() && bytes.size <= 15 * 1024 * 1024) { "이미지는 15MB 이하만 업로드할 수 있습니다." }
-        val request = (URL(c.baseUrl.trimEnd('/') + "/functions/v1/theme-admin").openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"; connectTimeout = 15000; readTimeout = 30000
-            setRequestProperty("apikey", c.anonKey)
-            setRequestProperty("Authorization", "Bearer ${c.accessToken}")
-            setRequestProperty("Content-Type", "application/json")
-            doOutput = true
-        }
-        val uploadInfo = try {
-            request.outputStream.use {
-                it.write(JSONObject().put("action", "create_upload_url").put("theme_id", themeId)
-                    .put("asset_role", role).put("content_type", contentType).toString().toByteArray(Charsets.UTF_8))
-            }
-            val code = request.responseCode
-            val stream = if (code in 200..299) request.inputStream else request.errorStream
-            val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (code !in 200..299) throw IllegalStateException("업로드 권한 확인 실패 ($code): " + response.take(220))
-            JSONObject(response)
-        } finally { request.disconnect() }
-
-        val path = uploadInfo.getString("path")
-        val put = (URL(uploadInfo.getString("signed_url")).openConnection() as HttpURLConnection).apply {
-            requestMethod = "PUT"; connectTimeout = 20000; readTimeout = 60000
-            setRequestProperty("apikey", c.anonKey)
-            setRequestProperty("Authorization", "Bearer ${c.accessToken}")
-            setRequestProperty("Content-Type", contentType)
-            setRequestProperty("x-upsert", "true")
-            doOutput = true
-        }
-        try {
-            put.outputStream.use { it.write(bytes) }
-            val code = put.responseCode
-            val stream = if (code in 200..299) put.inputStream else put.errorStream
-            val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (code !in 200..299) throw IllegalStateException("이미지 업로드 실패 ($code): " + response.take(220))
-        } finally { put.disconnect() }
-
-        rpc(c, "admin_register_theme_asset", JSONObject()
-            .put("p_theme_id", themeId).put("p_storage_path", path).put("p_asset_role", role)
-            .put("p_content_type", contentType).put("p_byte_size", bytes.size))
-        path
-    }
-
-    suspend fun deleteTheme(c: SupabaseConnection, themeId: String): JSONObject = withContext(Dispatchers.IO) {
-        val http = (URL(c.baseUrl.trimEnd('/') + "/functions/v1/theme-admin").openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = 15000
-            readTimeout = 60000
-            setRequestProperty("apikey", c.anonKey)
-            setRequestProperty("Authorization", "Bearer ${c.accessToken}")
-            setRequestProperty("Content-Type", "application/json")
-            doOutput = true
-        }
-        try {
-            http.outputStream.use {
-                it.write(JSONObject().put("action", "delete_theme").put("theme_id", themeId).toString().toByteArray(Charsets.UTF_8))
-            }
-            val code = http.responseCode
-            val stream = if (code in 200..299) http.inputStream else http.errorStream
-            val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (code !in 200..299) throw IllegalStateException("테마 삭제 실패 ($code): " + response.take(240))
-            JSONObject(response)
-        } finally { http.disconnect() }
-    }
-    suspend fun worldTheme(c: SupabaseConnection): String = rpc(c, "get_world_theme").trim().trim('"').ifBlank { "forest" }
-    suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String = rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"').ifBlank { themeId }
     suspend fun countrySettings(c: SupabaseConnection): JSONArray =
         JSONArray(rpc(c, "admin_list_country_service_settings"))
     suspend fun updateCountrySettings(c: SupabaseConnection, row: CountryServiceRow) {
@@ -249,10 +173,9 @@ private data class MonetizationRow(
 )
 
 private data class AuthProviderRow(val key: String, val title: String, val enabled: Boolean)
-private data class WorldThemeOption(val id: String, val title: String, val description: String, val colors: List<Color>)
 
 @Composable
-internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onThemeChanged: (String) -> Unit = {}) {
+internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
     var page by remember { mutableStateOf("현황") }
     var stats by remember { mutableStateOf<JSONObject?>(null) }
     var members by remember { mutableStateOf<JSONArray?>(null) }
