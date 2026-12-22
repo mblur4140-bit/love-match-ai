@@ -8,8 +8,8 @@ import androidx.compose.ui.text.font.FontFamily
  */
 internal data class SharedDesignTokens(
     val typography: SharedTypography,
-    val spacing: SharedSpacing,
-    val corners: SharedCorners
+    val spacing: SharedSpacingTokens,
+    val corners: SharedCornerTokens
 )
 
 internal data class SharedTypography(
@@ -22,14 +22,14 @@ internal data class SharedTypography(
     val label: Float
 )
 
-internal data class SharedSpacing(
+internal data class SharedSpacingTokens(
     val unit: Float,
     val screen: Float,
     val section: Float,
     val card: Float
 )
 
-internal data class SharedCorners(
+internal data class SharedCornerTokens(
     val control: Float,
     val card: Float,
     val feature: Float,
@@ -46,13 +46,13 @@ internal val SharedLoveDesignTokens = SharedDesignTokens(
         supporting = 13f,
         label = 11f
     ),
-    spacing = SharedSpacing(
+    spacing = SharedSpacingTokens(
         unit = 4f,
         screen = 20f,
         section = 24f,
         card = 18f
     ),
-    corners = SharedCorners(
+    corners = SharedCornerTokens(
         control = 12f,
         card = 20f,
         feature = 26f,
