@@ -12,6 +12,12 @@ class Theme2DesignIsolationTest {
         assertFalse(Theme2Design.active)
     }
 
+    @Test fun legacyThemeTwoDatabaseIdResolvesToTheCelestialPresentation() {
+        WorldThemeState.update("theme2")
+        assertEquals("celestial", WorldThemeState.selectedId)
+        assertTrue(Theme2Design.active)
+    }
+
     @Test fun newLandingIdsDoNotReplaceExistingFeatureRoutes() {
         assertEquals((100..113).toSet(), Theme2Routes.presentationOnly)
         assertTrue(Theme2Routes.presentationOnly.none { it in 0..20 })
