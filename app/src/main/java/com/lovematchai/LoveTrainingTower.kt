@@ -732,7 +732,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         "growth" -> R.drawable.theme2_scene_growth
                         else -> R.drawable.theme2_scene_talk
                     }
-                    Theme2Art(trainingArt,Modifier.size(100.dp))
+                    Theme2SceneArt(trainingArt, Modifier.fillMaxWidth().height(158.dp), "${mode.title} 훈련 장면")
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                         Text(mode.title,color=Color(0xFF30284F),fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
                         Text(mode.subtitle,color=Color(0xFF635A76),fontSize=12.sp,lineHeight=18.sp)
@@ -784,13 +784,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 "growth" -> R.drawable.theme2_scene_growth
                                 else -> R.drawable.theme2_scene_talk
                             }
-                            Box(
-                                Modifier.size(68.dp).background(Color(0xFFFFE6B4), CircleShape)
-                                    .border(1.dp, Color(0xFFD7B46C), CircleShape).padding(4.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Theme2Art(stageArtwork, Modifier.fillMaxSize())
-                            }
+                            Theme2SceneArt(stageArtwork, Modifier.size(width = 84.dp, height = 70.dp), "${item.title} 장면")
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("STAGE 0${index+1} · ${item.title}",color=Color(0xFF30284F),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                                 Text(item.subtitle,color=Color(0xFF635A76),fontSize=10.sp,lineHeight=14.sp)
