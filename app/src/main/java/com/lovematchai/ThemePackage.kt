@@ -51,8 +51,11 @@ internal data class ThemePackageDefinition(
             value.motionKeys.forEach { require(motion.containsKey(it)) { "Theme scene references unknown motion" } }
             value.audioKeys.forEach { require(audio.containsKey(it)) { "Theme scene references unknown audio" } }
         }
-        layouts.values.flatMap { it.componentKeys }.forEach {
-            require(components.containsKey(it)) { "Theme layout references an unknown component" }
+        layouts.values.forEach { layout ->
+            layout.assetKey?.let { require(assets.containsKey(it)) { "Theme layout references an unknown asset" } }
+            layout.componentKeys.forEach {
+                require(components.containsKey(it)) { "Theme layout references an unknown component" }
+            }
         }
         components.values.forEach { require(assets.containsKey(it.assetKey)) { "Theme component references an unknown asset" } }
         audio.values.forEach { require(assets.containsKey(it.assetKey)) { "Theme audio references an unknown asset" } }
@@ -237,4 +240,27 @@ internal object ThemePackageParser {
         }
         return result
     }
+}
+
+
+/** Process-wide immutable snapshots; registration of one id never mutates another. */
+internal object ThemePackageCatalog {
+    private val lock = Any()
+    @Volatile
+    private var registry: ThemePackageRegistry = ThemePackageRegistry.Empty
+
+    fun register(definition: ThemePackageDefinition) {
+        synchronized(lock) { registry = registry.withPackage(definition) }
+    }
+
+    fun unregister(themeId: String) {
+        synchronized(lock) { registry = registry.withoutPackage(themeId) }
+    }
+
+    fun packageFor(themeId: String): ThemePackageDefinition? = registry.packageFor(themeId)
+
+    fun resolve(themeId: String, fallbackThemeId: String = WorldThemeState.DEFAULT_THEME_ID): ThemePackageDefinition? =
+        registry.resolve(themeId, fallbackThemeId)
+
+    fun contains(themeId: String): Boolean = registry.contains(themeId)
 }
