@@ -43,8 +43,19 @@ internal data class ThemePackageDefinition(
             require(key.isNotBlank() && value.assetKey.isNotBlank()) { "Invalid theme audio entry" }
         }
         scenes.forEach { (key, value) ->
-            require(key.isNotBlank() && value.layoutKey.isNotBlank()) { "Invalid theme scene entry" }
+            require(key.isNotBlank() && layouts.containsKey(value.layoutKey)) { "Theme scene references an unknown layout" }
+            (value.foregroundAssetKeys + listOfNotNull(value.backgroundAssetKey)).forEach {
+                require(assets.containsKey(it)) { "Theme scene references an unknown asset" }
+            }
+            value.effectKeys.forEach { require(tokens.effects.containsKey(it)) { "Theme scene references an unknown effect" } }
+            value.motionKeys.forEach { require(motion.containsKey(it)) { "Theme scene references unknown motion" } }
+            value.audioKeys.forEach { require(audio.containsKey(it)) { "Theme scene references unknown audio" } }
         }
+        layouts.values.flatMap { it.componentKeys }.forEach {
+            require(components.containsKey(it)) { "Theme layout references an unknown component" }
+        }
+        components.values.forEach { require(assets.containsKey(it.assetKey)) { "Theme component references an unknown asset" } }
+        audio.values.forEach { require(assets.containsKey(it.assetKey)) { "Theme audio references an unknown asset" } }
     }
 }
 
@@ -84,7 +95,7 @@ internal data class ThemeAudioReference(
     val loop: Boolean = false,
     val volume: Float = 1f
 ) {
-    init { require(volume in 0f..1f) { "Audio volume must be between 0 and 1" } }
+    init { require(volume.isFinite() && volume in 0f..1f) { "Audio volume must be between 0 and 1" } }
 }
 
 internal data class ThemeSceneReference(
@@ -118,5 +129,61 @@ internal class ThemePackageRegistry private constructor(
 
     companion object {
         val Empty = ThemePackageRegistry(emptyMap())
+    }
+}
+
+
+/** Converts the administrator-published catalog payload into a validated package. */
+internal object ThemePackageParser {
+    fun fromServerJson(theme: org.json.JSONObject): ThemePackageDefinition? = runCatching {
+        val id = theme.getString("id")
+        val tokensJson = theme.optJSONObject("design_tokens") ?: org.json.JSONObject()
+        val palette = tokensJson.optJSONObject("palette").toStringMap()
+        val typography = tokensJson.optJSONObject("typography").toStringMap()
+        val spacing = tokensJson.optJSONObject("spacing").toFloatMap()
+        val shapes = tokensJson.optJSONObject("corners").toFloatMap()
+        val effects = tokensJson.optJSONObject("effects").toStringMap()
+        val assets = linkedMapOf<String, ThemeAssetReference>()
+        val assetJson = theme.optJSONObject("assets") ?: org.json.JSONObject()
+        assetJson.keys().forEach { role ->
+            val path = assetJson.optString(role)
+            if (path.isNotBlank()) {
+                val extension = path.substringAfterLast('.', "").lowercase()
+                val contentType = when (extension) {
+                    "jpg", "jpeg" -> "image/jpeg"
+                    "png" -> "image/png"
+                    "webp" -> "image/webp"
+                    "avif" -> "image/avif"
+                    "woff2" -> "font/woff2"
+                    else -> throw IllegalArgumentException("Unsupported theme asset extension")
+                }
+                assets[role] = ThemeAssetReference(path, contentType)
+            }
+        }
+        ThemePackageDefinition(
+            id = id,
+            version = theme.optInt("version", 1).coerceAtLeast(1),
+            displayName = theme.optString("display_name", id),
+            description = theme.optString("description", ""),
+            tokens = ThemePackageTokens(palette, typography, spacing, shapes, effects),
+            assets = assets
+        )
+    }.getOrNull()
+
+    private fun org.json.JSONObject?.toStringMap(): Map<String, String> {
+        if (this == null) return emptyMap()
+        val result = linkedMapOf<String, String>()
+        keys().forEach { key -> optString(key).takeIf { it.isNotBlank() }?.let { result[key] = it } }
+        return result
+    }
+
+    private fun org.json.JSONObject?.toFloatMap(): Map<String, Float> {
+        if (this == null) return emptyMap()
+        val result = linkedMapOf<String, Float>()
+        keys().forEach { key ->
+            val value = optDouble(key, Double.NaN).toFloat()
+            if (value.isFinite()) result[key] = value
+        }
+        return result
     }
 }
