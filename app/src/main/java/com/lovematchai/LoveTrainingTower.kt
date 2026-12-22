@@ -788,12 +788,17 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             if(loveTrainingShowsCompanionPanels(selectedMode) && showCompanionPanels) {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("✦  모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
-                Spacer(Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                Theme2Art(
+                    if(selectedMode=="chat") R.drawable.theme2_scene_chat else if(selectedMode=="story") R.drawable.theme2_scene_story else R.drawable.theme2_scene_talk,
+                    Modifier.size(58.dp)
+                )
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Text("모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("상대 유형 선택 · 참고용 성향 정보예요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
+                }
                 Text("16 TYPES",color=Color(0xFFD9BDE9),fontSize=10.sp,fontWeight=FontWeight.Black)
             }
-            Text("상대 유형 선택 · 참고용 성향 정보예요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 nbtiTypes.forEach { type ->
                     FilterChip(selected=selectedType==type,onClick={
