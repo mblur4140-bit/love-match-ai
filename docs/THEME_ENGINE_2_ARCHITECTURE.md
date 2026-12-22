@@ -10,10 +10,12 @@ Each package is independently versioned and owns:
 - layouts: per-screen presentation references;
 - components: theme-specific visual component variants;
 - motion: transitions, entrance/exit choreography, and loops;
-- audio: ambience and interaction sound references;
+- audio: ambience and interaction sound references (MP3, OGG, WAV, M4A/MP4, AAC);
 - scenes: layered world/map compositions that combine layouts, assets, effects, motion, and audio.
 
-The package registry uses immutable copy-on-write snapshots. Replacing or deleting package A cannot mutate package B. Asset paths are constrained to `themes/<theme-id>/...`.
+The Android runtime parses the administrator-published manifest into a validated package, registers it in a copy-on-write catalog, and exposes typed lookups for assets, layouts, components, motion, audio, and scenes. References are validated against the package's own assets and components. Audio must reference an audio MIME type. The package format is declarative data only; remote executable code and arbitrary scripts are not supported.
+
+The package registry uses immutable copy-on-write snapshots. Replacing or deleting package A cannot mutate package B. Asset paths are constrained to `themes/<theme-id>/...` and reject path traversal. The server asset catalog now permits theme-owned audio media with an explicit audio role and MIME allowlist.
 
 ## Runtime ownership
 - The administrator-selected server theme remains the only global source of truth.
