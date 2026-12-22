@@ -2153,59 +2153,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (!started && !showReport) item {
-            if (WorldThemeState.selectedId == "pixel") {
-                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Card(
-                        shape = RoundedCornerShape(8.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1D2948)),
-                        border = BorderStroke(2.dp, Color(0xFFFFC56B))
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("CORE DNA · QUEST SELECT", color = Color(0xFFFFC56B), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                            Text("나를 이해하는 여섯 개의 스테이지", color = Color(0xFFFFF4D9), fontSize = 19.sp, fontWeight = FontWeight.Black)
-                            Text("각 스테이지를 선택해 성향과 관계를 탐험하세요.", color = Color(0xFFC7D5EB), fontSize = 11.sp)
-                        }
-                    }
-                    val pixelMenus = listOf(
-                        Triple("core", "CORE DNA", "나의 본질과 기본 성향"),
-                        Triple("love", "LOVE DNA", "사랑과 관계 속의 나"),
-                        Triple("friend", "FRIEND NBTI", "친구와의 소통과 신뢰"),
-                        Triple("work", "WORK NBTI", "일과 협업 속의 나"),
-                        Triple("family", "FAMILY NBTI", "가족과 함께하는 나"),
-                        Triple("scene", "SITUATION QUEST", "연애 상황극으로 탐험")
-                    )
-                    pixelMenus.chunked(2).forEach { rowMenus ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            rowMenus.forEach { menu ->
-                                val accent = when (menu.first) {
-                                    "core" -> Color(0xFFFFC56B)
-                                    "love" -> Color(0xFFFF8EAD)
-                                    "friend" -> Color(0xFF74D8C8)
-                                    "work" -> Color(0xFF91B9FF)
-                                    "family" -> Color(0xFFFFB978)
-                                    else -> Color(0xFFC5A2FF)
-                                }
-                                PixelGameTile(
-                                    icon = when (menu.first) { "core" -> "🔮"; "love" -> "💗"; "friend" -> "🤝"; "work" -> "🧭"; "family" -> "🏡"; else -> "⚔️" },
-                                    title = menu.second,
-                                    subtitle = menu.third,
-                                    accent = accent,
-                                    modifier = Modifier.weight(1f).height(118.dp)
-                                ) {
-                                    when (menu.first) {
-                                        "core" -> startAssessment(0, false)
-                                        "love" -> onOpenRelationship(RelationshipContext.ROMANTIC, 0)
-                                        "friend" -> onOpenRelationship(RelationshipContext.FRIENDSHIP, 0)
-                                        "work" -> onOpenRelationship(RelationshipContext.WORKPLACE, 0)
-                                        "family" -> onOpenRelationship(RelationshipContext.FAMILY, 0)
-                                        else -> startAssessment(0, true)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            } else if (WorldThemeState.isEditorialShell) {
+            if (WorldThemeState.isEditorialShell) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = SharedPalette.Primary)) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
