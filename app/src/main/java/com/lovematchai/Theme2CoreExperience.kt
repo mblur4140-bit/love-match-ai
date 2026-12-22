@@ -194,10 +194,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp))
                             .background(Brush.verticalGradient(listOf(Color(0xFFFFF3DB), Color(0xFFF1E7FA))))
                             .padding(12.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                            Box(Modifier.fillMaxWidth().height(138.dp).clip(RoundedCornerShape(18.dp))
-                                .background(Color(0xFFFFE3AE)), contentAlignment = Alignment.Center) {
-                                Theme2Art(artwork, Modifier.fillMaxSize())
-                            }
+                            Theme2SceneArt(artwork, Modifier.fillMaxWidth().height(154.dp), "검사 질문 장면")
                             Text(appText(question.prompt), Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
                                 fontSize = 19.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -223,7 +220,7 @@ private fun Theme2CoreReview(answered: Int, onReview: () -> Unit, onFinish: () -
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Theme2Panel {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2Art(R.drawable.theme2_inner, Modifier.size(148.dp)) }
+                Theme2SceneArt(R.drawable.theme2_scene_story, Modifier.fillMaxWidth().height(174.dp), "검사 완료 이야기 장면")
                 Text("모든 답변을 마쳤어요", Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
                     textAlign = TextAlign.Center, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                 Text("${answered}개 응답을 바탕으로 나의 성향을 살펴볼 시간이에요.", color = Theme2Design.palette.muted,
@@ -254,10 +251,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp))
                                 .background(Brush.verticalGradient(listOf(Color(0xFFFFF0D6), Color(0xFFF0E3FA))))
                                 .padding(vertical = 15.dp), contentAlignment = Alignment.Center) {
-                                Box(Modifier.size(132.dp).background(Color(0xFFFFE2A6), CircleShape)
-                                    .border(1.dp, Color(0xFFD9B96F), CircleShape).padding(7.dp)) {
-                                    Theme2Art(R.drawable.theme2_inner, Modifier.fillMaxSize())
-                                }
+                                Theme2SceneArt(R.drawable.theme2_inner, Modifier.fillMaxWidth().height(168.dp), "CORE DNA 결과 일러스트")
                             }
                             Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                                 color = Theme2Design.palette.primary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
