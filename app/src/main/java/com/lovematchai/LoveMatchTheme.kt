@@ -25,13 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal object WorldThemeState {
-    private val forestDefinition = ThemeVisualDefinition(
-        palette = sharedWorldPalette(),
-        designTokens = SharedLoveDesignTokens,
-        shapeStyle = "rounded",
-        navigationStyle = "standard",
-        isEditorialShell = false
-    )
     private val theme1Definition = ThemeVisualDefinition(
         palette = theme1WorldPalette(),
         designTokens = theme1DesignTokens(),
@@ -39,9 +32,6 @@ internal object WorldThemeState {
         navigationStyle = "focused",
         isEditorialShell = true
     )
-    private val catalog = ThemeVisualRegistry.Empty
-        .withTheme("forest", forestDefinition)
-        .withTheme("theme1", theme1Definition)
 
     init {
         // Register before the first shell composition so the retained theme
@@ -59,8 +49,7 @@ internal object WorldThemeState {
     val isEditorialShell: Boolean get() = definitionFor(selectedId).isEditorialShell
     val definition: SharedDesignTokens get() = definitionFor(selectedId).designTokens
 
-    fun definitionFor(themeId: String): ThemeVisualDefinition =
-        catalog.definitionFor(themeId) ?: theme1Definition
+    fun definitionFor(themeId: String): ThemeVisualDefinition = theme1Definition
 }
 
 internal data class WorldPalette(
@@ -70,20 +59,6 @@ internal data class WorldPalette(
     val success: Color = Color(0xFF28734B), val successSoft: Color = Color(0xFFE7F5EC),
     val warning: Color = Color(0xFF795500), val warningSoft: Color = Color(0xFFFFF4DB),
     val error: Color = Color(0xFFB33D55), val scrim: Color = Color(0x990F1713)
-)
-
-private fun sharedWorldPalette() = WorldPalette(
-    primary = Color(0xFF8A766B),
-    primaryDark = Color(0xFF5C5149),
-    primarySoft = Color(0xFFECEDE4),
-    secondary = Color(0xFF718779),
-    secondaryInk = Color(0xFF40574B),
-    background = Color(0xFFF7F5EE),
-    surface = Color(0xFFFFFEF9),
-    surfaceSoft = Color(0xFFF0F0E7),
-    ink = Color(0xFF343A34),
-    muted = Color(0xFF6C746B),
-    outline = Color(0xFFE0E1D6)
 )
 
 private fun theme1WorldPalette() = WorldPalette(
@@ -198,29 +173,13 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         labelSmall = LoveMatchTypography.labelSmall.copy(fontFamily = typeScale.family, fontSize = typeScale.label.sp)
     )
     val cornerTokens = visualDefinition.designTokens.corners
-    val activeShapes = when (visualDefinition.shapeStyle) {
-        "pixel" -> Shapes(
-            extraSmall = RoundedCornerShape(4.dp),
-            small = RoundedCornerShape(7.dp),
-            medium = RoundedCornerShape(9.dp),
-            large = RoundedCornerShape(11.dp),
-            extraLarge = RoundedCornerShape(14.dp)
-        )
-        "square" -> Shapes(
-            extraSmall = RoundedCornerShape(0.dp),
-            small = RoundedCornerShape(2.dp),
-            medium = RoundedCornerShape(4.dp),
-            large = RoundedCornerShape(6.dp),
-            extraLarge = RoundedCornerShape(8.dp)
-        )
-        else -> Shapes(
-            extraSmall = RoundedCornerShape(cornerTokens.control.dp),
-            small = RoundedCornerShape(cornerTokens.control.dp),
-            medium = RoundedCornerShape(cornerTokens.card.dp),
-            large = RoundedCornerShape(cornerTokens.feature.dp),
-            extraLarge = RoundedCornerShape(cornerTokens.hero.dp)
-        )
-    }
+    val activeShapes = Shapes(
+        extraSmall = RoundedCornerShape(cornerTokens.control.dp),
+        small = RoundedCornerShape(cornerTokens.control.dp),
+        medium = RoundedCornerShape(cornerTokens.card.dp),
+        large = RoundedCornerShape(cornerTokens.feature.dp),
+        extraLarge = RoundedCornerShape(cornerTokens.hero.dp)
+    )
     MaterialTheme(colorScheme = colors, typography = activeTypography, shapes = activeShapes, content = content)
 }
 
