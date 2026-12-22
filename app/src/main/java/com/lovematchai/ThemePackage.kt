@@ -143,6 +143,47 @@ internal object ThemePackageParser {
         val spacing = tokensJson.optJSONObject("spacing").toFloatMap()
         val shapes = tokensJson.optJSONObject("corners").toFloatMap()
         val effects = tokensJson.optJSONObject("effects").toStringMap()
+        val layouts = linkedMapOf<String, ThemeLayoutReference>()
+        val layoutJson = tokensJson.optJSONObject("layouts") ?: org.json.JSONObject()
+        layoutJson.keys().forEach { key ->
+            val item = layoutJson.optJSONObject(key) ?: org.json.JSONObject()
+            layouts[key] = ThemeLayoutReference(
+                screenKey = item.optString("screen", key),
+                assetKey = item.optString("asset").takeIf { it.isNotBlank() },
+                componentKeys = item.optJSONArray("components").toStringList()
+            )
+        }
+        val components = linkedMapOf<String, ThemeComponentReference>()
+        val componentJson = tokensJson.optJSONObject("components") ?: org.json.JSONObject()
+        componentJson.keys().forEach { key ->
+            val item = componentJson.optJSONObject(key) ?: org.json.JSONObject()
+            components[key] = ThemeComponentReference(item.optString("asset"), item.optString("variant", "default"))
+        }
+        val motion = linkedMapOf<String, ThemeMotionReference>()
+        val motionJson = tokensJson.optJSONObject("motion") ?: org.json.JSONObject()
+        motionJson.keys().forEach { key ->
+            val item = motionJson.optJSONObject(key) ?: org.json.JSONObject()
+            motion[key] = ThemeMotionReference(item.optInt("duration_ms", 300), item.optString("curve", "standard"), item.optBoolean("loop"))
+        }
+        val audio = linkedMapOf<String, ThemeAudioReference>()
+        val audioJson = tokensJson.optJSONObject("audio") ?: org.json.JSONObject()
+        audioJson.keys().forEach { key ->
+            val item = audioJson.optJSONObject(key) ?: org.json.JSONObject()
+            audio[key] = ThemeAudioReference(item.optString("asset"), item.optBoolean("loop"), item.optDouble("volume", 1.0).toFloat())
+        }
+        val scenes = linkedMapOf<String, ThemeSceneReference>()
+        val sceneJson = tokensJson.optJSONObject("scenes") ?: org.json.JSONObject()
+        sceneJson.keys().forEach { key ->
+            val item = sceneJson.optJSONObject(key) ?: org.json.JSONObject()
+            scenes[key] = ThemeSceneReference(
+                layoutKey = item.optString("layout"),
+                backgroundAssetKey = item.optString("background").takeIf { it.isNotBlank() },
+                foregroundAssetKeys = item.optJSONArray("foreground").toStringList(),
+                effectKeys = item.optJSONArray("effects").toStringList(),
+                motionKeys = item.optJSONArray("motion").toStringList(),
+                audioKeys = item.optJSONArray("audio").toStringList()
+            )
+        }
         val assets = linkedMapOf<String, ThemeAssetReference>()
         val assetJson = theme.optJSONObject("assets") ?: org.json.JSONObject()
         assetJson.keys().forEach { role ->
@@ -166,7 +207,12 @@ internal object ThemePackageParser {
             displayName = theme.optString("display_name", id),
             description = theme.optString("description", ""),
             tokens = ThemePackageTokens(palette, typography, spacing, shapes, effects),
-            assets = assets
+            assets = assets,
+            layouts = layouts,
+            components = components,
+            motion = motion,
+            audio = audio,
+            scenes = scenes
         )
     }.getOrNull()
 
@@ -175,6 +221,11 @@ internal object ThemePackageParser {
         val result = linkedMapOf<String, String>()
         keys().forEach { key -> optString(key).takeIf { it.isNotBlank() }?.let { result[key] = it } }
         return result
+    }
+
+    private fun org.json.JSONArray?.toStringList(): List<String> {
+        if (this == null) return emptyList()
+        return (0 until length()).mapNotNull { optString(it).takeIf(String::isNotBlank) }
     }
 
     private fun org.json.JSONObject?.toFloatMap(): Map<String, Float> {
