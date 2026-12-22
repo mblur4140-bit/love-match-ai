@@ -34,11 +34,16 @@ internal object WorldThemeState {
     var palette by mutableStateOf(worldPalette("forest"))
         private set
     private var assets by mutableStateOf<Map<String, String>>(emptyMap())
+    var shapeStyle by mutableStateOf("rounded")
+        private set
 
     fun update(id: String, designTokens: JSONObject? = null, assetManifest: JSONObject? = null) {
         selectedId = id.trim().takeIf { it.matches(Regex("^[a-z0-9][a-z0-9_-]{1,63}$")) } ?: "forest"
         val base = worldPalette(selectedId)
         val colors = designTokens?.optJSONObject("palette")
+        val presentation = designTokens?.optJSONObject("presentation")
+        shapeStyle = presentation?.optString("shape")?.takeIf { it in setOf("rounded", "soft", "square", "pixel") }
+            ?: if (selectedId == "pixel") "pixel" else "rounded"
         fun color(key: String, fallback: Color): Color {
             val value = colors?.optString(key).orEmpty()
             return runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
@@ -156,13 +161,30 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         surfaceVariant = p.surfaceSoft, onSurfaceVariant = p.muted, outline = p.outline,
         outlineVariant = p.outline.copy(alpha = .6f), error = LoveUi.Error, onError = Color.White
     )
-    val activeShapes = if (themeId == "pixel") Shapes(
-        extraSmall = RoundedCornerShape(4.dp),
-        small = RoundedCornerShape(7.dp),
-        medium = RoundedCornerShape(9.dp),
-        large = RoundedCornerShape(11.dp),
-        extraLarge = RoundedCornerShape(14.dp)
-    ) else LoveMatchShapes
+    val activeShapes = when (WorldThemeState.shapeStyle) {
+        "pixel" -> Shapes(
+            extraSmall = RoundedCornerShape(4.dp),
+            small = RoundedCornerShape(7.dp),
+            medium = RoundedCornerShape(9.dp),
+            large = RoundedCornerShape(11.dp),
+            extraLarge = RoundedCornerShape(14.dp)
+        )
+        "square" -> Shapes(
+            extraSmall = RoundedCornerShape(0.dp),
+            small = RoundedCornerShape(2.dp),
+            medium = RoundedCornerShape(4.dp),
+            large = RoundedCornerShape(6.dp),
+            extraLarge = RoundedCornerShape(8.dp)
+        )
+        "soft" -> Shapes(
+            extraSmall = RoundedCornerShape(8.dp),
+            small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(18.dp),
+            large = RoundedCornerShape(24.dp),
+            extraLarge = RoundedCornerShape(30.dp)
+        )
+        else -> LoveMatchShapes
+    }
     MaterialTheme(colorScheme = colors, typography = LoveMatchTypography, shapes = activeShapes, content = content)
 }
 
