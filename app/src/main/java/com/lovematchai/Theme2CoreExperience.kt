@@ -102,13 +102,13 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Theme2Panel {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Theme2Art(R.drawable.theme2_core, Modifier.size(96.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("나의 본질", color = Theme2Design.palette.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("일상과 관계 속 나의 기본 성향을 발견해요.", color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 19.sp)
-                    }
+                Box(Modifier.fillMaxWidth().height(154.dp).clip(RoundedCornerShape(24.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFFE8BC), Color(0xFFE8DDF7)))),
+                    contentAlignment = Alignment.Center) {
+                    Theme2Art(R.drawable.theme2_core, Modifier.fillMaxSize())
                 }
+                Text("나의 본질", color = Theme2Design.palette.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text("일상과 관계 속 나의 기본 성향을 발견해요.", color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 19.sp)
             }
         }
         item {
@@ -191,16 +191,15 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 item {
                     Theme2Panel {
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(21.dp))
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp))
                             .background(Brush.verticalGradient(listOf(Color(0xFFFFF3DB), Color(0xFFF1E7FA))))
-                            .padding(12.dp), verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Box(Modifier.size(76.dp).background(Color(0xFFFFE3AE), CircleShape)
-                                .border(1.dp, Color(0xFFE0C17F), CircleShape).padding(4.dp)) {
+                            .padding(12.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                            Box(Modifier.fillMaxWidth().height(138.dp).clip(RoundedCornerShape(18.dp))
+                                .background(Color(0xFFFFE3AE)), contentAlignment = Alignment.Center) {
                                 Theme2Art(artwork, Modifier.fillMaxSize())
                             }
-                            Text(appText(question.prompt), Modifier.weight(1f), color = Theme2Design.palette.ink,
-                                fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(appText(question.prompt), Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
+                                fontSize = 19.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         if (question.context.isNotBlank()) Text(appText(question.context), color = Theme2Design.palette.muted,
                             fontSize = 13.sp, lineHeight = 19.sp)
