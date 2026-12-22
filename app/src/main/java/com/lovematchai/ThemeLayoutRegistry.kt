@@ -22,6 +22,9 @@ internal class ThemeLayoutRegistry private constructor(
 
     fun containsTheme(themeId: String): Boolean = definitions.containsKey(themeId)
 
+    /** Returns the exact immutable definition owned by a theme, if registered. */
+    fun definitionFor(themeId: String): ThemeLayoutDefinition? = definitions[themeId]
+
     @Composable
     fun renderTopBar(themeId: String, fallbackContent: @Composable () -> Unit) {
         val renderer = definitions[themeId]?.topBar
