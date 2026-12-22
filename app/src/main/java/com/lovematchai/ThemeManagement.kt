@@ -192,7 +192,9 @@ internal fun ThemeManagementScreen(
                     editingId = savedId; selectedId = savedId
                     if (savedId == activeThemeId) {
                         val active = CloudAdminApi.activeTheme(connection)
-                        WorldThemeState.update(savedId, active.optJSONObject("design_tokens"), active.optJSONObject("assets"))
+                        val activeId = active.optString("id").ifBlank { "forest" }
+                        WorldThemeState.update(activeId, active.optJSONObject("design_tokens"), active.optJSONObject("assets"))
+                        if (activeId != savedId) onThemeApplied(activeId)
                     }
                     loadThemes()
                     onMessage("테마 설정을 서버에 저장했습니다.")
