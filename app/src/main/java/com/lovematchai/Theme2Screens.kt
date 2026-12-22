@@ -497,9 +497,9 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Theme2Title("", "나만의 마음 공간을 편안하게 관리해요.")
         Theme2Panel {
-            Theme2SceneArt(R.drawable.theme2_scene_growth, Modifier.fillMaxWidth().height(132.dp), "별빛 왕국 설정 공간")
+            Theme2SceneArt(R.drawable.theme2_scene_growth, Modifier.fillMaxWidth().height(190.dp), "별빛 왕국의 작은 설정 성")
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                .background(Color(0xFFFFE8C9)).border(1.dp, Color(0xFFE5C58A), RoundedCornerShape(17.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFFFFF5D9), Color(0xFFFFE6B8), Color(0xFFF4E6FF)))).border(1.5.dp, Theme2Design.gold, RoundedCornerShape(20.dp))
                 .padding(horizontal = 12.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Theme2Art(theme2MenuArtwork("효과음"), Modifier.size(48.dp))
@@ -517,11 +517,13 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
             }
             rows.forEach { item ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                    .background(Brush.horizontalGradient(listOf(Color(0xFFFFF8E9), Color(0xFFF8F0FC))))
-                    .border(1.dp, Color(0xFFEAD8B9), RoundedCornerShape(17.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFFFFF8E9), Color(0xFFFFEBCB), Color(0xFFF8F0FC))))
+                    .border(1.5.dp, Theme2Design.gold, RoundedCornerShape(20.dp))
                     .clickable(role = Role.Button, onClick = item.action)
                     .padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Theme2Art(theme2MenuArtwork(item.label), Modifier.size(49.dp))
+                    Box(Modifier.size(58.dp).background(Color(0xFFFFE8BE), CircleShape).border(1.dp, Theme2Design.gold, CircleShape), contentAlignment = Alignment.Center) {
+                        Theme2Art(theme2MenuArtwork(item.label), Modifier.size(52.dp))
+                    }
                     Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         Text(item.description, color = Color(0xFF665777), fontSize = 11.sp)
