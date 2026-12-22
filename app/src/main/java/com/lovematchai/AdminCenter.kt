@@ -148,11 +148,14 @@ internal object CloudAdminApi {
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
     suspend fun worldTheme(c: SupabaseConnection): String = rpc(c, "get_world_theme").trim().trim('"').ifBlank { "forest" }
     suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String = rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"').ifBlank { themeId }
-    suspend fun worldThemeCopies(c: SupabaseConnection): JSONArray =
-        JSONArray(rpc(c, "admin_list_world_theme_copies"))
-    suspend fun copyWorldTheme(c: SupabaseConnection, sourceThemeId: String, name: String): JSONObject =
-        JSONObject(rpc(c, "admin_copy_world_theme", JSONObject()
-            .put("p_source_theme_id", sourceThemeId).put("p_name", name)))
+    suspend fun worldThemeRenderId(c: SupabaseConnection, themeId: String): String =
+        rpc(c, "get_world_theme_render_id", JSONObject().put("p_theme_id", themeId)).trim().trim('"').ifBlank { themeId }
+    suspend fun copyWorldThemeSlot(c: SupabaseConnection, sourceThemeId: String, targetThemeId: String) {
+        rpc(c, "admin_copy_world_theme_slot", JSONObject()
+            .put("p_source_theme_id", sourceThemeId).put("p_target_theme_id", targetThemeId))
+    }
+    suspend fun worldThemeSlotCopies(c: SupabaseConnection): JSONArray =
+        JSONArray(rpc(c, "admin_list_world_theme_slot_copies"))
     suspend fun countrySettings(c: SupabaseConnection): JSONArray =
         JSONArray(rpc(c, "admin_list_country_service_settings"))
     suspend fun updateCountrySettings(c: SupabaseConnection, row: CountryServiceRow) {
@@ -224,8 +227,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
     var worldThemeId by remember { mutableStateOf("forest") }
-    var worldThemeCopies by remember { mutableStateOf<JSONArray?>(null) }
-    var copyThemeName by remember { mutableStateOf("꽃잎의 인연 정원 복사본") }
+    var themeSlotCopies by remember { mutableStateOf(JSONArray()) }
+    var copySourceThemeId by remember { mutableStateOf("garden") }
+    var copyTargetThemeId by remember { mutableStateOf("moon") }
+    var sourceMenuExpanded by remember { mutableStateOf(false) }
+    var targetMenuExpanded by remember { mutableStateOf(false) }
     var authProviderRows by remember { mutableStateOf<List<AuthProviderRow>>(emptyList()) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
@@ -307,7 +313,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "국가 관리") loadCountryRows()
                 if (page == "세계관 테마") {
                     worldThemeId = CloudAdminApi.worldTheme(connection)
-                    worldThemeCopies = CloudAdminApi.worldThemeCopies(connection)
+                    themeSlotCopies = CloudAdminApi.worldThemeSlotCopies(connection)
                 }
                 if (page == "서비스 설정") {
                     romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
@@ -336,7 +342,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 loadMonetizationRows()
                 loadCountryRows()
                 worldThemeId = CloudAdminApi.worldTheme(connection)
-                worldThemeCopies = CloudAdminApi.worldThemeCopies(connection)
+                themeSlotCopies = CloudAdminApi.worldThemeSlotCopies(connection)
                 val adConfig = AdRuntimeConfigApi.refresh(connection)
                 adGlobalEnabled = adConfig.globalEnabled
                 adTestMode = adConfig.testMode
@@ -708,7 +714,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     try {
                                         val saved = CloudAdminApi.updateWorldTheme(connection, worldThemeId)
                                         worldThemeId = saved
-                                        onThemeChanged(saved)
+                                        onThemeChanged(CloudAdminApi.worldThemeRenderId(connection, saved))
                                         message = "선택한 세계관 테마를 모든 회원에게 적용했습니다."
                                     } catch (e: Exception) { message = e.message ?: "테마 저장에 실패했습니다." }
                                     finally { busy = false }
@@ -717,39 +723,54 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             modifier = Modifier.fillMaxWidth(), enabled = !busy
                         ) { Text(if (busy) "적용 중..." else "선택한 테마 전체 적용") }
                         Divider(color = LoveUi.Outline)
-                        Text("테마 2 복사", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
-                        Text("꽃잎의 인연 정원을 원본 그대로 복제해 별도 테마 항목으로 보관합니다.", color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall)
-                        OutlinedTextField(
-                            value = copyThemeName,
-                            onValueChange = { copyThemeName = it.take(60) },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("복사본 이름 (2~60자)") },
-                            singleLine = true
-                        )
+                        Text("테마 슬롯 복사", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                        Text("원본 테마의 디자인을 대상 테마 번호에 덮어씁니다. 예: 테마 2를 테마 3 자리에 복사하면 회원 앱의 테마 3이 테마 2 디자인으로 표시됩니다.", color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
+                        val themeNames = options.associate { it.id to it.title }
+                        Box {
+                            OutlinedButton(onClick = { sourceMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("원본: ${themeNames[copySourceThemeId] ?: copySourceThemeId}  ▾")
+                            }
+                            DropdownMenu(expanded = sourceMenuExpanded, onDismissRequest = { sourceMenuExpanded = false }) {
+                                options.forEach { option ->
+                                    DropdownMenuItem(text = { Text("테마 ${options.indexOf(option) + 1} · ${option.title}") },
+                                        onClick = { copySourceThemeId = option.id; sourceMenuExpanded = false })
+                                }
+                            }
+                        }
+                        Box {
+                            OutlinedButton(onClick = { targetMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("대상: ${themeNames[copyTargetThemeId] ?: copyTargetThemeId}  ▾")
+                            }
+                            DropdownMenu(expanded = targetMenuExpanded, onDismissRequest = { targetMenuExpanded = false }) {
+                                options.forEach { option ->
+                                    DropdownMenuItem(text = { Text("테마 ${options.indexOf(option) + 1} · ${option.title}") },
+                                        onClick = { copyTargetThemeId = option.id; targetMenuExpanded = false })
+                                }
+                            }
+                        }
                         OutlinedButton(
                             onClick = {
                                 scope.launch {
                                     busy = true
                                     try {
-                                        val created = CloudAdminApi.copyWorldTheme(connection, "garden", copyThemeName.trim())
-                                        worldThemeCopies = CloudAdminApi.worldThemeCopies(connection)
-                                        message = "테마 2를 복사해 '${created.optString("name")}' 이름으로 저장했습니다. 원본은 변경되지 않았습니다."
-                                    } catch (e: Exception) { message = e.message ?: "테마 복사에 실패했습니다." }
+                                        CloudAdminApi.copyWorldThemeSlot(connection, copySourceThemeId, copyTargetThemeId)
+                                        themeSlotCopies = CloudAdminApi.worldThemeSlotCopies(connection)
+                                        message = "${themeNames[copySourceThemeId]} 디자인을 ${themeNames[copyTargetThemeId]} 슬롯에 복사했습니다. 대상 슬롯 번호는 유지됩니다."
+                                    } catch (e: Exception) { message = e.message ?: "테마 슬롯 복사에 실패했습니다." }
                                     finally { busy = false }
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = !busy && copyThemeName.trim().length in 2..60
-                        ) { Text("테마 2 복사하기") }
-                        Text("저장된 복사본", fontWeight = FontWeight.Bold)
-                        val copies = (0 until (worldThemeCopies?.length() ?: 0)).mapNotNull { worldThemeCopies?.optJSONObject(it) }
-                        if (copies.isEmpty()) Text("아직 복사본이 없습니다.", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.bodySmall)
-                        copies.forEach { copy ->
-                            Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
-                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(copy.optString("name"), color = Ink, fontWeight = FontWeight.Bold)
-                                    Text("원본: 테마 2 · 꽃잎의 인연 정원", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
-                                }
+                            enabled = !busy && copySourceThemeId != copyTargetThemeId
+                        ) { Text("선택한 테마를 대상 슬롯에 복사") }
+                        Text("복사 적용 현황", fontWeight = FontWeight.Bold)
+                        if (themeSlotCopies.length() == 0) Text("원본 테마를 그대로 사용하는 슬롯입니다.", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.bodySmall)
+                        (0 until themeSlotCopies.length()).forEach { index ->
+                            val mapping = themeSlotCopies.optJSONObject(index)
+                            if (mapping != null) {
+                                val source = mapping.optString("source_theme_id")
+                                val target = mapping.optString("target_theme_id")
+                                Text("${themeNames[target] ?: target} 슬롯 ← ${themeNames[source] ?: source}", color = Ink, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         Text("테마 설정은 서버에 저장됩니다. 회원 앱은 다음 설정 동기화 시 새 테마를 불러옵니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
