@@ -376,6 +376,20 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
 
 internal data class Theme2MenuItem(val symbol: String, val label: String, val description: String, val action: () -> Unit)
 
+/** Consistent illustrated identity for utility/settings destinations. */
+private fun theme2MenuArtwork(label: String, description: String = ""): Int {
+    val key = "$label $description"
+    return when {
+        listOf("친구", "요청", "인연").any { key.contains(it) } -> R.drawable.theme2_scene_friends
+        listOf("쪽지", "공지", "문의", "고객", "메시지").any { key.contains(it) } -> R.drawable.theme2_scene_chat
+        listOf("포인트", "출석", "프리미엄", "보상", "성장").any { key.contains(it) } -> R.drawable.theme2_scene_growth
+        listOf("리포트", "기록", "칭호", "꾸미기", "분석").any { key.contains(it) } -> R.drawable.theme2_scene_archive
+        listOf("프로필", "계정").any { key.contains(it) } -> R.drawable.theme2_nav_profile
+        listOf("설정", "효과음").any { key.contains(it) } -> R.drawable.theme2_nav_settings
+        else -> R.drawable.theme2_inner
+    }
+}
+
 @Composable
 internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
@@ -387,7 +401,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                         shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
                         border = BorderStroke(1.dp, Theme2Design.gold)) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(item.symbol, fontSize = 24.sp, color = Color(0xFF7953AF))
+                            Theme2Art(theme2MenuArtwork(item.label, item.description), Modifier.size(54.dp))
                             Text(item.label, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text(item.description, color = Color(0xFF665777), fontSize = 11.sp, lineHeight = 15.sp)
                         }
@@ -408,7 +422,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         Theme2Title("", "편안한 마음으로 이용할 수 있도록")
         Theme2Panel {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("♪", color = Color(0xFF7953AF), fontSize = 24.sp)
+                Theme2Art(R.drawable.theme2_nav_settings, Modifier.size(42.dp))
                 Text("효과음", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                     fontWeight = FontWeight.Bold, color = ink)
                 Switch(checked = sound, onCheckedChange = onSound)
@@ -423,7 +437,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                 HorizontalDivider(color = Color(0xFFE8D3AA))
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = item.action)
                     .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.symbol, color = Color(0xFF7953AF), fontSize = 23.sp)
+                    Theme2Art(theme2MenuArtwork(item.label, item.description), Modifier.size(46.dp))
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                         Text(item.label, color = ink, fontWeight = FontWeight.Bold)
                         Text(item.description, color = Color(0xFF665777), fontSize = 11.sp)
@@ -525,8 +539,8 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                 Row(Modifier.fillMaxWidth().then(if (entry.onOpen != null)
                     Modifier.clickable(role = Role.Button, onClick = entry.onOpen) else Modifier),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Image(painterResource(if (art == R.drawable.theme2_scene_archive) R.drawable.theme2_nav_book else R.drawable.theme2_nav_point),
-                        null, Modifier.size(44.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                    Theme2Art(if (art == R.drawable.theme2_scene_archive) R.drawable.theme2_scene_archive else R.drawable.theme2_scene_growth,
+                        Modifier.size(48.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(entry.title, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         if (entry.description.isNotBlank()) Text(entry.description, color = ink, fontSize = 12.sp, lineHeight = 17.sp)
