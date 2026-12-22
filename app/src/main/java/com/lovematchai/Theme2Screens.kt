@@ -315,7 +315,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                             textAlign = TextAlign.Start, lineHeight = 14.sp, maxLines = 2)
                         Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 2.dp),
                             horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                            Text("이야기 속으로  ›", color = Color(0xFF805D9D),
+                            Text("이야기 속으로  ›", color = Color(0xFFFFE3A0),
                                 fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -504,6 +504,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Theme2Title("", "나만의 마음 공간을 편안하게 관리해요.")
         Theme2Panel {
+            Theme2SceneArt(R.drawable.theme2_scene_growth, Modifier.fillMaxWidth().height(132.dp), "별빛 왕국 설정 공간")
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
                 .background(Color(0xFFFFE8C9)).border(1.dp, Color(0xFFE5C58A), RoundedCornerShape(17.dp))
                 .padding(horizontal = 12.dp, vertical = 11.dp),
@@ -537,8 +538,8 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
             }
         }
         Button(onClick = onSignOut, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7657B0)), shape = RoundedCornerShape(20.dp)) {
-            Text("로그아웃", fontWeight = FontWeight.Bold)
+            colors = ButtonDefaults.buttonColors(containerColor = Theme2Design.gold, contentColor = Color(0xFF62411C)), shape = RoundedCornerShape(20.dp)) {
+            Text("로그아웃", fontWeight = FontWeight.ExtraBold)
         }
     }
 }
