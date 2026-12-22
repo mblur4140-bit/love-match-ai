@@ -1,6 +1,8 @@
 package com.lovematchai
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
@@ -122,17 +124,16 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                             Color(0xFFFFE8C2) else Color(0xFFFFF7E8))) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(horizontal = 13.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                            Box(Modifier.size(48.dp)
-                                .background(Brush.radialGradient(listOf(Color(0xFFFFF9DC), Color(0xFFFFD979), Color(0xFFB87932))), CircleShape)
-                                .border(1.5.dp, Color(0xFFFFF0B0), CircleShape).padding(4.dp)
-                                .background(Brush.radialGradient(listOf(Color(0xFFFFEAB4), Color(0xFFE5A83F))), CircleShape),
+                            Box(Modifier.size(48.dp).clip(CircleShape)
+                                .border(1.5.dp, Color(0xFFFFD77A), CircleShape),
                                 contentAlignment = Alignment.Center) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy((-2).dp)) {
-                                    Text("✦", color = Color(0xFF8B5B24), fontSize = 11.sp)
-                                    Text("Lv.${level + 1}", color = Color(0xFF62411C), fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 11.sp)
-                                }
+                                Image(painter = painterResource(R.drawable.theme2_nav_point),
+                                    contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                Text("Lv.${level + 1}", color = Color.White, fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 10.sp, style = androidx.compose.ui.text.TextStyle(
+                                        shadow = androidx.compose.ui.graphics.Shadow(Color(0xFF35234F),
+                                            androidx.compose.ui.geometry.Offset(1f, 1f), 3f)))
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(entry.first, color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold,
