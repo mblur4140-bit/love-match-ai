@@ -85,6 +85,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
+            Theme2Art(R.drawable.theme2_scene_chat, Modifier.fillMaxWidth().height(118.dp))
             LoveScreenHeading("LOVE LETTER", if (selected == null) "공지사항" else "소식 자세히 보기", if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.")
         }
         item {
