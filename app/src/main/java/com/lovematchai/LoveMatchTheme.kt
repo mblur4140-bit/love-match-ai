@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal object WorldThemeState {
+    const val DEFAULT_THEME_ID = "theme1"
     private val theme1Definition = ThemeVisualDefinition(
         palette = theme1WorldPalette(),
         designTokens = theme1DesignTokens(),
@@ -41,7 +42,7 @@ internal object WorldThemeState {
 
     // Theme 1 is the retained product design. Other catalog entries can be
     // removed without mutating this immutable definition or its resources.
-    val selectedId: String get() = "theme1"
+    val selectedId: String get() = DEFAULT_THEME_ID
     val layoutId: String get() = selectedId
     val palette: WorldPalette get() = definitionFor(selectedId).palette
     val shapeStyle: String get() = definitionFor(selectedId).shapeStyle
