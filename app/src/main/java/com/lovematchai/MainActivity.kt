@@ -948,7 +948,128 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                         onNotices = { selectedTab = 5 }
                                     )
                                 },
+                                forestContent = {
+                                    ForestWorldHomeScreen(Modifier.fillMaxSize()) {
+                                        HomeScreen(
+                                            Modifier.fillMaxSize(), connection,
+                                            onStart = { playGameSound(); selectedTab = 1 },
+                                            onFindPartner = { playGameSound(); selectedTab = 13 },
+                                            onPremium = { selectedTab = 6 },
+                                            showPremium = premiumAvailable,
+                                            seekingRomantic = seekingRomantic,
+                                            onGuessOther = { selectedTab = 12 },
+                                            onInventory = { selectedTab = 11 },
+                                            onOpenMail = { selectedTab = 10 },
+                                            onOpenNotice = { selectedTab = 5 },
+                                            onOpenSettings = { selectedTab = 16 },
+                                            onLoveTraining = { selectedTab = 18 },
+                                            onOpenRelationship = { context ->
+                                                selectedRelationshipContextName = context.name
+                                                selectedRelationshipNbtiLevel = 1
+                                                selectedTab = 2
+                                            },
+                                            coreReport = latestLoveReport
+                                        )
+                                    }
+                                },
+                                gardenContent = {
+                                    GardenWorldHomeScreen(Modifier.fillMaxSize()) {
+                                        HomeScreen(
+                                            Modifier.fillMaxSize(), connection,
+                                            onStart = { playGameSound(); selectedTab = 1 },
+                                            onFindPartner = { playGameSound(); selectedTab = 13 },
+                                            onPremium = { selectedTab = 6 },
+                                            showPremium = premiumAvailable,
+                                            seekingRomantic = seekingRomantic,
+                                            onGuessOther = { selectedTab = 12 },
+                                            onInventory = { selectedTab = 11 },
+                                            onOpenMail = { selectedTab = 10 },
+                                            onOpenNotice = { selectedTab = 5 },
+                                            onOpenSettings = { selectedTab = 16 },
+                                            onLoveTraining = { selectedTab = 18 },
+                                            onOpenRelationship = { context ->
+                                                selectedRelationshipContextName = context.name
+                                                selectedRelationshipNbtiLevel = 1
+                                                selectedTab = 2
+                                            },
+                                            coreReport = latestLoveReport
+                                        )
+                                    }
+                                },
+                                moonContent = {
+                                    MoonWorldHomeScreen(Modifier.fillMaxSize()) {
+                                        HomeScreen(
+                                            Modifier.fillMaxSize(), connection,
+                                            onStart = { playGameSound(); selectedTab = 1 },
+                                            onFindPartner = { playGameSound(); selectedTab = 13 },
+                                            onPremium = { selectedTab = 6 },
+                                            showPremium = premiumAvailable,
+                                            seekingRomantic = seekingRomantic,
+                                            onGuessOther = { selectedTab = 12 },
+                                            onInventory = { selectedTab = 11 },
+                                            onOpenMail = { selectedTab = 10 },
+                                            onOpenNotice = { selectedTab = 5 },
+                                            onOpenSettings = { selectedTab = 16 },
+                                            onLoveTraining = { selectedTab = 18 },
+                                            onOpenRelationship = { context ->
+                                                selectedRelationshipContextName = context.name
+                                                selectedRelationshipNbtiLevel = 1
+                                                selectedTab = 2
+                                            },
+                                            coreReport = latestLoveReport
+                                        )
+                                    }
+                                },
+                                atelierContent = {
+                                    AtelierWorldHomeScreen(Modifier.fillMaxSize()) {
+                                        HomeScreen(
+                                            Modifier.fillMaxSize(), connection,
+                                            onStart = { playGameSound(); selectedTab = 1 },
+                                            onFindPartner = { playGameSound(); selectedTab = 13 },
+                                            onPremium = { selectedTab = 6 },
+                                            showPremium = premiumAvailable,
+                                            seekingRomantic = seekingRomantic,
+                                            onGuessOther = { selectedTab = 12 },
+                                            onInventory = { selectedTab = 11 },
+                                            onOpenMail = { selectedTab = 10 },
+                                            onOpenNotice = { selectedTab = 5 },
+                                            onOpenSettings = { selectedTab = 16 },
+                                            onLoveTraining = { selectedTab = 18 },
+                                            onOpenRelationship = { context ->
+                                                selectedRelationshipContextName = context.name
+                                                selectedRelationshipNbtiLevel = 1
+                                                selectedTab = 2
+                                            },
+                                            coreReport = latestLoveReport
+                                        )
+                                    }
+                                },
+                                afterglowContent = {
+                                    AfterglowWorldHomeScreen(Modifier.fillMaxSize()) {
+                                        HomeScreen(
+                                            Modifier.fillMaxSize(), connection,
+                                            onStart = { playGameSound(); selectedTab = 1 },
+                                            onFindPartner = { playGameSound(); selectedTab = 13 },
+                                            onPremium = { selectedTab = 6 },
+                                            showPremium = premiumAvailable,
+                                            seekingRomantic = seekingRomantic,
+                                            onGuessOther = { selectedTab = 12 },
+                                            onInventory = { selectedTab = 11 },
+                                            onOpenMail = { selectedTab = 10 },
+                                            onOpenNotice = { selectedTab = 5 },
+                                            onOpenSettings = { selectedTab = 16 },
+                                            onLoveTraining = { selectedTab = 18 },
+                                            onOpenRelationship = { context ->
+                                                selectedRelationshipContextName = context.name
+                                                selectedRelationshipNbtiLevel = 1
+                                                selectedTab = 2
+                                            },
+                                            coreReport = latestLoveReport
+                                        )
+                                    }
+                                },
                                 fallbackContent = {
+                                    HomeScreen(                                fallbackContent = {
                                     HomeScreen(
                                         Modifier.fillMaxSize(), connection,
                                         onStart = { playGameSound(); selectedTab = 1 },
@@ -1164,6 +1285,60 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+@Composable
+private fun WorldThemeHomeFrame(
+    modifier: Modifier = Modifier,
+    emblem: String,
+    title: String,
+    accent: Color,
+    content: @Composable () -> Unit
+) {
+    Box(modifier.fillMaxSize()) {
+        content()
+        Surface(
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp),
+            color = Color(0xEFFFFFFF),
+            shape = RoundedCornerShape(50.dp),
+            border = BorderStroke(1.dp, accent.copy(alpha = .62f)),
+            shadowElevation = 5.dp
+        ) {
+            Row(
+                Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text(emblem, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                Text(title, color = Color(0xFF34423B), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ForestWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    WorldThemeHomeFrame(modifier, "❀", "숲의 인연", Color(0xFF568B69), content)
+}
+
+@Composable
+private fun GardenWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    WorldThemeHomeFrame(modifier, "✿", "꽃피는 정원", Color(0xFFCB829F), content)
+}
+
+@Composable
+private fun MoonWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    WorldThemeHomeFrame(modifier, "☾", "달빛 호수", Color(0xFF7189C5), content)
+}
+
+@Composable
+private fun AtelierWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    WorldThemeHomeFrame(modifier, "✎", "감성 아틀리에", Color(0xFFB58B70), content)
+}
+
+@Composable
+private fun AfterglowWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    WorldThemeHomeFrame(modifier, "☼", "노을빛 인연", Color(0xFFD58A68), content)
 }
 
 @Composable
