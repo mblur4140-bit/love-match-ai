@@ -20,3 +20,9 @@ jobs:
           gradle-version: '8.13'
       - name: Compile and test debug variant
         run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: love-match-theme2-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
