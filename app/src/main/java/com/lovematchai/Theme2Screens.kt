@@ -144,7 +144,6 @@ private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit,
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(34.dp)
             .background(Brush.verticalGradient(listOf(Color(0xFF405A9B), Color(0xFF111F4F)), CircleShape)
-                .let { it }, CircleShape)
             .border(1.5.dp, Theme2Design.gold, CircleShape), contentAlignment = Alignment.Center) {
             if (artwork != null) Image(painterResource(artwork), null,
                 Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
