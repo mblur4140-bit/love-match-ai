@@ -374,23 +374,43 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         finally { busy = false }
     }
 
+    Box(modifier.fillMaxSize()) {
+    if (Theme2Design.active) Theme2Backdrop(Modifier.matchParentSize(), tab = 7)
+    else Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.background))
     LazyColumn(
-        modifier.fillMaxSize(),
-        contentPadding = PaddingValues(18.dp),
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(if (Theme2Design.active) 14.dp else 18.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         item {
-            Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(24.dp)) {
-                Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), modifier = Modifier.size(54.dp)) {
-                        Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("🌷", style = MaterialTheme.typography.headlineSmall) }
+            if (Theme2Design.active) {
+                Theme2Panel {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Theme2Art(R.drawable.theme2_scene_growth, Modifier.size(92.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Theme2Title("CONTROL CENTER", "운영 대시보드")
+                            Text("회원의 안전과 서비스의 성장을 한눈에 관리하세요.",
+                                color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            Surface(color = Color(0xFFE8F2D9), shape = RoundedCornerShape(50.dp)) {
+                                Text("♔  ${stats?.optString("admin_role") ?: "권한 확인 중"}",
+                                    Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    color = Color(0xFF48633A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        LoveScreenHeading("CONTROL CENTER", "운영 대시보드", "회원의 안전과 서비스의 성장을 한눈에 관리하세요.")
-                        
-                        
-                        Surface(color = LoveUi.SuccessSoft, shape = RoundedCornerShape(50.dp)) {
-                            Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(24.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), modifier = Modifier.size(54.dp)) {
+                            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("🌷", style = MaterialTheme.typography.headlineSmall) }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            LoveScreenHeading("CONTROL CENTER", "운영 대시보드", "회원의 안전과 서비스의 성장을 한눈에 관리하세요.")
+                            Surface(color = LoveUi.SuccessSoft, shape = RoundedCornerShape(50.dp)) {
+                                Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -403,10 +423,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Surface(onClick = {
                         page = navItem
                         if (navItem == "포인트 상점" || navItem == "상점 상품" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
-                    }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
+                    }, color = if (selected) { if (Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.primary } else if (Theme2Design.active) Theme2Design.palette.surface else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected && Theme2Design.active) Theme2Design.gold else if (selected) MaterialTheme.colorScheme.primary else if (Theme2Design.active) Theme2Design.palette.outline else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
-                            color = if (selected) MaterialTheme.colorScheme.onPrimary else Ink.copy(alpha = .78f), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.labelLarge)
+                            color = if (selected) { if (Theme2Design.active) Color.White else MaterialTheme.colorScheme.onPrimary } else Ink.copy(alpha = .78f), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -484,7 +504,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surface else Color.White), shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1311,6 +1331,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             }
         }
     }
+    }
 
     selectedModerationMember?.let { member ->
         AlertDialog(
@@ -1378,7 +1399,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
 
 @Composable
 private fun AdminMetric(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(modifier, color = Color.White, shape = RoundedCornerShape(16.dp)) {
+    Surface(modifier, color = if (Theme2Design.active) Theme2Design.palette.surface else Color.White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.palette.outline else LoveUi.Outline)) {
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(label, color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
             Text(value, color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
