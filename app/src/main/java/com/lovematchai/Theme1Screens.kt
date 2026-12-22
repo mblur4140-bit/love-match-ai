@@ -114,6 +114,14 @@ internal fun Theme1BottomNav(
     selectedTab: Int,
     onSelect: (Int) -> Unit
 ) {
+    val navigationStyle = WorldThemeState.navigationStyle
+    val navHorizontalInset = when (navigationStyle) { "compact" -> Theme1Spacing.xs; "floating" -> Theme1Spacing.md; else -> Theme1Spacing.sm }
+    val navVerticalInset = if (navigationStyle == "compact") Theme1Spacing.xxs else Theme1Spacing.xs
+    val navItemShape = when (navigationStyle) {
+        "compact" -> RoundedCornerShape(Theme1Corners.control)
+        "floating" -> RoundedCornerShape(Theme1Corners.hero)
+        else -> RoundedCornerShape(Theme1Corners.card)
+    }
     val items = listOf(
         Triple(0, Icons.Outlined.Home, "홈"),
         Triple(1, Icons.Outlined.Psychology, "자기이해"),
@@ -123,21 +131,22 @@ internal fun Theme1BottomNav(
     )
     Surface(
         color = Theme1Palette.Surface,
+        shape = if (navigationStyle == "floating") RoundedCornerShape(Theme1Corners.hero) else RoundedCornerShape(0.dp),
         shadowElevation = 10.dp,
         tonalElevation = 2.dp
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = Theme1Spacing.sm, vertical = Theme1Spacing.xs),
+            Modifier.fillMaxWidth().padding(horizontal = navHorizontalInset, vertical = navVerticalInset),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { (tab, icon, label) ->
                 val selected = selectedTab == tab
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(Theme1Corners.card))
+                    Modifier.weight(1f).clip(navItemShape)
                         .background(if (selected) Theme1Palette.AccentSoft else Color.Transparent)
                         .clickable { onSelect(tab) }
-                        .padding(vertical = Theme1Spacing.xs),
+                        .padding(vertical = navVerticalInset),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
