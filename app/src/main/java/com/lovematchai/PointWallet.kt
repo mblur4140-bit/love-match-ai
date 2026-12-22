@@ -420,7 +420,7 @@ internal object PointsShopSettingsApi {
 }
 
 @Composable
-internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit = {}, onCoreDnaResetApplied: () -> Unit = {}) {
+internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit = {}, onCoreDnaResetApplied: () -> Unit = {}, onCosmeticsChanged: (JSONObject) -> Unit = {}) {
     val scope=rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     var products by remember { mutableStateOf<List<PointShopProduct>>(emptyList()) }
@@ -514,7 +514,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                             if(product.key in setOf("rose_frame","gold_chat","star_badge","garden_avatar")) {
                                 OutlinedButton(onClick={ scope.launch {
                                     buying=product.key
-                                    try { PointsShopSettingsApi.equip(connection,product.key,!equipped); refresh(); message=if(equipped) "장착을 해제했어요." else "장착했어요. 프로필과 편지 화면에 적용됩니다." }
+                                    try { PointsShopSettingsApi.equip(connection,product.key,!equipped); refresh(); onCosmeticsChanged(CloudProfileApi.load(connection)); message=if(equipped) "장착을 해제했어요." else "장착했어요. 프로필과 편지 화면에 적용됩니다." }
                                     catch(e:Exception) { message=e.message ?: "장착에 실패했습니다." }
                                     finally { buying=null }
                                 } },enabled=buying==null && !loading,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
