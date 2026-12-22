@@ -1327,6 +1327,97 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun WorldThemeBackdrop(themeId: String, modifier: Modifier = Modifier) {
+    ComposeCanvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val base = when (themeId) {
+            "garden" -> Color(0xFFFFE8EF)
+            "moon" -> Color(0xFF172442)
+            "atelier" -> Color(0xFFF1E3D0)
+            "afterglow" -> Color(0xFFFFD0A6)
+            else -> Color(0xFFB9D9B9)
+        }
+        drawRect(base)
+        when (themeId) {
+            "moon" -> {
+                drawCircle(Color(0xFFE8F0FF).copy(alpha = .92f), w * .13f, Offset(w * .76f, h * .20f))
+                drawCircle(Color(0xFF172442), w * .115f, Offset(w * .80f, h * .16f))
+                for (i in 0..24) {
+                    val x = ((i * 73) % 997) / 997f * w
+                    val y = ((i * 137) % 613) / 613f * h * .68f
+                    drawCircle(Color.White.copy(alpha = .45f + (i % 3) * .12f), 1.5f + (i % 2), Offset(x, y))
+                }
+                drawPath(Path().apply {
+                    moveTo(0f, h * .72f); cubicTo(w * .24f, h * .58f, w * .45f, h * .78f, w * .66f, h * .67f)
+                    cubicTo(w * .82f, h * .58f, w * .91f, h * .69f, w, h * .62f); lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFF344C78))
+                drawPath(Path().apply {
+                    moveTo(0f, h * .84f); cubicTo(w * .3f, h * .72f, w * .62f, h * .91f, w, h * .78f)
+                    lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFF243B63))
+            }
+            "garden" -> {
+                drawCircle(Color(0xFFFFF5C7), w * .105f, Offset(w * .78f, h * .18f))
+                drawPath(Path().apply {
+                    moveTo(0f, h * .68f); cubicTo(w * .22f, h * .53f, w * .38f, h * .75f, w * .57f, h * .64f)
+                    cubicTo(w * .75f, h * .52f, w * .88f, h * .66f, w, h * .58f); lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFFB6D7A2))
+                drawPath(Path().apply {
+                    moveTo(0f, h * .82f); cubicTo(w * .24f, h * .69f, w * .52f, h * .86f, w * .72f, h * .75f)
+                    cubicTo(w * .86f, h * .68f, w * .93f, h * .78f, w, h * .72f); lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFF82B982))
+                for (i in 0..8) {
+                    val x = (i + .5f) / 9f * w
+                    val y = h * (.73f + (i % 3) * .055f)
+                    drawLine(Color(0xFF548E61), Offset(x, y), Offset(x - 4f, y + 34f), 3f)
+                    drawCircle(if (i % 2 == 0) Color(0xFFFFAFC9) else Color(0xFFFFF4A8), 6f, Offset(x, y))
+                }
+            }
+            "atelier" -> {
+                drawCircle(Color(0xFFE6B98D).copy(alpha = .62f), w * .19f, Offset(w * .18f, h * .22f))
+                drawCircle(Color(0xFFB7B8A0).copy(alpha = .58f), w * .15f, Offset(w * .82f, h * .32f))
+                drawPath(Path().apply {
+                    moveTo(0f, h * .69f); cubicTo(w * .28f, h * .60f, w * .44f, h * .78f, w * .64f, h * .67f)
+                    cubicTo(w * .79f, h * .60f, w * .9f, h * .72f, w, h * .64f); lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFFD2B99D))
+                for (i in 0..5) {
+                    val x = w * (.12f + i * .15f)
+                    drawLine(Color(0xFF9B8068).copy(alpha = .42f), Offset(x, h * .12f), Offset(x + 22f, h * .42f), 2f)
+                }
+            }
+            "afterglow" -> {
+                drawCircle(Color(0xFFFFF0C2), w * .16f, Offset(w * .76f, h * .27f))
+                drawPath(Path().apply {
+                    moveTo(0f, h * .61f); cubicTo(w * .25f, h * .48f, w * .42f, h * .70f, w * .62f, h * .58f)
+                    cubicTo(w * .82f, h * .48f, w * .92f, h * .62f, w, h * .54f); lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFFD98E83))
+                drawPath(Path().apply {
+                    moveTo(0f, h * .78f); cubicTo(w * .25f, h * .68f, w * .53f, h * .84f, w * .72f, h * .73f)
+                    cubicTo(w * .84f, h * .67f, w * .94f, h * .76f, w, h * .70f); lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFF9E7184))
+            }
+            else -> {
+                drawCircle(Color(0xFFFFE6A8).copy(alpha = .9f), w * .095f, Offset(w * .78f, h * .18f))
+                drawPath(Path().apply {
+                    moveTo(0f, h * .60f); cubicTo(w * .18f, h * .48f, w * .38f, h * .66f, w * .56f, h * .55f)
+                    cubicTo(w * .75f, h * .45f, w * .9f, h * .6f, w, h * .5f); lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFF83B18A))
+                drawPath(Path().apply {
+                    moveTo(0f, h * .78f); cubicTo(w * .2f, h * .66f, w * .43f, h * .84f, w * .65f, h * .72f)
+                    cubicTo(w * .8f, h * .63f, w * .92f, h * .77f, w, h * .68f); lineTo(w, h); lineTo(0f, h); close()
+                }, Color(0xFF527D65))
+                for (i in 0..10) {
+                    val x = (i + .4f) / 11f * w
+                    val y = h * (.55f + (i % 4) * .07f)
+                    drawCircle(Color(0xFFFFF1B8).copy(alpha = .55f), 2.2f, Offset(x, y))
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun WorldThemeHomeFrame(
     modifier: Modifier = Modifier,
     emblem: String,
@@ -1638,7 +1729,7 @@ private fun HomeScreen(
 
     Box(modifier.fillMaxSize()) {
         // The lobby is a continuous fantasy world, not a menu of cards.
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        WorldThemeBackdrop(activeWorldTheme, Modifier.matchParentSize())
 
         Column(Modifier.fillMaxSize()) {
             // MMORPG-style player HUD.
