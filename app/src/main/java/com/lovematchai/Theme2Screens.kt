@@ -438,14 +438,33 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Theme2Title("", "관계별 통합 리포트에 참고되는 보조지표예요.")
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Theme2Art(R.drawable.theme2_inner, Modifier.size(112.dp))
-        }
         Theme2Panel {
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFFF0D8), Color(0xFFF0E5FA))))
+                    .border(1.dp, Color(0xFFE5C58A), RoundedCornerShape(26.dp))
+                    .padding(vertical = 18.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(104.dp).background(Color(0xFFFFE2A5), CircleShape)
+                        .border(2.dp, Color(0xFFD7B46C), CircleShape).padding(5.dp)) {
+                        Theme2Art(R.drawable.theme2_inner, Modifier.fillMaxSize().clip(CircleShape))
+                    }
+                    Text("마음 깊은 곳", color = Color(0xFF49346F),
+                        fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+                    Text("어떤 관계에서의 나를 살펴볼까요?",
+                        color = Color(0xFF685879), fontSize = 12.sp)
+                }
+            }
+            Text("분석할 관계 선택", color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
             RelationshipContext.values().toList().chunked(2).forEach { group ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     group.forEach { item ->
-                        FilterChip(relationship == item, { relationship = item }, { Text(item.label) }, modifier = Modifier.weight(1f))
+                        FilterChip(relationship == item, { relationship = item },
+                            { Text(item.label, fontWeight = if (relationship == item) FontWeight.Bold else FontWeight.Medium) },
+                            modifier = Modifier.weight(1f))
                     }
                 }
             }
