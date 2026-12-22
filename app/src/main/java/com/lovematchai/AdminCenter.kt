@@ -810,8 +810,13 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             }
                             OutlinedButton(
                                 onClick = {
-                                    editingThemeId = null
-                                    loadThemeRows()
+                                    scope.launch {
+                                        editingThemeId = null
+                                        busy = true
+                                        try { loadThemeRows() }
+                                        catch (e: Exception) { message = e.message ?: "서버 테마 복원에 실패했습니다." }
+                                        finally { busy = false }
+                                    }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = !busy
