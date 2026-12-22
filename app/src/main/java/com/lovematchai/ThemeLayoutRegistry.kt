@@ -53,12 +53,17 @@ internal object ThemeLayoutRegistry {
 internal fun ThemeHomeRenderer(
     layoutId: String,
     theme1Content: @Composable () -> Unit,
+    pixelContent: @Composable () -> Unit,
+    starlightContent: @Composable () -> Unit,
+    celestialContent: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
-    if (ThemeLayoutRegistry.resolve(layoutId).isTheme1) {
-        theme1Content()
-    } else {
-        fallbackContent()
+    when (ThemeLayoutRegistry.resolve(layoutId).layoutId) {
+        "theme1" -> theme1Content()
+        "pixel" -> pixelContent()
+        "starlight" -> starlightContent()
+        "celestial" -> celestialContent()
+        else -> fallbackContent()
     }
 }
 
