@@ -47,6 +47,8 @@ internal object WorldThemeState {
     // Theme 1 is the safe initial value until the first server sync completes.
     private val activeThemeId = mutableStateOf(DEFAULT_THEME_ID)
     private val activeDefinition = mutableStateOf(theme1Definition)
+    private val activePackage = mutableStateOf<ThemePackageDefinition?>(null)
+    val activePackageDefinition: ThemePackageDefinition? get() = activePackage.value
     val selectedId: String get() = activeThemeId.value
     val layoutId: String get() = selectedId.takeIf { ThemeLayoutCatalog.contains(it) } ?: DEFAULT_THEME_ID
     val palette: WorldPalette get() = definitionFor(selectedId).palette
@@ -124,6 +126,7 @@ internal object WorldThemeState {
             navigationStyle = presentation.optString("navigation", "focused"),
             isEditorialShell = style == "editorial"
         )
+        activePackage.value = ThemePackageParser.fromServerJson(theme)
         activeThemeId.value = themeId
     }
 
