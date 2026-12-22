@@ -68,17 +68,17 @@ internal fun Theme1TopBar(
     var expanded by remember { mutableStateOf(false) }
     Surface(color = Theme1Palette.Surface, shadowElevation = 2.dp) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = Theme1Spacing.screen, vertical = Theme1Spacing.sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(Theme1Palette.Primary),
+                Modifier.size(38.dp).clip(RoundedCornerShape(Theme1Corners.control)).background(Theme1Palette.Primary),
                 contentAlignment = Alignment.Center
-            ) { Text("L", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold) }
+            ) { Text("L", color = Color.White, fontSize = Theme1TypeScale.title, fontWeight = FontWeight.ExtraBold) }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text("LOVE MATCH", color = Theme1Palette.Ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                Text("관계를 이해하는 새로운 방식", color = Theme1Palette.InkMuted, fontSize = 10.sp)
+                Text("LOVE MATCH", color = Theme1Palette.Ink, fontSize = Theme1TypeScale.supporting, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                Text("관계를 이해하는 새로운 방식", color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.label)
             }
             IconButton(onClick = onProfile) {
                 Icon(Icons.Outlined.PersonOutline, contentDescription = "프로필", tint = Theme1Palette.Primary)
@@ -127,22 +127,22 @@ internal fun Theme1BottomNav(
         tonalElevation = 2.dp
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+            Modifier.fillMaxWidth().padding(horizontal = Theme1Spacing.sm, vertical = Theme1Spacing.xs),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { (tab, icon, label) ->
                 val selected = selectedTab == tab
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                    Modifier.weight(1f).clip(RoundedCornerShape(Theme1Corners.card))
                         .background(if (selected) Theme1Palette.AccentSoft else Color.Transparent)
                         .clickable { onSelect(tab) }
-                        .padding(vertical = 5.dp),
+                        .padding(vertical = Theme1Spacing.xs),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Icon(icon, contentDescription = label, tint = if (selected) Theme1Palette.Primary else Theme1Palette.InkMuted, modifier = Modifier.size(21.dp))
-                    Text(label, color = if (selected) Theme1Palette.Primary else Theme1Palette.InkMuted, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                    Text(label, color = if (selected) Theme1Palette.Primary else Theme1Palette.InkMuted, fontSize = Theme1TypeScale.label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
                 }
             }
         }
@@ -170,10 +170,10 @@ internal fun Theme1HomeScreen(
         verticalArrangement = Arrangement.spacedBy(Theme1Spacing.lg)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("WELCOME TO LOVE MATCH", color = Theme1Palette.Primary, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-                Text("나를 이해하고,\n관계를 더 깊이 알아가다", color = Theme1Palette.Ink, fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-                Text("당신의 생각과 마음을 발견하는 여정을 시작해 보세요.", color = Theme1Palette.InkMuted, fontSize = 13.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(Theme1Spacing.xs)) {
+                Text("WELCOME TO LOVE MATCH", color = Theme1Palette.Primary, fontSize = Theme1TypeScale.label, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Text("나를 이해하고,\n관계를 더 깊이 알아가다", color = Theme1Palette.Ink, fontSize = Theme1TypeScale.headline, lineHeight = (Theme1TypeScale.headline.value * 1.25f).sp, fontWeight = FontWeight.ExtraBold)
+                Text("당신의 생각과 마음을 발견하는 여정을 시작해 보세요.", color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.supporting)
             }
         }
         item {
@@ -190,13 +190,13 @@ internal fun Theme1HomeScreen(
             Theme1SectionHeading("주요 기능", "각 기능은 독립된 화면에서 이어집니다.")
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Theme1Spacing.md)) {
                 Theme1FeatureTile("관계 분석", "서로의 성향과 궁합 이해하기", Icons.Outlined.FavoriteBorder, Modifier.weight(1f), onCompatibility)
                 Theme1FeatureTile("인연 찾기", "새로운 관계와 연결 탐색", Icons.Outlined.Explore, Modifier.weight(1f), onFindPartner)
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Theme1Spacing.md)) {
                 Theme1FeatureTile("러브 트레이닝", "대화와 관계 역량 성장", Icons.Outlined.AutoAwesome, Modifier.weight(1f), onLoveTraining)
                 Theme1FeatureTile("관계 기록", "소중한 순간과 변화 돌아보기", Icons.Outlined.MenuBook, Modifier.weight(1f), onJournal)
             }
@@ -205,7 +205,7 @@ internal fun Theme1HomeScreen(
             Theme1SectionHeading("빠른 메뉴")
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Theme1Spacing.sm)) {
                 Theme1QuickAction("공지사항", Icons.Outlined.Campaign, Modifier.weight(1f), onNotice)
                 Theme1QuickAction("쪽지", Icons.Outlined.MailOutline, Modifier.weight(1f), onMessages)
                 Theme1QuickAction("가방", Icons.Outlined.Inventory2, Modifier.weight(1f), onInventory)
@@ -213,7 +213,7 @@ internal fun Theme1HomeScreen(
             }
         }
         item {
-            Text("LOVE MATCH · 나와 관계를 이해하는 여정", color = Theme1Palette.InkMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            Text("LOVE MATCH · 나와 관계를 이해하는 여정", color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.supporting, modifier = Modifier.padding(top = Theme1Spacing.xxs))
         }
     }
 }
@@ -233,7 +233,7 @@ private fun Theme1FeatureTile(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
-            Modifier.fillMaxSize().padding(15.dp),
+            Modifier.fillMaxSize().padding(Theme1Spacing.card),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Box(
@@ -241,8 +241,8 @@ private fun Theme1FeatureTile(
                 contentAlignment = Alignment.Center
             ) { Icon(icon, contentDescription = title, tint = Theme1Palette.Primary, modifier = Modifier.size(21.dp)) }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, color = Theme1Palette.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(description, color = Theme1Palette.InkMuted, fontSize = 11.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, color = Theme1Palette.Ink, fontSize = Theme1TypeScale.body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(description, color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.supporting, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -256,13 +256,13 @@ private fun Theme1QuickAction(
     onClick: () -> Unit
 ) {
     Column(
-        modifier.clip(RoundedCornerShape(15.dp)).background(Theme1Palette.Surface)
-            .clickable(onClick = onClick).padding(vertical = 12.dp),
+        modifier.clip(RoundedCornerShape(Theme1Corners.card)).background(Theme1Palette.Surface)
+            .clickable(onClick = onClick).padding(vertical = Theme1Spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp)
+        verticalArrangement = Arrangement.spacedBy(Theme1Spacing.xs)
     ) {
         Icon(icon, contentDescription = title, tint = Theme1Palette.Primary, modifier = Modifier.size(20.dp))
-        Text(title, color = Theme1Palette.Ink, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        Text(title, color = Theme1Palette.Ink, fontSize = Theme1TypeScale.label, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -287,9 +287,9 @@ internal fun Theme1RomanceGardenScreen(
                 Text("‹ 홈으로", color = Theme1Palette.Primary, fontWeight = FontWeight.Bold)
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("ROMANCE GARDEN", color = Theme1Palette.Primary, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-                Text("관계를 이어가는 공간", color = Theme1Palette.Ink, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-                Text("새로운 인연을 발견하고 서로를 더 깊이 이해해 보세요.", color = Theme1Palette.InkMuted, fontSize = 13.sp)
+                Text("ROMANCE GARDEN", color = Theme1Palette.Primary, fontSize = Theme1TypeScale.label, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Text("관계를 이어가는 공간", color = Theme1Palette.Ink, fontSize = Theme1TypeScale.headline, fontWeight = FontWeight.ExtraBold)
+                Text("새로운 인연을 발견하고 서로를 더 깊이 이해해 보세요.", color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.supporting)
             }
         }
         item {
@@ -312,10 +312,10 @@ internal fun Theme1RomanceGardenScreen(
 internal fun Theme1ProfileMetric(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.clip(RoundedCornerShape(Theme1Corners.control))
-            .background(Theme1Palette.SurfaceMuted).padding(horizontal = 10.dp, vertical = 11.dp),
+            .background(Theme1Palette.SurfaceMuted).padding(horizontal = Theme1Spacing.sm, vertical = Theme1Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Text(label, color = Theme1Palette.InkMuted, fontSize = 10.sp)
-        Text(value, color = Theme1Palette.Ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+        Text(label, color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.label)
+        Text(value, color = Theme1Palette.Ink, fontSize = Theme1TypeScale.supporting, fontWeight = FontWeight.ExtraBold)
     }
 }
