@@ -391,17 +391,31 @@ private fun theme2MenuArtwork(label: String, description: String = ""): Int {
 
 @Composable
 internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Theme2Panel {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Theme2Art(R.drawable.theme2_scene_archive, Modifier.size(92.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("별빛 모험 메뉴", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("필요한 기능을 그림으로 찾아 편하게 이동해 보세요.", color = Color(0xFF665777),
+                        fontSize = 11.sp, lineHeight = 16.sp)
+                    Text("ADVENTURER MENU", color = Color(0xFF7953AF), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                }
+            }
+        }
         items.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { item ->
-                    Card(onClick = item.action, modifier = Modifier.weight(1f).heightIn(min = 103.dp),
-                        shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
+                    Card(onClick = item.action, modifier = Modifier.weight(1f).heightIn(min = 154.dp),
+                        shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
                         border = BorderStroke(1.dp, Theme2Design.gold)) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Theme2Art(theme2MenuArtwork(item.label, item.description), Modifier.size(54.dp))
-                            Text(item.label, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Theme2Art(theme2MenuArtwork(item.label, item.description), Modifier.size(88.dp))
+                            }
+                            Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                             Text(item.description, color = Color(0xFF665777), fontSize = 11.sp, lineHeight = 15.sp)
                         }
                     }
@@ -421,7 +435,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         Theme2Title("", "편안한 마음으로 이용할 수 있도록")
         Theme2Panel {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Theme2Art(R.drawable.theme2_nav_settings, Modifier.size(42.dp))
+                Theme2Art(R.drawable.theme2_nav_settings, Modifier.size(66.dp))
                 Text("효과음", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                     fontWeight = FontWeight.Bold, color = ink)
                 Switch(checked = sound, onCheckedChange = onSound)
@@ -436,7 +450,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                 HorizontalDivider(color = Color(0xFFE8D3AA))
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = item.action)
                     .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Theme2Art(theme2MenuArtwork(item.label, item.description), Modifier.size(46.dp))
+                    Theme2Art(theme2MenuArtwork(item.label, item.description), Modifier.size(62.dp))
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                         Text(item.label, color = ink, fontWeight = FontWeight.Bold)
                         Text(item.description, color = Color(0xFF665777), fontSize = 11.sp)
