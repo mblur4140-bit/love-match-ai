@@ -1,6 +1,8 @@
 package com.lovematchai
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +23,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -90,6 +96,7 @@ fun InnerMindPanel(
     var saving by remember { mutableStateOf(false) }
     var roundsUsed by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("") }
+    var currentQuestionIndex by remember { mutableStateOf(0) }
 
     val storageKey = remember(accessToken, relationshipContext) {
         InnerMindProgressStore.storageKey(accessToken, relationshipContext)
@@ -199,6 +206,7 @@ fun InnerMindPanel(
                     roundsUsed = roundsUsed
                 )
                 currentQuestions = plan.questions
+                currentQuestionIndex = 0
                 adaptiveCandidates = if (roundsUsed < MAX_INNER_MIND_ROUNDS) {
                     nbtiProfile?.let { profile ->
                         IntegratedPersonalityEngine.planFollowUpQuestions(
@@ -258,60 +266,141 @@ fun InnerMindPanel(
             )
             if (loading) {
                 Text("이전 탐색 기록을 확인하고 있어요.", color = LoveUi.MutedStrong, fontSize = 13.sp)
-            } else if (currentQuestions.isEmpty() && adaptiveCandidates.isEmpty()) {
-                Text(
-                    status.ifBlank { "현재 추가 질문이 없어요. 저장된 답변은 결과의 참고 근거로 유지됩니다." },
-                    color = LoveUi.MutedStrong, fontSize = 13.sp
-                )
             } else {
-                currentQuestions.forEachIndexed { index, question ->
+                val totalQuestions = currentQuestions.size + adaptiveCandidates.size
+                if (totalQuestions == 0) {
                     Text(
-                        "${index + 1}. ${question.prompt}",
-                        color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp
+                        status.ifBlank { "현재 추가 질문이 없어요. 저장된 답변은 결과의 참고 근거로 유지됩니다." },
+                        color = LoveUi.MutedStrong, fontSize = 13.sp
                     )
-                    val options = InnerMindQuestionEngine.optionsFor(question.domain)
-                    options.forEach { option ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { answers[question.id] = option },
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                        ) {
-                            RadioButton(selected = answers[question.id] == option, onClick = { answers[question.id] = option })
-                            Text(option, color = Ink, fontSize = 13.sp, lineHeight = 18.sp)
-                        }
-                    }
-                }
-                if (adaptiveCandidates.isNotEmpty()) {
-                    Text("기존 NBTI 결과를 바탕으로 더 깊이 살펴볼 질문", color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                    Text("현재 ${relationshipContext.label} 검사에서 확인된 축을 출발점으로 삼습니다. 성향을 단정하지 않고 선택의 이유·감정·실제 행동을 확인합니다.", color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                    adaptiveCandidates.forEachIndexed { index, candidate ->
-                        Text("${index + 1}. ${candidate.prompt}", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp)
-                        val candidateDomain = when (candidate.axisCode) {
+                } else {
+                    val questionIndex = currentQuestionIndex.coerceIn(0, totalQuestions - 1)
+                    val isAdaptiveQuestion = questionIndex >= currentQuestions.size
+                    val baseIndex = questionIndex.coerceAtMost((currentQuestions.size - 1).coerceAtLeast(0))
+                    val adaptiveIndex = (questionIndex - currentQuestions.size).coerceAtLeast(0)
+                    val activeId: String
+                    val activePrompt: String
+                    val activeDomain: InnerMindDomain
+                    if (isAdaptiveQuestion) {
+                        val candidate = adaptiveCandidates[adaptiveIndex]
+                        activeId = candidate.id
+                        activePrompt = candidate.prompt
+                        activeDomain = when (candidate.axisCode) {
                             "EI" -> InnerMindDomain.ATTACHMENT_SECURITY
                             "SN" -> InnerMindDomain.EMOTIONAL_ROOTS
                             "TF" -> InnerMindDomain.INNER_CONFLICT
                             else -> InnerMindDomain.PROTECTIVE_PATTERNS
                         }
-                        InnerMindQuestionEngine.optionsFor(candidateDomain).forEach { option ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().clickable { answers[candidate.id] = option },
-                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    } else {
+                        val question = currentQuestions[baseIndex]
+                        activeId = question.id
+                        activePrompt = question.prompt
+                        activeDomain = question.domain
+                    }
+                    val selectedAnswer = answers[activeId].orEmpty()
+                    val options = InnerMindQuestionEngine.optionsFor(activeDomain)
+
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(
+                            "질문 ${questionIndex + 1} / $totalQuestions",
+                            color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp
+                        )
+                        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                        Text(
+                            "응답 ${answers.values.count { it.isNotBlank() }}개 완료",
+                            color = LoveUi.MutedStrong, fontSize = 12.sp
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { (questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(13.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().height(112.dp)
+                                    .background(Color(0xFFFFE8F0), RoundedCornerShape(18.dp)),
+                                contentAlignment = androidx.compose.ui.Alignment.Center
                             ) {
-                                RadioButton(selected = answers[candidate.id] == option, onClick = { answers[candidate.id] = option })
-                                Text(option, color = Ink, fontSize = 13.sp, lineHeight = 18.sp)
+                                Text("🌷          ✦          💗", fontSize = 27.sp)
+                            }
+                            Text(
+                                if (isAdaptiveQuestion) "NBTI 기반 추가 탐색" else activeDomain.title,
+                                color = LoveUi.RoseAccent,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            Text(
+                                activePrompt,
+                                color = Ink,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 18.sp,
+                                lineHeight = 27.sp
+                            )
+                            Text(
+                                "정답은 없어요. 이상적인 모습보다 지금의 나와 가장 가까운 항목을 골라주세요.",
+                                color = Color(0xFF65566B),
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            options.forEach { option ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .background(
+                                            if (selectedAnswer == option) LoveUi.RoseTint else Color(0xFFF8F5FA),
+                                            RoundedCornerShape(14.dp)
+                                        )
+                                        .clickable { answers[activeId] = option }
+                                        .padding(horizontal = 9.dp, vertical = 6.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = selectedAnswer == option,
+                                        onClick = { answers[activeId] = option }
+                                    )
+                                    Text(option, color = Ink, fontSize = 13.sp, lineHeight = 19.sp)
+                                }
                             }
                         }
                     }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { currentQuestionIndex = (questionIndex - 1).coerceAtLeast(0) },
+                            enabled = questionIndex > 0,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(15.dp)
+                        ) { Text("이전") }
+                        if (questionIndex < totalQuestions - 1) {
+                            Button(
+                                onClick = { currentQuestionIndex = questionIndex + 1 },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(15.dp)
+                            ) { Text("다음 문항") }
+                        } else {
+                            Button(
+                                onClick = { saveAndContinue() },
+                                enabled = !saving,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(15.dp)
+                            ) { Text(if (saving) "저장 중..." else "답변 저장 및 다음 질문") }
+                        }
+                    }
+                    Text(
+                        "답변은 자동으로 임시 유지됩니다. 건너뛰어도 괜찮으며, 저장 후 다음 탐색 질문을 이어갈 수 있어요.",
+                        color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp
+                    )
                 }
-                Button(
-                    onClick = { saveAndContinue() },
-                    enabled = !saving && !loading,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(if (saving) "저장하고 다음 질문 준비 중..." else "답변 저장 및 다음 질문")
-                }
-            }
-            if (status.isNotBlank() && currentQuestions.isNotEmpty()) {
-                Text(status, color = LoveUi.MutedStrong, fontSize = 12.sp)
             }
             Text(
                 "이 탐색은 자기성찰을 돕는 참고자료이며 정신질환·트라우마·무의식 진단이 아닙니다. CORE DNA와 NBTI 점수에는 합산하지 않습니다.",
