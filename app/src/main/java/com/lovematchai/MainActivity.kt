@@ -1010,13 +1010,13 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
     val motion = rememberInfiniteTransition(label = "storybook_world")
     val drift by motion.animateFloat(
         initialValue = 0f, targetValue = if (motionEnabled) 1f else 0f,
-        animationSpec = if (motionEnabled) infiniteRepeatable(tween(motionDuration), RepeatMode.Reverse) else tween(1),
+        animationSpec = if (motionEnabled) infiniteRepeatable(tween(motionDuration), RepeatMode.Reverse) else tween<Float>(durationMillis = 1),
         label = "world_drift"
     )
     val shimmer by motion.animateFloat(
         initialValue = if (motionStyle == "expressive") .15f else .25f,
         targetValue = if (!motionEnabled) .25f else if (motionStyle == "minimal") .48f else if (motionStyle == "expressive") 1f else .85f,
-        animationSpec = if (motionEnabled) infiniteRepeatable(tween(if (motionStyle == "minimal") 2800 else 1800), RepeatMode.Reverse) else tween(1),
+        animationSpec = if (motionEnabled) infiniteRepeatable(tween(if (motionStyle == "minimal") 2800 else 1800), RepeatMode.Reverse) else tween<Float>(durationMillis = 1),
         label = "world_shimmer"
     )
     val atmosphere = listOf(
