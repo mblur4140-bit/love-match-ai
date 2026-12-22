@@ -1623,11 +1623,11 @@ private fun LoveTrainingTowerScreen(accessToken:String, modifier:Modifier=Modifi
 
 @Composable
 private fun WorldHudIcon(symbol:String,label:String,onClick:()->Unit) {
-    Surface(Modifier.size(43.dp).clickable(onClick=onClick),color=Color(0xE92B3738),
-        shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.7f)),shadowElevation=5.dp) {
+    Surface(Modifier.size(43.dp).clickable(onClick=onClick),color=LoveUi.Surface.copy(alpha = .94f),
+        shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,LoveUi.Outline.copy(alpha=.7f)),shadowElevation=5.dp) {
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Text(symbol,fontSize=17.sp)
-            Text(label,color=Color(0xFFFFEBC1),fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=1)
+            Text(label,color=LoveUi.Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=1)
         }
     }
 }
@@ -1642,9 +1642,9 @@ private fun WorldZoomControls(
 ) {
     Surface(
         modifier,
-        color = Color(0xD923302F),
+        color = LoveUi.Surface.copy(alpha = .94f),
         shape = RoundedCornerShape(13.dp),
-        border = BorderStroke(1.dp, Color(0xFFFFD995).copy(alpha = .75f))
+        border = BorderStroke(1.dp, LoveUi.Outline.copy(alpha = .75f))
     ) {
         Row(
             Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
@@ -1652,14 +1652,14 @@ private fun WorldZoomControls(
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             TextButton(onClick = onZoomOut, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp)) {
-                Text("−", color = Color(0xFFFFE8B5), fontSize = 18.sp, fontWeight = FontWeight.Black)
+                Text("−", color = LoveUi.Ink, fontSize = 18.sp, fontWeight = FontWeight.Black)
             }
-            Text("${(scale * 100).toInt()}%", color = Color(0xFFFFE8B5), fontSize=9.sp, fontWeight = FontWeight.Bold)
+            Text("${(scale * 100).toInt()}%", color = LoveUi.Ink, fontSize=9.sp, fontWeight = FontWeight.Bold)
             TextButton(onClick = onZoomIn, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp)) {
-                Text("+", color = Color(0xFFFFE8B5), fontSize = 18.sp, fontWeight = FontWeight.Black)
+                Text("+", color = LoveUi.Ink, fontSize = 18.sp, fontWeight = FontWeight.Black)
             }
             TextButton(onClick = onReset, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 2.dp)) {
-                Text("↺", color = Color(0xFFFFD995), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("↺", color = LoveUi.Outline, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1685,11 +1685,11 @@ private fun WorldMoveButton(symbol:String,onMovingChange:(Boolean)->Unit = {},on
                 }
             })
         },
-        color=Color(0xDD263B39),shape=RoundedCornerShape(11.dp),
-        border=BorderStroke(1.dp,Color(0xFFFFD995).copy(alpha=.8f)),shadowElevation=4.dp
+        color=LoveUi.Surface,shape=RoundedCornerShape(11.dp),
+        border=BorderStroke(1.dp,LoveUi.Outline.copy(alpha=.8f)),shadowElevation=4.dp
     ) {
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
-            Text(symbol,color=Color(0xFFFFE8B5),fontSize=15.sp,fontWeight=FontWeight.Black)
+            Text(symbol,color=LoveUi.Ink,fontSize=15.sp,fontWeight=FontWeight.Black)
         }
     }
 }
@@ -1803,6 +1803,7 @@ private fun RomanceGardenScreen(
     onRomanceScenario: () -> Unit,
     onBack: () -> Unit
 ) {
+    val palette = WorldThemeState.palette
     val transition = rememberInfiniteTransition(label = "romance_garden_menu")
     val glow by transition.animateFloat(
         initialValue = 0.35f, targetValue = 0.9f,
@@ -1816,15 +1817,15 @@ private fun RomanceGardenScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("‹ 로비", color = Color(0xFFFFE5F0), fontWeight = FontWeight.Bold) }
+                TextButton(onClick = onBack) { Text("‹ 로비", color = palette.primary, fontWeight = FontWeight.Bold) }
                 Spacer(Modifier.weight(1f))
-                Text("SPECIAL WORLD", color = Color(0xFFFFC8DF), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+                Text("SPECIAL WORLD", color = palette.secondary, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
             }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xE64B294B)),
-                border = BorderStroke(1.dp, Color(0xFFFFC1DC).copy(alpha = glow))
+                colors = CardDefaults.cardColors(containerColor = palette.primaryDark),
+                border = BorderStroke(1.dp, palette.secondary.copy(alpha = glow))
             ) {
                 Box(Modifier.fillMaxWidth().padding(vertical = 23.dp, horizontal = 20.dp)) {
                     Column(
@@ -1832,45 +1833,45 @@ private fun RomanceGardenScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("✦  ROMANCE GARDEN  ✦", color = Color(0xFFFFD8E9), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Text("✦  ROMANCE GARDEN  ✦", color = palette.secondaryInk, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                         Box(
                             Modifier.size(116.dp)
-                                .background(Color(0xFFFFD6E8).copy(alpha = 0.10f + glow * 0.10f), RoundedCornerShape(60.dp))
-                                .border(1.dp, Color(0xFFFFC6E1).copy(alpha = glow), RoundedCornerShape(60.dp)),
+                                .background(palette.primarySoft.copy(alpha = 0.10f + glow * 0.10f), RoundedCornerShape(60.dp))
+                                .border(1.dp, palette.secondary.copy(alpha = glow), RoundedCornerShape(60.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text("🌹", fontSize = 58.sp)
                         }
-                        Text("로맨스 가든", color = Color(0xFFFFF0F6), fontSize = 27.sp, fontWeight = FontWeight.Black)
-                        Text("사랑을 발견하고, 마음을 이해하고, 인연을 가꾸는 곳", color = Color(0xFFFFD9E9), fontSize = 12.sp)
-                        Text("YOUR LOVE STORY BEGINS HERE", color = Color(0xFFECC5D9), fontSize = 9.sp, letterSpacing = 1.2.sp)
+                        Text("로맨스 가든", color = palette.ink, fontSize = 27.sp, fontWeight = FontWeight.Black)
+                        Text("사랑을 발견하고, 마음을 이해하고, 인연을 가꾸는 곳", color = palette.muted, fontSize = 12.sp)
+                        Text("YOUR LOVE STORY BEGINS HERE", color = palette.muted, fontSize = 9.sp, letterSpacing = 1.2.sp)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("🌸  정원에서 시작하기", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text("🌸  정원에서 시작하기", color = palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                Text("3개의 핵심 포털", color = Color(0xFFFFD5E5), fontSize = 9.sp)
+                Text("3개의 핵심 포털", color = palette.muted, fontSize = 9.sp)
             }
             RomanceGardenStage(
                 number = "01", symbol = "🔎", title = "인연 탐색",
                 subtitle = "상대의 마음과 성향을 조심스럽게 살펴보기",
-                detail = "상대 성향 탐색", tint = Color(0xFF9272B4), onClick = onDiscover
+                detail = "상대 성향 탐색", tint = palette.primary, onClick = onDiscover
             )
             RomanceGardenStage(
                 number = "02", symbol = "💞", title = "궁합의 별자리",
                 subtitle = "서로 다른 마음이 만나는 지점 알아보기",
-                detail = "연인 궁합 분석", tint = Color(0xFFC17B91), onClick = onCompatibility
+                detail = "연인 궁합 분석", tint = palette.secondary, onClick = onCompatibility
             )
             RomanceGardenStage(
                 number = "03", symbol = "🌹", title = "연인 시나리오",
                 subtitle = "친구의 공유된 검사 특성으로 가상 주인공을 만들고 연애 이야기 펼치기",
-                detail = "외부 AI API 없이 작동하는 가상 연애게임", tint = Color(0xFFB875A2), onClick = onRomanceScenario
+                detail = "외부 AI API 없이 작동하는 가상 연애게임", tint = palette.primaryDark, onClick = onRomanceScenario
             )
             Text(
                 "서로를 점수로 판단하기보다, 마음을 이해하는 모험을 시작해 보세요.",
                 Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                color = Color(0xFFFFE7F0), fontSize = 11.sp, lineHeight = 17.sp
+                color = palette.ink, fontSize = 11.sp, lineHeight = 17.sp
             )
         }
     }
@@ -1889,8 +1890,8 @@ private fun RomanceGardenStage(
     Card(
         modifier = Modifier.fillMaxWidth().heightIn(min = 94.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)),
-        border = BorderStroke(1.dp, Color(0xFFFFD7E6)),
+        colors = CardDefaults.cardColors(containerColor = palette.surface),
+        border = BorderStroke(1.dp, palette.outline),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Row(
@@ -1905,8 +1906,8 @@ private fun RomanceGardenStage(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("STAGE $number", color = tint, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
-                Text(title, color = Color(0xFF493244), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                Text(subtitle, color = Color(0xFF796675), fontSize = 11.sp, lineHeight = 15.sp)
+                Text(title, color = palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(subtitle, color = palette.muted, fontSize = 11.sp, lineHeight = 15.sp)
                 Text(detail, color = tint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             Text("›", color = tint, fontSize = 28.sp, fontWeight = FontWeight.Bold)
