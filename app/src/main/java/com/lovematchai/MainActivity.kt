@@ -705,6 +705,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
             AppFeatureFlags.updateRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
             seekingRomantic = runCatching { CloudProfileApi.load(connection).optBoolean("seeking_romantic", false) }.getOrDefault(false)
         }
+        DisposableEffect(Unit) {
+            ThemeLayoutCatalog.register("theme1", theme1LayoutDefinition())
+            onDispose { ThemeLayoutCatalog.unregister("theme1") }
+        }
         LoveMatchTheme {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 ThemeTopBarRenderer(
@@ -948,7 +952,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 }
 
 @Composable
-private fun ThemeAwareBackdrop(modifier: Modifier = Modifier) {
+internal fun ThemeAwareBackdrop(modifier: Modifier = Modifier) {
     if (WorldThemeState.selectedId != "theme1") {
         WorldThemeBackdrop(modifier)
         return
