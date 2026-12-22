@@ -767,10 +767,15 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                             try {
                                                 val tokens = JSONObject(themeTokenJson)
                                                 require(themeTokenJson.toByteArray(Charsets.UTF_8).size <= 32768) { "디자인 JSON은 32KB 이하여야 합니다." }
+                                                val wasGloballyActive = editingThemeId == activeThemeId
                                                 CloudAdminApi.saveTheme(connection, editingThemeId!!, editingThemeName, editingThemeDescription, tokens)
                                                 loadThemeRows()
                                                 editingThemeId = null
-                                                message = "디자인 패키지를 게시했습니다. 전체 사용자는 다음 동기화 때 업데이트됩니다."
+                                                message = if (wasGloballyActive) {
+                                                    "활성 테마 디자인을 게시했습니다. 전체 사용자는 다음 동기화 때 업데이트됩니다."
+                                                } else {
+                                                    "테마 디자인을 게시했습니다. 전체 사용자에게 적용하려면 이 테마를 전역 활성 테마로 선택해야 합니다."
+                                                }
                                             } catch (e: Exception) {
                                                 message = e.message ?: "테마 디자인 저장에 실패했습니다."
                                             } finally { busy = false }
