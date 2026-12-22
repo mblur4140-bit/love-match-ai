@@ -4,19 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Theme2DesignIsolationTest {
-    @Test fun separateThemeIdAndPaletteDoNotChangeThemeOne() {
-        val baseline = WorldThemeState.definitionFor("theme1")
-        val illustrated = WorldThemeState.definitionFor("theme2")
-        assertEquals("theme2", Theme2Design.ID)
-        assertNotEquals(baseline.palette.primary, illustrated.palette.primary)
-        assertSame(baseline, WorldThemeState.definitionFor("theme1"))
-        assertEquals(Theme2Design.palette, illustrated.palette)
-        assertEquals(WorldThemeState.DEFAULT_THEME_ID, "theme1")
+    @Test fun themeTwoUsesTheExistingCelestialWorldThemeSlot() {
+        assertEquals("celestial", Theme2Design.ID)
+        WorldThemeState.update("celestial")
+        assertTrue(Theme2Design.active)
+        WorldThemeState.update("forest")
+        assertFalse(Theme2Design.active)
     }
 
     @Test fun newLandingIdsDoNotReplaceExistingFeatureRoutes() {
-        assertEquals((20..33).toSet(), Theme2Routes.presentationOnly)
-        assertTrue(Theme2Routes.presentationOnly.none { it in 0..19 })
+        assertEquals((100..113).toSet(), Theme2Routes.presentationOnly)
+        assertTrue(Theme2Routes.presentationOnly.none { it in 0..20 })
         assertEquals(Theme2Routes.SELF, Theme2Routes.parent(1))
         assertEquals(Theme2Routes.SELF, Theme2Routes.parent(Theme2Routes.INNER))
         assertEquals("assessment", themeScreenKey(1))
@@ -25,7 +23,7 @@ class Theme2DesignIsolationTest {
         assertEquals(0, Theme2Routes.bottomSelected(9))
         assertTrue(Theme2Routes.hideBottom(1))
         assertFalse(Theme2Routes.hideBottom(0))
-        assertEquals(listOf(0, 20, 25, 26, 27), Theme2Routes.primary)
+        assertEquals(listOf(0, 100, 105, 106, 107), Theme2Routes.primary)
         assertEquals(5, Theme2Routes.primary.distinct().size)
         assertEquals(Theme2Routes.ROMANCE, Theme2Routes.bottomSelected(2, pairMode = true))
         assertEquals(Theme2Routes.RECORDS, Theme2Routes.bottomSelected(2, listOf(Theme2Routes.RECORDS, 11)))
