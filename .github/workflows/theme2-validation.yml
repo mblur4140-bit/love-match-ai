@@ -1,16 +1,23 @@
 name: Theme 2 validation
+
 on:
   push:
-    branches: [theme2-isolation]
+    branches: [theme2-current]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   validate:
+    if: github.ref == 'refs/heads/theme2-current'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout canonical Theme 2 source
+        uses: actions/checkout@v4
+        with:
+          ref: theme2-current
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,11 +25,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - name: Verify canonical source
+        run: |
+          test "${GITHUB_REF_NAME}" = "theme2-current"
+          echo "Validating canonical Theme 2 from commit ${GITHUB_SHA}"
       - name: Compile and test debug variant
         run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: love-match-theme2-debug
+          name: love-match-theme2-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
