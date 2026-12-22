@@ -54,7 +54,7 @@ internal object WorldThemeState {
     val definition: SharedDesignTokens get() = definitionFor(selectedId).designTokens
 
     fun definitionFor(themeId: String): ThemeVisualDefinition =
-        catalog.definitionFor(themeId) ?: forestDefinition
+        catalog.definitionFor(themeId) ?: theme1Definition
 }
 
 internal data class WorldPalette(
@@ -176,7 +176,7 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         onSecondaryContainer = p.secondaryInk, tertiary = p.secondary, onTertiary = Color.White,
         background = p.background, onBackground = p.ink, surface = p.surface, onSurface = p.ink,
         surfaceVariant = p.surfaceSoft, onSurfaceVariant = p.muted, outline = p.outline,
-        outlineVariant = p.outline.copy(alpha = .6f), error = LoveUi.Error, onError = Color.White
+        outlineVariant = p.outline.copy(alpha = .6f), error = p.error, onError = Color.White
     )
     val typeScale = visualDefinition.designTokens.typography
     val activeTypography = LoveMatchTypography.copy(
