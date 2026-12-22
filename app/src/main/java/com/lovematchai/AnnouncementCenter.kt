@@ -85,7 +85,12 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            LoveScreenHeading("LOVE LETTER", if (selected == null) "공지사항" else "소식 자세히 보기", if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.")
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Theme2Art(R.drawable.theme2_scene_archive, Modifier.size(88.dp))
+                Theme2Title(if (selected == null) "LOVE LETTER" else "OUR STORY",
+                    if (selected == null) "새로운 소식을 가장 먼저 만나보세요." else "놓치지 않도록 소중한 안내를 모았어요.")
+            }
         }
         item {
             Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp)) {
@@ -112,7 +117,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                             } catch (e: Exception) { message = e.message ?: "읽음 처리를 완료하지 못했습니다." }
                         }
                     },
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E9)),
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -134,7 +139,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         } else {
             item {
                 TextButton(onClick = { selected = null; load() }) { Text(appText("← 공지 목록"), color = rose) }
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E9)), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(when(selected?.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold)
                         Text(selected?.optString("title").orEmpty(), color = ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
