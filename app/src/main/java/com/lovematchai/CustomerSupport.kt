@@ -65,10 +65,10 @@ internal object CustomerSupportApi {
 @Composable
 internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    val rose = if (isTheme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary
-    val ink = if (isTheme1) Theme1Palette.Ink else MaterialTheme.colorScheme.onBackground
-    val cardSurface = if (isTheme1) Theme1Palette.Surface else Color.White
-    val mutedSurface = if (isTheme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.surface
+    val rose = if (isTheme1) SharedPalette.Primary else MaterialTheme.colorScheme.primary
+    val ink = if (isTheme1) SharedPalette.Ink else MaterialTheme.colorScheme.onBackground
+    val cardSurface = if (isTheme1) SharedPalette.Surface else Color.White
+    val mutedSurface = if (isTheme1) SharedPalette.SurfaceMuted else MaterialTheme.colorScheme.surface
     var tickets by remember { mutableStateOf(JSONArray()) }
     var unreadTotal by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
@@ -113,14 +113,14 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
     LaunchedEffect(connection.accessToken) { loadTickets() }
 
     LazyColumn(
-        modifier.fillMaxSize().background(if (isTheme1) Theme1Palette.Canvas else Color.Transparent),
+        modifier.fillMaxSize().background(if (isTheme1) SharedPalette.Canvas else Color.Transparent),
         contentPadding = PaddingValues(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             LoveScreenHeading("WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
             if (unreadTotal > 0) {
-                Surface(color = if (isTheme1) Theme1Palette.AccentSoft else MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
+                Surface(color = if (isTheme1) SharedPalette.AccentSoft else MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
                     Text(appText("💌 관리자 답변이 도착했어요 · 확인하지 않은 답변 ${unreadTotal}건"), Modifier.fillMaxWidth().padding(12.dp), color = rose, fontWeight = FontWeight.Bold)
                 }
             }
@@ -191,7 +191,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             items((0 until messages.length()).mapNotNull { messages.optJSONObject(it) }) { msg ->
                 val isAdmin = msg.optString("sender_role") == "admin"
-                Card(colors = CardDefaults.cardColors(containerColor = if (isTheme1) { if (isAdmin) Theme1Palette.AccentSoft else Theme1Palette.Surface } else if (isAdmin) Color(0xFFFFEAF1) else Color.White), shape = RoundedCornerShape(14.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = if (isTheme1) { if (isAdmin) SharedPalette.AccentSoft else SharedPalette.Surface } else if (isAdmin) Color(0xFFFFEAF1) else Color.White), shape = RoundedCornerShape(14.dp)) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(if (isAdmin) "LOVE MATCH AI 고객센터" else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         Text(msg.optString("body"), color = ink)
