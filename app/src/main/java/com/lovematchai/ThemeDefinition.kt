@@ -13,6 +13,7 @@ import org.json.JSONObject
 internal data class ThemeDefinition(
     val id: String,
     val version: Long,
+    val schemaVersion: Int,
     val palette: WorldPalette,
     val shell: String,
     val shape: String,
