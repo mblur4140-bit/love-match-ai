@@ -740,17 +740,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     )
                 },
                     fallbackContent = {
-                val themedHeader = when (WorldThemeState.selectedId) {
-                    "forest" -> Triple("❀", "숲속의 인연", "초록빛 길에서 마음을 발견해요")
-                    "garden" -> Triple("✿", "꽃피는 정원", "관계의 씨앗을 함께 키워요")
-                    "moon" -> Triple("☾", "달빛 호수", "고요한 별빛 아래 마음을 살펴봐요")
-                    "atelier" -> Triple("✎", "감성 아틀리에", "나와 관계의 이야기를 그려요")
-                    "afterglow" -> Triple("☼", "노을빛 인연", "따뜻한 노을 속에서 인연을 찾아요")
-                    "pixel" -> Triple("⚔", "픽셀 어드벤처", "오늘의 스테이지를 탐험해요")
-                    "starlight" -> Triple("✧", "별빛의 왕국", "별을 따라 나의 이야기를 찾아요")
-                    "celestial" -> Triple("✦", "천상의 별빛 왕국", "더 넓은 마음의 우주를 탐험해요")
-                    else -> Triple("✦", "LOVE MATCH WORLD", "별빛을 따라 나와 관계를 탐험해요")
-                }
+                val themedHeader = Triple("❀", "숲속의 인연", "초록빛 길에서 마음을 발견해요")
                 Row(
                     Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 5.dp)
@@ -815,48 +805,13 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val destinations = when (WorldThemeState.selectedId) {
-                                    "celestial" -> listOf(
-                                        Triple(0, "⌂", "홈"), Triple(1, "♙", "나를 알기"),
-                                        Triple(2, "♡", "궁합"), Triple(11, "▥", "상세 리포트"),
-                                        Triple(6, "🎁", "혜택·이벤트")
-                                    )
-                                    "starlight" -> listOf(
-                                        Triple(0, "⌂", "홈"), Triple(1, "⌕", "나를 알기"),
-                                        Triple(2, "♡", "궁합"), Triple(11, "✧", "결과"),
-                                        Triple(3, "☺", "프로필")
-                                    )
-                                    "garden" -> listOf(
-                                        Triple(0, "⌂", "정원"), Triple(1, "✿", "마음 키우기"),
-                                        Triple(2, "♡", "인연 꽃"), Triple(17, "📖", "추억"),
-                                        Triple(9, "🌷", "출석")
-                                    )
-                                    "moon" -> listOf(
-                                        Triple(0, "⌂", "달빛"), Triple(1, "☾", "자기 탐색"),
-                                        Triple(2, "✧", "궁합 별"), Triple(11, "☷", "리포트"),
-                                        Triple(3, "☺", "프로필")
-                                    )
-                                    "atelier" -> listOf(
-                                        Triple(0, "⌂", "작업실"), Triple(1, "✎", "나의 초상"),
-                                        Triple(2, "♡", "관계 작품"), Triple(17, "▤", "기록"),
-                                        Triple(16, "⚙", "설정")
-                                    )
-                                    "afterglow" -> listOf(
-                                        Triple(0, "⌂", "노을"), Triple(1, "☼", "나를 알기"),
-                                        Triple(2, "♡", "인연"), Triple(13, "✦", "인연 찾기"),
-                                        Triple(9, "🎁", "출석")
-                                    )
-                                    "pixel" -> listOf(
-                                        Triple(0, "⌂", "마을"), Triple(1, "⚔", "스테이지"),
-                                        Triple(2, "♡", "파티"), Triple(11, "▣", "아이템"),
-                                        Triple(9, "🎁", "보상")
-                                    )
-                                    else -> listOf(
-                                        Triple(0, "⌂", "홈"), Triple(1, "✦", "탐험"),
-                                        Triple(2, "♡", "관계망"), Triple(4, "☏", "도움말"),
-                                        Triple(9, "🎁", "출석")
-                                    )
-                                }
+                                val destinations = listOf(
+                                    Triple(0, "⌂", "홈"),
+                                    Triple(1, "✦", "탐험"),
+                                    Triple(2, "♡", "관계망"),
+                                    Triple(4, "☏", "도움말"),
+                                    Triple(9, "🎁", "출석")
+                                )
                                 destinations.forEach { (tab, symbol, label) ->
                                     val selected = selectedTab == tab
                                     Column(
@@ -1608,7 +1563,6 @@ private fun HomeScreen(
     val attendanceScope = rememberCoroutineScope()
 
     // World artwork and HUD colors are derived from the active theme package.
-    val activeWorldTheme = WorldThemeState.selectedId
     val activePalette = WorldThemeState.palette
     val mapSkyTop = activePalette.primaryDark
     val mapSkyBottom = activePalette.primarySoft
@@ -1618,16 +1572,8 @@ private fun HomeScreen(
     val mapLightColor = activePalette.secondary.copy(alpha = .88f)
     val hudPanelColor = activePalette.surface.copy(alpha = .94f)
     val hudAccentColor = activePalette.secondary
-    val worldSceneTitle = when (activeWorldTheme) {
-        "pixel" -> "픽셀 어드벤처 마을"
-        "starlight" -> "별빛의 왕국"
-        "celestial" -> "천상의 별빛 왕국"
-        "moon" -> "달빛 호수 마을"
-        "garden" -> "꽃피는 정원 마을"
-        "atelier" -> "감성 아틀리에 마을"
-        "afterglow" -> "노을빛 인연 마을"
-        else -> "신비로운 숲속 마을"
-    }
+    val worldSceneTitle = "신비로운 숲속 마을"
+
 
     // Portal identities remain distinct, while their visual palette belongs to the active theme.
     val portalTints = listOf(
