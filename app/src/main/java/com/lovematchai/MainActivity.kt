@@ -1050,16 +1050,10 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(1800), RepeatMode.Reverse),
         label = "world_shimmer"
     )
-    val atmosphere = when (themeId) {
-        "pixel" -> listOf(Color(0xFF11182F).copy(alpha = .10f), Color(0xFF34466D).copy(alpha = .06f))
-        "starlight" -> listOf(Color(0xFF2946A7).copy(alpha = .10f), Color(0xFFFFC7B2).copy(alpha = .06f))
-        "celestial" -> listOf(Color(0xFF172B83).copy(alpha = .10f), Color(0xFFFFC7DD).copy(alpha = .08f))
-        "moon" -> listOf(Color(0xFF202D4B).copy(alpha = .10f), Color(0xFFD2C9C0).copy(alpha = .06f))
-        "garden" -> listOf(Color(0xFF6D9C79).copy(alpha = .08f), Color(0xFFFFE8C9).copy(alpha = .08f))
-        "atelier" -> listOf(Color(0xFF526B78).copy(alpha = .08f), Color(0xFFB7C5B8).copy(alpha = .06f))
-        "afterglow" -> listOf(Color(0xFF75485D).copy(alpha = .08f), Color(0xFFE5A6A5).copy(alpha = .08f))
-        else -> listOf(MaterialTheme.colorScheme.primary.copy(alpha = .06f), MaterialTheme.colorScheme.secondary.copy(alpha = .06f))
-    }
+    val atmosphere = listOf(
+        WorldThemeState.palette.primary.copy(alpha = .10f),
+        WorldThemeState.palette.secondary.copy(alpha = .08f)
+    )
     Box(modifier = modifier) {
         if (remoteBackground != null) {
             Image(
@@ -1112,8 +1106,8 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
             )
             fireflies.forEachIndexed { index, point ->
                 val alpha = shimmer * if (index % 2 == 0) .78f else .48f
-                drawCircle(Color(0xFFFFF2B8).copy(alpha = alpha * .20f), 15.dp.toPx(), point)
-                drawCircle(Color(0xFFFFE9A0).copy(alpha = alpha), 2.2.dp.toPx(), point)
+                drawCircle(WorldThemeState.palette.secondary.copy(alpha = alpha * .20f), 15.dp.toPx(), point)
+                drawCircle(WorldThemeState.palette.secondary.copy(alpha = alpha), 2.2.dp.toPx(), point)
             }
             if (themeId in listOf("pixel", "starlight", "celestial", "moon")) {
                 val stars = listOf(
