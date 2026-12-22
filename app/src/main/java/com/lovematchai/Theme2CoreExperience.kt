@@ -102,11 +102,8 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Theme2Panel {
-                Box(Modifier.fillMaxWidth().height(154.dp).clip(RoundedCornerShape(24.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF1A3B82), Color(0xFF315FA9)))),
-                    contentAlignment = Alignment.Center) {
-                    Theme2Art(R.drawable.theme2_core, Modifier.fillMaxSize())
-                }
+                Theme2SceneArt(R.drawable.theme2_core,
+                    Modifier.fillMaxWidth().height(190.dp), "별빛 정원 속 나의 본질을 찾는 장면")
                 Text("나의 본질", color = Theme2Design.palette.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 Text("일상과 관계 속 나의 기본 성향을 발견해요.", color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 19.sp)
             }
@@ -194,7 +191,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp))
                             .background(Brush.verticalGradient(listOf(Color(0xFFFFF0D5), Color(0xFFFFE8C2))))
                             .padding(12.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                            Theme2SceneArt(artwork, Modifier.fillMaxWidth().height(154.dp), "검사 질문 장면")
+                            Theme2SceneArt(artwork, Modifier.fillMaxWidth().height(180.dp), "동화 속 검사 질문 장면")
                             Text(appText(question.prompt), Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
                                 fontSize = 19.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold)
                         }
