@@ -3,8 +3,8 @@ package com.lovematchai
 import androidx.compose.ui.text.font.FontFamily
 
 /**
- * Immutable design tokens for the one shared LOVE MATCH visual system.
- * This replaces the retired server-selected theme definitions.
+ * Immutable baseline tokens for the legacy forest presentation.
+ * Theme 1 owns a separate token instance in the per-theme visual registry.
  */
 internal data class SharedDesignTokens(
     val typography: SharedTypography,
