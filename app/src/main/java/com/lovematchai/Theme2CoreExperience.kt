@@ -196,7 +196,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                 item {
                     Theme2Panel {
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp))
-                            .background(Brush.verticalGradient(listOf(Color(0xFFFFF0D5), Color(0xFFFFE8C2))))
+                            .background(Color.Transparent)
                             .padding(12.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                             Theme2SceneArt(artwork, Modifier.fillMaxWidth().height(180.dp), "동화 속 검사 질문 장면")
                             Text(appText(question.prompt), Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
@@ -253,7 +253,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                     item {
                         Theme2Panel {
                             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp))
-                                .background(Brush.verticalGradient(listOf(Color(0xFFFFF0D6), Color(0xFFF0E3FA))))
+                                .background(Color.Transparent)
                                 .padding(vertical = 15.dp), contentAlignment = Alignment.Center) {
                                 Theme2SceneArt(R.drawable.theme2_inner, Modifier.fillMaxWidth().height(168.dp), "CORE DNA 결과 일러스트")
                             }
