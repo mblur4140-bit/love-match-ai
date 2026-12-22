@@ -226,30 +226,58 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         DiscoveryTile("마음 깊은 곳", "심층분석", R.drawable.theme2_inner, Color(0xFF8660AC), onInner)
     )
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val portrait = ((maxHeight - 54.dp) / 3f - 72.dp).coerceIn(66.dp, 113.dp)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val portrait = (maxWidth / 2f - 34.dp).coerceIn(116.dp, 142.dp)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 13.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
             Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
             tiles.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                     row.forEach { tile ->
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).clickable(onClick = tile.action)
-                            .padding(3.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Theme2Art(tile.artwork, Modifier.size(portrait))
-                            Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
-                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
-                                Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(tile.title, color = titleGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
-                                        textAlign = TextAlign.Center, maxLines = 2)
-                                    Text(tile.subtitle, color = Color.White, fontSize = 11.sp,
-                                        textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 2)
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
+                                .background(Brush.verticalGradient(listOf(
+                                    tile.color.copy(alpha = .18f),
+                                    Color(0xFFFFF8EB),
+                                    Color(0xFFFFF1D9)
+                                )))
+                                .border(1.dp, tile.color.copy(alpha = .55f), RoundedCornerShape(25.dp))
+                                .clickable(role = Role.Button, onClick = tile.action)
+                                .padding(horizontal = 7.dp, vertical = 11.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Box(
+                                Modifier.size(portrait + 12.dp)
+                                    .background(tile.color.copy(alpha = .13f), CircleShape)
+                                    .border(1.dp, tile.color.copy(alpha = .55f), CircleShape)
+                                    .padding(5.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    Modifier.fillMaxSize()
+                                        .background(Color(0xFFFFE9BD), CircleShape)
+                                        .padding(3.dp)
+                                ) {
+                                    Theme2Art(tile.artwork, Modifier.fillMaxSize())
                                 }
+                            }
+                            Text(tile.title, color = ink, fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                                maxLines = 2, lineHeight = 19.sp)
+                            Box(
+                                Modifier.clip(RoundedCornerShape(50.dp))
+                                    .background(tile.color.copy(alpha = .13f))
+                                    .padding(horizontal = 11.dp, vertical = 4.dp)
+                            ) {
+                                Text(tile.subtitle, color = tile.color, fontSize = 10.sp,
+                                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                                    maxLines = 1)
                             }
                         }
                     }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
