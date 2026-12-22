@@ -677,8 +677,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 pendingFriendRequestCount = runCatching { RelationshipNetworkApi.pendingIncomingCount(connection) }.getOrDefault(0)
             }
             AppFeatureFlags.beginSession()
-            selectedWorldTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
-            WorldThemeState.update(selectedWorldTheme)
+            val activeTheme = runCatching { CloudAdminApi.activeTheme(connection) }.getOrNull()
+            selectedWorldTheme = activeTheme?.optString("id")?.takeIf { it.isNotBlank() }
+                ?: runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
+            WorldThemeState.update(
+                selectedWorldTheme,
+                activeTheme?.optJSONObject("design_tokens"),
+                activeTheme?.optJSONObject("assets")
+            )
             runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.myAdminRole(connection).isNotBlank() }.getOrDefault(false)
             AppFeatureFlags.setAdminSession(isAdmin)
@@ -690,10 +696,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
         // synchronize without having to sign out and sign back in.
         LaunchedEffect(connection.accessToken, appForeground) {
             if (appForeground && connection.accessToken.isNotBlank()) {
-                val latestTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrNull()
-                if (!latestTheme.isNullOrBlank() && latestTheme != selectedWorldTheme) {
-                    selectedWorldTheme = latestTheme
-                    WorldThemeState.update(latestTheme)
+                val latestTheme = runCatching { CloudAdminApi.activeTheme(connection) }.getOrNull()
+                val latestId = latestTheme?.optString("id").orEmpty()
+                if (latestId.isNotBlank()) {
+                    selectedWorldTheme = latestId
+                    WorldThemeState.update(latestId, latestTheme?.optJSONObject("design_tokens"), latestTheme?.optJSONObject("assets"))
                 }
             }
         }
