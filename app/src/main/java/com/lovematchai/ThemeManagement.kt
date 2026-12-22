@@ -51,6 +51,7 @@ private val defaultThemeTokens = """
     "shell": "editorial"
   },
   "typography": {
+    "family": "sans",
     "display": 34,
     "headline": 27,
     "title": 19,
