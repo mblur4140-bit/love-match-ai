@@ -44,7 +44,7 @@ internal object WorldThemeState {
     val shellStyle: String get() = current.shell
     // Keep the legacy Theme 1 shell bound to Theme 1 only. The server-controlled
     // presentation.shell token remains descriptive and cannot re-route other themes.
-    val isEditorialShell: Boolean get() = current.layoutId == "theme1"
+    val isEditorialShell: Boolean get() = ThemeLayoutRegistry.resolve(current.layoutId).isTheme1
     val definition: ThemeDefinition get() = current
 
     fun update(
