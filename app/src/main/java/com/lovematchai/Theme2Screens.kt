@@ -704,26 +704,48 @@ internal fun theme2HeaderArt(screen: String): Int = when (screen) {
 internal fun Theme2FeatureHeader(title: String, description: String? = null,
     artwork: Int = theme2HeaderArt(LocalThemeScreenKey.current), modifier: Modifier = Modifier) {
     Theme2Panel(modifier) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 142.dp)
-            .clip(RoundedCornerShape(19.dp))) {
-            Image(painter = painterResource(artwork), contentDescription = title,
-                modifier = Modifier.fillMaxWidth().height(178.dp), contentScale = ContentScale.Crop)
-            Box(Modifier.fillMaxWidth().height(178.dp).background(Brush.verticalGradient(
-                listOf(Color.Transparent, Color(0xD9101D50))
-            )))
-            Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 15.dp, vertical = 13.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
-                    style = TextStyle(shadow = Shadow(Color(0x99000000), Offset(1f, 2f), 5f)))
-                if (!description.isNullOrBlank()) Text(description, color = Color(0xFFFFF3E4),
-                    fontSize = 12.sp, lineHeight = 17.sp, maxLines = 3)
-            }
-            // Keep the page title artwork-led; avoid repeating the same brand caption
-            // on every subpage and let each illustration read as its own story scene.
-            Box(Modifier.align(Alignment.TopEnd).padding(10.dp).size(25.dp)
-                .background(Brush.radialGradient(listOf(Color(0x88FFE8B0), Color.Transparent)), CircleShape),
-                contentAlignment = Alignment.Center) {
-                Text("✧", color = Color(0xFFFFE7B8), fontSize = 19.sp, fontWeight = FontWeight.Black)
+        Box(Modifier.fillMaxWidth().heightIn(min = 154.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF26366F), Color(0xFF171F50))))
+            .border(2.dp, Theme2Design.gold, RoundedCornerShape(22.dp))
+            .padding(4.dp)) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 146.dp)
+                .clip(RoundedCornerShape(18.dp))) {
+                Image(painter = painterResource(artwork), contentDescription = title,
+                    modifier = Modifier.fillMaxWidth().height(178.dp), contentScale = ContentScale.Crop)
+                Box(Modifier.fillMaxWidth().height(178.dp)
+                    .background(Brush.verticalGradient(listOf(
+                        Color(0x18101D50), Color(0x33101D50), Color(0xE6101D50)
+                    ))))
+                Box(Modifier.align(Alignment.TopCenter).padding(top = 9.dp)
+                    .size(width = 112.dp, height = 24.dp)
+                    .background(Brush.radialGradient(listOf(Color(0x66FFE9AE), Color.Transparent)),
+                        RoundedCornerShape(50))) {
+                    Text("✦  STORY  ✦", Modifier.align(Alignment.Center),
+                        color = Color(0xFFFFE8B2), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold,
+                        style = TextStyle(shadow = Shadow(Color(0xFFFFD36A), Offset.Zero, 5f)))
+                }
+                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 9.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xE83B3474), Color(0xF0182457))))
+                    .border(1.5.dp, Color(0xFFFFD77A), RoundedCornerShape(15.dp))
+                    .padding(horizontal = 13.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("✧  $title  ✧", color = Color(0xFFFFE8B2), fontSize = 19.sp,
+                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                        style = TextStyle(shadow = Shadow(Color(0xFF090F32), Offset(1f, 2f), 5f)))
+                    if (!description.isNullOrBlank()) Text(description, color = Color(0xFFFFF4DF),
+                        fontSize = 12.sp, lineHeight = 16.sp, maxLines = 3,
+                        textAlign = TextAlign.Center)
+                }
+                Box(Modifier.align(Alignment.TopEnd).padding(9.dp).size(27.dp)
+                    .background(Brush.radialGradient(listOf(Color(0xAAFFE8B0), Color(0x22FFE8B0), Color.Transparent)),
+                        CircleShape).border(1.dp, Color(0xCCFFE6A0), CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Text("✦", color = Color(0xFFFFF0C6), fontSize = 15.sp, fontWeight = FontWeight.Black)
+                }
             }
         }
     }
