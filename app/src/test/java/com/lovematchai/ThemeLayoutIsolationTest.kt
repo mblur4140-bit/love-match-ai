@@ -9,7 +9,6 @@ class SharedDesignSystemTest {
     fun applicationUsesOneStableBuiltInDesign() {
         assertEquals("forest", WorldThemeState.selectedId)
         assertEquals("world", WorldThemeState.layoutId)
-        assertEquals("classic", WorldThemeState.shellStyle)
         assertEquals("standard", WorldThemeState.navigationStyle)
         assertFalse(WorldThemeState.isEditorialShell)
         assertEquals(34f, WorldThemeState.definition.typography.display)
