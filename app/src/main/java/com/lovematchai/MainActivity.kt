@@ -1848,18 +1848,26 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
         animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse), label = "portal_aura")
     val sparkleRotation by pulse.animateFloat(initialValue = 0f, targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(7200), RepeatMode.Restart), label = "portal_sparkle_rotation")
+    val gardenTheme = WorldThemeState.selectedId == "garden"
     Column(
         modifier.widthIn(min=if(compact) 112.dp else 122.dp,max=if(compact) 132.dp else 146.dp).clickable(onClick=onClick),
-        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(5.dp)
+        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(if(gardenTheme) 4.dp else 5.dp)
     ) {
-        Box(Modifier.size(if(special) 86.dp else if(compact) 76.dp else 82.dp),contentAlignment=Alignment.Center) {
+        // Theme 2: enlarge the character medallion while keeping its menu label balanced.
+        Box(Modifier.size(
+            if(gardenTheme) { if(special) 96.dp else if(compact) 85.dp else 92.dp }
+            else { if(special) 86.dp else if(compact) 76.dp else 82.dp }
+        ),contentAlignment=Alignment.Center) {
             Box(Modifier.fillMaxSize(.98f)
                 .background(Brush.radialGradient(listOf(tint.copy(alpha=aura*.52f),tint.copy(alpha=.13f),Color.Transparent)),androidx.compose.foundation.shape.CircleShape)
                 .border(1.5.dp,tint.copy(alpha=aura),androidx.compose.foundation.shape.CircleShape))
-            Box(Modifier.size(if(special) 66.dp else 58.dp)
+            Box(Modifier.size(
+                if(gardenTheme) { if(special) 74.dp else 65.dp }
+                else { if(special) 66.dp else 58.dp }
+            )
                 .background(Brush.verticalGradient(listOf(Color(0xFF526D65),Color(0xFF263E3C))),RoundedCornerShape(24.dp))
                 .border(2.dp,tint.copy(alpha=.95f),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) {
-                Text(symbol,fontSize=if(special) 38.sp else 32.sp)
+                Text(symbol,fontSize=if(gardenTheme) { if(special) 42.sp else 36.sp } else { if(special) 38.sp else 32.sp }) 
             }
             Text("✦",Modifier.align(Alignment.TopEnd).offset(x=(-7).dp,y=5.dp).graphicsLayer { rotationZ = sparkleRotation },
                 color=Color(0xFFFFF0C0).copy(alpha = aura),fontSize=15.sp)
@@ -1868,8 +1876,11 @@ private fun WorldPortal(symbol:String,title:String,subtitle:String,modifier:Modi
         }
         Surface(color=if(special) Color(0xE85A3A56) else Color(0xE83D5545),
             shape=RoundedCornerShape(13.dp),border=BorderStroke(1.2.dp,tint.copy(alpha=.95f)),shadowElevation=9.dp) {
-            Column(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=7.dp),
-                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.fillMaxWidth().padding(
+                horizontal=if(gardenTheme) 7.dp else 8.dp,
+                vertical=if(gardenTheme) 6.dp else 7.dp
+            ),
+                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(if(gardenTheme) 2.dp else 3.dp)) {
                 Text(title,color=Color(0xFFFFF4D8),fontSize=if(compact) 10.sp else 11.sp,fontWeight=FontWeight.Black,maxLines=1)
                 Text(subtitle,color=Color(0xFFF0F0D9),fontSize=if(compact) 9.sp else 10.sp,lineHeight=12.sp,textAlign=TextAlign.Center,maxLines=2)
                 Text("입장하기  ›",color=tint,fontSize=9.sp,fontWeight=FontWeight.ExtraBold)
