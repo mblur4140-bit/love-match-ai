@@ -304,27 +304,59 @@ private data class Theme2FeatureTile(val title: String, val description: String,
 @Composable
 private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val rows = ((entries.size + 1) / 2).coerceAtLeast(1)
-        val picture = ((maxHeight - 54.dp) / rows.toFloat() - 92.dp).coerceIn(66.dp, 134.dp)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 13.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val artSize = (maxWidth / 2f - 42.dp).coerceIn(82.dp, 116.dp)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
             Theme2Title("", subtitle)
             entries.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(11.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
                     row.forEach { entry ->
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
-                            .clickable(role = Role.Button, onClick = entry.action).padding(vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Theme2Art(entry.art, Modifier.size(picture))
-                            Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
-                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
-                                Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(entry.title, color = titleGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
-                                        textAlign = TextAlign.Center, maxLines = 2)
-                                    Text(entry.description, color = Color.White, fontSize = 11.sp,
-                                        textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 2)
-                                }
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color(0xFFFFF8E9), Color(0xFFFFEBCB), Color(0xFFF4E5FA))
+                                    )
+                                )
+                                .border(1.dp, Color(0xFFE8C987), RoundedCornerShape(25.dp))
+                                .clickable(role = Role.Button, onClick = entry.action)
+                                .padding(horizontal = 9.dp, vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                Modifier.size(artSize + 12.dp)
+                                    .background(Color(0xFFFFE2A5), CircleShape)
+                                    .border(1.dp, Color(0xFFD7B46C), CircleShape)
+                                    .padding(5.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Theme2Art(entry.art, Modifier.fillMaxSize())
+                            }
+                            Text(
+                                entry.title, color = Color(0xFF49346F), fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                                maxLines = 2, lineHeight = 19.sp
+                            )
+                            Text(
+                                entry.description, color = Color(0xFF685879), fontSize = 11.sp,
+                                textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 2
+                            )
+                            Box(
+                                Modifier.clip(RoundedCornerShape(50.dp))
+                                    .background(Color(0xFF7953AF).copy(alpha = .12f))
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                Text("자세히 보기  ›", color = Color(0xFF68459B),
+                                    fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
