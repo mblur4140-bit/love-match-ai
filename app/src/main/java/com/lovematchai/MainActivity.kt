@@ -905,7 +905,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     }
                 ) { padding ->
                     Box(Modifier.padding(padding).fillMaxSize()) {
-                        if (selectedWorldTheme == "theme1") Box(Modifier.matchParentSize().background(Theme1Palette.Canvas)) else FantasyStorybookBackdrop(Modifier.matchParentSize())
+                        FantasyStorybookBackdrop(Modifier.matchParentSize())
                         when (selectedTab) {
                             0 -> if (selectedWorldTheme == "theme1") Theme1HomeScreen(
                                 modifier = Modifier.fillMaxSize(),
@@ -1059,7 +1059,7 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
         "garden" -> listOf(Color(0xFF6D9C79).copy(alpha = .08f), Color(0xFFFFE8C9).copy(alpha = .08f))
         "atelier" -> listOf(Color(0xFF526B78).copy(alpha = .08f), Color(0xFFB7C5B8).copy(alpha = .06f))
         "afterglow" -> listOf(Color(0xFF75485D).copy(alpha = .08f), Color(0xFFE5A6A5).copy(alpha = .08f))
-        else -> listOf(Color(0xFF416B58).copy(alpha = .06f), Color(0xFFF3D9A8).copy(alpha = .06f))
+        else -> listOf(MaterialTheme.colorScheme.primary.copy(alpha = .06f), MaterialTheme.colorScheme.secondary.copy(alpha = .06f))
     }
     Box(modifier = modifier) {
         if (remoteBackground != null) {
