@@ -8,6 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * substitute for Theme 1. The administrator still selects a published theme.
  */
 internal object Theme2Design {
+    // This is the persisted slot ID returned by get_world_theme_render_id; do not alias it.
     const val ID = "theme2"
     val active: Boolean get() = WorldThemeState.selectedId == ID
     val midnight = Color(0xFF18285F)
