@@ -41,6 +41,27 @@ internal object WorldThemeState {
         // Register before the first shell composition so the retained theme
         // never briefly renders through a legacy fallback path.
         ThemeLayoutCatalog.register("theme1", theme1LayoutDefinition())
+        ThemePackageCatalog.register(
+            ThemePackageDefinition(
+                id = DEFAULT_THEME_ID,
+                version = 1,
+                displayName = "LOVE MATCH · 시그니처",
+                description = "내장된 안전한 기본 테마 패키지",
+                tokens = ThemePackageTokens(
+                    palette = mapOf(
+                        "primary" to "#31594A",
+                        "primaryDark" to "#203F35",
+                        "primarySoft" to "#E6EEE8",
+                        "secondary" to "#B58A58",
+                        "background" to "#F5F3EE",
+                        "surface" to "#FFFEFC"
+                    ),
+                    typography = mapOf("family" to "sans"),
+                    spacing = mapOf("unit" to 4f, "screen" to 20f, "section" to 24f, "card" to 18f),
+                    shapes = mapOf("control" to 14f, "card" to 22f, "feature" to 28f, "hero" to 32f)
+                )
+            )
+        )
     }
 
     // The server's administrator-selected theme is the only runtime source of truth.
