@@ -31,7 +31,7 @@ import org.json.JSONObject
 internal object WorldThemeState {
     // One atomic immutable snapshot prevents mixed palette/assets/layout during theme swaps.
     private var current by mutableStateOf(
-        ThemeDefinition.fromServer("forest", 1L, null, null, worldPalette("forest"))
+        ThemeDefinition.fromServer("forest", 1L, null, null, knownWorldPalette("forest"))
     )
     val selectedId: String get() = current.id
     val palette: WorldPalette get() = current.palette
@@ -62,7 +62,7 @@ internal data class WorldPalette(
     val surface: Color, val surfaceSoft: Color, val ink: Color, val muted: Color, val outline: Color
 )
 
-private fun worldPalette(id: String) = when (id) {
+private fun knownWorldPalette(id: String) = when (id) {
     "garden" -> WorldPalette(Color(0xFF9B6C65), Color(0xFF704943), Color(0xFFF7E9DF),
         Color(0xFF9B8769), Color(0xFF574A3B), Color(0xFFFFF8F0), Color(0xFFFFFCF8),
         Color(0xFFF8EEE5), Color(0xFF392F2A), Color(0xFF786B62), Color(0xFFE9D9CC))
