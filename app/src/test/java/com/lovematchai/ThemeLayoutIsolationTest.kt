@@ -2,6 +2,7 @@ package com.lovematchai
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 class SharedDesignSystemTest {
@@ -21,17 +22,21 @@ class SharedDesignSystemTest {
 class ThemeLayoutRegistryIsolationTest {
     @Test
     fun removingOneThemeDoesNotRemoveAnotherTheme() {
+        val forestDefinition = ThemeLayoutDefinition()
+        val pixelDefinition = ThemeLayoutDefinition()
         val original = ThemeLayoutRegistry.Empty
-            .withTheme("forest", ThemeLayoutDefinition())
-            .withTheme("pixel", ThemeLayoutDefinition())
+            .withTheme("forest", forestDefinition)
+            .withTheme("pixel", pixelDefinition)
 
         val afterRemoval = original.withoutTheme("forest")
 
         assertFalse(afterRemoval.containsTheme("forest"))
         org.junit.Assert.assertTrue(afterRemoval.containsTheme("pixel"))
+        assertSame(pixelDefinition, afterRemoval.definitionFor("pixel"))
         // Removal returns a new snapshot; the previous snapshot is unchanged.
         org.junit.Assert.assertTrue(original.containsTheme("forest"))
         org.junit.Assert.assertTrue(original.containsTheme("pixel"))
+        assertSame(forestDefinition, original.definitionFor("forest"))
     }
 
     @Test
@@ -45,17 +50,20 @@ class ThemeLayoutRegistryIsolationTest {
 
         org.junit.Assert.assertTrue(updated.containsTheme("forest"))
         org.junit.Assert.assertTrue(updated.containsTheme("pixel"))
-        org.junit.Assert.assertTrue(original.containsTheme("pixel"))
+        assertSame(pixelDefinition, updated.definitionFor("pixel"))
+        assertSame(pixelDefinition, original.definitionFor("pixel"))
     }
 
     @Test
     fun removingUnknownThemeIsSafeAndLeavesCatalogUnchanged() {
+        val forestDefinition = ThemeLayoutDefinition()
         val original = ThemeLayoutRegistry.Empty
-            .withTheme("forest", ThemeLayoutDefinition())
+            .withTheme("forest", forestDefinition)
 
         val afterRemoval = original.withoutTheme("does-not-exist")
 
         org.junit.Assert.assertTrue(afterRemoval.containsTheme("forest"))
+        assertSame(forestDefinition, afterRemoval.definitionFor("forest"))
         org.junit.Assert.assertTrue(original.containsTheme("forest"))
     }
 }
