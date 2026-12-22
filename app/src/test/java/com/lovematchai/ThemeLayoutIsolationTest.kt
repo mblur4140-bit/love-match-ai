@@ -3,6 +3,7 @@ package com.lovematchai
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class SharedDesignSystemTest {
@@ -105,6 +106,14 @@ class ThemeVisualRegistryIsolationTest {
 
 
 class ThemeLayoutRegistryIsolationTest {
+    @Test
+    fun themeOneOwnsAllThreeAppShellRendererSlots() {
+        val definition = theme1LayoutDefinition()
+        assertNotNull(definition.topBar)
+        assertNotNull(definition.bottomNavigation)
+        assertNotNull(definition.backdrop)
+    }
+
     @Test
     fun removingOneThemeDoesNotRemoveAnotherTheme() {
         val forestDefinition = ThemeLayoutDefinition()
