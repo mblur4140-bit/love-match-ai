@@ -99,6 +99,82 @@ internal fun loveTrainingUnlockedEpisodeCount(affinity:Int):Int = when {
 internal fun loveTrainingQuestSequence(ids:List<String>):List<RelationshipQuest> =
     ids.mapNotNull { id -> RelationshipQuestBook.allQuests.firstOrNull { it.id==id && it.realm=="romantic" } }
 
+private val loveTrainingNbtiFocus = mapOf(
+"ENFP" to "새로운 가능성과 감정의 활기를 나누되 상대의 선택지를 열어 둡니다.",
+"ENFJ" to "상대의 감정과 관계의 조화를 살피고 필요한 지원을 확인합니다.",
+"ENTP" to "서로 다른 관점을 호기심 있게 탐색하고 성급히 결론 내리지 않습니다.",
+"ENTJ" to "방향과 실행 단계를 분명히 하되 상대의 동의와 속도를 확인합니다.",
+"ESFP" to "함께 느끼는 즐거움과 실제 경험을 소중히 여깁니다.",
+"ESFJ" to "일상의 약속과 배려를 구체적으로 표현합니다.",
+"ESTP" to "현재 상황에서 실행할 방법을 찾고 먼저 상대의 의사를 확인합니다.",
+"ESTJ" to "역할과 기준을 명확히 하면서 현실적인 조정을 합니다.",
+"INFP" to "개인의 가치와 진심을 존중하고 마음을 표현할 여유를 만듭니다.",
+"INFJ" to "말 뒤의 의미와 관계의 흐름을 살피되 추측은 질문으로 확인합니다.",
+"INTP" to "문제의 구조와 생각을 차분히 탐색하고 감정적 필요도 살핍니다.",
+"INTJ" to "장기적인 방향과 일관성을 살피면서 예상 밖의 감정도 수용합니다.",
+"ISFP" to "현재의 감정과 취향을 존중하고 행동으로 전해지는 배려도 살핍니다.",
+"ISFJ" to "작은 약속과 안정감을 중시하고 돌봄이 한쪽에 치우치지 않게 합니다.",
+"ISTP" to "압박 없이 사실과 행동을 확인하고 각자의 공간을 존중합니다.",
+"ISTJ" to "확인된 사실과 약속의 일관성으로 신뢰를 쌓고 변경 사항을 공유합니다."
+)
+
+private val loveTrainingNbtiSituations = listOf(
+"첫 연락" to "처음 메시지를 주고받는 사이예요. 상대가 짧게 답했지만 대화를 이어갈 여지는 있어 보여요.",
+"답장 간격" to "평소보다 답장이 늦어졌어요. 이유를 모르는 상태에서 관계를 단정하지 않아야 해요.",
+"호감 표현" to "상대가 나와 함께 있으면 즐겁다고 말했어요. 부담스럽지 않게 마음을 표현할 수 있어요.",
+"첫 데이트" to "첫 데이트 장소를 정해야 해요. 서로의 취향과 이동 여건이 조금 달라요.",
+"데이트 변경" to "상대가 약속 장소를 바꾸자고 해요. 변경 이유와 가능한 범위를 함께 조율해야 해요.",
+"기념일 기대" to "다가오는 기념일에 서로 기대하는 방식이 다를 수 있다는 걸 알게 됐어요.",
+"선물 취향" to "상대가 선물을 준비하고 싶다며 원하는 것이 있는지 물어봐요.",
+"칭찬 받기" to "상대가 내 장점을 구체적으로 칭찬했어요. 진심을 나누며 대화를 이어갈 수 있어요.",
+"칭찬 전하기" to "상대의 작은 노력이 눈에 띄었어요. 어떤 점을 알아봐 주면 좋을지 생각해 봐요.",
+"혼자만의 시간" to "상대가 오늘은 혼자 쉬고 싶다고 말했어요. 애정과 개인 시간의 균형을 맞춰야 해요.",
+"친구 모임" to "상대가 친구들과 함께하는 자리에 초대했어요. 낯선 사람들과 어울리는 방식이 다를 수 있어요.",
+"질투와 불안" to "상대가 다른 사람과 가까이 대화하는 모습을 보고 마음이 불편해졌어요.",
+"오해 풀기" to "내 말이 의도와 다르게 전달되어 상대가 서운해하고 있어요.",
+"사과 받기" to "상대가 자신의 실수를 인정하며 사과했어요. 다시 신뢰를 쌓으려면 무엇이 필요할까요?",
+"사과하기" to "내 행동으로 상대가 상처받았다는 걸 알게 됐어요. 변명보다 책임 있는 대화가 필요해요.",
+"의견 충돌" to "데이트 비용을 어떻게 나눌지 의견이 달라졌어요. 공정함과 각자의 형편을 함께 고려해야 해요.",
+"고민 듣기" to "상대가 직장이나 학업 문제로 지쳤다며 이야기를 꺼냈어요.",
+"조언 요청" to "상대가 중요한 선택을 앞두고 내 의견을 물었어요. 대신 결정하지 않고 도울 방법을 찾아야 해요.",
+"감정 표현 차이" to "나는 대화를 통해 마음을 확인하고 싶지만 상대는 감정을 말로 표현하는 데 시간이 걸려요.",
+"연락 빈도" to "서로 편안하게 느끼는 연락 빈도가 달라 조율이 필요해졌어요.",
+"경계 존중" to "상대가 불편한 행동을 분명히 알려왔어요. 그 경계를 존중하면서 관계를 이어가야 해요.",
+"약속 지키기" to "중요한 약속이 지켜지지 않았어요. 한 번의 실수인지 반복되는 패턴인지 살펴야 해요.",
+"미래 계획" to "앞으로의 생활 방식에 대한 생각이 서로 달라졌어요. 지금 당장 결론을 내릴 필요는 없어요.",
+"돈과 소비" to "함께 여행이나 큰 지출을 계획하는데 예산에 대한 기준이 달라요.",
+"집안일 분담" to "함께 보내는 시간이 늘면서 정리와 집안일을 나누는 문제가 생겼어요."
+)
+
+private val loveTrainingNbtiAngles = listOf(
+"상대의 말을 처음 들었을 때 어떤 점을 먼저 확인하고 어떤 질문으로 대화를 시작할까요?",
+"내 생각과 감정을 전한다면 어떤 표현을 선택하고 상대가 답할 여지를 어떻게 남길까요?",
+"서로 원하는 방식이 다르다는 걸 알게 됐을 때 무엇을 조율하고 어떤 경계를 존중할까요?",
+"대화를 마친 뒤 신뢰를 쌓기 위해 어떤 작고 구체적인 행동을 이어갈까요?"
+)
+
+internal fun loveTrainingNbtiQuestionPool(type:String, baseIds:List<String>):List<RelationshipQuest> {
+    require(type in loveTrainingNbtiFocus) { "Unknown NBTI type: $type" }
+    val base=loveTrainingQuestSequence(baseIds)
+    require(base.isNotEmpty()) { "NBTI base scenarios are unavailable" }
+    val focus=loveTrainingNbtiFocus.getValue(type)
+    val partnerName=loveTrainingCharacter(type).name
+    val questions=loveTrainingNbtiSituations.flatMapIndexed { situationIndex, situation ->
+        loveTrainingNbtiAngles.mapIndexed { angleIndex, angle ->
+            val source=base[(situationIndex*4+angleIndex)%base.size]
+            source.copy(
+                id="nbti_"+type.lowercase()+"_"+(situationIndex*4+angleIndex+1),
+                title=situation.first+" · "+listOf("상황 이해","마음 표현","서로 조율","관계 실천")[angleIndex],
+                scene=partnerName+": "+situation.second+"\n\n연습 초점: "+focus+"\n\n"+angle
+            )
+        }
+    }
+    check(questions.size==100)
+    check(questions.map { it.id }.distinct().size==100)
+    check(questions.map { it.scene }.distinct().size==100)
+    return questions
+}
+
 internal fun loveTrainingMissingQuestIds(ids:List<String>):List<String> =
     ids.filter { id -> RelationshipQuestBook.allQuests.none { it.id==id && it.realm=="romantic" } }
 
@@ -608,10 +684,13 @@ internal fun LoveTrainingTowerExperienceScreen(
         else -> "첫 만남"
     }
     val mode=modes.first { it.id==selectedMode }
-    val questPool=remember(selectedMode) {
-        loveTrainingQuestSequence(mode.questIds)
+    val questPool=remember(selectedMode,selectedType) {
+        if(selectedMode=="talk") loveTrainingNbtiQuestionPool(selectedType,mode.questIds)
+        else loveTrainingQuestSequence(mode.questIds)
     }
-    val missingQuestIds=remember(selectedMode) { loveTrainingMissingQuestIds(mode.questIds) }
+    val missingQuestIds=remember(selectedMode) {
+        if(selectedMode=="talk") emptyList() else loveTrainingMissingQuestIds(mode.questIds)
+    }
     val quest=questPool.getOrNull(questionIndex)
     val reaction=when {
         !showFeedback -> "😊"
