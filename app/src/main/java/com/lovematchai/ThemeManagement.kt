@@ -34,7 +34,12 @@ private val defaultThemeTokens = """
     "surfaceSoft": "#EEF1F3",
     "ink": "#1E2933",
     "muted": "#64727D",
-    "outline": "#DCE2E6"
+    "outline": "#DCE2E6",
+    "success": "#28734B",
+    "successSoft": "#E7F5EC",
+    "warning": "#795500",
+    "warningSoft": "#FFF4DB",
+    "error": "#B33D55"
   },
   "presentation": {
     "style": "editorial",
