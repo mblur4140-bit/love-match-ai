@@ -431,6 +431,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     var dateStoryResult by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     val memoryKey="date_memories_"+storageId+"_"+selectedType
     var showAllMemories by rememberSaveable(selectedType) { mutableStateOf(false) }
+    var showCompanionPanels by rememberSaveable(selectedMode) { mutableStateOf(false) }
     var dateMemories by remember(selectedType,accessToken) {
         mutableStateOf(runCatching {
             val saved=affinityPrefs.getString(memoryKey,"[]") ?: "[]"
@@ -644,7 +645,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
-            if(loveTrainingShowsCompanionPanels(selectedMode)) {
+            if(loveTrainingShowsCompanionPanels(selectedMode) && showCompanionPanels) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Text("✦  모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
@@ -1144,6 +1145,19 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
+            if(loveTrainingShowsCompanionPanels(selectedMode)) {
+                Surface(
+                    modifier=Modifier.fillMaxWidth().clickable { showCompanionPanels=!showCompanionPanels },
+                    color=Color(0x663A3154),
+                    shape=RoundedCornerShape(13.dp),
+                    border=BorderStroke(1.dp,Color(0x668F91B4))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Text(if(showCompanionPanels) "−" else "+",color=Color(0xFFFFD995),fontSize=16.sp,fontWeight=FontWeight.Bold)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if(showCompanionPanels) "상대 프로필과 관계 스토리 접기" else "상대 프로필과 관계 스토리 보기",color=Color(0xFFFFE7C1),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                    }
+                }
             }
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Text("✦  훈련 스테이지",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
