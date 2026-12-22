@@ -154,6 +154,34 @@ class ThemeLayoutRegistryIsolationTest {
     }
 
     @Test
+    fun removingAllOtherLayoutThemesLeavesThemeOneRenderersUntouched() {
+        val theme1Definition = theme1LayoutDefinition()
+        val otherThemeIds = listOf(
+            "forest", "garden", "moon", "atelier",
+            "afterglow", "pixel", "starlight", "celestial"
+        )
+        val original = otherThemeIds.fold(
+            ThemeLayoutRegistry.Empty.withTheme("theme1", theme1Definition)
+        ) { registry, themeId ->
+            registry.withTheme(themeId, ThemeLayoutDefinition())
+        }
+
+        val retained = otherThemeIds.fold(original) { registry, themeId ->
+            registry.withoutTheme(themeId)
+        }
+
+        assertSame(theme1Definition, retained.definitionFor("theme1"))
+        assertSame(theme1Definition, original.definitionFor("theme1"))
+        org.junit.Assert.assertTrue(retained.containsTheme("theme1"))
+        assertNotNull(retained.definitionFor("theme1")?.topBar)
+        assertNotNull(retained.definitionFor("theme1")?.bottomNavigation)
+        assertNotNull(retained.definitionFor("theme1")?.backdrop)
+        otherThemeIds.forEach { themeId ->
+            assertFalse(retained.containsTheme(themeId))
+        }
+    }
+
+    @Test
     fun removingUnknownThemeIsSafeAndLeavesCatalogUnchanged() {
         val forestDefinition = ThemeLayoutDefinition()
         val original = ThemeLayoutRegistry.Empty
