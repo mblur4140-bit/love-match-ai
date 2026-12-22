@@ -23,6 +23,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.RepeatMode
@@ -657,6 +658,58 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var selectedRelationshipNbtiLevel by rememberSaveable { mutableIntStateOf(0) }
         var latestLoveReport by remember { mutableStateOf<LoveDnaReport?>(null) }
         var latestPartnerReport by remember { mutableStateOf<LoveDnaReport?>(null) }
+        var theme2PairMode by rememberSaveable { mutableStateOf(false) }
+        var theme2History by rememberSaveable { mutableStateOf(arrayListOf<Int>()) }
+        val theme2BackRegistry = remember { Theme2BackRegistry() }
+        fun openTheme2(target: Int, reset: Boolean = false) {
+            if (target == selectedTab && !reset) return
+            theme2History = Theme2Routes.historyAfterOpen(selectedTab, target, theme2History, reset)
+            selectedTab = target
+        }
+        fun backTheme2() {
+            if (theme2BackRegistry.dispatch()) return
+            val previous = theme2History.lastOrNull()
+            if (previous != null) {
+                theme2History = ArrayList(theme2History.dropLast(1))
+                selectedTab = previous
+            } else selectedTab = Theme2Routes.parent(selectedTab, theme2PairMode)
+        }
+        BackHandler(enabled = Theme2Design.active && selectedTab != 0) {
+            playGameSound()
+            backTheme2()
+        }
+        val theme2OpenRelation: (RelationshipContext) -> Unit = { relationship ->
+            playGameSound()
+            theme2PairMode = false
+            selectedRelationshipContextName = relationship.name
+            selectedRelationshipNbtiLevel = 0
+            openTheme2(2)
+        }
+        val openTheme2Pair: () -> Unit = {
+            if (!checkingCompatibilityAccess) {
+                checkingCompatibilityAccess = true
+                compatibilityGateMessage = ""
+                appScope.launch {
+                    try {
+                        val friends = RelationshipNetworkApi.connections(connection).count { item ->
+                            item.status == "accepted" && (item.requesterType == "friend" || item.recipientType == "friend")
+                        }
+                        if (!Theme2Design.active || selectedTab != Theme2Routes.PAIR) return@launch
+                        if (friends > 0) {
+                            theme2PairMode = true
+                            selectedRelationshipContextName = RelationshipContext.ROMANTIC.name
+                            selectedRelationshipNbtiLevel = 0
+                            openTheme2(2)
+                        } else showCompatibilityFriendRequired = true
+                    } catch (error: Exception) {
+                        if (Theme2Design.active && selectedTab == Theme2Routes.PAIR) {
+                            compatibilityGateMessage = error.message ?: "친구 연결 상태를 확인하지 못했습니다."
+                            showCompatibilityFriendRequired = true
+                        }
+                    } finally { checkingCompatibilityAccess = false }
+                }
+            }
+        }
         val processLifecycle = remember { ProcessLifecycleOwner.get().lifecycle }
         var appForeground by remember { mutableStateOf(processLifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
         DisposableEffect(processLifecycle) {
@@ -719,8 +772,28 @@ fun LoveMatchApp(initialTab: Int = 0) {
             AppFeatureFlags.updateRomanticDiscoveryEnabled(runCatching { CloudAdminApi.romanticDiscoveryEnabled(connection) }.getOrDefault(false))
             seekingRomantic = runCatching { CloudProfileApi.load(connection).optBoolean("seeking_romantic", false) }.getOrDefault(false)
         }
+        LaunchedEffect(WorldThemeState.selectedId) {
+            if (!Theme2Design.active) {
+                theme2History = arrayListOf()
+                theme2PairMode = false
+                if (selectedTab in Theme2Routes.presentationOnly) selectedTab = 0
+            }
+        }
         LoveMatchTheme(selectedWorldTheme) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                if (Theme2Design.active) {
+                    Theme2TopBar(
+                        tab = selectedTab, sound = gameSoundEnabled, isAdmin = isAdmin,
+                        notificationCount = unreadNoteCount + unreadAnnouncementCount + unreadSupportCount + pendingFriendRequestCount,
+                        onBack = { playGameSound(); backTheme2() },
+                        onHome = { playGameSound(); openTheme2(0, reset = true) },
+                        onSound = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) },
+                        onSettings = { openTheme2(16) },
+                        onMore = { openTheme2(Theme2Routes.MORE) },
+                        onAdmin = { if (isAdmin) openTheme2(7) },
+                        onProfile = { openTheme2(3) }
+                    )
+                } else {
                 Row(
                     Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 5.dp)
@@ -759,10 +832,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         }
                     }
                 }
+                }
                 Scaffold(
                     modifier = Modifier.weight(1f),
-                    containerColor = Cream,
+                    containerColor = if (Theme2Design.active) Theme2Design.palette.background else Cream,
                     bottomBar = {
+                        if (Theme2Design.active) {
+                            if (!Theme2Routes.hideBottom(selectedTab)) {
+                                Theme2BottomBar(selectedTab, Theme2Routes.bottomSelected(selectedTab, theme2History, theme2PairMode)) { tab -> playGameSound(); openTheme2(tab, reset = true) }
+                            }
+                        } else {
                         Surface(
                             color = when (WorldThemeState.selectedId) {
                                 "pixel" -> Color(0xFF11182F)
@@ -868,12 +947,24 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 }
                             }
                         }
+                        }
                     }
                 ) { padding ->
                     Box(Modifier.padding(padding).fillMaxSize()) {
-                        FantasyStorybookBackdrop(Modifier.matchParentSize())
-                        when (selectedTab) {
-                            0 -> HomeScreen(
+                        if (Theme2Design.active) Theme2Backdrop(Modifier.matchParentSize(), selectedTab)
+                        else FantasyStorybookBackdrop(Modifier.matchParentSize())
+                        CompositionLocalProvider(
+                            LocalThemeScreenKey provides themeScreenKey(selectedTab),
+                            LocalTheme2BackRegistry provides if (Theme2Design.active) theme2BackRegistry else null
+                        ) {
+                        when (when {
+                            !Theme2Design.active && selectedTab in Theme2Routes.presentationOnly -> 0
+                            Theme2Design.active && selectedTab in setOf(12, 17, 19) -> Theme2Routes.ROMANCE
+                            else -> selectedTab
+                        }) {
+                            0 -> if (Theme2Design.active) Theme2HomeScreen(
+                                onStart = { playGameSound(); openTheme2(Theme2Routes.SELF) }
+                            ) else HomeScreen(
                                 Modifier.fillMaxSize(), connection,
                                 onStart = { playGameSound(); selectedTab = 1 },
                                 onFindPartner = { playGameSound(); selectedTab = 13 },
@@ -893,8 +984,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 },
                                 coreReport = latestLoveReport
                             )
-                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
-                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
+                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; if (Theme2Design.active) { theme2PairMode = false; openTheme2(2) } else selectedTab = 2 })
+                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(3) else selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
@@ -908,10 +999,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
                             17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onOpenReports = { selectedTab = 11 })
-                            18 -> LoveTrainingTowerScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, coreReport = latestLoveReport)
+                            18 -> if (Theme2Design.active) Theme2TrainingLanding { openTheme2(it) } else LoveTrainingTowerScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, coreReport = latestLoveReport)
                             19 -> RomanceStoryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             12 -> RelationshipQuestScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onGuessOther = { selectedTab = 8 }, initialRealm = "romantic")
-                            13 -> RomanceGardenScreen(
+                            13 -> if (Theme2Design.active) Theme2RomanceLanding(
+                                onPair = { openTheme2(Theme2Routes.PAIR) }, onFriends = { openTheme2(14) },
+                                onExplore = if (AppFeatureFlags.romanticDiscoveryAvailable) ({ openTheme2(15) }) else null,
+                                onGuess = { openTheme2(8) }, onRelation = { openTheme2(Theme2Routes.SELF) }
+                            ) else RomanceGardenScreen(
                                 Modifier.fillMaxSize(),
                                 onDiscover = { selectedTab = 15 },
                                 onCompatibility = {
@@ -952,7 +1047,57 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; selectedTab = 2
                                 }
                             )
+                            Theme2Routes.SELF -> Theme2SelfScreen(
+                                onCore = { playGameSound(); openTheme2(1) },
+                                onRelation = theme2OpenRelation,
+                                onInner = { playGameSound(); openTheme2(Theme2Routes.INNER) }
+                            )
+                            Theme2Routes.POINTS -> Theme2PointsScreen(connection, premiumAvailable,
+                                onAttendance = { openTheme2(9) }, onPremium = { openTheme2(6) })
+                            Theme2Routes.INNER -> Theme2InnerScreen(connection)
+                            Theme2Routes.PAIR -> Theme2PairScreen(
+                                onPair = openTheme2Pair, onSelf = { openTheme2(Theme2Routes.SELF) },
+                                onFriends = { openTheme2(14) },
+                                onExplore = if (AppFeatureFlags.romanticDiscoveryAvailable) ({ openTheme2(15) }) else null,
+                                checking = checkingCompatibilityAccess
+                            )
+                            Theme2Routes.ROMANCE -> Theme2RomanceLanding(
+                                onPair = { openTheme2(Theme2Routes.PAIR) }, onFriends = { openTheme2(14) },
+                                onExplore = if (AppFeatureFlags.romanticDiscoveryAvailable) ({ openTheme2(15) }) else null,
+                                onGuess = { openTheme2(8) }, onRelation = { openTheme2(Theme2Routes.SELF) }
+                            )
+                            Theme2Routes.RECORDS -> Theme2RecordsLanding(
+                                onReports = { openTheme2(11) }, onTitles = { openTheme2(Theme2Routes.TITLES) },
+                                onAppearance = { openTheme2(Theme2Routes.APPEARANCE) }
+                            )
+                            Theme2Routes.TRAINING -> Theme2TrainingLanding { openTheme2(it) }
+                            in Theme2Routes.modeRoutes -> LoveTrainingTowerExperienceScreen(
+                                connection.accessToken, Modifier.fillMaxSize(), onBack = { backTheme2() },
+                                coreReport = latestLoveReport
+                            )
+                            Theme2Routes.TITLES, Theme2Routes.APPEARANCE -> ReportInventoryScreen(
+                                Modifier.fillMaxSize(), connection,
+                                onOpenCore = { openTheme2(1) },
+                                onOpenRelationship = { relationship, level ->
+                                    theme2PairMode = false
+                                    selectedRelationshipContextName = relationship.name
+                                    selectedRelationshipNbtiLevel = level
+                                    openTheme2(2)
+                                }
+                            )
+                            Theme2Routes.MORE -> Theme2MoreScreen(buildList {
+                                add(Theme2MenuItem("♙", "내 프로필", "계정과 성장 기록") { openTheme2(3) })
+                                add(Theme2MenuItem("★", "포인트", "지갑 및 출석") { openTheme2(Theme2Routes.POINTS) })
+                                add(Theme2MenuItem("✉", "쪽지함", if (unreadNoteCount > 0) "새 쪽지 $unreadNoteCount" else "받은 쪽지 확인") { openTheme2(10) })
+                                add(Theme2MenuItem("♙", "친구", if (pendingFriendRequestCount > 0) "새 요청 $pendingFriendRequestCount" else "친구 요청 확인") { openTheme2(14) })
+                                add(Theme2MenuItem("✦", "공지사항", if (unreadAnnouncementCount > 0) "새 공지" else "앱 소식") { openTheme2(5) })
+                                add(Theme2MenuItem("?", "고객센터", if (unreadSupportCount > 0) "새 답변" else "문의 및 도움말") { openTheme2(4) })
+                                if (premiumAvailable) add(Theme2MenuItem("★", "프리미엄", "추가 서비스") { openTheme2(6) })
+                                add(Theme2MenuItem("⚙", "설정", "계정 및 효과음") { openTheme2(16) })
+                                if (isAdmin) add(Theme2MenuItem("♔", "관리자", "운영 설정") { openTheme2(7) })
+                            })
                             else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
+                        }
                         }
                         FriendPresenceMonitor(connection, appForeground, Modifier.align(Alignment.TopCenter))
                     }
