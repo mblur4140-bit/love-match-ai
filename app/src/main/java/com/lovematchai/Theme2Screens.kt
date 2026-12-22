@@ -516,7 +516,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         Theme2Panel {
             Theme2SceneArt(R.drawable.theme2_scene_growth, Modifier.fillMaxWidth().height(190.dp), "별빛 왕국의 작은 설정 성")
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFFFFF5D9), Color(0xFFFFE6B8), Color(0xFFF4E6FF)))).border(1.5.dp, Theme2Design.gold, RoundedCornerShape(20.dp))
+                .background(Color.Transparent).border(1.5.dp, Theme2Design.gold, RoundedCornerShape(20.dp))
                 .padding(horizontal = 12.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Theme2Art(theme2MenuArtwork("효과음"), Modifier.size(48.dp))
@@ -534,7 +534,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
             }
             rows.forEach { item ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                    .background(Brush.horizontalGradient(listOf(Color(0xFFFFF8E9), Color(0xFFFFEBCB), Color(0xFFF8F0FC))))
+                    .background(Color.Transparent)
                     .border(1.5.dp, Theme2Design.gold, RoundedCornerShape(20.dp))
                     .clickable(role = Role.Button, onClick = item.action)
                     .padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -819,7 +819,7 @@ internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             links.forEach { (tab, art, label) ->
                 Column(Modifier.weight(1f).heightIn(min = 88.dp).clip(RoundedCornerShape(16.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFF7E5), Color(0xFFF2E8FA))))
+                    .background(Color.Transparent)
                     .border(1.2.dp, Theme2Design.gold, RoundedCornerShape(16.dp))
                     .clickable(role = Role.Button) { onOpen(tab) }.padding(vertical = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -845,7 +845,7 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { (id, label, art) ->
                         Row(Modifier.weight(1f).heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp))
-                            .background(Brush.horizontalGradient(listOf(Color(0xFFFFF7E5), Color(0xFFF2E8FA))))
+                            .background(Color.Transparent)
                             .border(1.2.dp, Theme2Design.gold, RoundedCornerShape(16.dp))
                             .clickable(role = Role.Button) { onPage(id) }.padding(horizontal = 8.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
