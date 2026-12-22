@@ -897,7 +897,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     if(nextIndex>=0) {
                         val nextThreshold=episodeThresholds[nextIndex]
                         Text("다음 해금까지 호감도 ${(nextThreshold-sessionAffinity).coerceAtLeast(0)} 남았어요 · ${episodeNames[nextIndex]}",color=Color(0xFFE4D5EA),fontSize=10.sp)
-                        LinearProgressIndicator(progress={sessionAffinity.toFloat()/nextThreshold.toFloat()},modifier=Modifier.fillMaxWidth().height(6.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
+                        LinearProgressIndicator(progress={sessionAffinity.toFloat()/nextThreshold.toFloat()},modifier=Modifier.fillMaxWidth().height(6.dp),color=Color(0xFFD4A45F),trackColor=Color(0xFFE9DFE9))
                     } else {
                         Text("모든 에피소드를 열었어요! 두 사람의 이야기가 완성됐어요.",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
@@ -1301,45 +1301,45 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             if(loveTrainingShowsCompanionPanels(selectedMode)) {
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFFFBF6),Color(0xFFF3EAF4))))
                     .clickable { showCompanionPanels=!showCompanionPanels }) {
-                    Theme2Texture(R.drawable.theme2_nav_bar,Modifier.matchParentSize())
-                    Row(Modifier.fillMaxWidth().border(1.dp,Color(0x99D8B8F2),RoundedCornerShape(13.dp))
-                        .padding(horizontal=12.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Text(if(showCompanionPanels) "−" else "+",color=Color(0xFFFFE3A2),fontSize=16.sp,fontWeight=FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth().border(1.dp,Color(0xFFE3C58E),RoundedCornerShape(15.dp))
+                        .padding(horizontal=14.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Text(if(showCompanionPanels) "−" else "+",color=Color(0xFF9A7440),fontSize=16.sp,fontWeight=FontWeight.Bold)
                         Spacer(Modifier.width(8.dp))
-                        Text(if(showCompanionPanels) "상대 프로필과 관계 스토리 접기" else "상대 프로필과 관계 스토리 보기",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text(if(showCompanionPanels) "상대 프로필과 관계 스토리 접기" else "상대 프로필과 관계 스토리 보기",color=Color(0xFF493244),fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
             if(selectedMode=="growth") {
-                Text("연애 능력 성장실",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
-                Text("훈련에서 쌓은 경험을 여섯 가지 관계 역량으로 확인해요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
-                Surface(color=Color(0xE6333A50),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
+                Text("연애 능력 성장실",color=Color(0xFF493244),fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                Text("훈련에서 쌓은 경험을 여섯 가지 관계 역량으로 확인해요.",color=Color(0xFF796675),fontSize=10.sp)
+                Surface(color=Color(0xFFFFF9F2),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFE3C58E))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                             Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                Text("나의 관계 역량",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                Text("LEVEL ${growthSnapshot.level}",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
+                                Text("나의 관계 역량",color=Color(0xFF9A7440),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text("LEVEL ${growthSnapshot.level}",color=Color(0xFF493244),fontSize=25.sp,fontWeight=FontWeight.Black)
                             }
                             Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                Text("$totalGrowthPoints 점",color=Color(0xFFFFD995),fontSize=20.sp,fontWeight=FontWeight.Black)
-                                Text("누적 성장 점수",color=Color(0xFFEAD8F0),fontSize=10.sp)
+                                Text("$totalGrowthPoints 점",color=Color(0xFF9A7440),fontSize=20.sp,fontWeight=FontWeight.Black)
+                                Text("누적 성장 점수",color=Color(0xFF796675),fontSize=10.sp)
                             }
                         }
                         LinearProgressIndicator(progress={growthSnapshot.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
-                        Text("다음 레벨까지 ${growthSnapshot.pointsToNextLevel}점 · 훈련 완료 ${totalCompleted}회",color=Color(0xFFEADFF0),fontSize=10.sp)
-                        Text(loveTrainingGrowthStatus(totalGrowthPoints,totalCompleted),color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        Text("다음 레벨까지 ${growthSnapshot.pointsToNextLevel}점 · 훈련 완료 ${totalCompleted}회",color=Color(0xFF796675),fontSize=10.sp)
+                        Text(loveTrainingGrowthStatus(totalGrowthPoints,totalCompleted),color=Color(0xFF493244),fontSize=10.sp,lineHeight=15.sp)
                     }
                 }
-                Surface(color=Color(0xCC3C4A4A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                Surface(color=Color(0xFFF0F7F0),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFB9D5BD))) {
                     Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text((if(totalGrowthPoints==0) "첫 성장 목표 · " else "다음 성장 목표 · ")+weakestGrowth.second,color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(loveTrainingGrowthTip(weakestGrowth.first),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
-                        Text("현재 가장 높은 역량 · ${strongestGrowth.second}",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text((if(totalGrowthPoints==0) "첫 성장 목표 · " else "다음 성장 목표 · ")+weakestGrowth.second,color=Color(0xFF9A7440),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(loveTrainingGrowthTip(weakestGrowth.first),color=Color(0xFF493244),fontSize=11.sp,lineHeight=17.sp)
+                        Text("현재 가장 높은 역량 · ${strongestGrowth.second}",color=Color(0xFF52796D),fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                 }
-                Text("RELATIONSHIP SKILLS  ·  관계 능력 도감",color=Color(0xFFFFE7C1),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Text("RELATIONSHIP SKILLS  ·  관계 능력 도감",color=Color(0xFF9A7440),fontSize=10.sp,fontWeight=FontWeight.Black)
                 growthValues.forEach { (key,label,value) ->
                     val skill=loveTrainingGrowthSnapshot(value)
                     val skillIcon=when(key) {
@@ -1351,29 +1351,29 @@ internal fun LoveTrainingTowerExperienceScreen(
                         else -> "⚖"
                     }
                     Surface(
-                        color=Color(0xAA343A55),
+                        color=Color(0xFFFFFBF7),
                         shape=RoundedCornerShape(15.dp),
-                        border=BorderStroke(1.dp,Color(0x558F91B4))
+                        border=BorderStroke(1.dp,Color(0xFFE8DDE9))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                            Surface(color=Color(0x554F496E),shape=RoundedCornerShape(12.dp)) {
+                            Surface(color=Color(0xFFF2EAF5),shape=RoundedCornerShape(12.dp)) {
                                 Box(Modifier.size(39.dp),contentAlignment=Alignment.Center) {
                                     Text(skillIcon,fontSize=19.sp)
                                 }
                             }
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                                    Text(label,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                                    Text("LV.${skill.level}  ·  $value XP",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(label,color=Color(0xFF493244),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                    Text("LV.${skill.level}  ·  $value XP",color=Color(0xFF9A7440),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
-                                LinearProgressIndicator(progress={skill.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
-                                Text("다음 레벨까지 ${skill.pointsToNextLevel}점",color=Color(0xFFD9CDE2),fontSize=10.sp)
+                                LinearProgressIndicator(progress={skill.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFC9A8D8),trackColor=Color(0xFFE9DFE9))
+                                Text("다음 레벨까지 ${skill.pointsToNextLevel}점",color=Color(0xFF796675),fontSize=10.sp)
                             }
                         }
                     }
                 }
-                Text("역량 점수는 성찰에 도움이 되는 선택을 했을 때 처음 완료 시 쌓여요. 다른 선택도 XP와 학습 기록은 남지만, '잘 모르겠어요'는 역량 점수에서 제외해요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=15.sp)
-                Text("공감·경계 존중·신뢰·통찰·패턴 이해·근거 판단은 실제 성격을 판정하는 점수가 아니라 연습 기록이에요.",color=Color(0xFFD8C9DF),fontSize=10.sp,lineHeight=14.sp)
+                Text("역량 점수는 성찰에 도움이 되는 선택을 했을 때 처음 완료 시 쌓여요. 다른 선택도 XP와 학습 기록은 남지만, '잘 모르겠어요'는 역량 점수에서 제외해요.",color=Color(0xFF796675),fontSize=10.sp,lineHeight=15.sp)
+                Text("공감·경계 존중·신뢰·통찰·패턴 이해·근거 판단은 실제 성격을 판정하는 점수가 아니라 연습 기록이에요.",color=Color(0xFF796675),fontSize=10.sp,lineHeight=14.sp)
             } else if(quest==null) {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
