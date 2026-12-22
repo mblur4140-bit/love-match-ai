@@ -795,8 +795,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         if (WorldThemeState.isEditorialShell) {
                             Theme1BottomNav(selectedTab) { tab -> playGameSound(); selectedTab = tab }
                         } else {
+                        val navigationStyle = WorldThemeState.navigationStyle
                         Surface(
                             color = WorldThemeState.palette.surface,
+                            shape = if (navigationStyle == "floating") RoundedCornerShape(Theme1Corners.hero) else RoundedCornerShape(0.dp),
                             tonalElevation = 8.dp,
                             shadowElevation = 12.dp,
                             border = BorderStroke(1.dp, WorldThemeState.palette.secondary)
@@ -804,7 +806,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             Row(
                                 Modifier.fillMaxWidth()
                                     .horizontalScroll(rememberScrollState())
-                                    .padding(horizontal = 7.dp, vertical = 7.dp),
+                                     .padding(horizontal = if (navigationStyle == "floating") 12.dp else if (navigationStyle == "compact") 4.dp else 7.dp, vertical = if (navigationStyle == "compact") 4.dp else 7.dp),
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -824,8 +826,12 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 destinations.forEach { (tab, symbol, label) ->
                                     val selected = selectedTab == tab
                                     Column(
-                                        Modifier.width(62.dp)
-                                            .clip(RoundedCornerShape(15.dp))
+                                        Modifier.width(if (navigationStyle == "compact") 54.dp else 62.dp)
+                                            .clip(when (navigationStyle) {
+                                                "compact" -> RoundedCornerShape(Theme1Corners.control)
+                                                "floating" -> RoundedCornerShape(Theme1Corners.hero)
+                                                else -> RoundedCornerShape(Theme1Corners.card)
+                                            })
                                             .background(
                                                 if (selected) WorldThemeState.palette.primarySoft else Color.Transparent
                                             )
