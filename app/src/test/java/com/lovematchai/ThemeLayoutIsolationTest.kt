@@ -54,6 +54,18 @@ class ThemeLayoutIsolationTest {
     }
 
     @Test
+    fun dedicatedHomeCompositionsAreSelectedOnlyByTheirStableThemeIds() {
+        assertEquals("theme1", ThemeLayoutRegistry.homeRendererId("theme1"))
+        assertEquals("pixel", ThemeLayoutRegistry.homeRendererId("pixel"))
+        assertEquals("starlight", ThemeLayoutRegistry.homeRendererId("starlight"))
+        assertEquals("celestial", ThemeLayoutRegistry.homeRendererId("celestial"))
+        listOf("forest", "garden", "moon", "atelier", "afterglow").forEach { id ->
+            assertEquals("world", ThemeLayoutRegistry.homeRendererId(id))
+        }
+        assertEquals("world", ThemeLayoutRegistry.homeRendererId("unknown-theme"))
+    }
+
+    @Test
     fun invalidRendererIdentityFallsBackWithoutBorrowingTheme1() {
         val renderer = ThemeLayoutRegistry.resolve("../theme1")
 
