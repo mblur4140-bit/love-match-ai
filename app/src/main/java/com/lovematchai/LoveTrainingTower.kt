@@ -285,25 +285,54 @@ private fun loveChatHasAny(text:String, words:List<String>):Boolean =
     words.any { text.contains(it) }
 
 private fun loveChatIntent(message:String):LoveChatIntent {
-    val m=message.lowercase().replace(Regex("\\s+")," ")
-    // Negation and boundary meanings take precedence over positive keywords.
-    return when {
-        loveChatHasAny(m,listOf("그만했으면","그만해 줘","연락하지","만나고 싶지","원하지 않아","싫다고","부담스러워","불편해","불편했","선 넘","존중해 줘","시간이 필요","혼자 있고 싶")) -> LoveChatIntent.BOUNDARY
-        loveChatHasAny(m,listOf("미안","죄송","사과할게","내가 잘못","내 실수","상처 줬","상처를 줬")) -> LoveChatIntent.APOLOGY
-        loveChatHasAny(m,listOf("못 갈","갈 수 없","어려울 것 같","이번엔 힘들","안 될 것 같","거절","싫어","하고 싶지 않","참석 못","약속을 취소")) -> LoveChatIntent.REFUSAL
-        loveChatHasAny(m,listOf("보고 싶","좋아해","사랑해","그리웠","설레","두근","너와 함께","소중해","매력 있","예쁘다","멋지다")) -> LoveChatIntent.AFFECTION
-        loveChatHasAny(m,listOf("만날래","만나자","데이트","같이 가","함께 가","밥 먹","커피","영화 보","놀러 가","시간 돼")) -> LoveChatIntent.INVITATION
-        loveChatHasAny(m,listOf("고마워","감사해","덕분에","챙겨줘서","도와줘서")) -> LoveChatIntent.GRATITUDE
-        loveChatHasAny(m,listOf("힘들","속상","우울","불안","걱정","외로","서운","화가 나","지쳤","답답")) -> LoveChatIntent.DISTRESS
-        loveChatHasAny(m,listOf("괜찮아","천천히 해","기다릴게","부담 갖지","편할 때","네 편","이해해","걱정하지 마")) -> LoveChatIntent.REASSURANCE
-        loveChatHasAny(m,listOf("언제","어디","무엇","뭐가","어떻게","왜 ","어때","좋아하는","생각해","궁금","?", "？")) -> LoveChatIntent.QUESTION
-        loveChatHasAny(m,listOf("맞아","동의해","좋아","그래","그렇게 하자","나도 찬성","완전 좋아")) -> LoveChatIntent.AGREEMENT
-        loveChatHasAny(m,listOf("아니라고 생각","동의하기 어려","그건 아닌","다르게 생각","반대","그렇지는 않")) -> LoveChatIntent.DISAGREEMENT
-        loveChatHasAny(m,listOf("바빠","늦을","몇 시","시간을 정","일정","주말","평일","다음 주","오늘은 어려","내일은")) -> LoveChatIntent.SCHEDULING
-        loveChatHasAny(m,listOf("나는 보통","내 취미","요즘 나는","내가 좋아하는","나는 ...","나는 ","저는 ","내 생각에는","내 경험")) -> LoveChatIntent.SELF_DISCLOSURE
-        m.length<7 || loveChatHasAny(m,listOf("ㅋㅋ","ㅎㅎ","ㅠㅠ","이모티콘","안녕","잘 자","굿모닝")) -> LoveChatIntent.CASUAL
-        else -> LoveChatIntent.UNCLEAR
+    val m=message.lowercase()
+        .replace(Regex("[^가-힣a-z0-9?!？ㅋㅎㅠㅜ\\s]")," ")
+        .replace(Regex("\\s+")," ").trim()
+    if(m.isBlank()) return LoveChatIntent.UNCLEAR
+
+    // Score several meanings instead of stopping at the first matching word.
+    // This reduces false positives such as "좋아하는 음식" being treated as agreement.
+    val scores=LoveChatIntent.values().associateWith { 0 }.toMutableMap()
+    fun add(intent:LoveChatIntent, words:List<String>, weight:Int=2) {
+        words.forEach { word -> if(m.contains(word)) scores[intent]=(scores[intent] ?: 0)+weight }
     }
+    add(LoveChatIntent.BOUNDARY,listOf("연락하지 마","그만해","그만했으면","혼자 있고 싶","시간이 필요해","불편해","부담스러워","선 넘","존중해 줘","만나고 싶지 않아","싫다고 했잖"),5)
+    add(LoveChatIntent.APOLOGY,listOf("미안","죄송","사과할게","내가 잘못","내 실수","상처 줬","상처를 줬"),4)
+    add(LoveChatIntent.REFUSAL,listOf("못 가","못 갈","갈 수 없어","갈 수 없을","어려울 것 같","이번엔 힘들","안 될 것 같","하고 싶지 않아","참석 못","취소해야","오늘은 안 돼"),4)
+    add(LoveChatIntent.AFFECTION,listOf("보고 싶","좋아해","사랑해","그리웠","설레","두근","너와 함께","소중해","매력 있어","예쁘다","멋지다"),4)
+    add(LoveChatIntent.INVITATION,listOf("만날래","만나자","데이트","같이 가","함께 가","밥 먹","커피 마시","영화 보","놀러 가","시간 돼"),3)
+    add(LoveChatIntent.GRATITUDE,listOf("고마워","감사해","덕분에","챙겨줘서","도와줘서"),3)
+    add(LoveChatIntent.DISTRESS,listOf("힘들","속상","우울","불안","걱정돼","외로","서운","화가 나","지쳤","답답","속상했"),3)
+    add(LoveChatIntent.REASSURANCE,listOf("괜찮아","천천히 해","기다릴게","부담 갖지","편할 때","네 편","이해해","걱정하지 마"),3)
+    add(LoveChatIntent.DISAGREEMENT,listOf("동의하기 어려","그건 아닌","다르게 생각","반대야","그렇지는 않","나는 그렇게 생각하지"),4)
+    add(LoveChatIntent.SCHEDULING,listOf("몇 시","시간을 정","일정","주말","평일","다음 주","내일","모레","늦을 것","바쁜 날","가능한 시간"),3)
+    add(LoveChatIntent.QUESTION,listOf("언제","어디","무엇","뭐가","어떻게","왜 ","어때","궁금","생각해?","좋아해?","?", "？"),2)
+    add(LoveChatIntent.AGREEMENT,listOf("동의해","그렇게 하자","나도 찬성","완전 좋아","좋아,","좋아!","맞아","그래,","그렇지"),2)
+    add(LoveChatIntent.SELF_DISCLOSURE,listOf("내 취미","요즘 나는","내가 좋아하는","나는 보통","저는 보통","내 생각에는","내 경험상","나는 ","저는 "),1)
+    add(LoveChatIntent.CASUAL,listOf("ㅋㅋ","ㅎㅎ","ㅠㅠ","ㅜㅜ","안녕","잘 자","굿모닝","굿나잇"),2)
+
+    // A clear refusal/boundary must override positive words in the same sentence.
+    val boundary=scores[LoveChatIntent.BOUNDARY] ?: 0
+    val refusal=scores[LoveChatIntent.REFUSAL] ?: 0
+    if(boundary>0 && (boundary>=refusal || boundary>=4)) return LoveChatIntent.BOUNDARY
+    if(refusal>=4) return LoveChatIntent.REFUSAL
+
+    // Negated affection/agreement is not positive intent.
+    val negatesPositive=Regex("(안|못|별로|그렇게는)\\s*(좋아|괜찮|원해|동의)").containsMatchIn(m)
+    if(negatesPositive) {
+        scores[LoveChatIntent.DISAGREEMENT]=(scores[LoveChatIntent.DISAGREEMENT] ?: 0)+4
+        scores[LoveChatIntent.AFFECTION]=0
+        scores[LoveChatIntent.AGREEMENT]=0
+    }
+    val best=scores.entries.filter { it.value>0 }.sortedWith(
+        compareByDescending<Map.Entry<LoveChatIntent,Int>> { it.value }
+            .thenBy { it.key.ordinal }
+    ).firstOrNull()
+    if(best==null) return if(m.length<7) LoveChatIntent.CASUAL else LoveChatIntent.UNCLEAR
+    // A tie between unrelated meanings is safer to clarify than to guess.
+    val tied=scores.values.count { it>0 && it==best.value }
+    if(tied>1 && best.value<5) return LoveChatIntent.UNCLEAR
+    return best.key
 }
 
 internal fun loveTrainingChatPracticeReply(
