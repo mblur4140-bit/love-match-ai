@@ -126,7 +126,11 @@ internal object WorldThemeState {
             navigationStyle = presentation.optString("navigation", "focused"),
             isEditorialShell = style == "editorial"
         )
-        activePackage.value = ThemePackageParser.fromServerJson(theme)
+        val packageDefinition = ThemePackageParser.fromServerJson(theme)
+        if (packageDefinition != null) {
+            ThemePackageCatalog.register(packageDefinition)
+            activePackage.value = packageDefinition
+        }
         activeThemeId.value = themeId
     }
 
