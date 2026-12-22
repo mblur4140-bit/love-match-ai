@@ -20,6 +20,11 @@ class SharedDesignSystemTest {
     }
 
     @Test
+    fun removedOrUnknownThemeIdsFallBackToThemeOne() {
+        assertSame(WorldThemeState.definitionFor("theme1"), WorldThemeState.definitionFor("removed-theme"))
+    }
+
+    @Test
     fun themeOneVisualDefinitionIsIndependentFromForestDefinition() {
         val theme1 = WorldThemeState.definitionFor("theme1")
         val forest = WorldThemeState.definitionFor("forest")
