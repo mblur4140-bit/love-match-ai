@@ -61,7 +61,7 @@ internal object WorldThemeState {
     fun asset(role: String): String? = assets[role]
 }
 
-private data class WorldPalette(
+internal data class WorldPalette(
     val primary: Color, val primaryDark: Color, val primarySoft: Color,
     val secondary: Color, val secondaryInk: Color, val background: Color,
     val surface: Color, val surfaceSoft: Color, val ink: Color, val muted: Color, val outline: Color
