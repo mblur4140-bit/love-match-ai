@@ -156,18 +156,12 @@ internal object CloudAdminApi {
         rpc(c, "get_points_shop_enabled").trim().trim('"').toBooleanStrictOrNull() ?: false
     suspend fun setPointsShopEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_points_shop_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
-    suspend fun worldTheme(c: SupabaseConnection): String {
-        val stored = rpc(c, "get_world_theme").trim().trim('"').ifBlank { "forest" }
-        return if (stored == "theme2") "celestial" else stored
-    }
-    suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String {
-        val normalized = if (themeId == "theme2") "celestial" else themeId
-        return rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", normalized)).trim().trim('"').ifBlank { normalized }
-    }
-    suspend fun worldThemeRenderId(c: SupabaseConnection, themeId: String): String {
-        val normalized = if (themeId == "theme2") "celestial" else themeId
-        return rpc(c, "get_world_theme_render_id", JSONObject().put("p_theme_id", normalized)).trim().trim('"').ifBlank { normalized }
-    }
+    suspend fun worldTheme(c: SupabaseConnection): String =
+        rpc(c, "get_world_theme").trim().trim('"').ifBlank { "forest" }
+    suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String =
+        rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"').ifBlank { themeId }
+    suspend fun worldThemeRenderId(c: SupabaseConnection, themeId: String): String =
+        rpc(c, "get_world_theme_render_id", JSONObject().put("p_theme_id", themeId)).trim().trim('"').ifBlank { themeId }
     suspend fun copyWorldThemeSlot(c: SupabaseConnection, sourceThemeId: String, targetThemeId: String) {
         rpc(c, "admin_copy_world_theme_slot", JSONObject()
             .put("p_source_theme_id", sourceThemeId).put("p_target_theme_id", targetThemeId))
