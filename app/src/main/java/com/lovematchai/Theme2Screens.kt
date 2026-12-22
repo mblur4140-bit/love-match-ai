@@ -40,6 +40,22 @@ private val titleGold = Color(0xFFFFE3A2)
 private val ink = Color(0xFF30284F)
 
 @Composable
+internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
+    val artwork = if (tab == 0) R.drawable.theme2_home else theme2HeaderArt(themeScreenKey(tab))
+    Box(modifier) {
+        Image(painterResource(artwork), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+            alpha = if (tab == 0) 1f else .18f)
+        if (tab == 0) {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                listOf(Color(0x22101A45), Color(0x66101A45), Color(0xAA101A45)))))
+        } else {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                listOf(Color(0xAA18285F), Color(0xCC18285F), Color(0xDD18285F)))))
+        }
+    }
+}
+
+@Composable
 internal fun Theme2Title(text: String, subtitle: String = "") {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
