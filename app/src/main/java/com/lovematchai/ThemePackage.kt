@@ -199,6 +199,11 @@ internal object ThemePackageParser {
                     "webp" -> "image/webp"
                     "avif" -> "image/avif"
                     "woff2" -> "font/woff2"
+                    "mp3" -> "audio/mpeg"
+                    "ogg" -> "audio/ogg"
+                    "wav" -> "audio/wav"
+                    "m4a", "mp4" -> "audio/mp4"
+                    "aac" -> "audio/aac"
                     else -> throw IllegalArgumentException("Unsupported theme asset extension")
                 }
                 assets[role] = ThemeAssetReference(path, contentType)
