@@ -875,8 +875,15 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         ThemeBackdropRenderer(
                             layoutId = WorldThemeState.layoutId,
-                            theme1Content = { FantasyStorybookBackdrop(Modifier.matchParentSize()) },
-                            fallbackContent = { FantasyStorybookBackdrop(Modifier.matchParentSize()) }
+                            theme1Content = {
+                                Box(
+                                    Modifier.matchParentSize()
+                                        .background(Theme1Palette.Canvas)
+                                )
+                            },
+                            fallbackContent = {
+                                FantasyStorybookBackdrop(Modifier.matchParentSize())
+                            }
                         )
                         when (selectedTab) {
                             0 -> ThemeHomeRenderer(
