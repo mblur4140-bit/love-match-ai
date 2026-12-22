@@ -1561,3 +1561,4 @@ internal fun LoveTrainingTowerExperienceScreen(
         // Feedback is shown in the training card; no blocking dialog is needed.
     }
 }
+}
