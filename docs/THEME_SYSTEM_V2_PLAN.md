@@ -6,12 +6,49 @@ Replace the current fixed, code-defined theme selector with a server-managed the
 
 ## Current implementation findings
 
-- The Android client defines nine theme IDs and their palettes in `LoveMatchTheme.kt`.
-- Theme 1 has a second, partially duplicated token set in `Theme1DesignSystem.kt`.
-- `MainActivity` keeps a local `selectedWorldTheme` state while `WorldThemeState.selectedId` is maintained separately. Both are synchronized manually.
-- `AdminCenterScreen` hardcodes nine `WorldThemeOption` cards and can only apply one global theme. It cannot create, edit, or delete themes.
+- The Android client now loads a catalog-driven theme and keeps one immutable runtime snapshot in `WorldThemeState`.
+- Theme 1's spacing, typography, corners, and palette are being migrated to the same design-token package used by all themes.
+- `MainActivity` no longer maintains a competing local theme ID; the active theme is resolved through the shared theme state.
+- The admin console supports server-backed theme creation, editing, publishing, asset upload, and deletion.
 - Supabase stores one global `world_theme_id` in `private.app_runtime_settings`; a database CHECK constraint enumerates the nine IDs.
 - The only existing Storage bucket is `profile-photos`. Current world/theme illustrations are bundled in the Android APK under drawable resources, not stored in Supabase Storage. Therefore deleting a current theme cannot physically delete those already-bundled APK assets from the server: they are not server objects.
+
+
+## Theme isolation contract (implemented baseline)
+
+Every theme is a self-contained design package. The runtime contract is represented by
+`ThemeDefinition` and is immutable after parsing:
+
+- identity and revision: `id`, `version`, and schema version at the server boundary
+- palette: primary/secondary, text, background, surfaces, outlines, semantic states
+- presentation: shell family, shape language, motion policy, navigation treatment
+- typography: display, headline, title, body, supporting, and label scales
+- spacing: base unit, screen inset, section rhythm, and card inset
+- corners: control, card, feature, and hero radii
+- assets: role-to-object map scoped to `themes/{themeId}/...`
+
+The client parses and validates the complete package before publishing it through a
+single state assignment. It must never mutate individual theme fields in place. A
+theme switch therefore cannot expose a mixed frame containing one theme's colors and
+another theme's assets or shape values.
+
+Isolation rules:
+1. A theme may only reference assets inside its own `themes/{id}/` namespace.
+2. Editing a theme writes only that theme's catalog row and asset namespace.
+3. Deleting a theme removes only its catalog metadata and its own Storage objects.
+4. The active runtime uses a snapshot; admin editing buffers are separate from it until
+   the server accepts and returns the updated package.
+5. Screens depend on semantic design tokens and shared components, never on a theme ID.
+6. Unknown token values are clamped or ignored and fall back to safe defaults; malformed
+   theme data must not crash the app or partially replace the active snapshot.
+7. Feature routes, relationship/assessment logic, member records, and progression are
+   outside the theme package and are never modified by theme operations.
+
+The full token contract is extensible by schema version. New fields must be optional with
+safe defaults until all clients understand them. Asset replacement should use immutable
+versioned object paths so cached images from an earlier revision cannot bleed into a new
+theme revision. Theme previews must render in an isolated preview composition rather
+than temporarily mutating the app's active theme state.
 
 ## V2 architecture
 
