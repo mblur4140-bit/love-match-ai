@@ -24,10 +24,10 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 
 /**
- * Theme 1's independent visual foundation.
+ * Shared visual foundation for every theme.
  *
- * Keep these tokens separate from the legacy world themes so the redesign can be
- * developed without changing existing feature behavior or user preferences.
+ * The legacy Theme1 names remain as compatibility aliases while all values are
+ * resolved from the active immutable ThemeDefinition snapshot.
  */
 internal object Theme1Palette {
     val Canvas get() = LoveUi.Canvas
@@ -93,6 +93,11 @@ internal fun Theme1PhotoFeatureCard(
     onClick: (() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(Theme1Corners.feature)
+    val resolvedImageModel = when (imageModel) {
+        is String -> if (imageModel.startsWith("http")) imageModel else
+            BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/theme-assets/" + imageModel
+        else -> imageModel
+    }
     Box(
         modifier
             .fillMaxWidth()
@@ -101,9 +106,9 @@ internal fun Theme1PhotoFeatureCard(
             .background(Theme1Palette.SurfaceMuted)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
-        if (imageModel != null) {
+        if (resolvedImageModel != null) {
             AsyncImage(
-                model = imageModel,
+                model = resolvedImageModel,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
