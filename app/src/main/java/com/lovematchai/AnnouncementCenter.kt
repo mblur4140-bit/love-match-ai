@@ -87,7 +87,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         item {
             Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Theme2Art(R.drawable.theme2_scene_archive, Modifier.size(88.dp))
+                Theme2SceneArt(R.drawable.theme2_scene_archive, Modifier.fillMaxWidth().height(150.dp), "공지사항 편지 보관함")
                 Theme2Title(if (selected == null) "LOVE LETTER" else "OUR STORY",
                     if (selected == null) "새로운 소식을 가장 먼저 만나보세요." else "놓치지 않도록 소중한 안내를 모았어요.")
             }
@@ -141,6 +141,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                 TextButton(onClick = { selected = null; load() }) { Text(appText("← 공지 목록"), color = rose) }
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E9)), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Theme2SceneArt(R.drawable.theme2_scene_diary, Modifier.fillMaxWidth().height(126.dp), "소식이 담긴 편지")
                         Text(when(selected?.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold)
                         Text(selected?.optString("title").orEmpty(), color = ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                         Text(selected?.optString("published_at").orEmpty().replace("T", " ").take(16), color = ink.copy(alpha = .5f), style = MaterialTheme.typography.labelMedium)
