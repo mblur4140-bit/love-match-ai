@@ -392,10 +392,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             Theme2Title("CONTROL CENTER", "운영 대시보드")
                             Text("회원의 안전과 서비스의 성장을 한눈에 관리하세요.",
                                 color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
-                            Surface(color = Color(0xFFE8F2D9), shape = RoundedCornerShape(50.dp)) {
+                            Surface(color = Theme2Design.cream, shape = RoundedCornerShape(50.dp), border = BorderStroke(1.dp, Theme2Design.gold)) {
                                 Text("♔  ${stats?.optString("admin_role") ?: "권한 확인 중"}",
                                     Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                    color = Color(0xFF48633A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    color = Theme2Design.palette.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
