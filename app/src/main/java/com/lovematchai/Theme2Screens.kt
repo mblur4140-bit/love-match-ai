@@ -725,20 +725,21 @@ internal fun Theme2FeatureHeader(title: String, description: String? = null,
                         color = Color(0xFFFFE8B2), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold,
                         style = TextStyle(shadow = Shadow(Color(0xFFFFD36A), Offset.Zero, 5f)))
                 }
-                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                     .padding(horizontal = 10.dp, vertical = 9.dp)
                     .clip(RoundedCornerShape(15.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xE83B3474), Color(0xF0182457))))
-                    .border(1.5.dp, Color(0xFFFFD77A), RoundedCornerShape(15.dp))
-                    .padding(horizontal = 13.dp, vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("✧  $title  ✧", color = Color(0xFFFFE8B2), fontSize = 19.sp,
-                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-                        style = TextStyle(shadow = Shadow(Color(0xFF090F32), Offset(1f, 2f), 5f)))
-                    if (!description.isNullOrBlank()) Text(description, color = Color(0xFFFFF4DF),
-                        fontSize = 12.sp, lineHeight = 16.sp, maxLines = 3,
-                        textAlign = TextAlign.Center)
+                    .border(1.5.dp, Color(0xFFFFD77A), RoundedCornerShape(15.dp))) {
+                    Theme2Texture(R.drawable.theme2_header_bar, Modifier.matchParentSize())
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(title, color = Color(0xFFFFE8B2), fontSize = 19.sp,
+                            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                            style = TextStyle(shadow = Shadow(Color(0xFF090F32), Offset(1f, 2f), 5f)))
+                        if (!description.isNullOrBlank()) Text(description, color = Color(0xFFFFF4DF),
+                            fontSize = 12.sp, lineHeight = 16.sp, maxLines = 3,
+                            textAlign = TextAlign.Center)
+                    }
                 }
                 Box(Modifier.align(Alignment.TopEnd).padding(9.dp).size(27.dp)
                     .background(Brush.radialGradient(listOf(Color(0xAAFFE8B0), Color(0x22FFE8B0), Color.Transparent)),
