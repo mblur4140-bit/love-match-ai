@@ -376,20 +376,38 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
 
 internal data class Theme2MenuItem(val symbol: String, val label: String, val description: String, val action: () -> Unit)
 
+private fun theme2MenuArtwork(label: String): Int = when (label) {
+    "내 프로필" -> R.drawable.theme2_nav_profile
+    "포인트" -> R.drawable.theme2_nav_point
+    "쪽지함" -> R.drawable.theme2_scene_diary
+    "친구" -> R.drawable.theme2_scene_friends
+    "공지사항" -> R.drawable.theme2_scene_archive
+    "고객센터" -> R.drawable.theme2_scene_story
+    "프리미엄" -> R.drawable.theme2_nav_point
+    "설정" -> R.drawable.theme2_nav_settings
+    "관리자" -> R.drawable.theme2_scene_growth
+    "효과음" -> R.drawable.theme2_nav_settings
+    else -> R.drawable.theme2_nav_book
+}
+
 @Composable
 internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        verticalArrangement = Arrangement.spacedBy(11.dp)) {
+        Theme2Title("", "필요한 기능을 작은 이야기처럼 만나보세요.")
         items.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { item ->
-                    Card(onClick = item.action, modifier = Modifier.weight(1f).heightIn(min = 103.dp),
-                        shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
-                        border = BorderStroke(1.dp, Theme2Design.gold)) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(item.symbol, fontSize = 24.sp, color = Color(0xFF7953AF))
-                            Text(item.label, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text(item.description, color = Color(0xFF665777), fontSize = 11.sp, lineHeight = 15.sp)
+                    Card(onClick = item.action, modifier = Modifier.weight(1f).heightIn(min = 150.dp),
+                        shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
+                        border = BorderStroke(1.dp, Theme2Design.gold), elevation = CardDefaults.cardElevation(3.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Theme2Art(theme2MenuArtwork(item.label), Modifier.size(66.dp))
+                            Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
+                                textAlign = TextAlign.Center)
+                            Text(item.description, color = Color(0xFF665777), fontSize = 11.sp,
+                                lineHeight = 15.sp, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -403,14 +421,18 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
 internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
     onProfile: () -> Unit, onNotice: () -> Unit, onSupport: () -> Unit,
     onPremium: (() -> Unit)?, onSignOut: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Theme2Title("", "편안한 마음으로 이용할 수 있도록")
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Theme2Title("", "나만의 마음 공간을 편안하게 관리해요.")
         Theme2Panel {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("♪", color = Color(0xFF7953AF), fontSize = 24.sp)
-                Text("효과음", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-                    fontWeight = FontWeight.Bold, color = ink)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
+                .background(Color(0xFFFFE8C9)).padding(horizontal = 12.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Theme2Art(theme2MenuArtwork("효과음"), Modifier.size(48.dp))
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("효과음", fontWeight = FontWeight.ExtraBold, color = ink)
+                    Text("화면의 작은 소리를 켜거나 끌 수 있어요.", color = Color(0xFF665777), fontSize = 11.sp)
+                }
                 Switch(checked = sound, onCheckedChange = onSound)
             }
             val rows = buildList {
@@ -420,20 +442,20 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                 if (onPremium != null) add(Theme2MenuItem("★", "프리미엄", "이용 가능한 서비스", onPremium))
             }
             rows.forEach { item ->
-                HorizontalDivider(color = Color(0xFFE8D3AA))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = item.action)
-                    .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.symbol, color = Color(0xFF7953AF), fontSize = 23.sp)
-                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                        Text(item.label, color = ink, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
+                    .background(Color(0xFFFFF8E9)).clickable(onClick = item.action)
+                    .padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Theme2Art(theme2MenuArtwork(item.label), Modifier.size(49.dp))
+                    Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         Text(item.description, color = Color(0xFF665777), fontSize = 11.sp)
                     }
-                    Text("›", color = Color(0xFF7953AF), fontSize = 24.sp)
+                    Text("›", color = Color(0xFF7953AF), fontSize = 25.sp)
                 }
             }
         }
-        Button(onClick = onSignOut, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7657B0)), shape = RoundedCornerShape(50)) {
+        Button(onClick = onSignOut, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7657B0)), shape = RoundedCornerShape(20.dp)) {
             Text("로그아웃", fontWeight = FontWeight.Bold)
         }
     }
