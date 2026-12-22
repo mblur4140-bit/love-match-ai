@@ -982,7 +982,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level
                                 if (Theme2Design.active) { theme2PairMode = false; openTheme2(2) } else selectedTab = 2
                             })
-                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(3) else selectedTab = 3 })
+                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onTheme2Core = { openTheme2(1) }, onTheme2Friends = { openTheme2(14) }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(3) else selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut, onTheme2Aux = if (Theme2Design.active) ({ openTheme2(it) }) else null)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
@@ -2802,7 +2802,9 @@ private fun CompatibilityScreen(
     onOpenProfile: () -> Unit = {},
     initialContext: RelationshipContext = RelationshipContext.ROMANTIC,
     initialNbtiLevel: Int = 0,
-    theme2PairMode: Boolean = false
+    theme2PairMode: Boolean = false,
+    onTheme2Core: () -> Unit = {},
+    onTheme2Friends: () -> Unit = {}
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val responseTiming = remember { mutableStateMapOf<String, ResponseTimingObservation>() }
@@ -2837,7 +2839,10 @@ private fun CompatibilityScreen(
     var showPairReportPicker by remember { mutableStateOf(false) }
     var selectedPairReportKind by rememberSaveable { mutableStateOf("") }
     var pairReportMessage by remember { mutableStateOf("") }
-    LaunchedEffect(connection.accessToken) {
+    var theme2PairLoading by remember { mutableStateOf(true) }
+    var theme2PairRetry by remember { mutableIntStateOf(0) }
+    LaunchedEffect(connection.accessToken, theme2PairRetry) {
+        if (Theme2Design.active && theme2PairMode) { theme2PairLoading = true; pairReportMessage = "" }
         runCatching {
             val all = RelationshipNetworkApi.connections(connection)
             compatibilityFriends = all.filter { item ->
@@ -2846,6 +2851,7 @@ private fun CompatibilityScreen(
             }.distinctBy { it.peerId }
             compatibilityShares = RelationshipNetworkApi.shares(connection)
         }.onFailure { pairReportMessage = "친구 및 공유된 검사 결과를 불러오지 못했습니다: ${it.message ?: "잠시 후 다시 시도해 주세요."}" }
+        theme2PairLoading = false
     }
     LaunchedEffect(progressIdentity, theme2PairMode, theme2RelationRetry) {
         if (Theme2Design.active && theme2PairMode) return@LaunchedEffect
@@ -3034,6 +3040,23 @@ private fun CompatibilityScreen(
         selectedPairCompatibility, selfReport, selectedFriendLoveReport, selectedPairCoach
     ) else null
 
+    if (Theme2Design.active && theme2PairMode) {
+        Theme2PairExperience(
+            modifier = modifier,
+            friends = compatibilityFriends.map { Theme2PairFriend(it.id, it.nickname) },
+            selectedId = selectedFriendConnectionId, selectedName = selectedFriend?.nickname,
+            myCompletion = selfReport?.completionPercent, hasSharedReport = selectedFriendLoveReport != null,
+            result = selectedPairCompatibility?.let { Theme2PairResult.from(it) },
+            professionalReady = selectedPairProfessional != null, loading = theme2PairLoading, error = pairReportMessage,
+            onFriendSelected = { selectedFriendConnectionId = it; selectedPairReportKind = "" },
+            onReload = { theme2PairRetry += 1 }, onSelfTest = onTheme2Core, onFriends = onTheme2Friends,
+            professionalContent = {
+                selectedPairProfessional?.let { ProfessionalReportOverviewCard(it, connection, autoStartUnlock = true) }
+            },
+            networkContent = { RelationshipNetworkPanel(connection, selfReport, selectedPairCompatibility, relationshipContext) }
+        )
+        return
+    }
     if (Theme2Design.active && !theme2PairMode && !showResult) {
         val complete = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size
         val question = selectedNbtiQuestions.getOrNull(theme2QuestionPage.coerceIn(0, (selectedNbtiQuestions.size - 1).coerceAtLeast(0)))

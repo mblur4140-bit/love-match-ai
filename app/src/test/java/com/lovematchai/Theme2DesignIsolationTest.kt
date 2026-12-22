@@ -69,4 +69,15 @@ class Theme2DesignIsolationTest {
         assertEquals(Theme2CorePhase.RESULT, Theme2CorePhase.resolve(true, false, true, 16, 16))
         assertNotEquals(Theme2CorePhase.RESULT, Theme2CorePhase.resolve(true, false, true, 16, 15))
     }
+
+    @Test fun themeTwoPairPresentationNeverShowsInventedEvidenceScore() {
+        val report = RelationshipCompatibilityReport(RelationshipContext.ROMANTIC, 75, 0, "근거 부족",
+            emptyList(), emptyList(), emptyList(), "요약", "참고")
+        assertNull(Theme2PairResult.from(report).score)
+        val observed = RelationshipDimensionFit("trust", "신뢰", 82, 3, 8, "설명", "질문")
+        val measured = report.copy(alignmentIndex = 82, observedCoveragePercent = 23,
+            strongestAlignment = listOf(observed))
+        assertEquals(82, Theme2PairResult.from(measured).score)
+        assertEquals(23, Theme2PairResult.from(measured).coverage)
+    }
 }

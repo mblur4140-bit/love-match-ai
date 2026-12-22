@@ -56,3 +56,5 @@ The home title and primary CTA appear only once; the auxiliary directory is reac
 - Unit tests exercise phase resolution and navigation history/back registration. Real Android visual, loading, edge-case, ad SDK and regression screenshots remain required.
 
 - Profile: main summary retains actual avatar, profile/knowledge level and quick links; edit, growth, equip/reward management and analysis are separately selectable sections. Unconfirmed remote level is not displayed as a confirmed zero. Theme 2 observes local profile edits without requiring reentry. Existing data and account callbacks remain unchanged.
+
+- Pair: Theme2PairExperience owns the illustrated selection, actual connected-friend list, report choice, summary, findings and share management pages. Shared report consent and existing professional ad-unlock callbacks remain required; the presentation maps incomplete evidence to no score. Theme 1 continues to use the original compatibility renderer.
