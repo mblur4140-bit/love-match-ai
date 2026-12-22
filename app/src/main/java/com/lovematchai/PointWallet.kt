@@ -450,7 +450,8 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
             TextButton(onClick=onBack) { Text("‹ 돌아가기",color=Color(0xFFFFD889)) }
             Spacer(Modifier.weight(1f))
-            Text("◈ LOVE POINT SHOP",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
+            Theme2Art(R.drawable.theme2_scene_growth, Modifier.size(62.dp))
+        Text("LOVE POINT SHOP",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
         }
         Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF33264F)),
             border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFFFD889))) {
