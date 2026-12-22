@@ -73,6 +73,7 @@ internal data class ThemeDefinition(
             return ThemeDefinition(
                 id = safeId,
                 version = version.coerceAtLeast(0),
+                schemaVersion = (tokens?.optInt("schema_version", 1) ?: 1).coerceIn(1, 100),
                 palette = palette,
                 style = presentation?.optString("style")?.takeIf { it in setOf("editorial", "fantasy", "minimal", "playful") } ?: "fantasy",
                 shell = presentation?.optString("shell")?.takeIf { it in setOf("classic", "editorial") }
