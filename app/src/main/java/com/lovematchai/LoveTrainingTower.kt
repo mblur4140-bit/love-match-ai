@@ -42,9 +42,9 @@ private data class LoveTrainingMode(
     val questIds:List<String>
 )
 
-internal val loveTrainingTalkQuestIds=listOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")
+internal val loveTrainingTalkQuestIds=listOf("rom_09","rom_10","rom_01","rom_02","rom_03","rom_04","rom_05","rom_06","rom_07")
 internal val loveTrainingChatQuestIds=listOf("rom_chat_01","rom_chat_02","rom_chat_03","rom_chat_04","rom_chat_05","rom_chat_06")
-internal val loveTrainingStoryQuestIds=listOf("rom_11","rom_12","rom_13","rom_08","rom_15","rom_16")
+internal val loveTrainingStoryQuestIds=listOf("rom_11","rom_12","rom_13","rom_14","rom_15","rom_16","rom_08")
 
 /** Stable per-account storage identity; access tokens rotate, Supabase user IDs do not. */
 internal fun loveTrainingAccountStorageId(accessToken:String):String {
