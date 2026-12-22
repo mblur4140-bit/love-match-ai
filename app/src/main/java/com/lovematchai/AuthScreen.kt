@@ -564,13 +564,15 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFFD36B),
-                    contentColor = Color(0xFF49300A),
-                    disabledContainerColor = Color(0xFF8A754D),
-                    disabledContentColor = Color(0xFFE8D8B8)
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             ) {
-                Text(if (busy) appText("시작하는 중…") else appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
+                Text(
+                    if (busy) appText("시작하는 중…") else appText("게스트로 시작하기"),
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFFFD36B)
+                )
             }
             Text(
                 appText("생년월일 입력 없이 바로 이용할 수 있습니다. 연령 확인이 필요한 연인 찾기 기능은 생년월일 등록 후 이용할 수 있습니다. 게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다."),
