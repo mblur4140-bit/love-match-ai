@@ -31,10 +31,9 @@ internal object WorldThemeState {
     var selectedId by mutableStateOf("forest")
         private set
     fun update(id: String) {
-        // The production database still stores the original Theme 2 slot as "theme2".
-        // Normalize it to the current visual slot before selecting the Compose palette.
-        val normalized = if (id == "theme2") "celestial" else id
-        selectedId = normalized.takeIf {
+        // Keep the numbered Theme 1/2/3 slot IDs intact. Theme2Design and slot-copy
+        // routing use these IDs directly; translating "theme2" breaks activation.
+        selectedId = id.takeIf {
             it in setOf("theme1", "theme2", "theme3", "forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight", "celestial")
         } ?: "forest"
     }
