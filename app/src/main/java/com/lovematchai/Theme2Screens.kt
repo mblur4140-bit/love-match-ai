@@ -181,18 +181,21 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(4.dp))
-        // Reuse the existing Theme 2 couple illustration as the home brand mark.
-        // This keeps the logo visually consistent with the app's storybook artwork.
+        // Reuse the existing couple artwork as a storybook-style circular brand emblem.
+        // No new image asset is generated; only the existing illustration is reframed.
         Box(
-            Modifier.size(142.dp).clip(RoundedCornerShape(34.dp))
-                .background(Color(0xCC211B50))
-                .border(2.dp, titleGold, RoundedCornerShape(34.dp)),
+            Modifier.size(154.dp).clip(CircleShape)
+                .background(Color(0xE6211B50))
+                .border(2.dp, titleGold, CircleShape)
+                .padding(5.dp)
+                .border(1.dp, Color(0x99FFF3DA), CircleShape)
+                .padding(3.dp),
             contentAlignment = Alignment.Center
         ) {
             Image(
                 painter = painterResource(R.drawable.theme2_scene_couple),
                 contentDescription = "LOVE MATCH AI 일러스트 로고",
-                modifier = Modifier.fillMaxSize().padding(5.dp).clip(RoundedCornerShape(29.dp)),
+                modifier = Modifier.fillMaxSize().clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
         }
