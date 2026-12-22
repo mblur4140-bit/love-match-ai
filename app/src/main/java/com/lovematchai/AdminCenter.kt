@@ -196,7 +196,7 @@ private data class AuthProviderRow(val key: String, val title: String, val enabl
 private data class WorldThemeOption(val id: String, val title: String, val description: String, val colors: List<Color>)
 
 @Composable
-internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onThemeChanged: (String) -> Unit = {}) {
+internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onThemeChanged: (String) -> Unit = {}, onPointsShopVisibilityChanged: (Boolean) -> Unit = {}) {
     var page by remember { mutableStateOf("현황") }
     var stats by remember { mutableStateOf<JSONObject?>(null) }
     var members by remember { mutableStateOf<JSONArray?>(null) }
@@ -497,6 +497,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     busy = true
                                     try {
                                         pointsShopVisible = CloudAdminApi.setPointsShopEnabled(connection, pointsShopVisible)
+                                        onPointsShopVisibilityChanged(pointsShopVisible)
                                         message = if (pointsShopVisible) "포인트 상점을 회원 앱에 공개했습니다." else "포인트 상점을 회원 앱에서 숨겼습니다."
                                     } catch (e: Exception) { message = e.message ?: "상점 설정 저장 실패" }
                                     finally { busy = false }
