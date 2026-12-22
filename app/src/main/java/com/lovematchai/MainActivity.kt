@@ -1305,88 +1305,17 @@ private fun HomeScreen(
     var attendanceRewardOpened by rememberSaveable { mutableStateOf(false) }
     val attendanceScope = rememberCoroutineScope()
 
-    // Keep the playable map palette synchronized with the selected world theme.
+    // World artwork and HUD colors are derived from the active theme package.
     val activeWorldTheme = WorldThemeState.selectedId
-    val mapSkyTop = when (activeWorldTheme) {
-        "pixel" -> Color(0xFF11182F)
-        "starlight" -> Color(0xFF2946A7)
-        "celestial" -> Color(0xFF172B83)
-        "moon" -> Color(0xFF202D4B)
-        "garden" -> Color(0xFFB9D8D0)
-        "atelier" -> Color(0xFF526B78)
-        "afterglow" -> Color(0xFF75485D)
-        else -> Color(0xFF91C9D0)
-    }
-    val mapSkyBottom = when (activeWorldTheme) {
-        "pixel" -> Color(0xFF34466D)
-        "starlight" -> Color(0xFFFFC7B2)
-        "celestial" -> Color(0xFFFFC7DD)
-        "moon" -> Color(0xFFD2C9C0)
-        "garden" -> Color(0xFFFFE8C9)
-        "atelier" -> Color(0xFFB7C5B8)
-        "afterglow" -> Color(0xFFE5A6A5)
-        else -> Color(0xFFE8D8A9)
-    }
-    val mapMountainColor = when (activeWorldTheme) {
-        "pixel" -> Color(0xFF283B61)
-        "starlight" -> Color(0xFF6376C6)
-        "celestial" -> Color(0xFF7770B8)
-        "moon" -> Color(0xFF394C66)
-        "garden" -> Color(0xFF9CB99A)
-        "atelier" -> Color(0xFF637C83)
-        "afterglow" -> Color(0xFF9C6475)
-        else -> Color(0xFF779D8A)
-    }
-    val mapFarHillColor = when (activeWorldTheme) {
-        "pixel" -> Color(0xFF344B6B)
-        "starlight" -> Color(0xFF466D9B)
-        "celestial" -> Color(0xFF635E9F)
-        "moon" -> Color(0xFF56677E)
-        "garden" -> Color(0xFF8DA77B)
-        "atelier" -> Color(0xFF6F8B7E)
-        "afterglow" -> Color(0xFFB17B83)
-        else -> Color(0xFF6F9A72)
-    }
-    val mapNearHillColor = when (activeWorldTheme) {
-        "pixel" -> Color(0xFF202D50)
-        "starlight" -> Color(0xFF344F82)
-        "celestial" -> Color(0xFF464C91)
-        "moon" -> Color(0xFF354B68)
-        "garden" -> Color(0xFF77966F)
-        "atelier" -> Color(0xFF486A61)
-        "afterglow" -> Color(0xFF80566A)
-        else -> Color(0xFF477B5C)
-    }
-    val mapLightColor = when (activeWorldTheme) {
-        "pixel" -> Color(0xFFFFD47A)
-        "starlight" -> Color(0xFFFFE8A8)
-        "celestial" -> Color(0xFFFFE7B0)
-        "moon" -> Color(0xFFF1EBD9)
-        "garden" -> Color(0xFFFFF3D6)
-        "atelier" -> Color(0xFFFFE2B2)
-        "afterglow" -> Color(0xFFFFD2C5)
-        else -> Color(0xFFFFF0C2)
-    }
-    val hudPanelColor = when (activeWorldTheme) {
-        "pixel" -> Color(0xE9162038)
-        "starlight" -> Color(0xE91D2A60)
-        "celestial" -> Color(0xE91A2462)
-        "moon" -> Color(0xE9233044)
-        "garden" -> Color(0xE94A5140)
-        "atelier" -> Color(0xE92D4147)
-        "afterglow" -> Color(0xE94B303F)
-        else -> Color(0xE923302F)
-    }
-    val hudAccentColor = when (activeWorldTheme) {
-        "pixel" -> Color(0xFFFFC56B)
-        "starlight" -> Color(0xFFB8D0FF)
-        "celestial" -> Color(0xFFFFD889)
-        "moon" -> Color(0xFFD8D9E6)
-        "garden" -> Color(0xFFFFD6C9)
-        "atelier" -> Color(0xFFE4C59C)
-        "afterglow" -> Color(0xFFFFC2C8)
-        else -> Color(0xFFFFD995)
-    }
+    val activePalette = WorldThemeState.palette
+    val mapSkyTop = activePalette.primaryDark
+    val mapSkyBottom = activePalette.primarySoft
+    val mapMountainColor = activePalette.primary.copy(alpha = .78f)
+    val mapFarHillColor = activePalette.secondary.copy(alpha = .72f)
+    val mapNearHillColor = activePalette.primaryDark.copy(alpha = .88f)
+    val mapLightColor = activePalette.secondary.copy(alpha = .88f)
+    val hudPanelColor = activePalette.surface.copy(alpha = .94f)
+    val hudAccentColor = activePalette.secondary
     val worldSceneTitle = when (activeWorldTheme) {
         "pixel" -> "픽셀 어드벤처 마을"
         "starlight" -> "별빛의 왕국"
@@ -1398,17 +1327,13 @@ private fun HomeScreen(
         else -> "신비로운 숲속 마을"
     }
 
-    // Keep portal identity and color language synchronized with every selectable world.
-    val portalTints = when (activeWorldTheme) {
-        "pixel" -> listOf(Color(0xFFFFC56B), Color(0xFF69D7CB), Color(0xFFFFA5C3), Color(0xFF91B9FF))
-        "starlight" -> listOf(Color(0xFFFFC7B2), Color(0xFFB8D0FF), Color(0xFFE6A5F5), Color(0xFFFFE8A8))
-        "celestial" -> listOf(Color(0xFFFFD889), Color(0xFFFF8FC7), Color(0xFFB9A7FF), Color(0xFFFFE7B0))
-        "moon" -> listOf(Color(0xFFD8D9E6), Color(0xFFA9C4DB), Color(0xFFB9B2D0), Color(0xFFE8E8F5))
-        "garden" -> listOf(Color(0xFFFFA9B8), Color(0xFF9BBE82), Color(0xFFFFD28D), Color(0xFF9FC5A8))
-        "atelier" -> listOf(Color(0xFFE4C59C), Color(0xFF9DBCC0), Color(0xFFC6A5C9), Color(0xFFD4B58A))
-        "afterglow" -> listOf(Color(0xFFFFA6A1), Color(0xFFD99AB8), Color(0xFFFFC58A), Color(0xFFB5A5D5))
-        else -> listOf(Color(0xFFFFA9D0), Color(0xFFE6A5F5), Color(0xFFFFD28D), Color(0xFF9FC5F2))
-    }
+    // Portal identities remain distinct, while their visual palette belongs to the active theme.
+    val portalTints = listOf(
+        activePalette.primary,
+        activePalette.secondary,
+        activePalette.primarySoft,
+        activePalette.secondaryInk
+    )
 
     Box(modifier.fillMaxSize()) {
         // The lobby is a continuous fantasy world, not a menu of cards.
