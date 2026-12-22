@@ -773,10 +773,12 @@ internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             links.forEach { (tab, art, label) ->
-                Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(RoundedCornerShape(12.dp))
-                    .clickable(role = Role.Button) { onOpen(tab) },
+                Column(Modifier.weight(1f).heightIn(min = 88.dp).clip(RoundedCornerShape(16.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFFF7E5), Color(0xFFF2E8FA))))
+                    .border(1.2.dp, Theme2Design.gold, RoundedCornerShape(16.dp))
+                    .clickable(role = Role.Button) { onOpen(tab) }.padding(vertical = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Theme2Art(art, Modifier.size(43.dp))
+                    Theme2Art(art, Modifier.size(53.dp))
                     Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -797,10 +799,12 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
             sections.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { (id, label, art) ->
-                        Row(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(13.dp))
-                            .clickable(role = Role.Button) { onPage(id) }, verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Theme2Art(art, Modifier.size(39.dp))
+                        Row(Modifier.weight(1f).heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp))
+                            .background(Brush.horizontalGradient(listOf(Color(0xFFFFF7E5), Color(0xFFF2E8FA))))
+                            .border(1.2.dp, Theme2Design.gold, RoundedCornerShape(16.dp))
+                            .clickable(role = Role.Button) { onPage(id) }.padding(horizontal = 8.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Theme2Art(art, Modifier.size(52.dp))
                             Text(label, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
