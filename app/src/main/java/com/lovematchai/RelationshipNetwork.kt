@@ -38,7 +38,8 @@ internal data class MemberIdSearchResult(
 )
 internal data class WorldMapVisitor(
     val userId: String, val nickname: String, val badgeIcon: String,
-    val badgeName: String, val equippedTitle: String, val avatarGender: String, val avatarStyle: Int
+    val badgeName: String, val equippedTitle: String, val avatarGender: String, val avatarStyle: Int,
+    val shopFrame: String = "", val shopBadge: String = "", val shopAvatarDecor: String = ""
 )
 internal data class NetworkShare(
     val id: String, val nickname: String, val context: String,
@@ -111,7 +112,9 @@ internal object RelationshipNetworkApi {
                         row.optString("romance_badge_icon"), row.optString("romance_badge_name"),
                         row.optString("equipped_character_title"),
                         row.optString("avatar_gender", "female"),
-                        row.optInt("avatar_style", 0).coerceIn(0, 7)
+                        row.optInt("avatar_style", 0).coerceIn(0, 7),
+                        row.optString("equipped_profile_frame"), row.optString("equipped_profile_badge"),
+                        row.optString("equipped_avatar_decor")
                     )
                 }.getOrNull()
             }
