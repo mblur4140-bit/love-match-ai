@@ -17,9 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,43 +26,32 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
 internal object WorldThemeState {
-    // One atomic immutable snapshot prevents mixed palette/assets/layout during theme swaps.
-    private var current by mutableStateOf(
-        ThemeDefinition.fromServer("forest", 1L, null, null, knownWorldPalette("forest"))
+    // A single built-in design replaces the former nine-theme runtime system.
+    private val sharedPalette = sharedWorldPalette()
+    private val sharedDefinition = ThemeDefinition.fromServer(
+        "forest", 1L, null, null, sharedPalette
     )
-    val selectedId: String get() = current.id
-    /** Stable per-theme renderer namespace; visual token edits cannot mutate this identity. */
-    val layoutId: String get() = current.layoutId
-    val palette: WorldPalette get() = current.palette
-    val shapeStyle: String get() = current.shape
-    val visualStyle: String get() = current.style
-    val motionStyle: String get() = current.motion
-    val navigationStyle: String get() = current.navigation
-    val shellStyle: String get() = current.shell
-    // Keep the legacy Theme 1 shell bound to Theme 1 only. The server-controlled
-    // presentation.shell token remains descriptive and cannot re-route other themes.
-    val isEditorialShell: Boolean get() = ThemeLayoutRegistry.resolve(current.layoutId).isTheme1
-    val definition: ThemeDefinition get() = current
 
+    val selectedId: String get() = "forest"
+    val layoutId: String get() = "world"
+    val palette: WorldPalette get() = sharedPalette
+    val shapeStyle: String get() = "rounded"
+    val visualStyle: String get() = "fantasy"
+    val motionStyle: String get() = "standard"
+    val navigationStyle: String get() = "standard"
+    val shellStyle: String get() = "classic"
+    val isEditorialShell: Boolean get() = false
+    val definition: ThemeDefinition get() = sharedDefinition
+
+    /** Legacy call compatibility: remote theme updates are intentionally ignored. */
     fun update(
         id: String,
         designTokens: JSONObject? = null,
         assetManifest: JSONObject? = null,
         version: Long = 0L
-    ) {
-        // The visual theme catalog is retired from runtime rendering.
-        // Keep the server metadata untouched, but render every member with one
-        // stable built-in world design so remote theme changes cannot reroute UI.
-        current = ThemeDefinition.fromServer(
-            "forest",
-            1L,
-            null,
-            null,
-            knownWorldPalette("forest")
-        )
-    }
+    ) = Unit
 
-    fun asset(role: String): String? = current.asset(role)
+    fun asset(role: String): String? = null
 }
 
 internal data class WorldPalette(
@@ -77,35 +63,19 @@ internal data class WorldPalette(
     val error: Color = Color(0xFFB33D55), val scrim: Color = Color(0x990F1713)
 )
 
-private fun knownWorldPalette(id: String) = when (id) {
-    "garden" -> WorldPalette(Color(0xFF9B6C65), Color(0xFF704943), Color(0xFFF7E9DF),
-        Color(0xFF9B8769), Color(0xFF574A3B), Color(0xFFFFF8F0), Color(0xFFFFFCF8),
-        Color(0xFFF8EEE5), Color(0xFF392F2A), Color(0xFF786B62), Color(0xFFE9D9CC))
-    "moon" -> WorldPalette(Color(0xFF637A9D), Color(0xFF3C5276), Color(0xFFE8EDF5),
-        Color(0xFF9185A8), Color(0xFF514965), Color(0xFFF5F6FA), Color(0xFFFCFCFF),
-        Color(0xFFEEF0F7), Color(0xFF2D3443), Color(0xFF697184), Color(0xFFDCE1EB))
-    "atelier" -> WorldPalette(Color(0xFF3F5965), Color(0xFF243B46), Color(0xFFE2EAEC),
-        Color(0xFFB28C64), Color(0xFF5B4634), Color(0xFFF1F3F2), Color(0xFFFFFFFF),
-        Color(0xFFE8ECEB), Color(0xFF273238), Color(0xFF69777B), Color(0xFFD3DCDD))
-    "afterglow" -> WorldPalette(Color(0xFF874A59), Color(0xFF592D3B), Color(0xFFF1E1E5),
-        Color(0xFFB18A68), Color(0xFF5C4738), Color(0xFFFAF4F1), Color(0xFFFFFCFA),
-        Color(0xFFF2E8E3), Color(0xFF3D2B31), Color(0xFF806D70), Color(0xFFE8D9D7))
-    "pixel" -> WorldPalette(Color(0xFFFFB84D), Color(0xFFB96C2B), Color(0xFF493A5A),
-        Color(0xFF62D8D0), Color(0xFF173F50), Color(0xFF11182F), Color(0xFF202A49),
-        Color(0xFF2B3658), Color(0xFFF5F2E9), Color(0xFFB9C7DE), Color(0xFF56658A))
-    "theme1" -> WorldPalette(Color(0xFF31594A), Color(0xFF203F35), Color(0xFFE6EEE8),
-        Color(0xFFB58A58), Color(0xFF5C4630), Color(0xFFF5F3EE), Color(0xFFFFFEFC),
-        Color(0xFFECEAE3), Color(0xFF202A26), Color(0xFF68716B), Color(0xFFE2E0D8))
-    "starlight" -> WorldPalette(Color(0xFF315FD4), Color(0xFF183B9A), Color(0xFFE8EEFF),
-        Color(0xFFB66BEA), Color(0xFF603B8A), Color(0xFFF3F5FF), Color(0xFFFFFCFF),
-        Color(0xFFF0E9FF), Color(0xFF29264A), Color(0xFF716B91), Color(0xFFDAD6F0))
-    "celestial" -> WorldPalette(Color(0xFFFFD66E), Color(0xFF273FC1), Color(0xFFFFF4FF),
-        Color(0xFFFF6DB7), Color(0xFF8D35C5), Color(0xFFF9F5FF), Color(0xFFFFFCFF),
-        Color(0xFFF0E9FF), Color(0xFF22285D), Color(0xFF686D9E), Color(0xFFD5D8FF))
-    else -> WorldPalette(Color(0xFF8A766B), Color(0xFF5C5149), Color(0xFFECEDE4),
-        Color(0xFF718779), Color(0xFF40574B), Color(0xFFF7F5EE), Color(0xFFFFFEF9),
-        Color(0xFFF0F0E7), Color(0xFF343A34), Color(0xFF6C746B), Color(0xFFE0E1D6))
-}
+private fun sharedWorldPalette() = WorldPalette(
+    primary = Color(0xFF8A766B),
+    primaryDark = Color(0xFF5C5149),
+    primarySoft = Color(0xFFECEDE4),
+    secondary = Color(0xFF718779),
+    secondaryInk = Color(0xFF40574B),
+    background = Color(0xFFF7F5EE),
+    surface = Color(0xFFFFFEF9),
+    surfaceSoft = Color(0xFFF0F0E7),
+    ink = Color(0xFF343A34),
+    muted = Color(0xFF6C746B),
+    outline = Color(0xFFE0E1D6)
+)
 
 internal object LoveUi {
     private val palette get() = WorldThemeState.palette
