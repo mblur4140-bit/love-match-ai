@@ -30,20 +30,20 @@ import coil.compose.AsyncImage
  * developed without changing existing feature behavior or user preferences.
  */
 internal object Theme1Palette {
-    val Canvas = Color(0xFFF5F3EE)
-    val Surface = Color(0xFFFFFEFC)
-    val SurfaceMuted = Color(0xFFECEAE3)
-    val Ink = Color(0xFF202A26)
-    val InkMuted = Color(0xFF68716B)
-    val Primary = Color(0xFF31594A)
-    val PrimaryDeep = Color(0xFF203F35)
-    val Accent = Color(0xFFB58A58)
-    val AccentSoft = Color(0xFFF1E6D7)
-    val Border = Color(0xFFE2E0D8)
+    val Canvas get() = LoveUi.Canvas
+    val Surface get() = LoveUi.Surface
+    val SurfaceMuted get() = LoveUi.SurfaceSoft
+    val Ink get() = LoveUi.Ink
+    val InkMuted get() = LoveUi.Muted
+    val Primary get() = LoveUi.Rose
+    val PrimaryDeep get() = LoveUi.RoseDark
+    val Accent get() = LoveUi.LavenderAccent
+    val AccentSoft get() = LoveUi.RoseSoft
+    val Border get() = LoveUi.Outline
     val Scrim = Color(0x990F1713)
-    val Success = Color(0xFF28734B)
-    val Warning = Color(0xFF795500)
-    val Error = Color(0xFFB33D55)
+    val Success get() = LoveUi.Success
+    val Warning get() = LoveUi.Warning
+    val Error get() = LoveUi.Error
 }
 
 internal object Theme1Spacing {
