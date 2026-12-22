@@ -688,7 +688,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         LaunchedEffect(connection.accessToken, appForeground) {
             if (appForeground && connection.accessToken.isNotBlank()) {
                 while (true) {
-                    runCatching { CloudAdminApi.activeWorldTheme(connection).optString("id", WorldThemeState.DEFAULT_THEME_ID) }
+                    runCatching { CloudAdminApi.activeWorldTheme(connection) }
                         .onSuccess { WorldThemeState.applyServerTheme(it) }
                     delay(30_000)
                 }
