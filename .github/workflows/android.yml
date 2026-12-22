@@ -3,7 +3,7 @@ name: Android APK Build
 on:
   workflow_dispatch:
   push:
-    branches: [ main, feat/admin-world-theme-copy ]
+    branches: [ main, feat/admin-world-theme-copy, theme2-isolation ]
 
 # Avoid overlapping Gradle builds and cache reservation races on rapid commits.
 concurrency:
