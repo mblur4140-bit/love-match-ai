@@ -997,7 +997,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
                             14 -> FriendRequestsInboxScreen(connection, Modifier.fillMaxSize(), onPendingCountChanged = { pendingFriendRequestCount = it })
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
-                            16 -> WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
+                            16 -> if (Theme2Design.active) Theme2SettingsScreen(
+                                sound = gameSoundEnabled,
+                                onSound = { enabled -> gameSoundEnabled = enabled; if (enabled) LoveGameAudio.play(true) },
+                                onProfile = { openTheme2(3) }, onNotice = { openTheme2(5) },
+                                onSupport = { openTheme2(4) },
+                                onPremium = if (premiumAvailable) ({ openTheme2(6) }) else null,
+                                onSignOut = onSignOut
+                            ) else WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
                             17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onOpenReports = { selectedTab = 11 })
                             18 -> if (Theme2Design.active) Theme2TrainingLanding { openTheme2(it) } else LoveTrainingTowerScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, coreReport = latestLoveReport)
                             19 -> RomanceStoryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
