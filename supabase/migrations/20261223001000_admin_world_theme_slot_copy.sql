@@ -16,7 +16,9 @@ create or replace function private.admin_copy_world_theme_slot(
 language plpgsql
 security definer
 set search_path=''
-as $$
+as $body$
+declare
+    v_effective_source text;
 begin
     perform private.require_admin(array['super_admin','operations_admin']);
 
@@ -28,8 +30,13 @@ begin
         raise exception 'world_theme_source_target_must_differ';
     end if;
 
+    select coalesce(
+        (select source_theme_id from private.world_theme_slot_copies where target_theme_id = p_source_theme_id),
+        p_source_theme_id
+    ) into v_effective_source;
+
     insert into private.world_theme_slot_copies(target_theme_id, source_theme_id, updated_at, updated_by)
-    values (p_target_theme_id, p_source_theme_id, now(), auth.uid())
+    values (p_target_theme_id, v_effective_source, now(), auth.uid())
     on conflict (target_theme_id) do update
         set source_theme_id = excluded.source_theme_id,
             updated_at = now(),
@@ -37,14 +44,14 @@ begin
 
     insert into private.admin_audit_logs(actor_id, action, details)
     values (auth.uid(), 'world_theme_slot_copied',
-        jsonb_build_object('source_theme_id', p_source_theme_id, 'target_theme_id', p_target_theme_id));
+        jsonb_build_object('source_theme_id', p_source_theme_id, 'effective_source_theme_id', v_effective_source, 'target_theme_id', p_target_theme_id));
 
     return jsonb_build_object(
-        'source_theme_id', p_source_theme_id,
+        'source_theme_id', v_effective_source,
         'target_theme_id', p_target_theme_id
     );
 end;
-$$;
+$body$;
 
 create or replace function private.admin_list_world_theme_slot_copies()
 returns jsonb
@@ -52,7 +59,7 @@ language plpgsql
 stable
 security definer
 set search_path=''
-as $
+as $body$
 begin
     perform private.require_admin(array['super_admin','operations_admin']);
     return coalesce(
@@ -66,7 +73,7 @@ begin
         '[]'::jsonb
     );
 end;
-$;
+$body$;
 
 create or replace function private.get_world_theme_render_id(p_theme_id text)
 returns text
@@ -74,7 +81,7 @@ language sql
 stable
 security definer
 set search_path=''
-as $$
+as $body$
     select coalesce(
         (select source_theme_id
          from private.world_theme_slot_copies
@@ -82,7 +89,7 @@ as $$
         case when p_theme_id in ('forest','garden','moon','atelier','afterglow','pixel','starlight','celestial')
              then p_theme_id else 'forest' end
     );
-$$;
+$body$;
 
 revoke all on function private.admin_copy_world_theme_slot(text,text) from public, anon;
 revoke all on function private.admin_list_world_theme_slot_copies() from public, anon;
@@ -93,15 +100,15 @@ grant execute on function private.get_world_theme_render_id(text) to anon, authe
 
 create or replace function public.admin_copy_world_theme_slot(p_source_theme_id text, p_target_theme_id text)
 returns jsonb language sql security invoker set search_path=''
-as $$ select private.admin_copy_world_theme_slot(p_source_theme_id, p_target_theme_id); $$;
+as $body$ select private.admin_copy_world_theme_slot(p_source_theme_id, p_target_theme_id); $body$;
 
 create or replace function public.admin_list_world_theme_slot_copies()
 returns jsonb language sql security invoker set search_path=''
-as $$ select private.admin_list_world_theme_slot_copies(); $$;
+as $body$ select private.admin_list_world_theme_slot_copies(); $body$;
 
 create or replace function public.get_world_theme_render_id(p_theme_id text)
 returns text language sql stable security invoker set search_path=''
-as $$ select private.get_world_theme_render_id(p_theme_id); $$;
+as $body$ select private.get_world_theme_render_id(p_theme_id); $body$;
 
 revoke all on function public.admin_copy_world_theme_slot(text,text) from public, anon;
 revoke all on function public.admin_list_world_theme_slot_copies() from public, anon;
