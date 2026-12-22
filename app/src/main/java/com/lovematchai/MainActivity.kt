@@ -1312,6 +1312,7 @@ private fun HomeScreen(
         }
     }
     LaunchedEffect(connection.accessToken) {
+        context.profileDataStore.data.first()
         runCatching { CloudProfileApi.load(connection) }.onSuccess { profile ->
             sharedAppearance = sharedAppearance.copy(
                 shopFrame = profile.optString("equipped_profile_frame"),
