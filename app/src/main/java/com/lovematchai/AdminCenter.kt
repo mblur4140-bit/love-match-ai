@@ -1218,66 +1218,94 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             }
             "공지사항" -> {
                 item {
-                    Text("공지사항 관리", fontWeight = FontWeight.Bold)
-                    Text("회원에게 전달할 소식과 점검 안내를 작성하고 게시 상태를 관리합니다.", color = Ink.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
-                }
-                item {
-                    OutlinedTextField(value = announcementTitle, onValueChange = { announcementTitle = it.take(100) }, label = { Text("공지 제목 (최대 100자)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                }
-                item {
-                    OutlinedTextField(value = announcementBody, onValueChange = { announcementBody = it.take(5000) }, label = { Text("공지 내용") }, modifier = Modifier.fillMaxWidth(), minLines = 4)
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf("notice" to "일반", "update" to "업데이트", "event" to "이벤트", "maintenance" to "점검").forEach { (v, label) ->
-                            FilterChip(selected = announcementCategory == v, onClick = { announcementCategory = v }, label = { Text(label) })
+                    Surface(color = Color(0xFF27345F), shape = RoundedCornerShape(24.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Theme2Art(R.drawable.theme2_scene_chat, Modifier.size(82.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("LOVE LETTER · ADMIN", color = Color(0xFFFFD98A), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                Text("별빛 공지 편집실", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                                Text("회원에게 전할 소식을 정리하고 게시하세요.", color = Color.White.copy(alpha = .78f), style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Row { Checkbox(checked = announcementPublish, onCheckedChange = { announcementPublish = it }); Text("즉시 게시", modifier = Modifier.padding(top = 12.dp)) }
-                        Row { Checkbox(checked = announcementPin, onCheckedChange = { announcementPin = it }); Text("상단 고정", modifier = Modifier.padding(top = 12.dp)) }
+                }
+                item {
+                    Surface(color = Color(0xFFF4F0FF), shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Theme2Art(R.drawable.theme2_scene_diary, Modifier.size(42.dp))
+                                Column {
+                                    Text(if (announcementId == null) "새 공지 작성" else "공지 내용 수정", color = Ink, fontWeight = FontWeight.Bold)
+                                    Text("제목과 내용을 입력하고 분류를 선택하세요.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            OutlinedTextField(value = announcementTitle, onValueChange = { announcementTitle = it.take(100) }, label = { Text("공지 제목 (최대 100자)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                            OutlinedTextField(value = announcementBody, onValueChange = { announcementBody = it.take(5000) }, label = { Text("공지 내용") }, modifier = Modifier.fillMaxWidth(), minLines = 4)
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                listOf("notice" to "일반", "update" to "업데이트", "event" to "이벤트", "maintenance" to "점검").forEach { (v, label) ->
+                                    FilterChip(selected = announcementCategory == v, onClick = { announcementCategory = v }, label = { Text(label) })
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                Row { Checkbox(checked = announcementPublish, onCheckedChange = { announcementPublish = it }); Text("즉시 게시", modifier = Modifier.padding(top = 12.dp)) }
+                                Row { Checkbox(checked = announcementPin, onCheckedChange = { announcementPin = it }); Text("상단 고정", modifier = Modifier.padding(top = 12.dp)) }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        try {
+                                            val savedId = CloudAdminApi.saveAnnouncement(connection, announcementId, announcementTitle.trim(), announcementBody.trim(), announcementCategory, announcementPublish, announcementPin)
+                                            var pushMessage = ""
+                                            if (announcementPublish) {
+                                                try {
+                                                    val push = CloudAdminApi.sendAnnouncementPush(connection, savedId)
+                                                    pushMessage = when {
+                                                        push.optBoolean("already_dispatched") -> " 푸시 알림은 이미 발송 처리된 공지입니다."
+                                                        push.optInt("sent") > 0 -> " 회원 기기 ${push.optInt("sent")}대에 푸시 알림을 보냈습니다."
+                                                        push.optString("reason") == "no_registered_devices" -> " 등록된 알림 기기가 없어 앱 공지로 게시했습니다."
+                                                        else -> " 푸시 발송 결과: 성공 ${push.optInt("sent")}대, 실패 ${push.optInt("failed")}대."
+                                                    }
+                                                } catch (pushError: Exception) { pushMessage = " 공지는 저장됐지만 푸시 발송은 실패했습니다. 다시 게시 저장하면 재시도할 수 있습니다." }
+                                            }
+                                            announcementId = null; announcementTitle = ""; announcementBody = ""; announcementCategory = "notice"; announcementPublish = false; announcementPin = false
+                                            announcements = CloudAdminApi.announcements(connection)
+                                            message = "공지사항을 저장했습니다." + pushMessage
+                                        } catch (e: Exception) { message = e.message ?: "공지 저장 실패" }
+                                        finally { busy = false }
+                                    }
+                                }, enabled = !busy && announcementTitle.trim().length >= 2 && announcementBody.trim().isNotEmpty()) { Text(if (announcementId == null) "공지 저장" else "공지 수정 저장") }
+                                if (announcementId != null) OutlinedButton(onClick = { announcementId = null; announcementTitle = ""; announcementBody = ""; announcementCategory = "notice"; announcementPublish = false; announcementPin = false }) { Text("작성 취소") }
+                            }
+                        }
                     }
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
-                            scope.launch {
-                                busy = true
-                                try {
-                                    val savedId = CloudAdminApi.saveAnnouncement(connection, announcementId, announcementTitle.trim(), announcementBody.trim(), announcementCategory, announcementPublish, announcementPin)
-                                    var pushMessage = ""
-                                    if (announcementPublish) {
-                                        try {
-                                            val push = CloudAdminApi.sendAnnouncementPush(connection, savedId)
-                                            pushMessage = when {
-                                                push.optBoolean("already_dispatched") -> " 푸시 알림은 이미 발송 처리된 공지입니다."
-                                                push.optInt("sent") > 0 -> " 회원 기기 ${push.optInt("sent")}대에 푸시 알림을 보냈습니다."
-                                                push.optString("reason") == "no_registered_devices" -> " 등록된 알림 기기가 없어 앱 공지로 게시했습니다."
-                                                else -> " 푸시 발송 결과: 성공 ${push.optInt("sent")}대, 실패 ${push.optInt("failed")}대."
-                                            }
-                                        } catch (pushError: Exception) {
-                                            pushMessage = " 공지는 저장됐지만 푸시 발송은 실패했습니다. 다시 게시 저장하면 재시도할 수 있습니다."
-                                        }
-                                    }
-                                    announcementId = null; announcementTitle = ""; announcementBody = ""; announcementCategory = "notice"; announcementPublish = false; announcementPin = false
-                                    announcements = CloudAdminApi.announcements(connection)
-                                    message = "공지사항을 저장했습니다." + pushMessage
-                                } catch (e: Exception) { message = e.message ?: "공지 저장 실패" }
-                                finally { busy = false }
-                            }
-                        }, enabled = !busy && announcementTitle.trim().length >= 2 && announcementBody.trim().isNotEmpty()) { Text(if (announcementId == null) "공지 저장" else "공지 수정 저장") }
-                        if (announcementId != null) OutlinedButton(onClick = { announcementId = null; announcementTitle = ""; announcementBody = ""; announcementPublish = false; announcementPin = false }) { Text("작성 취소") }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Theme2Art(R.drawable.theme2_scene_archive, Modifier.size(42.dp))
+                        Column {
+                            Text("등록된 공지", color = Ink, fontWeight = FontWeight.Bold)
+                            Text("게시 상태와 고정 여부를 확인하고 관리합니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
-                item { Text("등록된 공지", fontWeight = FontWeight.Bold) }
                 items((0 until (announcements?.length() ?: 0)).mapNotNull { announcements?.optJSONObject(it) }) { notice ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(notice.optString("title"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text(if (notice.optBoolean("is_published")) "게시 중" else "임시저장", color = Rose, style = MaterialTheme.typography.labelSmall)
+                    val noticeArt = when(notice.optString("category")) {
+                        "update" -> R.drawable.theme2_scene_growth
+                        "event" -> R.drawable.theme2_scene_couple
+                        "maintenance" -> R.drawable.theme2_scene_inner
+                        else -> R.drawable.theme2_scene_chat
+                    }
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F6FF)), shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Theme2Art(noticeArt, Modifier.size(54.dp))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(notice.optString("title"), color = Ink, fontWeight = FontWeight.Bold)
+                                    Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "일반 안내" } + if (notice.optBoolean("is_pinned")) " · 상단 고정" else "", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text(if (notice.optBoolean("is_published")) "게시 중" else "임시저장", color = Rose, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
-                            Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "점검"; else -> "일반 공지" } + if (notice.optBoolean("is_pinned")) " · 상단 고정" else "", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.labelSmall)
                             Text(notice.optString("body"), color = Ink.copy(alpha = .78f), maxLines = 3, style = MaterialTheme.typography.bodySmall)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = {
