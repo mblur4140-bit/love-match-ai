@@ -21,6 +21,28 @@ class ThemeLayoutIsolationTest {
     )
 
     @Test
+    fun rendererRegistryKeepsThemeNamespacesIndependent() {
+        val theme1 = ThemeLayoutRegistry.resolve("theme1")
+        val garden = ThemeLayoutRegistry.resolve("garden")
+        val moon = ThemeLayoutRegistry.resolve("moon")
+
+        assertEquals("theme1", theme1.layoutId)
+        assertEquals(ThemeLayoutRenderer.Family.THEME1, theme1.family)
+        assertEquals("garden", garden.layoutId)
+        assertEquals(ThemeLayoutRenderer.Family.CLASSIC, garden.family)
+        assertEquals("moon", moon.layoutId)
+        assertEquals(ThemeLayoutRenderer.Family.CLASSIC, moon.family)
+    }
+
+    @Test
+    fun invalidRendererIdentityFallsBackWithoutBorrowingTheme1() {
+        val renderer = ThemeLayoutRegistry.resolve("../theme1")
+
+        assertEquals("forest", renderer.layoutId)
+        assertEquals(ThemeLayoutRenderer.Family.CLASSIC, renderer.family)
+    }
+
+    @Test
     fun anotherThemeCannotAdoptTheme1LayoutThroughPresentationTokens() {
         val tokens = JSONObject().put(
             "presentation",
