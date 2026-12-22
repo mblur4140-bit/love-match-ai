@@ -985,7 +985,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 coreReport = latestLoveReport
                             )
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; if (Theme2Design.active) { theme2PairMode = false; openTheme2(2) } else selectedTab = 2 })
-                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(3) else selectedTab = 3 })
+                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onTheme2Core = { openTheme2(1) }, onTheme2Friends = { openTheme2(14) }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(3) else selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
@@ -2912,7 +2912,10 @@ private fun CompatibilityScreen(
     onGuessOther: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
     initialContext: RelationshipContext = RelationshipContext.ROMANTIC,
-    initialNbtiLevel: Int = 0
+    initialNbtiLevel: Int = 0,
+    theme2PairMode: Boolean = false,
+    onTheme2Core: () -> Unit = {},
+    onTheme2Friends: () -> Unit = {}
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
     val responseTiming = remember { mutableStateMapOf<String, ResponseTimingObservation>() }
@@ -2925,6 +2928,11 @@ private fun CompatibilityScreen(
     var selectedNbtiQuestions by remember { mutableStateOf<List<MbtiQuestion>>(emptyList()) }
     var nbtiLevel by remember(initialContext, initialNbtiLevel) { mutableIntStateOf(initialNbtiLevel.coerceIn(0, 2)) }
     var nbtiCompletedLevel by remember { mutableIntStateOf(0) }
+    var theme2QuestionPage by rememberSaveable(relationshipContext.name, nbtiLevel) { mutableIntStateOf(0) }
+    var theme2RelationInQuestion by rememberSaveable(relationshipContext.name) { mutableStateOf(false) }
+    var theme2RelationRetry by remember { mutableIntStateOf(0) }
+    var theme2PairLoading by remember { mutableStateOf(true) }
+    var theme2PairRetry by remember { mutableIntStateOf(0) }
     var nbtiPreparing by remember { mutableStateOf(false) }
     var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
@@ -2941,7 +2949,11 @@ private fun CompatibilityScreen(
     var showPairReportPicker by remember { mutableStateOf(false) }
     var selectedPairReportKind by rememberSaveable { mutableStateOf("") }
     var pairReportMessage by remember { mutableStateOf("") }
-    LaunchedEffect(connection.accessToken) {
+    LaunchedEffect(connection.accessToken, theme2PairRetry) {
+        if (Theme2Design.active && theme2PairMode) {
+            theme2PairLoading = true
+            pairReportMessage = ""
+        }
         runCatching {
             val all = RelationshipNetworkApi.connections(connection)
             compatibilityFriends = all.filter { item ->
@@ -2950,8 +2962,10 @@ private fun CompatibilityScreen(
             }.distinctBy { it.peerId }
             compatibilityShares = RelationshipNetworkApi.shares(connection)
         }.onFailure { pairReportMessage = "친구 및 공유된 검사 결과를 불러오지 못했습니다: ${it.message ?: "잠시 후 다시 시도해 주세요."}" }
+        theme2PairLoading = false
     }
-    LaunchedEffect(progressIdentity) {
+    LaunchedEffect(progressIdentity, theme2PairMode, theme2RelationRetry) {
+        if (Theme2Design.active && theme2PairMode) return@LaunchedEffect
         progressLoadedFor = ""
         answers.clear()
         responseTiming.clear()
@@ -2995,8 +3009,8 @@ private fun CompatibilityScreen(
             progressLoadedFor = progressIdentity
         }
     }
-    LaunchedEffect(progressLoadedFor, progressIdentity, answers.toMap(), selectedNbtiQuestions, nbtiCompletedLevel, showResult) {
-        if (progressLoadedFor == progressIdentity && !nbtiPreparing &&
+    LaunchedEffect(progressLoadedFor, progressIdentity, answers.toMap(), selectedNbtiQuestions, nbtiCompletedLevel, showResult, theme2PairMode) {
+        if ((!Theme2Design.active || !theme2PairMode) && progressLoadedFor == progressIdentity && !nbtiPreparing &&
             selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel)) {
             RelationshipNbtiProgressStore.save(
                 context, accessToken, relationshipContext, nbtiLevel,
@@ -3136,6 +3150,79 @@ private fun CompatibilityScreen(
     ) ProfessionalReportPublisher.publishPair(
         selectedPairCompatibility, selfReport, selectedFriendLoveReport, selectedPairCoach
     ) else null
+
+    if (Theme2Design.active && theme2PairMode) {
+        Theme2PairExperience(
+            modifier = modifier,
+            friends = compatibilityFriends.map { Theme2PairFriend(it.id, it.nickname) },
+            selectedId = selectedFriendConnectionId, selectedName = selectedFriend?.nickname,
+            myCompletion = selfReport?.completionPercent, hasSharedReport = selectedFriendLoveReport != null,
+            result = selectedPairCompatibility?.let { Theme2PairResult.from(it) },
+            professionalReady = selectedPairProfessional != null, loading = theme2PairLoading, error = pairReportMessage,
+            onFriendSelected = { selectedFriendConnectionId = it; selectedPairReportKind = "" },
+            onReload = { theme2PairRetry += 1 }, onSelfTest = onTheme2Core, onFriends = onTheme2Friends,
+            professionalContent = {
+                selectedPairProfessional?.let {
+                    ProfessionalReportOverviewCard(report = it, connection = connection, autoStartUnlock = true)
+                }
+            },
+            networkContent = { RelationshipNetworkPanel(connection, selfReport, selectedPairCompatibility, relationshipContext) }
+        )
+        return
+    }
+    if (Theme2Design.active && !theme2PairMode && !showResult) {
+        val complete = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) &&
+            answers.size == selectedNbtiQuestions.size
+        val question = selectedNbtiQuestions.getOrNull(theme2QuestionPage.coerceIn(0, (selectedNbtiQuestions.size - 1).coerceAtLeast(0)))
+        val ready = !nbtiPreparing && progressLoadedFor == progressIdentity && selectedNbtiQuestions.isNotEmpty()
+        val inQuestion = theme2RelationInQuestion && ready && question != null
+        Theme2InterceptBack(inQuestion) { theme2RelationInQuestion = false }
+        if (inQuestion && question != null) {
+            val index = theme2QuestionPage.coerceIn(0, selectedNbtiQuestions.lastIndex)
+            val selected = answers[question.id] ?: 0
+            val questionShownAt = remember(question.id) { SystemClock.elapsedRealtime() }
+            SideEffect { if (!responseStartTimes.containsKey(question.id)) responseStartTimes[question.id] = questionShownAt }
+            Theme2QuestionPage(
+                question = Theme2QuestionUi(index + 1, selectedNbtiQuestions.size, answers.size,
+                    question.prompt, "", question.leftLabel, question.rightLabel, selected),
+                artwork = theme2RelationshipArt(relationshipContext),
+                onAnswer = { value ->
+                    val previous = answers[question.id]
+                    val first = responseTiming[question.id]
+                    if (first == null) responseTiming[question.id] = ResponseTimingObservation(
+                        questionId = question.id, category = question.axis,
+                        elapsedMillis = (SystemClock.elapsedRealtime() - (responseStartTimes[question.id] ?: questionShownAt)).coerceAtLeast(0L)
+                    ) else if (previous != value) responseTiming[question.id] = first.copy(answerChanged = true)
+                    answers[question.id] = value
+                },
+                onPrevious = { theme2QuestionPage = (index - 1).coerceAtLeast(0) },
+                onNext = {
+                    if (complete) {
+                        nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1)
+                        RelationshipNbtiProgressStore.saveCompletedLevel(context, accessToken, relationshipContext, nbtiCompletedLevel)
+                        nbtiScope.launch { runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) } }
+                        showResult = true
+                        theme2RelationInQuestion = false
+                    } else if (selected > 0) {
+                        theme2QuestionPage = if (index < selectedNbtiQuestions.lastIndex) index + 1
+                            else selectedNbtiQuestions.indexOfFirst { answers[it.id] == null }.coerceAtLeast(0)
+                    }
+                },
+                nextAllowed = complete || selected > 0,
+                nextLabel = if (complete) "결과 확인" else if (index == selectedNbtiQuestions.lastIndex) "미응답 확인" else "다음 문항",
+                modifier = modifier
+            )
+        } else {
+            Theme2RelationshipLevels(
+                relationshipContext, nbtiLevel, nbtiCompletedLevel, answers.size,
+                nbtiPreparing || progressLoadedFor != progressIdentity, nbtiQuestionError, ready,
+                onSelect = { level -> nbtiLevel = level; showResult = false; theme2QuestionPage = 0 },
+                onStart = { theme2QuestionPage = selectedNbtiQuestions.indexOfFirst { answers[it.id] == null }.coerceAtLeast(0); theme2RelationInQuestion = true },
+                onRetry = { theme2RelationRetry += 1 }, modifier = modifier
+            )
+        }
+        return
+    }
 
     Box(modifier.fillMaxSize()) {
         FantasyStorybookBackdrop(Modifier.matchParentSize())
