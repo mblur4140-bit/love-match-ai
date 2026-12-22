@@ -3,7 +3,7 @@ package com.lovematchai.theme2
 import org.junit.Assert.*
 import org.junit.Test
 
-class Theme2RoutesTest {
+class Theme2RouteTest {
     @Test fun routeIdsAreUniqueAndRoundTrip() {
         val routes = Theme2Route.values()
         assertEquals(routes.size, routes.map { it.tabId }.distinct().size)
