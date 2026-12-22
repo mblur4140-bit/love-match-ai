@@ -146,6 +146,12 @@ internal object CloudAdminApi {
     }
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
+    suspend fun pointShopProducts(c: SupabaseConnection): JSONArray =
+        JSONArray(rpc(c, "admin_get_point_shop_products"))
+    suspend fun updatePointShopProduct(c: SupabaseConnection, key:String, enabled:Boolean, price:Int) {
+        rpc(c, "admin_update_point_shop_product", JSONObject()
+            .put("p_product_key",key).put("p_enabled",enabled).put("p_price_points",price))
+    }
     suspend fun pointsShopEnabled(c: SupabaseConnection): Boolean =
         rpc(c, "get_points_shop_enabled").trim().trim('"').toBooleanStrictOrNull() ?: true
     suspend fun setPointsShopEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
@@ -231,7 +237,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
     var worldThemeId by remember { mutableStateOf("forest") }
-    var pointsShopVisible by remember { mutableStateOf(true) }
+    var pointsShopVisible by remember { mutableStateOf(true) }\n    var pointShopProducts by remember { mutableStateOf(JSONArray()) }
     var themeSlotCopies by remember { mutableStateOf(JSONArray()) }
     var copySourceThemeId by remember { mutableStateOf("garden") }
     var copyTargetThemeId by remember { mutableStateOf("moon") }
@@ -389,11 +395,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "포인트 상점", "공지사항", "유료서비스", "서비스 설정", "국가 관리", "세계관 테마") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "포인트 상점", "상점 상품", "공지사항", "유료서비스", "서비스 설정", "국가 관리", "세계관 테마") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
-                        if (navItem == "포인트 상점" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
+                        if (navItem == "포인트 상점" || navItem == "상점 상품" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
                     }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
@@ -416,6 +422,58 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
 
         when (page) {
+            "상점 상품" -> {
+                item {
+                    Text("포인트 상점 상품 관리",fontWeight=FontWeight.ExtraBold,style=MaterialTheme.typography.titleLarge)
+                    Text("상품별 판매 여부와 포인트 가격을 조정합니다. 구매는 서버에서 잔액 확인과 차감을 한 번의 트랜잭션으로 처리합니다.",
+                        color=Ink.copy(alpha=.68f),style=MaterialTheme.typography.bodySmall,lineHeight=19.sp)
+                }
+                items((0 until pointShopProducts.length()).mapNotNull { pointShopProducts.optJSONObject(it) }) { product ->
+                    val key=product.optString("product_key")
+                    var enabled by remember(key,product.optBoolean("enabled")) { mutableStateOf(product.optBoolean("enabled")) }
+                    var price by remember(key,product.optInt("price_points")) { mutableStateOf(product.optInt("price_points").toString()) }
+                    Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp),
+                        border=androidx.compose.foundation.BorderStroke(1.dp,LoveUi.Outline)) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Text(product.optString("icon"),fontSize=25.sp)
+                                Spacer(Modifier.width(9.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(product.optString("title"),color=Ink,fontWeight=FontWeight.ExtraBold)
+                                    Text(key,color=Ink.copy(alpha=.55f),style=MaterialTheme.typography.labelSmall)
+                                }
+                                Switch(checked=enabled,onCheckedChange={enabled=it},enabled=!busy)
+                            }
+                            Text(product.optString("description"),color=Ink.copy(alpha=.68f),style=MaterialTheme.typography.bodySmall)
+                            OutlinedTextField(value=price,onValueChange={price=it.filter(Char::isDigit).take(7)},
+                                label={Text("판매 가격 (P)")},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+                            Button(onClick={
+                                scope.launch {
+                                    busy=true
+                                    try {
+                                        val amount=price.toIntOrNull() ?: throw IllegalArgumentException("올바른 포인트 가격을 입력해 주세요.")
+                                        CloudAdminApi.updatePointShopProduct(connection,key,enabled,amount)
+                                        pointShopProducts=CloudAdminApi.pointShopProducts(connection)
+                                        message="${product.optString("title")} 상품 설정을 저장했습니다."
+                                    } catch(e:Exception) { message=e.message ?: "상품 설정 저장 실패" }
+                                    finally { busy=false }
+                                }
+                            },modifier=Modifier.fillMaxWidth(),enabled=!busy) { Text("상품 설정 저장") }
+                        }
+                    }
+                }
+                item {
+                    OutlinedButton(onClick={
+                        scope.launch {
+                            busy=true
+                            try { pointShopProducts=CloudAdminApi.pointShopProducts(connection); message="상점 상품 설정을 새로 불러왔습니다." }
+                            catch(e:Exception) { message=e.message ?: "상품 조회 실패" }
+                            finally { busy=false }
+                        }
+                    },modifier=Modifier.fillMaxWidth(),enabled=!busy) { Text("상품 목록 새로고침") }
+                }
+            }
+
             "포인트 상점" -> {
                 item {
                     Text("포인트 상점 노출 설정", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
