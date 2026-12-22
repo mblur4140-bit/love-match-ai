@@ -73,12 +73,12 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                     Spacer(Modifier.weight(1f))
                     Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Color(0xFFFFE6A6),fontSize=11.sp,fontWeight=FontWeight.Black)
                 }
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xF21A3478)),shape=RoundedCornerShape(24.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cream),border=BorderStroke(1.dp,Theme2Design.gold),shape=RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
-                        Image(painterResource(R.drawable.theme2_scene_diary),contentDescription="사랑의 기록장 삽화",modifier=Modifier.fillMaxWidth().height(154.dp),contentScale=ContentScale.Crop)
-                        Text("사랑의 기록장",color=Color(0xFFFFE6A6),fontSize=24.sp,fontWeight=FontWeight.Black)
-                        Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Color(0xFFF4F1FF),fontSize=11.sp)
-                        Text("저장된 기록  " + entries.size + "개",color=Color(0xFFFFE6B7),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Theme2SceneArt(R.drawable.theme2_scene_diary,Modifier.fillMaxWidth().height(154.dp),"사랑의 기록장 삽화")
+                        Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=24.sp,fontWeight=FontWeight.Black)
+                        Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
+                        Text("저장된 기록  " + entries.size + "개",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
@@ -88,7 +88,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 }
             }
             item {
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF4DE)),shape=RoundedCornerShape(20.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cream),border=BorderStroke(1.dp,Theme2Design.gold),shape=RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Text("✦ 오늘의 마음 기록하기",color=Color(0xFF233C79),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         OutlinedTextField(value=title,onValueChange={title=it.take(50)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("기록 제목")},placeholder={Text("오늘 마음에 남은 순간")})
@@ -116,16 +116,16 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                     }
                 }
             }
-            item { Text("🌷  나의 이야기 모음",color=Color(0xFFFFF0D2),fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
+            item { Text("✦  나의 이야기 모음",color=Color(0xFFFFE6A6),fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
             if(entries.isEmpty()) item {
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xDDFBF4F8)),shape=RoundedCornerShape(18.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cream),border=BorderStroke(1.dp,Theme2Design.gold),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
                         Text("🌱",fontSize=28.sp);Text("아직 기록이 없어요",color=Color(0xFF624D63),fontWeight=FontWeight.Bold);Text("첫 번째 마음 기록을 남겨 보세요.",color=Color(0xFF6A6480),fontSize=11.sp)
                     }
                 }
             }
             items(entries,key={it.id}) { e ->
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xF8FFF9FC)),shape=RoundedCornerShape(17.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cream),border=BorderStroke(1.dp,Theme2Design.palette.outline),shape=RoundedCornerShape(17.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row {
                             Text(e.mood,color=Color(0xFF8A5A30),fontWeight=FontWeight.Bold,fontSize=11.sp)
@@ -140,7 +140,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 }
             }
             item {
-                Text("개인 기록은 현재 이 기기에만 저장됩니다. 앱을 삭제하거나 기기를 변경하면 기록이 사라질 수 있으니 중요한 내용은 별도로 보관해 주세요.",color=Color(0xFFFFE8F0),fontSize=11.sp,lineHeight=15.sp)
+                Text("개인 기록은 현재 이 기기에만 저장됩니다. 앱을 삭제하거나 기기를 변경하면 기록이 사라질 수 있으니 중요한 내용은 별도로 보관해 주세요.",color=Color(0xFFFFE8C2),fontSize=11.sp,lineHeight=15.sp)
             }
         }
     }
