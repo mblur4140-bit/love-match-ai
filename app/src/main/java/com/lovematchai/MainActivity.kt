@@ -1085,24 +1085,36 @@ private fun PixelGameTile(
     Card(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF263252)),
-        border = BorderStroke(2.dp, accent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        border = BorderStroke(1.8.dp, Color(0xFFFFD47E)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 7.dp)
     ) {
-        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    Modifier.size(38.dp).background(accent.copy(alpha = .18f), RoundedCornerShape(6.dp))
-                        .border(1.dp, accent, RoundedCornerShape(6.dp)),
-                    contentAlignment = Alignment.Center
-                ) { Text(icon, fontSize = 21.sp) }
-                Text("▶", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Black)
+        Box(Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.world_menu_frame),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.matchParentSize()
+            )
+            // Shared original storybook frame; a translucent accent wash changes
+            // each menu's jewel colour while preserving the gold illustration.
+            Box(Modifier.matchParentSize().background(accent.copy(alpha = .24f)))
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(icon, fontSize = 25.sp)
+                Spacer(Modifier.height(3.dp))
+                Text(title, color = Color(0xFFFFF8E8), fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold, maxLines = 2, textAlign = TextAlign.Center)
+                Text(subtitle, color = Color(0xFFFFEAD5), fontSize = 9.sp,
+                    lineHeight = 12.sp, maxLines = 2, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(3.dp))
+                Text("입장하기  ›", color = Color(0xFFFFE09A), fontSize = 9.sp,
+                    fontWeight = FontWeight.Black)
             }
-            Text(title, color = Color(0xFFFFF4D9), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-            Text(subtitle, color = Color(0xFFB9C8E3), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 2)
-            Spacer(Modifier.weight(1f))
-            Text("STAGE SELECT  ›", color = accent, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .6.sp)
         }
     }
 }
