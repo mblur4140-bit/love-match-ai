@@ -904,7 +904,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
+            Card(colors=CardDefaults.cardColors(containerColor=if (Theme2Design.active) Color(0xFFFFFBF3) else Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,if (Theme2Design.active) Theme2Design.gold else Color(0xFFE1B7F0))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text("📚 관계 스토리 에피소드  ·  OPEN ${unlockedEpisodes.size}/4",color=Color(0xFF9A7440),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     val episodeSceneTitle=when {
@@ -1014,7 +1014,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
                     }
                     if(episodeReply!=null) {
-                        Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                        Surface(color=if (Theme2Design.active) Color(0xFFF1EAF7) else Color(0xFF293B43),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,if (Theme2Design.active) Theme2Design.palette.outline else Color(0xFF9CC9A9))) {
                             Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                 Text("나의 선택 · "+episodeChoice.orEmpty(),color=Color(0xFFFFD995),fontSize=10.sp)
                                 Text(episodeReply.orEmpty(),color=Color.White,fontSize=10.sp,lineHeight=16.sp)
@@ -1041,7 +1041,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 }
                             }
                         } else {
-                            Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                            Surface(color=if (Theme2Design.active) Color(0xFFF1EAF7) else Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,if (Theme2Design.active) Theme2Design.palette.outline else Color(0xFF9CC9A9))) {
                                 Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                     Text("나의 답장",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(selectedEventReplyText.orEmpty(),color=Color.White,fontSize=10.sp,lineHeight=16.sp)
@@ -1058,7 +1058,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
+            Card(colors=CardDefaults.cardColors(containerColor=if (Theme2Design.active) Color(0xFFFFFBF3) else Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,if (Theme2Design.active) Theme2Design.gold else Color(0xFFFFD995))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text("🌙 오늘의 만남",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     Text("만남 기록 ${encounterCount}일 · ${if(sessionAffinity>=6) "데이트 에피소드가 열렸어요" else "서로 알아가는 중이에요"}",color=Color(0xFFEADFF0),fontSize=10.sp)
@@ -1129,7 +1129,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             val memoryDetail = memoryLines.drop(1).joinToString("\n")
                             Surface(
                                 modifier=Modifier.fillMaxWidth(),
-                                color=Color(0xAA342E49),
+                                color=if (Theme2Design.active) Color(0xFFFFFBF3) else Color(0xAA342E49),
                                 shape=RoundedCornerShape(14.dp),
                                 border=BorderStroke(1.dp,Color(0x99D7B5E8))
                             ) {
@@ -1140,7 +1140,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     }
                                     Box(
                                         Modifier.fillMaxWidth().height(112.dp)
-                                            .background(Brush.linearGradient(listOf(Color(0xFF6C587D),Color(0xFF344D61),Color(0xFF806A72))),RoundedCornerShape(11.dp))
+                                            .background(if (Theme2Design.active) Brush.verticalGradient(listOf(Color(0xFFFFE8BC),Color(0xFFE8DDF7))) else Brush.linearGradient(listOf(Color(0xFF6C587D),Color(0xFF344D61),Color(0xFF806A72))),RoundedCornerShape(11.dp))
                                             .border(1.dp,Color(0x88FFE0A8),RoundedCornerShape(11.dp)),
                                         contentAlignment=Alignment.Center
                                     ) {
@@ -1250,12 +1250,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
                             }
                             if(dateStoryResult!=null) {
-                                Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                                Surface(color=if (Theme2Design.active) Color(0xFFF1EAF7) else Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,if (Theme2Design.active) Theme2Design.palette.outline else Color(0xFF9CC9A9))) {
                                     Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                                         Text("💞 우리 둘의 데이트 장면",color=Color(0xFF9A7440),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Box(
                                             Modifier.fillMaxWidth().height(138.dp)
-                                                .background(Brush.linearGradient(listOf(Color(0xFF59496F),Color(0xFF31566A),Color(0xFF876A75))),RoundedCornerShape(13.dp))
+                                                .background(if (Theme2Design.active) Brush.verticalGradient(listOf(Color(0xFFFFE8BC),Color(0xFFE8DDF7))) else Brush.linearGradient(listOf(Color(0xFF59496F),Color(0xFF31566A),Color(0xFF876A75))),RoundedCornerShape(13.dp))
                                                 .border(1.dp,Color(0xFFFFD995),RoundedCornerShape(13.dp)),
                                             contentAlignment=Alignment.Center
                                         ) {
