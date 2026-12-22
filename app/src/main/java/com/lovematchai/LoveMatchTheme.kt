@@ -149,7 +149,7 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
     val colors = androidx.compose.material3.lightColorScheme(
         primary = p.primary, onPrimary = Color.White, primaryContainer = p.primarySoft, onPrimaryContainer = p.primaryDark,
         secondary = p.secondary, onSecondary = Color.White, secondaryContainer = p.secondary.copy(alpha = .16f),
-        onSecondaryContainer = p.secondaryInk, tertiary = Color(0xFFC5A47C), onTertiary = Color.White,
+        onSecondaryContainer = p.secondaryInk, tertiary = p.secondary, onTertiary = Color.White,
         background = p.background, onBackground = p.ink, surface = p.surface, onSurface = p.ink,
         surfaceVariant = p.surfaceSoft, onSurfaceVariant = p.muted, outline = p.outline,
         outlineVariant = p.outline.copy(alpha = .6f), error = LoveUi.Error, onError = Color.White
@@ -167,6 +167,7 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         labelMedium = LoveMatchTypography.labelMedium.copy(fontSize = typeScale.supporting.sp),
         labelSmall = LoveMatchTypography.labelSmall.copy(fontSize = typeScale.label.sp)
     )
+    val cornerTokens = WorldThemeState.definition.corners
     val activeShapes = when (WorldThemeState.shapeStyle) {
         "pixel" -> Shapes(
             extraSmall = RoundedCornerShape(4.dp),
@@ -182,14 +183,13 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
             large = RoundedCornerShape(6.dp),
             extraLarge = RoundedCornerShape(8.dp)
         )
-        "soft" -> Shapes(
-            extraSmall = RoundedCornerShape(8.dp),
-            small = RoundedCornerShape(12.dp),
-            medium = RoundedCornerShape(18.dp),
-            large = RoundedCornerShape(24.dp),
-            extraLarge = RoundedCornerShape(30.dp)
+        else -> Shapes(
+            extraSmall = RoundedCornerShape(cornerTokens.control.dp),
+            small = RoundedCornerShape(cornerTokens.control.dp),
+            medium = RoundedCornerShape(cornerTokens.card.dp),
+            large = RoundedCornerShape(cornerTokens.feature.dp),
+            extraLarge = RoundedCornerShape(cornerTokens.hero.dp)
         )
-        else -> LoveMatchShapes
     }
     MaterialTheme(colorScheme = colors, typography = activeTypography, shapes = activeShapes, content = content)
 }
