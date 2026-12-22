@@ -50,6 +50,20 @@ class ThemePackageIsolationTest {
     }
 
     @Test
+    fun runtimeCatalogRegistrationAndRemovalAreThemeScoped() {
+        val first = packageOf("theme_one", "#31594A")
+        val second = packageOf("theme_two", "#8A766B")
+        ThemePackageCatalog.register(first)
+        ThemePackageCatalog.register(second)
+
+        ThemePackageCatalog.unregister("theme_two")
+
+        assertSame(first, ThemePackageCatalog.packageFor("theme_one"))
+        assertFalse(ThemePackageCatalog.contains("theme_two"))
+        ThemePackageCatalog.unregister("theme_one")
+    }
+
+    @Test
     fun unknownThemeResolvesToExplicitFallbackOnly() {
         val theme1 = packageOf("theme1", "#31594A")
         val registry = ThemePackageRegistry.Empty.withPackage(theme1)
@@ -87,8 +101,22 @@ class ThemePackageIsolationTest {
             .put("design_tokens", org.json.JSONObject()
                 .put("palette", org.json.JSONObject().put("primary", "#31594A"))
                 .put("typography", org.json.JSONObject().put("family", "serif"))
-                .put("spacing", org.json.JSONObject().put("screen", 20)))
-            .put("assets", org.json.JSONObject().put("home_background", "themes/theme1/home.webp"))
+                .put("spacing", org.json.JSONObject().put("screen", 20))
+                .put("layouts", org.json.JSONObject().put("home", org.json.JSONObject()
+                    .put("screen", "home").put("asset", "home_background")))
+                .put("components", org.json.JSONObject().put("hero", org.json.JSONObject()
+                    .put("asset", "home_background").put("variant", "wide")))
+                .put("motion", org.json.JSONObject().put("entrance", org.json.JSONObject()
+                    .put("duration_ms", 450).put("curve", "ease-out")))
+                .put("audio", org.json.JSONObject().put("ambience", org.json.JSONObject()
+                    .put("asset", "ambient_audio").put("loop", true).put("volume", 0.4)))
+                .put("scenes", org.json.JSONObject().put("world", org.json.JSONObject()
+                    .put("layout", "home").put("background", "home_background")
+                    .put("motion", org.json.JSONArray().put("entrance"))
+                    .put("audio", org.json.JSONArray().put("ambience")))))
+            .put("assets", org.json.JSONObject()
+                .put("home_background", "themes/theme1/home.webp")
+                .put("ambient_audio", "themes/theme1/ambient.woff2"))
 
         val parsed = ThemePackageParser.fromServerJson(json)
 
@@ -97,6 +125,9 @@ class ThemePackageIsolationTest {
         assertEquals("#31594A", parsed?.tokens?.palette?.get("primary"))
         assertEquals("serif", parsed?.tokens?.typography?.get("family"))
         assertEquals("themes/theme1/home.webp", parsed?.assets?.get("home_background")?.path)
+        assertEquals("home", parsed?.layouts?.get("home")?.screenKey)
+        assertEquals(450, parsed?.motion?.get("entrance")?.durationMillis)
+        assertEquals("ambience", parsed?.scenes?.get("world")?.audioKeys?.firstOrNull())
     }
 
     @Test
