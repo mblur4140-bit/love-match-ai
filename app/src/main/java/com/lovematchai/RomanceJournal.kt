@@ -64,7 +64,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
     val moods=listOf("설렘","행복","고마움","고민","서운함","배움")
     val isTheme1 = WorldThemeState.isEditorialShell
     Box(modifier.fillMaxSize().then(
-        if (isTheme1) Modifier.background(Theme1Palette.Canvas)
+        if (isTheme1) Modifier.background(SharedPalette.Canvas)
         else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF283B45),Color(0xFF59405B),Color(0xFF263A42))))
     )) {
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -74,7 +74,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                     Spacer(Modifier.weight(1f))
                     Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Color(0xFFFFD7E7),fontSize=11.sp,fontWeight=FontWeight.Black)
                 }
-                Card(colors=CardDefaults.cardColors(containerColor=if (isTheme1) Theme1Palette.PrimaryDeep else Color(0xE84B304F)),shape=RoundedCornerShape(24.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=if (isTheme1) SharedPalette.PrimaryDeep else Color(0xE84B304F)),shape=RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
                         Text("📖",fontSize=40.sp)
                         Text("사랑의 기록장",color=if (isTheme1) Color.White else Color(0xFFFFF0F6),fontSize=24.sp,fontWeight=FontWeight.Black)
@@ -85,15 +85,15 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
             }
             item {
                 OutlinedButton(onClick=onOpenReports,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
-                    Text("📚 검사 · 궁합 결과 보관함 열기",color=if (isTheme1) Theme1Palette.InkMuted else Color(0xFFFFE8F0),fontWeight=FontWeight.Bold)
+                    Text("📚 검사 · 궁합 결과 보관함 열기",color=if (isTheme1) SharedPalette.InkMuted else Color(0xFFFFE8F0),fontWeight=FontWeight.Bold)
                 }
             }
             item {
-                Card(colors=CardDefaults.cardColors(containerColor=if (isTheme1) Theme1Palette.Surface else Color(0xF8FFF9FC)),shape=RoundedCornerShape(20.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=if (isTheme1) SharedPalette.Surface else Color(0xF8FFF9FC)),shape=RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                        Text("✦ 오늘의 마음 기록하기",color=if (isTheme1) Theme1Palette.Ink else Color(0xFF563D57),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("✦ 오늘의 마음 기록하기",color=if (isTheme1) SharedPalette.Ink else Color(0xFF563D57),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         OutlinedTextField(value=title,onValueChange={title=it.take(50)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("기록 제목")},placeholder={Text("오늘 마음에 남은 순간")})
-                        Text("오늘의 감정",color=if (isTheme1) Theme1Palette.Ink else Color(0xFF624D63),fontWeight=FontWeight.Bold,fontSize=12.sp)
+                        Text("오늘의 감정",color=if (isTheme1) SharedPalette.Ink else Color(0xFF624D63),fontWeight=FontWeight.Bold,fontSize=12.sp)
                         moods.chunked(3).forEach { group ->
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                                 group.forEach { v -> FilterChip(selected=mood==v,onClick={mood=v},label={Text(v,fontSize=11.sp)},modifier=Modifier.weight(1f)) }
@@ -111,7 +111,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                                 RomanceJournalStore.save(context,accessToken,entries)
                                 title="";body="";mood="설렘";message="소중한 기록을 이 기기에 저장했어요."
                             }
-                        },modifier=Modifier.fillMaxWidth().height(48.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if (isTheme1) Theme1Palette.Primary else Color(0xFF9C6287))) {
+                        },modifier=Modifier.fillMaxWidth().height(48.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if (isTheme1) SharedPalette.Primary else Color(0xFF9C6287))) {
                             Text("✧ 기록장에 보관하기",fontWeight=FontWeight.Bold)
                         }
                     }
@@ -119,9 +119,9 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
             }
             item { Text("🌷  나의 이야기 모음",color=Color(0xFFFFF0D2),fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
             if(entries.isEmpty()) item {
-                Card(colors=CardDefaults.cardColors(containerColor=if (isTheme1) Theme1Palette.SurfaceMuted else Color(0xDDFBF4F8)),shape=RoundedCornerShape(18.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=if (isTheme1) SharedPalette.SurfaceMuted else Color(0xDDFBF4F8)),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
-                        Text("🌱",fontSize=28.sp);Text("아직 기록이 없어요",color=Color(0xFF624D63),fontWeight=FontWeight.Bold);Text("첫 번째 마음 기록을 남겨 보세요.",color=if (isTheme1) Theme1Palette.InkMuted else Color(0xFF806C7D),fontSize=11.sp)
+                        Text("🌱",fontSize=28.sp);Text("아직 기록이 없어요",color=Color(0xFF624D63),fontWeight=FontWeight.Bold);Text("첫 번째 마음 기록을 남겨 보세요.",color=if (isTheme1) SharedPalette.InkMuted else Color(0xFF806C7D),fontSize=11.sp)
                     }
                 }
             }
@@ -132,8 +132,8 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                             Text(e.mood,color=Color(0xFF895A79),fontWeight=FontWeight.Bold,fontSize=11.sp)
                             Spacer(Modifier.weight(1f));Text(e.date,color=Color(0xFF9A8798),fontSize=11.sp)
                         }
-                        Text(e.title,color=if (isTheme1) Theme1Palette.Ink else Color(0xFF493649),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(e.body,color=if (isTheme1) Theme1Palette.InkMuted else Color(0xFF655565),fontSize=12.sp,lineHeight=18.sp)
+                        Text(e.title,color=if (isTheme1) SharedPalette.Ink else Color(0xFF493649),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(e.body,color=if (isTheme1) SharedPalette.InkMuted else Color(0xFF655565),fontSize=12.sp,lineHeight=18.sp)
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
                             TextButton(onClick={deletingId=e.id}) { Text("기록 삭제",color=Color(0xFFAD718A),fontSize=11.sp) }
                         }
