@@ -1466,9 +1466,9 @@ private fun HomeScreen(
                 // Four landmarks are spread through the landscape like explorable RPG locations.
                 Box(Modifier.fillMaxSize().padding(end = 58.dp)) {
                     WorldPortal("💎","CORE DNA","나의 성향과 마음 탐색",Modifier.align(Alignment.TopStart).offset(x=22.dp,y=34.dp),portalTints[3],compact=true) { selectedWorldPlace="lab" }
-                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier.align(Alignment.TopEnd).offset(x=(-12).dp,y=92.dp),portalTints[0],special=true,compact=true,themeId=activeWorldTheme) { selectedWorldPlace="romance" }
-                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier.align(Alignment.BottomStart).offset(x=18.dp,y=(-42).dp),portalTints[2],compact=true,themeId=activeWorldTheme) { selectedWorldPlace="treasure" }
-                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier.align(Alignment.BottomEnd).offset(x=(-8).dp,y=(-104).dp),portalTints[1],compact=true,themeId=activeWorldTheme) { selectedWorldPlace="training" }
+                    WorldPortal("🌹","로맨스 가든","사랑과 인연의 정원",Modifier.align(Alignment.TopEnd).offset(x=(-12).dp,y=92.dp),portalTints[0],special=true,compact=true) { selectedWorldPlace="romance" }
+                    WorldPortal("🏛️","기억의 보물창고","모험과 검사 기록",Modifier.align(Alignment.BottomStart).offset(x=18.dp,y=(-42).dp),portalTints[2],compact=true) { selectedWorldPlace="treasure" }
+                    WorldPortal("🗼","러브트레이딩","대화와 관계 성장",Modifier.align(Alignment.BottomEnd).offset(x=(-8).dp,y=(-104).dp),portalTints[1],compact=true) { selectedWorldPlace="training" }
                 }
                 // Utility icons form a quiet vertical game HUD rail instead of a crowded icon grid.
                 Column(
