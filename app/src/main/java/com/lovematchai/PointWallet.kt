@@ -395,6 +395,8 @@ internal object PointsShopSettingsApi {
         val rows=JSONArray(rpc(connection,"get_my_point_shop_inventory"))
         return (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }
     }
+    suspend fun equip(connection:SupabaseConnection,key:String,equipped:Boolean):JSONObject =
+        JSONObject(rpc(connection,"equip_point_shop_product",JSONObject().put("p_product_key",key).put("p_equipped",equipped)))
     suspend fun useCoreDnaReset(connection:SupabaseConnection,purchaseId:String):JSONObject =
         JSONObject(rpc(connection,"use_core_dna_reset",JSONObject().put("p_purchase_id",purchaseId)))
     suspend fun enabled(connection: SupabaseConnection): Boolean = withContext(Dispatchers.IO) {
@@ -505,7 +507,21 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                             }
                         }
                     } else if(product.owned) {
-                        Text("보유 중",color=Color(0xFFBCE6C5),fontWeight=FontWeight.Bold,fontSize=12.sp)
+                        val ownedItem=inventory.firstOrNull { it.optString("product_key")==product.key && it.isNull("consumed_at") }
+                        val equipped=ownedItem?.optBoolean("equipped",false)==true
+                        Column(horizontalAlignment=androidx.compose.ui.Alignment.End,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                            Text(if(equipped) "장착 중" else "보유 중",color=if(equipped) Color(0xFFFFD889) else Color(0xFFBCE6C5),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                            if(product.key in setOf("rose_frame","gold_chat","star_badge","garden_avatar")) {
+                                OutlinedButton(onClick={ scope.launch {
+                                    buying=product.key
+                                    try { PointsShopSettingsApi.equip(connection,product.key,!equipped); refresh(); message=if(equipped) "장착을 해제했어요." else "장착했어요. 프로필과 편지 화면에 적용됩니다." }
+                                    catch(e:Exception) { message=e.message ?: "장착에 실패했습니다." }
+                                    finally { buying=null }
+                                } },enabled=buying==null && !loading,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
+                                    Text(if(buying==product.key) "적용 중" else if(equipped) "해제" else "장착",color=Color(0xFFFFD889),fontSize=11.sp)
+                                }
+                            }
+                        }
                     } else {
                         Button(onClick={
                             scope.launch {
