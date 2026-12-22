@@ -49,6 +49,11 @@ internal object ThemeLayoutRegistry {
         "pixel" -> "pixel"
         "starlight" -> "starlight"
         "celestial" -> "celestial"
+        "forest" -> "forest"
+        "garden" -> "garden"
+        "moon" -> "moon"
+        "atelier" -> "atelier"
+        "afterglow" -> "afterglow"
         else -> "world"
     }
 }
@@ -65,6 +70,11 @@ internal fun ThemeHomeRenderer(
     pixelContent: @Composable () -> Unit,
     starlightContent: @Composable () -> Unit,
     celestialContent: @Composable () -> Unit,
+    forestContent: @Composable () -> Unit,
+    gardenContent: @Composable () -> Unit,
+    moonContent: @Composable () -> Unit,
+    atelierContent: @Composable () -> Unit,
+    afterglowContent: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
     when (ThemeLayoutRegistry.homeRendererId(layoutId)) {
@@ -72,6 +82,11 @@ internal fun ThemeHomeRenderer(
         "pixel" -> pixelContent()
         "starlight" -> starlightContent()
         "celestial" -> celestialContent()
+        "forest" -> forestContent()
+        "garden" -> gardenContent()
+        "moon" -> moonContent()
+        "atelier" -> atelierContent()
+        "afterglow" -> afterglowContent()
         else -> fallbackContent()
     }
 }
