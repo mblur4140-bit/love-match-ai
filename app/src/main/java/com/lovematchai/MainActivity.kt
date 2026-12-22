@@ -760,7 +760,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         val navigationStyle = WorldThemeState.navigationStyle
                         Surface(
                             color = WorldThemeState.palette.surface,
-                            shape = if (navigationStyle == "floating") RoundedCornerShape(Theme1Corners.hero) else RoundedCornerShape(0.dp),
+                            shape = if (navigationStyle == "floating") RoundedCornerShape(SharedCorners.hero) else RoundedCornerShape(0.dp),
                             tonalElevation = 8.dp,
                             shadowElevation = 12.dp,
                             border = BorderStroke(1.dp, WorldThemeState.palette.secondary)
@@ -784,9 +784,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     Column(
                                         Modifier.width(if (navigationStyle == "compact") 54.dp else 62.dp)
                                             .clip(when (navigationStyle) {
-                                                "compact" -> RoundedCornerShape(Theme1Corners.control)
-                                                "floating" -> RoundedCornerShape(Theme1Corners.hero)
-                                                else -> RoundedCornerShape(Theme1Corners.card)
+                                                "compact" -> RoundedCornerShape(SharedCorners.control)
+                                                "floating" -> RoundedCornerShape(SharedCorners.hero)
+                                                else -> RoundedCornerShape(SharedCorners.card)
                                             })
                                             .background(
                                                 if (selected) WorldThemeState.palette.primarySoft else Color.Transparent
@@ -2167,7 +2167,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         FantasyStorybookBackdrop(Modifier.matchParentSize())
         Box(
             Modifier.matchParentSize().background(
-                if (WorldThemeState.isEditorialShell) Theme1Palette.Canvas
+                if (WorldThemeState.isEditorialShell) SharedPalette.Canvas
                 else Color(0xCCFFF9F4)
             )
         )
@@ -2231,7 +2231,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
             } else if (WorldThemeState.isEditorialShell) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Theme1Palette.Primary)) {
+                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = SharedPalette.Primary)) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("DISCOVER YOUR DNA", color = Color.White.copy(alpha = .78f), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
                         Text("나를 이해하는\n다섯 가지 관계의 시선", color = Color.White, fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
@@ -2250,14 +2250,14 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             Card(
                                 onClick = { if (menu.first == null) startAssessment(0, false) else menu.first?.let { onOpenRelationship(it, 0) } },
                                 modifier = Modifier.weight(1f).heightIn(min = 132.dp),
-                                shape = RoundedCornerShape(Theme1Corners.card),
-                                colors = CardDefaults.cardColors(containerColor = Theme1Palette.Surface),
-                                border = BorderStroke(1.dp, Theme1Palette.Border)
+                                shape = RoundedCornerShape(SharedCorners.card),
+                                colors = CardDefaults.cardColors(containerColor = SharedPalette.Surface),
+                                border = BorderStroke(1.dp, SharedPalette.Border)
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(menu.second, color = Theme1Palette.Primary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
-                                    Text(menu.third, color = Theme1Palette.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp)
-                                    Text("검사 시작  →", color = Theme1Palette.Primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(menu.second, color = SharedPalette.Primary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .7.sp)
+                                    Text(menu.third, color = SharedPalette.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp)
+                                    Text("검사 시작  →", color = SharedPalette.Primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -2363,7 +2363,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                     progress = { (index + if (selected > 0) 1 else 0).toFloat() / questions.size.toFloat() },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, SharedPalette.Border) else null) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         QuestionIllustration(index)
                         AssessmentQuestionPrompt(
@@ -2372,7 +2372,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             context = question.context,
                             section = "CORE DNA · 나를 알아가는 시간"
                         )
-                        Text(appText("정답은 없어요. 평소의 나와 더 가까운 모습을 골라주세요."), color = if (WorldThemeState.isEditorialShell) Theme1Palette.InkMuted else Color(0xFF65566B), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
+                        Text(appText("정답은 없어요. 평소의 나와 더 가까운 모습을 골라주세요."), color = if (WorldThemeState.isEditorialShell) SharedPalette.InkMuted else Color(0xFF65566B), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
                         AssessmentAnswerScale(
                             selected = selected,
                             leftLabel = question.leftChoice,
@@ -2393,7 +2393,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
         } else if (started) {
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, SharedPalette.Border) else null) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(appText("🌷  잠시, 당신의 마음을 바라보세요"), color = Rose, fontWeight = FontWeight.Bold)
                         Text(appText("모든 답변을 마쳤어요. 이제 당신의 이야기를 천천히 읽어볼 시간입니다."), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
@@ -2808,25 +2808,25 @@ private fun CompatibilityScreen(
     ) {
         if (relationshipContext == RelationshipContext.ROMANTIC) {
             item {
-                Card(shape = RoundedCornerShape(if (WorldThemeState.isEditorialShell) Theme1Corners.feature else 24.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.PrimaryDeep else Color(0xFF30264D)),
-                    border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Accent else Color(0xFFD8B5E8))) {
+                Card(shape = RoundedCornerShape(if (WorldThemeState.isEditorialShell) SharedCorners.feature else 24.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.PrimaryDeep else Color(0xFF30264D)),
+                    border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) SharedPalette.Accent else Color(0xFFD8B5E8))) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("✦  ROMANCE CONSTELLATION", color = if (WorldThemeState.isEditorialShell) Color.White.copy(alpha = .78f) else Color(0xFFFFDDA8), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
                         Text("두 사람의 별자리 궁합", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFF514267)),
-                                shape = RoundedCornerShape(18.dp), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
+                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Surface else Color(0xFF514267)),
+                                shape = RoundedCornerShape(18.dp), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, SharedPalette.Border) else null) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text("🧑‍🚀", fontSize = 31.sp)
-                                    Text("나의 프로필", color = if (WorldThemeState.isEditorialShell) Theme1Palette.Ink else Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("나의 프로필", color = if (WorldThemeState.isEditorialShell) SharedPalette.Ink else Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Text(if (selfReport == null) "LOVE DNA 미완료" else "검사 완료 · ${selfReport.completionPercent}%",
-                                        color = if (WorldThemeState.isEditorialShell) Theme1Palette.InkMuted else Color(0xFFE6D9F0), fontSize = 10.sp)
+                                        color = if (WorldThemeState.isEditorialShell) SharedPalette.InkMuted else Color(0xFFE6D9F0), fontSize = 10.sp)
                                 }
                             }
                             Card(Modifier.weight(1f).clickable { showFriendPicker = true },
-                                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFF514267)),
-                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Accent else Color(0xFFFFDDA8))) {
+                                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Surface else Color(0xFF514267)),
+                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) SharedPalette.Accent else Color(0xFFFFDDA8))) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text(if (selectedFriend == null) "＋" else "🧑‍🚀", color = Color(0xFFFFDDA8), fontSize = 31.sp)
@@ -2856,8 +2856,8 @@ private fun CompatibilityScreen(
         }
         if (selectedPairReportKind.isNotBlank() && selectedFriend != null) {
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFFFFF8FC)),
-                    border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Border else Color(0xFFE8C6D8))) {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Surface else Color(0xFFFFF8FC)),
+                    border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) SharedPalette.Border else Color(0xFFE8C6D8))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(if (selectedPairReportKind == "professional") "PROFESSIONAL PAIR REPORT" else "LOVE MATCH PAIR REPORT",
                             color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
@@ -2898,8 +2898,8 @@ private fun CompatibilityScreen(
                                     LinearProgressIndicator(
                                         progress = { selectedPairCompatibility.alignmentIndex / 100f },
                                         modifier = Modifier.fillMaxWidth().height(8.dp),
-                                        color = if (WorldThemeState.isEditorialShell) Theme1Palette.Primary else Rose,
-                                        trackColor = if (WorldThemeState.isEditorialShell) Theme1Palette.SurfaceMuted else Color(0xFFF5EAF0)
+                                        color = if (WorldThemeState.isEditorialShell) SharedPalette.Primary else Rose,
+                                        trackColor = if (WorldThemeState.isEditorialShell) SharedPalette.SurfaceMuted else Color(0xFFF5EAF0)
                                     )
                                 }
                                 Text(selectedPairCompatibility.summary, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
@@ -3066,7 +3066,7 @@ private fun CompatibilityScreen(
                     Text(appText("LEVEL 1–3"), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Surface else Color.White), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, SharedPalette.Border) else null) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("🫶"), fontSize = 23.sp)
                     Spacer(Modifier.width(10.dp))
@@ -3080,7 +3080,7 @@ private fun CompatibilityScreen(
                 item { MatchQueueCard(connection) }
                 item { MemberDiscoveryCard(connection) }
             } else item {
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.SurfaceMuted else Color(0xFFF7F3FC)), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, Theme1Palette.Border) else null) {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.SurfaceMuted else Color(0xFFF7F3FC)), border = if (WorldThemeState.isEditorialShell) BorderStroke(1.dp, SharedPalette.Border) else null) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("연인 찾기는 현재 꺼져 있어요"), color = Ink, fontWeight = FontWeight.Bold)
                         Text(appText("연인 추천과 회원 탐색은 중단되어 있지만, 연인 관계 NBTI 검사와 두 사람의 궁합 분석은 계속 이용할 수 있어요."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -3858,14 +3858,14 @@ private fun ReportInventoryScreen(
     val selected = reports.getOrNull(selectedIndex)
     Column(
         modifier.fillMaxSize()
-            .then(if (WorldThemeState.isEditorialShell) Modifier.background(Theme1Palette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7)))))
+            .then(if (WorldThemeState.isEditorialShell) Modifier.background(SharedPalette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7)))))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         Card(
             shape = RoundedCornerShape(23.dp),
-            border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Border else Color(0xFFB99B70)),
-            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.PrimaryDeep else Color(0xFF302747))
+            border = BorderStroke(1.dp, if (WorldThemeState.isEditorialShell) SharedPalette.Border else Color(0xFFB99B70)),
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.PrimaryDeep else Color(0xFF302747))
         ) {
             Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -3886,15 +3886,15 @@ private fun ReportInventoryScreen(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("✦  소중한 두루마리", color = if (WorldThemeState.isEditorialShell) Theme1Palette.Ink else Color(0xFFFFE8C8), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text("✦  소중한 두루마리", color = if (WorldThemeState.isEditorialShell) SharedPalette.Ink else Color(0xFFFFE8C8), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
-            Text("터치하여 선택", color = if (WorldThemeState.isEditorialShell) Theme1Palette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
+            Text("터치하여 선택", color = if (WorldThemeState.isEditorialShell) SharedPalette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
         }
         if (reports.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFFF8F0E4))
+                colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Surface else Color(0xFFF8F0E4))
             ) {
                 Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center) {
@@ -3933,8 +3933,8 @@ private fun ReportInventoryScreen(
                                         selectedIndex = if (isSelected) -1 else index
                                     },
                                     shape = RoundedCornerShape(17.dp),
-                                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (WorldThemeState.isEditorialShell) Theme1Palette.Accent else frame),
-                                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) { if (isSelected) Theme1Palette.AccentSoft else Theme1Palette.Surface } else if (isSelected) Color(0xFFFFEAC5) else Color(0xFFF5E9D7)),
+                                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (WorldThemeState.isEditorialShell) SharedPalette.Accent else frame),
+                                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) { if (isSelected) SharedPalette.AccentSoft else SharedPalette.Surface } else if (isSelected) Color(0xFFFFEAC5) else Color(0xFFF5E9D7)),
                                     elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 8.dp else 3.dp)
                                 ) {
                                     Column(Modifier.fillMaxSize().padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -3958,7 +3958,7 @@ private fun ReportInventoryScreen(
                                                 Text("✧", color = Color(0xFFFFF0C8), fontSize = 12.sp)
                                             }
                                         }
-                                        Text(item.first, color = if (WorldThemeState.isEditorialShell) Theme1Palette.Ink else Color(0xFF45364A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                                        Text(item.first, color = if (WorldThemeState.isEditorialShell) SharedPalette.Ink else Color(0xFF45364A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
                                             maxLines = 2, lineHeight = 13.sp)
                                     }
                                 }
@@ -3971,7 +3971,7 @@ private fun ReportInventoryScreen(
                 Card(
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, Color(0xFFD9B77E)),
-                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Surface else Color(0xFFFFF5E6))
+                    colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Surface else Color(0xFFFFF5E6))
                 ) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -3990,7 +3990,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFD6B77F)),
-            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.PrimaryDeep else Color(0xFF453954))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.PrimaryDeep else Color(0xFF453954))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4033,7 +4033,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFD6B77F)),
-            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.PrimaryDeep else Color(0xFF302747))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.PrimaryDeep else Color(0xFF302747))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4065,7 +4065,7 @@ private fun ReportInventoryScreen(
         Card(
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, Color(0xFFB9D9B2)),
-            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) Theme1Palette.Primary else Color(0xFF35443F))
+            colors = CardDefaults.cardColors(containerColor = if (WorldThemeState.isEditorialShell) SharedPalette.Primary else Color(0xFF35443F))
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4321,61 +4321,61 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 "FAMILY DNA" to selfKnowledgeLevels.family,
                 "심층분석" to selfKnowledgeLevels.innerMind
             )
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.Surface else Color(0xFF302747)), border = BorderStroke(1.dp, if (theme1) Theme1Palette.Border else Color(0xFFB99B70))) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color(0xFF302747)), border = BorderStroke(1.dp, if (theme1) SharedPalette.Border else Color(0xFFB99B70))) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("나를 아는 레벨", color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD99C), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("6개 DNA 영역 · 각 3단계", color = if (theme1) Theme1Palette.InkMuted else Color(0xFFD8CFE5), fontSize = 10.sp)
+                            Text("나를 아는 레벨", color = if (theme1) SharedPalette.Primary else Color(0xFFFFD99C), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("6개 DNA 영역 · 각 3단계", color = if (theme1) SharedPalette.InkMuted else Color(0xFFD8CFE5), fontSize = 10.sp)
                         }
-                        Text("${selfKnowledgeLevels.total}/18", color = if (theme1) Theme1Palette.Primary else Color(0xFFFFE7B2), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("${selfKnowledgeLevels.total}/18", color = if (theme1) SharedPalette.Primary else Color(0xFFFFE7B2), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                     }
-                    LinearProgressIndicator(progress = { selfKnowledgeLevels.total / 18f }, modifier = Modifier.fillMaxWidth(), color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD28D), trackColor = if (theme1) Theme1Palette.SurfaceMuted else Color(0xFF574B68))
+                    LinearProgressIndicator(progress = { selfKnowledgeLevels.total / 18f }, modifier = Modifier.fillMaxWidth(), color = if (theme1) SharedPalette.Primary else Color(0xFFFFD28D), trackColor = if (theme1) SharedPalette.SurfaceMuted else Color(0xFF574B68))
                     domains.forEach { (label, level) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(label, color = if (theme1) Theme1Palette.Ink else Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text(label, color = if (theme1) SharedPalette.Ink else Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             repeat(3) { index ->
-                                Box(Modifier.padding(start = 4.dp).size(width = 23.dp, height = 7.dp).background(if (index < level) Theme1Palette.Primary else if (theme1) Theme1Palette.SurfaceMuted else Color(0xFF5A5068), RoundedCornerShape(8.dp)))
+                                Box(Modifier.padding(start = 4.dp).size(width = 23.dp, height = 7.dp).background(if (index < level) SharedPalette.Primary else if (theme1) SharedPalette.SurfaceMuted else Color(0xFF5A5068), RoundedCornerShape(8.dp)))
                             }
-                            Text(" ${level}/3", color = if (theme1) Theme1Palette.InkMuted else Color(0xFFD8CFE5), fontSize = 10.sp)
+                            Text(" ${level}/3", color = if (theme1) SharedPalette.InkMuted else Color(0xFFD8CFE5), fontSize = 10.sp)
                         }
                     }
-                    Text("각 단계의 검사를 완료하면 레벨이 누적돼요.", color = if (theme1) Theme1Palette.InkMuted else Color(0xFFD8CFE5), fontSize = 10.sp)
+                    Text("각 단계의 검사를 완료하면 레벨이 누적돼요.", color = if (theme1) SharedPalette.InkMuted else Color(0xFFD8CFE5), fontSize = 10.sp)
                 }
             }
         }
         item {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.Surface else Color(0xFF302747)),
-                border = BorderStroke(1.dp, if (theme1) Theme1Palette.Border else Color(0xFFB99B70))) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color(0xFF302747)),
+                border = BorderStroke(1.dp, if (theme1) SharedPalette.Border else Color(0xFFB99B70))) {
                 Row(Modifier.fillMaxWidth().clickable { showTitlePicker = true }.padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("🏅", fontSize = 27.sp)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("나의 칭호", color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text(equippedCharacterTitle.ifBlank { "장착한 칭호가 없습니다" }, color = if (theme1) Theme1Palette.Ink else Color.White,
+                        Text("나의 칭호", color = if (theme1) SharedPalette.Primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(equippedCharacterTitle.ifBlank { "장착한 칭호가 없습니다" }, color = if (theme1) SharedPalette.Ink else Color.White,
                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("칭호 도감 ${claimedCharacterTitles.size.coerceAtMost(totalCharacterTitleCount)}/$totalCharacterTitleCount · 눌러서 변경", color = if (theme1) Theme1Palette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
+                        Text("칭호 도감 ${claimedCharacterTitles.size.coerceAtMost(totalCharacterTitleCount)}/$totalCharacterTitleCount · 눌러서 변경", color = if (theme1) SharedPalette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
                     }
-                    Text("변경 ›", color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text("변경 ›", color = if (theme1) SharedPalette.Primary else Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         }
         item {
             val appearance = CharacterAppearanceRewards.firstOrNull { it.second == equippedAppearance }
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.Surface else Color(0xFF302747)),
-                border = BorderStroke(1.dp, if (theme1) Theme1Palette.Border else Color(0xFFB99B70))) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color(0xFF302747)),
+                border = BorderStroke(1.dp, if (theme1) SharedPalette.Border else Color(0xFFB99B70))) {
                 Row(Modifier.fillMaxWidth().clickable { showAppearancePicker = true }.padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(appearance?.third ?: "✨", fontSize = 29.sp)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("나의 캐릭터 장비", color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text(appearance?.second ?: "장착한 외형 장식이 없습니다", color = if (theme1) Theme1Palette.Ink else Color.White,
+                        Text("나의 캐릭터 장비", color = if (theme1) SharedPalette.Primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(appearance?.second ?: "장착한 외형 장식이 없습니다", color = if (theme1) SharedPalette.Ink else Color.White,
                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("수집한 외형 ${claimedAppearances.size}개 · 눌러서 옷장 열기", color = if (theme1) Theme1Palette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
+                        Text("수집한 외형 ${claimedAppearances.size}개 · 눌러서 옷장 열기", color = if (theme1) SharedPalette.InkMuted else Color(0xFFD8CEE5), fontSize = 10.sp)
                     }
-                    Text("옷장 ›", color = if (theme1) Theme1Palette.Primary else Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text("옷장 ›", color = if (theme1) SharedPalette.Primary else Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         }
@@ -4383,7 +4383,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             item {
                 AlertDialog(
                     onDismissRequest = { showAppearancePicker = false },
-                    containerColor = if (theme1) Theme1Palette.Surface else Color(0xFFFFF3DF),
+                    containerColor = if (theme1) SharedPalette.Surface else Color(0xFFFFF3DF),
                     title = { Text("✨ 캐릭터 옷장", color = Ink, fontWeight = FontWeight.ExtraBold) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -4397,7 +4397,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                             }) { Text("장식 장착 해제") }
                             AppearanceSlotLabels.forEach { (slot, label) ->
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(label, color = if (theme1) Theme1Palette.InkMuted else Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                    Text(label, color = if (theme1) SharedPalette.InkMuted else Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold,
                                         modifier = Modifier.weight(1f))
                                     TextButton(
                                         onClick = {
@@ -4412,7 +4412,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                             }
                                         },
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                                    ) { Text("해제", fontSize = 10.sp, color = if (theme1) Theme1Palette.Primary else Color(0xFF9A6471)) }
+                                    ) { Text("해제", fontSize = 10.sp, color = if (theme1) SharedPalette.Primary else Color(0xFF9A6471)) }
                                 }
                                 CharacterAppearanceRewards.filter { claimedAppearances.contains(it.second) && appearanceSlot(it.second) == slot }
                                     .forEach { (_, name, emoji) ->
@@ -4445,7 +4445,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             item {
                 AlertDialog(
                     onDismissRequest = { showTitlePicker = false },
-                    containerColor = if (theme1) Theme1Palette.Surface else Color(0xFFFFF3DF),
+                    containerColor = if (theme1) SharedPalette.Surface else Color(0xFFFFF3DF),
                     title = { Text("칭호 도감", color = Ink, fontWeight = FontWeight.ExtraBold) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -4479,25 +4479,25 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             }
         }
         item {
-            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.AccentSoft else Lavender), border = if (theme1) BorderStroke(1.dp, Theme1Palette.Border) else null) {
+            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.AccentSoft else Lavender), border = if (theme1) BorderStroke(1.dp, SharedPalette.Border) else null) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(appText("나의 성장 여정"), color = if (theme1) Theme1Palette.Primary else LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+                    Text(appText("나의 성장 여정"), color = if (theme1) SharedPalette.Primary else LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = if (theme1) Theme1Palette.Ink else Ink)
+                        Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = if (theme1) SharedPalette.Ink else Ink)
                         Spacer(Modifier.weight(1f))
-                        Text(appText(if (completedStageCount == 15) "모든 탐험 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = if (theme1) Theme1Palette.Primary else LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(appText(if (completedStageCount == 15) "모든 탐험 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = if (theme1) SharedPalette.Primary else LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = if (theme1) Theme1Palette.InkMuted else LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                    LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth(), color = if (theme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary, trackColor = if (theme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant)
+                    Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = if (theme1) SharedPalette.InkMuted else LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                    LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth(), color = if (theme1) SharedPalette.Primary else MaterialTheme.colorScheme.primary, trackColor = if (theme1) SharedPalette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant)
                 }
             }
         }
         item { CharacterGrowthStatsPanel(completedAssessmentStages, context, connection.accessToken) }
         if (AppFeatureFlags.pointsAdsEnabled) item { PointWalletCard(connection) }
         item {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.Surface else Color.White), border = if (theme1) BorderStroke(1.dp, Theme1Palette.Border) else null) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color.White), border = if (theme1) BorderStroke(1.dp, SharedPalette.Border) else null) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(appText("나의 LOVE DNA"), color = if (theme1) Theme1Palette.Ink else Color.Unspecified, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(appText("나의 LOVE DNA"), color = if (theme1) SharedPalette.Ink else Color.Unspecified, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     if (selfReport == null) Text(appText("아직 나의 성향검사 결과가 없어요. 검사를 완료하면 이곳에서 나의 성향과 성장 레벨을 확인할 수 있습니다."), color = LoveUi.MutedSoft, lineHeight = 21.sp)
                     else {
                         Text(appText("$completed / ${selfReport.totalCount}문항 완료 · ${selfReport.completionPercent}%"), color = Rose, fontWeight = FontWeight.Bold)
@@ -4509,7 +4509,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         }
         item {
             Text(appText("나의 관계 개선 코칭"), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-            if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) Theme1Palette.Surface else Color.White), border = if (theme1) BorderStroke(1.dp, Theme1Palette.Border) else null) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text(appText("두 사람의 코칭 리포트를 준비해 보세요."), fontWeight = FontWeight.Bold); Text(appText("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요."), color = LoveUi.MutedSoft, lineHeight = 21.sp) } }
+            if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color.White), border = if (theme1) BorderStroke(1.dp, SharedPalette.Border) else null) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text(appText("두 사람의 코칭 리포트를 준비해 보세요."), fontWeight = FontWeight.Bold); Text(appText("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요."), color = LoveUi.MutedSoft, lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
         item { NoteInboxCard(connection) }
@@ -4724,15 +4724,15 @@ private fun CharacterProfileOverviewCard(
     if (WorldThemeState.isEditorialShell) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(Theme1Corners.feature),
-            colors = CardDefaults.cardColors(containerColor = Theme1Palette.Surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Theme1Palette.Border)
+            shape = RoundedCornerShape(SharedCorners.feature),
+            colors = CardDefaults.cardColors(containerColor = SharedPalette.Surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, SharedPalette.Border)
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("PROFILE OVERVIEW", color = Theme1Palette.Primary, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+                Text("PROFILE OVERVIEW", color = SharedPalette.Primary, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(
-                        Modifier.size(76.dp).background(Theme1Palette.AccentSoft, RoundedCornerShape(22.dp)).padding(4.dp),
+                        Modifier.size(76.dp).background(SharedPalette.AccentSoft, RoundedCornerShape(22.dp)).padding(4.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         SharedCharacterAvatar(
@@ -4745,16 +4745,16 @@ private fun CharacterProfileOverviewCard(
                         )
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(nickname, color = Theme1Palette.Ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                        Text(equippedTitle.ifBlank { "칭호 미장착" }, color = Theme1Palette.Primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text("레벨 $playerLevel · $stageCount / 15단계 완료", color = Theme1Palette.InkMuted, fontSize = 11.sp)
-                        Text("$currentLevelXp / 300 XP", color = Theme1Palette.InkMuted, fontSize = 10.sp)
+                        Text(nickname, color = SharedPalette.Ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        Text(equippedTitle.ifBlank { "칭호 미장착" }, color = SharedPalette.Primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("레벨 $playerLevel · $stageCount / 15단계 완료", color = SharedPalette.InkMuted, fontSize = 11.sp)
+                        Text("$currentLevelXp / 300 XP", color = SharedPalette.InkMuted, fontSize = 10.sp)
                     }
                 }
                 LinearProgressIndicator(
                     progress = { currentLevelXp / 300f },
                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(8.dp)),
-                    color = Theme1Palette.Primary, trackColor = Theme1Palette.SurfaceMuted
+                    color = SharedPalette.Primary, trackColor = SharedPalette.SurfaceMuted
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Theme1ProfileMetric("검사 단계", "$stageCount / 15", Modifier.weight(1f))
@@ -5446,40 +5446,40 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
     if (WorldThemeState.isEditorialShell) {
         Column(
             modifier.fillMaxSize()
-                .background(Theme1Palette.Canvas)
+                .background(SharedPalette.Canvas)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Theme1Spacing.md, vertical = Theme1Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Theme1Spacing.md)
+                .padding(horizontal = SharedSpacing.md, vertical = SharedSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(SharedSpacing.md)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("DAILY MOMENT", color = Theme1Palette.Primary, fontSize = Theme1TypeScale.label, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-                    Text("오늘의 출석", color = Theme1Palette.Ink, fontSize = Theme1TypeScale.headline, fontWeight = FontWeight.Bold)
+                    Text("DAILY MOMENT", color = SharedPalette.Primary, fontSize = SharedTypeScale.label, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                    Text("오늘의 출석", color = SharedPalette.Ink, fontSize = SharedTypeScale.headline, fontWeight = FontWeight.Bold)
                 }
-                Box(Modifier.size(44.dp).background(Theme1Palette.AccentSoft, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("✦", color = Theme1Palette.Accent, fontSize = 25.sp)
+                Box(Modifier.size(44.dp).background(SharedPalette.AccentSoft, CircleShape), contentAlignment = Alignment.Center) {
+                    Text("✦", color = SharedPalette.Accent, fontSize = 25.sp)
                 }
             }
-            Text("매일 한 번, 작은 선물로 하루를 시작해 보세요.", color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.body)
+            Text("매일 한 번, 작은 선물로 하루를 시작해 보세요.", color = SharedPalette.InkMuted, fontSize = SharedTypeScale.body)
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(Theme1Corners.hero),
-                colors = CardDefaults.cardColors(containerColor = Theme1Palette.PrimaryDeep),
-                border = BorderStroke(1.dp, Theme1Palette.Primary)
+                shape = RoundedCornerShape(SharedCorners.hero),
+                colors = CardDefaults.cardColors(containerColor = SharedPalette.PrimaryDeep),
+                border = BorderStroke(1.dp, SharedPalette.Primary)
             ) {
                 Column(
-                    Modifier.fillMaxWidth().padding(Theme1Spacing.lg),
+                    Modifier.fillMaxWidth().padding(SharedSpacing.lg),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Theme1Spacing.md)
+                    verticalArrangement = Arrangement.spacedBy(SharedSpacing.md)
                 ) {
-                    Text("이번 주 출석 여정", color = Color.White, fontSize = Theme1TypeScale.title, fontWeight = FontWeight.Bold)
-                    Text("꾸준히 방문하고 매일의 보상을 모아보세요.", color = Color.White.copy(alpha = .76f), fontSize = Theme1TypeScale.supporting)
+                    Text("이번 주 출석 여정", color = Color.White, fontSize = SharedTypeScale.title, fontWeight = FontWeight.Bold)
+                    Text("꾸준히 방문하고 매일의 보상을 모아보세요.", color = Color.White.copy(alpha = .76f), fontSize = SharedTypeScale.supporting)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         (1..7).forEach { day ->
                             Column(
                                 Modifier.weight(1f).background(
-                                    if (day == 1) Theme1Palette.Accent.copy(alpha = .24f) else Color.White.copy(alpha = .09f),
-                                    RoundedCornerShape(Theme1Corners.control)
+                                    if (day == 1) SharedPalette.Accent.copy(alpha = .24f) else Color.White.copy(alpha = .09f),
+                                    RoundedCornerShape(SharedCorners.control)
                                 ).padding(vertical = 11.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -5492,15 +5492,15 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                         }
                     }
                     Box(Modifier.size(148.dp).background(Color.White.copy(alpha = .08f), CircleShape), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(112.dp).background(Theme1Palette.Accent.copy(alpha = .18f), CircleShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(112.dp).background(SharedPalette.Accent.copy(alpha = .18f), CircleShape), contentAlignment = Alignment.Center) {
                             Text(if (claimed) "✓" else "✦", color = Color(0xFFFFD9A6), fontSize = 62.sp, fontWeight = FontWeight.Light)
                         }
                     }
                     Text(if (claimed) "오늘의 선물을 받았어요" else "오늘의 선물이 기다리고 있어요",
-                        color = Color.White, fontSize = Theme1TypeScale.title, fontWeight = FontWeight.Bold)
+                        color = Color.White, fontSize = SharedTypeScale.title, fontWeight = FontWeight.Bold)
                     Text(if (rewardText.isNotBlank()) rewardText else "아래 버튼을 눌러 출석 보상을 받아보세요.",
                         color = if (rewardText.contains("획득")) Color(0xFFFFD9A6) else Color.White.copy(alpha = .76f),
-                        fontSize = Theme1TypeScale.supporting,
+                        fontSize = SharedTypeScale.supporting,
                         fontWeight = if (rewardText.isNotBlank()) FontWeight.Bold else FontWeight.Normal)
                     Button(
                         onClick = {
@@ -5520,21 +5520,21 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                         },
                         enabled = !busy && !claimed,
                         modifier = Modifier.fillMaxWidth().height(54.dp),
-                        shape = RoundedCornerShape(Theme1Corners.control),
+                        shape = RoundedCornerShape(SharedCorners.control),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Theme1Palette.Accent,
-                            contentColor = Theme1Palette.PrimaryDeep,
-                            disabledContainerColor = Theme1Palette.SurfaceMuted,
-                            disabledContentColor = Theme1Palette.InkMuted
+                            containerColor = SharedPalette.Accent,
+                            contentColor = SharedPalette.PrimaryDeep,
+                            disabledContainerColor = SharedPalette.SurfaceMuted,
+                            disabledContentColor = SharedPalette.InkMuted
                         )
                     ) {
                         Text(if (busy) "보상을 확인하고 있어요…" else if (claimed) "출석 완료" else "오늘의 보상 받기",
-                            fontSize = Theme1TypeScale.body, fontWeight = FontWeight.Bold)
+                            fontSize = SharedTypeScale.body, fontWeight = FontWeight.Bold)
                     }
                 }
             }
             Text("내일 다시 방문하면 새로운 출석 보상을 만날 수 있어요.",
-                modifier = Modifier.fillMaxWidth(), color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.supporting)
+                modifier = Modifier.fillMaxWidth(), color = SharedPalette.InkMuted, fontSize = SharedTypeScale.supporting)
         }
     } else {
     Box(modifier.fillMaxSize()) {
@@ -5780,31 +5780,31 @@ private fun WorldSettingsScreen(
 ) {
     if (WorldThemeState.isEditorialShell) {
         Column(
-            modifier.fillMaxSize().background(Theme1Palette.Canvas).verticalScroll(rememberScrollState())
-                .padding(Theme1Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Theme1Spacing.md)
+            modifier.fillMaxSize().background(SharedPalette.Canvas).verticalScroll(rememberScrollState())
+                .padding(SharedSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(SharedSpacing.md)
         ) {
             TextButton(onClick = onBack) {
-                Text("‹ 뒤로", color = Theme1Palette.Primary, fontWeight = FontWeight.Bold)
+                Text("‹ 뒤로", color = SharedPalette.Primary, fontWeight = FontWeight.Bold)
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("PREFERENCES", color = Theme1Palette.Primary, fontSize = Theme1TypeScale.label,
+                Text("PREFERENCES", color = SharedPalette.Primary, fontSize = SharedTypeScale.label,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
-                Text("설정", color = Theme1Palette.Ink, fontSize = Theme1TypeScale.headline, fontWeight = FontWeight.Bold)
-                Text("앱 환경과 계정 정보를 편리하게 관리하세요.", color = Theme1Palette.InkMuted,
-                    fontSize = Theme1TypeScale.supporting)
+                Text("설정", color = SharedPalette.Ink, fontSize = SharedTypeScale.headline, fontWeight = FontWeight.Bold)
+                Text("앱 환경과 계정 정보를 편리하게 관리하세요.", color = SharedPalette.InkMuted,
+                    fontSize = SharedTypeScale.supporting)
             }
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(Theme1Corners.card),
-                colors = CardDefaults.cardColors(containerColor = Theme1Palette.Surface),
-                border = BorderStroke(1.dp, Theme1Palette.Border)
+                shape = RoundedCornerShape(SharedCorners.card),
+                colors = CardDefaults.cardColors(containerColor = SharedPalette.Surface),
+                border = BorderStroke(1.dp, SharedPalette.Border)
             ) {
-                Row(Modifier.fillMaxWidth().padding(Theme1Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(SharedSpacing.md), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("게임 효과음", color = Theme1Palette.Ink, fontWeight = FontWeight.Bold)
-                        Text("메뉴 이동과 게임 효과음 재생 여부", color = Theme1Palette.InkMuted,
-                            fontSize = Theme1TypeScale.supporting)
+                        Text("게임 효과음", color = SharedPalette.Ink, fontWeight = FontWeight.Bold)
+                        Text("메뉴 이동과 게임 효과음 재생 여부", color = SharedPalette.InkMuted,
+                            fontSize = SharedTypeScale.supporting)
                     }
                     Switch(checked = soundEnabled, onCheckedChange = onSoundChange)
                 }
@@ -5813,21 +5813,21 @@ private fun WorldSettingsScreen(
             fun Theme1SettingsAction(title: String, detail: String, symbol: String, action: () -> Unit) {
                 Card(
                     modifier = Modifier.fillMaxWidth().clickable(onClick = action),
-                    shape = RoundedCornerShape(Theme1Corners.card),
-                    colors = CardDefaults.cardColors(containerColor = Theme1Palette.Surface),
-                    border = BorderStroke(1.dp, Theme1Palette.Border)
+                    shape = RoundedCornerShape(SharedCorners.card),
+                    colors = CardDefaults.cardColors(containerColor = SharedPalette.Surface),
+                    border = BorderStroke(1.dp, SharedPalette.Border)
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(Theme1Spacing.md), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(42.dp).background(Theme1Palette.AccentSoft, RoundedCornerShape(14.dp)),
+                    Row(Modifier.fillMaxWidth().padding(SharedSpacing.md), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(42.dp).background(SharedPalette.AccentSoft, RoundedCornerShape(14.dp)),
                             contentAlignment = Alignment.Center) {
-                            Text(symbol, color = Theme1Palette.Primary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(symbol, color = SharedPalette.Primary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
-                        Column(Modifier.weight(1f).padding(start = Theme1Spacing.sm),
+                        Column(Modifier.weight(1f).padding(start = SharedSpacing.sm),
                             verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(title, color = Theme1Palette.Ink, fontWeight = FontWeight.Bold)
-                            Text(detail, color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.label)
+                            Text(title, color = SharedPalette.Ink, fontWeight = FontWeight.Bold)
+                            Text(detail, color = SharedPalette.InkMuted, fontSize = SharedTypeScale.label)
                         }
-                        Text("›", color = Theme1Palette.Primary, fontSize = 24.sp)
+                        Text("›", color = SharedPalette.Primary, fontSize = 24.sp)
                     }
                 }
             }
@@ -5837,11 +5837,11 @@ private fun WorldSettingsScreen(
             OutlinedButton(
                 onClick = onSignOut,
                 modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(Theme1Corners.control),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Theme1Palette.Error)
+                shape = RoundedCornerShape(SharedCorners.control),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = SharedPalette.Error)
             ) { Text("로그아웃", fontWeight = FontWeight.Bold) }
             Text("계정과 개인정보는 내 프로필 및 고객 지원에서 관리할 수 있어요.",
-                color = Theme1Palette.InkMuted, fontSize = Theme1TypeScale.label)
+                color = SharedPalette.InkMuted, fontSize = SharedTypeScale.label)
         }
     } else {
     Column(
