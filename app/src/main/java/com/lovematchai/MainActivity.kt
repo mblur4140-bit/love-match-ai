@@ -3233,11 +3233,15 @@ private fun CompatibilityScreen(
     }
 
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
-        Box(Modifier.matchParentSize().background(Color(0xB8FFF9F5)))
+        if (Theme2Design.active) {
+            Theme2Backdrop(Modifier.matchParentSize(), tab = 5)
+        } else {
+            FantasyStorybookBackdrop(Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Color(0xB8FFF9F5)))
+        }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = PaddingValues(if (Theme2Design.active) 14.dp else 20.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         if (relationshipContext == RelationshipContext.ROMANTIC) {
@@ -3627,6 +3631,20 @@ private fun CompatibilityScreen(
             }
         }
         if (showResult) {
+            if (Theme2Design.active) item {
+                Theme2Panel {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Theme2Art(theme2RelationshipArt(relationshipContext), Modifier.size(116.dp))
+                    }
+                    Theme2Title("${relationshipContext.label} NBTI", "검사를 마쳤어요. 이번 관계에서 발견한 나의 모습을 살펴보세요.")
+                    Text("LEVEL ${nbtiLevel + 1} 결과", Modifier.fillMaxWidth(),
+                        color = Theme2Design.palette.primary, fontWeight = FontWeight.ExtraBold,
+                        fontSize = 15.sp, textAlign = TextAlign.Center)
+                    Text("${answers.size}개 응답을 바탕으로 정리한 자기이해 리포트예요.",
+                        Modifier.fillMaxWidth(), color = Theme2Design.palette.muted,
+                        fontSize = 12.sp, textAlign = TextAlign.Center)
+                }
+            }
             item {
                 val responseReport = remember(responseTiming.values.toList()) {
                     ResponsePatternAnalyzer.analyze(responseTiming.values.toList())
