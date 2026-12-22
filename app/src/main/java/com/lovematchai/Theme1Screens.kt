@@ -178,7 +178,8 @@ internal fun Theme1HomeScreen(
         }
         item {
             Theme1PhotoFeatureCard(
-                imageModel = WorldThemeState.asset("home_background") ?: R.drawable.world_theme1_game_background,
+                imageModel = WorldThemeState.asset("home_background")
+                    ?: if (WorldThemeState.selectedId == "theme1") R.drawable.world_theme1_game_background else null,
                 eyebrow = "YOUR STORY STARTS HERE",
                 title = "나를 알아가는 시간",
                 description = "CORE DNA부터 나의 관계 성향까지",
