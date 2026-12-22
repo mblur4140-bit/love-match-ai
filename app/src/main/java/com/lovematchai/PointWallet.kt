@@ -549,6 +549,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                         try {
                             PointsShopSettingsApi.useCoreDnaReset(connection,purchaseId)
                             CoreDnaProgressStore.clear(context,connection.accessToken)
+                            AssessmentQuestionHistory.clearLocal(context,connection,AssessmentQuestionRotation.ASSESSMENT_KEY)
                             refresh()
                             message="코어 DNA 검사가 초기화되었습니다. 첫 단계부터 다시 시작할 수 있어요."
                             onCoreDnaResetApplied()
