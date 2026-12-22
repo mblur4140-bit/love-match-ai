@@ -48,14 +48,14 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                         border = BorderStroke(if (index == level) 2.dp else 1.dp,
                             if (index == level) Theme2Design.gold else Theme2Design.palette.outline),
                         colors = CardDefaults.outlinedCardColors(containerColor = if (index == level)
-                            Color(0xFFFFF0D5) else Color(0xFFFFFBF2))) {
+                            Color(0xFFFFE8C2) else Color(0xFFFFF7E8))) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 74.dp).padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(43.dp).background(
-                                Brush.verticalGradient(listOf(Color(0xFFFFE4A8), Color(0xFFEBD8FA))), CircleShape),
+                                Brush.verticalGradient(listOf(Color(0xFFFFD979), Color(0xFFFFEAB4))), CircleShape),
                                 contentAlignment = Alignment.Center) {
                                 Text("Lv.${index + 1}", fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFF60418C), fontSize = 13.sp)
+                                    color = Color(0xFF62411C), fontSize = 13.sp)
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(title, color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold,
@@ -66,7 +66,7 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                             val stateLabel = when { index < completed -> "완료"; !available -> "잠김"; index == level -> "선택됨"; else -> "선택" }
                             Text(stateLabel, color = if (index < completed) Color(0xFF64805C) else Theme2Design.palette.primary,
                                 fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.background(Color(0xFFEFE4F7), RoundedCornerShape(50.dp))
+                                modifier = Modifier.background(Color(0xFFFFE8C2), RoundedCornerShape(50.dp))
                                     .padding(horizontal = 9.dp, vertical = 5.dp))
                         }
                     }
