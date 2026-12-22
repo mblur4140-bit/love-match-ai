@@ -19,9 +19,7 @@ internal fun theme1LayoutDefinition() = ThemeLayoutDefinition(
     bottomNavigation = { existingContent ->
         Theme1BottomNavigationLayout { existingContent() }
     },
-    backdrop = { _ ->
-        ThemeAwareBackdrop(Modifier.fillMaxSize())
-    }
+    backdrop = { existingContent -> existingContent() }
 )
 
 @Composable

@@ -744,6 +744,43 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("테마 디자인 패키지 편집", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Text("$editingThemeName · $editingThemeId", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.labelSmall)
+                            Text("화면 구성", fontWeight = FontWeight.Bold)
+                            Text("레이아웃 샘플은 현재 JSON의 화면 구조만 변경합니다. 미리보기 후 게시하세요.", style = MaterialTheme.typography.bodySmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        runCatching {
+                                            val tokens = JSONObject(themeTokenJson)
+                                            tokens.put("structure", JSONObject()
+                                                .put("header", "inline")
+                                                .put("navigation", "horizontal")
+                                                .put("home_order", JSONArray(listOf("profile", "title", "world", "attendance", "premium")))
+                                                .put("home_spacing", 0)
+                                                .put("backdrop_effect", "default"))
+                                            themeTokenJson = tokens.toString(2)
+                                        }.onFailure { message = "먼저 JSON 형식을 확인해 주세요." }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    enabled = !busy
+                                ) { Text("월드 중심") }
+                                OutlinedButton(
+                                    onClick = {
+                                        runCatching {
+                                            val tokens = JSONObject(themeTokenJson)
+                                            tokens.put("structure", JSONObject()
+                                                .put("header", "stacked")
+                                                .put("navigation", "grid")
+                                                .put("home_order", JSONArray(listOf("title", "attendance", "profile", "world", "premium")))
+                                                .put("home_spacing", 6)
+                                                .put("home_padding", 8)
+                                                .put("backdrop_effect", "none"))
+                                            themeTokenJson = tokens.toString(2)
+                                        }.onFailure { message = "먼저 JSON 형식을 확인해 주세요." }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    enabled = !busy
+                                ) { Text("대시보드") }
+                            }
                             OutlinedTextField(
                                 value = themeTokenJson,
                                 onValueChange = { themeTokenJson = it },
@@ -751,7 +788,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                 minLines = 10,
                                 maxLines = 18,
                                 label = { Text("design_tokens JSON") },
-                                supportingText = { Text("palette, presentation, typography, spacing, corners, effects 및 확장 매니페스트를 편집합니다. 최대 32KB.") }
+                                supportingText = { Text("structure로 화면 배치·간격·메뉴 형태·배경 효과를, palette/typography/spacing/corners로 디자인을 편집합니다. 최대 32KB.") }
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
@@ -765,7 +802,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                                 .put("design_tokens", tokens)
                                                 .put("assets", JSONObject(themeAssetJson))
                                             require(ThemePackageParser.fromServerJson(preview) != null) {
-                                                "테마 패키지 참조 또는 리소스 경로를 확인해 주세요."
+                                                "테마 패키지 구조, 필수 화면 위치, 참조 또는 리소스 경로를 확인해 주세요."
                                             }
                                             WorldThemeState.applyServerTheme(preview)
                                             message = "관리자 기기에서만 디자인 미리보기를 적용했습니다. 서버에는 저장되지 않았습니다."
@@ -788,7 +825,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                                     .put("design_tokens", tokens)
                                                     .put("assets", JSONObject(themeAssetJson))
                                                 require(ThemePackageParser.fromServerJson(validation) != null) {
-                                                    "테마 패키지 참조 또는 리소스 경로를 확인해 주세요."
+                                                    "테마 패키지 구조, 필수 화면 위치, 참조 또는 리소스 경로를 확인해 주세요."
                                                 }
                                                 val wasGloballyActive = editingThemeId == activeThemeId
                                                 CloudAdminApi.saveTheme(connection, editingThemeId!!, editingThemeName, editingThemeDescription, tokens)

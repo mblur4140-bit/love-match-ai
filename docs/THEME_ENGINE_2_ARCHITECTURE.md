@@ -33,3 +33,34 @@ The package registry uses immutable copy-on-write snapshots. Replacing or deleti
 
 ## Non-goals
 No feature/menu relocation, feature deletion, replacement of the unified question/analysis engine, or user-specific theme preference.
+
+
+## Phase 2 — declarative screen composition (Android)
+
+The administrator can set `design_tokens.structure` in a package. Existing packages without this object continue using the original layout. The following two visual layouts use exactly the same host-owned action slots and callbacks:
+
+```json
+{
+  "structure": {
+    "header": "stacked",
+    "navigation": "grid",
+    "home_order": ["title", "attendance", "profile", "world", "premium"],
+    "home_spacing": 6,
+    "home_padding": 8,
+    "backdrop_effect": "none"
+  }
+}
+```
+
+- `header`: `inline` or `stacked`. Brand, shortcuts, sound control and menu remain reachable. Optional `header_title`, `header_subtitle`, and `header_symbol` change the theme identity; use a package logo for an image.
+- `navigation`: `horizontal` or `grid`. All five existing navigation destinations retain their IDs and original logical order.
+- `home_order`: a permutation of `profile`, `title`, `world`, `attendance`, `premium`. The world remains interactive, and premium is still conditional on the existing feature gate.
+- `home_spacing`: 0–16dp; `home_padding`: 0–24dp.
+- `backdrop_effect`: `default` (built-in fireflies for Theme 1 only), `none`, or `fireflies`. Looping `motion.backdrop_drift` and `motion.backdrop_shimmer` can supply durations.
+- `assets.logo`, `assets.home_background`, `assets.screen_background`, and scene/layout background image references are rendered from the current package's own storage namespace. An absent background uses the active palette, except for the bundled Theme 1 startup fallback.
+
+On shorter displays, the header and navigation use compact single-row fallbacks. Scene/layout background keys can target the stable host screen keys (`assessment`, `compatibility`, `profile`, `training`, etc.) as well as `home`.
+
+The admin editor offers world and dashboard layout presets, plus direct JSON editing. A malformed structure or unsafe asset reference is rejected before preview/publication in the Android editor. An invalid catalog response cannot partially replace the user's last valid theme. Global theme selection and existing permission checks are unchanged.
+
+This is a host-slot composition surface, not arbitrary executable UI. Assessment, reports, relationship screens, and other internal feature layouts still require additional host-slot integration. Audio references are validated but not yet played by the package runtime. The server accepts the existing declarative JSON field; server-side schema validation and a visual drag-and-drop builder are follow-up work. New structure fields require clients with this Android renderer.

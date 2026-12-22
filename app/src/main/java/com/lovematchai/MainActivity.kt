@@ -720,30 +720,50 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 } else {
                     Triple("❀", "숲속의 인연", "초록빛 길에서 마음을 발견해요")
                 }
-                Row(
-                    Modifier.fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 5.dp)
-                    .background(WorldThemeState.palette.surface.copy(alpha = .96f), RoundedCornerShape(18.dp))
-                    .border(1.dp, WorldThemeState.palette.secondary.copy(alpha = .72f), RoundedCornerShape(18.dp))
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                ThemeHeaderSlots(
+                    structure = WorldThemeState.structure,
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 5.dp)
+                        .background(WorldThemeState.palette.surface.copy(alpha = .96f), RoundedCornerShape(18.dp))
+                        .border(1.dp, WorldThemeState.palette.secondary.copy(alpha = .72f), RoundedCornerShape(18.dp))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    brand = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(38.dp).background(WorldThemeState.palette.primarySoft, RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center
-                    ) { Text(themedHeader.first, color = WorldThemeState.palette.primary, fontSize = 23.sp) }
-                    Spacer(Modifier.width(9.dp))
-                    Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text(themedHeader.second, color = WorldThemeState.palette.ink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
-                        Text(themedHeader.third, color = WorldThemeState.palette.muted, fontSize = 9.sp, maxLines = 1)
+                    ) {
+                        val logo = WorldThemeState.activePackageDefinition?.assets?.get("logo")
+                            ?.takeIf { it.contentType.startsWith("image/") }
+                        if (logo == null) {
+                            Text(WorldThemeState.structure.headerSymbol ?: themedHeader.first, color = WorldThemeState.palette.primary, fontSize = 23.sp)
+                        } else {
+                            coil.compose.AsyncImage(
+                                model = logo.publicThemeAssetUrl(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize().padding(3.dp)
+                            )
+                        }
                     }
-                    Row(Modifier.weight(.8f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.width(9.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(WorldThemeState.structure.headerTitle ?: themedHeader.second, color = WorldThemeState.palette.ink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
+                        Text(WorldThemeState.structure.headerSubtitle ?: themedHeader.third, color = WorldThemeState.palette.muted, fontSize = 9.sp, maxLines = 1)
+                    }
+                        }
+                    },
+                    shortcuts = {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         WorldQuickIcon("📜", "공지", selectedTab == 5, { playGameSound(); selectedTab = 5 }, if (unreadAnnouncementCount > 0) "NEW" else null)
                         WorldQuickIcon("💌", "친구", selectedTab == 14, { playGameSound(); selectedTab = 14 }, if (pendingFriendRequestCount > 0) if (pendingFriendRequestCount > 99) "99+" else pendingFriendRequestCount.toString() else null)
                         WorldQuickIcon("✉️", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
                         WorldQuickIcon("🎒", "가방", selectedTab == 11, { playGameSound(); selectedTab = 11 })
                         WorldQuickIcon("🧑‍🚀", "캐릭터", selectedTab == 3, { playGameSound(); selectedTab = 3 })
-                    }
+                        }
+                    },
+                    controls = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
                         Text(if (gameSoundEnabled) "🔊" else "🔇", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp)
                     }
@@ -756,7 +776,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             DropdownMenuItem(text = { Text(appText("로그아웃")) }, onClick = { showWorldMenu = false; playGameSound(); onSignOut() })
                         }
                     }
-                }
+                        }
+                    }
+                )
                     }
                 )
                 Scaffold(
@@ -774,21 +796,20 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             shadowElevation = 12.dp,
                             border = BorderStroke(1.dp, WorldThemeState.palette.secondary)
                         ) {
-                            Row(
-                                Modifier.fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState())
-                                     .padding(horizontal = if (navigationStyle == "floating") 12.dp else if (navigationStyle == "compact") 4.dp else 7.dp, vertical = if (navigationStyle == "compact") 4.dp else 7.dp),
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                val destinations = listOf(
+                            val destinations = listOf(
                                     Triple(0, "⌂", "홈"),
                                     Triple(1, "✦", "탐험"),
                                     Triple(2, "♡", "관계망"),
                                     Triple(4, "☏", "도움말"),
                                     Triple(9, "🎁", "출석")
-                                )
-                                destinations.forEach { (tab, symbol, label) ->
+                            )
+                            ThemeNavigationSlots(
+                                structure = WorldThemeState.structure,
+                                destinations = destinations,
+                                horizontalPadding = if (navigationStyle == "floating") 12.dp else if (navigationStyle == "compact") 4.dp else 7.dp,
+                                verticalPadding = if (navigationStyle == "compact") 4.dp else 7.dp
+                            ) { destination ->
+                                val (tab, symbol, label) = destination
                                     val selected = selectedTab == tab
                                     Column(
                                         Modifier.width(if (navigationStyle == "compact") 54.dp else 62.dp)
@@ -823,7 +844,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                             maxLines = 1
                                         )
                                     }
-                                }
                             }
                         }
                             }
@@ -834,9 +854,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         ThemeBackdropRenderer(
                             layoutId = WorldThemeState.layoutId,
                             fallbackContent = {
-                                ThemeAwareBackdrop(Modifier.matchParentSize())
+                                ThemeAwareBackdrop(Modifier.matchParentSize(), screen = themeScreenKey(selectedTab))
                             }
                         )
+                        CompositionLocalProvider(LocalThemeScreenKey provides themeScreenKey(selectedTab)) {
                         when (selectedTab) {
                             0 -> HomeScreen(
                                 Modifier.fillMaxSize(), connection,
@@ -918,6 +939,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             )
                             else -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                         }
+                        }
                         FriendPresenceMonitor(connection, appForeground, Modifier.align(Alignment.TopCenter))
                     }
                     if (showCompatibilityFriendRequired) {
@@ -952,50 +974,73 @@ fun LoveMatchApp(initialTab: Int = 0) {
     }
 }
 
+private fun ThemeAssetReference.publicThemeAssetUrl(): String =
+    BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/theme-assets/" +
+        path.split('/').joinToString("/") { Uri.encode(it) }
+
 @Composable
-internal fun ThemeAwareBackdrop(modifier: Modifier = Modifier) {
-    val motion = rememberInfiniteTransition(label = "theme1_storybook_world")
-    val drift by motion.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(5200), RepeatMode.Reverse),
-        label = "theme1_world_drift"
-    )
-    val shimmer by motion.animateFloat(
-        initialValue = .25f,
-        targetValue = .85f,
-        animationSpec = infiniteRepeatable(tween(1800), RepeatMode.Reverse),
-        label = "theme1_world_shimmer"
-    )
-    Box(modifier = modifier) {
-        Image(
-            painter = painterResource(id = R.drawable.world_theme1_game_background),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    listOf(Color(0x18526D65), Color(0x225C7863), Color(0x38506A58))
-                )
+internal fun ThemeAwareBackdrop(modifier: Modifier = Modifier, screen: String = LocalThemeScreenKey.current) {
+    val activePackage = WorldThemeState.activePackageDefinition
+    val asset = activePackage?.backgroundAssetFor(screen)
+    val palette = WorldThemeState.palette
+    val builtIn = WorldThemeState.selectedId == WorldThemeState.DEFAULT_THEME_ID
+    val effect = WorldThemeState.structure.backdropEffect
+    val firefliesEnabled = effect == "fireflies" || (effect == "default" && builtIn)
+    Box(modifier = modifier.background(palette.background)) {
+        if (asset != null) {
+            // Encode each path segment; package validation disallows traversal and foreign IDs.
+            val url = asset.publicThemeAssetUrl()
+            coil.compose.AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
             )
-        )
-        ComposeCanvas(Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val fireflies = listOf(
-                Offset(w * (.13f + drift * .025f), h * .28f),
-                Offset(w * .31f, h * (.47f - drift * .018f)),
-                Offset(w * (.69f - drift * .02f), h * .34f),
-                Offset(w * .84f, h * (.52f + drift * .02f)),
-                Offset(w * .54f, h * (.73f - drift * .015f))
+        } else if (builtIn) {
+            Image(
+                painter = painterResource(id = R.drawable.world_theme1_game_background),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
             )
-            fireflies.forEachIndexed { index, point ->
-                val alpha = shimmer * if (index % 2 == 0) .78f else .48f
-                drawCircle(Color(0xFFB9D9A5).copy(alpha = alpha * .20f), 15.dp.toPx(), point)
-                drawCircle(Color(0xFFFFF0B8).copy(alpha = alpha), 2.2.dp.toPx(), point)
-            }
+        }
+        if (firefliesEnabled) {
+            ThemeFireflies(activePackage, Modifier.fillMaxSize())
+        }
+    }
+}
+
+@Composable
+private fun ThemeFireflies(theme: ThemePackageDefinition?, modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "theme_backdrop")
+    // Animations are bounded and theme-local. Non-looping motion entries do not drive ambient loops.
+    val driftDuration = theme?.motion?.get("backdrop_drift")?.takeIf { it.loop }?.durationMillis?.coerceIn(300, 12000) ?: 5200
+    val shimmerDuration = theme?.motion?.get("backdrop_shimmer")?.takeIf { it.loop }?.durationMillis?.coerceIn(300, 12000) ?: 1800
+    val drift by transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(driftDuration), RepeatMode.Reverse),
+        label = "world_drift"
+    )
+    val shimmer by transition.animateFloat(
+        initialValue = .25f, targetValue = .85f,
+        animationSpec = infiniteRepeatable(tween(shimmerDuration), RepeatMode.Reverse),
+        label = "world_shimmer"
+    )
+    val palette = WorldThemeState.palette
+    ComposeCanvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val fireflies = listOf(
+            Offset(w * (.13f + drift * .025f), h * .28f),
+            Offset(w * .31f, h * (.47f - drift * .018f)),
+            Offset(w * (.69f - drift * .02f), h * .34f),
+            Offset(w * .84f, h * (.52f + drift * .02f)),
+            Offset(w * .54f, h * (.73f - drift * .015f))
+        )
+        fireflies.forEachIndexed { index, point ->
+            val alpha = shimmer * if (index % 2 == 0) .78f else .48f
+            drawCircle(palette.primarySoft.copy(alpha = alpha * .20f), 15.dp.toPx(), point)
+            drawCircle(palette.secondary.copy(alpha = alpha), 2.2.dp.toPx(), point)
         }
     }
 }
@@ -1288,10 +1333,17 @@ private fun HomeScreen(
     )
 
     Box(modifier.fillMaxSize()) {
-        // The app shell owns the single Theme 1 backdrop behind every destination.
-        Column(Modifier.fillMaxSize()) {
-            // MMORPG-style player HUD.
-            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.Top) {
+        val structure = WorldThemeState.structure
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = structure.homePadding.dp),
+            verticalArrangement = Arrangement.spacedBy(structure.homeSpacing.dp)
+        ) {
+            for (slot in structure.homeOrder) {
+                key(slot) {
+                    when (slot) {
+                        "profile" -> {
+                            // Host-owned player HUD.
+                            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.Top) {
                 Surface(color=hudPanelColor, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,hudAccentColor.copy(alpha=.8f)), shadowElevation=8.dp) {
                     Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.size(58.dp).background(activePalette.primaryDark,RoundedCornerShape(13.dp)).border(1.dp,hudAccentColor.copy(alpha = .9f),RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center) {
@@ -1318,10 +1370,11 @@ private fun HomeScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 Spacer(Modifier.width(1.dp))
-            }
-
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                            }
+                        }
+                        "title" -> {
+                            Spacer(Modifier.height(12.dp))
+                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Column {
                     Text("✦ LOVE MATCH WORLD",color=activePalette.ink,fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
                     Text(worldSceneTitle,color=activePalette.muted,fontSize=10.sp)
@@ -1330,10 +1383,11 @@ private fun HomeScreen(
                 Surface(color=hudPanelColor.copy(alpha = .72f),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,hudAccentColor.copy(alpha=.6f))) {
                     Text("🧭 월드맵",Modifier.padding(horizontal=10.dp,vertical=6.dp),color=activePalette.secondaryInk,fontSize=10.sp,fontWeight=FontWeight.Bold)
                 }
-            }
-
-            // Storybook-inspired forest valley: layered hills, distant mountains and a warm evening sky.
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+                            }
+                        }
+                        "world" -> {
+                            // Host-owned interactive world and controls.
+                            Box(Modifier.weight(1f).fillMaxWidth()) {
                 // Use the full-bleed illustrated background instead of drawing a framed mini-map.
                 Box(Modifier.fillMaxSize().pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
@@ -1496,10 +1550,11 @@ private fun HomeScreen(
                 Surface(Modifier.align(Alignment.BottomStart).padding(bottom=4.dp),color=hudPanelColor.copy(alpha = .72f),shape=RoundedCornerShape(12.dp)) {
                     Text("네 곳의 장소를 선택해 모험을 시작하세요",Modifier.padding(horizontal=10.dp,vertical=7.dp),color=activePalette.secondaryInk,fontSize=9.sp)
                 }
-            }
-
-            // Compact game event / quest strip.
-            Surface(color=hudPanelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,hudAccentColor.copy(alpha=.55f))) {
+                            }
+                        }
+                        "attendance" -> {
+                            // Host-owned attendance feature.
+                            Surface(color=hudPanelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,hudAccentColor.copy(alpha=.55f))) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text("🎁",fontSize=22.sp)
                     Spacer(Modifier.width(8.dp))
@@ -1522,8 +1577,13 @@ private fun HomeScreen(
                         Text(if(attendanceBusy) "수령 중" else if(attendanceRewardOpened) "완료 ✓" else "보상 받기",color=hudAccentColor,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                 }
+                            }
+                        }
+                        "premium" -> { if(showPremium) TextButton(onClick=onPremium,modifier=Modifier.align(Alignment.End)) { Text("✦ 프리미엄",color=activePalette.secondaryInk,fontSize=9.sp) }; Unit }
+                        else -> Unit // Invalid slot names are rejected during manifest parsing.
+                    }
+                }
             }
-            if(showPremium) TextButton(onClick=onPremium,modifier=Modifier.align(Alignment.End)) { Text("✦ 프리미엄",color=activePalette.secondaryInk,fontSize=9.sp) }
         }
 
         val placeTitle = when(selectedWorldPlace) {

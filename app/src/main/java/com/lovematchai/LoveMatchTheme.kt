@@ -18,6 +18,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -70,8 +71,9 @@ internal object WorldThemeState {
     private val activeDefinition = mutableStateOf(theme1Definition)
     private val activePackage = mutableStateOf<ThemePackageDefinition?>(null)
     val activePackageDefinition: ThemePackageDefinition? get() = activePackage.value
+    val structure: ThemeStructure get() = activePackage.value?.structure ?: ThemeStructure()
     val selectedId: String get() = activeThemeId.value
-    val layoutId: String get() = selectedId.takeIf { ThemeLayoutCatalog.contains(it) } ?: DEFAULT_THEME_ID
+    val layoutId: String get() = selectedId
     val palette: WorldPalette get() = definitionFor(selectedId).palette
     val shapeStyle: String get() = definitionFor(selectedId).shapeStyle
     val navigationStyle: String get() = definitionFor(selectedId).navigationStyle
@@ -79,7 +81,9 @@ internal object WorldThemeState {
     val definition: SharedDesignTokens get() = definitionFor(selectedId).designTokens
 
     fun applyServerTheme(theme: JSONObject) {
-        val themeId = theme.optString("id").takeIf { it.isNotBlank() } ?: DEFAULT_THEME_ID
+        // Never partially activate a malformed manifest.
+        val packageDefinition = ThemePackageParser.fromServerJson(theme) ?: return
+        val themeId = packageDefinition.id
         val tokens = theme.optJSONObject("design_tokens") ?: JSONObject()
         val remotePalette = tokens.optJSONObject("palette") ?: JSONObject()
         val base = theme1Definition.palette
@@ -128,7 +132,7 @@ internal object WorldThemeState {
                 hero = metric(corners, "hero", baseTokens.corners.hero, 0f, 56f)
             )
         )
-        activeDefinition.value = ThemeVisualDefinition(
+        val visualDefinition = ThemeVisualDefinition(
             palette = WorldPalette(
                 primary = color("primary", base.primary),
                 primaryDark = color("primaryDark", base.primaryDark),
@@ -147,10 +151,12 @@ internal object WorldThemeState {
             navigationStyle = presentation.optString("navigation", "focused"),
             isEditorialShell = style == "editorial"
         )
-        val packageDefinition = ThemePackageParser.fromServerJson(theme)
-        activePackage.value = packageDefinition
-        if (packageDefinition != null) ThemePackageCatalog.register(packageDefinition)
-        activeThemeId.value = themeId
+        ThemePackageCatalog.register(packageDefinition)
+        Snapshot.withMutableSnapshot {
+            activeDefinition.value = visualDefinition
+            activePackage.value = packageDefinition
+            activeThemeId.value = themeId
+        }
     }
 
     fun definitionFor(themeId: String): ThemeVisualDefinition =

@@ -19,7 +19,8 @@ internal data class ThemePackageDefinition(
     val components: Map<String, ThemeComponentReference> = emptyMap(),
     val motion: Map<String, ThemeMotionReference> = emptyMap(),
     val audio: Map<String, ThemeAudioReference> = emptyMap(),
-    val scenes: Map<String, ThemeSceneReference> = emptyMap()
+    val scenes: Map<String, ThemeSceneReference> = emptyMap(),
+    val structure: ThemeStructure = ThemeStructure()
 ) {
     init {
         require(id.matches(Regex("[a-z0-9][a-z0-9_-]{1,63}"))) { "Invalid theme package id" }
@@ -34,7 +35,7 @@ internal data class ThemePackageDefinition(
         assets.forEach { (key, asset) ->
             require(key.isNotBlank()) { "Asset key must not be blank" }
             require(asset.path.startsWith("themes/$id/")) { "Theme assets must stay inside their own package" }
-            require(asset.path.split('/').none { it == ".." || it == "." }) { "Theme asset path traversal is forbidden" }
+            require(asset.path.split('/').all { segment -> segment.isNotEmpty() && segment != ".." && segment != "." && segment.matches(Regex("[A-Za-z0-9_.-]+")) }) { "Theme asset path must use safe package-local segments" }
             require(asset.contentType in setOf(
                 "image/jpeg", "image/png", "image/webp", "image/avif", "font/woff2",
                 "audio/mpeg", "audio/ogg", "audio/wav", "audio/mp4", "audio/aac"
@@ -236,7 +237,8 @@ internal object ThemePackageParser {
             components = components,
             motion = motion,
             audio = audio,
-            scenes = scenes
+            scenes = scenes,
+            structure = ThemeStructure.fromJson(if (tokensJson.has("structure")) tokensJson.getJSONObject("structure") else null)
         )
     }.getOrNull()
 
