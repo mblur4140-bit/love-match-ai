@@ -192,6 +192,14 @@ class LoveTrainingPartnerGenderTest {
         assertEquals("male", loveTrainingPartnerGender("FEMALE"))
         assertEquals("female", loveTrainingPartnerGender("Male"))
     }
+    @Test fun allThreeQuestionDrivenRoomsResolveEveryScenarioWithoutSilentDrops() {
+        listOf(loveTrainingTalkQuestIds,loveTrainingChatQuestIds,loveTrainingStoryQuestIds).forEach { ids ->
+            assertEquals(emptyList<String>(),loveTrainingMissingQuestIds(ids))
+            assertEquals(ids.size,loveTrainingQuestSequence(ids).size)
+        }
+        assertEquals(listOf("not_a_real_quest"),loveTrainingMissingQuestIds(listOf("not_a_real_quest")))
+    }
+
     @Test fun allThreePracticeRoomsContainSixDistinctRomanticScenarios() {
         val roomIds=listOf(loveTrainingTalkQuestIds,loveTrainingChatQuestIds,loveTrainingStoryQuestIds)
         roomIds.forEach { ids ->
