@@ -410,7 +410,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
         Theme2Panel {
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFF0D8), Color(0xFFF0E5FA))))
+                    .background(Color.Transparent)
                     .border(1.dp, Color(0xFFE5C58A), RoundedCornerShape(26.dp))
                     .padding(vertical = 18.dp),
                 contentAlignment = Alignment.Center
@@ -722,7 +722,7 @@ internal fun Theme2FeatureHeader(title: String, description: String? = null,
     Theme2Panel(modifier) {
         Box(Modifier.fillMaxWidth().heightIn(min = 154.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF26366F), Color(0xFF171F50))))
+            .background(Color.Transparent)
             .border(2.dp, Theme2Design.gold, RoundedCornerShape(22.dp))
             .padding(4.dp)) {
             Box(Modifier.fillMaxWidth().heightIn(min = 146.dp)
