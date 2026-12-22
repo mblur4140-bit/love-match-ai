@@ -13,6 +13,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -142,6 +144,7 @@ internal fun RomanceStoryScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val themePalette = WorldThemeState.palette
+    val screenBackgroundAsset = WorldThemeState.asset("screen_background")
     var sharedResults by remember { mutableStateOf<List<NetworkShare>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf("") }
@@ -182,6 +185,14 @@ internal fun RomanceStoryScreen(
             Brush.verticalGradient(listOf(themePalette.background, themePalette.surfaceSoft, themePalette.background))
         )
     ) {
+        if (screenBackgroundAsset != null) {
+            AsyncImage(
+                model = BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/theme-assets/" + screenBackgroundAsset,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
