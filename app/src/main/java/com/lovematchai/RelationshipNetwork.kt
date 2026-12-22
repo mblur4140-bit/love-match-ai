@@ -344,25 +344,37 @@ internal fun RelationshipNetworkPanel(
                                     message = "친구 아이디를 복사했어요. 친구에게 알려주세요."
                                 }
                             }, enabled = myMemberId.isNotBlank()) { Text(appText("복사")) }
-                            TextButton(onClick = {
-                                if (myMemberId.isNotBlank()) {
-                                    val invitation = "LOVE MATCH AI에서 친구로 연결해요!\\n친구 추가 화면에서 아래 아이디를 검색해 주세요.\\n\\n내 친구 아이디: $myMemberId"
-                                    runCatching {
-                                        context.startActivity(Intent.createChooser(
-                                            Intent(Intent.ACTION_SEND).apply {
-                                                type = "text/plain"
-                                                putExtra(Intent.EXTRA_TEXT, invitation)
-                                            },
-                                            appText("친구 초대하기")
-                                        ))
-                                        message = "초대할 앱을 선택해 주세요."
-                                    }.onFailure {
-                                        message = "초대 창을 열지 못했어요. 아이디 복사로 친구에게 전달해 주세요."
-                                    }
-                                }
-                            }, enabled = myMemberId.isNotBlank()) { Text(appText("초대")) }
+
                         }
                     }
+                }
+                Button(
+                    onClick = {
+                        if (myMemberId.isNotBlank()) {
+                            val invitation = "LOVE MATCH AI에서 친구로 연결해요!\\n친구 추가 화면에서 아래 아이디를 검색해 주세요.\\n\\n내 친구 아이디: $myMemberId"
+                            runCatching {
+                                context.startActivity(Intent.createChooser(
+                                    Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, invitation)
+                                    },
+                                    appText("친구 초대하기")
+                                ))
+                                message = "초대할 앱을 선택해 주세요."
+                            }.onFailure {
+                                message = "초대 창을 열지 못했어요. 아이디 복사로 친구에게 전달해 주세요."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = myMemberId.isNotBlank(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFFFD995),
+                        contentColor = Color(0xFF302747)
+                    ),
+                    shape = RoundedCornerShape(15.dp)
+                ) {
+                    Text(appText("✉  친구 초대하기"), fontWeight = FontWeight.ExtraBold)
                 }
                 OutlinedTextField(
                     value = memberIdQuery,
@@ -830,8 +842,11 @@ internal fun FriendRequestsInboxScreen(
     val outgoing = rows.filter { it.status == "pending" && it.iAmRequester }
     val friends = rows.filter { it.status == "accepted" && it.requesterType == "friend" }
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(
+        modifier.fillMaxSize().background(Color(0xFF241F33))
+            .verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
