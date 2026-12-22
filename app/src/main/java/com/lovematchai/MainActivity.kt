@@ -638,6 +638,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
         var pointsShopEnabled by remember { mutableStateOf(true) }
+        var coreDnaResetVersion by remember { mutableIntStateOf(0) }
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
@@ -892,14 +893,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 },
                                 coreReport = latestLoveReport
                             )
-                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
+                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; selectedTab = 2 })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
                             6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
                             7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }, onPointsShopVisibilityChanged = { visible -> pointsShopEnabled = visible; if (!visible && selectedTab == 20) selectedTab = 0 }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
-                            20 -> if (pointsShopEnabled) PointsShopScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
+                            20 -> if (pointsShopEnabled) PointsShopScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onCoreDnaResetApplied = { coreDnaResetVersion += 1; latestLoveReport = null }) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
@@ -2213,7 +2214,7 @@ private fun QuestionIllustration(index: Int) {
 }
 
 @Composable
-private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext, Int) -> Unit = { _, _ -> }) {
+private fun AssessmentScreen(modifier: Modifier = Modifier, connection: SupabaseConnection, resetVersion: Int = 0, onReportReady: (LoveDnaReport) -> Unit = {}, onOpenRelationship: (RelationshipContext, Int) -> Unit = { _, _ -> }) {
     val context = LocalContext.current
     var depth by rememberSaveable { mutableIntStateOf(0) }
     var completedDepth by rememberSaveable { mutableIntStateOf(-1) }
@@ -2232,7 +2233,19 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     val questionScope = rememberCoroutineScope()
     var selectedQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var progressRestored by remember { mutableStateOf(false) }
-    LaunchedEffect(connection.accessToken) {
+    LaunchedEffect(connection.accessToken, resetVersion) {
+        if (resetVersion > 0) {
+            CoreDnaProgressStore.clear(context, connection.accessToken)
+            depth = 0
+            completedDepth = -1
+            started = false
+            showReport = false
+            scenarioMode = false
+            currentQuestionIndex = 0
+            selectedQuestionIds = emptyList()
+            answers.clear()
+            progressRestored = false
+        }
         val saved = CoreDnaProgressStore.load(context, connection.accessToken)
         if (saved != null) {
             val validIds = saved.questionIds.filter { id ->
