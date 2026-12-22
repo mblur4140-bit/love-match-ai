@@ -116,7 +116,7 @@ class ThemePackageIsolationTest {
                     .put("audio", org.json.JSONArray().put("ambience")))))
             .put("assets", org.json.JSONObject()
                 .put("home_background", "themes/theme1/home.webp")
-                .put("ambient_audio", "themes/theme1/ambient.woff2"))
+                .put("ambient_audio", "themes/theme1/ambient.mp3"))
 
         val parsed = ThemePackageParser.fromServerJson(json)
 
