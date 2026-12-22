@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONObject
@@ -61,11 +62,49 @@ internal object WorldThemeState {
         val base = theme1Definition.palette
         fun color(key: String, fallback: Color): Color = runCatching {
             val hex = remotePalette.optString(key).removePrefix("#")
+            require(hex.length == 6 || hex.length == 8)
+            require(hex.all { it in "0123456789abcdefABCDEF" })
             val value = hex.toLong(16)
             Color(if (hex.length == 6) (0xFF000000L or value).toInt() else value.toInt())
         }.getOrDefault(fallback)
         val presentation = tokens.optJSONObject("presentation") ?: JSONObject()
         val style = presentation.optString("style", "editorial")
+        val typography = tokens.optJSONObject("typography") ?: JSONObject()
+        val spacing = tokens.optJSONObject("spacing") ?: JSONObject()
+        val corners = tokens.optJSONObject("corners") ?: JSONObject()
+        fun metric(source: JSONObject, key: String, fallback: Float, min: Float, max: Float): Float {
+            val value = source.optDouble(key, fallback.toDouble()).toFloat()
+            return value.takeIf { it.isFinite() && it in min..max } ?: fallback
+        }
+        val fontFamily = when (typography.optString("family", "sans").lowercase()) {
+            "serif" -> FontFamily.Serif
+            "monospace" -> FontFamily.Monospace
+            else -> FontFamily.SansSerif
+        }
+        val baseTokens = theme1Definition.designTokens
+        val remoteDesignTokens = SharedDesignTokens(
+            typography = SharedTypography(
+                family = fontFamily,
+                display = metric(typography, "display", baseTokens.typography.display, 20f, 64f),
+                headline = metric(typography, "headline", baseTokens.typography.headline, 16f, 48f),
+                title = metric(typography, "title", baseTokens.typography.title, 12f, 36f),
+                body = metric(typography, "body", baseTokens.typography.body, 10f, 24f),
+                supporting = metric(typography, "supporting", baseTokens.typography.supporting, 9f, 20f),
+                label = metric(typography, "label", baseTokens.typography.label, 8f, 18f)
+            ),
+            spacing = SharedSpacingTokens(
+                unit = metric(spacing, "unit", baseTokens.spacing.unit, 2f, 12f),
+                screen = metric(spacing, "screen", baseTokens.spacing.screen, 8f, 40f),
+                section = metric(spacing, "section", baseTokens.spacing.section, 8f, 48f),
+                card = metric(spacing, "card", baseTokens.spacing.card, 4f, 36f)
+            ),
+            corners = SharedCornerTokens(
+                control = metric(corners, "control", baseTokens.corners.control, 0f, 32f),
+                card = metric(corners, "card", baseTokens.corners.card, 0f, 40f),
+                feature = metric(corners, "feature", baseTokens.corners.feature, 0f, 48f),
+                hero = metric(corners, "hero", baseTokens.corners.hero, 0f, 56f)
+            )
+        )
         activeDefinition.value = ThemeVisualDefinition(
             palette = WorldPalette(
                 primary = color("primary", base.primary),
@@ -80,7 +119,7 @@ internal object WorldThemeState {
                 muted = color("muted", base.muted),
                 outline = color("outline", base.outline)
             ),
-            designTokens = theme1Definition.designTokens,
+            designTokens = remoteDesignTokens,
             shapeStyle = presentation.optString("shape", "soft"),
             navigationStyle = presentation.optString("navigation", "focused"),
             isEditorialShell = style == "editorial"
