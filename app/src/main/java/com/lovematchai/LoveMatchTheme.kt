@@ -62,7 +62,7 @@ internal data class WorldPalette(
     val surface: Color, val surfaceSoft: Color, val ink: Color, val muted: Color, val outline: Color,
     val success: Color = Color(0xFF28734B), val successSoft: Color = Color(0xFFE7F5EC),
     val warning: Color = Color(0xFF795500), val warningSoft: Color = Color(0xFFFFF4DB),
-    val error: Color = Color(0xFFB33D55)
+    val error: Color = Color(0xFFB33D55), val scrim: Color = Color(0x990F1713)
 )
 
 private fun knownWorldPalette(id: String) = when (id) {
