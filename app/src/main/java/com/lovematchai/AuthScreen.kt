@@ -11,12 +11,17 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -481,31 +486,47 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF171936))
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 26.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    Text("✦   ♡   ✦", color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.headlineMedium)
-                    Text(appText("LOVE MATCH AI"),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp,
-                        style = MaterialTheme.typography.titleMedium)
-                    Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text(appText("마음을 잇는 작은 편지 ✉"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Box(Modifier.fillMaxWidth().height(244.dp)) {
+                    Image(
+                        painter = painterResource(R.drawable.theme2_scene_couple),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(
+                                0f to Color(0x2210183F),
+                                0.42f to Color(0x6610183F),
+                                1f to Color(0xF010183F)
+                            )
+                        )
+                    )
+                    Column(
+                        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                            .padding(horizontal = 22.dp, vertical = 20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text("✦   ♡   ✦", color = Color(0xFFFFD98A),
+                            style = MaterialTheme.typography.headlineMedium)
+                        Text(appText("LOVE MATCH AI"),
+                            color = Color.White,
+                            fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp,
+                            style = MaterialTheme.typography.titleMedium)
+                        Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White)
+                        Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFFF1EFFF))
+                        Text(appText("마음을 잇는 작은 편지 ✉"),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFFFFD98A))
+                    }
                 }
             }
             Card(shape = MaterialTheme.shapes.medium,
