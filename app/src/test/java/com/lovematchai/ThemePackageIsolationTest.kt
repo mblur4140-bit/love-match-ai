@@ -13,12 +13,15 @@ class ThemePackageIsolationTest {
         version = 1,
         displayName = id,
         tokens = ThemePackageTokens(palette = mapOf("primary" to color)),
-        assets = mapOf("home" to ThemeAssetReference("themes/$id/home.webp", "image/webp")),
+        assets = mapOf(
+            "home" to ThemeAssetReference("themes/$id/home.webp", "image/webp"),
+            "ambience" to ThemeAssetReference("themes/$id/ambience.mp3", "audio/mpeg")
+        ),
         layouts = mapOf("home" to ThemeLayoutReference("home", "home")),
         components = mapOf("hero" to ThemeComponentReference("home")),
         motion = mapOf("entrance" to ThemeMotionReference(320, "ease-out")),
-        audio = mapOf("ambience" to ThemeAudioReference("home", loop = true)),
-        scenes = mapOf("world" to ThemeSceneReference("home", "home", motionKeys = listOf("entrance")))
+        audio = mapOf("ambience" to ThemeAudioReference("ambience", loop = true)),
+        scenes = mapOf("world" to ThemeSceneReference("home", "home", motionKeys = listOf("entrance"), audioKeys = listOf("ambience")))
     )
 
     @Test
