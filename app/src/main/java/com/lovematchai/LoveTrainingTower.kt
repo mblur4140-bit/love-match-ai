@@ -1544,10 +1544,10 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 'J' -> "약속과 기대를 분명히 확인하면 안정감을 느낄 수 있어요."
                                 else -> "선택지를 열어두고 자연스럽게 조율하면 편안할 수 있어요."
                             }
-                            Surface(color=if(selectedMode=="chat")Color(0xFFE8F1E9) else Color(0xFF293B43),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(selectedMode=="chat")Color(0xFFB7D5C0) else Color(0xFF9CC9A9))) {
+                            Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                    Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=if(selectedMode=="chat")Color(0xFF47765D) else Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                                    Text(quest.wisdom,color=if(selectedMode=="chat")Color(0xFF43564A) else Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                     Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(personaLine,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
                                     Text(loveTrainingPartnerFollowUp(partnerMood,selectedMode,character.name),color=Color(0xFFFFE7C2),fontSize=10.sp,lineHeight=16.sp)
