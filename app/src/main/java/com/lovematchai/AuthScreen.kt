@@ -1,5 +1,7 @@
 package com.lovematchai
 
+import androidx.compose.foundation.background
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -433,7 +435,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             content(email, connection, ::signOut)
             if (needsBirthDate) {
-                AlertDialog(
+                ThemeScopedAlertDialog(
                     onDismissRequest = { },
                     title = { Text(appText("생년월일을 등록해 주세요")) },
                     text = {
@@ -473,12 +475,18 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             }
         }
     } else {
+        Box(Modifier.fillMaxSize()) {
+            if (Theme2Design.active) {
+                ThemeAwareBackdrop(Modifier.matchParentSize(), screen = "home")
+                Box(Modifier.matchParentSize().background(Theme2Design.cream.copy(alpha = .88f)))
+            }
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             Spacer(Modifier.height(16.dp))
-            Card(
+            if (Theme2Design.active) Theme2FeatureHeader("LOVE MATCH AI", "나를 이해하고 소중한 관계를 가꾸어요.", R.drawable.theme2_core)
+            else ThemeScopedCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(
@@ -508,7 +516,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
-            Card(shape = MaterialTheme.shapes.medium,
+            ThemeScopedCard(shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -688,6 +696,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             Text(appText("인증 메일이 보이지 않으면 스팸함도 확인해 주세요. 인증이 완료된 뒤 로그인할 수 있습니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall)
+        }
         }
     }
 }

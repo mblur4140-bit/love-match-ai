@@ -152,7 +152,8 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
         verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
         item {
-            Box(
+            if (Theme2Design.active) Theme2FeatureHeader("프리미엄 서비스", "현재 이용 가능한 선택형 혜택만 확인하세요. 기본 기능은 계속 무료입니다.", R.drawable.theme2_scene_growth)
+            else Box(
                 Modifier.fillMaxWidth().background(
                     Brush.linearGradient(listOf(Color(0xFFFFE7EF), Color(0xFFECE7FA), Color(0xFFFFF3E9))),
                     RoundedCornerShape(30.dp)
@@ -191,7 +192,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             }
         }
         item {
-            Card(
+            ThemeScopedCard(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(22.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
@@ -216,7 +217,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             }
         }
         if (error != null) item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+            ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(error ?: "", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                     TextButton(onClick = { scope.launch { refresh() } }) { Text(appText("다시 불러오기")) }
@@ -224,7 +225,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             }
         }
         if (!loading && error == null && activeSpecs.isEmpty()) item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+            ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(appText("새로운 도구를 준비하고 있어요"), color = LoveUi.Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                     Text(appText("지금 이용 중인 기본 검사와 관계 기능은 그대로 사용할 수 있습니다."), color = LoveUi.Muted, fontSize = 12.sp, lineHeight = 19.sp)
@@ -270,7 +271,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                     "함께하는 경험" -> Color(0xFFFFF0E2)
                     else -> Color(0xFFF0EAF8)
                 }
-                Card(
+                ThemeScopedCard(
                     modifier = Modifier.fillMaxWidth().clickable {
                         expandedKey = if (expanded) null else spec.key
                     },

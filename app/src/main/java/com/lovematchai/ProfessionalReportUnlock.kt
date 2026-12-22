@@ -271,13 +271,15 @@ fun ProfessionalReportOverviewCard(
         }
     }
 
-    Card(
+    ThemeScopedCard(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF8FB)),
         border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFF0DDE7))
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Text(appText("✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
+            if (Theme2Design.active) Theme2FeatureHeader("전문 리포트", null,
+                if (report.isPairReport) R.drawable.theme2_scene_couple else R.drawable.theme2_scene_archive)
+            Text(appText(if (Theme2Design.active) "전문 분석" else "✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
             Text(appText(report.headline), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
             Text(appText("분석 범위 · ${report.confidence}"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text(appText("일반 리포트 · 무료"), color = Ink, fontWeight = FontWeight.ExtraBold)

@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -232,7 +234,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (!Theme2Design.active) Row(verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = onBack,
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF51436D), contentColor = Color(0xFFFFD6A5)),
@@ -243,13 +245,13 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 Text(appText("✦  OBSERVE QUEST"), Modifier.padding(horizontal = 11.dp, vertical = 7.dp), color = Color(0xFFFFD6A5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
             }
         }
-        LoveScreenHeading(
+        if (!Theme2Design.active || !started) LoveScreenHeading(
             "OBSERVE · UNDERSTAND",
             "상대방 NBTI 추측하기",
             "그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 차분히 돌아보는 탐색이에요."
         )
         if (!started) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
+            ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(appText("어떤 관계의 사람을 떠올리나요?"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
                     GuessRelationship.values().forEach { item ->
@@ -276,8 +278,9 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
                 Text(appText("질문 ${current + 1} / ${questions.size} · 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val question = questions[current]
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+                ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (Theme2Design.active) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2Art(R.drawable.theme2_inner, Modifier.size(78.dp)) }
                         Text(appText("Q${current + 1}"), color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
                         Text(appText(question.prompt), color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         question.options.forEachIndexed { index, option ->
@@ -351,8 +354,9 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 }
                 Text(appText("‘잘 모르겠어요’와 미응답은 점수에서 제외돼요. 결과를 보려면 이를 제외한 8개 이상과 네 가지 축별 응답이 필요해요."), color = Color(0xFF756A7A), fontSize = 12.sp, lineHeight = 18.sp)
             } else if (completed != null) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
+                ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (Theme2Design.active) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2Art(R.drawable.theme2_scene_diary, Modifier.size(108.dp)) }
                         Text(appText("가장 가까운 관찰 추측"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
                         Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
                         Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
@@ -370,7 +374,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         completed.conversationPrompts.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
                     }
                 }
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
+                ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
                         Text(appText("상대가 LOVE MATCH AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요."), color = Color(0xFF766B79), fontSize = 11.sp, lineHeight = 17.sp)

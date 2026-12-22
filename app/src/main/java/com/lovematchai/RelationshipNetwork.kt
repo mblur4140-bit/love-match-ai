@@ -252,7 +252,7 @@ internal fun RelationshipNetworkPanel(
     relationshipContext: RelationshipContext = RelationshipContext.ROMANTIC
 ) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    val networkSurface = if (isTheme1) SharedPalette.Surface else Color(0xFF302747)
+    val networkSurface = if (Theme2Design.active) Theme2Design.midnight else if (isTheme1) SharedPalette.Surface else Color(0xFF302747)
     val networkSoft = if (isTheme1) SharedPalette.SurfaceMuted else Color(0xFF403454)
     val networkInk = if (isTheme1) SharedPalette.Ink else Color(0xFFFFE7AE)
     val networkMuted = if (isTheme1) SharedPalette.InkMuted else Color(0xFFD8CFE3)
@@ -317,7 +317,7 @@ internal fun RelationshipNetworkPanel(
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(
+        ThemeScopedCard(
             shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(containerColor = networkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, if (isTheme1) SharedPalette.Border else Color(0xFFD9B879))
@@ -328,13 +328,13 @@ internal fun RelationshipNetworkPanel(
                         Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = if (isTheme1) SharedPalette.AccentSoft else Color(0xFFFFD6A5), fontSize = 20.sp)
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(appText("친구 모험단"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = networkInk)
-                        Text(appText("모험 동료를 초대하고 함께 마음의 숲을 탐험해요."), fontSize = 12.sp, color = networkMuted)
+                        Text(appText(if (Theme2Design.active) "친구 관계망" else "친구 모험단"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = networkInk)
+                        Text(appText(if (Theme2Design.active) "친구를 연결하고 서로의 마음을 알아보세요." else "모험 동료를 초대하고 함께 마음의 숲을 탐험해요."), fontSize = 12.sp, color = networkMuted)
                     }
                 }
                 Text(appText("친구에게 내 아이디를 알려주거나, 친구의 아이디를 입력해 찾아보세요."),
                     fontSize = 12.sp, lineHeight = 18.sp, color = if (isTheme1) SharedPalette.Ink else Color(0xFFF1E8D7))
-                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = if (isTheme1) SharedPalette.AccentSoft else Color(0xFF4A644F))) {
+                ThemeScopedCard(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = if (isTheme1) SharedPalette.AccentSoft else Color(0xFF4A644F))) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(appText("나의 친구 아이디"), fontSize = 12.sp, color = Color(0xFFD9E7D1))
@@ -406,9 +406,9 @@ internal fun RelationshipNetworkPanel(
                     Text(appText(if (busy) "동료를 찾는 중…" else "✦  친구 찾기"), fontWeight = FontWeight.ExtraBold)
                 }
                 if (memberSearchResult != null) {
-                    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+                    ThemeScopedCard(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text(appText("모험 동료를 찾았어요!"), fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF8D62B2))
+                            Text(appText(if (Theme2Design.active) "친구를 찾았어요!" else "모험 동료를 찾았어요!"), fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF8D62B2))
                             Text(memberSearchResult!!.nickname, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                             Text(memberSearchResult!!.publicId, fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
                             if (memberSearchResult!!.growthBadgeName.isNotBlank() || memberSearchResult!!.equippedTitle.isNotBlank()) {
@@ -501,7 +501,7 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+        ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("연결된 사람"), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -561,7 +561,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (compatibilityReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F7FF))) {
+            ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F7FF))) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("관계 변화 추적"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요."), fontSize = 12.sp)
@@ -652,7 +652,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (selfReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF5F8))) {
+            ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF5F8))) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("검사 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("내 CORE DNA 요약을 선택한 상대에게 공유 요청할 수 있어요. 상대가 수락하기 전에는 결과 내용이 공개되지 않아요."),
@@ -692,7 +692,7 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+        ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(appText("관계 성장 기록"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 Text(appText("작은 변화와 대화의 순간을 기록해 보세요. 기본은 나만 볼 수 있는 비공개 기록입니다."),
@@ -745,7 +745,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (shares.isNotEmpty()) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+            ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("검사 결과 공유 내역"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     shares.forEach { item ->
@@ -778,7 +778,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (growthEntries.isNotEmpty()) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+            ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("성장 기록 타임라인"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     growthEntries.forEach { item ->
@@ -815,7 +815,7 @@ internal fun FriendRequestsInboxScreen(
     onPendingCountChanged: (Int) -> Unit = {}
 ) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    val networkSurface = if (isTheme1) SharedPalette.Surface else Color(0xFF302747)
+    val networkSurface = if (Theme2Design.active) Theme2Design.midnight else if (isTheme1) SharedPalette.Surface else Color(0xFF302747)
     val networkInk = if (isTheme1) SharedPalette.Ink else Color(0xFFFFE7AE)
     val networkMuted = if (isTheme1) SharedPalette.InkMuted else Color(0xFFD8CFE3)
     val scope = rememberCoroutineScope()
@@ -841,7 +841,8 @@ internal fun FriendRequestsInboxScreen(
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Card(
+        if (Theme2Design.active) Theme2FeatureHeader("친구", "친구 연결과 요청을 확인하세요.", R.drawable.theme2_scene_friends)
+        ThemeScopedCard(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = networkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, if (isTheme1) SharedPalette.Border else Color(0xFFD9B879))
@@ -872,13 +873,13 @@ internal fun FriendRequestsInboxScreen(
                 color = if (isTheme1) SharedPalette.InkMuted else Color(0xFFE5DCEC), fontSize = 12.sp)
         }
         incoming.forEach { item ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xD9342E49)),
+            ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color(0xD9342E49)),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFBFA4D8)),
                 shape = RoundedCornerShape(18.dp)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("🧚", fontSize = 25.sp)
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(item.nickname.ifBlank { "새로운 모험가" }, color = if (isTheme1) SharedPalette.Ink else Color.White, fontWeight = FontWeight.Bold)
+                        Text(item.nickname.ifBlank { if (Theme2Design.active) "새로운 친구" else "새로운 모험가" }, color = if (isTheme1) SharedPalette.Ink else Color.White, fontWeight = FontWeight.Bold)
                         Text("친구가 되고 싶다는 요청을 보냈어요.", color = networkMuted, fontSize = 12.sp)
                     }
                     Column(horizontalAlignment = Alignment.End) {
@@ -912,12 +913,12 @@ internal fun FriendRequestsInboxScreen(
         Text("보낸 친구 요청  ${outgoing.size}", color = networkInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         if (outgoing.isEmpty()) Text("보낸 친구 요청이 없습니다.", color = if (isTheme1) SharedPalette.InkMuted else Color(0xFFE5DCEC), fontSize = 12.sp)
         outgoing.forEach { item ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xB92F3D50)),
+            ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color(0xB92F3D50)),
                 shape = RoundedCornerShape(16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("✉️", fontSize = 21.sp)
-                    Text(item.nickname.ifBlank { "모험가" }, Modifier.weight(1f).padding(start = 10.dp),
+                    Text(item.nickname.ifBlank { if (Theme2Design.active) "친구" else "모험가" }, Modifier.weight(1f).padding(start = 10.dp),
                         color = if (isTheme1) SharedPalette.Ink else Color.White, fontWeight = FontWeight.SemiBold)
                     TextButton(enabled = !busy, onClick = {
                         scope.launch {
@@ -938,7 +939,7 @@ internal fun FriendRequestsInboxScreen(
         if (friends.isEmpty()) Text("아직 친구가 없어요. 인연 탐색에서 첫 친구를 만나 보세요.",
             color = if (isTheme1) SharedPalette.InkMuted else Color(0xFFE5DCEC), fontSize = 12.sp)
         friends.forEach { item ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xB9354C43)),
+            ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color(0xB9354C43)),
                 shape = RoundedCornerShape(16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("🌟", fontSize = 21.sp)

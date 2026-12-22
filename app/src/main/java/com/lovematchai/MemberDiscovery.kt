@@ -203,7 +203,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
 
     val visibleMembers = displayMembers.take(visibleMemberCount)
 
-    Card(
+    ThemeScopedCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = cardSurface),
@@ -325,7 +325,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall)
             visibleMembers.forEach { member ->
-                Card(
+                ThemeScopedCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = if (isTheme1) SharedPalette.Surface else Color(0xFFFFF9EF)),
@@ -455,7 +455,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         }
     }
     selectedMember?.let { member ->
-        AlertDialog(
+        ThemeScopedAlertDialog(
             onDismissRequest = { if (!requestBusy) selectedMember = null },
             title = { Text(appText("친구 요청을 보낼까요?"), fontWeight = FontWeight.ExtraBold) },
             text = {
@@ -523,11 +523,14 @@ internal fun MemberDiscoveryScreen(
     val border = if (isTheme1) SharedPalette.Border else Color(0xFFE6C77E)
     Column(
         modifier.fillMaxSize()
-            .background(if (isTheme1) SharedPalette.Canvas else Color(0xFF202B38))
+            .background(if (Theme2Design.active) Color.Transparent else if (isTheme1) SharedPalette.Canvas else Color(0xFF202B38))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (Theme2Design.active) {
+            Theme2FeatureHeader("인연 탐색", "기준을 선택하고 공개된 프로필을 살펴보세요.", R.drawable.theme2_scene_friends)
+        } else {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -581,6 +584,7 @@ internal fun MemberDiscoveryScreen(
                     }
                 }
             }
+        }
         }
         MemberDiscoveryCard(connection)
         Spacer(Modifier.height(18.dp))

@@ -30,7 +30,7 @@ jobs:
         with:
           gradle-version: '8.13'
       - name: Run relationship engine tests
-        run: gradle --refresh-dependencies testDebugUnitTest
+        run: gradle testDebugUnitTest
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK

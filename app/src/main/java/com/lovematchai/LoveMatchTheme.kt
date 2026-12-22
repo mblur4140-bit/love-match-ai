@@ -298,6 +298,10 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
 internal fun LoveScreenHeading(
     eyebrow: String, title: String, description: String? = null, modifier: Modifier = Modifier
 ) {
+    if (Theme2Design.active) {
+        Theme2FeatureHeader(title, description, modifier = modifier)
+        return
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Surface(color = LoveUi.Lavender, contentColor = LoveUi.LavenderInk, shape = RoundedCornerShape(50.dp)) {
             Row(Modifier.padding(horizontal = 11.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -313,7 +317,7 @@ internal fun LoveScreenHeading(
 
 @Composable
 internal fun LoveContentCard(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Card(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+    ThemeScopedCard(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         content = { Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content) })

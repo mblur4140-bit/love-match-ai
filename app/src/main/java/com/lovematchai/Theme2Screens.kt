@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.layout.ContentScale
@@ -269,7 +270,7 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
             add(Theme2FeatureTile("친구", "친구 연결과 요청", R.drawable.theme2_scene_friends, onFriends))
             if (onExplore != null) add(Theme2FeatureTile("인연 탐색", "새로운 인연 알아보기", R.drawable.theme2_love, onExplore))
             add(Theme2FeatureTile("상대 성향", "상대 NBTI 알아보기", R.drawable.theme2_scene_diary, onGuess))
-            add(Theme2FeatureTile("관계 분석", "함께 이해하고 성장", R.drawable.theme2_friend, onRelation))
+            add(Theme2FeatureTile("관계별 성향", "관계에 따른 나의 성향", R.drawable.theme2_friend, onRelation))
         })
 }
 
@@ -553,6 +554,98 @@ internal fun ThemeScopedAlertDialog(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** Visual mapping for feature-specific page headers, without any business logic. */
+internal fun theme2HeaderArt(screen: String): Int = when (screen) {
+    "support", "notes", "announcement", "announcements" -> R.drawable.theme2_scene_chat
+    "friends", "discovery", "relationship_quest" -> R.drawable.theme2_scene_friends
+    "points", "attendance", "premium", "admin" -> R.drawable.theme2_scene_growth
+    "reports", "record_titles", "record_appearance" -> R.drawable.theme2_scene_archive
+    "compatibility", "romance_garden", "romance_landing", "pair_landing" -> R.drawable.theme2_scene_couple
+    "training", "training_landing", "training_talk" -> R.drawable.theme2_scene_talk
+    "training_chat" -> R.drawable.theme2_scene_chat
+    "training_story" -> R.drawable.theme2_scene_story
+    "training_growth" -> R.drawable.theme2_scene_growth
+    "guess_other", "inner_mind" -> R.drawable.theme2_inner
+    else -> R.drawable.theme2_core
+}
+
+@Composable
+internal fun Theme2FeatureHeader(title: String, description: String? = null,
+    artwork: Int = theme2HeaderArt(LocalThemeScreenKey.current), modifier: Modifier = Modifier) {
+    Theme2Panel(modifier) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+            Theme2Art(artwork, Modifier.size(66.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(title, color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                if (!description.isNullOrBlank()) Text(description, color = Theme2Design.palette.muted,
+                    fontSize = 12.sp, lineHeight = 18.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.Theme2CardBody(colors: CardColors, content: @Composable ColumnScope.() -> Unit) {
+    // Only neutral surfaces get the artwork. Explicit selection/error/status colors
+    // must stay visible, so they keep their original color and state semantics.
+    if (colors.containerColor == Color.White || colors.containerColor == MaterialTheme.colorScheme.surface ||
+        colors.containerColor == Theme2Design.cream) {
+        Box(Modifier.fillMaxWidth()) {
+            Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize())
+            Column(Modifier.fillMaxWidth(), content = content)
+        }
+    } else content()
+}
+
+@Composable
+internal fun ThemeScopedCard(
+    modifier: Modifier = Modifier, shape: Shape = CardDefaults.shape,
+    colors: CardColors = CardDefaults.cardColors(), elevation: CardElevation = CardDefaults.cardElevation(),
+    border: BorderStroke? = null, content: @Composable ColumnScope.() -> Unit
+) {
+    if (!Theme2Design.active) Card(modifier = modifier, shape = shape, colors = colors,
+        elevation = elevation, border = border, content = content)
+    else Card(modifier = modifier, shape = RoundedCornerShape(20.dp), colors = colors, elevation = elevation,
+        border = border ?: BorderStroke(1.dp, Theme2Design.gold)) { Theme2CardBody(colors, content) }
+}
+
+@Composable
+internal fun ThemeScopedCard(
+    onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    shape: Shape = CardDefaults.shape, colors: CardColors = CardDefaults.cardColors(),
+    elevation: CardElevation = CardDefaults.cardElevation(), border: BorderStroke? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    if (!Theme2Design.active) Card(onClick = onClick, modifier = modifier, enabled = enabled,
+        shape = shape, colors = colors, elevation = elevation, border = border, content = content)
+    else Card(onClick = onClick, modifier = modifier, enabled = enabled,
+        shape = RoundedCornerShape(20.dp), colors = colors, elevation = elevation,
+        border = border ?: BorderStroke(1.dp, Theme2Design.gold)) { Theme2CardBody(colors, content) }
+}
+
+@Composable
+internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
+    Theme2Panel {
+        val links = listOf(
+            Triple(Theme2Routes.POINTS, R.drawable.theme2_nav_point, "포인트"),
+            Triple(14, R.drawable.theme2_scene_friends, "친구"),
+            Triple(10, R.drawable.theme2_scene_chat, "쪽지"),
+            Triple(16, R.drawable.theme2_nav_settings, "설정")
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            links.forEach { (tab, art, label) ->
+                Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Button) { onOpen(tab) },
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Theme2Art(art, Modifier.size(43.dp))
+                    Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

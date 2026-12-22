@@ -104,7 +104,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
             item { Text(message, color = ink.copy(alpha = .65f), style = MaterialTheme.typography.bodyMedium) }
             items((0 until notices.length()).mapNotNull { notices.optJSONObject(it) }, key = { it.optString("id") }) { notice ->
                 val isUnread = notice.isNull("read_at")
-                Card(
+                ThemeScopedCard(
                     onClick = {
                         selected = notice
                         if (isUnread) scope.launch {
@@ -138,7 +138,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         } else {
             item {
                 TextButton(onClick = { selected = null; load() }) { Text(appText("← 공지 목록"), color = rose) }
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+                ThemeScopedCard(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(when(selected?.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold)
                         Text(selected?.optString("title").orEmpty(), color = ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)

@@ -216,7 +216,7 @@ fun InnerMindPanel(
         }
     }
 
-    Card(
+    ThemeScopedCard(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)
     ) {
@@ -224,7 +224,8 @@ fun InnerMindPanel(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("INNER MIND · 내면 심리 탐색", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            if (Theme2Design.active) Theme2FeatureHeader("내면 심리 탐색", "통합 리포트에 반영되는 보조지표", R.drawable.theme2_inner)
+            else Text("INNER MIND · 내면 심리 탐색", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             Text(
                 "감정의 뿌리 · 애착과 불안 · 반복되는 관계 · 사랑의 욕구 · 방어와 회피 · 내면의 갈등을 여섯 영역으로 살펴봅니다. 정답은 없고, 답하고 싶지 않은 질문은 건너뛰어도 됩니다.",
                 color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 19.sp

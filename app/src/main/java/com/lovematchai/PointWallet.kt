@@ -186,14 +186,15 @@ fun PointWalletCard(connection: SupabaseConnection) {
         }
     }
 
-    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    ThemeScopedCard(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(
             Modifier.fillMaxWidth().padding(17.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(appText("💎 LOVE 포인트 지갑"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            if (Theme2Design.active) Theme2FeatureHeader("포인트 지갑", null, R.drawable.theme2_nav_point)
+            else Text(appText("💎 LOVE 포인트 지갑"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
-                Text(appText("${wallet?.balance ?: 0}"), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                Text(appText(if (Theme2Design.active) wallet?.balance?.toString() ?: "—" else "${wallet?.balance ?: 0}"), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(5.dp))
                 Text(appText("P"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.weight(1f))
@@ -211,7 +212,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         if (userId != null && !adLoading) loadAd(userId)
                         message = "광고를 준비하고 있어요. 잠시 후 다시 눌러 주세요."
                     } else if ((wallet?.adsRemainingToday ?: 0) <= 0) {
-                        message = "오늘의 광고 포인트 적립 한도 10회를 모두 사용했어요."
+                        message = if (Theme2Design.active) "오늘의 광고 포인트 적립 한도 ${AppFeatureFlags.maxRewardedAdsPerDay}회를 모두 사용했어요." else "오늘의 광고 포인트 적립 한도 10회를 모두 사용했어요."
                     } else {
                         rewardPending = true
                         message = "광고 시청을 완료해 주세요. 보상은 구글 서버 검증 후 지급됩니다."
@@ -320,7 +321,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
     }
 
     if (showAdHelp) {
-        AlertDialog(
+        ThemeScopedAlertDialog(
             onDismissRequest = { showAdHelp = false },
             title = { Text(appText("광고 화면·포인트 문제 해결")) },
             text = {

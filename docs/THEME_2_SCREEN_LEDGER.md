@@ -16,7 +16,7 @@ Baseline plan: THEME_2_COMPLETION_PLAN.md (68 checks). Status here is **implemen
 | 9 | Attendance | existing AttendanceEventScreen | real points/attendance; visual audit pending |
 | 10 | Notes | existing NoteInboxScreen | message, limits, points, block/report; visual audit pending |
 | 11 | Reports | Theme2RecordsDetail, existing store | reports only; record to actual assessment |
-| 12 | Relationship analysis | existing RelationshipQuestScreen | existing relation learning/guess; visual audit pending |
+| 12 | Retired legacy RPG relation quest | no Theme2 entry; route redirected to romance | preserve source for other themes; current relationship analysis in DNA |
 | 13 | Romance legacy route | Theme2RomanceLanding under Theme2 | direct same landing as tab 25 |
 | 14 | Friends | existing FriendRequestsInboxScreen | requests/accepted friends; visual audit pending |
 | 15 | Discovery | existing MemberDiscoveryScreen, runtime feature flag | existing members/filter; hidden if disabled |
@@ -29,14 +29,14 @@ Baseline plan: THEME_2_COMPLETION_PLAN.md (68 checks). Status here is **implemen
 | 22 | Supplementary analysis | Theme2InnerScreen + InnerMindPanel | existing auxiliary analysis per relationship |
 | 23 | Pair selection | Theme2PairScreen | existing friend gate, pair report |
 | 24 | Auxiliary directory | Theme2MoreScreen | only auxiliary functions; primary tabs not repeated |
-| 25 | Romance | Theme2RomanceLanding | pair, friends, optional discovery, guess, relationship |
+| 25 | Romance | Theme2RomanceLanding | pair, friends, optional discovery, guess, DNA relationship tests |
 | 26 | Records | Theme2RecordsLanding | reports, titles, appearance |
 | 27 | Training | Theme2TrainingLanding | four modes |
 | 28–31 | Training detail | isolated mode route, image hero, practice/companion pages | original modes talk/chat/story/growth |
 | 32 | Titles | Theme2RecordsDetail | actual earned/unlockable titles, existing reward callback |
 | 33 | Appearance | Theme2RecordsDetail | actual unlockable appearance, existing equip callback |
 
-Shared `ThemeScopedAlertDialog` is applied to MainActivity's existing modal call sites. Theme 1 is forwarded to Material3 with original arguments. Other component dialogs and system/SDK screens need separate audit. Auth/bootstrap is outside the authenticated shell and needs verification before global activation. Top home/profile/settings use image icons; remaining utility actions use native labels/symbols pending a dedicated art audit.
+Shared `ThemeScopedAlertDialog` is applied to MainActivity, discovery, notes, point wallet, auth and admin modal call sites. Theme 2 image header and scoped cards are wired into support, announcements, friend and note screens, discovery, guess-other, deep analysis, points, premium and professional report. This is code-level coverage; pixel and actual function verification is pending. Theme 1 is forwarded to Material3 with original arguments. Other component dialogs and system/SDK screens need separate audit. Auth rendering has Theme2 art when the current server-selected theme is known; a fresh pre-auth startup still uses safe default Theme1 until authenticated global settings are read. No access-control change. Top home/profile/settings use image icons; remaining utility actions use native labels/symbols pending a dedicated art audit.
 
 ## Required state matrix per route
 
