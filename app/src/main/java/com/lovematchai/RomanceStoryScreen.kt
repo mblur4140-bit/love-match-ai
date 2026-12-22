@@ -141,6 +141,7 @@ internal fun RomanceStoryScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val themePalette = WorldThemeState.palette
     var sharedResults by remember { mutableStateOf<List<NetworkShare>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf("") }
@@ -178,7 +179,7 @@ internal fun RomanceStoryScreen(
 
     Box(
         modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF172A3A), Color(0xFF45344E), Color(0xFF263B43)))
+            Brush.verticalGradient(listOf(themePalette.background, themePalette.surfaceSoft, themePalette.background))
         )
     ) {
         LazyColumn(
@@ -188,13 +189,13 @@ internal fun RomanceStoryScreen(
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onBack) { Text("‹ 로맨스 가든", color = Color(0xFFFFE5C2)) }
+                    TextButton(onClick = onBack) { Text("‹ 로맨스 가든", color = themePalette.secondary) }
                     Spacer(Modifier.weight(1f))
-                    Text("OFFLINE ROMANCE ENGINE", color = Color(0xFFFFD9A8), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                    Text("OFFLINE ROMANCE ENGINE", color = themePalette.secondary, fontSize = 9.sp, fontWeight = FontWeight.Black)
                 }
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xE84B304F)),
-                    border = BorderStroke(1.dp, Color(0xFFFFD4E6)),
+                    colors = CardDefaults.cardColors(containerColor = themePalette.surface),
+                    border = BorderStroke(1.dp, themePalette.outline),
                     shape = RoundedCornerShape(23.dp)
                 ) {
                     Column(
@@ -203,21 +204,21 @@ internal fun RomanceStoryScreen(
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
                         Text("🌹", fontSize = 38.sp)
-                        Text("연인 시나리오", color = Color(0xFFFFF0F6), fontSize = 23.sp, fontWeight = FontWeight.Black)
-                        Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = Color(0xFFFFDCEB), fontSize = 11.sp, lineHeight = 17.sp)
-                        Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("연인 시나리오", color = themePalette.ink, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                        Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = themePalette.muted, fontSize = 11.sp, lineHeight = 17.sp)
+                        Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = themePalette.secondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
             if (character == null) {
                 item {
-                    Text("① 주인공이 될 친구 선택", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("친구가 검사결과를 직접 공유하고 수락한 경우에만 목록에 표시돼요.", color = Color(0xFFD5E0E8), fontSize = 11.sp)
+                    Text("① 주인공이 될 친구 선택", color = themePalette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("친구가 검사결과를 직접 공유하고 수락한 경우에만 목록에 표시돼요.", color = themePalette.muted, fontSize = 11.sp)
                 }
                 if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 if (loadError.isNotBlank()) item {
-                    Text(loadError, color = Color(0xFFFFB8BE), fontSize = 11.sp)
+                    Text(loadError, color = themePalette.error, fontSize = 11.sp)
                     OutlinedButton(onClick = {
                         scope.launch {
                             loading = true
@@ -234,10 +235,10 @@ internal fun RomanceStoryScreen(
                     }) { Text("다시 불러오기") }
                 }
                 if (!loading && loadError.isBlank() && sharedResults.isEmpty()) item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)), shape = RoundedCornerShape(18.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = themePalette.surfaceSoft), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text("아직 사용할 수 있는 공유 결과가 없어요.", color = Color(0xFF493244), fontWeight = FontWeight.Bold)
-                            Text("인연 탐색에서 친구 연결을 완료한 뒤, 친구가 관계망에서 CORE DNA 또는 LOVE DNA 결과를 직접 공유하고 수락해야 해요. 친구의 비공개 검사결과를 임의로 가져오지는 않아요.", color = Color(0xFF796675), fontSize = 11.sp, lineHeight = 17.sp)
+                            Text("아직 사용할 수 있는 공유 결과가 없어요.", color = themePalette.ink, fontWeight = FontWeight.Bold)
+                            Text("인연 탐색에서 친구 연결을 완료한 뒤, 친구가 관계망에서 CORE DNA 또는 LOVE DNA 결과를 직접 공유하고 수락해야 해요. 친구의 비공개 검사결과를 임의로 가져오지는 않아요.", color = themePalette.muted, fontSize = 11.sp, lineHeight = 17.sp)
                         }
                     }
                 }
@@ -258,43 +259,43 @@ internal fun RomanceStoryScreen(
                                 evidenceNote = created.profileNotice
                             }
                         },
-                        colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)),
-                        border = BorderStroke(1.dp, Color(0xFFFFD7E6)),
+                        colors = CardDefaults.cardColors(containerColor = themePalette.surfaceSoft),
+                        border = BorderStroke(1.dp, themePalette.outline),
                         shape = RoundedCornerShape(17.dp)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("🌷", fontSize = 28.sp)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(share.nickname, color = Color(0xFF493244), fontWeight = FontWeight.ExtraBold)
-                                Text("$kinds · ${shares.size}개 공유 검사이력 반영", color = Color(0xFF796675), fontSize = 10.sp)
+                                Text(share.nickname, color = themePalette.ink, fontWeight = FontWeight.ExtraBold)
+                                Text("$kinds · ${shares.size}개 공유 검사이력 반영", color = themePalette.muted, fontSize = 10.sp)
                             }
-                            Text("주인공 만들기  ›", color = Color(0xFF9C6287), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("주인공 만들기  ›", color = themePalette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             } else {
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xE84B304F)), shape = RoundedCornerShape(20.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = themePalette.surface), shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("🌸", fontSize = 28.sp)
                                 Spacer(Modifier.width(9.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(character!!.displayName, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("가상 주인공 · ${story.stage.name}", color = Color(0xFFFFDCEB), fontSize = 10.sp)
+                                    Text("가상 주인공 · ${story.stage.name}", color = themePalette.muted, fontSize = 10.sp)
                                 }
                                 TextButton(onClick = { character = null; story = RomanceStoryState(); latestReply = "다른 친구의 공유 결과를 선택해 주세요." }) {
-                                    Text("캐릭터 변경", color = Color(0xFFFFDCEB), fontSize = 10.sp)
+                                    Text("캐릭터 변경", color = themePalette.muted, fontSize = 10.sp)
                                 }
                             }
-                            Text("호감도 ${story.affection}/100", color = Color(0xFFFFE5B5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            LinearProgressIndicator({ story.affection / 100f }, Modifier.fillMaxWidth(), color = Color(0xFFFF91AD), trackColor = Color(0xFF68566B))
-                            Text("신뢰 ${story.trust}/100   ·   편안함 ${story.comfort}/100   ·   ${story.turnCount}회 대화", color = Color(0xFFFFE5B5), fontSize = 10.sp)
-                            Text("현재 감정: ${story.mood.name}", color = Color(0xFFFFDCEB), fontSize = 10.sp)
+                            Text("호감도 ${story.affection}/100", color = themePalette.secondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            LinearProgressIndicator({ story.affection / 100f }, Modifier.fillMaxWidth(), color = themePalette.primary, trackColor = themePalette.outline)
+                            Text("신뢰 ${story.trust}/100   ·   편안함 ${story.comfort}/100   ·   ${story.turnCount}회 대화", color = themePalette.secondary, fontSize = 10.sp)
+                            Text("현재 감정: ${story.mood.name}", color = themePalette.muted, fontSize = 10.sp)
                             val evidenceTraits = character!!.traits.values
                             val groundedCount = evidenceTraits.count { it.evidence == RomanceEvidence.SHARED_RESULT || it.evidence == RomanceEvidence.ESTIMATED_RESULT }
-                            Text("검사 반영 성향 $groundedCount/${evidenceTraits.size}", color = Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("검사 반영 성향 $groundedCount/${evidenceTraits.size}", color = themePalette.secondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             evidenceTraits.forEach { trait ->
                                 val traitLabel = when (trait.key) {
                                     "warmth" -> "따뜻함·배려"
@@ -311,31 +312,31 @@ internal fun RomanceStoryScreen(
                                     RomanceEvidence.ESTIMATED_RESULT -> "검사 기반 추정"
                                     RomanceEvidence.CREATIVE_DEFAULT -> "게임 기본값"
                                 }
-                                Text("$traitLabel  ${trait.value}/100 · $sourceLabel", color = Color(0xFFFFDCEB), fontSize = 9.sp)
+                                Text("$traitLabel  ${trait.value}/100 · $sourceLabel", color = themePalette.muted, fontSize = 9.sp)
                             }
                         }
                     }
                 }
                 item {
                     val episode = RomanceStoryEngine.episode(story)
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xE8F4E5D7)), shape = RoundedCornerShape(17.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = themePalette.surfaceSoft), shape = RoundedCornerShape(17.dp)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("EPISODE · ${episode.title}", color = Color(0xFF754E55), fontSize = 10.sp, fontWeight = FontWeight.Black)
-                            Text(episode.scene, color = Color(0xFF493244), fontSize = 13.sp, lineHeight = 19.sp)
-                            Text(episode.prompt, color = Color(0xFF8D6475), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("EPISODE · ${episode.title}", color = themePalette.primaryDark, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                            Text(episode.scene, color = themePalette.ink, fontSize = 13.sp, lineHeight = 19.sp)
+                            Text(episode.prompt, color = themePalette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFDF7FA)), shape = RoundedCornerShape(18.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = themePalette.surface), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(character!!.displayName, color = Color(0xFF493244), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(latestReply, color = Color(0xFF493244), fontSize = 15.sp, lineHeight = 23.sp)
-                            if (evidenceNote.isNotBlank()) Text(evidenceNote, color = Color(0xFF927C8D), fontSize = 9.sp, lineHeight = 13.sp)
+                            Text(character!!.displayName, color = themePalette.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(latestReply, color = themePalette.ink, fontSize = 15.sp, lineHeight = 23.sp)
+                            if (evidenceNote.isNotBlank()) Text(evidenceNote, color = themePalette.muted, fontSize = 9.sp, lineHeight = 13.sp)
                         }
                     }
                 }
-                item { Text("③ 상황에 맞는 대화 선택", color = Color(0xFFFFF0D2), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
+                item { Text("③ 상황에 맞는 대화 선택", color = themePalette.ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
                 items(actions) { option ->
                     Surface(
                         Modifier.fillMaxWidth().clickable(enabled = !showEnding) {
@@ -345,13 +346,13 @@ internal fun RomanceStoryScreen(
                             latestReply = turn.reply
                             evidenceNote = turn.explanation
                         },
-                        color = Color(0xEAFBF4F8),
+                        color = themePalette.surfaceSoft,
                         shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color(0xFFFFD7E6))
+                        border = BorderStroke(1.dp, themePalette.outline)
                     ) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("▶  ${option.label}", color = Color(0xFF493244), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(option.description, color = Color(0xFF796675), fontSize = 10.sp)
+                            Text("▶  ${option.label}", color = themePalette.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(option.description, color = themePalette.muted, fontSize = 10.sp)
                         }
                     }
                 }
@@ -362,12 +363,12 @@ internal fun RomanceStoryScreen(
                         enabled = story.turnCount >= 3
                     ) { Text("현재 관계의 결말 확인하기") }
                     if (showEnding) {
-                        Text(RomanceStoryEngine.ending(story), color = Color(0xFFFFE5B5), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(RomanceStoryEngine.ending(story), color = themePalette.secondary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         TextButton(onClick = { showEnding = false; character = null; story = RomanceStoryState() }) {
-                            Text("다른 이야기 시작하기", color = Color(0xFFFFDCEB))
+                            Text("다른 이야기 시작하기", color = themePalette.muted)
                         }
                     }
-                    Text("진행도와 대화 기억은 이 기기에 자동 저장됩니다. 같은 친구를 다시 선택하면 이전 이야기에서 이어집니다.", color = Color(0xFFD5E0E8), fontSize = 10.sp, lineHeight = 15.sp)
+                    Text("진행도와 대화 기억은 이 기기에 자동 저장됩니다. 같은 친구를 다시 선택하면 이전 이야기에서 이어집니다.", color = themePalette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                 }
             }
         }
