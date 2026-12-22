@@ -35,7 +35,7 @@ internal object WorldThemeState {
         // Normalize it to the current visual slot before selecting the Compose palette.
         val normalized = if (id == "theme2") "celestial" else id
         selectedId = normalized.takeIf {
-            it in setOf("forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight", "celestial")
+            it in setOf("theme1", "theme2", "theme3", "forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight", "celestial")
         } ?: "forest"
     }
 }
@@ -68,6 +68,9 @@ private fun worldPalette(id: String) = when (id) {
     "celestial" -> WorldPalette(Color(0xFFFFD66E), Color(0xFF273FC1), Color(0xFFFFF4FF),
         Color(0xFFFF6DB7), Color(0xFF8D35C5), Color(0xFFF9F5FF), Color(0xFFFFFCFF),
         Color(0xFFF0E9FF), Color(0xFF22285D), Color(0xFF686D9E), Color(0xFFD5D8FF))
+    "theme2" -> WorldPalette(Color(0xFF6754B5), Color(0xFF322D70), Color(0xFFE8DFFF),
+        Color(0xFFE8B855), Color(0xFF62411C), Color(0xFFFFF5E9), Color(0xFFFFFBF3),
+        Color(0xFFF5E7F5), Color(0xFF30284F), Color(0xFF635A76), Color(0xFFE5C593))
     else -> WorldPalette(Color(0xFF8A766B), Color(0xFF5C5149), Color(0xFFECEDE4),
         Color(0xFF718779), Color(0xFF40574B), Color(0xFFF7F5EE), Color(0xFFFFFEF9),
         Color(0xFFF0F0E7), Color(0xFF343A34), Color(0xFF6C746B), Color(0xFFE0E1D6))
