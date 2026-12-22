@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -492,7 +494,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(30.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF5DF)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+                border = BorderStroke(2.dp, Color(0xFFFFD36B)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -500,8 +503,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
                     Box(
-                        Modifier.fillMaxWidth().height(218.dp).clip(RoundedCornerShape(24.dp))
+                        Modifier.fillMaxWidth().height(286.dp).clip(RoundedCornerShape(24.dp))
                             .background(Brush.linearGradient(listOf(Color(0xFF123A91), Color(0xFF2868C7), Color(0xFF4B4D9A))))
+                            .border(2.dp, Color(0xFFFFD36B), RoundedCornerShape(24.dp))
                     ) {
                         Image(
                             painter = painterResource(R.drawable.theme2_home),
@@ -509,22 +513,26 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
+                        Box(Modifier.fillMaxWidth().height(118.dp).align(Alignment.TopCenter)
+                            .background(Brush.verticalGradient(listOf(Color(0x884A73D8), Color.Transparent))))
+                        Column(Modifier.align(Alignment.TopCenter).padding(top = 17.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("LOVE MATCH AI", color = Color(0xFFFFF1D0),
+                                fontWeight = FontWeight.Black, letterSpacing = 1.8.sp, fontSize = 23.sp)
+                            Text(appText("당신의 마음이 더 빛나는 세상"),
+                                color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
                         Box(Modifier.fillMaxWidth().height(58.dp).align(Alignment.BottomCenter)
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x553D2945)))))
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x88412C63)))))
                         Text("✦  A LITTLE WORLD OF HEARTS  ✦",
                             Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
-                            color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFFFFE9B2), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.2.sp)
                     }
-                    Text("LOVE MATCH AI", color = Color(0xFF9A681E),
-                        fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp, fontSize = 13.sp)
-                    Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold, color = Color(0xFF30234D))
                     Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
-                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFF66536B))
-                    Text(appText("마음을 잇는 작은 편지"),
-                        style = MaterialTheme.typography.labelMedium, color = Color(0xFF9A681E))
+                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFF66536B),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
             Card(shape = RoundedCornerShape(20.dp),
