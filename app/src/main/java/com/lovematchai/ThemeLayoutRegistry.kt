@@ -33,7 +33,6 @@ internal object ThemeLayoutRegistry {
 @Composable
 internal fun ThemeTopBarRenderer(
     layoutId: String,
-    theme1Content: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
     fallbackContent()
@@ -43,7 +42,6 @@ internal fun ThemeTopBarRenderer(
 @Composable
 internal fun ThemeBottomNavigationRenderer(
     layoutId: String,
-    theme1Content: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
     fallbackContent()
@@ -53,7 +51,6 @@ internal fun ThemeBottomNavigationRenderer(
 @Composable
 internal fun ThemeBackdropRenderer(
     layoutId: String,
-    theme1Content: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
     fallbackContent()
