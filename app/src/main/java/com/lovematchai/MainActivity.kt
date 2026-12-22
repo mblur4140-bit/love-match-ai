@@ -682,7 +682,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
             WorldThemeState.update(
                 loadedThemeId,
                 activeTheme?.optJSONObject("design_tokens"),
-                activeTheme?.optJSONObject("assets")
+                activeTheme?.optJSONObject("assets"),
+                activeTheme?.optLong("version", 0L) ?: 0L
             )
             runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.myAdminRole(connection).isNotBlank() }.getOrDefault(false)
@@ -698,7 +699,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 val latestTheme = runCatching { CloudAdminApi.activeTheme(connection) }.getOrNull()
                 val latestId = latestTheme?.optString("id").orEmpty()
                 if (latestId.isNotBlank()) {
-                    WorldThemeState.update(latestId, latestTheme?.optJSONObject("design_tokens"), latestTheme?.optJSONObject("assets"))
+                    WorldThemeState.update(latestId, latestTheme?.optJSONObject("design_tokens"), latestTheme?.optJSONObject("assets"), latestTheme?.optLong("version", 0L) ?: 0L)
                 }
             }
         }
