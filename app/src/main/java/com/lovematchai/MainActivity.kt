@@ -829,7 +829,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         ThemeBackdropRenderer(
                             layoutId = WorldThemeState.layoutId,
                             fallbackContent = {
-                                FantasyStorybookBackdrop(Modifier.matchParentSize())
+                                ThemeAwareBackdrop(Modifier.matchParentSize())
                             }
                         )
                         when (selectedTab) {
@@ -948,7 +948,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
 }
 
 @Composable
-private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
+private fun ThemeAwareBackdrop(modifier: Modifier = Modifier) {
     if (WorldThemeState.selectedId != "theme1") {
         WorldThemeBackdrop(modifier)
         return
@@ -1001,7 +1001,7 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
 
 @Composable
 private fun WorldThemeBackdrop(modifier: Modifier = Modifier) {
-    // One shared storybook valley; the former theme-specific scenes are retired.
+    // Legacy forest fallback only. Theme 1 uses its own photo-backed path above.
     ComposeCanvas(modifier) {
         val w = size.width
         val h = size.height
@@ -1113,7 +1113,7 @@ private fun PixelAdventureHomeScreen(
     onOpenRelationship: (RelationshipContext) -> Unit
 ) {
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        ThemeAwareBackdrop(Modifier.matchParentSize())
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1810,7 +1810,7 @@ private fun RomanceGardenScreen(
         label = "garden_glow"
     )
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        ThemeAwareBackdrop(Modifier.matchParentSize())
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -2172,7 +2172,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
     }
 
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        ThemeAwareBackdrop(Modifier.matchParentSize())
         Box(
             Modifier.matchParentSize().background(
                 if (WorldThemeState.isEditorialShell) SharedPalette.Canvas
@@ -2807,7 +2807,7 @@ private fun CompatibilityScreen(
     ) else null
 
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        ThemeAwareBackdrop(Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Color(0xB8FFF9F5)))
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -4315,7 +4315,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     }
     val totalCharacterXp = characterTotalXp(completedStageCount, characterQuestProgress.totalXp)
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        ThemeAwareBackdrop(Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(if (theme1) Color.Transparent else Color(0xC9232038)))
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
@@ -5619,7 +5619,7 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
 @Composable
 private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, detail: String) {
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
+        ThemeAwareBackdrop(Modifier.matchParentSize())
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(appText("LOVE MATCH AI"), color = Color(0xFF365B45), fontWeight = FontWeight.Bold)
         Text(title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
