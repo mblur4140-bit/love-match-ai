@@ -637,6 +637,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
+        var pointsShopEnabled by remember { mutableStateOf(true) }
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
@@ -676,6 +677,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 pendingFriendRequestCount = runCatching { RelationshipNetworkApi.pendingIncomingCount(connection) }.getOrDefault(0)
             }
             AppFeatureFlags.beginSession()
+            pointsShopEnabled = runCatching { PointsShopSettingsApi.enabled(connection) }.getOrDefault(true)
             selectedWorldTheme = runCatching {
                 CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
             }.getOrDefault("forest")
@@ -740,6 +742,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         WorldQuickIcon("💌", "친구", selectedTab == 14, { playGameSound(); selectedTab = 14 }, if (pendingFriendRequestCount > 0) if (pendingFriendRequestCount > 99) "99+" else pendingFriendRequestCount.toString() else null)
                         WorldQuickIcon("✉️", "쪽지", selectedTab == 10, { playGameSound(); selectedTab = 10 }, if (unreadNoteCount > 0) if (unreadNoteCount > 99) "99+" else unreadNoteCount.toString() else null)
                         WorldQuickIcon("🎒", "가방", selectedTab == 11, { playGameSound(); selectedTab = 11 })
+                        if (pointsShopEnabled) WorldQuickIcon("◈", "상점", selectedTab == 20, { playGameSound(); selectedTab = 20 })
                         WorldQuickIcon("🧑‍🚀", "캐릭터", selectedTab == 3, { playGameSound(); selectedTab = 3 })
                     }
                     TextButton(onClick = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) }) {
@@ -896,6 +899,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
                             6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
                             7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            20 -> if (pointsShopEnabled) PointsShopScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
                             10 -> NoteInboxScreen(connection, Modifier.fillMaxSize())
