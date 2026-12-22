@@ -637,7 +637,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
-        var pointsShopEnabled by remember { mutableStateOf(true) }
+        var pointsShopEnabled by remember { mutableStateOf(false) }
         var coreDnaResetVersion by remember { mutableIntStateOf(0) }
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
