@@ -39,7 +39,8 @@ private val defaultThemeTokens = """
     "successSoft": "#E7F5EC",
     "warning": "#795500",
     "warningSoft": "#FFF4DB",
-    "error": "#B33D55"
+    "error": "#B33D55",
+    "scrim": "#990F1713"
   },
   "presentation": {
     "style": "editorial",
