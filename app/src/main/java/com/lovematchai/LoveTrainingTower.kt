@@ -210,6 +210,8 @@ internal fun loveTrainingPartnerMoodCaption(mood: String): String = when (mood) 
 
 internal fun loveTrainingShowsCompanionPanels(mode:String):Boolean = mode!="growth"
 
+internal fun loveTrainingCompanionPanelInitiallyExpanded(mode:String):Boolean = mode=="talk"
+
 internal fun loveTrainingFeedbackReview(mode:String):Pair<String,String> = when(mode) {
     "talk" -> Pair("NBTI 대화 되돌아보기","상대의 성향을 단정하지 말고, 들은 말과 확인한 감정을 바탕으로 다음 질문을 골라보세요.")
     "chat" -> Pair("LOVE TALK 메시지 점검","상대가 답할 여유를 남겼는지, 내 의도가 짧고 분명하게 전달됐는지 돌아보세요.")
@@ -577,7 +579,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     var dateStoryResult by rememberSaveable(selectedType) { mutableStateOf<String?>(null) }
     val memoryKey="date_memories_"+storageId+"_"+selectedType
     var showAllMemories by rememberSaveable(selectedType) { mutableStateOf(false) }
-    var showCompanionPanels by rememberSaveable(selectedMode) { mutableStateOf(false) }
+    var showCompanionPanels by rememberSaveable(selectedMode) { mutableStateOf(loveTrainingCompanionPanelInitiallyExpanded(selectedMode)) }
     var dateMemories by remember(selectedType,accessToken) {
         mutableStateOf(runCatching {
             val saved=affinityPrefs.getString(memoryKey,"[]") ?: "[]"
@@ -769,23 +771,32 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Modifier.size(58.dp)
                 )
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text("모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
-                    Text("상대 유형 선택 · 참고용 성향 정보예요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
+                    Text(if(selectedMode=="talk") "연습할 상대 NBTI 선택" else "모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                    Text(if(selectedMode=="talk") "16가지 유형 중 선택하세요. 선택한 유형의 말투와 반응으로 대화가 진행돼요." else "상대 유형 선택 · 참고용 성향 정보예요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=14.sp)
                 }
                 Text("16 TYPES",color=Color(0xFFD9BDE9),fontSize=10.sp,fontWeight=FontWeight.Black)
             }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                nbtiTypes.forEach { type ->
-                    FilterChip(selected=selectedType==type,onClick={
-                        if(selectedType!=type) {
-                            selectedType=type
-                            questionIndex=0
-                            selectedAnswer=-1
-                            showFeedback=false
-                            rewardMessage=null
-                            completedCount=0
+            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                nbtiTypes.chunked(4).forEach { typeRow ->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        typeRow.forEach { type ->
+                            FilterChip(
+                                modifier=Modifier.weight(1f),
+                                selected=selectedType==type,
+                                onClick={
+                                    if(selectedType!=type) {
+                                        selectedType=type
+                                        questionIndex=0
+                                        selectedAnswer=-1
+                                        showFeedback=false
+                                        rewardMessage=null
+                                        completedCount=0
+                                    }
+                                },
+                                label={Text(type,fontSize=10.sp)}
+                            )
                         }
-                    },label={Text(type,fontSize=10.sp)})
+                    }
                 }
             }
             Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC3E3B5A)),border=BorderStroke(1.dp,Color(0xFFE8C6D9)),shape=RoundedCornerShape(20.dp)) {
@@ -1410,6 +1421,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Text("이 장면에서 어떤 선택을 할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         } else {
                             Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
+                            if(selectedMode=="talk") {
+                                Text(
+                                    "상대 성향 단서 · ${character.voice} ${character.pace}",
+                                    color=Color(0xFFFFD995),fontSize=10.sp,lineHeight=15.sp
+                                )
+                            }
                         }
                         Text(when(selectedMode) {
                             "chat" -> "MESSAGE CHOICE  ·  다음 대화 전략"
