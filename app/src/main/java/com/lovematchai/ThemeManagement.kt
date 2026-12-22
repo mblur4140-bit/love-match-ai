@@ -139,6 +139,8 @@ internal fun ThemeManagementScreen(
                     onBusyChange(true)
                     try {
                         val saved = CloudAdminApi.updateWorldTheme(connection, selected.id)
+                        val active = CloudAdminApi.activeTheme(connection)
+                        WorldThemeState.update(saved, active.optJSONObject("design_tokens"), active.optJSONObject("assets"))
                         selectedId = saved; onThemeApplied(saved); loadThemes()
                         onMessage("선택한 테마를 모든 회원에게 적용했습니다.")
                     } catch (e: Exception) { onMessage(e.message ?: "테마 적용 실패") }
