@@ -678,7 +678,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 pendingFriendRequestCount = runCatching { RelationshipNetworkApi.pendingIncomingCount(connection) }.getOrDefault(0)
             }
             AppFeatureFlags.beginSession()
-            pointsShopEnabled = runCatching { PointsShopSettingsApi.enabled(connection) }.getOrDefault(true)
+            pointsShopEnabled = runCatching { PointsShopSettingsApi.enabled(connection) }.getOrDefault(false)
             selectedWorldTheme = runCatching {
                 CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
             }.getOrDefault("forest")
