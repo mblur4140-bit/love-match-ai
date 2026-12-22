@@ -5,8 +5,8 @@ import org.junit.Test
 
 class Theme2DesignIsolationTest {
     @Test fun themeTwoUsesTheExistingCelestialWorldThemeSlot() {
-        assertEquals("celestial", Theme2Design.ID)
-        WorldThemeState.update("celestial")
+        assertEquals("theme2", Theme2Design.ID)
+        WorldThemeState.update("theme2")
         assertTrue(Theme2Design.active)
         WorldThemeState.update("forest")
         assertFalse(Theme2Design.active)
