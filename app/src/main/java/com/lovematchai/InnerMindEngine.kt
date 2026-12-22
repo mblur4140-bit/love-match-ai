@@ -220,7 +220,8 @@ object InnerMindAnalysisEngine {
                     optionsFor(domain).contains(it.answer.trim())
             }
             val hasExample = substantive.any { answer ->
-                concreteMarkers.any { marker -> answer.answer.contains(marker, ignoreCase = true) }
+                optionsFor(domain).contains(answer.answer.trim()) ||
+                    concreteMarkers.any { marker -> answer.answer.contains(marker, ignoreCase = true) }
             }
             InnerMindDomainEvidence(
                 domain = domain,
