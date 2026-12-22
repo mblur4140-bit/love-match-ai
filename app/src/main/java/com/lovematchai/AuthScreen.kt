@@ -10,7 +10,12 @@ import androidx.core.content.ContextCompat
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -474,53 +479,57 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         }
     } else {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(22.dp),
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(listOf(Color(0xFFFFF5F5), Color(0xFFFFF0E8), Color(0xFFF2F7F2)))
+            ).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
+                shape = RoundedCornerShape(30.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBF8)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 26.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Text("✦   ♡   ✦", color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.headlineMedium)
-                    Text(appText("LOVE MATCH AI"),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp,
-                        style = MaterialTheme.typography.titleMedium)
+                    Box(
+                        Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(24.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFFFFDCE8), Color(0xFFFFEAD8), Color(0xFFE4F3E9))))
+                    ) {
+                        Box(Modifier.size(88.dp).align(Alignment.Center).clip(CircleShape)
+                            .background(Color(0x66FFFFFF)))
+                        Text("🌷", Modifier.align(Alignment.Center), fontSize = 58.sp)
+                        Text("✦", Modifier.align(Alignment.TopStart).padding(18.dp), color = Color(0xFFB56D91), fontSize = 24.sp)
+                        Text("♡", Modifier.align(Alignment.TopEnd).padding(20.dp), color = Color(0xFFC56E91), fontSize = 30.sp)
+                        Text("✧", Modifier.align(Alignment.BottomStart).padding(start = 34.dp, bottom = 16.dp), color = Color(0xFF8DAE9B), fontSize = 22.sp)
+                        Text("♡", Modifier.align(Alignment.BottomEnd).padding(end = 34.dp, bottom = 12.dp), color = Color(0xFFB56D91), fontSize = 22.sp)
+                    }
+                    Text("LOVE MATCH AI", color = Color(0xFF9B5878),
+                        fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp, fontSize = 13.sp)
                     Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold, color = Color(0xFF493746))
                     Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text(appText("마음을 잇는 작은 편지 ✉"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFF725F6B))
+                    Text(appText("마음을 잇는 작은 편지"),
+                        style = MaterialTheme.typography.labelMedium, color = Color(0xFFAD7890))
                 }
             }
-            Card(shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+            Card(shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF4EC))) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(appText("✦"), color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        style = MaterialTheme.typography.titleLarge)
+                    Text("♡", color = Color(0xFF6C9B7C), fontSize = 25.sp)
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            color = Color(0xFF385B45))
                         Text(appText("가입 부담 없이 게스트로 시작하거나, 이메일 계정을 만들어 이용할 수 있어요."),
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            style = MaterialTheme.typography.bodySmall)
+                            color = Color(0xFF587263), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -540,10 +549,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 },
                 enabled = !busy && countryAvailabilityLoaded && "KR" in availableSignupCountryCodes,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    containerColor = Color(0xFF9B6B85), contentColor = Color.White
                 )
             ) {
                 Text(if (busy) appText("시작하는 중…") else appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
