@@ -63,7 +63,10 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
     var message by rememberSaveable { mutableStateOf("") }
     val moods=listOf("설렘","행복","고마움","고민","서운함","배움")
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    Box(modifier.fillMaxSize().background(if (isTheme1) Theme1Palette.Canvas else Brush.verticalGradient(listOf(Color(0xFF283B45),Color(0xFF59405B),Color(0xFF263A42))))) {
+    Box(modifier.fillMaxSize().then(
+        if (isTheme1) Modifier.background(Theme1Palette.Canvas)
+        else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF283B45),Color(0xFF59405B),Color(0xFF263A42))))
+    )) {
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item {
                 Row(Modifier.fillMaxWidth()) {
