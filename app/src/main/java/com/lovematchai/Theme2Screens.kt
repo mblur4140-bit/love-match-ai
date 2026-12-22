@@ -69,7 +69,7 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 }
 
 @Composable
-internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Color(0xFF603B29)) {
     Box(modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(22.dp))) {
         Image(painterResource(R.drawable.theme2_nav_bar), null,
             modifier = Modifier.matchParentSize(), contentScale = ContentScale.FillBounds,
@@ -80,7 +80,7 @@ internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modif
                 contentColor = Color(0xFF603B29), disabledContainerColor = Color.Transparent,
                 disabledContentColor = Color(0xFF83735E)),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)) {
-            Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
+            Text(text, color = textColor, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
         }
     }
 }
@@ -187,7 +187,7 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
             style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.weight(1f))
-        Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f))
+        Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f), textColor = Color(0xFFFFE36B))
         Spacer(Modifier.height(14.dp))
     }
 }
