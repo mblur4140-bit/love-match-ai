@@ -267,7 +267,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         verticalArrangement = Arrangement.spacedBy(15.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
-        tiles.take(4).chunked(2).forEach { row ->
+        tiles.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp),
                 verticalAlignment = Alignment.Top) {
                 row.forEach { tile ->
@@ -276,10 +276,6 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                 }
             }
         }
-        Theme2BubbleTile(tiles[4].title, tiles[4].subtitle, tiles[4].artwork, tiles[4].color,
-            Modifier.fillMaxWidth(.78f), tiles[4].action)
-        Theme2BubbleTile(tiles[5].title, tiles[5].subtitle, tiles[5].artwork, tiles[5].color,
-            Modifier.fillMaxWidth(.78f), tiles[5].action)
     }
 }
 @Composable
