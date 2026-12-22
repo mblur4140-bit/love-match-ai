@@ -945,73 +945,31 @@ fun LoveMatchApp(initialTab: Int = 0) {
 
 @Composable
 private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
-    val themeId = WorldThemeState.selectedId
-    val remoteBackground = WorldThemeState.asset("home_background")
-    if (WorldThemeState.isEditorialShell && remoteBackground == null) {
-        Box(modifier.fillMaxSize().background(Theme1Palette.Canvas))
-        return
-    }
-    val motionStyle = WorldThemeState.motionStyle
-    val motionEnabled = motionStyle != "none"
-    val motionDuration = when (motionStyle) {
-        "minimal" -> 7600
-        "expressive" -> 3200
-        else -> 5200
-    }
-    val motion = rememberInfiniteTransition(label = "storybook_world")
+    val motion = rememberInfiniteTransition(label = "shared_storybook_world")
     val drift by motion.animateFloat(
-        initialValue = 0f, targetValue = if (motionEnabled) 1f else 0f,
-        animationSpec = if (motionEnabled) infiniteRepeatable(tween(motionDuration), RepeatMode.Reverse) else tween<Float>(durationMillis = 1),
-        label = "world_drift"
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(5200), RepeatMode.Reverse),
+        label = "shared_world_drift"
     )
     val shimmer by motion.animateFloat(
-        initialValue = if (motionStyle == "expressive") .15f else .25f,
-        targetValue = if (!motionEnabled) .25f else if (motionStyle == "minimal") .48f else if (motionStyle == "expressive") 1f else .85f,
-        animationSpec = if (motionEnabled) infiniteRepeatable(tween(if (motionStyle == "minimal") 2800 else 1800), RepeatMode.Reverse) else tween<Float>(durationMillis = 1),
-        label = "world_shimmer"
-    )
-    val atmosphere = listOf(
-        WorldThemeState.palette.primary.copy(alpha = .10f),
-        WorldThemeState.palette.secondary.copy(alpha = .08f)
+        initialValue = .25f,
+        targetValue = .85f,
+        animationSpec = infiniteRepeatable(tween(1800), RepeatMode.Reverse),
+        label = "shared_world_shimmer"
     )
     Box(modifier = modifier) {
-        if (remoteBackground != null) {
-            Image(
-                painter = rememberAsyncImagePainter(
-                    model = BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/theme-assets/" + remoteBackground
-                ),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            val localBackground = when (themeId) {
-                "pixel" -> R.drawable.world_pixel_valley
-                "starlight" -> R.drawable.world_starlight_valley
-                "celestial" -> R.drawable.world_celestial_valley
-                "moon" -> R.drawable.world_moon_valley
-                "garden" -> R.drawable.world_garden_valley
-                "atelier" -> R.drawable.world_atelier_valley
-                "afterglow" -> R.drawable.world_afterglow_valley
-                "forest" -> R.drawable.world_theme1_game_background
-                else -> null
-            }
-            if (localBackground != null) {
-                Image(
-                    painter = painterResource(id = localBackground),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Box(Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface))
-                ))
-            }
-        }
+        Image(
+            painter = painterResource(id = R.drawable.world_theme1_game_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(atmosphere)
+                Brush.verticalGradient(
+                    listOf(Color(0x18526D65), Color(0x225C7863), Color(0x38506A58))
+                )
             )
         )
         ComposeCanvas(Modifier.fillMaxSize()) {
@@ -1026,19 +984,8 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
             )
             fireflies.forEachIndexed { index, point ->
                 val alpha = shimmer * if (index % 2 == 0) .78f else .48f
-                drawCircle(WorldThemeState.palette.secondary.copy(alpha = alpha * .20f), 15.dp.toPx(), point)
-                drawCircle(WorldThemeState.palette.secondary.copy(alpha = alpha), 2.2.dp.toPx(), point)
-            }
-            if (themeId in listOf("pixel", "starlight", "celestial", "moon")) {
-                val stars = listOf(
-                    Offset(w * .10f, h * .12f), Offset(w * .28f, h * .20f),
-                    Offset(w * .47f, h * .09f), Offset(w * .72f, h * .16f),
-                    Offset(w * .91f, h * .11f)
-                )
-                stars.forEachIndexed { index, point ->
-                    val radius = (1.4f + (index % 3) * .8f) * shimmer
-                    drawCircle(Color(0xFFFFF4D1).copy(alpha = .72f), radius, point)
-                }
+                drawCircle(Color(0xFFB9D9A5).copy(alpha = alpha * .20f), 15.dp.toPx(), point)
+                drawCircle(Color(0xFFFFF0B8).copy(alpha = alpha), 2.2.dp.toPx(), point)
             }
         }
     }
