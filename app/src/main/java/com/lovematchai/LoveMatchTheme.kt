@@ -86,7 +86,7 @@ internal object WorldThemeState {
         val themeId = packageDefinition.id
         val tokens = theme.optJSONObject("design_tokens") ?: JSONObject()
         val remotePalette = tokens.optJSONObject("palette") ?: JSONObject()
-        val base = theme1Definition.palette
+        val base = if (themeId == Theme2Design.ID) Theme2Design.palette else theme1Definition.palette
         fun color(key: String, fallback: Color): Color = runCatching {
             val hex = remotePalette.optString(key).removePrefix("#")
             require(hex.length == 6 || hex.length == 8)
@@ -108,7 +108,7 @@ internal object WorldThemeState {
             "monospace" -> FontFamily.Monospace
             else -> FontFamily.SansSerif
         }
-        val baseTokens = theme1Definition.designTokens
+        val baseTokens = if (themeId == Theme2Design.ID) Theme2Design.tokens else theme1Definition.designTokens
         val remoteDesignTokens = SharedDesignTokens(
             typography = SharedTypography(
                 family = fontFamily,
@@ -160,7 +160,7 @@ internal object WorldThemeState {
     }
 
     fun definitionFor(themeId: String): ThemeVisualDefinition =
-        if (themeId == selectedId) activeDefinition.value else theme1Definition
+        if (themeId == selectedId) activeDefinition.value else if (themeId == Theme2Design.ID) ThemeVisualDefinition(Theme2Design.palette, Theme2Design.tokens, "soft", "focused", true) else theme1Definition
 }
 
 internal data class WorldPalette(

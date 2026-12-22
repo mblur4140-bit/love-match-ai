@@ -1,0 +1,5 @@
+-- Register the illustrated Theme 2 without changing the globally active theme.
+-- Deliberately do not overwrite administrator edits if the id already exists.
+insert into private.theme_catalog(id,display_name,description,design_tokens,lifecycle_status,is_builtin,is_fallback)
+values ('theme2','LOVE MATCH · 별빛 정원','동화풍 일러스트 중심의 앱형 독립 디자인. RPG 월드맵이나 캐릭터 이동 없음.','{"palette":{"primary":"#6754B5","primaryDark":"#322D70","primarySoft":"#E8DFFF","secondary":"#E8B855","secondaryInk":"#62411C","background":"#FFF5E9","surface":"#FFFBF3","surfaceSoft":"#F5E7F5","ink":"#30284F","muted":"#635A76","outline":"#E5C593"},"presentation":{"style":"editorial","shape":"soft","navigation":"focused"},"structure":{"header":"inline","navigation":"horizontal","backdrop_effect":"none","header_title":"LOVE MATCH"},"typography":{"family":"sans","display":34,"headline":26,"title":19,"body":15,"supporting":13,"label":11},"spacing":{"unit":4,"screen":16,"section":18,"card":16},"corners":{"control":20,"card":24,"feature":28,"hero":32}}'::jsonb,'published',false,false)
+on conflict(id) do nothing;

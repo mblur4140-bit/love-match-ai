@@ -99,5 +99,10 @@ internal fun themeScreenKey(tab: Int): String = when (tab) {
     17 -> "journal"
     18 -> "training"
     19 -> "romance_story"
+    Theme2Routes.SELF -> "self_discovery"
+    Theme2Routes.POINTS -> "points"
+    Theme2Routes.INNER -> "inner_mind"
+    Theme2Routes.PAIR -> "pair_landing"
+    Theme2Routes.MORE -> "feature_directory"
     else -> "profile"
 }
