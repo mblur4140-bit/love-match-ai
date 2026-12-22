@@ -209,53 +209,77 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
 private data class DiscoveryTile(val title: String, val subtitle: String, val artwork: Int, val color: Color, val action: () -> Unit)
 
 @Composable
+private fun Theme2BubbleTile(title: String, subtitle: String, artwork: Int, accent: Color,
+    modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.clickable(role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.size(142.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(
+                Brush.radialGradient(listOf(Color(0xFFFFF9FF), accent.copy(alpha = .72f), Color(0xFF4B3B8C)),
+                    radius = 260f), CircleShape)
+                .border(3.dp, Color(0xFFFFD66F), CircleShape).padding(5.dp)) {
+                Image(painter = painterResource(artwork), contentDescription = title,
+                    modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        .border(1.dp, Color(0xCCFFFFFF), CircleShape),
+                    contentScale = ContentScale.Crop)
+            }
+            Text("✦", Modifier.align(Alignment.TopEnd).padding(4.dp),
+                color = Color(0xFFFFE17A), fontSize = 25.sp,
+                style = TextStyle(shadow = Shadow(Color(0xFFFFC85A), Offset.Zero, 9f)))
+            Text("✧", Modifier.align(Alignment.BottomStart).padding(7.dp),
+                color = Color.White, fontSize = 20.sp)
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp)
+            .clip(RoundedCornerShape(50.dp))
+            .background(Brush.horizontalGradient(listOf(accent, Color(0xFF39266E), accent)))
+            .border(1.6.dp, Color(0xFFFFD66F), RoundedCornerShape(50.dp))
+            .padding(horizontal = 7.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center) {
+            Text("★", color = Color(0xFFFFE18A), fontSize = 14.sp)
+            Spacer(Modifier.width(5.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center, maxLines = 1)
+                Text(subtitle, color = Color(0xFFFFEAC0), fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, maxLines = 1)
+            }
+            Spacer(Modifier.width(5.dp))
+            Text("✦", color = Color(0xFFFFE18A), fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
 internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipContext) -> Unit, onInner: () -> Unit) {
     val tiles = listOf(
-        DiscoveryTile("나의 본질", "CORE DNA", R.drawable.theme2_core, Color(0xFF7554B1), onCore),
-        DiscoveryTile("사랑 속의 나", "LOVE DNA", R.drawable.theme2_love, Color(0xFFB94D91)) { onRelation(RelationshipContext.ROMANTIC) },
-        DiscoveryTile("우정 속의 나", "FRIEND DNA", R.drawable.theme2_friend, Color(0xFF2479A4)) { onRelation(RelationshipContext.FRIENDSHIP) },
-        DiscoveryTile("일하는 나", "WORK DNA", R.drawable.theme2_work, Color(0xFF4B68B3)) { onRelation(RelationshipContext.WORKPLACE) },
-        DiscoveryTile("가족 속의 나", "FAMILY NBTI", R.drawable.theme2_family, Color(0xFFA67530)) { onRelation(RelationshipContext.FAMILY) },
-        DiscoveryTile("마음 깊은 곳", "심층분석", R.drawable.theme2_inner, Color(0xFF8660AC), onInner)
+        DiscoveryTile("나의 본질", "CORE DNA · 진짜 나를 찾아서", R.drawable.theme2_core, Color(0xFF7652B7), onCore),
+        DiscoveryTile("사랑 속의 나", "LOVE NBTI · 사랑이 만드는 나", R.drawable.theme2_love, Color(0xFFB8478D)) { onRelation(RelationshipContext.ROMANTIC) },
+        DiscoveryTile("우정 속의 나", "FRIEND NBTI · 친구와 함께하는 나", R.drawable.theme2_friend, Color(0xFF168E9C)) { onRelation(RelationshipContext.FRIENDSHIP) },
+        DiscoveryTile("일하는 나", "WORK NBTI · 일 속의 나", R.drawable.theme2_work, Color(0xFF315FB2)) { onRelation(RelationshipContext.WORKPLACE) },
+        DiscoveryTile("가족 속의 나", "FAMILY NBTI · 가족이 만드는 나", R.drawable.theme2_family, Color(0xFFB97825)) { onRelation(RelationshipContext.FAMILY) },
+        DiscoveryTile("마음 깊은 곳", "심층 분석 · 내면의 별빛", R.drawable.theme2_inner, Color(0xFF7753A8), onInner)
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-        .padding(horizontal = 13.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(13.dp),
+        .padding(horizontal = 10.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
-        tiles.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+        tiles.take(4).chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp),
                 verticalAlignment = Alignment.Top) {
                 row.forEach { tile ->
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(26.dp))
-                            .background(Brush.verticalGradient(listOf(
-                                Color(0xFF172E70), Color(0xFF244D9A), Color(0xFF392F78)
-                            )))
-                            .border(1.8.dp, Theme2Design.gold, RoundedCornerShape(26.dp))
-                            .clickable(role = Role.Button, onClick = tile.action)
-                            .padding(horizontal = 7.dp, vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            Modifier.size(126.dp).clip(CircleShape)
-                                .background(Color(0xFF30245E), CircleShape)
-                                .border(2.dp, Theme2Design.gold, CircleShape)
-                                .padding(3.dp)
-                        ) {
-                            Image(painter = painterResource(tile.artwork), contentDescription = tile.title,
-                                modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
-                        }
-                        Text(tile.title, color = Color(0xFFFFE6A6), fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1)
-                        Text(tile.subtitle, color = Color(0xFFFFF5DE), fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
-                    }
+                    Theme2BubbleTile(tile.title, tile.subtitle, tile.artwork, tile.color,
+                        Modifier.weight(1f), tile.action)
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        Theme2BubbleTile(tiles[4].title, tiles[4].subtitle, tiles[4].artwork, tiles[4].color,
+            Modifier.fillMaxWidth(.78f), tiles[4].action)
+        Theme2BubbleTile(tiles[5].title, tiles[5].subtitle, tiles[5].artwork, tiles[5].color,
+            Modifier.fillMaxWidth(.78f), tiles[5].action)
     }
 }
 @Composable
@@ -277,55 +301,27 @@ private data class Theme2FeatureTile(val title: String, val description: String,
 
 @Composable
 private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>) {
+    val accents = listOf(Color(0xFF7652B7), Color(0xFFB8478D), Color(0xFF168E9C), Color(0xFF315FB2))
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 13.dp),
+            .padding(horizontal = 12.dp, vertical = 13.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
         Theme2Title("", subtitle)
-        entries.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp),
+        entries.chunked(2).forEachIndexed { rowIndex, row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp),
                 verticalAlignment = Alignment.Top) {
-                row.forEach { entry ->
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
-                            .background(Brush.verticalGradient(
-                                listOf(Color(0xFF142D70), Color(0xFF24529B), Color(0xFF3D367E))
-                            ))
-                            .border(1.dp, Theme2Design.gold, RoundedCornerShape(25.dp))
-                            .clickable(role = Role.Button, onClick = entry.action)
-                            .padding(7.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(Modifier.fillMaxWidth().height(146.dp).clip(RoundedCornerShape(19.dp))) {
-                            Image(painter = painterResource(entry.art), contentDescription = entry.title,
-                                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-                                listOf(Color.Transparent, Color(0xCC101B4A))
-                            )))
-                            Text("✧  LOVE MATCH", Modifier.align(Alignment.TopStart).padding(9.dp),
-                                color = Color(0xFFFFE9BB), fontSize = 8.sp, fontWeight = FontWeight.Black)
-                            Text(entry.title, Modifier.align(Alignment.BottomStart).padding(10.dp),
-                                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold,
-                                maxLines = 2, lineHeight = 17.sp)
-                        }
-                        Text(entry.description, Modifier.fillMaxWidth().padding(horizontal = 5.dp),
-                            color = Color(0xFFECE6FF), fontSize = 10.sp,
-                            textAlign = TextAlign.Start, lineHeight = 14.sp, maxLines = 2)
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 2.dp),
-                            horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                            Text("이야기 속으로  ›", color = Color(0xFFFFE3A0),
-                                fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                row.forEachIndexed { index, entry ->
+                    Theme2BubbleTile(entry.title, entry.description, entry.art,
+                        accents[(rowIndex * 2 + index) % accents.size],
+                        Modifier.weight(1f), entry.action)
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
 }
-
 @Composable
 internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?,
     onGuess: () -> Unit, onRelation: () -> Unit) {
