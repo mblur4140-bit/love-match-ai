@@ -1891,7 +1891,7 @@ private fun HomeScreen(
 
 @Composable
 private fun LoveTrainingTowerScreen(accessToken:String, modifier:Modifier=Modifier, onBack:()->Unit, coreReport:LoveDnaReport?=null) {
-    LoveTrainingTowerExperienceScreen(accessToken, modifier, onBack, coreReport)
+    LoveTrainingTowerExperienceScreen(accessToken, modifier, onBack, coreReport = coreReport)
 }
 
 @Composable
