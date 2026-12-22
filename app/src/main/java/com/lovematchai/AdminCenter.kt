@@ -387,7 +387,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 Theme2Panel {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Theme2Art(R.drawable.theme2_scene_growth, Modifier.size(92.dp))
+                        Theme2Art(R.drawable.theme2_scene_growth, Modifier.size(124.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Theme2Title("CONTROL CENTER", "운영 대시보드")
                             Text("회원의 안전과 서비스의 성장을 한눈에 관리하세요.",
