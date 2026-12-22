@@ -34,13 +34,17 @@ internal object WorldThemeState {
         ThemeDefinition.fromServer("forest", 1L, null, null, knownWorldPalette("forest"))
     )
     val selectedId: String get() = current.id
+    /** Stable per-theme renderer namespace; visual token edits cannot mutate this identity. */
+    val layoutId: String get() = current.layoutId
     val palette: WorldPalette get() = current.palette
     val shapeStyle: String get() = current.shape
     val visualStyle: String get() = current.style
     val motionStyle: String get() = current.motion
     val navigationStyle: String get() = current.navigation
     val shellStyle: String get() = current.shell
-    val isEditorialShell: Boolean get() = current.shell == "editorial"
+    // Keep the legacy Theme 1 shell bound to Theme 1 only. The server-controlled
+    // presentation.shell token remains descriptive and cannot re-route other themes.
+    val isEditorialShell: Boolean get() = current.layoutId == "theme1"
     val definition: ThemeDefinition get() = current
 
     fun update(
