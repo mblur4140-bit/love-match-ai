@@ -43,8 +43,14 @@ class ThemeLayoutIsolationTest {
 
         assertEquals(expected, ThemeLayoutRegistry.registeredLayoutIds)
         expected.forEach { id ->
-            assertEquals(id, ThemeLayoutRegistry.resolve(id).layoutId)
+            val renderer = ThemeLayoutRegistry.resolve(id)
+            assertEquals(id, renderer.layoutId)
+            assertEquals(id == "theme1", renderer.isTheme1)
         }
+        assertEquals(
+            expected.size,
+            expected.map { ThemeLayoutRegistry.resolve(it).layoutId }.toSet().size
+        )
     }
 
     @Test
