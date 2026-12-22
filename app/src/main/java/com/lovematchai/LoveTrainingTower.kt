@@ -732,7 +732,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         "growth" -> R.drawable.theme2_scene_growth
                         else -> R.drawable.theme2_scene_talk
                     }
-                    Theme2SceneArt(trainingArt, Modifier.fillMaxWidth().height(188.dp), "${mode.title} 훈련 장면")
+                    Theme2SceneArt(trainingArt, Modifier.fillMaxWidth().height(226.dp), "${mode.title} 별빛 왕국 훈련 장면")
                     Text(mode.title,color=Color(0xFF263D70),fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
                     Text(mode.subtitle,color=Color(0xFF5E5B75),fontSize=12.sp,lineHeight=18.sp)
                     Text("TRAINING MODE · 연습용 시뮬레이션",color=Color(0xFF315FB2),fontSize=9.sp,fontWeight=FontWeight.Black)
@@ -740,7 +740,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=Color(0xFF635A76),fontSize=11.sp,lineHeight=16.sp)
             }
             Theme2Panel {
-                Text("나의 훈련 성장",color=Color(0xFF30284F),fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                Text("✦  나의 훈련 성장  ✦",color=Theme2Design.palette.primary,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     listOf(
                         Triple("$totalCharacterXp","누적 XP","✦"),
@@ -763,7 +763,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             Theme2Panel {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    Text("훈련 단계 선택",color=Color(0xFF30284F),fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("✦  모험할 훈련 단계 선택  ✦",color=Theme2Design.palette.primary,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                     Spacer(Modifier.weight(1f))
                     Text("SELECT STAGE",color=Color(0xFF7953AF),fontSize=9.sp,fontWeight=FontWeight.Black)
                 }
@@ -782,7 +782,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 "growth" -> R.drawable.theme2_scene_growth
                                 else -> R.drawable.theme2_scene_talk
                             }
-                            Theme2SceneArt(stageArtwork, Modifier.size(width = 84.dp, height = 70.dp), "${item.title} 장면")
+                            Theme2SceneArt(stageArtwork, Modifier.size(width = 104.dp, height = 82.dp), "${item.title} 동화 장면")
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("STAGE 0${index+1} · ${item.title}",color=Color(0xFF30284F),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                                 Text(item.subtitle,color=Color(0xFF635A76),fontSize=10.sp,lineHeight=14.sp)
