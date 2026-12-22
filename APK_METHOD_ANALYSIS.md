@@ -14,3 +14,7 @@ Method names and signatures are static bytecode metadata. They do not independen
 
 ## Recovery boundary
 This analysis does not restore Kotlin source or the original Gradle project. No app source was modified and no APK was built. The confirmed APK remains the sole immutable product reference.
+
+
+## Manifest cross-check
+The compiled APK manifest identifies versionCode 1 and versionName 1.0.0 (package com.lovematchai; minSdk 24; targetSdk 36). The currently inspected branch Gradle config declares versionCode 2 and versionName 1.1.0. Treat the branch as a non-identical working source until full source recovery is completed.
