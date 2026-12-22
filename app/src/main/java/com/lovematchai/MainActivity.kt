@@ -2489,6 +2489,59 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         }
     }
 
+    if (Theme2Design.active) {
+        var editingAnswers by rememberSaveable { mutableStateOf(false) }
+        val answeredCount = questions.count { answers[it.id] != null }
+        val index = currentQuestionIndex.coerceIn(0, (questions.size - 1).coerceAtLeast(0))
+        val question = questions.getOrNull(index)
+        val selected = question?.let { answers[it.id] } ?: 0
+        val phase = Theme2CorePhase.resolve(progressRestored, started, showReport, questions.size, answeredCount, editingAnswers)
+        Theme2InterceptBack(editingAnswers && phase == Theme2CorePhase.QUESTION) { editingAnswers = false }
+        Theme2CoreExperience(
+            modifier = modifier, phase = phase, completedDepth = completedDepth, selectedDepth = depth,
+            preparing = preparingQuestions, error = questionLoadError,
+            question = question?.let { Theme2QuestionUi(index + 1, questions.size, answeredCount, it.prompt, it.context, it.leftChoice, it.rightChoice, selected) },
+            report = report,
+            onDepth = { depth = it; currentQuestionIndex = 0 },
+            onStart = { target, scenario -> editingAnswers = false; startAssessment(target, scenario) },
+            onAnswer = { value -> question?.let { answers[it.id] = value } },
+            onPrevious = { currentQuestionIndex = (index - 1).coerceAtLeast(0) },
+            onNext = {
+                if (selected > 0) {
+                    if (index < questions.lastIndex) currentQuestionIndex = index + 1
+                    else if (editingAnswers) editingAnswers = false
+                    else questions.indexOfFirst { answers[it.id] == null }.takeIf { it >= 0 }?.let { currentQuestionIndex = it }
+                }
+            },
+            nextAllowed = selected > 0 && (index < questions.lastIndex || editingAnswers || answeredCount < questions.size),
+            nextLabel = if (editingAnswers && index == questions.lastIndex) "검토 완료" else if (index == questions.lastIndex) "미응답 확인" else "다음 문항",
+            onReview = { editingAnswers = true; currentQuestionIndex = questions.lastIndex.coerceAtLeast(0) },
+            onFinish = {
+                if (questions.isNotEmpty() && answeredCount == questions.size) {
+                    completedDepth = maxOf(completedDepth, depth)
+                    started = false; showReport = true; editingAnswers = false
+                    shareScope.launch { runCatching { CloudProfileApi.updateMyCoreAssessmentLevel(connection, depth + 1) } }
+                }
+            },
+            onRetake = { answers.clear(); selectedQuestionIds = emptyList(); currentQuestionIndex = 0; started = false; showReport = false; scenarioMode = false; depth = 0; editingAnswers = false },
+            onShare = {
+                shareScope.launch {
+                    shareBusy = true; shareStatus = "초대 링크를 준비하고 있어요."
+                    try {
+                        val code = CloudProfileApi.getMyReferralCode(connection)
+                        shareLoveDnaResult(context, report, code)
+                        shareStatus = "공유할 앱을 선택해 주세요."
+                    } catch (error: Exception) {
+                        shareStatus = error.message ?: "공유 링크를 준비하지 못했어요. 다시 시도해 주세요."
+                    } finally { shareBusy = false }
+                }
+            },
+            shareBusy = shareBusy, shareStatus = shareStatus,
+            professionalContent = { ProfessionalReportOverviewCard(ProfessionalReportPublisher.publishCore(report), connection) }
+        )
+        return
+    }
+
     Box(modifier.fillMaxSize()) {
         FantasyStorybookBackdrop(Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Color(0xCCFFF9F4)))
