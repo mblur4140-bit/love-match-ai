@@ -120,7 +120,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Text("${progress.completedQuestIds.size}/${allQuests.size} 완료",color=questMuted,fontSize=11.sp)
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=questPanel),border=BorderStroke(1.dp,themePalette.secondary),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY ADVENTURE" else "RELATIONSHIP ADVENTURE",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=questMuted,fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 스토리 호감도 성장 보너스 XP · 반복 보상 없음",color=questAccent,fontSize=11.sp)}}
+            Card(colors=CardDefaults.cardColors(containerColor=questPanel),border=BorderStroke(1.dp,themePalette.secondary),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY ADVENTURE" else "RELATIONSHIP ADVENTURE",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=questInk,fontSize=23.sp,fontWeight=FontWeight.ExtraBold);Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=questMuted,fontSize=12.sp);Text("최초 완료 60 XP · 성찰적인 선택 +20 XP · 스토리 호감도 성장 보너스 XP · 반복 보상 없음",color=questAccent,fontSize=11.sp)}}
             if(progress.hp==0) Text("생명력이 모두 소진됐어요. 30분마다 HP가 자동 회복되니 잠시 기다려 주세요.",color=themePalette.error,fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
         item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1;followUpAnswer=-1;selectedEpisode=if(id=="romantic") 0 else -1},label={Text(label,fontSize=11.sp)})}}}
@@ -144,17 +144,17 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         Text("♥",color=themePalette.primary,fontSize=18.sp)
                         Surface(shape=RoundedCornerShape(50),color=themePalette.secondary,border=BorderStroke(1.dp,questAccent),modifier=Modifier.size(54.dp)) { Box(contentAlignment=Alignment.Center){Text("👩‍🚀",fontSize=29.sp)} }
                         Column(Modifier.weight(1f)) {
-                            Text("우리의 관계 여정",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                            Text("우리의 관계 여정",color=questInk,fontWeight=FontWeight.Bold,fontSize=12.sp)
                             Text("서로를 알아가며 함께 성장해요",color=questMuted,fontSize=11.sp)
                         }
                     }
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Text("마음의 온도",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Bold)
                         Spacer(Modifier.width(8.dp))
-                        LinearProgressIndicator(progress={progress.romanceAffinity.coerceIn(0,100)/100f},modifier=Modifier.weight(1f).height(6.dp),color=Color(0xFFFF91AD),trackColor=themePalette.outline)
-                        Text(" ${progress.romanceAffinity}/100",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        LinearProgressIndicator(progress={progress.romanceAffinity.coerceIn(0,100)/100f},modifier=Modifier.weight(1f).height(6.dp),color=themePalette.primary,trackColor=themePalette.outline)
+                        Text(" ${progress.romanceAffinity}/100",color=questInk,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
-                    Text("오늘의 데이트 장소를 골라보세요",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                    Text("오늘의 데이트 장소를 골라보세요",color=questInk,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                         listOf("별빛 카페","장미 정원","바닷가 산책","작은 서점").forEach { place ->
                             FilterChip(selected=selectedDatePlace==place,onClick={selectedDatePlace=place},label={Text(place,fontSize=11.sp)})
@@ -187,7 +187,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                                 Text(if(!unlocked)"🔒" else if(doneCount==2)"🏆" else "🌸",fontSize=17.sp)
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(episode.first,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text(episode.first,color=questInk,fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
                                     Text(episode.second,color=questMuted,fontSize=11.sp)
                                 }
                                 Text(if(!unlocked)"잠김" else "$doneCount/2",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Bold)
@@ -222,9 +222,9 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             }
         }
         if(q!=null)item {
-            Card(colors=CardDefaults.cardColors(containerColor=questPanel),border=BorderStroke(1.dp,questAccent),shape=RoundedCornerShape(20.dp)){Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${q.label} · ${q.title}",color=questAccent,fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Text("CHAPTER ${q.chapterOrder} · ${q.chapter}   ${"★".repeat(q.difficulty)}",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(q.scene,color=Color.White,fontSize=14.sp)
+            Card(colors=CardDefaults.cardColors(containerColor=questPanel),border=BorderStroke(1.dp,questAccent),shape=RoundedCornerShape(20.dp)){Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${q.label} · ${q.title}",color=questAccent,fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Text("CHAPTER ${q.chapterOrder} · ${q.chapter}   ${"★".repeat(q.difficulty)}",color=questAccent,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(q.scene,color=questInk,fontSize=14.sp)
                 val alreadyDone=q.id in progress.completedQuestIds
-                q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone){answer=i;followUpAnswer=-1}},color=if(answer==i)themePalette.primaryDarkelse themePalette.surfaceSoft,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,themePalette.outline)){Text(opt,Modifier.padding(12.dp),color=Color.White,fontSize=12.sp)}}
+                q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone){answer=i;followUpAnswer=-1}},color=if(answer==i)themePalette.primaryDarkelse themePalette.surfaceSoft,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,themePalette.outline)){Text(opt,Modifier.padding(12.dp),color=questInk,fontSize=12.sp)}}
                 if(alreadyDone){Divider();Text("이미 완료한 이야기예요 · ${q.attributeLabel} 기록 반영 완료",color=themePalette.success,fontWeight=FontWeight.Bold,fontSize=11.sp);if(answer>=0){q.choiceReflections.getOrNull(answer)?.let{Text("선택 해설",color=questAccent,fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=questInk,fontSize=12.sp)};q.practicalSteps.getOrNull(answer)?.let{Text("생활 속 실천",color=questAccent,fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=questInk,fontSize=12.sp)}};Text(q.wisdom,color=questInk,fontSize=12.sp)}
                 else if(answer>=0){Divider();Text(if(answer==q.unsureOption)"모르는 상황은 성향 점수에서 제외돼요." else "첫 선택에 따라 다음 장면이 달라집니다.",color=questAccent,fontWeight=FontWeight.Bold,fontSize=11.sp)
                     val branchTitle = when(answer) {
@@ -247,11 +247,11 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     }
                     Text("✦ NEXT SCENE · $branchTitle",color=questAccent,fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
                     Text(branchScene,color=questInk,fontSize=12.sp,lineHeight=19.sp)
-                    Text("다음 장면에서 어떻게 이어갈까요?",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                    Text("다음 장면에서 어떻게 이어갈까요?",color=questInk,fontSize=12.sp,fontWeight=FontWeight.Bold)
                     val followUps = listOf("상대의 이야기를 먼저 듣는다","내 마음과 바라는 점을 차분히 전한다","잠시 생각할 시간을 갖고 다시 이야기한다")
                     followUps.forEachIndexed { index, label ->
                         Surface(Modifier.fillMaxWidth().clickable { followUpAnswer=index },color=if(followUpAnswer==index)themePalette.primaryDarkelse themePalette.surfaceSoft,shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,if(followUpAnswer==index)questAccentelse themePalette.outline)) {
-                            Text(label,Modifier.padding(11.dp),color=Color.White,fontSize=11.sp)
+                            Text(label,Modifier.padding(11.dp),color=questInk,fontSize=11.sp)
                         }
                     }
                     if(followUpAnswer>=0) Text(
@@ -293,7 +293,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             }}
         } else items(allQuests.filter{quest -> (realm=="all"||quest.realm==realm) && (initialRealm!="romantic" || realm!="romantic" || selectedEpisode<0 || quest.id in romanceEpisodes[selectedEpisode].third)}){quest->
             val done=quest.id in progress.completedQuestIds
-            Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=progress.selectedAnswers[quest.id] ?: -1},color=questPanel,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)themePalette.successelse themePalette.secondary)){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("${quest.label} · ${quest.title}",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("${quest.chapter} · 난이도 ${quest.difficulty}/3 · ${quest.attributeLabel}",color=Color(0xFFD4E2D7),fontSize=11.sp);Text("${if (done) "완료" else "새 이야기"} · CHAPTER ${quest.chapterOrder}",color=questAccent,fontSize=11.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=questAccent,fontSize=11.sp)}}
+            Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=progress.selectedAnswers[quest.id] ?: -1},color=questPanel,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)themePalette.success else themePalette.secondary)){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("${quest.label} · ${quest.title}",color=questInk,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("${quest.chapter} · 난이도 ${quest.difficulty}/3 · ${quest.attributeLabel}",color=questMuted,fontSize=11.sp);Text("${if (done) "완료" else "새 이야기"} · CHAPTER ${quest.chapterOrder}",color=questAccent,fontSize=11.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=questAccent,fontSize=11.sp)}}
         }
         item{
             Card(
