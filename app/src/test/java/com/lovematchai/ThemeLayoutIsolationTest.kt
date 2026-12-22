@@ -108,6 +108,11 @@ class ThemeVisualRegistryIsolationTest {
 class ThemeLayoutRegistryIsolationTest {
     @Test
     fun themeOneOwnsAllThreeAppShellRendererSlots() {
+        // Touching the app theme initializes and registers the retained shell.
+        assertEquals("theme1", WorldThemeState.selectedId)
+        assertEquals("theme1", WorldThemeState.layoutId)
+        assertEquals(true, ThemeLayoutCatalog.contains("theme1"))
+
         val definition = theme1LayoutDefinition()
         assertNotNull(definition.topBar)
         assertNotNull(definition.bottomNavigation)
