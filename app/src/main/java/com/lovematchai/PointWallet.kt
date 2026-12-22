@@ -3,6 +3,9 @@ package com.lovematchai
 import android.content.Context
 import android.content.ContextWrapper
 import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -25,6 +28,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.UUID
 
 private const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
 
@@ -352,7 +356,39 @@ fun PointWalletCard(connection: SupabaseConnection) {
 }
 
 
+private data class PointShopProduct(val key:String,val title:String,val description:String,val icon:String,val price:Int,val owned:Boolean)
+
 internal object PointsShopSettingsApi {
+    private suspend fun rpc(connection: SupabaseConnection, name:String, body:JSONObject=JSONObject()):String = withContext(Dispatchers.IO) {
+        val http=(URL(connection.baseUrl.trimEnd('/')+"/rest/v1/rpc/"+name).openConnection() as HttpURLConnection).apply {
+            requestMethod="POST"; connectTimeout=15000; readTimeout=15000
+            setRequestProperty("apikey",connection.anonKey)
+            setRequestProperty("Authorization","Bearer ${connection.accessToken}")
+            setRequestProperty("Content-Type","application/json"); doOutput=true
+        }
+        try {
+            http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val code=http.responseCode
+            val response=(if(code in 200..299) http.inputStream else http.errorStream)?.bufferedReader()?.use{it.readText()}.orEmpty()
+            if(code !in 200..299) throw IllegalStateException(when {
+                response.contains("insufficient_points")->"포인트가 부족합니다."
+                response.contains("shop_product_already_owned")->"이미 보유한 상품입니다."
+                response.contains("shop_product_unavailable")->"판매가 종료된 상품입니다."
+                else -> "상점 요청 오류 ($code): "+response.take(140)
+            })
+            response
+        } finally { http.disconnect() }
+    }
+    suspend fun catalog(connection:SupabaseConnection):List<PointShopProduct> {
+        val rows=JSONArray(rpc(connection,"get_point_shop_catalog"))
+        return (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i)?.let { PointShopProduct(
+            it.optString("product_key"),it.optString("title"),it.optString("description"),
+            it.optString("icon","✦"),it.optInt("price_points"),it.optBoolean("owned")
+        ) } }
+    }
+    suspend fun buy(connection:SupabaseConnection,key:String):JSONObject =
+        JSONObject(rpc(connection,"buy_point_shop_product",JSONObject()
+            .put("p_product_key",key).put("p_idempotency_key",UUID.randomUUID().toString())))
     suspend fun enabled(connection: SupabaseConnection): Boolean = withContext(Dispatchers.IO) {
         val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/get_points_shop_enabled").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
@@ -397,5 +433,92 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
             }
         }
         PointWalletCard(connection)
+    }
+}@Composable
+internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit = {}) {
+    val scope=rememberCoroutineScope()
+    var products by remember { mutableStateOf<List<PointShopProduct>>(emptyList()) }
+    var wallet by remember { mutableStateOf<PointWallet?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var buying by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf("상점 상품을 불러오는 중입니다.") }
+    suspend fun refresh() {
+        products=PointsShopSettingsApi.catalog(connection)
+        wallet=PointWalletApi.load(connection)
+    }
+    LaunchedEffect(connection.accessToken) {
+        loading=true
+        try { refresh(); message="포인트로 꾸밀 수 있는 아이템입니다." }
+        catch(e:Exception) { message=e.message ?: "상점 정보를 불러오지 못했습니다." }
+        finally { loading=false }
+    }
+    Column(
+        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF171B39),Color(0xFF30244E),Color(0xFF171B39))))
+            .verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement=Arrangement.spacedBy(14.dp)
+    ) {
+        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+            TextButton(onClick=onBack) { Text("‹ 돌아가기",color=Color(0xFFFFD889)) }
+            Spacer(Modifier.weight(1f))
+            Text("◈ LOVE POINT SHOP",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
+        }
+        Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF33264F)),
+            border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFFFD889))) {
+            Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("마음을 모아 특별한 순간을 열어보세요",color=Color(0xFFFFE7B5),fontWeight=FontWeight.Bold,fontSize=18.sp)
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("내 포인트",color=Color(0xFFE7DDF3))
+                    Spacer(Modifier.weight(1f))
+                    Text("${wallet?.balance ?: 0} P",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold,fontSize=23.sp)
+                }
+                Text("포인트로 프로필과 대화 공간을 꾸밀 수 있어요.",color=Color(0xFFE7DDF3),fontSize=13.sp)
+            }
+        }
+        Text("추천 아이템",color=Color(0xFFFFE7B5),fontWeight=FontWeight.ExtraBold,fontSize=18.sp)
+        if(loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        products.forEach { product ->
+            Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF382B55)),
+                border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFB89B70))) {
+                Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Surface(shape=RoundedCornerShape(15.dp),color=Color(0xFF51416C),modifier=Modifier.size(54.dp)) {
+                        Box(contentAlignment=androidx.compose.ui.Alignment.Center) { Text(product.icon,fontSize=27.sp) }
+                    }
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(product.title,color=Color(0xFFFFE7B5),fontWeight=FontWeight.Bold)
+                        Text(product.description,color=Color(0xFFE7DDF3),fontSize=12.sp)
+                        Text("${product.price} P",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold)
+                    }
+                    if(product.owned) {
+                        Text("보유 중",color=Color(0xFFBCE6C5),fontWeight=FontWeight.Bold,fontSize=12.sp)
+                    } else {
+                        Button(onClick={
+                            scope.launch {
+                                buying=product.key
+                                try {
+                                    PointsShopSettingsApi.buy(connection,product.key)
+                                    refresh()
+                                    message="${product.title} 아이템을 구매했어요. 내 보관함에 추가되었습니다."
+                                } catch(e:Exception) { message=e.message ?: "구매에 실패했습니다." }
+                                finally { buying=null }
+                            }
+                        },enabled=buying==null && !loading,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFD8B36C)),
+                            contentPadding=PaddingValues(horizontal=12.dp,vertical=8.dp)) {
+                            Text(if(buying==product.key) "구매 중" else "구매",color=Color(0xFF302344),fontWeight=FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+        if(!loading && products.isEmpty()) Text("현재 판매 중인 상품이 없습니다.",color=Color(0xFFE7DDF3))
+        Text(message,color=Color(0xFFFFE7B5),fontSize=12.sp)
+        OutlinedButton(onClick={scope.launch {
+            loading=true
+            try { refresh(); message="상점과 포인트 잔액을 새로고침했습니다." }
+            catch(e:Exception) { message=e.message ?: "새로고침 실패" }
+            finally { loading=false }
+        }},modifier=Modifier.fillMaxWidth(),enabled=!loading && buying==null) {
+            Text("상점 새로고침",color=Color(0xFFFFD889))
+        }
     }
 }
