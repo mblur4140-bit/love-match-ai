@@ -217,12 +217,15 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                             .padding(3.dp), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Theme2Art(tile.artwork, Modifier.size(portrait))
-                            Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(tile.color, Theme2Design.midnight)),
-                                RoundedCornerShape(22.dp)).border(1.5.dp, Theme2Design.gold, RoundedCornerShape(22.dp))
-                                .padding(horizontal = 6.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(tile.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    Text(tile.subtitle, color = titleGold, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
+                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(tile.title, color = titleGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
+                                        textAlign = TextAlign.Center, maxLines = 2)
+                                    Text(tile.subtitle, color = Color.White, fontSize = 11.sp,
+                                        textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 2)
                                 }
                             }
                         }
