@@ -59,7 +59,10 @@ internal object WorldThemeState {
 internal data class WorldPalette(
     val primary: Color, val primaryDark: Color, val primarySoft: Color,
     val secondary: Color, val secondaryInk: Color, val background: Color,
-    val surface: Color, val surfaceSoft: Color, val ink: Color, val muted: Color, val outline: Color
+    val surface: Color, val surfaceSoft: Color, val ink: Color, val muted: Color, val outline: Color,
+    val success: Color = Color(0xFF28734B), val successSoft: Color = Color(0xFFE7F5EC),
+    val warning: Color = Color(0xFF795500), val warningSoft: Color = Color(0xFFFFF4DB),
+    val error: Color = Color(0xFFB33D55)
 )
 
 private fun knownWorldPalette(id: String) = when (id) {
@@ -111,11 +114,11 @@ internal object LoveUi {
     val RoseTint get() = palette.primarySoft
     val SurfaceTint get() = palette.surfaceSoft
     val Outline get() = palette.outline
-    val Success = Color(0xFF28734B)
-    val SuccessSoft = Color(0xFFE7F5EC)
-    val Warning = Color(0xFF795500)
-    val WarningSoft = Color(0xFFFFF4DB)
-    val Error = Color(0xFFB33D55)
+    val Success get() = palette.success
+    val SuccessSoft get() = palette.successSoft
+    val Warning get() = palette.warning
+    val WarningSoft get() = palette.warningSoft
+    val Error get() = palette.error
 }
 
 private val LoveMatchTypography = Typography().copy(
