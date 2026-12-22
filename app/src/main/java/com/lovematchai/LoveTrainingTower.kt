@@ -562,43 +562,43 @@ internal fun LoveTrainingTowerExperienceScreen(
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
     Box(modifier.fillMaxSize()) {
-        Box(Modifier.matchParentSize().then(if (theme1) Modifier.background(Theme1Palette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50))))))
+        Box(Modifier.matchParentSize().then(if (theme1) Modifier.background(SharedPalette.Canvas) else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50))))))
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Surface(color=if (theme1) Theme1Palette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) Theme1Palette.Border else Color(0x66F5D6B5))) {
+                Surface(color=if (theme1) SharedPalette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) SharedPalette.Border else Color(0x66F5D6B5))) {
                     TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=12.dp,vertical=3.dp)) {
-                        Text("‹ 뒤로",color=if (theme1) Theme1Palette.Primary else Color(0xFFFFE9D5),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                        Text("‹ 뒤로",color=if (theme1) SharedPalette.Primary else Color(0xFFFFE9D5),fontWeight=FontWeight.Bold,fontSize=11.sp)
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Surface(color=if (theme1) Theme1Palette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) Theme1Palette.Border else Color(0x66E9C6F3))) {
-                    Text("✦ LOVE TRAINING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=if (theme1) Theme1Palette.Primary else Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Surface(color=if (theme1) SharedPalette.Surface else Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,if (theme1) SharedPalette.Border else Color(0x66E9C6F3))) {
+                    Text("✦ LOVE TRAINING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=if (theme1) SharedPalette.Primary else Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
             }
             Surface(
-                color=if (theme1) Theme1Palette.Surface else Color(0x553B4A50),
+                color=if (theme1) SharedPalette.Surface else Color(0x553B4A50),
                 shape=RoundedCornerShape(13.dp),
-                border=BorderStroke(1.dp,if (theme1) Theme1Palette.Border else Color(0x668ED0B7))
+                border=BorderStroke(1.dp,if (theme1) SharedPalette.Border else Color(0x668ED0B7))
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     Text("⚔",color=Color(0xFFBCE4CF),fontSize=13.sp)
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                        Text("TRAINING MODE  ·  연습용 시뮬레이션",color=if (theme1) Theme1Palette.Primary else Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
-                        Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=if (theme1) Theme1Palette.InkMuted else Color(0xFFE0E8E4),fontSize=10.sp,lineHeight=13.sp)
+                        Text("TRAINING MODE  ·  연습용 시뮬레이션",color=if (theme1) SharedPalette.Primary else Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                        Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=if (theme1) SharedPalette.InkMuted else Color(0xFFE0E8E4),fontSize=10.sp,lineHeight=13.sp)
                     }
                 }
             }
             Card(
                 colors=CardDefaults.cardColors(containerColor=Color.Transparent),
-                border=BorderStroke(1.dp,if (theme1) Theme1Palette.Border else Color(0xFFE8C9F1)),
+                border=BorderStroke(1.dp,if (theme1) SharedPalette.Border else Color(0xFFE8C9F1)),
                 shape=RoundedCornerShape(26.dp)
             ) {
                 Column(
                     Modifier.fillMaxWidth().background(
-                        if (theme1) Brush.linearGradient(listOf(Theme1Palette.PrimaryDeep,Theme1Palette.Primary,Color(0xFF587765))) else Brush.linearGradient(listOf(Color(0xFF654A78),Color(0xFF3D456C),Color(0xFF31566A))),
+                        if (theme1) Brush.linearGradient(listOf(SharedPalette.PrimaryDeep,SharedPalette.Primary,Color(0xFF587765))) else Brush.linearGradient(listOf(Color(0xFF654A78),Color(0xFF3D456C),Color(0xFF31566A))),
                         RoundedCornerShape(26.dp)
                     ).padding(17.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,
@@ -632,7 +632,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         LinearProgressIndicator(
                             progress={characterLevel.progress},
                             modifier=Modifier.fillMaxWidth().height(5.dp),
-                            color=if (theme1) Theme1Palette.Accent else Color(0xFFFFD995),
+                            color=if (theme1) SharedPalette.Accent else Color(0xFFFFD995),
                             trackColor=if (theme1) Color.White.copy(alpha=.2f) else Color(0x55302B50)
                         )
                         Text(
