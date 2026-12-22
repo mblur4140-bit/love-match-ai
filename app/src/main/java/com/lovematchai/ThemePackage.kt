@@ -26,6 +26,11 @@ internal data class ThemePackageDefinition(
         require(version > 0) { "Theme package version must be positive" }
         require(displayName.isNotBlank() && displayName.length <= 60) { "Invalid theme display name" }
         require(description.length <= 500) { "Theme description is too long" }
+        require(tokens.palette.values.all { it.matches(Regex("#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")) }) {
+            "Theme palette values must be hexadecimal colors"
+        }
+        require(tokens.spacing.values.all { it.isFinite() && it in 0f..128f }) { "Invalid theme spacing token" }
+        require(tokens.shapes.values.all { it.isFinite() && it in 0f..128f }) { "Invalid theme shape token" }
         assets.forEach { (key, asset) ->
             require(key.isNotBlank()) { "Asset key must not be blank" }
             require(asset.path.startsWith("themes/$id/")) { "Theme assets must stay inside their own package" }
@@ -236,7 +241,7 @@ internal object ThemePackageParser {
 
     private fun org.json.JSONArray?.toStringList(): List<String> {
         if (this == null) return emptyList()
-        return (0 until length()).mapNotNull { optString(it).takeIf(String::isNotBlank) }
+        return (0 until length()).mapNotNull { optString(it).takeIf { value -> value.isNotBlank() } }
     }
 
     private fun org.json.JSONObject?.toFloatMap(): Map<String, Float> {
