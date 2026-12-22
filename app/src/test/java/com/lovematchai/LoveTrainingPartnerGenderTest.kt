@@ -106,7 +106,7 @@ class LoveTrainingPartnerGenderTest {
     }
 
     @Test fun everyNbtiTrainingScenarioAllowsThePlayerNotToGuess() {
-        val trainingQuestIds=listOf("rom_09","rom_10","rom_01","rom_04","rom_05","rom_06")
+        val trainingQuestIds=loveTrainingTalkQuestIds
         trainingQuestIds.forEach { id ->
             val quest=RelationshipQuestBook.allQuests.single { it.id==id && it.realm=="romantic" }
             assertEquals(true,quest.options.contains("잘 모르겠어요"))
@@ -116,13 +116,13 @@ class LoveTrainingPartnerGenderTest {
         }
     }
     @Test fun loveTalkAndNbtiTrainingUseDifferentScenarios() {
-        assertEquals(6,loveTrainingTalkQuestIds.size)
+        assertEquals(9,loveTrainingTalkQuestIds.size)
         assertEquals(6,loveTrainingChatQuestIds.size)
         assertEquals(0,loveTrainingTalkQuestIds.toSet().intersect(loveTrainingChatQuestIds.toSet()).size)
         assertEquals(0,loveTrainingStoryQuestIds.toSet().intersect(loveTrainingChatQuestIds.toSet()).size)
         assertEquals(0,loveTrainingTalkQuestIds.toSet().intersect(loveTrainingStoryQuestIds.toSet()).size)
         val allIds=(loveTrainingTalkQuestIds+loveTrainingChatQuestIds+loveTrainingStoryQuestIds).toSet()
-        assertEquals(18,allIds.size)
+        assertEquals(22,allIds.size)
         allIds.forEach { id ->
             assertEquals(true,RelationshipQuestBook.allQuests.any { it.id==id && it.realm=="romantic" })
         }
@@ -170,7 +170,7 @@ class LoveTrainingPartnerGenderTest {
 
     @Test fun storyAndChatEpisodesKeepTheirDesignedOrder() {
         assertEquals(
-            listOf("rom_11","rom_12","rom_13","rom_08","rom_15","rom_16"),
+            listOf("rom_11","rom_12","rom_13","rom_14","rom_15","rom_16","rom_08"),
             loveTrainingQuestSequence(loveTrainingStoryQuestIds).map { it.id }
         )
         assertEquals(
@@ -180,7 +180,7 @@ class LoveTrainingPartnerGenderTest {
     }
 
     @Test fun everyLoveTrainingStoryScenarioHasChapterMetadata() {
-        listOf("rom_11","rom_12","rom_13","rom_15","rom_16","rom_08").forEach { id ->
+        loveTrainingStoryQuestIds.forEach { id ->
             val quest=RelationshipQuestBook.allQuests.single { it.id==id && it.realm=="romantic" }
             assertEquals(true,quest.chapter.isNotBlank())
             assertEquals(true,quest.chapterOrder>0)
@@ -203,11 +203,11 @@ class LoveTrainingPartnerGenderTest {
     @Test fun allThreePracticeRoomsContainSixDistinctRomanticScenarios() {
         val roomIds=listOf(loveTrainingTalkQuestIds,loveTrainingChatQuestIds,loveTrainingStoryQuestIds)
         roomIds.forEach { ids ->
-            assertEquals(6,ids.size)
+            assertEquals(if(ids==loveTrainingTalkQuestIds) 9 else if(ids==loveTrainingStoryQuestIds) 7 else 6,ids.size)
             assertEquals(6,ids.toSet().size)
             ids.forEach { id -> assertEquals(true,RelationshipQuestBook.allQuests.any { it.id==id && it.realm=="romantic" }) }
         }
-        assertEquals(18,roomIds.flatten().toSet().size)
+        assertEquals(22,roomIds.flatten().toSet().size)
     }
 
     @Test fun switchingPracticeRoomsDoesNotReuseScenarioIds() {
