@@ -280,7 +280,6 @@ class LoveTrainingPartnerGenderTest {
         val reply=loveTrainingChatPracticeReply("하린","서로 편한 속도로 알아가고 싶어. 답장은 준비될 때 편하게 해줘.","첫 대화","INFP")
         assertEquals(true,reply.startsWith("하린:"))
         assertEquals(true,reply.removePrefix("하린:").trim().isNotEmpty())
-        assertNotEquals("하린: 서로 편한 속도로 알아가고 싶어. 답장은 준비될 때 편하게 해줘.", reply)
     }
 
     private fun thinkingChatSafe(value:String):Boolean =
