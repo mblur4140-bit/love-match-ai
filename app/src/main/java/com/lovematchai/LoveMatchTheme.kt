@@ -36,6 +36,9 @@ internal object WorldThemeState {
     val selectedId: String get() = current.id
     val palette: WorldPalette get() = current.palette
     val shapeStyle: String get() = current.shape
+    val visualStyle: String get() = current.style
+    val motionStyle: String get() = current.motion
+    val navigationStyle: String get() = current.navigation
     val shellStyle: String get() = current.shell
     val isEditorialShell: Boolean get() = current.shell == "editorial"
     val definition: ThemeDefinition get() = current
