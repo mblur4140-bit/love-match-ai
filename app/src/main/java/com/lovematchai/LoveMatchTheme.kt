@@ -23,14 +23,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.json.JSONObject
 
 internal object WorldThemeState {
     // A single built-in design replaces the former nine-theme runtime system.
     private val sharedPalette = sharedWorldPalette()
-    private val sharedDefinition = ThemeDefinition.fromServer(
-        "forest", 1L, null, null, sharedPalette
-    )
+    private val sharedDefinition = SharedLoveDesignTokens
 
     val selectedId: String get() = "forest"
     val layoutId: String get() = "world"
@@ -41,15 +38,7 @@ internal object WorldThemeState {
     val navigationStyle: String get() = "standard"
     val shellStyle: String get() = "classic"
     val isEditorialShell: Boolean get() = false
-    val definition: ThemeDefinition get() = sharedDefinition
-
-    /** Legacy call compatibility: remote theme updates are intentionally ignored. */
-    fun update(
-        id: String,
-        designTokens: JSONObject? = null,
-        assetManifest: JSONObject? = null,
-        version: Long = 0L
-    ) = Unit
+    val definition: SharedDesignTokens get() = sharedDefinition
 
     fun asset(role: String): String? = null
 }
