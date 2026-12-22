@@ -53,3 +53,22 @@ internal object SharedTypeScale {
     val supporting get() = tokens.supporting.sp
     val label get() = tokens.label.sp
 }
+
+
+@androidx.compose.runtime.Composable
+internal fun SharedProfileMetric(
+    label: String,
+    value: String,
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
+) {
+    androidx.compose.foundation.layout.Column(
+        modifier = modifier
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(SharedCorners.control))
+            .background(SharedPalette.SurfaceMuted)
+            .padding(horizontal = SharedSpacing.sm, vertical = SharedSpacing.sm),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp)
+    ) {
+        androidx.compose.material3.Text(label, color = SharedPalette.InkMuted, fontSize = SharedTypeScale.label)
+        androidx.compose.material3.Text(value, color = SharedPalette.Ink, fontSize = SharedTypeScale.supporting, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+    }
+}
