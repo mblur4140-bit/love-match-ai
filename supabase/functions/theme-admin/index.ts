@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "unsupported_asset_role_or_content_type" }, 400);
       }
       const path = "themes/" + themeId + "/" + role + "/" + crypto.randomUUID() + "." + allowed[mime];
-      const { data, error } = await serviceClient.storage.from("theme-assets").createSignedUploadUrl(path);
+      const { data, error } = await serviceClient.storage.from("theme-assets").createSignedUploadUrl(path, { upsert: true });
       if (error || !data?.signedUrl || !data?.token) throw new Error("signed_upload_url_failed: " + (error?.message ?? "missing_url"));
       return json({ success: true, path, token: data.token, signed_url: data.signedUrl, content_type: mime });
     }
