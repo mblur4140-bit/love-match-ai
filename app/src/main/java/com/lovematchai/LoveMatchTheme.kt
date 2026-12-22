@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.json.JSONObject
 
 internal object WorldThemeState {
     const val DEFAULT_THEME_ID = "theme1"
@@ -44,20 +45,51 @@ internal object WorldThemeState {
     // The server's administrator-selected theme is the only runtime source of truth.
     // Theme 1 is the safe initial value until the first server sync completes.
     private val activeThemeId = mutableStateOf(DEFAULT_THEME_ID)
+    private val activeDefinition = mutableStateOf(theme1Definition)
     val selectedId: String get() = activeThemeId.value
-
-    fun applyServerTheme(themeId: String) {
-        // Only Theme 1 is currently published in the catalog and implemented locally.
-        activeThemeId.value = themeId.takeIf { it == DEFAULT_THEME_ID } ?: DEFAULT_THEME_ID
-    }
-    val layoutId: String get() = selectedId
+    val layoutId: String get() = selectedId.takeIf { ThemeLayoutCatalog.contains(it) } ?: DEFAULT_THEME_ID
     val palette: WorldPalette get() = definitionFor(selectedId).palette
     val shapeStyle: String get() = definitionFor(selectedId).shapeStyle
     val navigationStyle: String get() = definitionFor(selectedId).navigationStyle
     val isEditorialShell: Boolean get() = definitionFor(selectedId).isEditorialShell
     val definition: SharedDesignTokens get() = definitionFor(selectedId).designTokens
 
-    fun definitionFor(themeId: String): ThemeVisualDefinition = theme1Definition
+    fun applyServerTheme(theme: JSONObject) {
+        val themeId = theme.optString("id").takeIf { it.isNotBlank() } ?: DEFAULT_THEME_ID
+        val tokens = theme.optJSONObject("design_tokens") ?: JSONObject()
+        val remotePalette = tokens.optJSONObject("palette") ?: JSONObject()
+        val base = theme1Definition.palette
+        fun color(key: String, fallback: Color): Color = runCatching {
+            val hex = remotePalette.optString(key).removePrefix("#")
+            val value = hex.toLong(16)
+            Color(if (hex.length == 6) (0xFF000000L or value).toInt() else value.toInt())
+        }.getOrDefault(fallback)
+        val presentation = tokens.optJSONObject("presentation") ?: JSONObject()
+        val style = presentation.optString("style", "editorial")
+        activeDefinition.value = ThemeVisualDefinition(
+            palette = WorldPalette(
+                primary = color("primary", base.primary),
+                primaryDark = color("primaryDark", base.primaryDark),
+                primarySoft = color("primarySoft", base.primarySoft),
+                secondary = color("secondary", base.secondary),
+                secondaryInk = color("secondaryInk", base.secondaryInk),
+                background = color("background", base.background),
+                surface = color("surface", base.surface),
+                surfaceSoft = color("surfaceSoft", base.surfaceSoft),
+                ink = color("ink", base.ink),
+                muted = color("muted", base.muted),
+                outline = color("outline", base.outline)
+            ),
+            designTokens = theme1Definition.designTokens,
+            shapeStyle = presentation.optString("shape", "soft"),
+            navigationStyle = presentation.optString("navigation", "focused"),
+            isEditorialShell = style == "editorial"
+        )
+        activeThemeId.value = themeId
+    }
+
+    fun definitionFor(themeId: String): ThemeVisualDefinition =
+        if (themeId == selectedId) activeDefinition.value else theme1Definition
 }
 
 internal data class WorldPalette(
