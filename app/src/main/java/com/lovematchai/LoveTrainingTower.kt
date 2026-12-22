@@ -275,56 +275,119 @@ internal fun loveTrainingCharacterOpeningLine(type:String, stage:String, partner
     return "$partnerName: $letter$stageLine"
 }
 
+private enum class LoveChatIntent {
+    APOLOGY, REFUSAL, BOUNDARY, AFFECTION, INVITATION, GRATITUDE,
+    DISTRESS, QUESTION, AGREEMENT, DISAGREEMENT, SCHEDULING,
+    REASSURANCE, SELF_DISCLOSURE, CASUAL, UNCLEAR
+}
+
+private fun loveChatHasAny(text:String, words:List<String>):Boolean =
+    words.any { text.contains(it) }
+
+private fun loveChatIntent(message:String):LoveChatIntent {
+    val m=message.lowercase().replace(Regex("\\s+")," ")
+    // Negation and boundary meanings take precedence over positive keywords.
+    return when {
+        loveChatHasAny(m,listOf("그만했으면","그만해 줘","연락하지","만나고 싶지","원하지 않아","싫다고","부담스러워","불편해","불편했","선 넘","존중해 줘","시간이 필요","혼자 있고 싶")) -> LoveChatIntent.BOUNDARY
+        loveChatHasAny(m,listOf("미안","죄송","사과할게","내가 잘못","내 실수","상처 줬","상처를 줬")) -> LoveChatIntent.APOLOGY
+        loveChatHasAny(m,listOf("못 갈","갈 수 없","어려울 것 같","이번엔 힘들","안 될 것 같","거절","싫어","하고 싶지 않","참석 못","약속을 취소")) -> LoveChatIntent.REFUSAL
+        loveChatHasAny(m,listOf("보고 싶","좋아해","사랑해","그리웠","설레","두근","너와 함께","소중해","매력 있","예쁘다","멋지다")) -> LoveChatIntent.AFFECTION
+        loveChatHasAny(m,listOf("만날래","만나자","데이트","같이 가","함께 가","밥 먹","커피","영화 보","놀러 가","시간 돼")) -> LoveChatIntent.INVITATION
+        loveChatHasAny(m,listOf("고마워","감사해","덕분에","챙겨줘서","도와줘서")) -> LoveChatIntent.GRATITUDE
+        loveChatHasAny(m,listOf("힘들","속상","우울","불안","걱정","외로","서운","화가 나","지쳤","답답")) -> LoveChatIntent.DISTRESS
+        loveChatHasAny(m,listOf("괜찮아","천천히 해","기다릴게","부담 갖지","편할 때","네 편","이해해","걱정하지 마")) -> LoveChatIntent.REASSURANCE
+        loveChatHasAny(m,listOf("언제","어디","무엇","뭐가","어떻게","왜 ","어때","좋아하는","생각해","궁금","?", "？")) -> LoveChatIntent.QUESTION
+        loveChatHasAny(m,listOf("맞아","동의해","좋아","그래","그렇게 하자","나도 찬성","완전 좋아")) -> LoveChatIntent.AGREEMENT
+        loveChatHasAny(m,listOf("아니라고 생각","동의하기 어려","그건 아닌","다르게 생각","반대","그렇지는 않")) -> LoveChatIntent.DISAGREEMENT
+        loveChatHasAny(m,listOf("바빠","늦을","몇 시","시간을 정","일정","주말","평일","다음 주","오늘은 어려","내일은")) -> LoveChatIntent.SCHEDULING
+        loveChatHasAny(m,listOf("나는 보통","내 취미","요즘 나는","내가 좋아하는","나는 ...","나는 ","저는 ","내 생각에는","내 경험")) -> LoveChatIntent.SELF_DISCLOSURE
+        m.length<7 || loveChatHasAny(m,listOf("ㅋㅋ","ㅎㅎ","ㅠㅠ","이모티콘","안녕","잘 자","굿모닝")) -> LoveChatIntent.CASUAL
+        else -> LoveChatIntent.UNCLEAR
+    }
+}
+
 internal fun loveTrainingChatPracticeReply(
     partnerName:String,
     message:String,
     scene:String,
     type:String
 ):String {
-    val text=message.trim()
-    val normalized=text.lowercase()
-    val context=scene.lowercase()
-    val reply=when {
-        listOf("미안","죄송","사과","내가 잘못","내 실수").any { normalized.contains(it) } ->
-            "사과해줘서 고마워요. 어떤 마음이었는지 알 것 같아요. 다음에는 서로 편하게 이야기하면서 맞춰가요."
-        listOf("싫","불편","부담","그만","하지 말","어려울 것 같","못 갈","안 될 것").any { normalized.contains(it) } ->
-            "솔직하게 말해줘서 고마워요. 무리해서 맞출 필요는 없어요. 당신이 편안한 선에서 이야기해요."
-        listOf("좋아해","보고 싶","그리워","설레","고마워","예쁘","멋있","소중").any { normalized.contains(it) } ->
-            "그렇게 표현해 주니 기분이 좋네요. 저도 당신과 나누는 대화가 소중해요. 어떤 순간에 그런 마음이 들었는지 더 듣고 싶어요."
-        listOf("만나","데이트","같이 가","놀러","주말","시간 돼","밥 먹").any { normalized.contains(it) } ->
-            "좋아요. 함께하면 즐거울 것 같아요. 서로 가능한 시간과 하고 싶은 걸 편하게 맞춰봐요."
-        listOf("힘들","속상","우울","걱정","불안","화가","서운").any { normalized.contains(it) } ->
-            "그런 마음이 들었군요. 쉽게 넘기지 않고 듣고 싶어요. 괜찮다면 어떤 일이 있었는지 조금 더 이야기해 줄래요?"
-        normalized.contains("?") || normalized.contains("？") || listOf("뭐야","어때","어떻게","왜","언제","어디","좋아해").any { normalized.contains(it) } ->
-            when {
-                listOf("취미","쉬는 날","주말","좋아하는").any { normalized.contains(it) } ->
-                    "저는 편하게 쉬면서 좋아하는 걸 함께 나누는 시간이 좋아요. 당신은 요즘 어떤 걸 가장 즐겨요?"
-                listOf("기분","마음","생각","괜찮").any { normalized.contains(it) } ->
-                    "물어봐 줘서 고마워요. 지금은 당신과 차분히 이야기 나누는 게 좋아요. 당신은 어떤 마음으로 물어본 거예요?"
-                else -> "좋은 질문이네요. 제 생각은 조금 더 이야기해 볼 수 있을 것 같아요. 당신은 어떻게 생각해요?"
+    val m=message.trim()
+    if(m.isBlank()) return "$partnerName: 어떤 말을 전하고 싶은지 편하게 적어줘요."
+    val intent=loveChatIntent(m)
+    val sceneText=scene.lowercase()
+    val typeCode=type.uppercase()
+    val isExpressive=typeCode in listOf("ENFP","ESFP","ENTP","ESTP")
+    val isReserved=typeCode in listOf("INTJ","ISTJ","ISTP","INTP")
+    val isWarm=typeCode in listOf("ENFJ","ESFJ","ISFJ","INFJ","INFP","ISFP")
+    val response=when(intent) {
+        LoveChatIntent.BOUNDARY ->
+            "알겠어요. 불편하다고 말해줘서 고마워요. 당신이 정한 선을 존중할게요. 지금은 어떤 방식이 가장 편한지 알려줄 수 있을까요?"
+        LoveChatIntent.APOLOGY ->
+            "이야기해 줘서 고마워요. 사과하는 마음은 전해졌어요. 무슨 일이 있었는지 서로 차분히 짚어보고, 다음에는 어떻게 하면 좋을지 같이 생각해 봐요."
+        LoveChatIntent.REFUSAL ->
+            "괜찮아요. 솔직하게 말해줘서 오히려 고마워요. 억지로 맞출 필요는 없어요. 다른 날을 생각해 볼까요, 아니면 이번에는 쉬는 게 좋을까요?"
+        LoveChatIntent.AFFECTION ->
+            if(isReserved) "그 말 들으니 조금 쑥스럽네요. 마음을 표현해 줘서 고마워요. 나도 우리 사이가 천천히 가까워지는 게 좋아요."
+            else "그렇게 말해 주니까 저도 기분이 좋아지네요. 나도 당신과 함께하는 시간이 좋아요. 요즘 특히 기억에 남는 순간이 있어요?"
+        LoveChatIntent.INVITATION ->
+            if(loveChatHasAny(m.lowercase(),listOf("못","안 돼","어려"))) "마음 써줘서 고마워요. 이번에는 어렵지만 다른 날은 어떨까요? 서로 가능한 시간을 맞춰봐요."
+            else "좋아요, 같이하면 즐거울 것 같아요. 어떤 분위기의 장소나 활동을 생각하고 있어요? 시간도 서로 편한 때로 정해봐요."
+        LoveChatIntent.GRATITUDE ->
+            if(isWarm) "별말씀을요. 그렇게 느껴줬다니 저도 기뻐요. 저 역시 당신이 마음 써준 게 고마웠어요."
+            else "고맙다고 말해줘서 고마워요. 나도 기꺼이 한 일이에요. 다음에는 내가 당신에게 도움이 될 수 있는 일이 있을까요?"
+        LoveChatIntent.DISTRESS ->
+            "그랬군요. 그런 일이 있었다면 마음이 무거웠겠어요. 바로 해결책을 말하기보다 먼저 제대로 듣고 싶어요. 지금은 이야기를 들어주는 게 좋을까요, 같이 방법을 찾아보는 게 좋을까요?"
+        LoveChatIntent.QUESTION -> {
+            val topic=when {
+                loveChatHasAny(m.lowercase(),listOf("취미","쉬는 날","주말","좋아하는")) -> "저는 좋아하는 걸 부담 없이 즐기고, 그 경험을 누군가와 나누는 걸 좋아해요."
+                loveChatHasAny(m.lowercase(),listOf("기분","마음","생각","괜찮")) -> "지금은 차분하게 이야기 나눌 수 있어서 좋아요. 물어봐 줘서 고마워요."
+                loveChatHasAny(m.lowercase(),listOf("우리","관계","사이")) -> "서로의 마음을 추측하기보다 솔직하게 묻고 답할 수 있는 관계면 좋겠어요."
+                else -> "음, 좋은 질문이네요. 제 생각은 이래요. 서로 입장이 다를 수도 있으니 당신 생각도 듣고 싶어요."
             }
-        listOf("바빠","늦게","답장","연락").any { normalized.contains(it) } ->
-            "상황을 알려줘서 고마워요. 답장이나 연락을 재촉하고 싶지는 않아요. 서로 편한 방식과 시간을 찾아봐요."
-        text.length < 8 ->
-            "짧게라도 마음을 전해줘서 고마워요. 그 말에 담긴 뜻을 조금 더 듣고 싶어요."
-        else -> when(type.uppercase()) {
-            "ENFP","ESFP" -> "당신이 그렇게 생각하는군요! 그 이야기를 더 나누면 재미있겠어요. 어떤 부분이 가장 중요했어요?"
-            "ENFJ","ESFJ","ISFJ" -> "솔직하게 이야기해 줘서 고마워요. 당신의 마음도 잘 이해하고 싶어요. 그렇게 느낀 이유를 더 들려줄래요?"
-            "ENTP","INTP" -> "흥미로운 생각이네요. 다른 관점도 함께 살펴보면 좋겠어요. 그렇게 판단한 이유는 무엇인가요?"
-            "ENTJ","ESTJ","INTJ","ISTJ" -> "무슨 뜻인지 알겠어요. 서로 기대하는 점을 구체적으로 맞춰보면 좋겠네요. 당신이 생각하는 다음 단계는 무엇인가요?"
-            "INFP","INFJ","ISFP" -> "그 말을 들으니 당신의 마음을 조금 더 알고 싶어져요. 서두르지 말고 편하게 더 이야기해 줘요."
-            else -> "이야기해 줘서 고마워요. 당신이 전하려는 뜻을 더 잘 이해하고 싶어요. 조금 더 들려줄래요?"
+            "$topic 질문해 준 이유도 궁금해요. 당신은 어떻게 생각해요?"
         }
+        LoveChatIntent.AGREEMENT ->
+            if(isExpressive) "좋아요! 같은 생각이라니 반갑네요. 그럼 우리 그 방향으로 한번 해봐요. 당신은 어떤 부분부터 시작하고 싶어요?"
+            else "의견이 같아서 다행이에요. 그럼 서로 기대하는 부분을 한번 맞춰보고, 편한 방식으로 진행해 봐요."
+        LoveChatIntent.DISAGREEMENT ->
+            "다르게 생각할 수 있죠. 솔직하게 말해줘서 고마워요. 제가 놓친 부분이 있을 수도 있으니 어떤 점에서 생각이 다른지 듣고 싶어요."
+        LoveChatIntent.SCHEDULING ->
+            "일정을 알려줘서 고마워요. 무리하지 않는 게 좋죠. 가능한 시간대를 두세 개 정도 알려주면 서로 맞춰볼게요."
+        LoveChatIntent.REASSURANCE ->
+            "그렇게 배려해 주니 마음이 놓여요. 고마워요. 저도 서두르지 않고 서로 편한 속도로 이야기하고 싶어요."
+        LoveChatIntent.SELF_DISCLOSURE ->
+            if(isReserved) "그런 이야기를 들으니 당신을 조금 더 알게 된 것 같아요. 그걸 좋아하게 된 계기가 있었어요?"
+            else "오, 그런 면이 있군요! 이야기해 줘서 고마워요. 그중에서도 요즘 가장 즐겁게 느끼는 순간은 언제예요?"
+        LoveChatIntent.CASUAL ->
+            if(m.contains("ㅋㅋ") || m.contains("ㅎㅎ")) "하하, 그러게요. 덕분에 저도 웃었어요. 오늘은 어떻게 보내고 있어요?"
+            else "응, 편하게 이야기해요. 오늘은 어떤 하루였어요?"
+        LoveChatIntent.UNCLEAR ->
+            when {
+                m.length<15 -> "그 말에 어떤 마음을 담았는지 궁금해요. 조금만 더 설명해 줄래요?"
+                isWarm -> "무슨 뜻인지 더 잘 이해하고 싶어요. 특히 당신에게 중요한 부분이 어디인지 조금 더 들려줘요."
+                isExpressive -> "오, 그렇게 생각했군요! 그 이야기를 조금 더 듣고 싶어요. 어떤 계기로 그런 생각이 들었어요?"
+                else -> "이야기해 줘서 고마워요. 제가 제대로 이해했는지 확인하고 싶어요. 당신이 가장 전하고 싶었던 핵심은 무엇인가요?"
+            }
     }
-    val sceneHint=when {
-        context.contains("약속") || context.contains("시간") -> " 약속과 시간은 서로 편한 쪽으로 조율해요."
-        context.contains("오해") || context.contains("서운") -> " 서로의 의도를 확인하면서 오해를 풀어가면 좋겠어요."
-        context.contains("연락") || context.contains("답장") -> " 연락 방식도 서로 부담 없는 선에서 맞춰봐요."
+    val sceneFollowUp=when {
+        loveChatHasAny(sceneText,listOf("오해","서운","다툼","갈등")) && intent !in listOf(LoveChatIntent.APOLOGY,LoveChatIntent.BOUNDARY,LoveChatIntent.DISTRESS) ->
+            " 그때 서로 어떤 부분을 다르게 받아들였는지도 차분히 확인해 보면 좋겠어요."
+        loveChatHasAny(sceneText,listOf("연락","답장","읽씹","늦게")) && intent !in listOf(LoveChatIntent.BOUNDARY,LoveChatIntent.SCHEDULING) ->
+            " 연락 빈도보다 서로 편안하게 느끼는 방식이 무엇인지 맞춰보고 싶어요."
+        loveChatHasAny(sceneText,listOf("약속","데이트","만남","시간")) && intent==LoveChatIntent.INVITATION ->
+            " 장소와 시간은 둘 다 부담 없는 쪽으로 정해요."
+        loveChatHasAny(sceneText,listOf("고백","호감","마음")) && intent==LoveChatIntent.AFFECTION ->
+            " 서로 같은 속도인지도 천천히 확인해 가면 좋겠어요."
         else -> ""
     }
-    return "$partnerName: $reply$sceneHint"
+    val personaTone=when {
+        isExpressive -> ""
+        isReserved && intent in listOf(LoveChatIntent.AFFECTION,LoveChatIntent.CASUAL) -> ""
+        else -> ""
+    }
+    return "$partnerName: $response$sceneFollowUp$personaTone"
 }
-
 internal fun loveTrainingLetterReply(type:String, choiceIndex:Int, partnerName:String):String {
     val response=when(type) {
         "ENFP" -> listOf("와, 답장을 기다렸어요! 다음엔 서로의 취향을 하나씩 공유해요.","좋아요! 부담 없이 즐거운 이야기를 계속 만들어가요.","당신의 이야기도 듣고 싶어요. 편한 만큼 들려주세요.","물론이죠. 답장은 천천히 해도 괜찮아요.")[choiceIndex.coerceIn(0,3)]
