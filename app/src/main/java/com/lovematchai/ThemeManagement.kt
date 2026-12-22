@@ -1,5 +1,8 @@
 package com.lovematchai
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -7,14 +10,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 private data class ThemeAdminItem(
     val id: String, val name: String, val description: String, val tokens: JSONObject,
-    val status: String, val builtIn: Boolean, val fallback: Boolean, val active: Boolean, val assetCount: Int
+    val status: String, val builtIn: Boolean, val fallback: Boolean, val active: Boolean, val assetCount: Int, val assets: JSONArray
 )
 
 @Composable
@@ -24,6 +32,9 @@ internal fun ThemeManagementScreen(
     busy: Boolean, onBusyChange: (Boolean) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var assetRole by remember { mutableStateOf("home_background") }
+    var assetRoleMenu by remember { mutableStateOf(false) }
     var themes by remember { mutableStateOf<List<ThemeAdminItem>>(emptyList()) }
     var editingId by remember { mutableStateOf<String?>(null) }
     var displayName by remember { mutableStateOf("") }
@@ -40,9 +51,32 @@ internal fun ThemeManagementScreen(
             ThemeAdminItem(row.optString("id"), row.optString("display_name"), row.optString("description"),
                 row.optJSONObject("design_tokens") ?: JSONObject(), row.optString("lifecycle_status"),
                 row.optBoolean("is_builtin"), row.optBoolean("is_fallback"), row.optBoolean("is_active"),
-                row.optInt("asset_count"))
+                row.optInt("asset_count"), row.optJSONArray("assets") ?: JSONArray())
         }
         if (selectedId.isBlank() || themes.none { it.id == selectedId }) selectedId = activeThemeId
+    }
+
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            val targetThemeId = selectedId
+            scope.launch {
+                onBusyChange(true)
+                try {
+                    require(themes.any { it.id == targetThemeId }) { "먼저 테마를 저장한 뒤 이미지를 등록해 주세요." }
+                    val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+                    require(mime in setOf("image/jpeg", "image/png", "image/webp", "image/avif")) { "JPG, PNG, WEBP, AVIF 이미지 파일만 지원합니다." }
+                    val bytes = withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                            ?: throw IllegalStateException("선택한 이미지 파일을 읽을 수 없습니다.")
+                    }
+                    val path = CloudAdminApi.uploadThemeAsset(connection, targetThemeId, assetRole, mime, bytes)
+                    loadThemes()
+                    onMessage("서버 이미지 업로드 완료 · $path")
+                } catch (e: Exception) {
+                    onMessage(e.message ?: "이미지 업로드에 실패했습니다.")
+                } finally { onBusyChange(false) }
+            }
+        }
     }
 
     LaunchedEffect(connection.accessToken) {
@@ -53,7 +87,7 @@ internal fun ThemeManagementScreen(
     }
 
     val selected = themes.firstOrNull { it.id == selectedId }
-    val canPublish = editingId?.let { id -> themes.any { it.id == id && it.builtIn } } ?: false
+    val canPublish = true
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("THEME STUDIO · 테마 관리", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
         Text("테마는 서버 카탈로그에서 관리합니다. 디자인 토큰과 자산을 독립적으로 관리하고, 게시된 테마만 전체 회원에게 적용할 수 있습니다.",
@@ -134,6 +168,46 @@ internal fun ThemeManagementScreen(
             Text(if (busy) "저장 중..." else "테마 저장")
         }
         if (selected != null) {
+            Text("테마 이미지 자산", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+            val homePath = (0 until selected.assets.length()).mapNotNull { selected.assets.optJSONObject(it) }
+                .firstOrNull { it.optString("role") == "home_background" }?.optString("path")
+            if (!homePath.isNullOrBlank()) {
+                AsyncImage(
+                    model = BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/theme-assets/" + homePath,
+                    contentDescription = "테마 홈 배경 미리보기",
+                    modifier = Modifier.fillMaxWidth().height(150.dp),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            selected.assets.let { assetRows ->
+                (0 until assetRows.length()).mapNotNull { assetRows.optJSONObject(it) }.forEach { asset ->
+                    Text("• ${asset.optString("role")} · ${asset.optString("content_type")} · ${asset.optLong("byte_size") / 1024}KB",
+                        color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Box {
+                OutlinedButton(onClick = { assetRoleMenu = true }, enabled = !busy) {
+                    Text("업로드 위치: " + when(assetRole) {
+                        "home_background" -> "홈 배경"
+                        "thumbnail" -> "테마 썸네일"
+                        "logo" -> "로고"
+                        "screen_background" -> "화면 배경"
+                        "icon" -> "아이콘"
+                        "decoration" -> "장식 이미지"
+                        else -> assetRole
+                    })
+                }
+                DropdownMenu(expanded = assetRoleMenu, onDismissRequest = { assetRoleMenu = false }) {
+                    listOf("home_background", "thumbnail", "logo", "screen_background", "icon", "decoration").forEach { role ->
+                        DropdownMenuItem(text = { Text(role) }, onClick = { assetRole = role; assetRoleMenu = false })
+                    }
+                }
+            }
+            OutlinedButton(onClick = { imagePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth(),
+                enabled = !busy) { Text("이미지 선택 후 서버에 업로드") }
+            Text("최대 15MB · JPG / PNG / WEBP / AVIF · 이미지가 업로드되면 해당 테마의 서버 자산으로 등록됩니다.",
+                color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
+
             Button(onClick = {
                 scope.launch {
                     onBusyChange(true)
