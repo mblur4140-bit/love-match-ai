@@ -474,23 +474,39 @@ private fun theme2MenuArtwork(label: String): Int = when (label) {
 
 @Composable
 internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(11.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Theme2Title("", "필요한 기능을 작은 이야기처럼 만나보세요.")
         items.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top) {
                 row.forEach { item ->
-                    Card(onClick = item.action, modifier = Modifier.weight(1f).heightIn(min = 150.dp),
-                        shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
-                        border = BorderStroke(1.dp, Theme2Design.gold), elevation = CardDefaults.cardElevation(3.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Theme2Art(theme2MenuArtwork(item.label), Modifier.size(66.dp))
-                            Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
-                                textAlign = TextAlign.Center)
-                            Text(item.description, color = Color(0xFF665777), fontSize = 11.sp,
-                                lineHeight = 15.sp, textAlign = TextAlign.Center)
+                    Column(
+                        Modifier.weight(1f).heightIn(min = 164.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Brush.verticalGradient(
+                                listOf(Color(0xFFFFF8E9), Color(0xFFFFEAC8), Color(0xFFF1E3FA))
+                            ))
+                            .border(1.dp, Color(0xFFE5C58A), RoundedCornerShape(24.dp))
+                            .clickable(role = Role.Button, onClick = item.action)
+                            .padding(horizontal = 10.dp, vertical = 13.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Box(
+                            Modifier.size(78.dp).background(Color(0xFFFFE2A5), CircleShape)
+                                .border(1.dp, Color(0xFFD7B46C), CircleShape).padding(5.dp)
+                        ) {
+                            Theme2Art(theme2MenuArtwork(item.label), Modifier.fillMaxSize())
                         }
+                        Text(item.label, color = Color(0xFF49346F), fontWeight = FontWeight.ExtraBold,
+                            fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 1)
+                        Text(item.description, color = Color(0xFF685879), fontSize = 11.sp,
+                            lineHeight = 15.sp, textAlign = TextAlign.Center, maxLines = 2)
+                        Text("열어보기  ›", color = Color(0xFF68459B),
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
