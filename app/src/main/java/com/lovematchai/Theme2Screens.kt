@@ -303,65 +303,50 @@ private data class Theme2FeatureTile(val title: String, val description: String,
 
 @Composable
 private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val artSize = (maxWidth / 2f - 42.dp).coerceIn(82.dp, 116.dp)
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp, vertical = 13.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(13.dp)
-        ) {
-            Theme2Title("", subtitle)
-            entries.chunked(2).forEach { row ->
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(11.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    row.forEach { entry ->
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color(0xFFFFF8E9), Color(0xFFFFEBCB), Color(0xFFF4E5FA))
-                                    )
-                                )
-                                .border(1.dp, Color(0xFFE8C987), RoundedCornerShape(25.dp))
-                                .clickable(role = Role.Button, onClick = entry.action)
-                                .padding(horizontal = 9.dp, vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                Modifier.size(artSize + 12.dp)
-                                    .background(Color(0xFFFFE2A5), CircleShape)
-                                    .border(1.dp, Color(0xFFD7B46C), CircleShape)
-                                    .padding(5.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Theme2Art(entry.art, Modifier.fillMaxSize())
-                            }
-                            Text(
-                                entry.title, color = Color(0xFF49346F), fontSize = 15.sp,
-                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-                                maxLines = 2, lineHeight = 19.sp
-                            )
-                            Text(
-                                entry.description, color = Color(0xFF685879), fontSize = 11.sp,
-                                textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 2
-                            )
-                            Box(
-                                Modifier.clip(RoundedCornerShape(50.dp))
-                                    .background(Color(0xFF7953AF).copy(alpha = .12f))
-                                    .padding(horizontal = 12.dp, vertical = 4.dp)
-                            ) {
-                                Text("자세히 보기  ›", color = Color(0xFF68459B),
-                                    fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Theme2Title("", subtitle)
+        entries.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp),
+                verticalAlignment = Alignment.Top) {
+                row.forEach { entry ->
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
+                            .background(Brush.verticalGradient(
+                                listOf(Color(0xFFFFFCF5), Color(0xFFFFF0D8), Color(0xFFF3EAF7))
+                            ))
+                            .border(1.dp, Color(0xFFE8C987), RoundedCornerShape(25.dp))
+                            .clickable(role = Role.Button, onClick = entry.action)
+                            .padding(7.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(19.dp))) {
+                            Image(painter = painterResource(entry.art), contentDescription = entry.title,
+                                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                                listOf(Color.Transparent, Color(0xCC352442))
+                            )))
+                            Text("✧  LOVE MATCH", Modifier.align(Alignment.TopStart).padding(9.dp),
+                                color = Color(0xFFFFE9BB), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                            Text(entry.title, Modifier.align(Alignment.BottomStart).padding(10.dp),
+                                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold,
+                                maxLines = 2, lineHeight = 17.sp)
+                        }
+                        Text(entry.description, Modifier.fillMaxWidth().padding(horizontal = 5.dp),
+                            color = Color(0xFF685879), fontSize = 10.sp,
+                            textAlign = TextAlign.Start, lineHeight = 14.sp, maxLines = 2)
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 2.dp),
+                            horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            Text("이야기 속으로  ›", color = Color(0xFF805D9D),
+                                fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -495,7 +480,7 @@ private fun theme2MenuArtwork(label: String): Int = when (label) {
 internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         Theme2Title("", "필요한 기능을 작은 이야기처럼 만나보세요.")
         items.chunked(2).forEach { row ->
@@ -503,29 +488,32 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                 verticalAlignment = Alignment.Top) {
                 row.forEach { item ->
                     Column(
-                        Modifier.weight(1f).heightIn(min = 164.dp)
-                            .clip(RoundedCornerShape(24.dp))
+                        Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
                             .background(Brush.verticalGradient(
-                                listOf(Color(0xFFFFF8E9), Color(0xFFFFEAC8), Color(0xFFF1E3FA))
+                                listOf(Color(0xFFFFFCF5), Color(0xFFFFF0D8), Color(0xFFF3EAF7))
                             ))
                             .border(1.dp, Color(0xFFE5C58A), RoundedCornerShape(24.dp))
                             .clickable(role = Role.Button, onClick = item.action)
-                            .padding(horizontal = 10.dp, vertical = 13.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                            .padding(7.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Box(
-                            Modifier.size(78.dp).background(Color(0xFFFFE2A5), CircleShape)
-                                .border(1.dp, Color(0xFFD7B46C), CircleShape).padding(5.dp)
-                        ) {
-                            Theme2Art(theme2MenuArtwork(item.label), Modifier.fillMaxSize())
+                        Box(Modifier.fillMaxWidth().height(118.dp).clip(RoundedCornerShape(18.dp))) {
+                            Image(painter = painterResource(theme2MenuArtwork(item.label)),
+                                contentDescription = item.label, modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop)
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                                listOf(Color.Transparent, Color(0xCC352442))
+                            )))
+                            Text(item.label, Modifier.align(Alignment.BottomStart).padding(9.dp),
+                                color = Color.White, fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp, maxLines = 1)
                         }
-                        Text(item.label, color = Color(0xFF49346F), fontWeight = FontWeight.ExtraBold,
-                            fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 1)
-                        Text(item.description, color = Color(0xFF685879), fontSize = 11.sp,
-                            lineHeight = 15.sp, textAlign = TextAlign.Center, maxLines = 2)
-                        Text("열어보기  ›", color = Color(0xFF68459B),
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(item.description, Modifier.fillMaxWidth().padding(horizontal = 5.dp),
+                            color = Color(0xFF685879), fontSize = 10.sp, lineHeight = 14.sp,
+                            textAlign = TextAlign.Start, maxLines = 2)
+                        Text("열어보기  ›", Modifier.fillMaxWidth().padding(horizontal = 5.dp),
+                            color = Color(0xFF68459B), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.End)
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
