@@ -43,6 +43,12 @@ internal object WorldThemeState {
         .withTheme("forest", forestDefinition)
         .withTheme("theme1", theme1Definition)
 
+    init {
+        // Register before the first shell composition so the retained theme
+        // never briefly renders through a legacy fallback path.
+        ThemeLayoutCatalog.register("theme1", theme1LayoutDefinition())
+    }
+
     // Theme 1 is the retained product design. Other catalog entries can be
     // removed without mutating this immutable definition or its resources.
     val selectedId: String get() = "theme1"
