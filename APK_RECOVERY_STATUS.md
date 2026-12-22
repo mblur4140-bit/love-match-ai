@@ -25,3 +25,15 @@ This pack is not an editable Android Studio project. The APK contains compiled D
 
 ## Change policy
 The confirmed APK is the sole product baseline. Do not add or remove features based on other APKs or historical branches. Implement only changes explicitly requested by the user, while preserving the confirmed binary as an immutable reference.
+
+
+## Additional DEX method analysis
+- Parsed the DEX method/class metadata across all eight DEX files.
+- Indexed 15,311 app-package method records, including method names, argument/return descriptors, access flags, and code offsets.
+- Generated focused reports for Theme 2 screens and navigation, core/relationship experiences, MainActivity, friend request inbox, point wallet, training tower, feature flags, and admin UI.
+- Confirmed compiled symbols for Theme 2 home/inner/more/pair/points/profile/records screens and shared UI components.
+- Confirmed the friend request inbox refresh coroutine exists in compiled bytecode.
+- Confirmed PointWalletCard and wallet refresh/rewarded-ad methods exist. This does not establish a points shop; do not infer or enable one from these symbols.
+- The repeatable parser and reports are included in recovery pack v2.
+
+This remains bytecode metadata analysis, not Kotlin source decompilation. No app code was changed and no APK was built.
