@@ -710,7 +710,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 ThemeTopBarRenderer(
                     layoutId = WorldThemeState.layoutId,
                     fallbackContent = {
-                val themedHeader = Triple("❀", "숲속의 인연", "초록빛 길에서 마음을 발견해요")
+                val themedHeader = if (WorldThemeState.isEditorialShell) {
+                    Triple("✦", "LOVE MATCH", "나를 이해하고 소중한 인연을 발견하는 공간")
+                } else {
+                    Triple("❀", "숲속의 인연", "초록빛 길에서 마음을 발견해요")
+                }
                 Row(
                     Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 5.dp)
