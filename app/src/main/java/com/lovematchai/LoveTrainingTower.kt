@@ -512,6 +512,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     accessToken:String,
     modifier:Modifier=Modifier,
     onBack:()->Unit,
+    initialMode:String="talk",
     coreReport:LoveDnaReport?=null
 ) {
     val context= LocalContext.current
@@ -541,7 +542,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     )
     val nbtiTypes=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
     var selectedType by rememberSaveable { mutableStateOf("INFP") }
-    var selectedMode by rememberSaveable { mutableStateOf("talk") }
+    var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
     var showFeedback by rememberSaveable { mutableStateOf(false) }
@@ -714,70 +715,70 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Text("✦ LOVE TRADING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
             }
-            Surface(
-                color=Color(0x553B4A50),
-                shape=RoundedCornerShape(13.dp),
-                border=BorderStroke(1.dp,Color(0x668ED0B7))
-            ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Text("⚔",color=Color(0xFFBCE4CF),fontSize=13.sp)
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                        Text("TRAINING MODE  ·  연습용 시뮬레이션",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
-                        Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=Color(0xFFE0E8E4),fontSize=10.sp,lineHeight=13.sp)
+            Theme2Panel {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                    val trainingArt=when(selectedMode) {
+                        "chat" -> R.drawable.theme2_scene_chat
+                        "story" -> R.drawable.theme2_scene_story
+                        "growth" -> R.drawable.theme2_scene_growth
+                        else -> R.drawable.theme2_scene_talk
+                    }
+                    Theme2Art(trainingArt,Modifier.size(100.dp))
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Text(mode.title,color=Color(0xFF30284F),fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(mode.subtitle,color=Color(0xFF635A76),fontSize=12.sp,lineHeight=18.sp)
+                        Text("TRAINING MODE · 연습용 시뮬레이션",color=Color(0xFF7953AF),fontSize=9.sp,fontWeight=FontWeight.Black)
                     }
                 }
+                Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=Color(0xFF635A76),fontSize=11.sp,lineHeight=16.sp)
             }
-            Card(
-                colors=CardDefaults.cardColors(containerColor=Color.Transparent),
-                border=BorderStroke(1.dp,Color(0xFFE8C9F1)),
-                shape=RoundedCornerShape(26.dp)
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().background(
-                        Brush.linearGradient(listOf(Color(0xFF654A78),Color(0xFF3D456C),Color(0xFF31566A))),
-                        RoundedCornerShape(26.dp)
-                    ).padding(17.dp),
-                    horizontalAlignment=Alignment.CenterHorizontally,
-                    verticalArrangement=Arrangement.spacedBy(7.dp)
-                ) {
-                    Text("✧       🗼       ✧",fontSize=31.sp)
-                    Text("러브트레이딩",color=Color(0xFFFFF4E5),fontSize=24.sp,fontWeight=FontWeight.Black)
-                    Text("LOVE TRAINING ADVENTURE",color=Color(0xFFE9C9F6),fontSize=10.sp,fontWeight=FontWeight.Black)
-                    Text("이해하고, 대화하고, 함께 성장하는 연애 모험",color=Color(0xFFF3E8F2),fontSize=11.sp,textAlign=TextAlign.Center)
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                        listOf(
-                            Triple("$totalCharacterXp","누적 XP","✦"),
-                            Triple("$totalCompleted","완료 퀘스트","✓"),
-                            Triple("${characterLevel.level}","캐릭터 Lv.","♛")
-                        ).forEach { stat ->
-                            Surface(
-                                Modifier.weight(1f),
-                                color=Color(0x55302B50),
-                                shape=RoundedCornerShape(15.dp),
-                                border=BorderStroke(1.dp,Color(0x55F6D9B5))
-                            ) {
-                                Column(Modifier.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                    Text(stat.third,color=Color(0xFFFFD99B),fontSize=11.sp)
-                                    Text(stat.first,color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Black)
-                                    Text(stat.second,color=Color(0xFFE8DDEC),fontSize=10.sp)
-                                }
+            Theme2Panel {
+                Text("나의 훈련 성장",color=Color(0xFF30284F),fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                    listOf(
+                        Triple("$totalCharacterXp","누적 XP","✦"),
+                        Triple("$totalCompleted","완료 퀘스트","✓"),
+                        Triple("${characterLevel.level}","캐릭터 Lv.","♛")
+                    ).forEach { stat ->
+                        Surface(Modifier.weight(1f),color=Color(0xFFFFFBF3),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Theme2Design.gold)) {
+                            Column(Modifier.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                Text(stat.third,color=Color(0xFF7953AF),fontSize=11.sp)
+                                Text(stat.first,color=Color(0xFF30284F),fontSize=16.sp,fontWeight=FontWeight.Black)
+                                Text(stat.second,color=Color(0xFF635A76),fontSize=9.sp)
                             }
                         }
                     }
-                    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        LinearProgressIndicator(
-                            progress={characterLevel.progress},
-                            modifier=Modifier.fillMaxWidth().height(5.dp),
-                            color=Color(0xFFFFD995),
-                            trackColor=Color(0x55302B50)
-                        )
-                        Text(
-                            "다음 레벨까지 ${characterLevel.xpToNextLevel} XP  ·  ${characterLevel.xpIntoLevel}/300 XP",
-                            color=Color(0xFFEADFF0),
-                            fontSize=10.sp,
-                            textAlign=TextAlign.End,
-                            modifier=Modifier.fillMaxWidth()
-                        )
+                }
+                LinearProgressIndicator(progress={characterLevel.progress},modifier=Modifier.fillMaxWidth().height(6.dp),
+                    color=Color(0xFF875DC2),trackColor=Color(0xFFE7D7F4))
+                Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/300 XP",
+                    color=Color(0xFF635A76),fontSize=10.sp,textAlign=TextAlign.End,modifier=Modifier.fillMaxWidth())
+            }
+            Theme2Panel {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Text("훈련 단계 선택",color=Color(0xFF30284F),fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                    Spacer(Modifier.weight(1f))
+                    Text("SELECT STAGE",color=Color(0xFF7953AF),fontSize=9.sp,fontWeight=FontWeight.Black)
+                }
+                modes.forEachIndexed { index,item ->
+                    val active=selectedMode==item.id
+                    Surface(
+                        Modifier.fillMaxWidth().clickable { switchMode(item.id) },
+                        color=if(active) Color(0xFFE8DFFF) else Color(0xFFFFFBF3),
+                        shape=RoundedCornerShape(18.dp),
+                        border=BorderStroke(if(active)2.dp else 1.dp,if(active)Color(0xFF875DC2) else Theme2Design.gold)
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                            Box(Modifier.size(45.dp).background(Color(0xFFF5E7F5),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) {
+                                Text(item.symbol,fontSize=24.sp)
+                            }
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                Text("STAGE 0${index+1} · ${item.title}",color=Color(0xFF30284F),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                                Text(item.subtitle,color=Color(0xFF635A76),fontSize=10.sp,lineHeight=14.sp)
+                            }
+                            if(active) Text("선택됨",color=Color(0xFF7953AF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            else Text("›",color=Color(0xFF7953AF),fontSize=22.sp,fontWeight=FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -1290,48 +1291,6 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text(if(showCompanionPanels) "−" else "+",color=Color(0xFFFFE3A2),fontSize=16.sp,fontWeight=FontWeight.Bold)
                         Spacer(Modifier.width(8.dp))
                         Text(if(showCompanionPanels) "상대 프로필과 관계 스토리 접기" else "상대 프로필과 관계 스토리 보기",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                    }
-                }
-            }
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("✦  훈련 스테이지",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
-                Spacer(Modifier.weight(1f))
-                Text("SELECT STAGE",color=Color(0xFFD9BDE9),fontSize=10.sp,fontWeight=FontWeight.Black)
-            }
-            modes.forEachIndexed { index,item ->
-                val active=selectedMode==item.id
-                Box(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp))
-                        .clickable { switchMode(item.id) }
-                ) {
-                    Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
-                    Box(Modifier.fillMaxWidth().background(
-                        if(active) Color(0x223F2A75) else Color(0x110D1740),
-                        RoundedCornerShape(19.dp)
-                    ).border(if(active)2.dp else 1.dp,if(active)Color(0xFFFFD99B) else Color(0x99D8B8F2),RoundedCornerShape(19.dp))) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Surface(
-                                color=if(active)Color(0x66FFE4B5) else Color(0x443B4265),
-                                shape=RoundedCornerShape(14.dp),
-                                border=BorderStroke(1.dp,if(active)Color(0x99FFE4B5) else Color(0x558F91B4))
-                            ) {
-                                Box(Modifier.size(48.dp),contentAlignment=Alignment.Center) {
-                                    Text(item.symbol,fontSize=25.sp)
-                                }
-                            }
-                            Spacer(Modifier.width(11.dp))
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                Text("STAGE 0${index+1}  ·  ${item.title}",color=Color(0xFFFFE3A2),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                                Text(item.subtitle,color=Color.White,fontSize=10.sp,lineHeight=14.sp)
-                            }
-                            if(active) {
-                                Surface(color=Color(0xFFFFD99B),shape=RoundedCornerShape(50)) {
-                                    Text("입장 중",Modifier.padding(horizontal=8.dp,vertical=5.dp),color=Color(0xFF49334E),fontSize=10.sp,fontWeight=FontWeight.Black)
-                                }
-                            } else {
-                                Text("›",color=Color(0xFFFFE3A2),fontSize=22.sp,fontWeight=FontWeight.Bold)
-                            }
-                        }
                     }
                 }
             }
