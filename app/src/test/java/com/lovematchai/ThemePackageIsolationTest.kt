@@ -64,6 +64,22 @@ class ThemePackageIsolationTest {
     }
 
     @Test
+    fun runtimePresentationLookupUsesThemeOwnedDataAndThemeOneFallback() {
+        val theme1 = packageOf("theme1", "#31594A")
+        val alternate = packageOf("alternate", "#8A766B")
+        ThemePackageCatalog.register(theme1)
+        ThemePackageCatalog.register(alternate)
+
+        assertEquals("themes/alternate/home.webp", ThemePackageRuntime.asset("home", "alternate")?.path)
+        assertEquals("home", ThemePackageRuntime.layout("home", "alternate")?.screenKey)
+        assertEquals(320, ThemePackageRuntime.motion("entrance", "alternate")?.durationMillis)
+        assertEquals("theme1", ThemePackageRuntime.packageFor("missing")?.id)
+
+        ThemePackageCatalog.unregister("alternate")
+        ThemePackageCatalog.unregister("theme1")
+    }
+
+    @Test
     fun unknownThemeResolvesToExplicitFallbackOnly() {
         val theme1 = packageOf("theme1", "#31594A")
         val registry = ThemePackageRegistry.Empty.withPackage(theme1)
