@@ -53,6 +53,7 @@ internal fun ThemeManagementScreen(
     }
 
     val selected = themes.firstOrNull { it.id == selectedId }
+    val canPublish = editingId?.let { id -> themes.any { it.id == id && it.builtIn } } ?: false
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("THEME STUDIO · 테마 관리", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
         Text("테마는 서버 카탈로그에서 관리합니다. 디자인 토큰과 자산을 독립적으로 관리하고, 게시된 테마만 전체 회원에게 적용할 수 있습니다.",
@@ -115,15 +116,15 @@ internal fun ThemeManagementScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("저장과 동시에 게시", fontWeight = FontWeight.SemiBold)
-                Text("OFF이면 초안으로 저장되어 전체 적용 목록에서 제외됩니다.", color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
+                Text(if (canPublish) "OFF이면 초안으로 저장되어 전체 적용 목록에서 제외됩니다." else "새 테마는 디자인 렌더러 연결 전까지 초안으로만 저장됩니다.", color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
             }
-            Switch(checked = publish, onCheckedChange = { publish = it }, enabled = !busy)
+            Switch(checked = publish && canPublish, onCheckedChange = { publish = it }, enabled = !busy && canPublish)
         }
         Button(onClick = {
             scope.launch {
                 onBusyChange(true)
                 try {
-                    val savedId = CloudAdminApi.saveTheme(connection, editingId, displayName.trim(), description.trim(), JSONObject(tokenJson), publish)
+                    val savedId = CloudAdminApi.saveTheme(connection, editingId, displayName.trim(), description.trim(), JSONObject(tokenJson), publish && canPublish)
                     editingId = savedId; selectedId = savedId; loadThemes()
                     onMessage("테마 설정을 서버에 저장했습니다.")
                 } catch (e: Exception) { onMessage(e.message ?: "테마 저장 실패: JSON과 입력값을 확인해 주세요.") }
