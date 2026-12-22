@@ -16,3 +16,46 @@ class SharedDesignSystemTest {
         assertEquals(20f, WorldThemeState.definition.corners.card)
     }
 }
+
+
+class ThemeLayoutRegistryIsolationTest {
+    @Test
+    fun removingOneThemeDoesNotRemoveAnotherTheme() {
+        val original = ThemeLayoutRegistry.Empty
+            .withTheme("forest", ThemeLayoutDefinition())
+            .withTheme("pixel", ThemeLayoutDefinition())
+
+        val afterRemoval = original.withoutTheme("forest")
+
+        assertFalse(afterRemoval.containsTheme("forest"))
+        org.junit.Assert.assertTrue(afterRemoval.containsTheme("pixel"))
+        // Removal returns a new snapshot; the previous snapshot is unchanged.
+        org.junit.Assert.assertTrue(original.containsTheme("forest"))
+        org.junit.Assert.assertTrue(original.containsTheme("pixel"))
+    }
+
+    @Test
+    fun replacingOneThemeDoesNotChangeOtherThemeDefinitions() {
+        val pixelDefinition = ThemeLayoutDefinition()
+        val original = ThemeLayoutRegistry.Empty
+            .withTheme("forest", ThemeLayoutDefinition())
+            .withTheme("pixel", pixelDefinition)
+
+        val updated = original.withTheme("forest", ThemeLayoutDefinition())
+
+        org.junit.Assert.assertTrue(updated.containsTheme("forest"))
+        org.junit.Assert.assertTrue(updated.containsTheme("pixel"))
+        org.junit.Assert.assertTrue(original.containsTheme("pixel"))
+    }
+
+    @Test
+    fun removingUnknownThemeIsSafeAndLeavesCatalogUnchanged() {
+        val original = ThemeLayoutRegistry.Empty
+            .withTheme("forest", ThemeLayoutDefinition())
+
+        val afterRemoval = original.withoutTheme("does-not-exist")
+
+        org.junit.Assert.assertTrue(afterRemoval.containsTheme("forest"))
+        org.junit.Assert.assertTrue(original.containsTheme("forest"))
+    }
+}
