@@ -272,3 +272,31 @@ internal object ThemePackageCatalog {
 
     fun contains(themeId: String): Boolean = registry.contains(themeId)
 }
+
+
+/**
+ * Read-only presentation lookups for app screens. Returned values are data
+ * references only; feature destinations, state, and callbacks remain in the app.
+ */
+internal object ThemePackageRuntime {
+    fun packageFor(themeId: String = WorldThemeState.selectedId): ThemePackageDefinition? =
+        ThemePackageCatalog.resolve(themeId)
+
+    fun asset(assetKey: String, themeId: String = WorldThemeState.selectedId): ThemeAssetReference? =
+        packageFor(themeId)?.assets?.get(assetKey)
+
+    fun layout(screenKey: String, themeId: String = WorldThemeState.selectedId): ThemeLayoutReference? =
+        packageFor(themeId)?.layouts?.get(screenKey)
+
+    fun component(componentKey: String, themeId: String = WorldThemeState.selectedId): ThemeComponentReference? =
+        packageFor(themeId)?.components?.get(componentKey)
+
+    fun motion(motionKey: String, themeId: String = WorldThemeState.selectedId): ThemeMotionReference? =
+        packageFor(themeId)?.motion?.get(motionKey)
+
+    fun audio(audioKey: String, themeId: String = WorldThemeState.selectedId): ThemeAudioReference? =
+        packageFor(themeId)?.audio?.get(audioKey)
+
+    fun scene(sceneKey: String, themeId: String = WorldThemeState.selectedId): ThemeSceneReference? =
+        packageFor(themeId)?.scenes?.get(sceneKey)
+}
