@@ -233,6 +233,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var editingThemeName by remember { mutableStateOf("") }
     var editingThemeDescription by remember { mutableStateOf("") }
     var themeTokenJson by remember { mutableStateOf("") }
+    var themeAssetJson by remember { mutableStateOf("{}") }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
@@ -698,6 +699,15 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                         editingThemeName = theme.optString("display_name", themeId)
                                         editingThemeDescription = theme.optString("description")
                                         themeTokenJson = (theme.optJSONObject("design_tokens") ?: JSONObject()).toString(2)
+                                        val assetMap = JSONObject()
+                                        val assetRows = theme.optJSONArray("assets") ?: JSONArray()
+                                        for (assetIndex in 0 until assetRows.length()) {
+                                            val asset = assetRows.optJSONObject(assetIndex) ?: continue
+                                            val role = asset.optString("role")
+                                            val path = asset.optString("path")
+                                            if (role.isNotBlank() && path.isNotBlank()) assetMap.put(role, path)
+                                        }
+                                        themeAssetJson = assetMap.toString()
                                     },
                                     enabled = !busy && theme.optString("lifecycle_status") == "published",
                                     modifier = Modifier.fillMaxWidth()
@@ -753,6 +763,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                                 .put("display_name", editingThemeName)
                                                 .put("description", editingThemeDescription)
                                                 .put("design_tokens", tokens)
+                                                .put("assets", JSONObject(themeAssetJson))
+                                            require(ThemePackageParser.fromServerJson(preview) != null) {
+                                                "테마 패키지 참조 또는 리소스 경로를 확인해 주세요."
+                                            }
                                             WorldThemeState.applyServerTheme(preview)
                                             message = "관리자 기기에서만 디자인 미리보기를 적용했습니다. 서버에는 저장되지 않았습니다."
                                         }.onFailure { message = "JSON 확인 필요: " + (it.message ?: "형식 오류") }
@@ -767,6 +781,15 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                             try {
                                                 val tokens = JSONObject(themeTokenJson)
                                                 require(themeTokenJson.toByteArray(Charsets.UTF_8).size <= 32768) { "디자인 JSON은 32KB 이하여야 합니다." }
+                                                val validation = JSONObject()
+                                                    .put("id", editingThemeId)
+                                                    .put("display_name", editingThemeName)
+                                                    .put("description", editingThemeDescription)
+                                                    .put("design_tokens", tokens)
+                                                    .put("assets", JSONObject(themeAssetJson))
+                                                require(ThemePackageParser.fromServerJson(validation) != null) {
+                                                    "테마 패키지 참조 또는 리소스 경로를 확인해 주세요."
+                                                }
                                                 val wasGloballyActive = editingThemeId == activeThemeId
                                                 CloudAdminApi.saveTheme(connection, editingThemeId!!, editingThemeName, editingThemeDescription, tokens)
                                                 loadThemeRows()
