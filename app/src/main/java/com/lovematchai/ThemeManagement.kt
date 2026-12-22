@@ -71,6 +71,10 @@ internal fun ThemeManagementScreen(
                             ?: throw IllegalStateException("선택한 이미지 파일을 읽을 수 없습니다.")
                     }
                     val path = CloudAdminApi.uploadThemeAsset(connection, targetThemeId, assetRole, mime, bytes)
+                    if (targetThemeId == activeThemeId) {
+                        val active = CloudAdminApi.activeTheme(connection)
+                        WorldThemeState.update(targetThemeId, active.optJSONObject("design_tokens"), active.optJSONObject("assets"))
+                    }
                     loadThemes()
                     onMessage("서버 이미지 업로드 완료 · $path")
                 } catch (e: Exception) {
@@ -160,7 +164,12 @@ internal fun ThemeManagementScreen(
                 onBusyChange(true)
                 try {
                     val savedId = CloudAdminApi.saveTheme(connection, editingId, displayName.trim(), description.trim(), JSONObject(tokenJson), publish && canPublish)
-                    editingId = savedId; selectedId = savedId; loadThemes()
+                    editingId = savedId; selectedId = savedId
+                    if (savedId == activeThemeId) {
+                        val active = CloudAdminApi.activeTheme(connection)
+                        WorldThemeState.update(savedId, active.optJSONObject("design_tokens"), active.optJSONObject("assets"))
+                    }
+                    loadThemes()
                     onMessage("테마 설정을 서버에 저장했습니다.")
                 } catch (e: Exception) { onMessage(e.message ?: "테마 저장 실패: JSON과 입력값을 확인해 주세요.") }
                 finally { onBusyChange(false) }
