@@ -37,3 +37,9 @@ The confirmed APK is the sole product baseline. Do not add or remove features ba
 - The repeatable parser and reports are included in recovery pack v2.
 
 This remains bytecode metadata analysis, not Kotlin source decompilation. No app code was changed and no APK was built.
+
+
+## Compiled manifest verification
+A parser for the APK's binary AndroidManifest.xml confirms package `com.lovematchai`, versionCode `1`, versionName `1.0.0`, minSdk `24`, targetSdk `36`, application label `LOVE MATCH AI`, main activity `com.lovematchai.MainActivity`, and `android:debuggable=true`.
+
+The inspected `app/build.gradle.kts` on this branch declares versionCode `2` and versionName `1.1.0`. This is a concrete build-configuration mismatch with the confirmed APK. It does not by itself identify every source difference, but it proves this branch must not be represented as the exact APK source/build configuration. No app code was changed and no APK was built.
