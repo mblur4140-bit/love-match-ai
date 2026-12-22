@@ -122,11 +122,17 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                             Color(0xFFFFE8C2) else Color(0xFFFFF7E8))) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(horizontal = 13.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                            Box(Modifier.size(45.dp).background(
-                                Brush.verticalGradient(listOf(Color(0xFFFFD979), Color(0xFFFFEAB4))), CircleShape),
+                            Box(Modifier.size(48.dp)
+                                .background(Brush.radialGradient(listOf(Color(0xFFFFF9DC), Color(0xFFFFD979), Color(0xFFB87932))), CircleShape)
+                                .border(1.5.dp, Color(0xFFFFF0B0), CircleShape).padding(4.dp)
+                                .background(Brush.radialGradient(listOf(Color(0xFFFFEAB4), Color(0xFFE5A83F))), CircleShape),
                                 contentAlignment = Alignment.Center) {
-                                Text("Lv.${level + 1}", color = Color(0xFF62411C), fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 13.sp)
+                                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy((-2).dp)) {
+                                    Text("✦", color = Color(0xFF8B5B24), fontSize = 11.sp)
+                                    Text("Lv.${level + 1}", color = Color(0xFF62411C), fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 11.sp)
+                                }
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(entry.first, color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold,
