@@ -197,7 +197,7 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
             fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center, maxLines = 1,
             style = TextStyle(shadow = Shadow(Color(0xFF7956B5), Offset(1f, 2f), 14f)))
-        Text("당신의 마음이\\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
+        Text("당신의 마음이\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
             style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 7.dp))
         Spacer(Modifier.weight(1f))
