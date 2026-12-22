@@ -72,7 +72,7 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 @Composable
 internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(22.dp))) {
-        Image(painterResource(R.drawable.theme2_button), null,
+        Image(painterResource(R.drawable.theme2_nav_bar), null,
             modifier = Modifier.matchParentSize(), contentScale = ContentScale.FillBounds,
             alpha = if (enabled) 1f else .55f)
         Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
