@@ -586,7 +586,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     Text("⚔",color=if (theme1) SharedPalette.Success else Color(0xFFBCE4CF),fontSize=13.sp)
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
-                        Text("TRAINING MODE  ·  연습용 시뮬레이션",color=if (theme1) SharedPalette.Primary else if (theme1) SharedPalette.Success else Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                        Text("TRAINING MODE  ·  연습용 시뮬레이션",color=if (theme1) SharedPalette.Primary else Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
                         Text("실제 이용자에게 메시지가 전송되지 않으며, 부담 없이 대화 전략을 연습할 수 있어요.",color=if (theme1) SharedPalette.InkMuted else Color(0xFFE0E8E4),fontSize=10.sp,lineHeight=13.sp)
                     }
                 }
@@ -632,12 +632,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                         LinearProgressIndicator(
                             progress={characterLevel.progress},
                             modifier=Modifier.fillMaxWidth().height(5.dp),
-                            color=if (theme1) SharedPalette.Accent else if (theme1) SharedPalette.Accent else Color(0xFFFFD995),
+                            color=if (theme1) SharedPalette.Accent else Color(0xFFFFD995),
                             trackColor=if (theme1) Color.White.copy(alpha=.2f) else Color(0x55302B50)
                         )
                         Text(
                             "다음 레벨까지 ${characterLevel.xpToNextLevel} XP  ·  ${characterLevel.xpIntoLevel}/300 XP",
-                            color=if (theme1) Color.White.copy(alpha=.82f) else if (theme1) SharedPalette.InkMuted else Color(0xFFEADFF0),
+                            color=if (theme1) Color.White.copy(alpha=.82f) else Color(0xFFEADFF0),
                             fontSize=10.sp,
                             textAlign=TextAlign.End,
                             modifier=Modifier.fillMaxWidth()
