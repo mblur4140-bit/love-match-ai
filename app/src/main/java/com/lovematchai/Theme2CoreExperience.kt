@@ -103,7 +103,7 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
         item {
             Theme2Panel {
                 Box(Modifier.fillMaxWidth().height(154.dp).clip(RoundedCornerShape(24.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFE8BC), Color(0xFFE8DDF7)))),
+                    .background(Brush.verticalGradient(listOf(Color(0xFF1A3B82), Color(0xFF315FA9)))),
                     contentAlignment = Alignment.Center) {
                     Theme2Art(R.drawable.theme2_core, Modifier.fillMaxSize())
                 }
@@ -122,13 +122,13 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                         border = BorderStroke(if (selected) 2.dp else 1.dp,
                             if (selected) Theme2Design.gold else Theme2Design.palette.outline),
                         colors = CardDefaults.outlinedCardColors(containerColor = if (selected)
-                            Color(0xFFFFF0D5) else Color(0xFFFFFBF2))) {
+                            Color(0xFFFFE8C2) else Color(0xFFFFF7E8))) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(horizontal = 13.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                             Box(Modifier.size(45.dp).background(
-                                Brush.verticalGradient(listOf(Color(0xFFFFE4A8), Color(0xFFEBD8FA))), CircleShape),
+                                Brush.verticalGradient(listOf(Color(0xFFFFD979), Color(0xFFFFEAB4))), CircleShape),
                                 contentAlignment = Alignment.Center) {
-                                Text("Lv.${level + 1}", color = Color(0xFF60418C), fontWeight = FontWeight.ExtraBold,
+                                Text("Lv.${level + 1}", color = Color(0xFF62411C), fontWeight = FontWeight.ExtraBold,
                                     fontSize = 13.sp)
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -139,7 +139,7 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                             val stateLabel = when { level <= completedDepth -> "완료"; !available -> "잠김"; selected -> "선택됨"; else -> "선택" }
                             Text(stateLabel, color = if (level <= completedDepth) Color(0xFF64805C) else Theme2Design.palette.primary,
                                 fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.background(Color(0xFFEFE4F7), RoundedCornerShape(50.dp))
+                                modifier = Modifier.background(Color(0xFFFFE8C2), RoundedCornerShape(50.dp))
                                     .padding(horizontal = 9.dp, vertical = 5.dp))
                         }
                     }
@@ -192,7 +192,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                 item {
                     Theme2Panel {
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp))
-                            .background(Brush.verticalGradient(listOf(Color(0xFFFFF3DB), Color(0xFFF1E7FA))))
+                            .background(Brush.verticalGradient(listOf(Color(0xFFFFF0D5), Color(0xFFFFE8C2))))
                             .padding(12.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                             Theme2SceneArt(artwork, Modifier.fillMaxWidth().height(154.dp), "검사 질문 장면")
                             Text(appText(question.prompt), Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
