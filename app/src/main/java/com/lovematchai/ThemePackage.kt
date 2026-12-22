@@ -34,6 +34,14 @@ internal data class ThemePackageDefinition(
         assets.forEach { (key, asset) ->
             require(key.isNotBlank()) { "Asset key must not be blank" }
             require(asset.path.startsWith("themes/$id/")) { "Theme assets must stay inside their own package" }
+            require(asset.path.split('/').none { it == ".." || it == "." }) { "Theme asset path traversal is forbidden" }
+            require(asset.contentType in setOf(
+                "image/jpeg", "image/png", "image/webp", "image/avif", "font/woff2",
+                "audio/mpeg", "audio/ogg", "audio/wav", "audio/mp4", "audio/aac"
+            )) { "Unsupported theme asset content type" }
+            require(asset.checksumSha256 == null || asset.checksumSha256.matches(Regex("[a-f0-9]{64}"))) {
+                "Invalid asset checksum"
+            }
         }
         layouts.forEach { (key, layout) ->
             require(key.isNotBlank() && layout.screenKey.isNotBlank()) { "Invalid theme layout entry" }
