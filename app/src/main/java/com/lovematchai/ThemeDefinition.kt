@@ -2,6 +2,7 @@ package com.lovematchai
 
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import org.json.JSONObject
 
 /**
@@ -79,6 +80,12 @@ internal data class ThemeDefinition(
                 motion = presentation?.optString("motion")?.takeIf { it in setOf("none", "minimal", "standard", "expressive") } ?: "standard",
                 navigation = presentation?.optString("navigation")?.takeIf { it in setOf("standard", "focused", "compact", "floating") } ?: "standard",
                 typography = ThemeTypography(
+                    family = when (typographyJson?.optString("family")?.lowercase()) {
+                        "serif" -> FontFamily.Serif
+                        "monospace" -> FontFamily.Monospace
+                        "cursive" -> FontFamily.Cursive
+                        else -> FontFamily.SansSerif
+                    },
                     display = dimension(typographyJson, "display", 34f, 24f, 52f),
                     headline = dimension(typographyJson, "headline", 27f, 18f, 40f),
                     title = dimension(typographyJson, "title", 19f, 14f, 30f),
@@ -105,6 +112,7 @@ internal data class ThemeDefinition(
 }
 
 internal data class ThemeTypography(
+    val family: FontFamily,
     val display: Float, val headline: Float, val title: Float,
     val body: Float, val supporting: Float, val label: Float
 )
