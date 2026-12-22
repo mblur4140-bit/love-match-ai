@@ -8,7 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * substitute for Theme 1. The administrator still selects a published theme.
  */
 internal object Theme2Design {
-    const val ID = "celestial"
+    const val ID = "theme2"
     val active: Boolean get() = WorldThemeState.selectedId == ID
     val midnight = Color(0xFF18285F)
     val cream = Color(0xFFFFF3DB)
