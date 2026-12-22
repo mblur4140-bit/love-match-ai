@@ -72,10 +72,10 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 @Composable
 internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp))
-        .background(Brush.verticalGradient(listOf(Color(0xFFFFF4B9), Color(0xFFFFC64D), Color(0xFFE99428))))
         .border(2.dp, Color(0xFFFFE9A0), RoundedCornerShape(28.dp))) {
+        Theme2Texture(R.drawable.theme2_button, Modifier.matchParentSize())
         Box(Modifier.fillMaxWidth().height(18.dp).align(Alignment.TopCenter)
-            .background(Brush.verticalGradient(listOf(Color(0x99FFFFFF), Color.Transparent))))
+            .background(Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color.Transparent))))
         Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent,
