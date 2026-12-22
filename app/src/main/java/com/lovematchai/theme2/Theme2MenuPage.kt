@@ -9,9 +9,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 
 internal data class Theme2MenuEntry(
     val route: Theme2Route,
@@ -43,14 +46,48 @@ internal fun Theme2MenuPage(
             verticalArrangement = Arrangement.spacedBy(visuals.spacingDp.dp)
         ) {
             items(visibleEntries) { entry ->
+                val shape = RoundedCornerShape(26.dp)
                 Theme2ImageSurface(
                     artwork = entry.artwork,
                     visuals = visuals,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1.2f)
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1.12f)
+                        .border(1.5.dp, visuals.accent.copy(alpha = 0.88f), shape)
                         .clickable { onNavigate(entry.route) }
                 ) {
-                    Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.BottomStart) {
-                        Text(entry.label, color = visuals.foreground, fontSize = 16.sp)
+                    // Keep each menu illustration visible while giving its title a
+                    // consistent, readable CORE DNA-style foreground treatment.
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                0.38f to Color(0x2210183F),
+                                1f to Color(0xE610183F)
+                            )
+                        )
+                    )
+                    Column(
+                        Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(13.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            "LOVE MATCH  ·  EXPLORE",
+                            color = visuals.accent,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.1.sp
+                        )
+                        Text(
+                            entry.label,
+                            color = Color.White,
+                            fontSize = 17.sp,
+                            lineHeight = 21.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 2
+                        )
+                        Box(
+                            Modifier.width(34.dp).height(3.dp)
+                                .background(visuals.accent, RoundedCornerShape(3.dp))
+                        )
                     }
                 }
             }
