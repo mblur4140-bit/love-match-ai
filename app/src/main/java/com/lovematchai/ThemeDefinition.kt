@@ -53,7 +53,10 @@ internal data class ThemeDefinition(
                 color("primarySoft", fallback.primarySoft), color("secondary", fallback.secondary),
                 color("secondaryInk", fallback.secondaryInk), color("background", fallback.background),
                 color("surface", fallback.surface), color("surfaceSoft", fallback.surfaceSoft),
-                color("ink", fallback.ink), color("muted", fallback.muted), color("outline", fallback.outline)
+                color("ink", fallback.ink), color("muted", fallback.muted), color("outline", fallback.outline),
+                color("success", fallback.success), color("successSoft", fallback.successSoft),
+                color("warning", fallback.warning), color("warningSoft", fallback.warningSoft),
+                color("error", fallback.error)
             )
             val safeAssets = buildMap {
                 manifest?.keys()?.forEach { role ->
