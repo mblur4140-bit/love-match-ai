@@ -1311,6 +1311,15 @@ private fun HomeScreen(
             )
         }
     }
+    LaunchedEffect(connection.accessToken) {
+        runCatching { CloudProfileApi.load(connection) }.onSuccess { profile ->
+            sharedAppearance = sharedAppearance.copy(
+                shopFrame = profile.optString("equipped_profile_frame"),
+                shopBadge = profile.optString("equipped_profile_badge"),
+                shopAvatarDecor = profile.optString("equipped_avatar_decor")
+            )
+        }
+    }
     var attendanceMessage by remember { mutableStateOf("오늘의 출석 보물이 기다리고 있어요.") }
     var attendanceBusy by remember { mutableStateOf(false) }
     var attendanceRewardOpened by rememberSaveable { mutableStateOf(false) }
@@ -1535,7 +1544,8 @@ private fun HomeScreen(
                                         photoUri=null,
                                         equippedAppearance="",
                                         modifier=Modifier.fillMaxSize().padding(2.dp),
-                                        fontSize=27.sp
+                                        fontSize=27.sp, shopFrame=visitor.shopFrame, shopBadge=visitor.shopBadge,
+                                        shopAvatarDecor=visitor.shopAvatarDecor
                                     )
                                     if (visitor.badgeIcon.isNotBlank()) {
                                         Surface(
@@ -1571,7 +1581,9 @@ private fun HomeScreen(
                                     photoUri=sharedAppearance.photoUri, equippedAppearance=sharedAppearance.equippedAppearance,
                                     outfit=sharedAppearance.outfit, hairstyle=sharedAppearance.hairstyle, hat=sharedAppearance.hat,
                                     accessory=sharedAppearance.accessory, wings=sharedAppearance.wings, aura=sharedAppearance.aura,
-                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=32.sp
+                                    modifier=Modifier.fillMaxSize().padding(1.dp), fontSize=32.sp,
+                                    shopFrame=sharedAppearance.shopFrame, shopBadge=sharedAppearance.shopBadge,
+                                    shopAvatarDecor=sharedAppearance.shopAvatarDecor
                                 )
                             }
                             if (worldBadgeTier >= 3) {
@@ -3915,6 +3927,9 @@ private fun ReportInventoryScreen(
     var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
     var attributeGrowthCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var claimedAppearances by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var shopFrame by remember { mutableStateOf("") }
+    var shopBadge by remember { mutableStateOf("") }
+    var shopAvatarDecor by remember { mutableStateOf("") }
     var equippedAppearance by remember { mutableStateOf("") }
     var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var pendingAppearance by remember { mutableStateOf<Triple<Int, String, String>?>(null) }
@@ -4381,6 +4396,13 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             .getOrDefault(SelfKnowledgeLevels())
     }
     LaunchedEffect(connection.accessToken) {
+        runCatching { CloudProfileApi.load(connection) }.onSuccess { profile ->
+            shopFrame=profile.optString("equipped_profile_frame")
+            shopBadge=profile.optString("equipped_profile_badge")
+            shopAvatarDecor=profile.optString("equipped_avatar_decor")
+        }
+    }
+    LaunchedEffect(connection.accessToken) {
         val saved = context.profileDataStore.data.first()
         val titleKeys = characterTitleStorageKeys(connection.accessToken)
         claimedCharacterTitles = titleKeys?.let { saved[it.first] }.orEmpty()
@@ -4438,7 +4460,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         Box(Modifier.matchParentSize().background(Color(0xC9232038)))
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
-        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp) }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp, shopFrame, shopBadge, shopAvatarDecor) }
         item {
             val domains = listOf(
                 "CORE DNA" to selfKnowledgeLevels.core,
@@ -4818,7 +4840,8 @@ private fun nextCharacterTitleRemaining(count: Int): Int = when {
 private fun CharacterProfileOverviewCard(
     nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
     completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>, equippedTitle: String,
-    equippedAppearance: String, equippedSlots: Map<String, String>, totalCharacterXp: Int
+    equippedAppearance: String, equippedSlots: Map<String, String>, totalCharacterXp: Int,
+    shopFrame: String = "", shopBadge: String = "", shopAvatarDecor: String = ""
 ) {
     val playerLevel = totalCharacterXp / 300 + 1
     val currentLevelXp = totalCharacterXp % 300
@@ -4862,6 +4885,11 @@ private fun CharacterProfileOverviewCard(
                 Spacer(Modifier.weight(1f))
                 Text("LOVE MATCH WORLD", color = Color(0xFFCBDFE8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
+            if (shopBadge == "star_badge") {
+                Surface(color=Color(0xFF57436A),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0xFFFFD889))) {
+                    Text("⭐ 별빛 인연 배지",Modifier.padding(horizontal=9.dp,vertical=4.dp),color=Color(0xFFFFE7B5),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(
                     Modifier.size(82.dp).background(Color(0xFFFFE7B8), RoundedCornerShape(22.dp))
@@ -4879,6 +4907,7 @@ private fun CharacterProfileOverviewCard(
                         accessory = equippedSlots["accessory"].orEmpty(),
                         wings = equippedSlots["wings"].orEmpty(),
                         aura = equippedSlots["aura"].orEmpty(),
+                        shopFrame = shopFrame, shopBadge = shopBadge, shopAvatarDecor = shopAvatarDecor,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
