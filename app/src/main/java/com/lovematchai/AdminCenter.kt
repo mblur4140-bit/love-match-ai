@@ -380,16 +380,25 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         item {
-            Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(24.dp)) {
-                Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), modifier = Modifier.size(54.dp)) {
-                        Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Theme2Art(R.drawable.theme2_scene_archive, Modifier.size(62.dp)) }
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        LoveScreenHeading("CONTROL CENTER", "운영 대시보드", "회원의 안전과 서비스의 성장을 한눈에 관리하세요.")
-                        
-                        
-                        Surface(color = LoveUi.SuccessSoft, shape = RoundedCornerShape(50.dp)) {
+            Surface(
+                color = Color(0xFF18244D),
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(Modifier.fillMaxWidth().height(190.dp)) {
+                    Theme2Art(R.drawable.theme2_scene_archive, Modifier.fillMaxSize())
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(listOf(Color(0x2210183F), Color(0x9910183F), Color(0xF510183F)))
+                        )
+                    )
+                    Column(
+                        Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text("✦  LOVE MATCH · ADMIN", color = Color(0xFFFFD98A), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
+                        LoveScreenHeading("CONTROL CENTER", "별빛 운영 센터", "회원과 서비스의 흐름을 한곳에서 관리하세요.")
+                        Surface(color = LoveUi.SuccessSoft.copy(alpha = .96f), shape = RoundedCornerShape(50.dp)) {
                             Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -400,13 +409,18 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "포인트 상점", "상점 상품", "공지사항", "유료서비스", "서비스 설정", "국가 관리", "세계관 테마") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
-                    Surface(onClick = {
-                        page = navItem
-                        if (navItem == "포인트 상점" || navItem == "상점 상품" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
-                    }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
+                    Surface(
+                        onClick = {
+                            page = navItem
+                            if (navItem == "포인트 상점" || navItem == "상점 상품" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
+                        },
+                        color = if (selected) Color(0xFF34447D) else Color(0xFF202C56),
+                        shape = RoundedCornerShape(18.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color(0xFFFFD98A) else Color(0xFF59658E))
+                    ) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
-                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
-                            color = if (selected) MaterialTheme.colorScheme.onPrimary else Ink.copy(alpha = .78f), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.labelLarge)
+                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 12.dp),
+                            color = Color.White, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -423,6 +437,36 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             }
         }
         if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+
+        item {
+            val sectionArt = when (page) {
+                "현황" -> R.drawable.theme2_scene_growth
+                "회원", "권한" -> R.drawable.theme2_scene_friends
+                "신고", "고객센터" -> R.drawable.theme2_scene_chat
+                "활동 기록", "공지사항" -> R.drawable.theme2_scene_archive
+                "포인트", "포인트 상점", "상점 상품", "유료서비스" -> R.drawable.theme2_scene_growth
+                "광고 설정", "서비스 설정", "국가 관리", "세계관 테마" -> R.drawable.theme2_inner
+                else -> R.drawable.theme2_scene_archive
+            }
+            Surface(
+                color = Color(0xFF222E5B),
+                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 104.dp).padding(13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Theme2Art(sectionArt, Modifier.size(82.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("ADMIN · MANAGEMENT", color = Color(0xFFFFD98A), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text(page, color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                        Text("운영 항목을 확인하고 필요한 설정을 관리합니다.", color = Color.White.copy(alpha = .82f), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
 
         when (page) {
             "상점 상품" -> {
