@@ -4756,7 +4756,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         Box(Modifier.matchParentSize().background(Color(0xC9232038)))
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
-        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp, shopFrame, shopBadge, shopAvatarDecor) }
+        item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp, shopFrame, shopBadge, shopAvatarDecor, selfKnowledgeLevel = selfKnowledgeLevels.total) }
         item {
             val domains = listOf(
                 "CORE DNA" to selfKnowledgeLevels.core,
@@ -5137,7 +5137,8 @@ private fun CharacterProfileOverviewCard(
     nickname: String, avatarGender: String, avatarStyle: Int, photoUri: String?,
     completedQuestions: Int, report: LoveDnaReport?, completedStages: Set<String>, equippedTitle: String,
     equippedAppearance: String, equippedSlots: Map<String, String>, totalCharacterXp: Int,
-    shopFrame: String = "", shopBadge: String = "", shopAvatarDecor: String = ""
+    shopFrame: String = "", shopBadge: String = "", shopAvatarDecor: String = "",
+    selfKnowledgeLevel: Int? = null
 ) {
     val playerLevel = totalCharacterXp / 300 + 1
     val currentLevelXp = totalCharacterXp % 300
@@ -5167,6 +5168,36 @@ private fun CharacterProfileOverviewCard(
         Triple("직장 NBTI", "workplace", "직장 관계"),
         Triple("가족 NBTI", "family", "가족 관계")
     )
+    if (Theme2Design.active) {
+        Theme2ProfileHeader(nickname, equippedTitle, selfKnowledgeLevel, completedQuestions) {
+            SharedCharacterAvatar(
+                avatarGender = avatarGender, avatarStyle = avatarStyle, photoUri = photoUri,
+                equippedAppearance = equippedAppearance, outfit = equippedSlots["outfit"].orEmpty(),
+                hairstyle = equippedSlots["hair"].orEmpty(), hat = equippedSlots["hat"].orEmpty(),
+                accessory = equippedSlots["accessory"].orEmpty(), wings = equippedSlots["wings"].orEmpty(),
+                aura = equippedSlots["aura"].orEmpty(), shopFrame = shopFrame, shopBadge = shopBadge,
+                shopAvatarDecor = shopAvatarDecor, modifier = Modifier.fillMaxSize()
+            )
+        }
+        Theme2Panel {
+            Text("성장 기록", color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("탐험 완료  $stageCount / 15", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
+                Text("모험가 Lv.$playerLevel", color = Theme2Design.palette.primary, fontWeight = FontWeight.Bold)
+            }
+            LinearProgressIndicator(progress = { (stageCount / 15f).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
+                trackColor = Theme2Design.palette.surfaceSoft)
+            Text(nextTitle, color = Theme2Design.palette.muted, fontSize = 12.sp)
+            nextAppearanceReward?.let { (level, name, icon) ->
+                Text("$icon 다음 외형 보상 · Lv.$level  $name", color = Theme2Design.palette.muted, fontSize = 11.sp)
+            }
+            nextTitleReward?.let { (level, name) ->
+                Text("🏅 다음 칭호 · Lv.$level  $name", color = Theme2Design.palette.muted, fontSize = 11.sp)
+            }
+        }
+        return
+    }
     Card(
         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF243B50)),
