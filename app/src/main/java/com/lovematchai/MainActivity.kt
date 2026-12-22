@@ -710,35 +710,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 ThemeTopBarRenderer(
                     layoutId = WorldThemeState.layoutId,
-                    theme1Content = {
-                    Theme1TopBar(
-                        onProfile = { selectedTab = 3 },
-                        onMessages = { selectedTab = 10 },
-                        premiumAvailable = premiumAvailable,
-                        isAdmin = isAdmin,
-                        soundEnabled = gameSoundEnabled,
-                        onSoundToggle = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) },
-                        onMenuAction = { action ->
-                            when (action) {
-                                "공지사항" -> selectedTab = 5
-                                "친구" -> selectedTab = 14
-                                "가방" -> selectedTab = 11
-                                "출석" -> selectedTab = 9
-                                "상대 NBTI" -> selectedTab = 8
-                                "관계 퀘스트" -> selectedTab = 12
-                                "회원 탐색" -> selectedTab = 15
-                                "러브 스토리" -> selectedTab = 19
-                                "고객 지원" -> selectedTab = 4
-                                "러브 트레이닝" -> selectedTab = 18
-                                "관계 기록" -> selectedTab = 17
-                                "설정" -> selectedTab = 16
-                                "프리미엄 공간" -> if (premiumAvailable) selectedTab = 6
-                                "관리자 메뉴" -> if (isAdmin) selectedTab = 7
-                                "로그아웃" -> onSignOut()
-                            }
-                        }
-                    )
-                },
                     fallbackContent = {
                 val themedHeader = Triple("❀", "숲속의 인연", "초록빛 길에서 마음을 발견해요")
                 Row(
@@ -786,9 +757,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     bottomBar = {
                         ThemeBottomNavigationRenderer(
                             layoutId = WorldThemeState.layoutId,
-                            theme1Content = {
-                            Theme1BottomNav(selectedTab) { tab -> playGameSound(); selectedTab = tab }
-                        },
                             fallbackContent = {
                         val navigationStyle = WorldThemeState.navigationStyle
                         Surface(
@@ -857,12 +825,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         ThemeBackdropRenderer(
                             layoutId = WorldThemeState.layoutId,
-                            theme1Content = {
-                                Box(
-                                    Modifier.matchParentSize()
-                                        .background(Theme1Palette.Canvas)
-                                )
-                            },
                             fallbackContent = {
                                 FantasyStorybookBackdrop(Modifier.matchParentSize())
                             }
