@@ -58,7 +58,10 @@ internal data class ThemePackageDefinition(
             }
         }
         components.values.forEach { require(assets.containsKey(it.assetKey)) { "Theme component references an unknown asset" } }
-        audio.values.forEach { require(assets.containsKey(it.assetKey)) { "Theme audio references an unknown asset" } }
+        audio.values.forEach {
+            val asset = assets[it.assetKey] ?: throw IllegalArgumentException("Theme audio references an unknown asset")
+            require(asset.contentType.startsWith("audio/")) { "Theme audio must reference an audio asset" }
+        }
     }
 }
 
