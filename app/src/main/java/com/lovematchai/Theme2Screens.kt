@@ -59,13 +59,29 @@ internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
 
 @Composable
 internal fun Theme2Title(text: String, subtitle: String = "") {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (text.isNotBlank()) Text(text, color = titleGold, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center, style = TextStyle(shadow = titleShadow))
-        if (subtitle.isNotBlank()) Text(subtitle, color = Color.White, textAlign = TextAlign.Center,
-            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium,
-            style = TextStyle(shadow = titleShadow))
+    if (text.isBlank() && subtitle.isBlank()) return
+    // Use the existing illustrated title plaque instead of leaving headings
+    // floating over the scene or rebuilding the plaque from gradient shapes.
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .border(1.5.dp, Color(0xFFFFD77A), RoundedCornerShape(18.dp))
+    ) {
+        Theme2Texture(R.drawable.theme2_header_bar, Modifier.matchParentSize())
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if (text.isNotBlank()) Text(
+                text, color = titleGold, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center, style = TextStyle(shadow = titleShadow)
+            )
+            if (subtitle.isNotBlank()) Text(
+                subtitle, color = Color.White, textAlign = TextAlign.Center,
+                fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium,
+                style = TextStyle(shadow = titleShadow)
+            )
+        }
     }
 }
 
