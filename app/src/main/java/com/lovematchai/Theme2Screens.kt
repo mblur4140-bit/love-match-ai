@@ -52,7 +52,7 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 }
 
 @Composable
-private fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(22.dp))) {
         Image(painterResource(R.drawable.theme2_button), null,
             modifier = Modifier.matchParentSize(), contentScale = ContentScale.FillBounds,
@@ -80,7 +80,7 @@ internal fun Theme2Art(resource: Int, modifier: Modifier = Modifier, contentDesc
 }
 
 @Composable
-internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
+internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificationCount: Int = 0,
     onBack: () -> Unit, onHome: () -> Unit, onSound: () -> Unit,
     onSettings: () -> Unit, onMore: () -> Unit, onAdmin: () -> Unit, onProfile: () -> Unit) {
     Box(Modifier.fillMaxWidth()) {
@@ -98,17 +98,17 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
             if (tab == 0) {
                 Theme2RoundAction("", "프로필", onProfile, R.drawable.theme2_nav_profile)
                 Theme2RoundAction("", "설정", onSettings, R.drawable.theme2_nav_settings)
-                Theme2RoundAction("⋯", "메뉴", onMore)
+                Theme2RoundAction("⋯", "메뉴", onMore, badge = notificationCount)
             } else {
                 Theme2RoundAction("", "홈", onHome, R.drawable.theme2_nav_home)
-                Theme2RoundAction("⋯", "메뉴", onMore)
+                Theme2RoundAction("⋯", "메뉴", onMore, badge = notificationCount)
             }
         }
     }
 }
 
 @Composable
-private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit, artwork: Int? = null) {
+private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit, artwork: Int? = null, badge: Int = 0) {
     Column(Modifier.width(48.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
         .clickable(role = Role.Button, onClick = action).padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
@@ -117,6 +117,9 @@ private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit,
             if (artwork != null) Image(painterResource(artwork), null,
                 Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
             else Text(symbol, color = titleGold, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            if (badge > 0) Text(if (badge > 99) "99+" else badge.toString(),
+                modifier = Modifier.align(Alignment.TopEnd).background(Color(0xFFAD436E), RoundedCornerShape(8.dp)).padding(horizontal = 3.dp),
+                color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
         Text(label, color = Color.White, fontSize = 10.sp, maxLines = 1)
     }
@@ -296,7 +299,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
 }
 
 @Composable
-internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?) {
+internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?, checking: Boolean = false) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Theme2Title("", "두 사람의 마음은 어떻게 이어질까요?")
@@ -304,7 +307,7 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
         Theme2Panel {
             Text("두 사람을 이해하는 시간", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text("나와 친구의 실제 검사 결과를 바탕으로 서로의 강점과 조율할 점을 알아보세요.", color = ink, lineHeight = 22.sp)
-            Theme2GoldButton("친구와 궁합 분석", onPair, Modifier.fillMaxWidth())
+            Theme2GoldButton(if (checking) "친구 확인 중…" else "친구와 궁합 분석", onPair, Modifier.fillMaxWidth(), enabled = !checking)
             OutlinedButton(onClick = onFriends, modifier = Modifier.fillMaxWidth()) { Text("친구 연결 및 요청 확인") }
             OutlinedButton(onClick = onSelf, modifier = Modifier.fillMaxWidth()) { Text("나의 검사부터 시작하기") }
             if (onExplore != null) OutlinedButton(onClick = onExplore, modifier = Modifier.fillMaxWidth()) { Text("인연 탐색") }

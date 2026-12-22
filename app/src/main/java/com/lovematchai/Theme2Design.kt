@@ -52,6 +52,15 @@ internal object Theme2Routes {
     val presentationOnly = (20..33).toSet()
     val modeRoutes = setOf(TALK, CHAT, STORY, GROWTH)
 
+    // Reopening an ancestor returns to it instead of adding a circular history entry.
+    fun historyAfterOpen(current: Int, target: Int, history: List<Int>, reset: Boolean): ArrayList<Int> {
+        if (reset) return arrayListOf()
+        if (current == target) return ArrayList(history)
+        val ancestor = history.indexOf(target)
+        return if (ancestor >= 0) ArrayList(history.take(ancestor))
+            else ArrayList((history + current).takeLast(32))
+    }
+
     fun trainingMode(tab: Int): String? = when (tab) {
         TALK -> "talk"
         CHAT -> "chat"

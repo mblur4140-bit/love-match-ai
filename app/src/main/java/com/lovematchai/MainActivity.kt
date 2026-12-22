@@ -674,12 +674,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
         }
         var theme2PairMode by rememberSaveable { mutableStateOf(false) }
         var theme2History by rememberSaveable { mutableStateOf(arrayListOf<Int>()) }
+        val theme2BackRegistry = remember { Theme2BackRegistry() }
         fun openTheme2(target: Int, reset: Boolean = false) {
-            if (target == selectedTab) return
-            theme2History = if (reset) arrayListOf() else ArrayList(theme2History + selectedTab)
+            if (target == selectedTab && !reset) return
+            theme2History = Theme2Routes.historyAfterOpen(selectedTab, target, theme2History, reset)
             selectedTab = target
         }
         fun backTheme2() {
+            if (theme2BackRegistry.dispatch()) return
             val previous = theme2History.lastOrNull()
             if (previous != null) {
                 theme2History = ArrayList(theme2History.dropLast(1))
@@ -706,6 +708,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         val friends = RelationshipNetworkApi.connections(connection).count { item ->
                             item.status == "accepted" && (item.requesterType == "friend" || item.recipientType == "friend")
                         }
+                        if (!Theme2Design.active || selectedTab != Theme2Routes.PAIR) return@launch
                         if (friends > 0) {
                             theme2PairMode = true
                             selectedRelationshipContextName = RelationshipContext.ROMANTIC.name
@@ -713,8 +716,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             openTheme2(2)
                         } else showCompatibilityFriendRequired = true
                     } catch (error: Exception) {
-                        compatibilityGateMessage = error.message ?: "친구 연결 상태를 확인하지 못했습니다."
-                        showCompatibilityFriendRequired = true
+                        if (Theme2Design.active && selectedTab == Theme2Routes.PAIR) {
+                            compatibilityGateMessage = error.message ?: "친구 연결 상태를 확인하지 못했습니다."
+                            showCompatibilityFriendRequired = true
+                        }
                     } finally { checkingCompatibilityAccess = false }
                 }
             }
@@ -786,6 +791,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 if (Theme2Design.active) {
                     Theme2TopBar(
                         tab = selectedTab, sound = gameSoundEnabled, isAdmin = isAdmin,
+                        notificationCount = unreadNoteCount + unreadAnnouncementCount + unreadSupportCount + pendingFriendRequestCount,
                         onBack = { playGameSound(); backTheme2() },
                         onHome = { playGameSound(); openTheme2(0, reset = true) },
                         onSound = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) },
@@ -943,7 +949,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 ThemeAwareBackdrop(Modifier.matchParentSize(), screen = themeScreenKey(selectedTab))
                             }
                         )
-                        CompositionLocalProvider(LocalThemeScreenKey provides themeScreenKey(selectedTab)) {
+                        CompositionLocalProvider(LocalThemeScreenKey provides themeScreenKey(selectedTab),
+                            LocalTheme2BackRegistry provides if (Theme2Design.active) theme2BackRegistry else null) {
                         when (when {
                             !Theme2Design.active && selectedTab in Theme2Routes.presentationOnly -> 0
                             Theme2Design.active && selectedTab in setOf(12, 17, 19) -> Theme2Routes.ROMANCE
@@ -975,7 +982,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level
                                 if (Theme2Design.active) { theme2PairMode = false; openTheme2(2) } else selectedTab = 2
                             })
-                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { selectedTab = 8 }, onOpenProfile = { selectedTab = 3 })
+                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(3) else selectedTab = 3 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut, onTheme2Aux = if (Theme2Design.active) ({ openTheme2(it) }) else null)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
@@ -1006,7 +1013,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             Theme2Routes.PAIR -> Theme2PairScreen(
                                 onPair = openTheme2Pair, onSelf = { openTheme2(Theme2Routes.SELF) },
                                 onFriends = { openTheme2(14) },
-                                onExplore = if (AppFeatureFlags.romanticDiscoveryAvailable) ({ openTheme2(15) }) else null
+                                onExplore = if (AppFeatureFlags.romanticDiscoveryAvailable) ({ openTheme2(15) }) else null,
+                                checking = checkingCompatibilityAccess
                             )
                             Theme2Routes.ROMANCE -> Theme2RomanceLanding(
                                 onPair = { openTheme2(Theme2Routes.PAIR) },
@@ -2371,6 +2379,59 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         }
     }
 
+    if (Theme2Design.active) {
+        var editingAnswers by rememberSaveable { mutableStateOf(false) }
+        val answeredCount = questions.count { answers[it.id] != null }
+        val index = currentQuestionIndex.coerceIn(0, (questions.size - 1).coerceAtLeast(0))
+        val question = questions.getOrNull(index)
+        val selected = question?.let { answers[it.id] } ?: 0
+        val phase = Theme2CorePhase.resolve(progressRestored, started, showReport, questions.size, answeredCount, editingAnswers)
+        Theme2InterceptBack(editingAnswers && phase == Theme2CorePhase.QUESTION) { editingAnswers = false }
+        Theme2CoreExperience(
+            modifier = modifier, phase = phase, completedDepth = completedDepth, selectedDepth = depth,
+            preparing = preparingQuestions, error = questionLoadError,
+            question = question?.let { Theme2QuestionUi(index + 1, questions.size, answeredCount, it.prompt, it.context, it.leftChoice, it.rightChoice, selected) },
+            report = report,
+            onDepth = { depth = it; currentQuestionIndex = 0 },
+            onStart = { target, scenario -> editingAnswers = false; startAssessment(target, scenario) },
+            onAnswer = { value -> question?.let { answers[it.id] = value } },
+            onPrevious = { currentQuestionIndex = (index - 1).coerceAtLeast(0) },
+            onNext = {
+                if (selected > 0) {
+                    if (index < questions.lastIndex) currentQuestionIndex = index + 1
+                    else if (editingAnswers) editingAnswers = false
+                    else questions.indexOfFirst { answers[it.id] == null }.takeIf { it >= 0 }?.let { currentQuestionIndex = it }
+                }
+            },
+            nextAllowed = selected > 0 && (index < questions.lastIndex || editingAnswers || answeredCount < questions.size),
+            nextLabel = if (editingAnswers && index == questions.lastIndex) "검토 완료" else if (index == questions.lastIndex) "미응답 확인" else "다음 문항",
+            onReview = { editingAnswers = true; currentQuestionIndex = questions.lastIndex.coerceAtLeast(0) },
+            onFinish = {
+                if (questions.isNotEmpty() && answeredCount == questions.size) {
+                    completedDepth = maxOf(completedDepth, depth)
+                    started = false; showReport = true; editingAnswers = false
+                    shareScope.launch { runCatching { CloudProfileApi.updateMyCoreAssessmentLevel(connection, depth + 1) } }
+                }
+            },
+            onRetake = { answers.clear(); selectedQuestionIds = emptyList(); currentQuestionIndex = 0; started = false; showReport = false; scenarioMode = false; depth = 0; editingAnswers = false },
+            onShare = {
+                shareScope.launch {
+                    shareBusy = true; shareStatus = "초대 링크를 준비하고 있어요."
+                    try {
+                        val code = CloudProfileApi.getMyReferralCode(connection)
+                        shareLoveDnaResult(context, report, code)
+                        shareStatus = "공유할 앱을 선택해 주세요."
+                    } catch (error: Exception) {
+                        shareStatus = error.message ?: "공유 링크를 준비하지 못했어요. 다시 시도해 주세요."
+                    } finally { shareBusy = false }
+                }
+            },
+            shareBusy = shareBusy, shareStatus = shareStatus,
+            professionalContent = { ProfessionalReportOverviewCard(ProfessionalReportPublisher.publishCore(report), connection) }
+        )
+        return
+    }
+
     Box(modifier.fillMaxSize()) {
         ThemeAwareBackdrop(Modifier.matchParentSize())
         Box(
@@ -2755,6 +2816,9 @@ private fun CompatibilityScreen(
     var nbtiLevel by remember(initialContext, initialNbtiLevel) { mutableIntStateOf(initialNbtiLevel.coerceIn(0, 2)) }
     var nbtiCompletedLevel by remember { mutableIntStateOf(0) }
     var theme2QuestionPage by rememberSaveable(relationshipContext.name, nbtiLevel) { mutableIntStateOf(0) }
+    var theme2RelationInQuestion by rememberSaveable(relationshipContext.name) { mutableStateOf(false) }
+    var theme2RelationResultSection by rememberSaveable(relationshipContext.name, nbtiLevel) { mutableStateOf("overview") }
+    var theme2RelationRetry by remember { mutableIntStateOf(0) }
     var theme2PartnerPage by rememberSaveable(relationshipContext.name, nbtiLevel) { mutableStateOf(false) }
     var theme2PartnerQuestion by rememberSaveable(partnerDepth) { mutableIntStateOf(0) }
     var nbtiPreparing by remember { mutableStateOf(false) }
@@ -2783,7 +2847,7 @@ private fun CompatibilityScreen(
             compatibilityShares = RelationshipNetworkApi.shares(connection)
         }.onFailure { pairReportMessage = "친구 및 공유된 검사 결과를 불러오지 못했습니다: ${it.message ?: "잠시 후 다시 시도해 주세요."}" }
     }
-    LaunchedEffect(progressIdentity, theme2PairMode) {
+    LaunchedEffect(progressIdentity, theme2PairMode, theme2RelationRetry) {
         if (Theme2Design.active && theme2PairMode) return@LaunchedEffect
         progressLoadedFor = ""
         answers.clear()
@@ -2970,15 +3034,69 @@ private fun CompatibilityScreen(
         selectedPairCompatibility, selfReport, selectedFriendLoveReport, selectedPairCoach
     ) else null
 
+    if (Theme2Design.active && !theme2PairMode && !showResult) {
+        val complete = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size
+        val question = selectedNbtiQuestions.getOrNull(theme2QuestionPage.coerceIn(0, (selectedNbtiQuestions.size - 1).coerceAtLeast(0)))
+        val ready = !nbtiPreparing && progressLoadedFor == progressIdentity && selectedNbtiQuestions.isNotEmpty()
+        val inQuestion = theme2RelationInQuestion && ready && question != null
+        Theme2InterceptBack(inQuestion) { theme2RelationInQuestion = false }
+        if (inQuestion && question != null) {
+            val index = theme2QuestionPage.coerceIn(0, selectedNbtiQuestions.lastIndex)
+            val selected = answers[question.id] ?: 0
+            val questionShownAt = remember(question.id) { SystemClock.elapsedRealtime() }
+            SideEffect { if (!responseStartTimes.containsKey(question.id)) responseStartTimes[question.id] = questionShownAt }
+            Theme2QuestionPage(
+                question = Theme2QuestionUi(index + 1, selectedNbtiQuestions.size, answers.size, question.prompt, "", question.leftLabel, question.rightLabel, selected),
+                artwork = theme2RelationshipArt(relationshipContext),
+                onAnswer = { value ->
+                    val previous = answers[question.id]
+                    val first = responseTiming[question.id]
+                    if (first == null) responseTiming[question.id] = ResponseTimingObservation(questionId = question.id, category = question.axis,
+                        elapsedMillis = (SystemClock.elapsedRealtime() - (responseStartTimes[question.id] ?: questionShownAt)).coerceAtLeast(0L))
+                    else if (previous != value) responseTiming[question.id] = first.copy(answerChanged = true)
+                    answers[question.id] = value
+                },
+                onPrevious = { theme2QuestionPage = (index - 1).coerceAtLeast(0) },
+                onNext = {
+                    if (complete) {
+                        nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1)
+                        RelationshipNbtiProgressStore.saveCompletedLevel(context, accessToken, relationshipContext, nbtiCompletedLevel)
+                        nbtiScope.launch { runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) } }
+                        theme2RelationResultSection = "overview"; theme2PartnerPage = false; showResult = true
+                    } else if (selected > 0) {
+                        theme2QuestionPage = if (index < selectedNbtiQuestions.lastIndex) index + 1
+                            else selectedNbtiQuestions.indexOfFirst { answers[it.id] == null }.coerceAtLeast(0)
+                    }
+                },
+                nextAllowed = complete || selected > 0,
+                nextLabel = if (complete) "결과 확인" else if (index == selectedNbtiQuestions.lastIndex) "미응답 확인" else "다음 문항",
+                modifier = modifier
+            )
+        } else {
+            Theme2RelationshipLevels(relationshipContext, nbtiLevel, nbtiCompletedLevel, answers.size,
+                nbtiPreparing || progressLoadedFor != progressIdentity, nbtiQuestionError, ready,
+                onSelect = { level -> nbtiLevel = level; showResult = false; theme2QuestionPage = 0 },
+                onStart = { theme2QuestionPage = selectedNbtiQuestions.indexOfFirst { answers[it.id] == null }.coerceAtLeast(0); theme2RelationInQuestion = true },
+                onRetry = { theme2RelationRetry += 1 }, modifier = modifier)
+        }
+        return
+    }
+    Theme2InterceptBack(Theme2Design.active && !theme2PairMode && showResult && (theme2RelationResultSection != "overview" || theme2PartnerPage)) {
+        theme2PartnerPage = false; theme2RelationResultSection = "overview"
+    }
+    val theme2ResultListState = if (Theme2Design.active) key(theme2RelationResultSection, theme2PartnerPage) {
+        androidx.compose.foundation.lazy.rememberLazyListState()
+    } else androidx.compose.foundation.lazy.rememberLazyListState()
     Box(modifier.fillMaxSize()) {
         ThemeAwareBackdrop(Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(if (Theme2Design.active) Color(0xBFFFF5E9) else Color(0xB8FFF9F5)))
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = theme2ResultListState,
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        if (Theme2Design.active) item {
+        if (Theme2Design.active && theme2PairMode) item {
             Theme2ResultHeader(if (theme2PairMode) "두 사람의 궁합" else "${relationshipContext.label} 속의 나",
                 if (theme2PairMode) "친구와 공유한 실제 검사 결과를 비교해요." else "관계마다 나타나는 나의 성향을 알아봐요.",
                 if (theme2PairMode) "검사 결과 기반 분석" else "LEVEL ${nbtiLevel + 1}")
@@ -3390,9 +3508,11 @@ private fun CompatibilityScreen(
         if (showResult) {
             if (!Theme2Design.active || !theme2PartnerPage) {
             if (Theme2Design.active) item {
-                Theme2ResultHeader("나의 ${relationshipContext.label} 분석 결과", "실제 응답에서 발견한 관계 성향", "${answers.size} / ${selectedNbtiQuestions.size}개 응답")
+                Theme2RelationshipResultMenu(relationshipContext, self.type, answers.size, theme2RelationResultSection) { section ->
+                    if (section == "manual") theme2PartnerPage = true else theme2RelationResultSection = section
+                }
             }
-            item {
+            if (!Theme2Design.active || theme2RelationResultSection == "evidence") item {
                 val responseReport = remember(responseTiming.values.toList()) {
                     ResponsePatternAnalyzer.analyze(responseTiming.values.toList())
                 }
@@ -3426,7 +3546,7 @@ private fun CompatibilityScreen(
                     }
                 }
             }
-            item {
+            if (!Theme2Design.active || theme2RelationResultSection == "deep") item {
                 AdaptiveFollowUpPanel(
                     accessToken = accessToken,
                     relationshipContext = relationshipContext,
@@ -3434,7 +3554,7 @@ private fun CompatibilityScreen(
                     responseInsights = ResponsePatternAnalyzer.analyze(responseTiming.values.toList()).categories
                 )
             }
-            item {
+            if (!Theme2Design.active || theme2RelationResultSection == "deep") item {
                 InnerMindPanel(
                     connection = connection,
                     accessToken = accessToken,
@@ -3443,7 +3563,25 @@ private fun CompatibilityScreen(
                     onAnswersSaved = { innerMindRevision += 1 }
                 )
             }
-            item {
+            if (Theme2Design.active && theme2RelationResultSection == "overview") item {
+                Theme2Panel {
+                    Text("나와 가까운 유형", color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    RomanticMbtiEngine.topThreeTypes(self).forEach { match ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(match.type, color = Theme2Design.palette.ink, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                            Text("근접도 ${match.similarityPercent}%", color = Theme2Design.palette.primary, fontSize = 12.sp)
+                        }
+                        LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp))
+                        Text(appText(match.description), color = Theme2Design.palette.muted, fontSize = 12.sp)
+                    }
+                    Text("근접도는 성격의 정확도나 확률을 의미하지 않아요.", color = Theme2Design.palette.muted, fontSize = 11.sp)
+                    self.axes.forEach { axis ->
+                        Text("${axis.axis} · ${axis.preference} · ${axis.rightPercent}%", color = Theme2Design.palette.ink, fontSize = 12.sp)
+                        LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp))
+                    }
+                }
+            }
+            if (!Theme2Design.active || theme2RelationResultSection == "overview") item {
                 Text(appText("LEVEL ${nbtiLevel + 1} 분석을 완료했어요."), color = Rose, fontWeight = FontWeight.Bold)
                 if (nbtiLevel < 2) {
                     Button(
@@ -3456,6 +3594,7 @@ private fun CompatibilityScreen(
                                 runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) }
                             }
                             nbtiLevel += 1
+                            if (Theme2Design.active) theme2RelationInQuestion = false
                             showResult = false
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -3465,7 +3604,7 @@ private fun CompatibilityScreen(
                     Text(appText("3단계 심층 검사를 모두 완료했어요. 관계의 변화에 따라 나중에 다시 살펴볼 수 있습니다."), color = LoveUi.MutedStrong, fontSize = 13.sp)
                 }
             }
-            item {
+            if (!Theme2Design.active || theme2RelationResultSection == "overview") item {
                 OutlinedButton(
                     onClick = {
                         nbtiPreparing = true
@@ -3478,7 +3617,7 @@ private fun CompatibilityScreen(
                                 AssessmentQuestionHistory.recordSeen(context, connection, historyKey, fresh.map { it.id })
                                 answers.clear()
                                 selectedNbtiQuestions = fresh
-                                if (Theme2Design.active) theme2QuestionPage = 0
+                                if (Theme2Design.active) { theme2QuestionPage = 0; theme2RelationInQuestion = true }
                                 showResult = false
                             } catch (error: Exception) {
                                 nbtiQuestionError = error.message ?: "새 질문을 준비하지 못했어요."
@@ -3491,7 +3630,7 @@ private fun CompatibilityScreen(
                     enabled = !nbtiPreparing
                 ) { Text(appText("새로운 질문으로 다시 검사하기")) }
             }
-            item {
+            if (!Theme2Design.active || theme2RelationResultSection == "overview") item {
                 ThemeScopedCard(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("나를 소개하는 관계 성향 카드"), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -3513,7 +3652,7 @@ private fun CompatibilityScreen(
                     }
                 }
             }
-            item {
+            if (!Theme2Design.active) item {
                 ThemeScopedCard(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("이번 응답에서 가까웠던 유형"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -3546,7 +3685,7 @@ private fun CompatibilityScreen(
                     }
                 }
             }
-            integratedPersonalityReport?.let { integrated ->
+            if (!Theme2Design.active || theme2RelationResultSection == "deep") integratedPersonalityReport?.let { integrated ->
                 item {
                     ThemeScopedCard(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F5FC))) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -3638,7 +3777,7 @@ private fun CompatibilityScreen(
                     }
                 }
             }
-            item {
+            if (!Theme2Design.active || theme2RelationResultSection == "evidence") item {
                 ThemeScopedCard(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                         Text(appText("답변의 결을 함께 살펴볼게요"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
@@ -3688,7 +3827,7 @@ private fun CompatibilityScreen(
                     }
                 }
             }
-            item {
+            if (!Theme2Design.active || theme2RelationResultSection == "evidence") item {
                 ThemeScopedCard(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -3716,15 +3855,15 @@ private fun CompatibilityScreen(
                     }
                 }
             }
-            item {
+            if (!Theme2Design.active || theme2RelationResultSection == "professional") item {
                 ProfessionalReportOverviewCard(
                     ProfessionalReportPublisher.publishRelationship(contextInsight, nuance),
                     connection
                 )
             }
-            if (Theme2Design.active) item { RelationshipNetworkPanel(connection, selfReport, contextCompatibility, relationshipContext) }
+            if (Theme2Design.active && theme2RelationResultSection == "network") item { RelationshipNetworkPanel(connection, selfReport, contextCompatibility, relationshipContext) }
             }
-            if (Theme2Design.active) item {
+            if (Theme2Design.active && theme2PartnerPage) item {
                 Theme2Panel {
                     Text(if (theme2PartnerPage) "동의한 상대와 직접 비교" else "두 사람을 더 알아보기",
                         color = Theme2Design.palette.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)

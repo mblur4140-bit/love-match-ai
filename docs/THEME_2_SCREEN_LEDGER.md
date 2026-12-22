@@ -47,3 +47,10 @@ Shared `ThemeScopedAlertDialog` is applied to MainActivity, discovery, notes, po
 ## Simplified layout gate
 
 The home title and primary CTA appear only once; the auxiliary directory is reached through the header. Core and feature selection pages show their title in the header, not twice. Image tile sizes use the available vertical space with readable minimums and scroll fallback. Profile shows the actual user avatar once. Top utility controls have 48dp layout width and height minimum. Image manifest verification is part of CI. Device font scaling and small-screen execution still need verification.
+
+## Independent assessment renderer pass
+
+- CORE uses Theme2CoreExperience: loading, separate level selector, single-question page with persistent navigation, review, summary, spectrum, individual axis detail, professional report. Engine state and actual callbacks remain in the existing assessment host. Answer review no longer removes a saved answer merely to reopen a question in Theme 2.
+- Four relationship assessments now use a dedicated level selector and single-question layout; actual question bank, response timing, persistence, level update and contextual analysis remain in the host. Result sections separate summary, detailed evidence, auxiliary/deep analysis, professional report, relationship/share and manual comparison. Existing specialized report content is still shared inside those sections; not an assertion of complete renderer isolation.
+- Added theme-local history cycle prevention, nested back callbacks, current unread count on header menu, stale asynchronous friend gate check. Training focused mode no longer uses QUEST label in practice.
+- Unit tests exercise phase resolution and navigation history/back registration. Real Android visual, loading, edge-case, ad SDK and regression screenshots remain required.
