@@ -1315,9 +1315,7 @@ private fun HomeScreen(
     )
 
     Box(modifier.fillMaxSize()) {
-        // The lobby is a continuous fantasy world, not a menu of cards.
-        ThemeAwareBackdrop(Modifier.matchParentSize())
-
+        // The app shell owns the single Theme 1 backdrop behind every destination.
         Column(Modifier.fillMaxSize()) {
             // MMORPG-style player HUD.
             Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.Top) {
