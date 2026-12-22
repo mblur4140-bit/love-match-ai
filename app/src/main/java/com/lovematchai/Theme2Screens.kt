@@ -543,7 +543,8 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         Theme2Title("", "나만의 마음 공간을 편안하게 관리해요.")
         Theme2Panel {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                .background(Color(0xFFFFE8C9)).padding(horizontal = 12.dp, vertical = 11.dp),
+                .background(Color(0xFFFFE8C9)).border(1.dp, Color(0xFFE5C58A), RoundedCornerShape(17.dp))
+                .padding(horizontal = 12.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Theme2Art(theme2MenuArtwork("효과음"), Modifier.size(48.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -560,7 +561,9 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
             }
             rows.forEach { item ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                    .background(Color(0xFFFFF8E9)).clickable(onClick = item.action)
+                    .background(Brush.horizontalGradient(listOf(Color(0xFFFFF8E9), Color(0xFFF8F0FC))))
+                    .border(1.dp, Color(0xFFEAD8B9), RoundedCornerShape(17.dp))
+                    .clickable(role = Role.Button, onClick = item.action)
                     .padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Theme2Art(theme2MenuArtwork(item.label), Modifier.size(49.dp))
                     Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
