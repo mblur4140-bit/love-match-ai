@@ -1887,6 +1887,7 @@ private fun RomanceGardenStage(
     tint: Color,
     onClick: () -> Unit
 ) {
+    val palette = WorldThemeState.palette
     Card(
         modifier = Modifier.fillMaxWidth().heightIn(min = 94.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
