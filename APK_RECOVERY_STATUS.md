@@ -51,3 +51,12 @@ The inspected `app/build.gradle.kts` on this branch declares versionCode `2` and
 - Some entries are dynamic text fragments or generated strings; the catalogue is evidence of compiled text resources, not a complete screen-by-screen reconstruction.
 - Added `korean_ui_strings.txt` and the extraction script to recovery pack v4.
 - No app source was modified and no APK was built.
+
+
+## Critical screen bytecode references
+- Added focused DEX call-reference analysis for Theme 2 screen entry points, the friend request inbox, and the point wallet.
+- Friend request inbox compiled flow: composable launches a coroutine; refresh calls `RelationshipNetworkApi.connections`; returned connections are stored in Compose state and categorized using status/requester fields. The screen contains received, sent, and friend-list sections with their original Korean empty-state text.
+- Theme 2 composable entry points confirmed: Home, Inner, More, Pair, Points, and Profile. The Points screen references shared `Theme2Title` and `Theme2Panel` UI primitives and receives attendance/premium callbacks.
+- PointWalletCard references the Supabase access token and the points-ads feature flag, with separate coroutine and rewarded-ad callback classes.
+- Added `CRITICAL_SCREEN_ANALYSIS.md` and the focused DEX reference report to recovery pack v5.
+- Static bytecode references do not establish the cause of backend HTTP errors and are not reconstructed Kotlin source. No app source was changed and no APK was built.
