@@ -42,8 +42,7 @@ private val ink = Color(0xFF30284F)
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
     val artwork = if (tab == 0) R.drawable.theme2_home else theme2HeaderArt(themeScreenKey(tab))
-    // Keep every Theme 2 backdrop fully opaque; do not wash out the artwork
-    // with per-screen alpha or translucent overlay gradients.
+    // Keep the home backdrop fully opaque and soften every detail-menu backdrop to 70% opacity.
     Box(
         modifier = modifier.fillMaxSize().background(Theme2Design.midnight)
     ) {
