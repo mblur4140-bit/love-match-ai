@@ -43,7 +43,8 @@ internal fun Theme2ImageSurface(
             painter = artwork,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize()
+            modifier = Modifier.matchParentSize(),
+            alpha = 0.30f
         )
         Box(Modifier.matchParentSize().background(visuals.overlay))
         content()
