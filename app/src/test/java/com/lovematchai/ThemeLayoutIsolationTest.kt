@@ -67,6 +67,31 @@ class ThemeVisualRegistryIsolationTest {
     }
 
     @Test
+    fun removingAllOtherCatalogThemesLeavesThemeOneUntouched() {
+        val theme1Definition = WorldThemeState.definitionFor("theme1")
+        val otherDefinition = WorldThemeState.definitionFor("forest")
+        val otherThemeIds = listOf(
+            "forest", "garden", "moon", "atelier",
+            "afterglow", "pixel", "starlight", "celestial"
+        )
+        val original = otherThemeIds.fold(
+            ThemeVisualRegistry.Empty.withTheme("theme1", theme1Definition)
+        ) { registry, themeId ->
+            registry.withTheme(themeId, otherDefinition)
+        }
+
+        val retained = otherThemeIds.fold(original) { registry, themeId ->
+            registry.withoutTheme(themeId)
+        }
+
+        assertSame(theme1Definition, retained.definitionFor("theme1"))
+        org.junit.Assert.assertTrue(retained.containsTheme("theme1"))
+        otherThemeIds.forEach { themeId ->
+            assertFalse(retained.containsTheme(themeId))
+        }
+    }
+
+    @Test
     fun removingUnknownThemeLeavesThemeOneDefinitionUnchanged() {
         val theme1Definition = WorldThemeState.definitionFor("theme1")
         val original = ThemeVisualRegistry.Empty.withTheme("theme1", theme1Definition)
