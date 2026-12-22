@@ -72,11 +72,11 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 Row(Modifier.fillMaxWidth()) {
                     TextButton(onClick=onBack) { Text("‹ 로맨스 가든",color=Color(0xFFFFE6A6),fontWeight=FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
-                    Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Color(0xFFFFE6A6),fontSize=11.sp,fontWeight=FontWeight.Black)
+                    Text("✦  MY LOVE STORY  ✦",Modifier.padding(top=14.dp),color=Color(0xFFFFE6A6),fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp)
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cream),border=BorderStroke(1.dp,Theme2Design.gold),shape=RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
-                        Theme2SceneArt(R.drawable.theme2_scene_diary,Modifier.fillMaxWidth().height(154.dp),"사랑의 기록장 삽화")
+                        Theme2SceneArt(R.drawable.theme2_scene_diary,Modifier.fillMaxWidth().height(208.dp),"별빛 정원 속 추억을 기록하는 동화 장면")
                         Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=24.sp,fontWeight=FontWeight.Black)
                         Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
                         Text("저장된 기록  " + entries.size + "개",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
@@ -91,7 +91,8 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
             item {
                 Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cream),border=BorderStroke(1.dp,Theme2Design.gold),shape=RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                        Text("✦ 오늘의 마음 기록하기",color=Color(0xFF233C79),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                        Theme2SceneArt(R.drawable.theme2_scene_diary,Modifier.fillMaxWidth().height(112.dp),"오늘의 마음을 담는 작은 기록 공간")
+                        Text("✦  오늘의 마음 기록하기  ✦",color=Theme2Design.palette.primary,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         OutlinedTextField(value=title,onValueChange={title=it.take(50)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("기록 제목")},placeholder={Text("오늘 마음에 남은 순간")})
                         Text("오늘의 감정",color=Color(0xFF344B7D),fontWeight=FontWeight.Bold,fontSize=12.sp)
                         moods.chunked(3).forEach { group ->
@@ -117,7 +118,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                     }
                 }
             }
-            item { Text("✦  나의 이야기 모음",color=Color(0xFFFFE6A6),fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
+            item { Text("✦  별빛 서재 · 나의 이야기 모음  ✦",color=Color(0xFFFFE6A6),fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
             if(entries.isEmpty()) item {
                 Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cream),border=BorderStroke(1.dp,Theme2Design.gold),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
