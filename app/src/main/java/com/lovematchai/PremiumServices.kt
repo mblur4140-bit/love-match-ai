@@ -159,6 +159,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                 ).padding(22.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Theme2Art(R.drawable.theme2_scene_growth, Modifier.fillMaxWidth().height(126.dp))
                     Surface(color = Color.White.copy(alpha = .82f), shape = RoundedCornerShape(50.dp)) {
                         Text(appText("✦  LOVE MATCH AI  PLUS"),
                             Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -198,7 +199,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
             ) {
                 Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(appText("🌷"), fontSize = 20.sp)
+                        Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(42.dp))
                         Text(appText("무료로 지켜지는 것"), color = LoveUi.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     }
                     Text(appText("기본 검사와 기본 결과, 기본 궁합 확인, 매칭 기회는 계속 무료입니다. 유료 이용 여부가 매칭 순위나 다른 사람의 선택에 영향을 주지 않습니다."),
