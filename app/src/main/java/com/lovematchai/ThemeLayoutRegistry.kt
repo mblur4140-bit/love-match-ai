@@ -44,7 +44,6 @@ internal object ThemeLayoutRegistry {
     }
 }
 
-
 /**
  * Home-screen renderer boundary. Theme-specific home layouts are supplied as
  * independent composable slots; shared navigation and business callbacks stay
@@ -52,6 +51,57 @@ internal object ThemeLayoutRegistry {
  */
 @Composable
 internal fun ThemeHomeRenderer(
+    layoutId: String,
+    theme1Content: @Composable () -> Unit,
+    fallbackContent: @Composable () -> Unit
+) {
+    if (ThemeLayoutRegistry.resolve(layoutId).isTheme1) {
+        theme1Content()
+    } else {
+        fallbackContent()
+    }
+}
+
+/**
+ * Independent top-bar slot. The caller owns menu actions and session state;
+ * each theme owns only its visual composition.
+ */
+@Composable
+internal fun ThemeTopBarRenderer(
+    layoutId: String,
+    theme1Content: @Composable () -> Unit,
+    fallbackContent: @Composable () -> Unit
+) {
+    if (ThemeLayoutRegistry.resolve(layoutId).isTheme1) {
+        theme1Content()
+    } else {
+        fallbackContent()
+    }
+}
+
+/**
+ * Independent bottom-navigation slot. Routing is based only on stable theme
+ * identity, never on mutable navigation style or palette tokens.
+ */
+@Composable
+internal fun ThemeBottomNavigationRenderer(
+    layoutId: String,
+    theme1Content: @Composable () -> Unit,
+    fallbackContent: @Composable () -> Unit
+) {
+    if (ThemeLayoutRegistry.resolve(layoutId).isTheme1) {
+        theme1Content()
+    } else {
+        fallbackContent()
+    }
+}
+
+/**
+ * Independent backdrop slot so a theme can change its world/background without
+ * affecting another theme's shell or content layout.
+ */
+@Composable
+internal fun ThemeBackdropRenderer(
     layoutId: String,
     theme1Content: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
