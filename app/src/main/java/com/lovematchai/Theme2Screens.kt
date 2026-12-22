@@ -291,9 +291,9 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
     Theme2SectionGrid("사랑과 인연, 서로의 마음을 알아가는 곳",
         buildList {
             add(Theme2FeatureTile("궁합의 별자리", "친구와 마음 비교", R.drawable.theme2_scene_couple, onPair))
-            add(Theme2FeatureTile("친구", "친구 연결과 요청", R.drawable.theme2_scene_friends, onFriends))
+            add(Theme2FeatureTile("친구", "친구 연결과 요청", R.drawable.theme2_friend, onFriends))
             if (onExplore != null) add(Theme2FeatureTile("인연 탐색", "새로운 인연 알아보기", R.drawable.theme2_love, onExplore))
-            add(Theme2FeatureTile("상대 성향", "상대 NBTI 알아보기", R.drawable.theme2_scene_diary, onGuess))
+            add(Theme2FeatureTile("상대 성향", "상대 NBTI 알아보기", R.drawable.theme2_inner, onGuess))
             add(Theme2FeatureTile("관계별 성향", "관계에 따른 나의 성향", R.drawable.theme2_friend, onRelation))
         })
 }
