@@ -483,7 +483,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     } else {
         Column(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color(0xFFFFF5F5), Color(0xFFFFF0E8), Color(0xFFF2F7F2)))
+                Brush.verticalGradient(listOf(Color(0xFF102C73), Color(0xFF174FAD), Color(0xFF392B78)))
             ).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
@@ -491,7 +491,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(30.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBF8)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF5DF)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
             ) {
                 Column(
@@ -500,8 +500,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
                     Box(
-                        Modifier.fillMaxWidth().height(176.dp).clip(RoundedCornerShape(24.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFFFFDCE8), Color(0xFFFFEAD8), Color(0xFFE4F3E9))))
+                        Modifier.fillMaxWidth().height(218.dp).clip(RoundedCornerShape(24.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF123A91), Color(0xFF2868C7), Color(0xFF4B4D9A))))
                     ) {
                         Image(
                             painter = painterResource(R.drawable.theme2_home),
@@ -516,28 +516,28 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.2.sp)
                     }
-                    Text("LOVE MATCH AI", color = Color(0xFF9B5878),
+                    Text("LOVE MATCH AI", color = Color(0xFF9A681E),
                         fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp, fontSize = 13.sp)
                     Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold, color = Color(0xFF493746))
+                        fontWeight = FontWeight.Bold, color = Color(0xFF30234D))
                     Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
-                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFF725F6B))
+                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFF66536B))
                     Text(appText("마음을 잇는 작은 편지"),
-                        style = MaterialTheme.typography.labelMedium, color = Color(0xFFAD7890))
+                        style = MaterialTheme.typography.labelMedium, color = Color(0xFF9A681E))
                 }
             }
             Card(shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF4EC))) {
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE5EEFF))) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text("♡", color = Color(0xFF6C9B7C), fontSize = 25.sp)
+                    Text("♡", color = Color(0xFFB27B22), fontSize = 25.sp)
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
-                            color = Color(0xFF385B45))
+                            color = Color(0xFF243C78))
                         Text(appText("가입 부담 없이 게스트로 시작하거나, 이메일 계정을 만들어 이용할 수 있어요."),
-                            color = Color(0xFF587263), style = MaterialTheme.typography.bodySmall)
+                            color = Color(0xFF53648B), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -559,7 +559,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF9B6B85), contentColor = Color.White
+                    containerColor = Color(0xFFFFC94F), contentColor = Color(0xFF4D2D25)
                 )
             ) {
                 Text(if (busy) appText("시작하는 중…") else appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
