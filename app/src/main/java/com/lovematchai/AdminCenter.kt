@@ -292,7 +292,6 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var monetizationRows by remember { mutableStateOf<List<MonetizationRow>>(emptyList()) }
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
-    var worldThemeId by remember { mutableStateOf("forest") }
     var authProviderRows by remember { mutableStateOf<List<AuthProviderRow>>(emptyList()) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
@@ -372,7 +371,6 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
                 if (page == "유료서비스") loadMonetizationRows()
                 if (page == "국가 관리") loadCountryRows()
-                if (page == "세계관 테마") worldThemeId = CloudAdminApi.worldTheme(connection)
                 if (page == "서비스 설정") {
                     romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                     AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
@@ -399,7 +397,6 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 attendancePoints = policy.optString("attendance_points", "10")
                 loadMonetizationRows()
                 loadCountryRows()
-                worldThemeId = CloudAdminApi.worldTheme(connection)
                 val adConfig = AdRuntimeConfigApi.refresh(connection)
                 adGlobalEnabled = adConfig.globalEnabled
                 adTestMode = adConfig.testMode
@@ -440,11 +437,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정", "국가 관리", "세계관 테마") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "공지사항", "유료서비스", "서비스 설정", "국가 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(onClick = {
                         page = navItem
-                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
+                        if (navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리") { selectedSupportTicket = null; refresh() }
                     }, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else LoveUi.Outline)) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
@@ -710,18 +707,6 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             finally { busy = false }
                         }
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("국가 설정 새로고침") }
-                }
-            }
-            "세계관 테마" -> {
-                item {
-                    ThemeManagementScreen(
-                        connection = connection,
-                        activeThemeId = worldThemeId,
-                        onThemeApplied = { saved -> worldThemeId = saved; onThemeChanged(saved) },
-                        onMessage = { message = it },
-                        busy = busy,
-                        onBusyChange = { busy = it }
-                    )
                 }
             }
             "서비스 설정" -> {
