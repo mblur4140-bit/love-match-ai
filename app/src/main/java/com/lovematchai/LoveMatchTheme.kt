@@ -156,16 +156,16 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
     )
     val typeScale = WorldThemeState.definition.typography
     val activeTypography = LoveMatchTypography.copy(
-        displayLarge = LoveMatchTypography.displayLarge.copy(fontSize = typeScale.display.sp),
-        headlineLarge = LoveMatchTypography.headlineLarge.copy(fontSize = typeScale.headline.sp),
-        headlineMedium = LoveMatchTypography.headlineMedium.copy(fontSize = (typeScale.headline - 2f).sp),
-        titleLarge = LoveMatchTypography.titleLarge.copy(fontSize = typeScale.title.sp),
-        bodyLarge = LoveMatchTypography.bodyLarge.copy(fontSize = (typeScale.body + 1f).sp),
-        bodyMedium = LoveMatchTypography.bodyMedium.copy(fontSize = typeScale.body.sp),
-        bodySmall = LoveMatchTypography.bodySmall.copy(fontSize = typeScale.supporting.sp),
-        labelLarge = LoveMatchTypography.labelLarge.copy(fontSize = typeScale.body.sp),
-        labelMedium = LoveMatchTypography.labelMedium.copy(fontSize = typeScale.supporting.sp),
-        labelSmall = LoveMatchTypography.labelSmall.copy(fontSize = typeScale.label.sp)
+        displayLarge = LoveMatchTypography.displayLarge.copy(fontFamily = typeScale.family, fontSize = typeScale.display.sp),
+        headlineLarge = LoveMatchTypography.headlineLarge.copy(fontFamily = typeScale.family, fontSize = typeScale.headline.sp),
+        headlineMedium = LoveMatchTypography.headlineMedium.copy(fontFamily = typeScale.family, fontSize = (typeScale.headline - 2f).sp),
+        titleLarge = LoveMatchTypography.titleLarge.copy(fontFamily = typeScale.family, fontSize = typeScale.title.sp),
+        bodyLarge = LoveMatchTypography.bodyLarge.copy(fontFamily = typeScale.family, fontSize = (typeScale.body + 1f).sp),
+        bodyMedium = LoveMatchTypography.bodyMedium.copy(fontFamily = typeScale.family, fontSize = typeScale.body.sp),
+        bodySmall = LoveMatchTypography.bodySmall.copy(fontFamily = typeScale.family, fontSize = typeScale.supporting.sp),
+        labelLarge = LoveMatchTypography.labelLarge.copy(fontFamily = typeScale.family, fontSize = typeScale.body.sp),
+        labelMedium = LoveMatchTypography.labelMedium.copy(fontFamily = typeScale.family, fontSize = typeScale.supporting.sp),
+        labelSmall = LoveMatchTypography.labelSmall.copy(fontFamily = typeScale.family, fontSize = typeScale.label.sp)
     )
     val cornerTokens = WorldThemeState.definition.corners
     val activeShapes = when (WorldThemeState.shapeStyle) {
