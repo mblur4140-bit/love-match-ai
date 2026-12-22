@@ -713,7 +713,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66E9C6F3))) {
-                    Text("✦ LOVE TRADING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                    Text("✦ LOVE TRAINING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
             }
             Theme2Panel {
@@ -724,7 +724,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         "growth" -> R.drawable.theme2_scene_growth
                         else -> R.drawable.theme2_scene_talk
                     }
-                    Theme2Art(trainingArt,Modifier.size(100.dp))
+                    Theme2Art(trainingArt,Modifier.size(116.dp))
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                         Text(mode.title,color=Color(0xFF30284F),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                         Text(mode.subtitle,color=Color(0xFF635A76),fontSize=11.sp,lineHeight=15.sp,maxLines=2)
@@ -776,7 +776,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 "growth" -> R.drawable.theme2_scene_growth
                                 else -> R.drawable.theme2_scene_talk
                             }
-                            Theme2Art(itemArt,Modifier.size(64.dp))
+                            Theme2Art(itemArt,Modifier.size(72.dp))
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("0${index+1}  ${item.title}",color=Color(0xFF30284F),fontSize=12.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
                                 Text(item.subtitle,color=Color(0xFF635A76),fontSize=10.sp,lineHeight=13.sp,maxLines=1)
@@ -1300,8 +1300,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             if(selectedMode=="growth") {
-                Text("관계 능력 성장",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-                Text("6가지 역량의 성장 기록이에요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Theme2Art(R.drawable.theme2_scene_growth,Modifier.size(82.dp))
+                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text("관계 능력 성장",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("6가지 역량의 성장 기록이에요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
+                    }
+                }
                 Surface(color=Color(0xE6333A50),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
