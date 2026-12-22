@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 
 private data class ThemeAdminItem(
@@ -150,7 +151,7 @@ internal fun ThemeManagementScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("저장과 동시에 게시", fontWeight = FontWeight.SemiBold)
-                Text(if (canPublish) "OFF이면 초안으로 저장되어 전체 적용 목록에서 제외됩니다." else "새 테마는 디자인 렌더러 연결 전까지 초안으로만 저장됩니다.", color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
+                Text("OFF이면 초안으로 저장되어 전체 적용 목록에서 제외됩니다.", color = LoveUi.Muted, style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = publish && canPublish, onCheckedChange = { publish = it }, enabled = !busy && canPublish)
         }
