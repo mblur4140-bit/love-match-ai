@@ -1,13 +1,12 @@
-name: Android APK Build
+name: Theme 2 Android APK Build
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main, feat/admin-world-theme-copy, theme2-isolation ]
+    branches: [ theme2-isolation ]
 
-# Avoid overlapping Gradle builds and cache reservation races on rapid commits.
 concurrency:
-  group: android-apk-${{ github.ref }}
+  group: theme2-android-apk
   cancel-in-progress: false
 
 permissions:
@@ -15,11 +14,15 @@ permissions:
 
 jobs:
   build:
+    # Even a manually dispatched run must target the dedicated Theme 2 branch.
+    if: github.ref == 'refs/heads/theme2-isolation'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Checkout source
+      - name: Checkout Theme 2 source
         uses: actions/checkout@v4
+        with:
+          ref: theme2-isolation
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -29,15 +32,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      # Build the APK first so test failures do not block delivery.
+      - name: Verify build source
+        run: |
+          test "${GITHUB_REF_NAME}" = "theme2-isolation"
+          echo "Building Theme 2 from commit ${GITHUB_SHA}"
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Run relationship engine tests
         continue-on-error: true
         run: gradle --refresh-dependencies testDebugUnitTest
-      - name: Upload APK
+      - name: Upload Theme 2 APK
         uses: actions/upload-artifact@v4
         with:
-          name: love-match-ai-debug-apk
+          name: theme2-v1.1.0-${{ github.sha }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
