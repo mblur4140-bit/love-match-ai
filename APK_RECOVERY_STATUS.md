@@ -43,3 +43,11 @@ This remains bytecode metadata analysis, not Kotlin source decompilation. No app
 A parser for the APK's binary AndroidManifest.xml confirms package `com.lovematchai`, versionCode `1`, versionName `1.0.0`, minSdk `24`, targetSdk `36`, application label `LOVE MATCH AI`, main activity `com.lovematchai.MainActivity`, and `android:debuggable=true`.
 
 The inspected `app/build.gradle.kts` on this branch declares versionCode `2` and versionName `1.1.0`. This is a concrete build-configuration mismatch with the confirmed APK. It does not by itself identify every source difference, but it proves this branch must not be represented as the exact APK source/build configuration. No app code was changed and no APK was built.
+
+
+## Korean text/string extraction
+- Extracted 5,540 Korean-containing application string-pool entries from the compiled DEX files into a searchable text catalogue.
+- The catalogue includes user-facing copy related to relationship analysis, LOVE DNA, training, results, growth/rewards, notifications, and other app flows.
+- Some entries are dynamic text fragments or generated strings; the catalogue is evidence of compiled text resources, not a complete screen-by-screen reconstruction.
+- Added `korean_ui_strings.txt` and the extraction script to recovery pack v4.
+- No app source was modified and no APK was built.
