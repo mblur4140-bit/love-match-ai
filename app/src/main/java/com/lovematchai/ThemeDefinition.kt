@@ -16,6 +16,7 @@ internal data class ThemeDefinition(
     val version: Long,
     val schemaVersion: Int,
     val palette: WorldPalette,
+    val style: String,
     val shell: String,
     val shape: String,
     val motion: String,
@@ -73,7 +74,8 @@ internal data class ThemeDefinition(
                 id = safeId,
                 version = version.coerceAtLeast(0),
                 palette = palette,
-                shell = presentation?.optString("shell")?.takeIf { it in setOf("classic", "editorial", "immersive") }
+                style = presentation?.optString("style")?.takeIf { it in setOf("editorial", "fantasy", "minimal", "playful") } ?: "fantasy",
+                shell = presentation?.optString("shell")?.takeIf { it in setOf("classic", "editorial") }
                     ?: if (safeId == "theme1") "editorial" else "classic",
                 shape = presentation?.optString("shape")?.takeIf { it in setOf("rounded", "soft", "square", "pixel") }
                     ?: if (safeId == "pixel") "pixel" else "rounded",
