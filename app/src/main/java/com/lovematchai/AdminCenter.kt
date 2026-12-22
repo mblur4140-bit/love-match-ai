@@ -1,5 +1,11 @@
 package com.lovematchai
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
+import android.net.Uri
+import java.io.ByteArrayOutputStream
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -59,13 +65,88 @@ internal object CloudAdminApi {
     suspend fun activeWorldTheme(c: SupabaseConnection): JSONObject = JSONObject(rpc(c, "get_active_theme"))
     suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String =
         rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"')
-    suspend fun saveTheme(c: SupabaseConnection, themeId: String, displayName: String, description: String, tokens: JSONObject): String =
+    suspend fun saveTheme(c: SupabaseConnection, themeId: String, displayName: String, description: String, tokens: JSONObject, publish: Boolean = true): String =
         rpc(c, "admin_save_theme", JSONObject()
             .put("p_theme_id", themeId)
             .put("p_display_name", displayName)
             .put("p_description", description)
             .put("p_design_tokens", tokens)
-            .put("p_publish", true)).trim().trim('"')
+            .put("p_publish", publish)).trim().trim('"')
+
+    suspend fun deleteTheme(c: SupabaseConnection, themeId: String): JSONObject =
+        themeAdmin(c, JSONObject().put("action", "delete_theme").put("theme_id", themeId))
+
+    private suspend fun themeAdmin(c: SupabaseConnection, body: JSONObject): JSONObject =
+        withContext(Dispatchers.IO) {
+            val http = (URL(c.baseUrl.trimEnd('/') + "/functions/v1/theme-admin").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 20000
+                readTimeout = 60000
+                setRequestProperty("apikey", c.anonKey)
+                setRequestProperty("Authorization", "Bearer ${c.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+                doOutput = true
+            }
+            try {
+                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = http.responseCode
+                val stream = if (code in 200..299) http.inputStream else http.errorStream
+                val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) error("테마 서버 요청 실패 ($code): " + response.take(180))
+                JSONObject(response)
+            } finally { http.disconnect() }
+        }
+
+    suspend fun uploadThemeImage(c: SupabaseConnection, context: Context, themeId: String, role: String, uri: Uri): String =
+        withContext(Dispatchers.IO) {
+            require(role in setOf("thumbnail", "logo", "home_background", "screen_background", "icon", "decoration")) { "지원하지 않는 이미지 위치입니다." }
+            val mime = context.contentResolver.getType(uri) ?: error("이미지 형식을 확인할 수 없습니다.")
+            require(mime in setOf("image/jpeg", "image/png", "image/webp", "image/avif")) { "JPG, PNG, WebP, AVIF 이미지만 업로드할 수 있습니다." }
+            val limit = 15 * 1024 * 1024
+            val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+                val output = ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    total += n
+                    require(total <= limit) { "이미지는 15MB 이하여야 합니다." }
+                    output.write(buffer, 0, n)
+                }
+                output.toByteArray()
+            } ?: error("이미지를 읽을 수 없습니다.")
+            require(bytes.isNotEmpty()) { "빈 이미지는 업로드할 수 없습니다." }
+            val ticket = themeAdmin(c, JSONObject()
+                .put("action", "create_upload_url").put("theme_id", themeId)
+                .put("asset_role", role).put("content_type", mime))
+            val path = ticket.getString("path")
+            require(path.startsWith("themes/$themeId/$role/") && path.split('/').all { it.matches(Regex("[A-Za-z0-9_.-]+")) && it != "." && it != ".." }) { "잘못된 서버 리소스 경로입니다." }
+            val uploadUrl = URL(ticket.getString("signed_url"))
+            val base = URL(c.baseUrl)
+            require(uploadUrl.protocol == "https" && uploadUrl.host == base.host && uploadUrl.port == base.port &&
+                uploadUrl.path == "/storage/v1/object/upload/sign/theme-assets/$path") { "잘못된 업로드 주소입니다." }
+            val upload = (uploadUrl.openConnection() as HttpURLConnection).apply {
+                requestMethod = "PUT"
+                instanceFollowRedirects = false
+                connectTimeout = 20000
+                readTimeout = 60000
+                setRequestProperty("apikey", c.anonKey)
+                setRequestProperty("Content-Type", mime)
+                setRequestProperty("Cache-Control", "max-age=3600")
+                setFixedLengthStreamingMode(bytes.size)
+                doOutput = true
+            }
+            try {
+                upload.outputStream.use { it.write(bytes) }
+                if (upload.responseCode !in 200..299) error("이미지 업로드 실패 (${upload.responseCode})")
+            } finally { upload.disconnect() }
+            rpc(c, "admin_register_theme_asset", JSONObject().put("p_theme_id", themeId)
+                .put("p_storage_path", path).put("p_asset_role", role).put("p_content_type", mime)
+                .put("p_byte_size", bytes.size))
+            path
+        }
+
     suspend fun pointPolicy(c: SupabaseConnection) = JSONObject(rpc(c, "admin_get_point_policy"))
     suspend fun updatePointPolicy(c: SupabaseConnection, adPoints: Int, adLimit: Int, attendancePoints: Int) {
         rpc(c, "admin_update_point_policy", JSONObject().put("p_ad_points", adPoints)
@@ -234,6 +315,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var editingThemeDescription by remember { mutableStateOf("") }
     var themeTokenJson by remember { mutableStateOf("") }
     var themeAssetJson by remember { mutableStateOf("{}") }
+    var newThemeName by remember { mutableStateOf("") }
+    var pendingThemeDelete by remember { mutableStateOf<String?>(null) }
+    var themeUploadRole by remember { mutableStateOf("home_background") }
+    var themeUploadTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val themeAssetContext = LocalContext.current
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
     var busy by remember { mutableStateOf(false) }
@@ -271,6 +357,29 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         activeThemeId = activeTheme.optString("id", WorldThemeState.DEFAULT_THEME_ID)
             .ifBlank { WorldThemeState.DEFAULT_THEME_ID }
         WorldThemeState.applyServerTheme(activeTheme)
+    }
+
+    val themeImagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val target = themeUploadTarget
+        themeUploadTarget = null
+        if (uri != null && target != null) {
+            scope.launch {
+                busy = true
+                try {
+                    val (id, role) = target
+                    // The server publishes asset registrations immediately; never upload into the active theme here.
+                    val current = CloudAdminApi.activeWorldTheme(connection).optString("id")
+                    require(id != current) { "활성 테마의 리소스는 직접 변경할 수 없습니다. 독립 초안에서 작업해 주세요." }
+                    val path = CloudAdminApi.uploadThemeImage(connection, themeAssetContext, id, role, uri)
+                    if (editingThemeId == id) {
+                        themeAssetJson = JSONObject(themeAssetJson).put(role, path).toString()
+                    }
+                    loadThemeRows()
+                    message = "테마 전용 이미지 업로드 완료. 미리보기 후 게시하고 전체 적용하세요."
+                } catch (e: Exception) { message = e.message ?: "테마 이미지 업로드 실패" }
+                finally { busy = false }
+            }
+        }
     }
 
     suspend fun loadAuthProviderRows() {
@@ -667,8 +776,50 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Text("여기서 활성 테마를 변경하면 서버에 전역 저장되며, 모든 회원의 앱이 다음 동기화 때 같은 테마로 전환됩니다. 회원 개인 설정으로는 변경되지 않습니다.",
                         color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                 }
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("독립 테마 만들기", fontWeight = FontWeight.Bold)
+                            OutlinedTextField(
+                                value = newThemeName,
+                                onValueChange = { newThemeName = it.take(60) },
+                                label = { Text("새 테마 이름") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = !busy
+                            )
+                            Button(
+                                onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        try {
+                                            val name = newThemeName.trim()
+                                            require(name.isNotBlank()) { "테마 이름을 입력해 주세요." }
+                                            val id = CloudAdminApi.saveTheme(connection, "", name, "", JSONObject(), publish = false)
+                                            loadThemeRows()
+                                            editingThemeId = id
+                                            editingThemeName = name
+                                            editingThemeDescription = ""
+                                            themeTokenJson = "{}"
+                                            themeAssetJson = "{}"
+                                            newThemeName = ""
+                                            message = "독립 테마 초안을 만들었습니다. 기존 전역 테마에는 영향이 없습니다."
+                                        } catch (e: Exception) {
+                                            message = e.message ?: "테마 생성 실패"
+                                        } finally { busy = false }
+                                    }
+                                },
+                                enabled = !busy && newThemeName.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("초안 생성") }
+                        }
+                    }
+                }
                 if (themeRows.isEmpty()) item {
-                    Text("게시된 테마가 없습니다. 테마 카탈로그를 확인해 주세요.", color = Ink.copy(alpha = .65f))
+                    Text("테마 카탈로그가 비어 있습니다.", color = Ink.copy(alpha = .65f))
                 }
                 themeRows.forEach { theme ->
                     item {
@@ -709,9 +860,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                         }
                                         themeAssetJson = assetMap.toString()
                                     },
-                                    enabled = !busy && theme.optString("lifecycle_status") == "published",
+                                    enabled = !busy && theme.optString("lifecycle_status") in setOf("published", "draft"),
                                     modifier = Modifier.fillMaxWidth()
-                                ) { Text(if (editingThemeId == themeId) "디자인 편집 중" else "디자인 토큰 편집") }
+                                ) { Text(if (editingThemeId == themeId) "디자인 편집 중" else "독립 디자인 편집") }
                                 Text("상태: ${theme.optString("lifecycle_status")} · 리소스: ${theme.optInt("asset_count")}개",
                                     color = Ink.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall)
                                 Button(
@@ -731,9 +882,45 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     enabled = !busy && !isActive && theme.optString("lifecycle_status") == "published",
                                     modifier = Modifier.fillMaxWidth()
                                 ) { Text(if (isActive) "현재 전체 적용 중" else "이 테마를 전체 사용자에게 적용") }
+                                if (!isActive && !theme.optBoolean("is_fallback")) {
+                                    OutlinedButton(
+                                        onClick = { pendingThemeDelete = themeId },
+                                        enabled = !busy,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text(if (theme.optString("lifecycle_status") == "deleting") "서버 삭제 다시 시도" else "테마와 서버 리소스 삭제", color = MaterialTheme.colorScheme.error) }
+                                }
                             }
                         }
                     }
+                }
+                if (pendingThemeDelete != null) item {
+                    AlertDialog(
+                        onDismissRequest = { if (!busy) pendingThemeDelete = null },
+                        title = { Text("독립 테마 삭제") },
+                        text = { Text("이 테마의 서버 이미지 및 리소스도 함께 삭제합니다. 현재 활성 테마와 기본 복구 테마, 사용자 데이터는 삭제하지 않습니다. 되돌릴 수 없습니다.") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                val id = pendingThemeDelete ?: return@TextButton
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        CloudAdminApi.deleteTheme(connection, id)
+                                        ThemePackageCatalog.unregister(id)
+                                        if (editingThemeId == id) editingThemeId = null
+                                        loadThemeRows()
+                                        message = "선택한 테마 및 서버 리소스 삭제 완료"
+                                    } catch (e: Exception) {
+                                        message = e.message ?: "테마 삭제 실패. 다시 시도해 주세요."
+                                        runCatching { loadThemeRows() }
+                                    } finally {
+                                        pendingThemeDelete = null
+                                        busy = false
+                                    }
+                                }
+                            }, enabled = !busy) { Text("서버에서 삭제", color = MaterialTheme.colorScheme.error) }
+                        },
+                        dismissButton = { TextButton(onClick = { pendingThemeDelete = null }, enabled = !busy) { Text("취소") } }
+                    )
                 }
                 if (editingThemeId != null) item {
                     Card(
@@ -744,6 +931,53 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("테마 디자인 패키지 편집", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Text("$editingThemeName · $editingThemeId", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.labelSmall)
+                            OutlinedTextField(
+                                value = editingThemeName, onValueChange = { editingThemeName = it.take(60) },
+                                label = { Text("테마 이름") }, singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !busy
+                            )
+                            OutlinedTextField(
+                                value = editingThemeDescription, onValueChange = { editingThemeDescription = it.take(500) },
+                                label = { Text("테마 설명") }, modifier = Modifier.fillMaxWidth(), enabled = !busy
+                            )
+                            Text("테마 전용 이미지", fontWeight = FontWeight.Bold)
+                            val assetLabels = listOf(
+                                "home_background" to "홈 배경", "screen_background" to "화면 배경",
+                                "logo" to "로고", "thumbnail" to "썸네일",
+                                "icon" to "아이콘", "decoration" to "장식"
+                            )
+                            val ownedAssets = runCatching { JSONObject(themeAssetJson) }.getOrDefault(JSONObject())
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                assetLabels.forEach { (role, label) ->
+                                    FilterChip(
+                                        selected = themeUploadRole == role,
+                                        onClick = { themeUploadRole = role },
+                                        label = { Text(label) },
+                                        enabled = !busy
+                                    )
+                                }
+                            }
+                            val assetPath = ownedAssets.optString(themeUploadRole)
+                            if (assetPath.isNotBlank()) {
+                                Text("등록된 이미지: " + assetPath.substringAfterLast('/'), style = MaterialTheme.typography.bodySmall)
+                                coil.compose.AsyncImage(
+                                    model = connection.baseUrl.trimEnd('/') + "/storage/v1/object/public/theme-assets/" + assetPath.split('/').joinToString("/") { Uri.encode(it) },
+                                    contentDescription = "테마 이미지 미리보기",
+                                    modifier = Modifier.fillMaxWidth().height(130.dp),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    val id = editingThemeId ?: return@OutlinedButton
+                                    themeUploadTarget = id to themeUploadRole
+                                    themeImagePicker.launch(arrayOf("image/jpeg", "image/png", "image/webp", "image/avif"))
+                                },
+                                enabled = !busy && editingThemeId != activeThemeId && themeUploadTarget == null,
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("선택한 위치에 이미지 업로드") }
+                            if (editingThemeId == activeThemeId) {
+                                Text("활성 테마의 이미지가 즉시 바뀌는 것을 방지하기 위해 이미지 업로드는 비활성 테마 또는 초안에서 진행합니다.", style = MaterialTheme.typography.bodySmall)
+                            }
                             Text("화면 구성", fontWeight = FontWeight.Bold)
                             Text("레이아웃 샘플은 현재 JSON의 화면 구조만 변경합니다. 미리보기 후 게시하세요.", style = MaterialTheme.typography.bodySmall)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -844,6 +1078,28 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     modifier = Modifier.weight(1f),
                                     enabled = !busy
                                 ) { Text("전체 게시") }
+                            }
+                            if (themeRows.any { it.optString("id") == editingThemeId && it.optString("lifecycle_status") == "draft" }) {
+                                OutlinedButton(
+                                    onClick = {
+                                        scope.launch {
+                                            busy = true
+                                            try {
+                                                val id = checkNotNull(editingThemeId)
+                                                val tokens = JSONObject(themeTokenJson)
+                                                val validation = JSONObject().put("id", id)
+                                                    .put("display_name", editingThemeName).put("description", editingThemeDescription)
+                                                    .put("design_tokens", tokens).put("assets", JSONObject(themeAssetJson))
+                                                require(ThemePackageParser.fromServerJson(validation) != null) { "테마 패키지 구조를 확인해 주세요." }
+                                                CloudAdminApi.saveTheme(connection, id, editingThemeName, editingThemeDescription, tokens, publish = false)
+                                                loadThemeRows()
+                                                message = "독립 테마 초안을 저장했습니다. 전체 적용되지 않았습니다."
+                                            } catch (e: Exception) { message = e.message ?: "초안 저장 실패" }
+                                            finally { busy = false }
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(), enabled = !busy
+                                ) { Text("초안만 저장") }
                             }
                             OutlinedButton(
                                 onClick = {
