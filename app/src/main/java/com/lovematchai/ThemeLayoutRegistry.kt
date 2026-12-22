@@ -3,12 +3,10 @@ package com.lovematchai
 import androidx.compose.runtime.Composable
 
 /**
- * Stable routing contract between a theme identity and its screen layout.
+ * Shared layout boundary.
  *
- * Renderer selection is intentionally independent from palette, shell, style,
- * typography, and other remotely editable presentation tokens. Each theme ID
- * owns a namespace; a theme without a dedicated renderer stays on the isolated
- * classic fallback until its own renderer is registered.
+ * Server theme IDs are retained as catalog metadata only. They must never select
+ * a different screen composition; all members use the same application layout.
  */
 internal data class ThemeLayoutRenderer(
     val layoutId: String,
@@ -16,52 +14,25 @@ internal data class ThemeLayoutRenderer(
 ) {
     enum class Family { THEME1, CLASSIC }
 
-    val isTheme1: Boolean get() = family == Family.THEME1
+    val isTheme1: Boolean get() = false
 }
 
 internal object ThemeLayoutRegistry {
-    // Every shipped theme owns an explicit layout namespace. A shared family is only
-    // a temporary renderer implementation; it never shares identity or theme assets.
-    private val registrations = listOf(
-        "forest", "garden", "moon", "atelier", "afterglow", "pixel",
-        "theme1", "starlight", "celestial"
-    ).associateWith { id ->
-        ThemeLayoutRenderer(
-            layoutId = id,
-            family = if (id == "theme1") ThemeLayoutRenderer.Family.THEME1
-                else ThemeLayoutRenderer.Family.CLASSIC
-        )
-    }
+    const val SHARED_LAYOUT_ID = "world"
 
-    val registeredLayoutIds: Set<String> get() = registrations.keys
+    /** A single stable renderer identity, independent of server theme IDs. */
+    val registeredLayoutIds: Set<String> get() = setOf(SHARED_LAYOUT_ID)
 
-    fun resolve(layoutId: String): ThemeLayoutRenderer {
-        val safeId = layoutId.trim().takeIf {
-            it.matches(Regex("^[a-z0-9][a-z0-9_-]{1,63}$"))
-        } ?: "forest"
-        return registrations[safeId]
-            ?: ThemeLayoutRenderer(safeId, ThemeLayoutRenderer.Family.CLASSIC)
-    }
+    fun resolve(layoutId: String): ThemeLayoutRenderer =
+        ThemeLayoutRenderer(SHARED_LAYOUT_ID, ThemeLayoutRenderer.Family.CLASSIC)
 
-    /** Stable key for a genuinely dedicated home composition, independent of style tokens. */
-    fun homeRendererId(layoutId: String): String = when (resolve(layoutId).layoutId) {
-        "theme1" -> "theme1"
-        "pixel" -> "pixel"
-        "starlight" -> "starlight"
-        "celestial" -> "celestial"
-        "forest" -> "forest"
-        "garden" -> "garden"
-        "moon" -> "moon"
-        "atelier" -> "atelier"
-        "afterglow" -> "afterglow"
-        else -> "world"
-    }
+    fun homeRendererId(layoutId: String): String = SHARED_LAYOUT_ID
 }
 
 /**
- * Home-screen renderer boundary. Theme-specific home layouts are supplied as
- * independent composable slots; shared navigation and business callbacks stay
- * owned by the app shell.
+ * Compatibility boundary for the existing app shell.
+ * Legacy slots remain in the signature temporarily so navigation callbacks and
+ * business flows can be preserved while the shell is simplified in later steps.
  */
 @Composable
 internal fun ThemeHomeRenderer(
@@ -77,67 +48,35 @@ internal fun ThemeHomeRenderer(
     afterglowContent: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
-    when (ThemeLayoutRegistry.homeRendererId(layoutId)) {
-        "theme1" -> theme1Content()
-        "pixel" -> pixelContent()
-        "starlight" -> starlightContent()
-        "celestial" -> celestialContent()
-        "forest" -> forestContent()
-        "garden" -> gardenContent()
-        "moon" -> moonContent()
-        "atelier" -> atelierContent()
-        "afterglow" -> afterglowContent()
-        else -> fallbackContent()
-    }
+    fallbackContent()
 }
 
-/**
- * Independent top-bar slot. The caller owns menu actions and session state;
- * each theme owns only its visual composition.
- */
+/** Shared app-shell top bar; legacy content slots are retained during migration. */
 @Composable
 internal fun ThemeTopBarRenderer(
     layoutId: String,
     theme1Content: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
-    if (ThemeLayoutRegistry.resolve(layoutId).isTheme1) {
-        theme1Content()
-    } else {
-        fallbackContent()
-    }
+    fallbackContent()
 }
 
-/**
- * Independent bottom-navigation slot. Routing is based only on stable theme
- * identity, never on mutable navigation style or palette tokens.
- */
+/** Shared app-shell navigation; destination callbacks remain owned by the caller. */
 @Composable
 internal fun ThemeBottomNavigationRenderer(
     layoutId: String,
     theme1Content: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
-    if (ThemeLayoutRegistry.resolve(layoutId).isTheme1) {
-        theme1Content()
-    } else {
-        fallbackContent()
-    }
+    fallbackContent()
 }
 
-/**
- * Independent backdrop slot so a theme can change its world/background without
- * affecting another theme's shell or content layout.
- */
+/** Shared backdrop boundary; legacy theme-specific backdrop slots are not selected. */
 @Composable
 internal fun ThemeBackdropRenderer(
     layoutId: String,
     theme1Content: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
-    if (ThemeLayoutRegistry.resolve(layoutId).isTheme1) {
-        theme1Content()
-    } else {
-        fallbackContent()
-    }
+    fallbackContent()
 }
