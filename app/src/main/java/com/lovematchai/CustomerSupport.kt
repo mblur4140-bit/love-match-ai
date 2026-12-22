@@ -114,7 +114,11 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            LoveScreenHeading("WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Theme2Art(R.drawable.theme2_scene_story, Modifier.size(82.dp))
+                Theme2Title("WE LISTEN", "작은 불편도 소중히 듣겠습니다.")
+            }
             if (unreadTotal > 0) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
                     Text(appText("💌 관리자 답변이 도착했어요 · 확인하지 않은 답변 ${unreadTotal}건"), Modifier.fillMaxWidth().padding(12.dp), color = rose, fontWeight = FontWeight.Bold)
@@ -128,7 +132,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
         }
         if (selected == null) {
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E9)), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("새 문의 작성"), color = ink, fontWeight = FontWeight.Bold)
                         Text(appText("문의 유형"), color = ink.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
@@ -164,7 +168,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             item { Text(appText("내 문의 내역"), color = ink, fontWeight = FontWeight.Bold) }
             items((0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }) { ticket ->
-                Card(onClick = { openTicket(ticket) }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                Card(onClick = { openTicket(ticket) }, colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E9)), shape = RoundedCornerShape(14.dp)) {
                     Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                             Text(ticket.optString("subject"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
