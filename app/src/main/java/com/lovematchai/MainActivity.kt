@@ -1026,6 +1026,19 @@ private fun FantasyStorybookBackdrop(modifier: Modifier = Modifier) {
                 Brush.verticalGradient(atmosphere)
             )
         )
+        // Keep the illustrated world cinematic while preserving contrast for
+        // character labels and foreground navigation placed above the map.
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.0f to Color(0xFF17251D).copy(alpha = .08f),
+                        0.48f to Color.Transparent,
+                        1.0f to Color(0xFF18251D).copy(alpha = .34f)
+                    )
+                )
+            )
+        )
         ComposeCanvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
