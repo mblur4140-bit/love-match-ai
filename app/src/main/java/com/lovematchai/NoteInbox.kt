@@ -582,6 +582,7 @@ fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifie
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Theme2Art(R.drawable.theme2_scene_chat, Modifier.fillMaxWidth().height(124.dp))
             Text(
                 appText("마음이 도착하는 곳"),
                 color = Color(0xFFFFF1D4),
