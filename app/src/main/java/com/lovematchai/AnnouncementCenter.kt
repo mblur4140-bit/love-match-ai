@@ -118,7 +118,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                 ) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            val noticeArt = when(notice.optString("category")) { "update" -> R.drawable.theme2_scene_growth; "event" -> R.drawable.theme2_scene_couple; "maintenance" -> R.drawable.theme2_scene_inner; else -> R.drawable.theme2_scene_chat }
+                            val noticeArt = when(notice.optString("category")) { "update" -> R.drawable.theme2_scene_growth; "event" -> R.drawable.theme2_scene_couple; "maintenance" -> R.drawable.theme2_inner; else -> R.drawable.theme2_scene_chat }
                             Theme2Art(noticeArt, Modifier.size(58.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text("LOVE MATCH · NEWS", color = rose.copy(alpha = .78f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
