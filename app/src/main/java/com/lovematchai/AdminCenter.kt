@@ -153,7 +153,7 @@ internal object CloudAdminApi {
             .put("p_product_key",key).put("p_enabled",enabled).put("p_price_points",price))
     }
     suspend fun pointsShopEnabled(c: SupabaseConnection): Boolean =
-        rpc(c, "get_points_shop_enabled").trim().trim('"').toBooleanStrictOrNull() ?: true
+        rpc(c, "get_points_shop_enabled").trim().trim('"').toBooleanStrictOrNull() ?: false
     suspend fun setPointsShopEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_points_shop_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
     suspend fun worldTheme(c: SupabaseConnection): String = rpc(c, "get_world_theme").trim().trim('"').ifBlank { "forest" }
