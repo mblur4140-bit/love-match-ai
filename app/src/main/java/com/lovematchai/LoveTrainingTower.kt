@@ -1601,7 +1601,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         } else {
                             Button(onClick={finishAnswer()},enabled=selectedAnswer>=0,modifier=Modifier.fillMaxWidth()) {
-                                Text("선택하고 상대 반응 보기")
+                                Text(if(selectedMode=="chat")"답장 보내기" else "선택하고 상대 반응 보기")
                             }
                         }
                     }
