@@ -59,9 +59,11 @@ class ThemeLayoutIsolationTest {
         assertEquals("pixel", ThemeLayoutRegistry.homeRendererId("pixel"))
         assertEquals("starlight", ThemeLayoutRegistry.homeRendererId("starlight"))
         assertEquals("celestial", ThemeLayoutRegistry.homeRendererId("celestial"))
-        listOf("forest", "garden", "moon", "atelier", "afterglow").forEach { id ->
-            assertEquals("world", ThemeLayoutRegistry.homeRendererId(id))
-        }
+        assertEquals("forest", ThemeLayoutRegistry.homeRendererId("forest"))
+        assertEquals("garden", ThemeLayoutRegistry.homeRendererId("garden"))
+        assertEquals("moon", ThemeLayoutRegistry.homeRendererId("moon"))
+        assertEquals("atelier", ThemeLayoutRegistry.homeRendererId("atelier"))
+        assertEquals("afterglow", ThemeLayoutRegistry.homeRendererId("afterglow"))
         assertEquals("world", ThemeLayoutRegistry.homeRendererId("unknown-theme"))
     }
 
