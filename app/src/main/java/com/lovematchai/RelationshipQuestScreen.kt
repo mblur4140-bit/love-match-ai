@@ -14,8 +14,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     val questAccent = themePalette.secondary
     val questPanel = themePalette.surface
     val questPanelMuted = themePalette.surfaceSoft
+    val screenBackgroundAsset = WorldThemeState.asset("screen_background")
     val context=LocalContext.current
     var realm by rememberSaveable { mutableStateOf(initialRealm) }
     var activeId by rememberSaveable { mutableStateOf("") }
@@ -74,11 +76,15 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
         text={Text(rewardNotice.orEmpty(),color=questInk,lineHeight=23.sp)},
         confirmButton={TextButton(onClick={rewardNotice=null}){Text("계속 모험하기",color=questAccent,fontWeight=FontWeight.Bold)}}
     )
-    Box(
-        modifier.fillMaxSize().then(
-            Modifier.background(themePalette.background)
+    Box(modifier.fillMaxSize().background(themePalette.background)) {
+    if (screenBackgroundAsset != null) {
+        AsyncImage(
+            model = BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/theme-assets/" + screenBackgroundAsset,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
         )
-    ) {
+    }
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
