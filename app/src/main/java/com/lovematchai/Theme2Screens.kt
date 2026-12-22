@@ -419,7 +419,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
 }
 
 @Composable
-internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge: Int, completedQuestions: Int,
+internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge: Int?, completedQuestions: Int,
     avatar: @Composable () -> Unit) {
     Theme2Panel {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -430,9 +430,11 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
         if (title.isNotBlank()) Text(title, modifier = Modifier.fillMaxWidth(),
             color = Color(0xFF7953AF), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Text("나를 아는 레벨  $selfKnowledge / 18", color = ink, fontWeight = FontWeight.Bold)
-        LinearProgressIndicator(progress = { (selfKnowledge / 18f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFF875DC2), trackColor = Color(0xFFE7D7F4))
+        if (selfKnowledge != null) {
+            Text("나를 아는 레벨  $selfKnowledge / 18", color = ink, fontWeight = FontWeight.Bold)
+            LinearProgressIndicator(progress = { (selfKnowledge / 18f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF875DC2), trackColor = Color(0xFFE7D7F4))
+        } else Text("검사 레벨을 확인하지 못했어요. 연결 상태를 확인해 주세요.", color = ink, fontSize = 12.sp)
         Text("현재 CORE DNA 응답  $completedQuestions 문항", fontSize = 12.sp, color = ink)
     }
 }
@@ -650,5 +652,45 @@ internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
+    if (page == "summary") {
+        Theme2Panel {
+            val sections = listOf(
+                Triple("edit", "프로필 편집", R.drawable.theme2_nav_profile),
+                Triple("growth", "성장 기록", R.drawable.theme2_scene_growth),
+                Triple("appearance", "칭호·꾸미기", R.drawable.theme2_scene_diary),
+                Triple("analysis", "나의 분석", R.drawable.theme2_scene_archive)
+            )
+            sections.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (id, label, art) ->
+                        Row(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(13.dp))
+                            .clickable(role = Role.Button) { onPage(id) }, verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Theme2Art(art, Modifier.size(39.dp))
+                            Text(label, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        Theme2FeatureHeader(when(page) {
+            "edit" -> "프로필 편집"
+            "growth" -> "성장 기록"
+            "appearance" -> "칭호·꾸미기"
+            else -> "나의 분석"
+        }, artwork = when (page) {
+            "edit" -> R.drawable.theme2_nav_profile
+            "growth" -> R.drawable.theme2_scene_growth
+            "appearance" -> R.drawable.theme2_scene_diary
+            else -> R.drawable.theme2_scene_archive
+        })
+        OutlinedButton(onClick = { onPage("summary") }, modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.cream)) { Text("내 프로필로 돌아가기") }
     }
 }

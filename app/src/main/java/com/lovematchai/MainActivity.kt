@@ -4656,9 +4656,13 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var showAppearancePicker by remember { mutableStateOf(false) }
     val totalCharacterTitleCount = (CharacterTitleRewards + CharacterLevelTitleRewards + CharacterAttributeTitleRewards.map { it.second to it.third }).map { it.second }.distinct().size
     var selfKnowledgeLevels by remember(connection.accessToken) { mutableStateOf(SelfKnowledgeLevels()) }
+    var theme2KnowledgeConfirmed by remember(connection.accessToken) { mutableStateOf(false) }
+    var theme2ProfilePage by rememberSaveable { mutableStateOf("summary") }
+    Theme2InterceptBack(Theme2Design.active && theme2ProfilePage != "summary") { theme2ProfilePage = "summary" }
     LaunchedEffect(connection.accessToken) {
-        selfKnowledgeLevels = runCatching { CloudProfileApi.getMySelfKnowledgeLevels(connection) }
-            .getOrDefault(SelfKnowledgeLevels())
+        val result = runCatching { CloudProfileApi.getMySelfKnowledgeLevels(connection) }
+        selfKnowledgeLevels = result.getOrDefault(SelfKnowledgeLevels())
+        theme2KnowledgeConfirmed = result.isSuccess
     }
     LaunchedEffect(connection.accessToken) {
         val saved = context.profileDataStore.data.first()
@@ -4684,6 +4688,14 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         characterAvatar = profile[ProfileAvatarGenderKey] ?: "female"
         characterAvatarStyle = profile[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
         characterPhotoUri = profile[ProfilePhotoUriKey]
+    }
+    LaunchedEffect(connection.accessToken, Theme2Design.active) {
+        if (Theme2Design.active) context.profileDataStore.data.collect { profile ->
+            characterName = profile[ProfileNameKey].orEmpty().ifBlank { "나의 프로필" }
+            characterAvatar = profile[ProfileAvatarGenderKey] ?: "female"
+            characterAvatarStyle = profile[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
+            characterPhotoUri = profile[ProfilePhotoUriKey]
+        }
     }
     LaunchedEffect(Unit) {
         val saved = context.profileDataStore.data.first()
@@ -4716,9 +4728,11 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     Box(modifier.fillMaxSize()) {
         ThemeAwareBackdrop(Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(if (theme1) Color.Transparent else Color(0xC9232038)))
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        if (Theme2Design.active) item {
-            Theme2ProfileHeader(characterName, equippedCharacterTitle, selfKnowledgeLevels.total, completed) {
+    val profileListState = if (Theme2Design.active) key(theme2ProfilePage) { androidx.compose.foundation.lazy.rememberLazyListState() }
+        else androidx.compose.foundation.lazy.rememberLazyListState()
+    LazyColumn(Modifier.fillMaxSize(), state = profileListState, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (Theme2Design.active && theme2ProfilePage == "summary") item {
+            Theme2ProfileHeader(characterName, equippedCharacterTitle, if (theme2KnowledgeConfirmed) selfKnowledgeLevels.total else null, completed) {
                 SharedCharacterAvatar(
                     avatarGender = characterAvatar, avatarStyle = characterAvatarStyle, photoUri = characterPhotoUri,
                     equippedAppearance = equippedAppearance,
@@ -4727,12 +4741,11 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     wings = equippedSlots["wings"].orEmpty(), aura = equippedSlots["aura"].orEmpty(), modifier = Modifier.fillMaxSize()
                 )
             }
-        } else {
+        } else if (!Theme2Design.active) {
             item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
             item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp) }
         }
-        if (Theme2Design.active && onTheme2Aux != null) item { Theme2ProfileQuickLinks(onTheme2Aux) }
-        item {
+        if ((!Theme2Design.active || theme2ProfilePage == "summary") && (!Theme2Design.active || theme2KnowledgeConfirmed)) item {
             val domains = listOf(
                 "CORE DNA" to selfKnowledgeLevels.core,
                 "LOVE DNA" to selfKnowledgeLevels.romantic,
@@ -4743,6 +4756,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             )
             ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color(0xFF302747)), border = BorderStroke(1.dp, if (theme1) SharedPalette.Border else Color(0xFFB99B70))) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (!Theme2Design.active) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("나를 아는 레벨", color = if (theme1) SharedPalette.Primary else Color(0xFFFFD99C), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
@@ -4751,6 +4765,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                         Text("${selfKnowledgeLevels.total}/18", color = if (theme1) SharedPalette.Primary else Color(0xFFFFE7B2), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                     }
                     LinearProgressIndicator(progress = { selfKnowledgeLevels.total / 18f }, modifier = Modifier.fillMaxWidth(), color = if (theme1) SharedPalette.Primary else Color(0xFFFFD28D), trackColor = if (theme1) SharedPalette.SurfaceMuted else Color(0xFF574B68))
+                    } else Text("영역별 검사 진행도", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     domains.forEach { (label, level) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(label, color = if (theme1) SharedPalette.Ink else Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -4764,7 +4779,9 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 }
             }
         }
-        item {
+        if (Theme2Design.active && theme2ProfilePage == "summary" && onTheme2Aux != null) item { Theme2ProfileQuickLinks(onTheme2Aux) }
+        if (Theme2Design.active) item { Theme2ProfileSections(theme2ProfilePage) { theme2ProfilePage = it } }
+        if (!Theme2Design.active || theme2ProfilePage == "appearance") item {
             ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color(0xFF302747)),
                 border = BorderStroke(1.dp, if (theme1) SharedPalette.Border else Color(0xFFB99B70))) {
                 Row(Modifier.fillMaxWidth().clickable { showTitlePicker = true }.padding(15.dp),
@@ -4781,7 +4798,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 }
             }
         }
-        item {
+        if (!Theme2Design.active || theme2ProfilePage == "appearance") item {
             val appearance = CharacterAppearanceRewards.firstOrNull { it.second == equippedAppearance }
             ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color(0xFF302747)),
                 border = BorderStroke(1.dp, if (theme1) SharedPalette.Border else Color(0xFFB99B70))) {
@@ -4898,23 +4915,29 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 )
             }
         }
-        item {
+        if (Theme2Design.active && theme2ProfilePage == "appearance" && onTheme2Aux != null) item {
+            Theme2Panel {
+                Theme2GoldButton("획득 가능한 칭호", { onTheme2Aux(Theme2Routes.TITLES) }, Modifier.fillMaxWidth())
+                OutlinedButton(onClick = { onTheme2Aux(Theme2Routes.APPEARANCE) }, modifier = Modifier.fillMaxWidth()) { Text("나의 꾸미기 보상") }
+            }
+        }
+        if (!Theme2Design.active || theme2ProfilePage == "growth") item {
             ThemeScopedCard(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.AccentSoft else Lavender), border = if (theme1) BorderStroke(1.dp, SharedPalette.Border) else null) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(appText("나의 성장 여정"), color = if (theme1) SharedPalette.Primary else LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+                    Text(appText(if (Theme2Design.active) "성장 보상 진행도" else "나의 성장 여정"), color = if (theme1) SharedPalette.Primary else LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = if (theme1) SharedPalette.Ink else Ink)
                         Spacer(Modifier.weight(1f))
-                        Text(appText(if (completedStageCount == 15) "모든 탐험 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = if (theme1) SharedPalette.Primary else LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(appText(if (completedStageCount == 15) (if (Theme2Design.active) "모든 단계 완료" else "모든 탐험 완료") else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = if (theme1) SharedPalette.Primary else LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = if (theme1) SharedPalette.InkMuted else LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                     LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth(), color = if (theme1) SharedPalette.Primary else MaterialTheme.colorScheme.primary, trackColor = if (theme1) SharedPalette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant)
                 }
             }
         }
-        item { CharacterGrowthStatsPanel(completedAssessmentStages, context, connection.accessToken) }
-        if (AppFeatureFlags.pointsAdsEnabled) item { PointWalletCard(connection) }
-        item {
+        if (!Theme2Design.active || theme2ProfilePage == "growth") item { CharacterGrowthStatsPanel(completedAssessmentStages, context, connection.accessToken) }
+        if (!Theme2Design.active && AppFeatureFlags.pointsAdsEnabled) item { PointWalletCard(connection) }
+        if (!Theme2Design.active || theme2ProfilePage == "analysis") item {
             ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color.White), border = if (theme1) BorderStroke(1.dp, SharedPalette.Border) else null) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("나의 LOVE DNA"), color = if (theme1) SharedPalette.Ink else Color.Unspecified, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -4927,14 +4950,14 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 }
             }
         }
-        item {
+        if (!Theme2Design.active || theme2ProfilePage == "analysis") item {
             Text(appText("나의 관계 개선 코칭"), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
             if (coach == null) ThemeScopedCard(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (theme1) SharedPalette.Surface else Color.White), border = if (theme1) BorderStroke(1.dp, SharedPalette.Border) else null) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text(appText("두 사람의 코칭 리포트를 준비해 보세요."), fontWeight = FontWeight.Bold); Text(appText("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요."), color = LoveUi.MutedSoft, lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
-        item { NoteInboxCard(connection) }
-        item { MemberProfileEditor(minimumMatch, receiveMessages, seekingRomantic, connection, onAccountDeleted, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }, onSeekingRomanticChange = onSeekingRomanticChange) }
-        if (AppFeatureFlags.romanticDiscoveryAvailable) {
+        if (!Theme2Design.active) item { NoteInboxCard(connection) }
+        if (!Theme2Design.active || theme2ProfilePage == "edit") item { MemberProfileEditor(minimumMatch, receiveMessages, seekingRomantic, connection, onAccountDeleted, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }, onSeekingRomanticChange = onSeekingRomanticChange) }
+        if ((!Theme2Design.active || theme2ProfilePage == "edit") && AppFeatureFlags.romanticDiscoveryAvailable) {
             item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
         }
     }
