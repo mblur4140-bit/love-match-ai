@@ -676,7 +676,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 pendingFriendRequestCount = runCatching { RelationshipNetworkApi.pendingIncomingCount(connection) }.getOrDefault(0)
             }
             AppFeatureFlags.beginSession()
-            selectedWorldTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrDefault("forest")
+            selectedWorldTheme = runCatching {
+                CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
+            }.getOrDefault("forest")
             WorldThemeState.update(selectedWorldTheme)
             runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.myAdminRole(connection).isNotBlank() }.getOrDefault(false)
@@ -689,7 +691,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
         // synchronize without having to sign out and sign back in.
         LaunchedEffect(connection.accessToken, appForeground) {
             if (appForeground && connection.accessToken.isNotBlank()) {
-                val latestTheme = runCatching { CloudAdminApi.worldTheme(connection) }.getOrNull()
+                val latestTheme = runCatching {
+                    CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
+                }.getOrNull()
                 if (!latestTheme.isNullOrBlank() && latestTheme != selectedWorldTheme) {
                     selectedWorldTheme = latestTheme
                     WorldThemeState.update(latestTheme)
