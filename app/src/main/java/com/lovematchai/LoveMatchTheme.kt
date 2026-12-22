@@ -29,46 +29,31 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
 internal object WorldThemeState {
-    var selectedId by mutableStateOf("forest")
-        private set
-    var palette by mutableStateOf(worldPalette("forest"))
-        private set
-    private var assets by mutableStateOf<Map<String, String>>(emptyMap())
-    var shapeStyle by mutableStateOf("rounded")
-        private set
-    var shellStyle by mutableStateOf("classic")
-        private set
-    val isEditorialShell: Boolean get() = shellStyle == "editorial"
+    // One atomic immutable snapshot prevents mixed palette/assets/layout during theme swaps.
+    private var current by mutableStateOf(
+        ThemeDefinition.fromServer("forest", 1L, null, null, worldPalette("forest"))
+    )
+    val selectedId: String get() = current.id
+    val palette: WorldPalette get() = current.palette
+    val shapeStyle: String get() = current.shape
+    val shellStyle: String get() = current.shell
+    val isEditorialShell: Boolean get() = current.shell == "editorial"
+    val definition: ThemeDefinition get() = current
 
-    fun update(id: String, designTokens: JSONObject? = null, assetManifest: JSONObject? = null) {
-        selectedId = id.trim().takeIf { it.matches(Regex("^[a-z0-9][a-z0-9_-]{1,63}$")) } ?: "forest"
-        val base = worldPalette(selectedId)
-        val colors = designTokens?.optJSONObject("palette")
-        val presentation = designTokens?.optJSONObject("presentation")
-        shapeStyle = presentation?.optString("shape")?.takeIf { it in setOf("rounded", "soft", "square", "pixel") }
-            ?: if (selectedId == "pixel") "pixel" else "rounded"
-        shellStyle = presentation?.optString("shell")?.takeIf { it in setOf("classic", "editorial") }
-            ?: if (selectedId == "theme1") "editorial" else "classic"
-        fun color(key: String, fallback: Color): Color {
-            val value = colors?.optString(key).orEmpty()
-            return runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
-        }
-        palette = WorldPalette(
-            color("primary", base.primary), color("primaryDark", base.primaryDark),
-            color("primarySoft", base.primarySoft), color("secondary", base.secondary),
-            color("secondaryInk", base.secondaryInk), color("background", base.background),
-            color("surface", base.surface), color("surfaceSoft", base.surfaceSoft),
-            color("ink", base.ink), color("muted", base.muted), color("outline", base.outline)
-        )
-        val roles = mutableMapOf<String, String>()
-        assetManifest?.keys()?.forEach { key ->
-            val path = assetManifest.optString(key)
-            if (path.startsWith("themes/$selectedId/")) roles[key] = path
-        }
-        assets = roles
+    fun update(
+        id: String,
+        designTokens: JSONObject? = null,
+        assetManifest: JSONObject? = null,
+        version: Long = 0L
+    ) {
+        val safeId = id.trim().takeIf { it.matches(Regex("^[a-z0-9][a-z0-9_-]{1,63}$")) } ?: "forest"
+        val fallback = knownWorldPalette(safeId)
+        // Parse everything off-state, then publish the completed package in one write.
+        val next = ThemeDefinition.fromServer(safeId, version, designTokens, assetManifest, fallback)
+        current = next
     }
 
-    fun asset(role: String): String? = assets[role]
+    fun asset(role: String): String? = current.asset(role)
 }
 
 internal data class WorldPalette(
