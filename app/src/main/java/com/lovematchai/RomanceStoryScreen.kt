@@ -202,7 +202,7 @@ internal fun RomanceStoryScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("🌹", fontSize = 38.sp)
+                        Theme2Art(R.drawable.theme2_scene_story, Modifier.size(92.dp))
                         Text("연인 시나리오", color = Color(0xFFFFF0F6), fontSize = 23.sp, fontWeight = FontWeight.Black)
                         Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = Color(0xFFFFDCEB), fontSize = 11.sp, lineHeight = 17.sp)
                         Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -263,7 +263,7 @@ internal fun RomanceStoryScreen(
                         shape = RoundedCornerShape(17.dp)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("🌷", fontSize = 28.sp)
+                            Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(52.dp))
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(share.nickname, color = Color(0xFF493244), fontWeight = FontWeight.ExtraBold)
@@ -278,7 +278,7 @@ internal fun RomanceStoryScreen(
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xE84B304F)), shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("🌸", fontSize = 28.sp)
+                                Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(52.dp))
                                 Spacer(Modifier.width(9.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(character!!.displayName, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
