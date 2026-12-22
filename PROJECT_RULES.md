@@ -39,6 +39,7 @@
 - Keep the Theme 2 implementation as the active product baseline.
 - The Points Shop is currently disabled/hidden by default. Do not enable or expose it unless the user explicitly asks.
 - Preserve existing Theme 2 illustrations and layouts unless the user requests a change.
+- The persisted Theme 2 world-theme ID is `theme2`; never alias it to `celestial` or let it fall back to `forest`. Theme 3 is a separate `theme3` slot and may render Theme 2 through the server-side slot-copy mapping.
 - Do not assume that source code for a backend migration or Edge Function means it has been applied to the live backend.
 
 ## 5. Session handoff
