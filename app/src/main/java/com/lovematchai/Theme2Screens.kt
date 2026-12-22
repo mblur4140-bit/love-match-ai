@@ -717,14 +717,22 @@ internal fun theme2HeaderArt(screen: String): Int = when (screen) {
 internal fun Theme2FeatureHeader(title: String, description: String? = null,
     artwork: Int = theme2HeaderArt(LocalThemeScreenKey.current), modifier: Modifier = Modifier) {
     Theme2Panel(modifier) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-            Theme2Art(artwork, Modifier.size(66.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(title, color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                if (!description.isNullOrBlank()) Text(description, color = Theme2Design.palette.muted,
-                    fontSize = 12.sp, lineHeight = 18.sp)
+        Box(Modifier.fillMaxWidth().heightIn(min = 142.dp)
+            .clip(RoundedCornerShape(19.dp))) {
+            Image(painter = painterResource(artwork), contentDescription = title,
+                modifier = Modifier.fillMaxWidth().height(158.dp), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxWidth().height(158.dp).background(Brush.verticalGradient(
+                listOf(Color.Transparent, Color(0xD92D2144))
+            )))
+            Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 15.dp, vertical = 13.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                    style = TextStyle(shadow = Shadow(Color(0x99000000), Offset(1f, 2f), 5f)))
+                if (!description.isNullOrBlank()) Text(description, color = Color(0xFFFFF3E4),
+                    fontSize = 12.sp, lineHeight = 17.sp, maxLines = 3)
             }
+            Text("✧  LOVE MATCH STORY", Modifier.align(Alignment.TopStart).padding(11.dp),
+                color = Color(0xFFFFE7B8), fontSize = 8.sp, fontWeight = FontWeight.Black)
         }
     }
 }
