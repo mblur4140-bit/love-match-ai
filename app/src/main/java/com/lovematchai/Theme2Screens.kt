@@ -215,7 +215,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         DiscoveryTile("사랑 속의 나", "LOVE DNA", R.drawable.theme2_love, Color(0xFFB94D91)) { onRelation(RelationshipContext.ROMANTIC) },
         DiscoveryTile("우정 속의 나", "FRIEND DNA", R.drawable.theme2_friend, Color(0xFF2479A4)) { onRelation(RelationshipContext.FRIENDSHIP) },
         DiscoveryTile("일하는 나", "WORK DNA", R.drawable.theme2_work, Color(0xFF4B68B3)) { onRelation(RelationshipContext.WORKPLACE) },
-        DiscoveryTile("가족 속의 나", "FAMILY NB", R.drawable.theme2_family, Color(0xFFA67530)) { onRelation(RelationshipContext.FAMILY) },
+        DiscoveryTile("가족 속의 나", "FAMILY NBTI", R.drawable.theme2_family, Color(0xFFA67530)) { onRelation(RelationshipContext.FAMILY) },
         DiscoveryTile("마음 깊은 곳", "심층분석", R.drawable.theme2_inner, Color(0xFF8660AC), onInner)
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
