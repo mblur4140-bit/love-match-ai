@@ -2,6 +2,7 @@ package com.lovematchai
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -114,20 +116,29 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                     val available = level <= completedDepth + 1
                     val selected = selectedDepth == level
                     OutlinedCard(onClick = { onDepth(level) }, enabled = available && !preparing,
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(21.dp),
                         border = BorderStroke(if (selected) 2.dp else 1.dp,
                             if (selected) Theme2Design.gold else Theme2Design.palette.outline),
                         colors = CardDefaults.outlinedCardColors(containerColor = if (selected)
-                            Theme2Design.palette.primarySoft else Theme2Design.palette.surface)) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Lv. ${level + 1}", color = Theme2Design.palette.primary, fontWeight = FontWeight.ExtraBold)
-                            Column(Modifier.weight(1f)) {
-                                Text(entry.first, color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
+                            Color(0xFFFFF0D5) else Color(0xFFFFFBF2))) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(horizontal = 13.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                            Box(Modifier.size(45.dp).background(
+                                Brush.verticalGradient(listOf(Color(0xFFFFE4A8), Color(0xFFEBD8FA))), CircleShape),
+                                contentAlignment = Alignment.Center) {
+                                Text("Lv.${level + 1}", color = Color(0xFF60418C), fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 13.sp)
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(entry.first, color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp)
                                 Text(entry.second, color = Theme2Design.palette.muted, fontSize = 12.sp)
                             }
-                            Text(when { level <= completedDepth -> "완료"; !available -> "잠김"; selected -> "선택됨"; else -> "선택" },
-                                color = Theme2Design.palette.muted, fontSize = 11.sp)
+                            val stateLabel = when { level <= completedDepth -> "완료"; !available -> "잠김"; selected -> "선택됨"; else -> "선택" }
+                            Text(stateLabel, color = if (level <= completedDepth) Color(0xFF64805C) else Theme2Design.palette.primary,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.background(Color(0xFFEFE4F7), RoundedCornerShape(50.dp))
+                                    .padding(horizontal = 9.dp, vertical = 5.dp))
                         }
                     }
                 }
@@ -178,8 +189,14 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 item {
                     Theme2Panel {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Theme2Art(artwork, Modifier.size(72.dp))
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(21.dp))
+                            .background(Brush.verticalGradient(listOf(Color(0xFFFFF3DB), Color(0xFFF1E7FA))))
+                            .padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(Modifier.size(76.dp).background(Color(0xFFFFE3AE), CircleShape)
+                                .border(1.dp, Color(0xFFE0C17F), CircleShape).padding(4.dp)) {
+                                Theme2Art(artwork, Modifier.fillMaxSize())
+                            }
                             Text(appText(question.prompt), Modifier.weight(1f), color = Theme2Design.palette.ink,
                                 fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -233,7 +250,14 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                 "summary" -> {
                     item {
                         Theme2Panel {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2Art(R.drawable.theme2_inner, Modifier.size(144.dp)) }
+                            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp))
+                                .background(Brush.verticalGradient(listOf(Color(0xFFFFF0D6), Color(0xFFF0E3FA))))
+                                .padding(vertical = 15.dp), contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(132.dp).background(Color(0xFFFFE2A6), CircleShape)
+                                    .border(1.dp, Color(0xFFD9B96F), CircleShape).padding(7.dp)) {
+                                    Theme2Art(R.drawable.theme2_inner, Modifier.fillMaxSize())
+                                }
+                            }
                             Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                                 color = Theme2Design.palette.primary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                             Text(standout?.tendency ?: "나를 이해하는 새로운 발견", Modifier.fillMaxWidth(),
