@@ -123,8 +123,8 @@ internal fun Theme2PairExperience(
                 }
                 "choices" -> item {
                     Theme2Panel {
-                        Theme2SceneArt(R.drawable.theme2_scene_couple,
-                            Modifier.fillMaxWidth().height(174.dp), "궁합 이야기를 선택하는 별빛 장면")
+                        Theme2SceneArt(R.drawable.theme2_scene_story,
+                            Modifier.fillMaxWidth().height(174.dp), "두 사람의 이야기를 선택하는 별빛 장면")
                         Text("${selectedName.orEmpty()}와의 궁합", color = Theme2Design.palette.ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                         Text("두 사람의 이야기를 어떤 방식으로 살펴볼까요?", color = Theme2Design.palette.muted, fontSize = 13.sp)
                         if (!hasSharedReport) Text("상대방이 동의하여 공유한 상세 검사 결과가 있어야 실제 분석이 가능해요.", color = Theme2Design.palette.muted, fontSize = 12.sp)
@@ -172,10 +172,10 @@ internal fun Theme2PairExperience(
                 }
                 "findings" -> {
                     if (result != null && friendAvailable && !loading && error.isBlank()) {
-                        item { Theme2FeatureHeader("서로를 이해하는 방법", "두 사람의 실제 응답 기반", R.drawable.theme2_scene_couple) }
+                        item { Theme2FeatureHeader("서로를 이해하는 방법", "두 사람의 실제 응답 기반", R.drawable.theme2_scene_friends) }
                         item { Theme2Panel {
-                            Theme2SceneArt(R.drawable.theme2_scene_couple,
-                                Modifier.fillMaxWidth().height(158.dp), "서로를 이해하며 가까워지는 두 사람")
+                            Theme2SceneArt(R.drawable.theme2_scene_chat,
+                                Modifier.fillMaxWidth().height(158.dp), "서로의 마음을 나누는 대화 장면")
                             Text("자연스럽게 맞는 부분", color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold)
                         } }
                         items(result.aligned) { finding -> Theme2PairFindingPanel(finding) }
