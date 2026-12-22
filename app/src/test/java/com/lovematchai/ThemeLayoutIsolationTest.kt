@@ -26,13 +26,13 @@ class SharedDesignSystemTest {
     }
 
     @Test
-    fun themeOneVisualDefinitionIsIndependentFromForestDefinition() {
+    fun onlyThemeOneVisualDefinitionIsResolvedForEveryThemeId() {
         val theme1 = WorldThemeState.definitionFor("theme1")
-        val forest = WorldThemeState.definitionFor("forest")
 
-        org.junit.Assert.assertNotSame(theme1, forest)
-        org.junit.Assert.assertNotEquals(theme1.palette.primary, forest.palette.primary)
-        org.junit.Assert.assertNotEquals(theme1.designTokens.corners.card, forest.designTokens.corners.card)
+        assertSame(theme1, WorldThemeState.definitionFor("forest"))
+        assertSame(theme1, WorldThemeState.definitionFor("garden"))
+        assertSame(theme1, WorldThemeState.definitionFor("pixel"))
+        assertSame(theme1, WorldThemeState.definitionFor("unknown-theme"))
     }
 }
 
