@@ -431,6 +431,25 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
             }
         }
+        if (Theme2Design.active && page != "현황") item {
+            val adminArtwork = when (page) {
+                "회원" -> R.drawable.theme2_scene_friends
+                "신고" -> R.drawable.theme2_scene_archive
+                "고객센터" -> R.drawable.theme2_scene_chat
+                "공지사항" -> R.drawable.theme2_scene_diary
+                "활동 기록" -> R.drawable.theme2_scene_growth
+                "포인트", "포인트 상점", "상점 상품" -> R.drawable.theme2_nav_point
+                "유료서비스" -> R.drawable.theme2_scene_story
+                "서비스 설정", "국가 관리", "세계관 테마", "권한" -> R.drawable.theme2_nav_settings
+                else -> R.drawable.theme2_scene_growth
+            }
+            Theme2Panel {
+                Theme2SceneArt(adminArtwork, Modifier.fillMaxWidth().height(126.dp), "${page} 관리 장면")
+                Text(page, color = Theme2Design.palette.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("운영 내용을 확인하고 안전하게 관리하는 공간입니다.",
+                    color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
+            }
+        }
         item {
             Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
