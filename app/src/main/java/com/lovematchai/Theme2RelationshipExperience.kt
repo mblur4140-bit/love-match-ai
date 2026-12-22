@@ -1,6 +1,9 @@
 package com.lovematchai
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -42,20 +47,30 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                 stages.forEachIndexed { index, title ->
                     val available = index == 0 || index <= completed + 1
                     OutlinedCard(onClick = { onSelect(index) }, enabled = available && !loading,
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp),
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(21.dp),
                         border = BorderStroke(if (index == level) 2.dp else 1.dp,
                             if (index == level) Theme2Design.gold else Theme2Design.palette.outline),
                         colors = CardDefaults.outlinedCardColors(containerColor = if (index == level)
-                            Theme2Design.palette.primarySoft else Theme2Design.palette.surface)) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 11.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Lv. ${index + 1}", fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.primary)
-                            Column(Modifier.weight(1f)) {
-                                Text(title, color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
-                                Text("${RelationshipNbtiQuestionBank.questionsForLevel(index)}문항", color = Theme2Design.palette.muted, fontSize = 12.sp)
+                            Color(0xFFFFF0D5) else Color(0xFFFFFBF2))) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 74.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(43.dp).background(
+                                Brush.verticalGradient(listOf(Color(0xFFFFE4A8), Color(0xFFEBD8FA))), CircleShape),
+                                contentAlignment = Alignment.Center) {
+                                Text("Lv.${index + 1}", fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF60418C), fontSize = 13.sp)
                             }
-                            Text(when { index < completed -> "완료"; !available -> "잠김"; index == level -> "선택됨"; else -> "선택" },
-                                color = Theme2Design.palette.muted, fontSize = 11.sp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(title, color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp)
+                                Text("${RelationshipNbtiQuestionBank.questionsForLevel(index)}문항",
+                                    color = Theme2Design.palette.muted, fontSize = 12.sp)
+                            }
+                            val stateLabel = when { index < completed -> "완료"; !available -> "잠김"; index == level -> "선택됨"; else -> "선택" }
+                            Text(stateLabel, color = if (index < completed) Color(0xFF64805C) else Theme2Design.palette.primary,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.background(Color(0xFFEFE4F7), RoundedCornerShape(50.dp))
+                                    .padding(horizontal = 9.dp, vertical = 5.dp))
                         }
                     }
                 }
@@ -81,8 +96,13 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
     section: String, onSection: (String) -> Unit) {
     if (section == "overview") {
         Theme2Panel {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Theme2Art(theme2RelationshipArt(context), Modifier.size(120.dp))
+            Box(Modifier.fillMaxWidth().background(
+                Brush.verticalGradient(listOf(Color(0xFFFFF0D6), Color(0xFFF0E3FA))),
+                RoundedCornerShape(24.dp)).padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(116.dp).background(Color(0xFFFFE2A6), CircleShape)
+                    .border(1.dp, Color(0xFFD9B96F), CircleShape).padding(6.dp)) {
+                    Theme2Art(theme2RelationshipArt(context), Modifier.fillMaxSize())
+                }
             }
             Text("${context.label} 속의 나", Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
                 fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
