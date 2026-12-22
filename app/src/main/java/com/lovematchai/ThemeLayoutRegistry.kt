@@ -42,6 +42,15 @@ internal object ThemeLayoutRegistry {
         return registrations[safeId]
             ?: ThemeLayoutRenderer(safeId, ThemeLayoutRenderer.Family.CLASSIC)
     }
+
+    /** Stable key for a genuinely dedicated home composition, independent of style tokens. */
+    fun homeRendererId(layoutId: String): String = when (resolve(layoutId).layoutId) {
+        "theme1" -> "theme1"
+        "pixel" -> "pixel"
+        "starlight" -> "starlight"
+        "celestial" -> "celestial"
+        else -> "world"
+    }
 }
 
 /**
@@ -58,7 +67,7 @@ internal fun ThemeHomeRenderer(
     celestialContent: @Composable () -> Unit,
     fallbackContent: @Composable () -> Unit
 ) {
-    when (ThemeLayoutRegistry.resolve(layoutId).layoutId) {
+    when (ThemeLayoutRegistry.homeRendererId(layoutId)) {
         "theme1" -> theme1Content()
         "pixel" -> pixelContent()
         "starlight" -> starlightContent()
