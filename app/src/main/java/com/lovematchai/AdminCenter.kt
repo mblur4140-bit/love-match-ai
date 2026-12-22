@@ -147,6 +147,7 @@ internal object CloudAdminApi {
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
     suspend fun themes(c: SupabaseConnection): JSONArray = JSONArray(rpc(c, "admin_list_themes"))
+    suspend fun activeTheme(c: SupabaseConnection): JSONObject = JSONObject(rpc(c, "get_active_theme"))
     suspend fun saveTheme(c: SupabaseConnection, id: String?, name: String, description: String, tokens: JSONObject, publish: Boolean): String =
         rpc(c, "admin_save_theme", JSONObject()
             .put("p_theme_id", id ?: JSONObject.NULL)
