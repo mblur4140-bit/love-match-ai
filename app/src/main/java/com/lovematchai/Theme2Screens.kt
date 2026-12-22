@@ -98,6 +98,17 @@ internal fun Theme2Art(resource: Int, modifier: Modifier = Modifier, contentDesc
 }
 
 @Composable
+internal fun Theme2SceneArt(resource: Int, modifier: Modifier = Modifier, contentDescription: String? = null) {
+    Box(modifier.clip(RoundedCornerShape(24.dp))
+        .background(Brush.verticalGradient(listOf(Color(0xFFFFE8BE), Color(0xFFE9DDF8))))
+        .border(1.dp, Theme2Design.gold, RoundedCornerShape(24.dp)).padding(4.dp)) {
+        Image(painter = painterResource(resource), contentDescription = contentDescription,
+            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)),
+            contentScale = ContentScale.Crop)
+    }
+}
+
+@Composable
 internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificationCount: Int = 0,
     onBack: () -> Unit, onHome: () -> Unit, onSound: () -> Unit,
     onSettings: () -> Unit, onMore: () -> Unit, onAdmin: () -> Unit, onProfile: () -> Unit) {
