@@ -56,19 +56,20 @@ internal fun Theme2MenuPage(
                 ) {
                     // Keep each menu illustration visible while giving its title a
                     // consistent, readable CORE DNA-style foreground treatment.
-                    Box(
-                        Modifier.fillMaxSize().background(
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                0.38f to Color(0x2210183F),
-                                1f to Color(0xE610183F)
+                    Box(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier.fillMaxSize().background(
+                                Brush.verticalGradient(
+                                    0f to Color.Transparent,
+                                    0.38f to Color(0x2210183F),
+                                    1f to Color(0xE610183F)
+                                )
                             )
                         )
-                    )
-                    Column(
-                        Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(13.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
+                        Column(
+                            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(13.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
                         Text(
                             "LOVE MATCH  ·  EXPLORE",
                             color = visuals.accent,
@@ -88,6 +89,7 @@ internal fun Theme2MenuPage(
                             Modifier.width(34.dp).height(3.dp)
                                 .background(visuals.accent, RoundedCornerShape(3.dp))
                         )
+                        }
                     }
                 }
             }
