@@ -225,60 +225,44 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         DiscoveryTile("가족 속의 나", "FAMILY DNA", R.drawable.theme2_family, Color(0xFFA67530)) { onRelation(RelationshipContext.FAMILY) },
         DiscoveryTile("마음 깊은 곳", "심층분석", R.drawable.theme2_inner, Color(0xFF8660AC), onInner)
     )
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val portrait = (maxWidth / 2f - 34.dp).coerceIn(116.dp, 142.dp)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 13.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(13.dp),
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
-            tiles.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    row.forEach { tile ->
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
-                                .background(Brush.verticalGradient(listOf(
-                                    tile.color.copy(alpha = .18f),
-                                    Color(0xFFFFF8EB),
-                                    Color(0xFFFFF1D9)
-                                )))
-                                .border(1.dp, tile.color.copy(alpha = .55f), RoundedCornerShape(25.dp))
-                                .clickable(role = Role.Button, onClick = tile.action)
-                                .padding(horizontal = 7.dp, vertical = 11.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(7.dp)
-                        ) {
-                            Box(
-                                Modifier.size(portrait + 12.dp)
-                                    .background(tile.color.copy(alpha = .13f), CircleShape)
-                                    .border(1.dp, tile.color.copy(alpha = .55f), CircleShape)
-                                    .padding(5.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Box(
-                                    Modifier.fillMaxSize()
-                                        .background(Color(0xFFFFE9BD), CircleShape)
-                                        .padding(3.dp)
-                                ) {
-                                    Theme2Art(tile.artwork, Modifier.fillMaxSize())
-                                }
-                            }
-                            Text(tile.title, color = ink, fontSize = 15.sp,
-                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-                                maxLines = 2, lineHeight = 19.sp)
-                            Box(
-                                Modifier.clip(RoundedCornerShape(50.dp))
-                                    .background(tile.color.copy(alpha = .13f))
-                                    .padding(horizontal = 11.dp, vertical = 4.dp)
-                            ) {
-                                Text(tile.subtitle, color = tile.color, fontSize = 10.sp,
-                                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-                                    maxLines = 1)
-                            }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(horizontal = 13.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
+        tiles.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp),
+                verticalAlignment = Alignment.Top) {
+                row.forEach { tile ->
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
+                            .background(Brush.verticalGradient(listOf(
+                                tile.color.copy(alpha = .13f), Color(0xFFFFFCF5), Color(0xFFFFF0D8)
+                            )))
+                            .border(1.dp, tile.color.copy(alpha = .48f), RoundedCornerShape(24.dp))
+                            .clickable(role = Role.Button, onClick = tile.action)
+                            .padding(7.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(Modifier.fillMaxWidth().height(142.dp).clip(RoundedCornerShape(18.dp))) {
+                            Image(painter = painterResource(tile.artwork), contentDescription = tile.title,
+                                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                                listOf(Color.Transparent, tile.color.copy(alpha = .82f))
+                            )))
+                            Text("✧  DISCOVER YOURSELF", Modifier.align(Alignment.TopStart).padding(8.dp),
+                                color = Color.White.copy(alpha = .94f), fontSize = 7.sp,
+                                fontWeight = FontWeight.Black)
+                            Text(tile.title, Modifier.align(Alignment.BottomStart).padding(9.dp),
+                                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold,
+                                maxLines = 2, lineHeight = 17.sp)
                         }
+                        Text(tile.subtitle, Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 1.dp),
+                            color = tile.color, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                            textAlign = TextAlign.Center, maxLines = 1)
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
