@@ -34,12 +34,14 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
         verticalArrangement = Arrangement.spacedBy(11.dp)) {
         item {
             Theme2Panel {
-                Theme2SceneArt(theme2RelationshipArt(context), Modifier.fillMaxWidth().height(174.dp), "${context.label} 관계 장면")
+                Theme2SceneArt(theme2RelationshipArt(context), Modifier.fillMaxWidth().height(196.dp), "${context.label} 속 동화 장면")
                 Text("${context.label} 속의 나", color = Theme2Design.palette.ink,
                     fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                 Text("이 관계에서 평소 어떤 모습인지 알아보세요.", color = Theme2Design.palette.muted,
                     fontSize = 13.sp, lineHeight = 19.sp)
-                Text("LEVEL 선택", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
+                Text("✦  ${context.label} 이야기의 단계  ✦", color = Theme2Design.palette.primary,
+                    fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth())
                 val stages = listOf("기본 성향", "관계 패턴", "심층 분석")
                 stages.forEachIndexed { index, title ->
                     val available = index == 0 || index <= completed + 1
@@ -93,7 +95,7 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
     section: String, onSection: (String) -> Unit) {
     if (section == "overview") {
         Theme2Panel {
-            Theme2SceneArt(theme2RelationshipArt(context), Modifier.fillMaxWidth().height(182.dp), "${context.label} 결과 장면")
+            Theme2SceneArt(theme2RelationshipArt(context), Modifier.fillMaxWidth().height(200.dp), "${context.label} 속 결과 이야기 장면")
             Text("${context.label} 속의 나", Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
                 fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Text(type, Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
