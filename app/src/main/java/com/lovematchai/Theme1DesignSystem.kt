@@ -40,7 +40,7 @@ internal object Theme1Palette {
     val Accent get() = LoveUi.LavenderAccent
     val AccentSoft get() = LoveUi.RoseSoft
     val Border get() = LoveUi.Outline
-    val Scrim = Color(0x990F1713)
+    val Scrim get() = WorldThemeState.palette.scrim
     val Success get() = LoveUi.Success
     val Warning get() = LoveUi.Warning
     val Error get() = LoveUi.Error
@@ -53,6 +53,8 @@ internal object Theme1Spacing {
     val sm get() = (s.unit * 3).dp
     val md get() = (s.unit * 4).dp
     val lg get() = s.section.dp
+    val screen get() = s.screen.dp
+    val card get() = s.card.dp
     val xl get() = (s.section + s.unit * 2).dp
     val xxl get() = (s.section + s.unit * 4).dp
 }
