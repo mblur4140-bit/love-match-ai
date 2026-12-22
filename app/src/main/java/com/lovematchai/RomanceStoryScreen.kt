@@ -259,7 +259,7 @@ internal fun RomanceStoryScreen(
                             }
                         },
                         colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9F4)),
-                        border = BorderStroke(1.dp, Color(0xFFFFD7E6)),
+                        border = BorderStroke(1.dp, Color(0xFFE3C58E)),
                         shape = RoundedCornerShape(17.dp)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -281,7 +281,7 @@ internal fun RomanceStoryScreen(
                                 Text("🌸", fontSize = 28.sp)
                                 Spacer(Modifier.width(9.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(character!!.displayName, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(character!!.displayName, color = Color(0xFF493244), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                                     Text("가상 주인공 · ${story.stage.name}", color = Color(0xFF796675), fontSize = 10.sp)
                                 }
                                 TextButton(onClick = { character = null; story = RomanceStoryState(); latestReply = "다른 친구의 공유 결과를 선택해 주세요." }) {
@@ -347,7 +347,7 @@ internal fun RomanceStoryScreen(
                         },
                         color = Color(0xFFFFF9F4),
                         shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color(0xFFFFD7E6))
+                        border = BorderStroke(1.dp, Color(0xFFE3C58E))
                     ) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("▶  ${option.label}", color = Color(0xFF493244), fontWeight = FontWeight.Bold, fontSize = 12.sp)
