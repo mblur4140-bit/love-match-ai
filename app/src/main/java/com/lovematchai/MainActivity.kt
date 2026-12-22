@@ -949,10 +949,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
 
 @Composable
 internal fun ThemeAwareBackdrop(modifier: Modifier = Modifier) {
-    if (WorldThemeState.selectedId != "theme1") {
-        WorldThemeBackdrop(modifier)
-        return
-    }
     val motion = rememberInfiniteTransition(label = "theme1_storybook_world")
     val drift by motion.animateFloat(
         initialValue = 0f,
@@ -995,34 +991,6 @@ internal fun ThemeAwareBackdrop(modifier: Modifier = Modifier) {
                 drawCircle(Color(0xFFB9D9A5).copy(alpha = alpha * .20f), 15.dp.toPx(), point)
                 drawCircle(Color(0xFFFFF0B8).copy(alpha = alpha), 2.2.dp.toPx(), point)
             }
-        }
-    }
-}
-
-@Composable
-private fun WorldThemeBackdrop(modifier: Modifier = Modifier) {
-    // Legacy forest fallback only. Theme 1 uses its own photo-backed path above.
-    ComposeCanvas(modifier) {
-        val w = size.width
-        val h = size.height
-        drawRect(Color(0xFFB9D9B9))
-        drawCircle(Color(0xFFFFE6A8).copy(alpha = .92f), w * .095f, Offset(w * .78f, h * .18f))
-        drawPath(Path().apply {
-            moveTo(0f, h * .60f)
-            cubicTo(w * .18f, h * .48f, w * .38f, h * .66f, w * .56f, h * .55f)
-            cubicTo(w * .75f, h * .45f, w * .9f, h * .6f, w, h * .5f)
-            lineTo(w, h); lineTo(0f, h); close()
-        }, Color(0xFF83B18A))
-        drawPath(Path().apply {
-            moveTo(0f, h * .78f)
-            cubicTo(w * .2f, h * .66f, w * .43f, h * .84f, w * .65f, h * .72f)
-            cubicTo(w * .8f, h * .63f, w * .92f, h * .77f, w, h * .68f)
-            lineTo(w, h); lineTo(0f, h); close()
-        }, Color(0xFF527D65))
-        for (i in 0..10) {
-            val x = (i + .4f) / 11f * w
-            val y = h * (.55f + (i % 4) * .07f)
-            drawCircle(Color(0xFFFFF1B8).copy(alpha = .55f), 2.2f, Offset(x, y))
         }
     }
 }
