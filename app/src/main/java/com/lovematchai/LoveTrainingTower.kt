@@ -770,9 +770,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                         border=BorderStroke(if(active)2.dp else 1.dp,if(active)Color(0xFF875DC2) else Theme2Design.gold)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-                            Box(Modifier.size(38.dp).background(Color(0xFFF5E7F5),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center) {
-                                Text(item.symbol,fontSize=24.sp)
+                            val itemArt=when(item.id) {
+                                "chat" -> R.drawable.theme2_scene_chat
+                                "story" -> R.drawable.theme2_scene_story
+                                "growth" -> R.drawable.theme2_scene_growth
+                                else -> R.drawable.theme2_scene_talk
                             }
+                            Theme2Art(itemArt,Modifier.size(64.dp))
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("0${index+1}  ${item.title}",color=Color(0xFF30284F),fontSize=12.sp,fontWeight=FontWeight.ExtraBold,maxLines=1)
                                 Text(item.subtitle,color=Color(0xFF635A76),fontSize=10.sp,lineHeight=13.sp,maxLines=1)
