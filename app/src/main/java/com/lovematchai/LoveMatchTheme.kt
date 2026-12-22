@@ -148,10 +148,8 @@ internal object WorldThemeState {
             isEditorialShell = style == "editorial"
         )
         val packageDefinition = ThemePackageParser.fromServerJson(theme)
-        if (packageDefinition != null) {
-            ThemePackageCatalog.register(packageDefinition)
-            activePackage.value = packageDefinition
-        }
+        activePackage.value = packageDefinition
+        if (packageDefinition != null) ThemePackageCatalog.register(packageDefinition)
         activeThemeId.value = themeId
     }
 
