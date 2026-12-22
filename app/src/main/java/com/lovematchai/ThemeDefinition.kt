@@ -15,6 +15,8 @@ internal data class ThemeDefinition(
     val id: String,
     val version: Long,
     val schemaVersion: Int,
+    /** Stable renderer namespace derived from the theme identity, never from mutable style tokens. */
+    val layoutId: String,
     val palette: WorldPalette,
     val style: String,
     val shell: String,
@@ -74,6 +76,9 @@ internal data class ThemeDefinition(
                 id = safeId,
                 version = version.coerceAtLeast(0),
                 schemaVersion = (tokens?.optInt("schema_version", 1) ?: 1).coerceIn(1, 100),
+                // Layout ownership is identity-bound: editing one theme's presentation tokens
+                // must never switch another theme into its renderer.
+                layoutId = safeId,
                 palette = palette,
                 style = presentation?.optString("style")?.takeIf { it in setOf("editorial", "fantasy", "minimal", "playful") } ?: "fantasy",
                 shell = presentation?.optString("shell")?.takeIf { it in setOf("classic", "editorial") }
