@@ -383,7 +383,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             Surface(color = LoveUi.RoseSoft, shape = RoundedCornerShape(24.dp)) {
                 Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), modifier = Modifier.size(54.dp)) {
-                        Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("🌷", style = MaterialTheme.typography.headlineSmall) }
+                        Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Theme2Art(R.drawable.theme2_scene_archive, Modifier.size(62.dp)) }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         LoveScreenHeading("CONTROL CENTER", "운영 대시보드", "회원의 안전과 서비스의 성장을 한눈에 관리하세요.")
