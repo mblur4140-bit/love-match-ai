@@ -26,6 +26,14 @@ class Theme2RoutesTest {
         assertTrue(Theme2Route.PREMIUM.isVisible(false, true, false))
     }
 
+    @Test fun trainingRoutesSelectTheirOwnMode() {
+        assertEquals("talk", Theme2Routes.trainingMode(Theme2Routes.TALK))
+        assertEquals("chat", Theme2Routes.trainingMode(Theme2Routes.CHAT))
+        assertEquals("story", Theme2Routes.trainingMode(Theme2Routes.STORY))
+        assertEquals("growth", Theme2Routes.trainingMode(Theme2Routes.GROWTH))
+        assertNull(Theme2Routes.trainingMode(Theme2Routes.TRAINING))
+    }
+
     @Test fun coreFeaturesRemainAvailable() {
         listOf(Theme2Route.HOME, Theme2Route.ASSESSMENT,
             Theme2Route.COMPATIBILITY, Theme2Route.REPORTS,
