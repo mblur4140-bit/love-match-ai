@@ -564,8 +564,10 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    containerColor = Color(0xFFFFD36B),
+                    contentColor = Color(0xFF49300A),
+                    disabledContainerColor = Color(0xFF8A754D),
+                    disabledContentColor = Color(0xFFE8D8B8)
                 )
             ) {
                 Text(if (busy) appText("시작하는 중…") else appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
