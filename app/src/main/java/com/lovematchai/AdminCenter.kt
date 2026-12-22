@@ -148,6 +148,11 @@ internal object CloudAdminApi {
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
     suspend fun worldTheme(c: SupabaseConnection): String = rpc(c, "get_world_theme").trim().trim('"').ifBlank { "forest" }
     suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String = rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"').ifBlank { themeId }
+    suspend fun worldThemeCopies(c: SupabaseConnection): JSONArray =
+        JSONArray(rpc(c, "admin_list_world_theme_copies"))
+    suspend fun copyWorldTheme(c: SupabaseConnection, sourceThemeId: String, name: String): JSONObject =
+        JSONObject(rpc(c, "admin_copy_world_theme", JSONObject()
+            .put("p_source_theme_id", sourceThemeId).put("p_name", name)))
     suspend fun countrySettings(c: SupabaseConnection): JSONArray =
         JSONArray(rpc(c, "admin_list_country_service_settings"))
     suspend fun updateCountrySettings(c: SupabaseConnection, row: CountryServiceRow) {
@@ -219,6 +224,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
     var worldThemeId by remember { mutableStateOf("forest") }
+    var worldThemeCopies by remember { mutableStateOf<JSONArray?>(null) }
+    var copyThemeName by remember { mutableStateOf("꽃잎의 인연 정원 복사본") }
     var authProviderRows by remember { mutableStateOf<List<AuthProviderRow>>(emptyList()) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
@@ -298,7 +305,10 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
                 if (page == "유료서비스") loadMonetizationRows()
                 if (page == "국가 관리") loadCountryRows()
-                if (page == "세계관 테마") worldThemeId = CloudAdminApi.worldTheme(connection)
+                if (page == "세계관 테마") {
+                    worldThemeId = CloudAdminApi.worldTheme(connection)
+                    worldThemeCopies = CloudAdminApi.worldThemeCopies(connection)
+                }
                 if (page == "서비스 설정") {
                     romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                     AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
@@ -326,6 +336,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 loadMonetizationRows()
                 loadCountryRows()
                 worldThemeId = CloudAdminApi.worldTheme(connection)
+                worldThemeCopies = CloudAdminApi.worldThemeCopies(connection)
                 val adConfig = AdRuntimeConfigApi.refresh(connection)
                 adGlobalEnabled = adConfig.globalEnabled
                 adTestMode = adConfig.testMode
@@ -648,6 +659,45 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     val options = listOf(
                         WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
                         WorldThemeOption("garden", "꽃잎의 인연 정원", "바람에 흔들리는 들꽃 · 햇살 가득한 정원 · 따뜻한 봄빛", listOf(Color(0xFFB47F79), Color(0xFFE8C9A7), Color(0xFFF3E5D2))),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("테마 2 복사", fontWeight = FontWeight.Bold)
+                        OutlinedTextField(
+                            value = copyThemeName,
+                            onValueChange = { copyThemeName = it.take(60) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("복사본 이름 (2~60자)") },
+                            singleLine = true
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        val created = CloudAdminApi.copyWorldTheme(connection, "garden", copyThemeName.trim())
+                                        worldThemeCopies = CloudAdminApi.worldThemeCopies(connection)
+                                        message = "테마 2를 복사해 '${created.optString("name")}' 테마를 저장했습니다. 원본은 변경되지 않았습니다."
+                                    } catch (e: Exception) { message = e.message ?: "테마 복사에 실패했습니다." }
+                                    finally { busy = false }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !busy && copyThemeName.trim().length in 2..60
+                        ) { Text("테마 2 복사하기") }
+                        Text("복사본은 서버에 별도 보관되며 원본 테마 2의 이름과 디자인은 변경되지 않습니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
+                        Text("저장된 테마 복사본", fontWeight = FontWeight.Bold)
+                        val copies = (0 until (worldThemeCopies?.length() ?: 0)).mapNotNull { worldThemeCopies?.optJSONObject(it) }
+                        if (copies.isEmpty()) Text("아직 복사본이 없습니다.", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.bodySmall)
+                        copies.forEach { copy ->
+                            Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(copy.optString("name"), color = Ink, fontWeight = FontWeight.Bold)
+                                    Text("원본: " + when(copy.optString("source_theme_id")) { "garden" -> "테마 2 · 꽃잎의 인연 정원"; else -> copy.optString("source_theme_id") }, color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+                    }
+
                         WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9))),
                         WorldThemeOption("atelier", "모노크롬 아틀리에", "절제된 건축적 레이아웃 · 미니멀한 타이포그래피 · 따뜻한 금속 포인트", listOf(Color(0xFF263D48), Color(0xFF71858B), Color(0xFFD2B48C))),
                         WorldThemeOption("afterglow", "애프터글로우", "와인빛과 크림색 · 고급스러운 편집 디자인 · 부드러운 여운", listOf(Color(0xFF542C3A), Color(0xFF9B5E6B), Color(0xFFE4C9B7))),
