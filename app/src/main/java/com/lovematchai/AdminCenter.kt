@@ -146,6 +146,35 @@ internal object CloudAdminApi {
     }
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
+    suspend fun themes(c: SupabaseConnection): JSONArray = JSONArray(rpc(c, "admin_list_themes"))
+    suspend fun saveTheme(c: SupabaseConnection, id: String?, name: String, description: String, tokens: JSONObject, publish: Boolean): String =
+        rpc(c, "admin_save_theme", JSONObject()
+            .put("p_theme_id", id ?: JSONObject.NULL)
+            .put("p_display_name", name)
+            .put("p_description", description)
+            .put("p_design_tokens", tokens)
+            .put("p_publish", publish)).trim().trim('"')
+    suspend fun deleteTheme(c: SupabaseConnection, themeId: String): JSONObject = withContext(Dispatchers.IO) {
+        val http = (URL(c.baseUrl.trimEnd('/') + "/functions/v1/theme-admin").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15000
+            readTimeout = 60000
+            setRequestProperty("apikey", c.anonKey)
+            setRequestProperty("Authorization", "Bearer ${c.accessToken}")
+            setRequestProperty("Content-Type", "application/json")
+            doOutput = true
+        }
+        try {
+            http.outputStream.use {
+                it.write(JSONObject().put("action", "delete_theme").put("theme_id", themeId).toString().toByteArray(Charsets.UTF_8))
+            }
+            val code = http.responseCode
+            val stream = if (code in 200..299) http.inputStream else http.errorStream
+            val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IllegalStateException("테마 삭제 실패 ($code): " + response.take(240))
+            JSONObject(response)
+        } finally { http.disconnect() }
+    }
     suspend fun worldTheme(c: SupabaseConnection): String = rpc(c, "get_world_theme").trim().trim('"').ifBlank { "forest" }
     suspend fun updateWorldTheme(c: SupabaseConnection, themeId: String): String = rpc(c, "admin_update_world_theme", JSONObject().put("p_theme_id", themeId)).trim().trim('"').ifBlank { themeId }
     suspend fun countrySettings(c: SupabaseConnection): JSONArray =
@@ -640,75 +669,14 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             }
             "세계관 테마" -> {
                 item {
-                    Text("LOVE MATCH WORLD · 세계관 테마", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
-                    Text("각 테마는 앱의 화면 구성과 배경, 메뉴 표현까지 다른 경험을 제공합니다. 선택한 테마는 모든 회원에게 적용됩니다.",
-                        color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall, lineHeight = 20.sp)
-                }
-                item {
-                    val options = listOf(
-                        WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
-                        WorldThemeOption("garden", "꽃잎의 인연 정원", "바람에 흔들리는 들꽃 · 햇살 가득한 정원 · 따뜻한 봄빛", listOf(Color(0xFFB47F79), Color(0xFFE8C9A7), Color(0xFFF3E5D2))),
-                        WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9))),
-                        WorldThemeOption("atelier", "모노크롬 아틀리에", "절제된 건축적 레이아웃 · 미니멀한 타이포그래피 · 따뜻한 금속 포인트", listOf(Color(0xFF263D48), Color(0xFF71858B), Color(0xFFD2B48C))),
-                        WorldThemeOption("afterglow", "애프터글로우", "와인빛과 크림색 · 고급스러운 편집 디자인 · 부드러운 여운", listOf(Color(0xFF542C3A), Color(0xFF9B5E6B), Color(0xFFE4C9B7))),
-                        WorldThemeOption("pixel", "픽셀 어드벤처", "2D 게임 허브 · 2열×3행 스테이지 타일 · 픽셀 배경과 게임형 메뉴", listOf(Color(0xFF11182F), Color(0xFF536A9A), Color(0xFFFFB84D))),
-                        WorldThemeOption("theme1", "LOVE MATCH · 시그니처", "전면 리뉴얼 · 사진 중심 편집 디자인 · 기능별 독립 화면 · 기존 월드맵 UI 미사용", listOf(Color(0xFF203F35), Color(0xFF6E8B79), Color(0xFFD8B98C))),
-                        WorldThemeOption("starlight", "별빛 로맨스 왕국", "푸른 별빛 하늘 · 동화풍 성과 마을 · 꽃이 핀 정원 · 따뜻한 로맨스 캐릭터", listOf(Color(0xFF123AAB), Color(0xFF7C65D8), Color(0xFFFFC86A))),
-                        WorldThemeOption("celestial", "러브 매치 별빛 왕국", "달빛과 핑크 하트 · 왕관 고양이 마스코트 · 5개 관계 검사 카드 · 보라빛 왕국", listOf(Color(0xFF172D8F), Color(0xFF8C55E8), Color(0xFFFF70B7)))
+                    ThemeManagementScreen(
+                        connection = connection,
+                        activeThemeId = worldThemeId,
+                        onThemeApplied = { saved -> worldThemeId = saved; onThemeChanged(saved) },
+                        onMessage = { message = it },
+                        busy = busy,
+                        onBusyChange = { busy = it }
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        options.forEach { option ->
-                            val selected = worldThemeId == option.id
-                            Card(
-                                colors = CardDefaults.cardColors(containerColor = if (selected) LoveUi.Lavender else Color.White),
-                                border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) LoveUi.LavenderAccent else LoveUi.Outline),
-                                shape = RoundedCornerShape(22.dp)
-                            ) {
-                                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                    Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.horizontalGradient(option.colors)), contentAlignment = Alignment.Center) {
-                                        Text(
-                                            when (option.id) {
-                                                "forest" -> "구름 사이로 스며드는 저녁 햇살\n고요한 숲과 반딧불의 빛"
-                                                "garden" -> "바람이 지나가는 꽃의 언덕\n따뜻한 햇살과 봄의 향기"
-                                                "atelier" -> "형태와 여백이 만드는 균형\n모노크롬과 따뜻한 금속빛"
-                                                "afterglow" -> "짙은 장미빛이 머무는 공간\n차분하고 우아한 여운"
-                                                "pixel" -> "PIXEL ADVENTURE\n스테이지를 선택하고 모험을 시작하세요"
-                                                "theme1" -> "LOVE MATCH SIGNATURE\n새로운 관계 경험을 시작하세요"
-                                                else -> "별이 내려앉은 푸른 호수\n고요한 밤과 은은한 달빛"
-                                            },
-                                            color = Color.White, fontWeight = FontWeight.SemiBold,
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                            style = MaterialTheme.typography.titleMedium, lineHeight = 25.sp
-                                        )
-                                    }
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Text(option.title, color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
-                                            Text(option.description, color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall)
-                                        }
-                                        RadioButton(selected = selected, onClick = { worldThemeId = option.id })
-                                    }
-                                    if (selected) Text("현재 선택됨", color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                }
-                            }
-                        }
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    busy = true
-                                    try {
-                                        val saved = CloudAdminApi.updateWorldTheme(connection, worldThemeId)
-                                        worldThemeId = saved
-                                        onThemeChanged(saved)
-                                        message = "선택한 세계관 테마를 모든 회원에게 적용했습니다."
-                                    } catch (e: Exception) { message = e.message ?: "테마 저장에 실패했습니다." }
-                                    finally { busy = false }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(), enabled = !busy
-                        ) { Text(if (busy) "적용 중..." else "선택한 테마 전체 적용") }
-                        Text("테마 설정은 서버에 저장됩니다. 회원 앱은 다음 설정 동기화 시 새 테마를 불러옵니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
-                    }
                 }
             }
             "서비스 설정" -> {
