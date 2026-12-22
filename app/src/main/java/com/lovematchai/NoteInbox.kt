@@ -135,12 +135,12 @@ internal object NoteInboxApi {
 @Composable
 fun NoteInboxCard(connection: SupabaseConnection) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    val ink = if (isTheme1) Theme1Palette.Ink else MaterialTheme.colorScheme.onSurface
-    val muted = if (isTheme1) Theme1Palette.InkMuted else MaterialTheme.colorScheme.onSurfaceVariant
-    val cardSurface = if (isTheme1) Theme1Palette.Surface else Color(0xFFFFF4DD)
-    val softSurface = if (isTheme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant
-    val primary = if (isTheme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary
-    val accentSurface = if (isTheme1) Theme1Palette.AccentSoft else MaterialTheme.colorScheme.primaryContainer
+    val ink = if (isTheme1) SharedPalette.Ink else MaterialTheme.colorScheme.onSurface
+    val muted = if (isTheme1) SharedPalette.InkMuted else MaterialTheme.colorScheme.onSurfaceVariant
+    val cardSurface = if (isTheme1) SharedPalette.Surface else Color(0xFFFFF4DD)
+    val softSurface = if (isTheme1) SharedPalette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant
+    val primary = if (isTheme1) SharedPalette.Primary else MaterialTheme.colorScheme.primary
+    val accentSurface = if (isTheme1) SharedPalette.AccentSoft else MaterialTheme.colorScheme.primaryContainer
     val scope = rememberCoroutineScope()
     var threads by remember { mutableStateOf<List<NoteThreadSummary>>(emptyList()) }
     var selected by remember { mutableStateOf<NoteThreadSummary?>(null) }
@@ -171,17 +171,17 @@ fun NoteInboxCard(connection: SupabaseConnection) {
     Card(
         shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = cardSurface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (isTheme1) Theme1Palette.Border else Color(0xFFD9B879)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (isTheme1) SharedPalette.Border else Color(0xFFD9B879)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(color = if (isTheme1) Theme1Palette.PrimaryDeep else Color(0xFF51436D), shape = RoundedCornerShape(14.dp)) {
-                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = if (isTheme1) Theme1Palette.AccentSoft else Color(0xFFFFD6A5), style = MaterialTheme.typography.titleLarge)
+                Surface(color = if (isTheme1) SharedPalette.PrimaryDeep else Color(0xFF51436D), shape = RoundedCornerShape(14.dp)) {
+                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = if (isTheme1) SharedPalette.AccentSoft else Color(0xFFFFD6A5), style = MaterialTheme.typography.titleLarge)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = if (isTheme1) Theme1Palette.Ink else Color(0xFF29483C))
-                    Text(appText("마음이 오간 대화를 한곳에서"), color = if (isTheme1) Theme1Palette.InkMuted else Color(0xFF6E7968), style = MaterialTheme.typography.bodySmall)
+                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = if (isTheme1) SharedPalette.Ink else Color(0xFF29483C))
+                    Text(appText("마음이 오간 대화를 한곳에서"), color = if (isTheme1) SharedPalette.InkMuted else Color(0xFF6E7968), style = MaterialTheme.typography.bodySmall)
                 }
                 Surface(shape = RoundedCornerShape(50), color = Color(0xFF51436D)) {
                     Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.labelLarge)
@@ -295,12 +295,12 @@ private fun NoteThreadDialog(
     onDismiss: () -> Unit
 ) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    val ink = if (isTheme1) Theme1Palette.Ink else MaterialTheme.colorScheme.onSurface
-    val muted = if (isTheme1) Theme1Palette.InkMuted else MaterialTheme.colorScheme.onSurfaceVariant
-    val surface = if (isTheme1) Theme1Palette.Surface else MaterialTheme.colorScheme.surface
-    val softSurface = if (isTheme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant
-    val primary = if (isTheme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary
-    val accentSurface = if (isTheme1) Theme1Palette.AccentSoft else MaterialTheme.colorScheme.primaryContainer
+    val ink = if (isTheme1) SharedPalette.Ink else MaterialTheme.colorScheme.onSurface
+    val muted = if (isTheme1) SharedPalette.InkMuted else MaterialTheme.colorScheme.onSurfaceVariant
+    val surface = if (isTheme1) SharedPalette.Surface else MaterialTheme.colorScheme.surface
+    val softSurface = if (isTheme1) SharedPalette.SurfaceMuted else MaterialTheme.colorScheme.surfaceVariant
+    val primary = if (isTheme1) SharedPalette.Primary else MaterialTheme.colorScheme.primary
+    val accentSurface = if (isTheme1) SharedPalette.AccentSoft else MaterialTheme.colorScheme.primaryContainer
     val scope = rememberCoroutineScope()
     var messages by remember(thread.id) { mutableStateOf<List<NoteMessageItem>>(emptyList()) }
     var reply by remember { mutableStateOf("") }
@@ -351,10 +351,10 @@ private fun NoteThreadDialog(
                     Surface(
                         modifier = Modifier.size(46.dp),
                         shape = RoundedCornerShape(17.dp),
-                        color = if (isTheme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.secondaryContainer
+                        color = if (isTheme1) SharedPalette.SurfaceMuted else MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Text(thread.partnerName.take(1), color = if (isTheme1) Theme1Palette.PrimaryDeep else MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                            Text(thread.partnerName.take(1), color = if (isTheme1) SharedPalette.PrimaryDeep else MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -363,7 +363,7 @@ private fun NoteThreadDialog(
                     }
                     TextButton(onClick = onDismiss, enabled = !sending) { Text(appText("닫기")) }
                 }
-                HorizontalDivider(color = if (isTheme1) Theme1Palette.Border else MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = if (isTheme1) SharedPalette.Border else MaterialTheme.colorScheme.outlineVariant)
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -450,7 +450,7 @@ private fun NoteThreadDialog(
                         }
                     }
                 }
-                HorizontalDivider(color = if (isTheme1) Theme1Palette.Border else MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = if (isTheme1) SharedPalette.Border else MaterialTheme.colorScheme.outlineVariant)
                 Column(
                     Modifier.fillMaxWidth().imePadding().padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(7.dp)
@@ -586,7 +586,7 @@ private fun NoteThreadDialog(
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
     Box(modifier.fillMaxSize().then(
-        if (isTheme1) Modifier.background(Theme1Palette.Canvas)
+        if (isTheme1) Modifier.background(SharedPalette.Canvas)
         else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38))))
     )) {
         Column(
@@ -595,13 +595,13 @@ fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifie
         ) {
             Text(
                 appText("마음이 도착하는 곳"),
-                color = if (isTheme1) Theme1Palette.Ink else Color(0xFFFFF1D4),
+                color = if (isTheme1) SharedPalette.Ink else Color(0xFFFFF1D4),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold
             )
             Text(
                 appText("친구와 주고받은 편지와 답장을 확인해 보세요."),
-                color = if (isTheme1) Theme1Palette.InkMuted else Color(0xFFE9DCC8),
+                color = if (isTheme1) SharedPalette.InkMuted else Color(0xFFE9DCC8),
                 style = MaterialTheme.typography.bodyMedium
             )
             NoteInboxCard(connection)
