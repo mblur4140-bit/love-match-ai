@@ -35,6 +35,19 @@ class ThemeLayoutIsolationTest {
     }
 
     @Test
+    fun everyShippedThemeHasItsOwnStableLayoutNamespace() {
+        val expected = setOf(
+            "forest", "garden", "moon", "atelier", "afterglow", "pixel",
+            "theme1", "starlight", "celestial"
+        )
+
+        assertEquals(expected, ThemeLayoutRegistry.registeredLayoutIds)
+        expected.forEach { id ->
+            assertEquals(id, ThemeLayoutRegistry.resolve(id).layoutId)
+        }
+    }
+
+    @Test
     fun invalidRendererIdentityFallsBackWithoutBorrowingTheme1() {
         val renderer = ThemeLayoutRegistry.resolve("../theme1")
 
