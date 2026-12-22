@@ -30,7 +30,14 @@ import androidx.compose.ui.unit.sp
 internal object WorldThemeState {
     var selectedId by mutableStateOf("forest")
         private set
-    fun update(id: String) { selectedId = id.takeIf { it in setOf("forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight", "celestial") } ?: "forest" }
+    fun update(id: String) {
+        // The production database still stores the original Theme 2 slot as "theme2".
+        // Normalize it to the current visual slot before selecting the Compose palette.
+        val normalized = if (id == "theme2") "celestial" else id
+        selectedId = normalized.takeIf {
+            it in setOf("forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight", "celestial")
+        } ?: "forest"
+    }
 }
 
 internal data class WorldPalette(
