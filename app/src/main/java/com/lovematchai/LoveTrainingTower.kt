@@ -783,7 +783,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 "growth" -> R.drawable.theme2_scene_growth
                                 else -> R.drawable.theme2_scene_talk
                             }
-                            Theme2Art(stageArtwork,Modifier.size(58.dp))
+                            Box(
+                                Modifier.size(68.dp).background(Color(0xFFFFE6B4), CircleShape)
+                                    .border(1.dp, Color(0xFFD7B46C), CircleShape).padding(4.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Theme2Art(stageArtwork, Modifier.fillMaxSize())
+                            }
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("STAGE 0${index+1} · ${item.title}",color=Color(0xFF30284F),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                                 Text(item.subtitle,color=Color(0xFF635A76),fontSize=10.sp,lineHeight=14.sp)
