@@ -53,11 +53,16 @@ internal object WorldThemeState {
         assetManifest: JSONObject? = null,
         version: Long = 0L
     ) {
-        val safeId = id.trim().takeIf { it.matches(Regex("^[a-z0-9][a-z0-9_-]{1,63}$")) } ?: "forest"
-        val fallback = knownWorldPalette(safeId)
-        // Parse everything off-state, then publish the completed package in one write.
-        val next = ThemeDefinition.fromServer(safeId, version, designTokens, assetManifest, fallback)
-        current = next
+        // The visual theme catalog is retired from runtime rendering.
+        // Keep the server metadata untouched, but render every member with one
+        // stable built-in world design so remote theme changes cannot reroute UI.
+        current = ThemeDefinition.fromServer(
+            "forest",
+            1L,
+            null,
+            null,
+            knownWorldPalette("forest")
+        )
     }
 
     fun asset(role: String): String? = current.asset(role)
