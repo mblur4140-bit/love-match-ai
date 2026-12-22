@@ -42,7 +42,7 @@ private val ink = Color(0xFF30284F)
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
     val artwork = if (tab == 0) R.drawable.theme2_home else theme2HeaderArt(themeScreenKey(tab))
-    // Keep the home backdrop fully opaque and soften every detail-menu backdrop to 70% opacity.
+    // Keep the home backdrop fully opaque; all other page backdrops use 30% opacity.
     Box(
         modifier = modifier.fillMaxSize().background(Theme2Design.midnight)
     ) {
@@ -51,7 +51,7 @@ internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            alpha = if (tab == 0) 1f else 0.70f
+            alpha = if (tab == 0) 1f else 0.30f
         )
     }
 }
@@ -86,8 +86,8 @@ internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modif
 }
 
 @Composable
-internal fun Theme2Texture(resource: Int, modifier: Modifier = Modifier) {
-    Image(painterResource(resource), null, modifier = modifier, contentScale = ContentScale.FillBounds)
+internal fun Theme2Texture(resource: Int, modifier: Modifier = Modifier, alpha: Float = 1f) {
+    Image(painterResource(resource), null, modifier = modifier, contentScale = ContentScale.FillBounds, alpha = alpha)
 }
 
 @Composable
@@ -217,7 +217,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                             verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Theme2Art(tile.artwork, Modifier.size(portrait))
                             Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
-                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
+                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize(), alpha = 0.30f)
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -241,7 +241,7 @@ internal fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable Col
         colors = CardDefaults.cardColors(containerColor = Theme2Design.cream, contentColor = ink),
         border = BorderStroke(1.dp, Theme2Design.gold), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
         Box(Modifier.fillMaxWidth()) {
-            Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize())
+            Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize(), alpha = 0.30f)
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
         }
@@ -266,7 +266,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Theme2Art(entry.art, Modifier.size(picture))
                             Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
-                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
+                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize(), alpha = 0.30f)
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(entry.title, color = titleGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
@@ -590,7 +590,7 @@ internal fun ThemeScopedAlertDialog(
             Surface(shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, Theme2Design.gold),
                 color = if (dark) Theme2Design.midnight else Theme2Design.cream) {
                 Box(Modifier.fillMaxWidth()) {
-                    Theme2Texture(if (dark) R.drawable.theme2_nav_bar else R.drawable.theme2_panel, Modifier.matchParentSize())
+                    Theme2Texture(if (dark) R.drawable.theme2_nav_bar else R.drawable.theme2_panel, Modifier.matchParentSize(), alpha = 0.30f)
                     CompositionLocalProvider(LocalContentColor provides if (dark) titleGold else ink) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp),
                             verticalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -649,7 +649,7 @@ private fun ColumnScope.Theme2CardBody(colors: CardColors, content: @Composable 
     if (colors.containerColor == Color.White || colors.containerColor == MaterialTheme.colorScheme.surface ||
         colors.containerColor == Theme2Design.cream) {
         Box(Modifier.fillMaxWidth()) {
-            Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize())
+            Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize(), alpha = 0.30f)
             Column(Modifier.fillMaxWidth(), content = content)
         }
     } else content()
