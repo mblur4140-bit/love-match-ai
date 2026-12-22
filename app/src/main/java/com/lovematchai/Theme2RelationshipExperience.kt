@@ -34,14 +34,15 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
         verticalArrangement = Arrangement.spacedBy(11.dp)) {
         item {
             Theme2Panel {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Theme2Art(theme2RelationshipArt(context), Modifier.size(99.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("${context.label} 속의 나", color = Theme2Design.palette.ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("이 관계에서 평소 어떤 모습인지 알아보세요.", color = Theme2Design.palette.muted,
-                            fontSize = 13.sp, lineHeight = 19.sp)
-                    }
+                Box(Modifier.fillMaxWidth().height(150.dp).background(
+                    Brush.verticalGradient(listOf(Color(0xFFFFE8BC), Color(0xFFE8DDF7))),
+                    RoundedCornerShape(23.dp)), contentAlignment = Alignment.Center) {
+                    Theme2Art(theme2RelationshipArt(context), Modifier.fillMaxSize())
                 }
+                Text("${context.label} 속의 나", color = Theme2Design.palette.ink,
+                    fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                Text("이 관계에서 평소 어떤 모습인지 알아보세요.", color = Theme2Design.palette.muted,
+                    fontSize = 13.sp, lineHeight = 19.sp)
                 Text("LEVEL 선택", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
                 val stages = listOf("기본 성향", "관계 패턴", "심층 분석")
                 stages.forEachIndexed { index, title ->
@@ -96,13 +97,10 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
     section: String, onSection: (String) -> Unit) {
     if (section == "overview") {
         Theme2Panel {
-            Box(Modifier.fillMaxWidth().background(
+            Box(Modifier.fillMaxWidth().height(158.dp).background(
                 Brush.verticalGradient(listOf(Color(0xFFFFF0D6), Color(0xFFF0E3FA))),
-                RoundedCornerShape(24.dp)).padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(116.dp).background(Color(0xFFFFE2A6), CircleShape)
-                    .border(1.dp, Color(0xFFD9B96F), CircleShape).padding(6.dp)) {
-                    Theme2Art(theme2RelationshipArt(context), Modifier.fillMaxSize())
-                }
+                RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
+                Theme2Art(theme2RelationshipArt(context), Modifier.fillMaxSize())
             }
             Text("${context.label} 속의 나", Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
                 fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
