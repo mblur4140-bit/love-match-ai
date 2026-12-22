@@ -237,7 +237,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
     var worldThemeId by remember { mutableStateOf("forest") }
-    var pointsShopVisible by remember { mutableStateOf(true) }\n    var pointShopProducts by remember { mutableStateOf(JSONArray()) }
+    var pointsShopVisible by remember { mutableStateOf(true) }
+    var pointShopProducts by remember { mutableStateOf(JSONArray()) }
     var themeSlotCopies by remember { mutableStateOf(JSONArray()) }
     var copySourceThemeId by remember { mutableStateOf("garden") }
     var copyTargetThemeId by remember { mutableStateOf("moon") }
