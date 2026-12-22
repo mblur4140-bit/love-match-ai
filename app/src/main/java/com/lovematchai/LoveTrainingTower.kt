@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.datastore.preferences.core.edit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -21,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -95,6 +98,9 @@ internal fun loveTrainingUnlockedEpisodeCount(affinity:Int):Int = when {
 
 internal fun loveTrainingQuestSequence(ids:List<String>):List<RelationshipQuest> =
     ids.mapNotNull { id -> RelationshipQuestBook.allQuests.firstOrNull { it.id==id && it.realm=="romantic" } }
+
+internal fun loveTrainingMissingQuestIds(ids:List<String>):List<String> =
+    ids.filter { id -> RelationshipQuestBook.allQuests.none { it.id==id && it.realm=="romantic" } }
 
 private data class LoveTrainingCharacter(
     val name:String,
@@ -603,6 +609,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val questPool=remember(selectedMode) {
         loveTrainingQuestSequence(mode.questIds)
     }
+    val missingQuestIds=remember(selectedMode) { loveTrainingMissingQuestIds(mode.questIds) }
     val quest=questPool.getOrNull(questionIndex)
     val reaction=when {
         !showFeedback -> "😊"
@@ -1339,6 +1346,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
                 Text("역량 점수는 첫 완료 때 반영돼요. '잘 모르겠어요'는 제외돼요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=14.sp)
                 Text("성격 판정이 아닌 훈련 기록이에요.",color=Color(0xFFD8C9DF),fontSize=10.sp)
+            } else if(missingQuestIds.isNotEmpty() || questPool.isEmpty()) {
+                Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),border=BorderStroke(1.dp,Color(0xFFFFC98B)),shape=RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text("훈련 장면을 불러오지 못했어요",color=Color(0xFFFFE6B8),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("문제 데이터가 모두 연결되지 않아 훈련을 잠시 멈췄어요. 완료된 훈련 기록과 보상은 그대로 보존돼요.",color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                        Button(onClick=onBack,modifier=Modifier.fillMaxWidth()) { Text("훈련 메뉴로 돌아가기") }
+                    }
+                }
             } else if(quest==null) {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -1354,7 +1369,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                     else -> Pair(Color(0xDD424064),Color(0xFFDCC2F2))
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=questPanelColors.first),border=BorderStroke(1.dp,questPanelColors.second),shape=RoundedCornerShape(22.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))) {
+                        if(selectedMode=="talk") {
+                            Image(painterResource(R.drawable.theme2_scene_talk),null,Modifier.matchParentSize(),
+                                contentScale=ContentScale.Crop,alpha=0.24f)
+                        }
+                        Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                             Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFFFFE0A6),fontSize=11.sp,fontWeight=FontWeight.Black)
                             Text("${questionIndex+1}/${questPool.size}",color=Color(0xFFEAD8F0),fontSize=10.sp)
@@ -1494,6 +1514,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Button(onClick={finishAnswer()},enabled=selectedAnswer>=0,modifier=Modifier.fillMaxWidth()) {
                                 Text("선택하고 상대 반응 보기")
                             }
+                        }
                         }
                     }
                 }
