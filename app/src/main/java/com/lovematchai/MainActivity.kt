@@ -1418,57 +1418,44 @@ private fun WorldThemeBackdrop(themeId: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+@Composable
 private fun WorldThemeHomeFrame(
     modifier: Modifier = Modifier,
-    emblem: String,
-    title: String,
     accent: Color,
     content: @Composable () -> Unit
 ) {
-    Box(modifier.fillMaxSize()) {
+    Box(
+        modifier.fillMaxSize()
+            .border(2.dp, accent.copy(alpha = .24f), RoundedCornerShape(18.dp))
+            .padding(2.dp)
+    ) {
         content()
-        Surface(
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp),
-            color = Color(0xEFFFFFFF),
-            shape = RoundedCornerShape(50.dp),
-            border = BorderStroke(1.dp, accent.copy(alpha = .62f)),
-            shadowElevation = 5.dp
-        ) {
-            Row(
-                Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                Text(emblem, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Black)
-                Text(title, color = Color(0xFF34423B), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-            }
-        }
     }
 }
 
 @Composable
 private fun ForestWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    WorldThemeHomeFrame(modifier, "❀", "숲의 인연", Color(0xFF568B69), content)
+    WorldThemeHomeFrame(modifier, Color(0xFF568B69), content)
 }
 
 @Composable
 private fun GardenWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    WorldThemeHomeFrame(modifier, "✿", "꽃피는 정원", Color(0xFFCB829F), content)
+    WorldThemeHomeFrame(modifier, Color(0xFFCB829F), content)
 }
 
 @Composable
 private fun MoonWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    WorldThemeHomeFrame(modifier, "☾", "달빛 호수", Color(0xFF7189C5), content)
+    WorldThemeHomeFrame(modifier, Color(0xFF7189C5), content)
 }
 
 @Composable
 private fun AtelierWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    WorldThemeHomeFrame(modifier, "✎", "감성 아틀리에", Color(0xFFB58B70), content)
+    WorldThemeHomeFrame(modifier, Color(0xFFB58B70), content)
 }
 
 @Composable
 private fun AfterglowWorldHomeScreen(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    WorldThemeHomeFrame(modifier, "☼", "노을빛 인연", Color(0xFFD58A68), content)
+    WorldThemeHomeFrame(modifier, Color(0xFFD58A68), content)
 }
 
 @Composable
