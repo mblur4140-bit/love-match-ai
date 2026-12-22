@@ -54,10 +54,10 @@ internal object AnnouncementApi {
 @Composable
 internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
     val isTheme1 = WorldThemeState.selectedId == "theme1"
-    val rose = if (isTheme1) Theme1Palette.Primary else MaterialTheme.colorScheme.primary
-    val ink = if (isTheme1) Theme1Palette.Ink else MaterialTheme.colorScheme.onBackground
-    val cardSurface = if (isTheme1) Theme1Palette.Surface else Color.White
-    val mutedSurface = if (isTheme1) Theme1Palette.SurfaceMuted else MaterialTheme.colorScheme.surface
+    val rose = if (isTheme1) SharedPalette.Primary else MaterialTheme.colorScheme.primary
+    val ink = if (isTheme1) SharedPalette.Ink else MaterialTheme.colorScheme.onBackground
+    val cardSurface = if (isTheme1) SharedPalette.Surface else Color.White
+    val mutedSurface = if (isTheme1) SharedPalette.SurfaceMuted else MaterialTheme.colorScheme.surface
     var notices by remember { mutableStateOf(JSONArray()) }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -84,7 +84,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
     val unread = (0 until notices.length()).count { notices.optJSONObject(it)?.isNull("read_at") != false }
 
     LazyColumn(
-        modifier.fillMaxSize().background(if (isTheme1) Theme1Palette.Canvas else Color.Transparent),
+        modifier.fillMaxSize().background(if (isTheme1) SharedPalette.Canvas else Color.Transparent),
         contentPadding = PaddingValues(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -126,7 +126,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                         }
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            if (isUnread) Surface(color = if (isTheme1) Theme1Palette.AccentSoft else MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(30.dp)) {
+                            if (isUnread) Surface(color = if (isTheme1) SharedPalette.AccentSoft else MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(30.dp)) {
                                 Text(appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
                             }
                         }
