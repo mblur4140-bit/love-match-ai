@@ -2,12 +2,14 @@ package com.lovematchai
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -141,7 +143,7 @@ fun InnerMindPanel(
         val hasSubmittedAnswer = currentQuestions.any { answers[it.id].orEmpty().trim().isNotEmpty() } ||
             adaptiveCandidates.any { answers[it.id].orEmpty().trim().isNotEmpty() }
         if (!hasSubmittedAnswer) {
-            status = "답변하고 싶은 질문에 실제 경험이나 생각을 적어주세요. 건너뛰어도 괜찮아요."
+            status = "답변할 질문에서 가장 가까운 선택지를 골라주세요. 건너뛰어도 괜찮아요."
             return
         }
         scope.launch {
@@ -226,7 +228,7 @@ fun InnerMindPanel(
         ) {
             Text("INNER MIND · 내면 심리 탐색", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             Text(
-                "감정의 뿌리 · 애착과 불안 · 반복되는 관계 · 사랑의 욕구 · 방어와 회피 · 내면의 갈등을 여섯 영역으로 살펴봅니다. 정답은 없고, 답하고 싶지 않은 질문은 건너뛰어도 됩니다.",
+                "여섯 영역을 질문별 선택지로 살펴봅니다. 각 질문에서 현재 나와 가장 가까운 항목 하나를 선택하세요. 정답은 없으며 건너뛰어도 됩니다.",
                 color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 19.sp
             )
             InnerMindDomain.values().forEach { domain ->
@@ -267,21 +269,37 @@ fun InnerMindPanel(
                         "${index + 1}. ${question.prompt}",
                         color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp
                     )
-                    OutlinedTextField(
-                        value = answers[question.id].orEmpty(),
-                        onValueChange = { answers[question.id] = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("실제 경험이나 생각을 편하게 적어주세요.") },
-                        minLines = 2,
-                        maxLines = 5
-                    )
+                    val options = InnerMindQuestionEngine.optionsFor(question.domain)
+                    options.forEach { option ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { answers[question.id] = option },
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = answers[question.id] == option, onClick = { answers[question.id] = option })
+                            Text(option, color = Ink, fontSize = 13.sp, lineHeight = 18.sp)
+                        }
+                    }
                 }
                 if (adaptiveCandidates.isNotEmpty()) {
                     Text("기존 NBTI 결과를 바탕으로 더 깊이 살펴볼 질문", color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Text("현재 ${relationshipContext.label} 검사에서 확인된 축을 출발점으로 삼습니다. 성향을 단정하지 않고 선택의 이유·감정·실제 행동을 확인합니다.", color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                     adaptiveCandidates.forEachIndexed { index, candidate ->
                         Text("${index + 1}. ${candidate.prompt}", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp)
-                        OutlinedTextField(value = answers[candidate.id].orEmpty(), onValueChange = { answers[candidate.id] = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("실제 경험과 그때의 생각·감정을 적어주세요.") }, minLines = 2, maxLines = 5)
+                        val candidateDomain = when (candidate.axisCode) {
+                            "EI" -> InnerMindDomain.ATTACHMENT_SECURITY
+                            "SN" -> InnerMindDomain.EMOTIONAL_ROOTS
+                            "TF" -> InnerMindDomain.INNER_CONFLICT
+                            else -> InnerMindDomain.PROTECTIVE_PATTERNS
+                        }
+                        InnerMindQuestionEngine.optionsFor(candidateDomain).forEach { option ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().clickable { answers[candidate.id] = option },
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = answers[candidate.id] == option, onClick = { answers[candidate.id] = option })
+                                Text(option, color = Ink, fontSize = 13.sp, lineHeight = 18.sp)
+                            }
+                        }
                     }
                 }
                 Button(
