@@ -114,6 +114,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
+            Theme2Art(R.drawable.theme2_scene_friends, Modifier.fillMaxWidth().height(118.dp))
             LoveScreenHeading("WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
             if (unreadTotal > 0) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
