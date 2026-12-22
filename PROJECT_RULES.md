@@ -4,11 +4,12 @@
 
 ## 1. Canonical source
 
-- The only canonical source branch for the active Android app is `theme2-isolation`.
-- Always inspect this file and the latest `theme2-isolation` commit before changing code.
-- Do not use `main`, old theme branches, old APKs, local snapshots, or remembered code as the starting point.
-- Treat all other branches and historical commits as archive/reference only. Do not copy or merge their contents into the canonical source unless the user explicitly requests a specific recovery.
-- If a requested feature exists only in an old branch, stop and ask before recovering it. Never silently restore old code.
+- The user's confirmed original binary is `/love-match-ai-theme2.apk`, uploaded at 2026-12-23 02:25:50 Korea time.
+- Its SHA-256 is `dbb8b184375ac7259f9f3cd69f619862feee1e4fbd68cbf25d0a2508fe9f44db`. Treat this exact APK as the sole product baseline; preserve it unchanged.
+- `theme2-isolation` is the current working source branch, not proof that its source exactly matches the baseline APK.
+- Do not use another APK, old branch, historical commit, or local snapshot to add/remove features or override the baseline.
+- Future app changes must be limited to changes the user explicitly requests, applied to a source reconstruction derived from the confirmed APK. Never silently restore, remove, or infer features from another version.
+- APK-only recovery cannot guarantee exact restoration of the original Gradle/Kotlin project or its full source history. Keep this limitation explicit.
 
 ## 2. Change procedure
 
