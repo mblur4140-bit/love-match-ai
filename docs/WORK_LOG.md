@@ -393,3 +393,15 @@
 5. 저장 위치: `app/src/main/assets/question-bank/{friendship|romance|workplace|family}/{MBTI}.json`.
 6. LEVEL 2·3은 메뉴와 설명을 먼저 노출하며 질문 콘텐츠는 후속 제작 대상으로 유지한다. LEVEL 1의 192문항은 초안 검토 상태(`draft_for_review`)다.
 7. 콘텐츠 저장과 파일별 정적 구조 검증은 완료했다. 앱에서 64개 파일을 실제로 로딩하는지, 질문 선택·피드백·다음 문항·완료 화면이 정상 작동하는지, Kotlin 빌드와 Android 기기 테스트가 통과하는지는 별도 검증해야 한다. APK 완성으로 간주하지 않는다.
+
+
+### 2026-12-23 KST — LEVEL 1 관계 MBTI 질문 앱 연결 및 빌드 확인
+
+1. `Theme2Screens.kt`의 `Theme2QuestionPracticeScreen`을 확인했다. 네 관계 메뉴별로 `question-bank/{menuId}/{MBTI}.json`을 Android assets에서 읽는 로더가 이미 구현되어 있으며, LEVEL 1 선택 → MBTI 선택 → 질문 3개 → 선택지별 피드백·전문가 해설 → 다음 질문·완료 흐름도 연결되어 있다. 별도 중복 로더를 추가하지 않고 기존 구현을 사용한다.
+2. 네 관계 메뉴의 16유형 JSON 총 64개가 공식 브랜치 트리에 존재하는 것을 확인했다.
+3. GitHub Actions Android APK Build run `51259345460`은 `e1568fad25ce49439ab24db13253752f09c772c4`에서 성공했다. artifact ID `17632705109`, 이름 `theme2-v1.1.0-e1568fad25ce49439ab24db13253752f09c772c4`, ZIP 크기 31,840,403 bytes.
+4. APK를 내려받아 ZIP 내부를 검사했다. APK 파일 크기 32,715,949 bytes, SHA-256 `819c1bf4986de961f81fbc875dd6edafa645c1e3fb40e6394369d6255efdf69c`; `assets/question-bank/` 파일 64개가 포함된 것을 확인했다.
+5. Theme 2 validation run `51259345449`는 실패했다. 로그에서 기존 테스트 `Theme2DesignIsolationTest.kt:34`가 삭제된 `Theme2Routes.CHAT`를 참조하는 컴파일 오류를 확인했다. 이는 현재 네 관계별 질문 화면 라우팅과 맞지 않는 오래된 테스트 기대값이다.
+6. 해당 테스트에서 더 이상 존재하지 않는 CHAT route 검증을 제거하고 현재 구현의 `talk/story/growth` trainingMode 값에 맞게 기대값을 수정했다. 테스트 파일 커밋: `0bc20a10b8328d425af4b090329b6c77ad7d26ab`.
+7. 이 변경 커밋을 기준으로 새 Android APK 빌드와 전체 validation workflow가 다시 실행된다. 새 workflow 결과는 후속 확인한다.
+8. 실제 Android 기기에 설치해 네 메뉴를 직접 눌러보는 UI 테스트는 아직 수행하지 않았다. 앞선 성공 APK는 앱 자산 포함 및 빌드 성공까지 확인했으며, 최신 변경 커밋의 APK로 대체되기 전까지는 해당 SHA의 빌드임을 구분한다.
