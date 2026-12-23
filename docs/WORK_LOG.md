@@ -382,3 +382,14 @@
 5. 저장 위치: `app/src/main/assets/question-bank/romance/{MBTI}.json`.
 6. 누적 콘텐츠: 우정 대화 48문항 + 연인 대화 48문항 = 96/192문항. 직장 대화와 가족 대화는 남아 있다.
 7. 앱 UI의 LEVEL 1~3 메뉴·설명 화면 소스는 확인했으나, JSON 전체 로딩과 각 관계별 유형 매핑, APK 빌드 및 기기 테스트는 아직 별도 검증이 필요하다.
+
+
+### 2026-12-23 KST — LEVEL 1 전체 관계 콘텐츠 작성 완료
+
+1. 우정·연인·직장·가족 대화의 16개 MBTI 유형별 3문항을 모두 작성했다. 총 64개 JSON 파일, 192문항이다.
+2. 각 유형의 세 문항은 대표 성향과 강점(`signature_strength`), 강점의 과잉 발휘(`overextended_strength`), 약점 또는 오해받기 쉬운 행동(`misunderstood_weakness`)을 각각 한 문항씩 다룬다.
+3. 모든 문항은 관계별 고유 상황, 질문, 현실적으로 선택 가능한 선택지 3개, 선택지별 개별 피드백, 전문가 해설 4필드(`strength`, `blindSpot`, `betterPhrase`, `practiceTip`)를 포함한다.
+4. 네 관계 메뉴의 16유형 파일은 각 파일 저장 직후 GitHub에서 다시 읽어 JSON 파싱, 문항 수 3개, 세 focus, 선택지 3개 및 개별 피드백, 전문가 해설 4필드를 확인했다.
+5. 저장 위치: `app/src/main/assets/question-bank/{friendship|romance|workplace|family}/{MBTI}.json`.
+6. LEVEL 2·3은 메뉴와 설명을 먼저 노출하며 질문 콘텐츠는 후속 제작 대상으로 유지한다. LEVEL 1의 192문항은 초안 검토 상태(`draft_for_review`)다.
+7. 콘텐츠 저장과 파일별 정적 구조 검증은 완료했다. 앱에서 64개 파일을 실제로 로딩하는지, 질문 선택·피드백·다음 문항·완료 화면이 정상 작동하는지, Kotlin 빌드와 Android 기기 테스트가 통과하는지는 별도 검증해야 한다. APK 완성으로 간주하지 않는다.
