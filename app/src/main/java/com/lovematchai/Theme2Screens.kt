@@ -74,7 +74,7 @@ internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modif
     Box(modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(22.dp))) {
         Image(painterResource(R.drawable.theme2_nav_bar), null,
             modifier = Modifier.matchParentSize(), contentScale = ContentScale.FillBounds,
-            alpha = if (enabled) 1f else .55f)
+            alpha = 1f)
         Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
             shape = RoundedCornerShape(22.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent,
@@ -165,7 +165,7 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }).padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Image(painterResource(artwork), null, Modifier.size(36.dp).clip(CircleShape),
-                        contentScale = ContentScale.Crop, alpha = if (selected) 1f else .83f)
+                        contentScale = ContentScale.Crop, alpha = 1f)
                     Text(label, color = if (selected) titleGold else Color.White, fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold, maxLines = 1,
                         style = TextStyle(shadow = if (selected) Shadow(Color(0xFFF4B151), Offset.Zero, 7f) else null))
