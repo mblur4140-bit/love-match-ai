@@ -522,6 +522,43 @@ object ProfessionalAssessmentReportEngine {
         val adjustments = priorityCandidates.map { item ->
             "${item.dimension.title}: ${item.possibleNeed} 이 내용은 약점 판정이 아니라 실제 상황에서 확인해 볼 자기이해 질문입니다."
         }
+        val directlySupportedAreas = ranked.filter { item ->
+            report.responses.count { it.dimensionId == item.dimension.id } >= 2
+        }
+        val dominantAreas = directlySupportedAreas
+            .filter { kotlin.math.abs(it.rightPercent - 50) >= 20 }
+            .take(3)
+        val balancedAreas = directlySupportedAreas
+            .filter { kotlin.math.abs(it.rightPercent - 50) <= 10 }
+            .take(3)
+        val coreStorySection = ProfessionalReportSection(
+            title = "나의 본질과 핵심 작동 방식",
+            finding = buildString {
+                if (directlySupportedAreas.isEmpty()) {
+                    append("현재는 두 개 이상의 직접 응답이 확보된 영역이 없어 핵심 작동 방식을 하나의 이야기로 묶기 어렵습니다. 결과를 확정적인 자기 설명으로 받아들이기보다 추가 응답과 실제 경험을 함께 살펴보는 것이 적절합니다.")
+                } else {
+                    if (dominantAreas.isNotEmpty()) {
+                        append("이번 응답에서 비교적 뚜렷한 선호가 확인된 영역은 ")
+                        append(dominantAreas.joinToString(", ") { "${it.dimension.title}(${it.tendency})" })
+                        append("입니다. 이 영역들은 현재 어떤 방식이 더 편안하게 느껴지는지 보여주는 중심 단서입니다. ")
+                    } else {
+                        append("이번 응답에서는 한 방향으로 강하게 기운 영역보다 여러 방식 사이에서 균형을 보이는 영역이 중심에 있습니다. ")
+                    }
+                    if (balancedAreas.isNotEmpty()) {
+                        append("반면 ")
+                        append(balancedAreas.joinToString(", ") { it.dimension.title })
+                        append(" 영역은 양쪽 선택이 균형에 가까웠습니다. 따라서 당신을 한 가지 방식으로만 설명하기보다, 주제에 따라 선택의 폭이 달라질 수 있는 사람으로 이해하는 편이 이번 자료에 더 잘 맞습니다. ")
+                    }
+                    append("이 결과는 무엇을 잘하거나 못한다는 판정이 아니라, 현재 질문에 답할 때 어떤 방향을 더 편안하게 선택했는지를 정리한 자기이해의 출발점입니다.")
+                }
+            },
+            evidence = "핵심 서술에는 영역별 직접 응답이 2개 이상인 결과만 사용했습니다. 뚜렷한 선호는 50%에서 20%p 이상, 균형에 가까운 응답은 10%p 이내로 구분했습니다. 직접 응답이 부족한 영역은 핵심 서술에서 제외했습니다.",
+            practicalGuidance = buildString {
+                append("뚜렷한 선호가 확인된 영역에서는 그 방식이 실제로 도움이 된 경험과 부담이 된 경험을 각각 찾아보세요. ")
+                append("균형에 가까운 영역에서는 상황에 따라 어떤 기준으로 한쪽을 선택하는지 살펴보세요. ")
+                append("검사 결과와 실제 경험이 다르면 실제 경험을 우선해 해석을 조정하는 것이 좋습니다.")
+            }
+        )
         val confidence = when {
             coverage >= 80 && measuredFacets >= totalFacets / 2 -> "응답 범위가 넓고 직접 측정된 세부 항목이 충분한 편 · 응답 ${report.answeredCount}/${report.totalCount}"
             coverage >= 40 -> "중간 응답 범위 · 일부 세부 해석은 제한적 · 응답 ${report.answeredCount}/${report.totalCount}"
@@ -532,7 +569,7 @@ object ProfessionalAssessmentReportEngine {
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
-            sections = listOf(profileSection, interactionSection, responseFlowSection, prioritySection, responseStorySection) + sections,
+            sections = listOf(profileSection, interactionSection, responseFlowSection, prioritySection, responseStorySection, coreStorySection) + sections,
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },
