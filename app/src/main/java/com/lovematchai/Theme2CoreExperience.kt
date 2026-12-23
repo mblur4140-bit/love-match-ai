@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -325,10 +326,11 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FB)),
                             border = BorderStroke(1.dp, Color(0xFFF0DDE7))
                         ) {
-                            Column(
-                                Modifier.fillMaxWidth().padding(18.dp),
-                                verticalArrangement = Arrangement.spacedBy(11.dp)
-                            ) {
+                            SelectionContainer {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                                ) {
                                 Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
                                     fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("${report.answeredCount}개 응답을 바탕으로 각 성향 영역의 특징과 실제 생활에서의 의미를 정리했어요.",
@@ -343,6 +345,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     Theme2CoreParagraph("나를 발견하다", result.insight)
                                     Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
                                     Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
+                                }
                                 }
                             }
                         }
@@ -359,9 +362,13 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                 "professional" -> {
                     item {
                         Theme2Panel {
-                            Text("전문 리포트 · 심층 분석", color = Theme2Design.palette.ink,
-                                fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                            professionalContent()
+                            SelectionContainer {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text("전문 리포트 · 심층 분석", color = Theme2Design.palette.ink,
+                                        fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                    professionalContent()
+                                }
+                            }
                         }
                     }
                     item {
