@@ -299,7 +299,6 @@ fun ProfessionalReportOverviewCard(
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
             Text(appText(if (professionalReportAvailable) "심층 리포트 · 해제 완료" else if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"),
                     color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
-            }
             if (professionalReportAvailable) {
                 if (report.isPairReport) {
                     Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
