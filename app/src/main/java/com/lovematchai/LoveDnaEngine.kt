@@ -16,7 +16,8 @@ data class LoveDimension(
 data class QuestionAnswerOption(
     val value: Int,
     val text: String,
-    val evidenceTags: Set<String> = emptySet()
+    val evidenceTags: Set<String> = emptySet(),
+    val scoreValue: Int = value
 )
 
 data class LoveQuestion(
@@ -42,7 +43,8 @@ data class LoveResponseEvidence(
     val context: String,
     val selectedChoice: String,
     val answerValue: Int,
-    val evidenceTags: Set<String> = emptySet()
+    val evidenceTags: Set<String> = emptySet(),
+    val scoredValue: Int = answerValue
 )
 
 data class FacetResult(
@@ -221,7 +223,9 @@ object LoveDnaEngine {
         val results = dimensions.map { dimension ->
             val related = questions.filter { it.dimensionId == dimension.id }
             val values = related.mapNotNull { question ->
-                answers.firstOrNull { it.questionId == question.id }?.value?.coerceIn(1, 5)
+                val rawValue = answers.firstOrNull { it.questionId == question.id }?.value ?: return@mapNotNull null
+                question.answerOptions.firstOrNull { it.value == rawValue }?.scoreValue?.coerceIn(1, 5)
+                    ?: rawValue.coerceIn(1, 5)
             }
             val percent = if (values.isEmpty()) 50 else ((values.average() - 1.0) * 25).toInt().coerceIn(0, 100)
             val tendency = when {
@@ -231,7 +235,13 @@ object LoveDnaEngine {
             }
             val facetScores = dimension.facets.mapIndexed { facetIndex, facetName ->
                 val directValue = related.firstOrNull { it.facetIndex == facetIndex }
-                    ?.let { question -> answers.firstOrNull { it.questionId == question.id }?.value?.coerceIn(1, 5) }
+                    ?.let { question ->
+                        val rawValue = answers.firstOrNull { it.questionId == question.id }?.value
+                        rawValue?.let { value ->
+                            question.answerOptions.firstOrNull { it.value == value }?.scoreValue?.coerceIn(1, 5)
+                                ?: value.coerceIn(1, 5)
+                        }
+                    }
                 val facetPercent = if (directValue == null) percent
                     else (((directValue - 1.0) * 25).toInt()).coerceIn(0, 100)
                 FacetResult(facetName, facetPercent, directValue == null)
@@ -304,7 +314,8 @@ object LoveDnaEngine {
                 context = question.context,
                 selectedChoice = selectedChoice,
                 answerValue = value,
-                evidenceTags = question.answerOptions.firstOrNull { it.value == value }?.evidenceTags.orEmpty()
+                evidenceTags = question.answerOptions.firstOrNull { it.value == value }?.evidenceTags.orEmpty(),
+                scoredValue = question.answerOptions.firstOrNull { it.value == value }?.scoreValue?.coerceIn(1, 5) ?: value
             )
         }
         val answeredCount = responses.size
