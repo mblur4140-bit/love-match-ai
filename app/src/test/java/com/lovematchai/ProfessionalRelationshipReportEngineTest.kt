@@ -127,6 +127,30 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun coreProfessionalReportConnectsContrastingAreasWithoutAssumingCause() {
+        val questions = LoveDnaEngine.questionsForDepth(1)
+        val answers = questions.map { question ->
+            val value = when (question.dimensionId) {
+                "emotion" -> 5
+                "conflict" -> 1
+                else -> 3
+            }
+            LoveAnswer(question.id, value)
+        }
+        val report = LoveDnaEngine.buildReport(1, answers, questions)
+        val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        val interaction = professional.sections.firstOrNull {
+            it.title == "성향의 조합과 서로 다른 반응"
+        }
+
+        assertNotNull(interaction)
+        assertTrue(interaction!!.finding.contains("정서 인식과 표현"))
+        assertTrue(interaction.finding.contains("갈등·문제 대처"))
+        assertTrue(interaction.evidence.contains("인과관계"))
+        assertTrue(interaction.practicalGuidance.contains("실제"))
+    }
+
+    @Test
     fun contextProfessionalReportsRemainSpecificAndEvidenceBounded() {
         RelationshipContext.values().forEach { context ->
             val questions = RelationshipNbtiQuestionBank.selectFresh(
