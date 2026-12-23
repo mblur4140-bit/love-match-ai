@@ -358,7 +358,7 @@ object ProfessionalAssessmentReportEngine {
         val contextComparisonSection = if (contextProfiles.size >= 2) {
             val contextComparisons = report.dimensions.mapNotNull { dimension ->
                 val observations = contextProfiles.mapNotNull { profile ->
-                    profile.dimensions.firstOrNull { it.dimensionId == dimension.id }
+                    profile.dimensions.firstOrNull { it.dimensionId == dimension.dimension.id }
                         ?.let { profile.contextKey to it }
                 }
                 if (observations.size < 2) null else {
@@ -375,7 +375,7 @@ object ProfessionalAssessmentReportEngine {
                         append("현재 응답에서는 맥락별 차이가 뚜렷하다고 말할 만큼 큰 점수 범위가 확인되지 않았습니다. 이는 세 상황에서 행동이 완전히 같다는 증거가 아니라, 이번 응답에서 큰 차이가 관찰되지 않았다는 뜻입니다.")
                     } else {
                         notableDifferences.forEach { (dimension, observations, range) ->
-                            append(dimension.title).append(": ")
+                            append(dimension.dimension.title).append(": ")
                             append(observations.joinToString(" · ") { (context, result) -> "${context} ${result.rightPercent}%" })
                             append(" (맥락 간 범위 ${range}%p). ")
                         }
