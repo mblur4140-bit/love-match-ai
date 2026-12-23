@@ -352,9 +352,11 @@ object LoveDnaEngine {
                     val percent = ((values.average() - 1.0) * 25).toInt().coerceIn(0, 100)
                     val facets = dimension.facets.mapIndexed { facetIndex, facetName ->
                         val question = related.firstOrNull { it.facetIndex == facetIndex }
-                        val score = question?.let { answerById[it.id] }?.let { value ->
-                            question.answerOptions.firstOrNull { it.value == value }?.scoreValue?.coerceIn(1, 5)
-                                ?: value.coerceIn(1, 5)
+                        val score = if (question == null) null else {
+                            answerById[question.id]?.let { value ->
+                                question.answerOptions.firstOrNull { it.value == value }?.scoreValue?.coerceIn(1, 5)
+                                    ?: value.coerceIn(1, 5)
+                            }
                         }
                         val facetPercent = score?.let { ((it - 1.0) * 25).toInt().coerceIn(0, 100) } ?: percent
                         FacetResult(facetName, facetPercent, score == null)
