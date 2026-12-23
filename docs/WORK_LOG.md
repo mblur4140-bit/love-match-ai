@@ -539,3 +539,27 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 모든 신규 파일에 형식별 유효한 기본 주석/헤더로 App page 항목만 기록하도록 확장했다. JSON 등 주석 불가 형식은 문법을 보존하고 가장 가까운 manifest/metadata 및 WORK_LOG에서 연결한다. 바이너리/생성 산출물은 내부에 텍스트를 삽입하지 않고 소유 문서와 로그로 추적한다. 대형 모듈·세부 모듈 정보는 헤더에 넣지 않는다.
 - 기준 커밋: `8a6e8808d494ef11378065ec63112d05112cd8fa`.
 - 검증: 커밋 후 전체 파일 트리 보존과 다섯 규칙 문서 헤더를 재조회한다. Android 앱 소스 및 APK는 수정하지 않으며 빌드/기기 테스트는 해당 없음.
+
+ 
+### 2026-12-23 21:28:02 KST — CORE DNA 고유 선택지 표시 및 맥락별 응답 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사 및 결과 화면)
+- 대형 기능 모듈: CORE DNA 질문 출제·응답·점수 분석·전문 리포트
+- 작은 세부 모듈: `Theme2AnswerScale`, `Theme2QuestionUi`, `LoveQuestion.contextKey`, `LoveDnaReport.contextProfiles`, `LoveDnaEngine.buildReport`, 맥락별 점수 집계 회귀 테스트
+- 사용자 요청/이유: CORE DNA의 다섯 선택지가 단순한 강도 척도가 아니라 각 문항의 고유한 행동·심리 반응을 전달해야 하며, 일상·일/학습·친구/공동 활동 응답이 하나의 평균에 묻히지 않도록 한다.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`
+  - `app/src/main/java/com/lovematchai/CoreDnaQuestionBank.kt`
+  - `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/test/java/com/lovematchai/CoreDnaQuestionBankTest.kt`
+- 변경 내용:
+  1. CORE DNA 질문 UI에 문항별 실제 `answerOptions` 5개 문구를 전달해, 기존의 공통 왼쪽/중간/오른쪽 문구 대신 질문은행에 정의된 고유 선택지를 그대로 표시한다. 기존 다섯 값(1~5) 저장 방식은 유지한다.
+  2. `LoveQuestion`에 선택적 `contextKey`를 추가하고, 질문은행에서 일상생활·일/학습·친구/모임·공동 활동 맥락을 명시적으로 구분한다. 상황형 화면이 표시 문구를 바꾸더라도 맥락 식별자는 보존된다.
+  3. `LoveDnaReport`에 기본값이 있는 `contextProfiles`를 추가해 각 맥락의 직접 응답만으로 별도 영역/세부 점수를 계산한다. 기존 통합 점수, 응답 ID, 응답값, 저장 형식은 유지해 기존 소비자와 데이터 호환성을 보존한다.
+  4. 세 맥락의 점수가 각각 0·50·100으로 분리되고 기존 통합 점수는 50으로 유지되는 회귀 테스트를 추가한다.
+- 기준 커밋 SHA: `e8d09211e0d4f63c77860f33ab6fff31d6dd89ee`
+- 결과 커밋 SHA: `e43a9fc286fb241398ea40e33d89db81742ce561`
+- 검증: Git tree는 기준 트리 `b7b360346d2fa38e1b8be7799685cdaddc0087f4`를 base로 사용했고, `theme2-current` ref가 결과 커밋으로 fast-forward 갱신된 것을 확인했다. 소스 재조회·Kotlin 컴파일·단위 테스트·Android 빌드는 아직 수행하지 않았다.
