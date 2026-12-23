@@ -4335,29 +4335,50 @@ private fun ReportInventoryScreen(
         val snapshots = AssessmentSnapshotStore.load(context, connection.accessToken)
         snapshots.forEach { snapshot ->
             val openAction: () -> Unit = {
+                val historicalCoreReport = if (snapshot.type == "CORE_DNA") {
+                    CoreDnaNbtiCumulativeReportBuilder.buildHistorical(
+                        context, connection.accessToken, snapshot.createdAt
+                    )
+                } else null
                 openedSnapshotText = buildString {
                     append("기록 시각: ").append(java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(snapshot.createdAt))).append('\n')
                     val savedNbtiType = snapshot.payload.optString("nbtiType")
+                        .ifBlank { historicalCoreReport?.nbtiResult?.type.orEmpty() }
                     if (savedNbtiType.isNotBlank()) {
                         append("\n당시 누적 NBTI: ").append(savedNbtiType).append('\n')
-                        val savedAxes = snapshot.payload.optJSONArray("nbtiAxes") ?: JSONArray()
-                        for (axisIndex in 0 until savedAxes.length()) {
-                            val axis = savedAxes.optJSONObject(axisIndex) ?: continue
-                            append(axis.optString("axis")).append(" · ")
-                                .append(axis.optString("preference")).append(" · ")
-                                .append(axis.optInt("rightPercent")).append("%\n")
+                        val savedAxes = snapshot.payload.optJSONArray("nbtiAxes")
+                        if (savedAxes != null && savedAxes.length() > 0) {
+                            for (axisIndex in 0 until savedAxes.length()) {
+                                val axis = savedAxes.optJSONObject(axisIndex) ?: continue
+                                append(axis.optString("axis")).append(" · ")
+                                    .append(axis.optString("preference")).append(" · ")
+                                    .append(axis.optInt("rightPercent")).append("%\n")
+                            }
+                        } else {
+                            historicalCoreReport?.nbtiResult?.axes.orEmpty().forEach { axis ->
+                                append(axis.axis).append(" · ").append(axis.preference).append(" · ")
+                                    .append(axis.rightPercent).append("%\n")
+                            }
                         }
-                        val savedTop3 = snapshot.payload.optJSONArray("nbtiTop3") ?: JSONArray()
-                        if (savedTop3.length() > 0) append("TOP 3\n")
-                        for (matchIndex in 0 until savedTop3.length()) {
-                            val match = savedTop3.optJSONObject(matchIndex) ?: continue
-                            append(match.optString("type")).append(" · ")
-                                .append(match.optInt("similarityPercent")).append("% · ")
-                                .append(match.optString("description")).append('\n')
+                        val savedTop3 = snapshot.payload.optJSONArray("nbtiTop3")
+                        if (savedTop3 != null && savedTop3.length() > 0) {
+                            append("TOP 3\n")
+                            for (matchIndex in 0 until savedTop3.length()) {
+                                val match = savedTop3.optJSONObject(matchIndex) ?: continue
+                                append(match.optString("type")).append(" · ")
+                                    .append(match.optInt("similarityPercent")).append("% · ")
+                                    .append(match.optString("description")).append('\n')
+                            }
+                        } else {
+                            append("TOP 3\n")
+                            historicalCoreReport?.nbtiResult?.let { RomanticMbtiEngine.topThreeTypes(it) }.orEmpty().forEach { match ->
+                                append(match.type).append(" · ").append(match.similarityPercent).append("% · ")
+                                    .append(match.description).append('\n')
+                            }
                         }
                     }
-                    val savedDimensions = snapshot.payload.optJSONArray("dimensionReports") ?: JSONArray()
-                    if (savedDimensions.length() > 0) {
+                    val savedDimensions = snapshot.payload.optJSONArray("dimensionReports")
+                    if (savedDimensions != null && savedDimensions.length() > 0) {
                         append("\n당시 성향 리포트\n")
                         for (dimensionIndex in 0 until savedDimensions.length()) {
                             val dimension = savedDimensions.optJSONObject(dimensionIndex) ?: continue
@@ -4366,6 +4387,13 @@ private fun ReportInventoryScreen(
                             append(dimension.optString("insight")).append('\n')
                             append("필요: ").append(dimension.optString("possibleNeed")).append('\n')
                             append("대화 팁: ").append(dimension.optString("conversationTip")).append("\n\n")
+                        }
+                    } else {
+                        historicalCoreReport?.dimensions.orEmpty().forEach { dimension ->
+                            append(dimension.dimension.title).append(" · ").append(dimension.rightPercent).append("%\n")
+                            append(dimension.insight).append('\n')
+                            append("필요: ").append(dimension.possibleNeed).append('\n')
+                            append("대화 팁: ").append(dimension.conversationTip).append("\n\n")
                         }
                     }
                     val questionAnswers = snapshot.payload.optJSONArray("questionAnswers")
