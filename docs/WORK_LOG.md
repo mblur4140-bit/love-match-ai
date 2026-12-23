@@ -703,3 +703,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `ce1baf6612a9edae65696052f5e07b47f1152319`
 - 소스 수정 결과 커밋 SHA: `6059d33c7277fe6fea223c17c313d6e0b2ac1d36`
 - 검증: 수정 파일을 다시 읽어 마지막 테스트 메서드 뒤에 클래스 닫는 중괄호 하나만 남았음을 확인했다. 새 CI 결과는 후속 실행에서 확인한다.
+
+
+### 2026-12-23 21:44:00 KST — 전문 리포트 테스트 중복 메서드 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (단위 테스트 파일만 수정, 앱 UI 변경 없음)
+- 대형 기능 모듈: CORE DNA 및 전문 관계 리포트 회귀 테스트
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest`의 중복 테스트 메서드 4개
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`
+- 사용자 요청/이유: validation run `51334703522`에서 동일한 테스트 메서드 이름이 클래스 안에 두 번 선언되어 Kotlin conflicting overloads 오류가 발생한 것을 확인했다.
+- 변경 내용: 이미 앞부분에 존재하는 `reportUnlockFingerprintIsStableAndTracksConfidence`, `pairedProfessionalReportShowsBothStrongestAndLowestAlignmentAreas`, `coreProfessionalReportBuildsAnIntegratedNarrativeFromActualChoices`, `fiveChoiceEvidenceTagsReachTheProfessionalCoreNarrative`의 두 번째 중복 선언 블록을 제거하고 기존 첫 선언과 클래스 닫는 중괄호를 보존했다.
+- 기준 커밋 SHA: `3d4c7603cd3a3cf4cbbe3eb84c5572bcf26c4785`
+- 결과 커밋 SHA: `d3393c915bf81f9c0a4a51e57a647d0456a7c1a3`
+- 검증: 파일 커밋 및 브랜치 갱신 성공. 중복 선언 수와 새 CI validation/APK build 결과는 후속 확인한다.
