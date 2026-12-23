@@ -415,6 +415,125 @@ object CoreDnaQuestionBank {
         )
     )
 
+
+    private val communicationAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "상대의 말을 듣는 동안 내 생각을 정리하고 필요한 순간에만 짧게 반응한다.", setOf("숙고형_경청", "반응절제")),
+            QuestionAnswerOption(2, "상대의 말을 끊지 않고 들은 뒤 이해한 내용을 간단히 되짚는다.", setOf("확인형_경청", "요약반응")),
+            QuestionAnswerOption(3, "상대의 말을 들으며 질문과 반응을 섞어 대화를 이어간다.", setOf("상호작용_경청", "질문반응")),
+            QuestionAnswerOption(4, "상대의 말뿐 아니라 감정과 말하지 않은 의도까지 살피며 듣는다.", setOf("공감형_경청", "정서단서_관찰")),
+            QuestionAnswerOption(5, "상대가 충분히 이해받았다고 느끼도록 감정과 관점을 적극 확인한다.", setOf("적극적_공감", "관점반영"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "오해를 피하려고 표현을 완곡하게 하고 상대가 불편하지 않을지 먼저 살핀다.", setOf("완곡표현", "관계배려")),
+            QuestionAnswerOption(2, "핵심은 말하되 상대가 받아들이기 쉬운 표현을 골라 전달한다.", setOf("배려있는_직접성", "표현조절")),
+            QuestionAnswerOption(3, "상황의 중요도에 따라 돌려 말하거나 분명하게 말하는 방식을 바꾼다.", setOf("상황기반_직접성", "표현선택")),
+            QuestionAnswerOption(4, "불필요한 오해가 생기지 않도록 내 생각과 요구를 분명하게 말한다.", setOf("명료한_표현", "요구명시")),
+            QuestionAnswerOption(5, "불편한 주제라도 핵심을 바로 말하고 모호한 표현을 남기지 않는다.", setOf("강한_직접성", "모호성_최소화"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "문제를 해결할 방법부터 찾고 감정은 필요할 때만 다룬다.", setOf("해결우선", "정서논의_후순위")),
+            QuestionAnswerOption(2, "상대의 감정을 짧게 확인한 뒤 해결 방향을 함께 살핀다.", setOf("감정확인_후해결", "균형적_접근")),
+            QuestionAnswerOption(3, "감정과 사실을 모두 듣고 대화의 목적에 따라 순서를 정한다.", setOf("감정사실_통합", "목적기반_순서")),
+            QuestionAnswerOption(4, "해결책을 말하기 전에 상대가 어떤 마음인지 충분히 이해하려 한다.", setOf("공감우선", "정서적_경청")),
+            QuestionAnswerOption(5, "상대가 감정을 충분히 표현하고 이해받았다고 느낄 때까지 공감을 우선한다.", setOf("정서공감_최우선", "감정수용"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대가 요청하기 전에는 해결책을 제안하기보다 이야기를 들어준다.", setOf("요청대기", "비지시적_경청")),
+            QuestionAnswerOption(2, "상대가 원하는 도움의 종류를 먼저 물어본 뒤 필요한 제안을 한다.", setOf("필요확인", "맞춤형_조언")),
+            QuestionAnswerOption(3, "상황에 따라 공감과 해결책 제시의 비중을 조절한다.", setOf("공감해결_균형", "상황조절")),
+            QuestionAnswerOption(4, "문제의 원인과 가능한 대안을 정리해 실행할 방법을 제안한다.", setOf("분석형_해결제안", "대안구성")),
+            QuestionAnswerOption(5, "상대가 막막해하면 먼저 구체적인 해결책과 실행 순서를 제시한다.", setOf("선제적_해결제안", "실행주도"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대의 말을 우선 받아들이고 추가 질문은 꼭 필요할 때만 한다.", setOf("수용적_대화", "낮은_질문빈도")),
+            QuestionAnswerOption(2, "모르는 부분이 있어도 대화 흐름을 끊지 않도록 나중에 확인한다.", setOf("흐름우선", "질문유보")),
+            QuestionAnswerOption(3, "중요한 부분에서만 질문해 이해를 확인한다.", setOf("핵심확인", "선별질문")),
+            QuestionAnswerOption(4, "정확히 이해하기 위해 배경과 이유를 구체적으로 질문한다.", setOf("맥락질문", "이유탐색")),
+            QuestionAnswerOption(5, "상대의 의미를 놓치지 않도록 세부 내용까지 질문하며 확인한다.", setOf("정밀확인", "적극적_질문"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "말로 표현된 내용과 명시된 사실을 중심으로 이해한다.", setOf("표면정보_중심", "명시적_단서")),
+            QuestionAnswerOption(2, "말의 내용에 더해 당시의 상황과 역할을 함께 고려한다.", setOf("상황맥락_고려", "역할인식")),
+            QuestionAnswerOption(3, "말과 행동, 상황을 함께 살펴 의미를 종합한다.", setOf("다중단서_통합", "행동관찰")),
+            QuestionAnswerOption(4, "상대의 말투와 관계의 흐름에서 숨은 전제나 감정을 추론한다.", setOf("암묵맥락_추론", "정서맥락")),
+            QuestionAnswerOption(5, "말하지 않은 기대와 관계의 역사까지 고려해 대화의 의미를 해석한다.", setOf("관계맥락_통합", "장기맥락"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "생각을 충분히 정리한 뒤 한 번에 길게 설명하는 편이다.", setOf("숙고후_발화", "긴호흡_설명")),
+            QuestionAnswerOption(2, "핵심을 먼저 짧게 말하고 질문을 받으며 내용을 보충한다.", setOf("핵심선행", "단계적_보충")),
+            QuestionAnswerOption(3, "상대의 반응에 맞춰 설명의 속도와 길이를 조절한다.", setOf("상대반응_조절", "대화속도_유연성")),
+            QuestionAnswerOption(4, "대화가 끊기지 않도록 생각나는 내용을 자연스럽게 이어 말한다.", setOf("즉시표현", "연속발화")),
+            QuestionAnswerOption(5, "떠오른 생각과 감정을 빠르게 공유하며 대화의 흐름을 적극적으로 만든다.", setOf("빠른_표현", "대화주도"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "피드백을 들으면 일단 거리를 두고 혼자 생각할 시간이 필요하다.", setOf("피드백_유보", "독립검토")),
+            QuestionAnswerOption(2, "감정이 가라앉은 뒤 피드백의 타당성을 차분히 살핀다.", setOf("정서안정후_검토", "숙고")),
+            QuestionAnswerOption(3, "상대의 의도와 근거를 확인하고 수용할 부분을 구분한다.", setOf("의도근거_확인", "선별수용")),
+            QuestionAnswerOption(4, "유용한 피드백은 대화 중 바로 질문하며 적용 방법을 찾는다.", setOf("즉시검토", "적용탐색")),
+            QuestionAnswerOption(5, "비판도 성장의 자료로 받아들이고 구체적인 개선 행동을 바로 정한다.", setOf("적극적_피드백수용", "개선실행"))
+        )
+    )
+
+    private val trustAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "약속을 지키기 어려워지면 가능한 한 빨리 알리고 대안을 함께 찾는다.", setOf("사전고지", "대안제시")),
+            QuestionAnswerOption(2, "예상치 못한 사정이 생겨도 약속을 지키려 노력하고 필요한 경우 설명한다.", setOf("약속유지_노력", "상황설명")),
+            QuestionAnswerOption(3, "약속의 중요도와 현실적인 여건을 고려해 지킬 범위를 다시 합의한다.", setOf("현실기반_재합의", "기대조정")),
+            QuestionAnswerOption(4, "작은 약속도 정확히 지키도록 미리 일정과 준비를 관리한다.", setOf("체계적_이행", "사전관리")),
+            QuestionAnswerOption(5, "약속은 어떤 상황에서도 우선 지켜야 한다고 생각하며 예외를 최소화한다.", setOf("엄격한_약속준수", "원칙중심"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "불리한 사실은 상황이 정리된 뒤 필요한 범위에서 설명하는 편이다.", setOf("정보공개_유보", "선별공개")),
+            QuestionAnswerOption(2, "상대가 물어보면 사실대로 답하고 먼저 알릴 필요는 판단한다.", setOf("요청기반_공개", "공개판단")),
+            QuestionAnswerOption(3, "상대에게 영향을 주는 사실은 적절한 시점에 솔직하게 알린다.", setOf("영향기반_공개", "시점조절")),
+            QuestionAnswerOption(4, "불편하더라도 오해를 막기 위해 중요한 사실을 먼저 공유한다.", setOf("선제적_공개", "오해예방")),
+            QuestionAnswerOption(5, "내게 불리한 내용도 숨기지 않고 관련된 사실을 투명하게 설명한다.", setOf("높은_투명성", "전면적_솔직함"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "말과 행동이 달라도 각자의 사정이 있을 수 있다고 보고 상황을 살핀다.", setOf("변동수용", "상황고려")),
+            QuestionAnswerOption(2, "한두 번의 차이는 넘기지만 반복되는지 지켜본다.", setOf("반복관찰", "유예판단")),
+            QuestionAnswerOption(3, "중요한 약속과 행동이 대체로 일치하는지를 기준으로 신뢰한다.", setOf("핵심일치", "행동기준")),
+            QuestionAnswerOption(4, "말한 내용이 실제 행동으로 이어지는지 꾸준히 확인한다.", setOf("행동검증", "지속관찰")),
+            QuestionAnswerOption(5, "말과 행동이 조금이라도 자주 다르면 신뢰하기 어렵다고 느낀다.", setOf("불일치민감", "높은_일관성기준"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "가까운 사이에서는 사적인 정보와 시간을 자연스럽게 공유하는 편이다.", setOf("경계개방", "높은_공유")),
+            QuestionAnswerOption(2, "상대가 편안해하는 범위 안에서 사생활을 공유한다.", setOf("상대기반_공유", "경계배려")),
+            QuestionAnswerOption(3, "친밀도와 정보의 성격에 따라 공유 범위를 정한다.", setOf("친밀도기반_경계", "정보선별")),
+            QuestionAnswerOption(4, "가까운 사이여도 개인적인 공간과 정보는 분명히 구분한다.", setOf("개인경계_명확", "사생활보호")),
+            QuestionAnswerOption(5, "친밀함과 별개로 사생활과 개인 영역은 엄격히 지켜져야 한다고 본다.", setOf("강한_사생활경계", "독립영역"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "위험이 있더라도 관계와 기회를 믿고 먼저 시도하는 편이다.", setOf("낙관적_위험수용", "기회우선")),
+            QuestionAnswerOption(2, "큰 문제가 없을 것으로 보이면 세부 확인을 줄이고 진행한다.", setOf("간편검토", "낮은_위험회피")),
+            QuestionAnswerOption(3, "얻을 수 있는 것과 감수할 위험을 비교해 결정한다.", setOf("위험편익_균형", "비교판단")),
+            QuestionAnswerOption(4, "불확실한 부분을 확인하고 안전장치를 마련한 뒤 진행한다.", setOf("사전확인", "위험관리")),
+            QuestionAnswerOption(5, "충분히 검증되지 않은 상황은 피하고 확실한 근거가 있을 때만 선택한다.", setOf("높은_위험회피", "검증우선"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대가 평소와 다르게 행동해도 먼저 믿고 기다리는 편이다.", setOf("기본신뢰", "확인유보")),
+            QuestionAnswerOption(2, "특별한 징후가 없다면 추가 확인 없이 상황을 받아들인다.", setOf("낮은_확인욕구", "상황수용")),
+            QuestionAnswerOption(3, "걱정이 생기면 필요한 사실만 확인하고 판단을 마친다.", setOf("필요기반_확인", "사실점검")),
+            QuestionAnswerOption(4, "불확실한 점이 남으면 직접 물어보거나 근거를 확인한다.", setOf("적극적_확인", "불확실성_해소")),
+            QuestionAnswerOption(5, "마음이 놓일 때까지 상대의 설명과 행동을 반복해서 확인하고 싶다.", setOf("반복확인", "높은_확인욕구"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "맡은 일은 내 몫으로 여기고 별도 요청이 없어도 끝까지 책임진다.", setOf("내적책임", "자발적_완수")),
+            QuestionAnswerOption(2, "내 역할을 우선 마무리하고 필요한 부분은 주변과 협의한다.", setOf("역할책임", "협의")),
+            QuestionAnswerOption(3, "책임 범위와 공동 책임을 구분해 합의한 만큼 수행한다.", setOf("책임범위_명확", "공동책임")),
+            QuestionAnswerOption(4, "문제가 생기면 내 몫뿐 아니라 전체 결과를 위해 추가로 움직인다.", setOf("확장된_책임", "문제수습")),
+            QuestionAnswerOption(5, "결과가 기대에 못 미치면 원인과 관계없이 해결될 때까지 주도적으로 책임진다.", setOf("강한_책임주도", "결과책임"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "신뢰가 깨지면 관계를 유지하기 어렵다고 보고 거리를 두는 편이다.", setOf("신뢰손상_거리두기", "관계보호")),
+            QuestionAnswerOption(2, "시간을 두고 상대의 행동이 달라지는지 지켜본다.", setOf("시간기반_회복", "행동관찰")),
+            QuestionAnswerOption(3, "무엇이 잘못됐는지 확인하고 회복 가능성과 한계를 함께 판단한다.", setOf("원인확인", "회복가능성_평가")),
+            QuestionAnswerOption(4, "상대가 책임을 인정하고 구체적으로 행동을 바꾸면 다시 신뢰를 쌓는다.", setOf("책임기반_회복", "행동변화")),
+            QuestionAnswerOption(5, "문제를 직접 대화로 다루고 서로의 약속과 회복 과정을 명확히 정한다.", setOf("대화기반_회복", "공동약속"))
+        )
+    )
+
     private val choiceLabels = mapOf(
         "emotion" to ("감정을 차분히 정리해요" to "감정을 적극적으로 나눠요"),
         "conflict" to ("충분히 생각한 뒤 대응해요" to "바로 해결을 시도해요"),
@@ -453,6 +572,8 @@ object CoreDnaQuestionBank {
                             "conflict" -> conflictAnswerOptions[facetIndex]
                             "affection" -> affectionAnswerOptions[facetIndex]
                             "independence" -> independenceAnswerOptions[facetIndex]
+                            "communication" -> communicationAnswerOptions[facetIndex]
+                            "trust" -> trustAnswerOptions[facetIndex]
                             else -> emptyList()
                         }
                     )
