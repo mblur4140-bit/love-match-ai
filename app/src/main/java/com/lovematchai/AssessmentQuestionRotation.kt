@@ -311,18 +311,26 @@ object AssessmentQuestionRotation {
             else -> throw IllegalArgumentException("검사 레벨은 1~3 중에서 선택해 주세요.")
         }
         val selected = LoveDnaEngine.dimensions.flatMap { dimension ->
-            val availableByFacet = (0 until 8).associateWith { facet ->
+            val questionsByFacet = (0 until 8).associateWith { facet ->
                 allQuestions.filter {
-                    it.dimensionId == dimension.id && it.facetIndex == facet && it.id !in seenQuestionIds
-                }.shuffled(random)
+                    it.dimensionId == dimension.id && it.facetIndex == facet
+                }
             }
-            val nonEmptyFacets = availableByFacet.filterValues { it.isNotEmpty() }
-            if (nonEmptyFacets.size < perDimension) {
-                throw IllegalStateException(
-                    "${dimension.title} 영역에서 새 질문을 충분히 확보하지 못했어요. 현재 남은 질문 묶음은 ${nonEmptyFacets.size}개이며, 이번 레벨에는 ${perDimension}개가 필요합니다. 새 질문이 보충될 때까지 잠시 기다려 주세요."
-                )
+            val availableByFacet = questionsByFacet.mapValues { (_, questions) ->
+                questions.filter { it.id !in seenQuestionIds }.shuffled(random)
+            }.toMutableMap()
+            // An interrupted CORE DNA or SITUATION QUEST attempt may have marked
+            // questions as seen before completion. If too few facets remain,
+            // refill only the missing facets from earlier questions instead of
+            // blocking the assessment.
+            val availableFacetCount = availableByFacet.values.count { it.isNotEmpty() }
+            if (availableFacetCount < perDimension) {
+                val missingFacets = availableByFacet.filterValues { it.isEmpty() }.keys
+                missingFacets.forEach { facet ->
+                    availableByFacet[facet] = questionsByFacet.getValue(facet).shuffled(random)
+                }
             }
-            val chosenFacets = nonEmptyFacets.entries
+            val chosenFacets = availableByFacet.filterValues { it.isNotEmpty() }.entries
                 .shuffled(random).sortedByDescending { it.value.size }
                 .take(perDimension)
             chosenFacets.map { it.value.first() }
