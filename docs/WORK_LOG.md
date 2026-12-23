@@ -619,3 +619,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `df14b0594a91cd222c275e4462809fe3ab528c3b`
 - 소스 수정 결과 커밋 SHA: `f685670cc4b1069de4ee215f5ab6c0baa7643b4c`
 - 검증: GitHub Actions run `51332808872`의 테스트 컴파일 로그에서 두 오류와 후속 파싱 오류를 확인했다. 수정 파일을 커밋 후 재조회했다. 수정 커밋에 대한 새 테스트·APK 빌드는 이 로그 커밋 이후 실행 결과를 확인한다.
+
+
+### 2026-12-23 21:37:08 KST — 전문 리포트 테스트 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (테스트 코드만 수정, 앱 UI 변경 없음)
+- 대형 기능 모듈: 전문 관계 리포트 회귀 테스트
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest.contextProfessionalReportsRemainSpecificAndEvidenceBounded`의 null 확인 및 문자열 검사
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`
+- 사용자 요청/이유: CORE DNA 점수 체계 개선을 이어가기 전, 최신 HEAD의 Theme 2 validation run `51332808872`에서 확인된 테스트 컴파일 오류를 먼저 제거한다.
+- 변경 내용: null 단언 함수 호출을 기존에 import된 JUnit `assertTrue(responseStory != null)`로 대체하고, 문자열 보간 시작 토큰 검사는 Kotlin 문자열 이스케이프 파싱에 의존하지 않도록 문자와 문자열을 결합하는 표현으로 변경했다. 테스트 의도는 유지했다.
+- 기준 커밋 SHA: `01152dae63e969dd662cadeafc6e555cdb334868`
+- 결과 커밋 SHA: `640a2751ea38a4868c02d811ac4bcebb8b1a6b25`
+- 검증: GitHub 파일 변경 및 `theme2-current` ref 갱신 성공. 수정 후 CI 단위 테스트·컴파일·APK 빌드는 아직 재실행/확인하지 않았다.
