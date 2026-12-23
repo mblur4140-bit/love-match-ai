@@ -1,0 +1,47 @@
+name: Theme 2 Android APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ theme2-current ]
+
+concurrency:
+  group: theme2-android-apk
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # The canonical Theme 2 branch is the only permitted build source.
+    if: github.ref == 'refs/heads/theme2-current'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout canonical Theme 2 source
+        uses: actions/checkout@v4
+        with:
+          ref: theme2-current
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Verify build source
+        run: |
+          test "${GITHUB_REF_NAME}" = "theme2-current"
+          echo "Building canonical Theme 2 from commit ${GITHUB_SHA}"
+      - name: Build debug APK
+        run: gradle assembleDebug
+      - name: Upload Theme 2 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme2-v1.1.0-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

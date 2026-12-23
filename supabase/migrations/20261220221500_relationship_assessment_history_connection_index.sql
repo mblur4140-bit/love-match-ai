@@ -1,0 +1,1 @@
+create index if not exists relationship_assessment_snapshots_connection_idx on public.relationship_assessment_snapshots(connection_id);

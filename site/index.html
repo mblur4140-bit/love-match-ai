@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff5f8">
+  <title>이메일 인증 | LOVE MATCH AI</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#fff7fa,#f4f0ff);color:#302838;font:16px/1.7 system-ui,"Noto Sans KR",sans-serif}
+    main{width:min(100%,560px);padding:36px 28px;border:1px solid #f0dce6;border-radius:28px;background:#fff;box-shadow:0 18px 60px #7c46601a;text-align:center}
+    .mark{font-size:38px;color:#c45f85}
+    h1{margin:8px 0 4px;font-size:25px;color:#a7446a}
+    h2{margin:24px 0 8px;font-size:20px}
+    p{margin:8px 0;color:#625866}
+    .hint{margin-top:22px;padding:14px;border-radius:14px;background:#fff5f8;font-size:14px}
+    a{color:#a7446a}
+    .status{font-weight:700;color:#377653}
+    .error{color:#b42318}
+    footer{margin-top:24px;font-size:13px}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">♡</div>
+    <h1>LOVE MATCH AI</h1>
+    <h2 id="heading">이메일 인증 확인 중</h2>
+    <p id="status" class="status" role="status" aria-live="polite">인증 결과를 확인하고 있습니다.</p>
+    <div class="hint">
+      <p>인증이 완료되면 LOVE MATCH AI 앱으로 돌아가 로그인해 주세요.</p>
+      <p>앱에서 가입할 때 사용한 이메일과 비밀번호로 로그인할 수 있습니다.</p>
+    </div>
+    <footer><a href="./account-deletion.html">계정 삭제 요청</a></footer>
+  </main>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const error = params.get("error_description") || params.get("error_code") || params.get("error");
+      const hasSession = Boolean(params.get("access_token") || params.get("refresh_token"));
+      const heading = document.getElementById("heading");
+      const status = document.getElementById("status");
+      if (error) {
+        heading.textContent = "이메일 인증을 완료하지 못했습니다";
+        status.textContent = "인증 링크가 만료되었거나 유효하지 않습니다. 앱에서 인증 메일을 다시 요청해 주세요.";
+        status.className = "error";
+      } else if (hasSession) {
+        heading.textContent = "이메일 인증이 완료되었습니다";
+        status.textContent = "인증이 정상적으로 처리되었습니다. 앱으로 돌아가 로그인해 주세요.";
+      } else {
+        heading.textContent = "LOVE MATCH AI에 오신 것을 환영합니다";
+        status.textContent = "인증 절차가 끝났습니다. 앱으로 돌아가 로그인 상태를 확인해 주세요.";
+      }
+      // Do not leave authentication tokens in the visible URL or browser history.
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    })();
+  </script>
+</body>
+</html>
