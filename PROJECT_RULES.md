@@ -6,33 +6,34 @@
 
 - The user's confirmed original binary is `/love-match-ai-theme2.apk`, uploaded at 2026-12-23 02:25:50 Korea time.
 - Its SHA-256 is `dbb8b184375ac7259f9f3cd69f619862feee1e4fbd68cbf25d0a2508fe9f44db`. Treat this exact APK as the sole product baseline; preserve it unchanged.
-- `theme2-isolation` is the current working source branch, not proof that its source exactly matches the baseline APK.
+- **`theme2-current` is the sole official working source branch and Android APK build branch**, as explicitly confirmed by the user on 2026-12-23.
+- `theme2-isolation` is not the official working or APK build branch. Do not use it as a source of truth or merge its changes unless the user explicitly requests it.
 - Do not use another APK, old branch, historical commit, or local snapshot to add/remove features or override the baseline.
 - Future app changes must be limited to changes the user explicitly requests, applied to a source reconstruction derived from the confirmed APK. Never silently restore, remove, or infer features from another version.
 - APK-only recovery cannot guarantee exact restoration of the original Gradle/Kotlin project or its full source history. Keep this limitation explicit.
 
 ## 2. Change procedure
 
-1. Read this file.
-2. Fetch the current head of `theme2-isolation` and inspect the relevant current files.
+1. Read this file, `AI_WORK_RULES.md`, `docs/PROJECT_RULES.md`, and `docs/WORK_LOG.md`.
+2. Fetch the current head of `theme2-current` and inspect the relevant current files.
 3. Make changes against that current source only.
-4. Commit changes to `theme2-isolation` (or use a reviewed PR whose base is `theme2-isolation`).
+4. Commit changes to `theme2-current` (or use a reviewed PR whose base is `theme2-current`).
 5. After every write, verify the resulting commit and confirm the branch head contains it.
 6. Report exactly what changed and what remains unverified. Never claim a change was made without a successful repository write and verification.
 
 ## 3. Official Android APK policy
 
-- The only official APK build source is `theme2-isolation`.
+- The only official APK build source is `theme2-current`.
 - The official workflow is `.github/workflows/android.yml` ("Theme 2 Android APK Build").
-- The workflow must check out `theme2-isolation` explicitly and reject runs whose ref is not `refs/heads/theme2-isolation`.
+- The workflow must check out `theme2-current` explicitly and reject runs whose ref is not `refs/heads/theme2-current`.
 - Never deliver an APK from another branch, an old workflow run, or an unverified artifact.
 - Before sharing an APK, verify all of the following:
   - the workflow run completed successfully;
-  - its head branch is `theme2-isolation`;
+  - its head branch is `theme2-current`;
   - its head SHA exactly matches the current canonical branch head intended for delivery;
   - the artifact belongs to that exact workflow run and contains the expected APK.
 - If the branch advances while a build is running, do not call that artifact the latest build. Build again from the new head.
-- The APK build embeds `BUILD_COMMIT` and `BUILD_BRANCH`; use these identifiers when checking APK provenance.
+- The APK build should embed `BUILD_COMMIT` and `BUILD_BRANCH`; verify these identifiers when checking APK provenance whenever available.
 - If any check cannot be completed, do not provide the APK as current. Explain what is missing.
 
 ## 4. Product decisions that must be preserved
@@ -51,4 +52,4 @@ At the end of a task, state the canonical branch, resulting commit SHA, build st
 
 ## 6. Safety against stale source
 
-A source file or APK is not authoritative merely because it was used successfully before. Authority is determined only by the current `theme2-isolation` branch head and a build artifact proven to come from that exact commit.
+A source file or APK is not authoritative merely because it was used successfully before. Authority is determined only by the current `theme2-current` branch head and a build artifact proven to come from that exact commit.
