@@ -415,3 +415,12 @@
 4. 완료 화면에서 다시 시작하면 shuffleSeed를 변경해 질문 순서를 새로 섞도록 했다.
 5. 수정 파일: app/src/main/java/com/lovematchai/Theme2Screens.kt. 커밋: ef35d530c86aa1117bb2b6ec8b4f0ff32cba05b7.
 6. GitHub에서 수정 파일을 다시 읽어 유형 선택 UI 제거, 16유형 통합 로딩, 무작위 정렬, 문항별 유형 라벨을 확인한다. Android 컴파일·단위 테스트·APK 빌드·실제 기기 UI 검증은 별도 확인이 필요하다.
+
+
+### 2026-12-23 14:57 KST — 서브메뉴 배경과 메뉴명 단추 투명도 분리
+
+1. 사용자 요청을 재확인했다. 서브메뉴 화면의 배경 일러스트만 투명도 30%로 표시하고, 서브메뉴 안의 메뉴명 배경 단추는 기존 불투명 상태로 유지해야 한다.
+2. `Theme2Backdrop`의 비홈 화면 배경 일러스트 투명도 0.30f는 유지했다.
+3. `Theme2SelfScreen` 및 `Theme2SectionGrid`에서 메뉴명 뒤에 놓이는 `theme2_nav_bar` 단추 이미지의 alpha를 0.30f에서 1f로 변경했다. 메뉴명 텍스트와 단추 디자인은 수정하지 않았다.
+4. 수정 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`. 소스 수정 커밋: `806efac707859e4d6525599987c6afa50dc60572`.
+5. 이 기록 시점에 저장 후 소스 재조회 및 새 커밋 기준 CI 빌드/검증은 후속 확인이 필요하다. 실제 Android 기기 UI 테스트는 아직 수행하지 않았다.
