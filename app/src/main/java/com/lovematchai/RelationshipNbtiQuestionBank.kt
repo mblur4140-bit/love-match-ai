@@ -537,6 +537,9 @@ object RelationshipNbtiQuestionBank {
     ): List<MbtiQuestion> {
         val perAxis = questionsForLevel(level) / 4
         val pool = questionsFor(context)
+        require(pool.any { it.id !in seenQuestionIds }) {
+            "${context.label} 질문 풀이 모두 소진되었습니다. 새 질문 세트를 준비해야 합니다."
+        }
         val selected = listOf("EI", "SN", "TF", "JP").flatMap { axis ->
             val unseen = pool.filter { it.axis == axis && it.id !in seenQuestionIds }.shuffled(random)
             // A previous interrupted attempt may have marked questions as seen before
