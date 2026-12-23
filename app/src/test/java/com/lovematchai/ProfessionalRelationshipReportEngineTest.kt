@@ -199,6 +199,15 @@ class ProfessionalRelationshipReportEngineTest {
                     section.finding.contains(response.selectedChoice) || section.evidence.contains(response.selectedChoice)
                 }
             })
+            val responseStory = professional.sections.firstOrNull {
+                it.title == "실제 선택으로 읽는 나의 관계 행동 이야기"
+            }
+            assertNotNull(responseStory)
+            assertTrue(nuance.responses.any { response ->
+                responseStory!!.finding.contains(response.prompt) &&
+                    responseStory.finding.contains(response.selectedChoice)
+            })
+            assertFalse(responseStory!!.finding.contains("${"))
             assertTrue(professional.confidence.contains("응답"))
             assertTrue(professional.limitations.contains("자기보고"))
         }
