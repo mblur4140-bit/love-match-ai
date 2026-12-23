@@ -2538,7 +2538,18 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         "완료 당시의 기본 성향 검사 응답과 단계별 기록",
                         JSONObject().put("questionIds", JSONArray(selectedQuestionIds))
                             .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                                .put("questionAnswers", JSONArray().apply {
+                                    selectedNbtiQuestions.forEach { question ->
+                                        put(JSONObject().put("question", question.prompt).put("answer", answers[question.id]))
+                                    }
+                                })
                             .put("scenarioMode", scenarioMode)
+                            .put("questionAnswers", JSONArray().apply {
+                                selectedQuestionIds.forEach { id ->
+                                    val question = AssessmentQuestionRotation.allQuestions.firstOrNull { it.id == id }
+                                    put(JSONObject().put("question", question?.prompt ?: id).put("answer", answers[id]))
+                                }
+                            })
                     )
                     shareScope.launch { runCatching { CloudProfileApi.updateMyCoreAssessmentLevel(connection, depth + 1) } }
                 }
@@ -2771,7 +2782,18 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                 "완료 당시의 기본 성향 검사 응답과 단계별 기록",
                                 JSONObject().put("questionIds", JSONArray(selectedQuestionIds))
                                     .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                                .put("questionAnswers", JSONArray().apply {
+                                    selectedNbtiQuestions.forEach { question ->
+                                        put(JSONObject().put("question", question.prompt).put("answer", answers[question.id]))
+                                    }
+                                })
                                     .put("scenarioMode", scenarioMode)
+                            .put("questionAnswers", JSONArray().apply {
+                                selectedQuestionIds.forEach { id ->
+                                    val question = AssessmentQuestionRotation.allQuestions.firstOrNull { it.id == id }
+                                    put(JSONObject().put("question", question?.prompt ?: id).put("answer", answers[id]))
+                                }
+                            })
                             )
                             shareScope.launch {
                                 runCatching { CloudProfileApi.updateMyCoreAssessmentLevel(connection, depth + 1) }
@@ -3238,6 +3260,11 @@ private fun CompatibilityScreen(
                                 .put("level", nbtiLevel + 1)
                                 .put("questionIds", JSONArray(selectedNbtiQuestions.map { it.id }))
                                 .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                                .put("questionAnswers", JSONArray().apply {
+                                    selectedNbtiQuestions.forEach { question ->
+                                        put(JSONObject().put("question", question.prompt).put("answer", answers[question.id]))
+                                    }
+                                })
                         )
                         theme2RelationInQuestion = false
                     } else if (selected > 0) {
@@ -3657,6 +3684,11 @@ private fun CompatibilityScreen(
                         .put("level", nbtiLevel + 1)
                         .put("questionIds", JSONArray(selectedNbtiQuestions.map { it.id }))
                         .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                                .put("questionAnswers", JSONArray().apply {
+                                    selectedNbtiQuestions.forEach { question ->
+                                        put(JSONObject().put("question", question.prompt).put("answer", answers[question.id]))
+                                    }
+                                })
                 )
             },
                 enabled = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size,
@@ -4080,6 +4112,7 @@ private fun ReportInventoryScreen(
     val context = LocalContext.current
     val titleScope = rememberCoroutineScope()
     var selectedIndex by remember { mutableIntStateOf(-1) }
+    var openedSnapshotText by remember { mutableStateOf<String?>(null) }
     var reports by remember { mutableStateOf<List<Triple<String, String, () -> Unit>>>(emptyList()) }
     var completedStageCount by remember { mutableIntStateOf(0) }
     var playerLevel by remember { mutableIntStateOf(1) }
@@ -4139,18 +4172,29 @@ private fun ReportInventoryScreen(
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
         val snapshots = AssessmentSnapshotStore.load(context, connection.accessToken)
         snapshots.forEach { snapshot ->
-            val openAction: () -> Unit = when {
-                snapshot.type == "CORE_DNA" -> onOpenCore
-                snapshot.type.startsWith("RELATIONSHIP_") -> {
-                    val relationship = runCatching {
-                        RelationshipContext.valueOf(snapshot.type.removePrefix("RELATIONSHIP_"))
-                    }.getOrNull()
-                    if (relationship == null) onOpenCore else {
-                        { onOpenRelationship(relationship, (snapshot.stage - 1).coerceIn(0, 2)) }
+            val openAction: () -> Unit = {
+                openedSnapshotText = buildString {
+                    append("기록 시각: ").append(snapshot.createdAt).append("\\n")
+                    val questionAnswers = snapshot.payload.optJSONArray("questionAnswers")
+                    if (questionAnswers != null) {
+                        for (index in 0 until questionAnswers.length()) {
+                            val row = questionAnswers.optJSONObject(index) ?: continue
+                            append(index + 1).append(". ").append(row.optString("question"))
+                                .append("\\n   답변: ").append(row.optString("answer")).append("\\n")
+                        }
+                    } else {
+                        val innerAnswers = snapshot.payload.optJSONArray("answers")
+                        if (innerAnswers != null) {
+                            for (index in 0 until innerAnswers.length()) {
+                                val row = innerAnswers.optJSONObject(index) ?: continue
+                                append(index + 1).append(". ").append(row.optString("prompt"))
+                                    .append("\\n   답변: ").append(row.optString("answer")).append("\\n")
+                            }
+                        } else {
+                            append("저장된 응답 데이터가 포함되어 있습니다.")
+                        }
                     }
                 }
-                snapshot.type == "INNER_MIND" -> onOpenInnerMind
-                else -> onOpenCore
             }
             found += Triple(snapshot.title, snapshot.description, openAction)
         }
@@ -4280,6 +4324,7 @@ private fun ReportInventoryScreen(
                                 Card(
                                     modifier = Modifier.weight(1f).height(146.dp).clickable {
                                         selectedIndex = if (isSelected) -1 else index
+                                        openedSnapshotText = null
                                     },
                                     shape = RoundedCornerShape(17.dp),
                                     border = BorderStroke(if (isSelected) 2.dp else 1.dp, frame),
@@ -4332,6 +4377,18 @@ private fun ReportInventoryScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF51436D))) {
                             Text("펼치기", fontWeight = FontWeight.Bold)
                         }
+                    }
+                }
+            }
+            if (openedSnapshotText != null) {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, Color(0xFFD9B77E)),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF5E6))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("저장된 검사 스냅샷", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        Text(openedSnapshotText.orEmpty(), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 15.sp, maxLines = 10)
                     }
                 }
             }
