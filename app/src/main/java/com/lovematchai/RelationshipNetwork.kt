@@ -914,6 +914,9 @@ internal fun FriendRequestsInboxScreen(
     val context = LocalContext.current
     var showInviteCard by remember { mutableStateOf(false) }
     var myMemberId by remember { mutableStateOf("") }
+    var memberIdQuery by remember { mutableStateOf("") }
+    var memberSearchResult by remember { mutableStateOf<MemberIdSearchResult?>(null) }
+    var memberSearchBusy by remember { mutableStateOf(false) }
     var rows by remember { mutableStateOf<List<NetworkConnection>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("친구 요청을 확인하고 소중한 인연을 연결해 보세요.") }
@@ -998,10 +1001,84 @@ internal fun FriendRequestsInboxScreen(
                 }
                 Button(
                     onClick = { showInviteCard = true },
+                    enabled = myMemberId.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD995), contentColor = Color(0xFF302747)),
                     shape = RoundedCornerShape(15.dp)
                 ) { Text("카카오톡 · 문자 · SNS로 카드 보내기", fontWeight = FontWeight.ExtraBold) }
+            }
+        }
+
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("친구 아이디로 연결하기", color = Color(0xFFFFE7AE), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                OutlinedTextField(
+                    value = memberIdQuery,
+                    onValueChange = {
+                        memberIdQuery = it.uppercase().filter { ch -> ch.isLetterOrDigit() || ch == '-' }.take(16)
+                        memberSearchResult = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("친구 아이디") },
+                    placeholder = { Text("LOVE-XXXXXXXX") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                        focusedContainerColor = Color(0xFF403653), unfocusedContainerColor = Color(0xFF403653),
+                        focusedBorderColor = Color(0xFFFFD6A5), unfocusedBorderColor = Color(0xFF827596),
+                        focusedLabelColor = Color(0xFFFFD6A5), unfocusedLabelColor = Color(0xFFD8CFE3),
+                        cursorColor = Color(0xFFFFD6A5)
+                    )
+                )
+                Button(
+                    onClick = {
+                        scope.launch {
+                            memberSearchBusy = true
+                            memberSearchResult = null
+                            try {
+                                memberSearchResult = RelationshipNetworkApi.searchMember(connection, memberIdQuery)
+                                message = if (memberSearchResult == null) "해당 아이디의 회원을 찾지 못했어요." else "친구를 찾았어요. 요청을 보낼 수 있습니다."
+                            } catch (e: Exception) {
+                                message = e.message ?: "친구를 찾지 못했어요."
+                            } finally { memberSearchBusy = false }
+                        }
+                    },
+                    enabled = memberIdQuery.isNotBlank() && !memberSearchBusy,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD995), contentColor = Color(0xFF302747)),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text(if (memberSearchBusy) "찾는 중…" else "친구 찾기", fontWeight = FontWeight.ExtraBold) }
+                memberSearchResult?.let { member ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Theme2Art(R.drawable.theme2_friend, Modifier.size(44.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(member.nickname.ifBlank { "새로운 모험가" }, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(member.publicId, color = Color(0xFFD8CFE3), fontSize = 11.sp)
+                        }
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    memberSearchBusy = true
+                                    try {
+                                        RelationshipNetworkApi.requestByMemberId(connection, member.publicId, "friend")
+                                        memberSearchResult = null
+                                        memberIdQuery = ""
+                                        refresh()
+                                        message = "친구 요청을 보냈어요."
+                                    } catch (e: Exception) {
+                                        message = e.message ?: "친구 요청을 보내지 못했어요."
+                                    } finally { memberSearchBusy = false }
+                                }
+                            },
+                            enabled = !memberSearchBusy,
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD995), contentColor = Color(0xFF302747))
+                        ) { Text("친구 요청 보내기") }
+                    }
+                }
             }
         }
 
