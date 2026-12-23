@@ -549,10 +549,26 @@ object ProfessionalAssessmentReportEngine {
                         append(balancedAreas.joinToString(", ") { it.dimension.title })
                         append(" 영역은 양쪽 선택이 균형에 가까웠습니다. 따라서 당신을 한 가지 방식으로만 설명하기보다, 주제에 따라 선택의 폭이 달라질 수 있는 사람으로 이해하는 편이 이번 자료에 더 잘 맞습니다. ")
                     }
-                    append("이 결과는 무엇을 잘하거나 못한다는 판정이 아니라, 현재 질문에 답할 때 어떤 방향을 더 편안하게 선택했는지를 정리한 자기이해의 출발점입니다.")
+                    append("이 결과는 무엇을 잘하거나 못한다는 판정이 아니라, 현재 질문에 답할 때 어떤 방향을 더 편안하게 선택했는지를 정리한 자기이해의 출발점입니다. ")
                 }
+                if (responseHighlights.isNotEmpty()) {
+                    append("구체적인 선택을 함께 놓고 보면 ")
+                    append(responseHighlights.take(2).joinToString(" 그리고 ") { response ->
+                        "${response.dimensionTitle} 영역의 '${response.prompt}'에서 '${response.selectedChoice}'를 선택한 장면"
+                    })
+                    append("이 이번 결과를 이해하는 중요한 단서입니다. ")
+                }
+                variedResponsePatterns.firstOrNull()?.let { (dimension, responses, _) ->
+                    val low = responses.minBy { it.answerValue }
+                    val high = responses.maxBy { it.answerValue }
+                    append("${dimension.dimension.title}에서는 '${low.prompt}'와 '${high.prompt}'의 선택이 달랐습니다. 따라서 이 영역을 단일한 성향으로 요약하기보다 질문에 제시된 상황과 실제 경험을 함께 살펴보는 것이 더 정확합니다. ")
+                }
+                contrastingPair?.let { (first, second) ->
+                    append("${first.dimension.title}과 ${second.dimension.title}에서 서로 다른 방향의 선호가 나타난 점도 함께 고려할 필요가 있습니다. 이는 서로 모순되는 인격이라는 뜻이 아니라, 서로 다른 주제에서 편안하게 느끼는 선택이 다를 수 있다는 의미입니다. ")
+                }
+                append("결국 이번 결과는 당신을 한 문장이나 하나의 유형으로 고정하기보다, 반복해서 편안하게 선택한 방식과 상황에 따라 달라진 선택을 함께 이해하도록 돕는 자료입니다. 실제 경험이 결과와 다르다면 경험을 우선해 해석을 조정하세요.")
             },
-            evidence = "핵심 서술에는 영역별 직접 응답이 2개 이상인 결과만 사용했습니다. 뚜렷한 선호는 50%에서 20%p 이상, 균형에 가까운 응답은 10%p 이내로 구분했습니다. 직접 응답이 부족한 영역은 핵심 서술에서 제외했습니다.",
+            evidence = "핵심 서술에는 영역별 직접 응답이 2개 이상인 결과와 실제 문항별 응답만 사용했습니다. 뚜렷한 선호는 50%에서 20%p 이상, 균형에 가까운 응답은 10%p 이내로 구분했습니다. 문항 간 차이는 선택 강도의 차이로만 해석하며 원인이나 실제 행동을 단정하지 않습니다.",
             practicalGuidance = buildString {
                 append("뚜렷한 선호가 확인된 영역에서는 그 방식이 실제로 도움이 된 경험과 부담이 된 경험을 각각 찾아보세요. ")
                 append("균형에 가까운 영역에서는 상황에 따라 어떤 기준으로 한쪽을 선택하는지 살펴보세요. ")
