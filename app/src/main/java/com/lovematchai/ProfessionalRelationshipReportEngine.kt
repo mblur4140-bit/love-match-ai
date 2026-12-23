@@ -292,6 +292,11 @@ object ProfessionalAssessmentReportEngine {
                 .joinToString(" ") { response ->
                     "실제 문항 '${response.prompt}'에서 '${response.selectedChoice}'를 선택했습니다(${response.answerValue}/5)."
                 }
+            val responseTagText = directResponses
+                .flatMap { it.evidenceTags }
+                .distinct()
+                .take(5)
+                .joinToString("·") { it.replace('_', ' ') }
             val facetEvidence = if (measured.isEmpty()) {
                 "이 영역의 세부 항목은 직접 측정된 값이 없습니다."
             } else {
@@ -313,6 +318,9 @@ object ProfessionalAssessmentReportEngine {
                     if (responseEvidenceText.isNotBlank()) {
                         append(" 실제 질문에 대한 선택을 함께 보면 ")
                         append(responseEvidenceText)
+                        if (responseTagText.isNotBlank()) {
+                            append(" 선택에서 확인된 구체적인 단서는 ${responseTagText}입니다.")
+                        }
                     } else {
                         append(" 이 영역은 질문별 원문 응답 근거가 현재 리포트에 포함되지 않아 점수 중심의 잠정 해석입니다.")
                     }
