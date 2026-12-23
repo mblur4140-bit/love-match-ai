@@ -718,7 +718,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     var storyStarted by rememberSaveable { mutableStateOf(false) }
     var storyBranchMemory by rememberSaveable { mutableStateOf("") }
     var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
-    var questionIndex by rememberSaveable { mutableIntStateOf(0) }
+    var questionIndex by rememberSaveable(selectedMode) { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
     var showFeedback by rememberSaveable { mutableStateOf(false) }
     var loveTalkMessages by rememberSaveable(selectedType) { mutableStateOf(emptyList<String>()) }
