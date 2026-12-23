@@ -17,7 +17,9 @@ data class QuestionAnswerOption(
     val value: Int,
     val text: String,
     val evidenceTags: Set<String> = emptySet(),
-    val scoreValue: Int = value
+    val scoreValue: Int = value,
+    /** Independent NBTI-axis score; never used by CORE DNA dimension scoring. */
+    val nbtiScoreValue: Int = value
 )
 
 data class LoveQuestion(
@@ -30,7 +32,8 @@ data class LoveQuestion(
     val reverse: Boolean = false,
     val facetIndex: Int = -1,
     val answerOptions: List<QuestionAnswerOption> = emptyList(),
-    val contextKey: String = ""
+    val contextKey: String = "",
+    val nbtiAxis: String = ""
 )
 
 data class LoveAnswer(val questionId: String, val value: Int)
@@ -100,7 +103,8 @@ data class LoveDnaReport(
     val answeredCount: Int,
     val totalCount: Int,
     val responses: List<LoveResponseEvidence> = emptyList(),
-    val contextProfiles: List<CoreDnaContextProfile> = emptyList()
+    val contextProfiles: List<CoreDnaContextProfile> = emptyList(),
+    val nbtiResult: MbtiResult? = null
 ) {
     val completionPercent: Int
         get() = if (totalCount == 0) 0 else answeredCount * 100 / totalCount
@@ -365,7 +369,20 @@ object LoveDnaEngine {
                 }
                 CoreDnaContextProfile(contextKey, contextAnsweredCount, contextDimensions)
             }
-        return LoveDnaReport(results, answeredCount, questions.size, responses, contextProfiles)
+        val nbtiQuestions = questions.filter { it.nbtiAxis in CoreDnaNbtiIntegration.axisCodes }.map { question ->
+            MbtiQuestion(
+                id = question.id,
+                axis = question.nbtiAxis,
+                prompt = question.prompt,
+                leftLabel = question.leftChoice,
+                rightLabel = question.rightChoice,
+                answerOptions = question.answerOptions.map { option ->
+                    option.copy(scoreValue = option.nbtiScoreValue)
+                }
+            )
+        }
+        val nbtiResult = RomanticMbtiEngine.score(answerById, nbtiQuestions)
+        return LoveDnaReport(results, answeredCount, questions.size, responses, contextProfiles, nbtiResult)
     }
 
     /**
