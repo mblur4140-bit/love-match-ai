@@ -285,6 +285,13 @@ object ProfessionalAssessmentReportEngine {
         val coverage = if (report.totalCount == 0) 0 else report.answeredCount * 100 / report.totalCount
         val sections = report.dimensions.map { item ->
             val measured = item.facets.filterNot { it.isEstimated }
+            val directResponses = report.responses.filter { it.dimensionId == item.dimension.id }
+            val responseEvidenceText = directResponses
+                .sortedByDescending { kotlin.math.abs(it.answerValue - 3) }
+                .take(3)
+                .joinToString(" ") { response ->
+                    "실제 문항 '${response.prompt}'에서 '${response.selectedChoice}'를 선택했습니다(${response.answerValue}/5)."
+                }
             val facetEvidence = if (measured.isEmpty()) {
                 "이 영역의 세부 항목은 직접 측정된 값이 없습니다."
             } else {
@@ -303,6 +310,12 @@ object ProfessionalAssessmentReportEngine {
                     append(item.insight)
                     append(" ")
                     append(scoreInterpretation)
+                    if (responseEvidenceText.isNotBlank()) {
+                        append(" 실제 질문에 대한 선택을 함께 보면 ")
+                        append(responseEvidenceText)
+                    } else {
+                        append(" 이 영역은 질문별 원문 응답 근거가 현재 리포트에 포함되지 않아 점수 중심의 잠정 해석입니다.")
+                    }
                     if (measured.size >= 2) {
                         val low = measured.filter { it.rightPercent <= 25 }
                         val high = measured.filter { it.rightPercent >= 75 }
@@ -322,7 +335,8 @@ object ProfessionalAssessmentReportEngine {
                         append(" 직접 측정된 세부 응답이 충분하지 않아 이 영역의 설명은 전체 점수에 기반한 잠정 해석입니다.")
                     }
                 },
-                evidence = "상위 영역 점수 ${item.rightPercent}% · ${item.tendency}. ${facetEvidence}",
+                evidence = "상위 영역 점수 ${item.rightPercent}% · ${item.tendency}. ${facetEvidence}" +
+                    if (directResponses.isEmpty()) "" else " 질문별 직접 응답 ${directResponses.size}개가 분석에 반영됐습니다.",
                 practicalGuidance = buildString {
                     append("이 영역이 실제로 작동하는 장면: ${item.dimension.description}과 관련해 최근 경험한 일을 하나 떠올려 보세요. 당시 상대와의 관계, 내가 이루려던 목표, 시간 압박, 감정 상태를 함께 기록하면 응답의 맥락을 더 정확히 이해할 수 있습니다. ")
                     append("현재 응답에서 중요할 수 있는 조건: ${item.possibleNeed} ")
@@ -341,6 +355,21 @@ object ProfessionalAssessmentReportEngine {
             stronglyTilted.isEmpty() -> "현재 응답에서는 한쪽으로 뚜렷하게 기운 영역보다 균형에 가까운 영역이 많습니다."
             else -> "현재 응답에서는 ${stronglyTilted.size}개 영역에서 한쪽 선호가 비교적 뚜렷하게 나타났습니다."
         }
+        val responseHighlights = report.responses
+            .sortedByDescending { kotlin.math.abs(it.answerValue - 3) }
+            .take(5)
+        val responseStorySection = ProfessionalReportSection(
+            title = "실제 질문과 선택에서 발견한 나의 모습",
+            finding = if (responseHighlights.isEmpty()) {
+                "현재 리포트에는 질문별 원문 응답이 연결되지 않아 구체적인 선택 장면을 서술하기 어렵습니다. 아래 영역별 점수와 세부 측정값은 참고용으로만 살펴봐 주세요."
+            } else {
+                responseHighlights.joinToString(" ") { response ->
+                    "${response.dimensionTitle} 영역의 '${response.prompt}'라는 질문에서 '${response.selectedChoice}'를 선택했습니다. 이 선택은 해당 상황에서 ${response.facetName}과 관련해 편안하게 느끼는 방향을 보여주는 자기보고 단서입니다."
+                }
+            },
+            evidence = "검사에서 직접 답한 질문 ${report.responses.size}개를 보존해 분석에 연결했습니다. 각 문항의 선택은 질문이 제시한 상황 안에서만 해석하며, 실제 행동을 관찰한 결과로 간주하지 않습니다.",
+            practicalGuidance = "위 질문 중 가장 마음에 남는 장면 하나를 골라 실제 경험을 떠올려 보세요. 그때의 상대와 환경, 내가 지키려던 것, 선택 이후의 결과를 기록하면 점수만으로는 드러나지 않는 선택의 맥락을 이해하는 데 도움이 됩니다."
+        )
         val profileSection = ProfessionalReportSection(
             title = "영역 간 패턴과 해석",
             finding = "${report.dimensions.size}개 핵심 영역 중 ${stronglyTilted.size}개는 한쪽 선호가 비교적 뚜렷하고, ${balanced.size}개는 균형에 가까우며, ${developing.size}개는 중간 정도의 기울기를 보입니다. ${patternSummary} 영역별 차이는 모순이라기보다 주제와 상황에 따라 편안한 방식이 달라질 수 있다는 단서입니다.",
@@ -396,7 +425,7 @@ object ProfessionalAssessmentReportEngine {
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
-            sections = listOf(profileSection, prioritySection) + sections,
+            sections = listOf(profileSection, prioritySection, responseStorySection) + sections,
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },
