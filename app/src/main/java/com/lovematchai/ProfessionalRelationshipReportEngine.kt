@@ -287,10 +287,10 @@ object ProfessionalAssessmentReportEngine {
             val measured = item.facets.filterNot { it.isEstimated }
             val directResponses = report.responses.filter { it.dimensionId == item.dimension.id }
             val responseEvidenceText = directResponses
-                .sortedByDescending { kotlin.math.abs(it.answerValue - 3) }
+                .sortedByDescending { kotlin.math.abs(it.scoredValue - 3) }
                 .take(3)
                 .joinToString(" ") { response ->
-                    "실제 문항 '${response.prompt}'에서 '${response.selectedChoice}'를 선택했습니다(${response.answerValue}/5)."
+                    "실제 문항 '${response.prompt}'에서 '${response.selectedChoice}'를 선택했습니다(성향 반영값 ${response.scoredValue}/5)."
                 }
             val responseTagText = directResponses
                 .flatMap { it.evidenceTags }
@@ -367,9 +367,9 @@ object ProfessionalAssessmentReportEngine {
             .groupBy { it.dimensionId }
             .values
             .mapNotNull { responses ->
-                responses.maxByOrNull { kotlin.math.abs(it.answerValue - 3) }
+                responses.maxByOrNull { kotlin.math.abs(it.scoredValue - 3) }
             }
-            .sortedByDescending { kotlin.math.abs(it.answerValue - 3) }
+            .sortedByDescending { kotlin.math.abs(it.scoredValue - 3) }
             .take(5)
         val responseStorySection = ProfessionalReportSection(
             title = "실제 질문과 선택에서 발견한 나의 모습",
@@ -389,7 +389,7 @@ object ProfessionalAssessmentReportEngine {
                 if (responses.size < 2) return@mapNotNull null
                 val dimension = report.dimensions.firstOrNull { it.dimension.id == dimensionId }
                     ?: return@mapNotNull null
-                val spread = (responses.maxOf { it.answerValue } - responses.minOf { it.answerValue })
+                val spread = (responses.maxOf { it.scoredValue } - responses.minOf { it.scoredValue })
                 Triple(dimension, responses, spread)
             }
         val variedResponsePatterns = responsePatterns
@@ -409,8 +409,8 @@ object ProfessionalAssessmentReportEngine {
                     if (variedResponsePatterns.isNotEmpty()) {
                         append("같은 영역 안에서도 질문에 따라 선택 강도가 달라진 부분이 있습니다. ")
                         variedResponsePatterns.forEach { (dimension, responses, spread) ->
-                            val low = responses.minBy { it.answerValue }
-                            val high = responses.maxBy { it.answerValue }
+                            val low = responses.minBy { it.scoredValue }
+                            val high = responses.maxBy { it.scoredValue }
                             append("${dimension.dimension.title}에서는 '${low.prompt}'(${low.selectedChoice})와 '${high.prompt}'(${high.selectedChoice})의 응답 차이가 관찰됐습니다. ")
                             if (low.context.isNotBlank() || high.context.isNotBlank()) {
                                 append("각 문항이 제시한 상황은 '${low.context}'와 '${high.context}'였습니다. ")
@@ -567,8 +567,8 @@ object ProfessionalAssessmentReportEngine {
                     append("이 이번 결과를 이해하는 중요한 단서입니다. ")
                 }
                 variedResponsePatterns.firstOrNull()?.let { (dimension, responses, _) ->
-                    val low = responses.minBy { it.answerValue }
-                    val high = responses.maxBy { it.answerValue }
+                    val low = responses.minBy { it.scoredValue }
+                    val high = responses.maxBy { it.scoredValue }
                     append("${dimension.dimension.title}에서는 '${low.prompt}'와 '${high.prompt}'의 선택이 달랐습니다. 따라서 이 영역을 단일한 성향으로 요약하기보다 질문에 제시된 상황과 실제 경험을 함께 살펴보는 것이 더 정확합니다. ")
                 }
                 contrastingPair?.let { (first, second) ->
