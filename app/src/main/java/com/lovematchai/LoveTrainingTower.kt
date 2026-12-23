@@ -723,6 +723,12 @@ internal fun LoveTrainingTowerExperienceScreen(
     var showFeedback by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableStateOf(false) }
     var loveTalkMessages by rememberSaveable(selectedType,selectedChatScenario) { mutableStateOf(emptyList<String>()) }
     val loveTalkScrollState=rememberScrollState()
+    var completedCount by rememberSaveable { mutableIntStateOf(0) }
+    var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
+    val totalCharacterXp=progress.totalXp.coerceAtLeast(0)
+    var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var rewardXp by rememberSaveable { mutableIntStateOf(0) }
+    var rewardAffinity by rememberSaveable { mutableIntStateOf(0) }
     // Re-entering a training route always starts a fresh one-question session.
     // Saveable state may otherwise restore a previous route's terminal question index.
     LaunchedEffect(initialMode) {
@@ -737,12 +743,6 @@ internal fun LoveTrainingTowerExperienceScreen(
         rewardMessage=null
         completedCount=0
     }
-    var completedCount by rememberSaveable { mutableIntStateOf(0) }
-    var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
-    val totalCharacterXp=progress.totalXp.coerceAtLeast(0)
-    var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
-    var rewardXp by rememberSaveable { mutableIntStateOf(0) }
-    var rewardAffinity by rememberSaveable { mutableIntStateOf(0) }
     val affinityPrefs=context.getSharedPreferences("love_training_relationships",android.content.Context.MODE_PRIVATE)
     val storageId=remember(accessToken) { loveTrainingAccountStorageId(accessToken).also { migrateLoveTrainingStorageKeys(affinityPrefs,accessToken,it) } }
     val affinityKey="affinity_"+storageId+"_"+selectedType
