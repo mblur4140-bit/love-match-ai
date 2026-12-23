@@ -4346,6 +4346,11 @@ private fun ReportInventoryScreen(
                         .ifBlank { historicalCoreReport?.nbtiResult?.type.orEmpty() }
                     if (savedNbtiType.isNotBlank()) {
                         append("\n당시 누적 NBTI: ").append(savedNbtiType).append('\n')
+                        historicalCoreReport?.nbtiStageResults.orEmpty().forEach { stage ->
+                            append("${stage.stage}단계 · ${stage.label}: ")
+                                .append(stage.type).append(" · ")
+                                .append(stage.answeredCount).append("개 응답\n")
+                        }
                         val savedAxes = snapshot.payload.optJSONArray("nbtiAxes")
                         if (savedAxes != null && savedAxes.length() > 0) {
                             for (axisIndex in 0 until savedAxes.length()) {
