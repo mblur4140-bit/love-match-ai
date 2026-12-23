@@ -4116,7 +4116,7 @@ private fun ReportInventoryScreen(
                 }
             }
         }
-        reports = found
+        reports = found.take(30)
     }
 
     val selected = reports.getOrNull(selectedIndex)
