@@ -77,7 +77,7 @@ internal object AssessmentSnapshotStore {
             .put("title", title)
             .put("description", description)
             .put("createdAt", System.currentTimeMillis())
-            .put("payload", JSONObject(payloadText))
+            .put("payload", JSONObject(payload.toString()))
         val updated = JSONArray().apply {
             put(snapshot)
             current.take(MAX_RECORDS - 1).forEach { old ->
