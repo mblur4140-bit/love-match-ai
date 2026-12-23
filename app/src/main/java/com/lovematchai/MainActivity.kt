@@ -4170,7 +4170,7 @@ private fun ReportInventoryScreen(
                         for (index in 0 until questionAnswers.length()) {
                             val row = questionAnswers.optJSONObject(index) ?: continue
                             append(index + 1).append(". ").append(row.optString("question"))
-                                .append("\\n   답변: ").append(row.optString("answer")).append('\n')
+                                .append('\n').append("   답변: ").append(row.optString("answer")).append('\n')
                         }
                     } else {
                         val innerAnswers = snapshot.payload.optJSONArray("answers")
@@ -4178,7 +4178,7 @@ private fun ReportInventoryScreen(
                             for (index in 0 until innerAnswers.length()) {
                                 val row = innerAnswers.optJSONObject(index) ?: continue
                                 append(index + 1).append(". ").append(row.optString("prompt"))
-                                    .append("\\n   답변: ").append(row.optString("answer")).append('\n')
+                                    .append('\n').append("   답변: ").append(row.optString("answer")).append('\n')
                             }
                         } else {
                             append("저장된 응답 데이터가 포함되어 있습니다.")
