@@ -160,6 +160,19 @@ class CoreDnaQuestionBankTest {
     }
 
     @Test
+    fun everyCoreDnaQuestionHasFiveDistinctEvidenceTaggedAnswers() {
+        val questions = CoreDnaQuestionBank.allQuestions
+        assertEquals(384, questions.size)
+        questions.forEach { question ->
+            assertEquals("Missing five choices for ${question.id}", 5, question.answerOptions.size)
+            assertEquals((1..5).toSet(), question.answerOptions.map { it.value }.toSet())
+            assertEquals(5, question.answerOptions.map { it.text }.distinct().size)
+            assertTrue(question.answerOptions.all { it.evidenceTags.isNotEmpty() })
+            assertTrue(question.answerOptions.all { it.scoreValue in 1..5 })
+        }
+    }
+
+    @Test
     fun eachAssessmentDepthCanSelectFreshBalancedQuestions() {
         val levelOne = AssessmentQuestionRotation.select(0, emptySet())
         val levelTwo = AssessmentQuestionRotation.select(1, levelOne.map { it.id }.toSet())
