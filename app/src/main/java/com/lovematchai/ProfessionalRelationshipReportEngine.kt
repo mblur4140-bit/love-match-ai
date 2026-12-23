@@ -370,6 +370,58 @@ object ProfessionalAssessmentReportEngine {
             evidence = "검사에서 직접 답한 질문 ${report.responses.size}개를 보존해 분석에 연결했습니다. 각 문항의 선택은 질문이 제시한 상황 안에서만 해석하며, 실제 행동을 관찰한 결과로 간주하지 않습니다.",
             practicalGuidance = "위 질문 중 가장 마음에 남는 장면 하나를 골라 실제 경험을 떠올려 보세요. 그때의 상대와 환경, 내가 지키려던 것, 선택 이후의 결과를 기록하면 점수만으로는 드러나지 않는 선택의 맥락을 이해하는 데 도움이 됩니다."
         )
+        val measuredDimensions = report.dimensions.filter { item ->
+            report.responses.count { it.dimensionId == item.dimension.id } >= 2
+        }
+        val contrastingPair = measuredDimensions.flatMapIndexed { index, first ->
+            measuredDimensions.drop(index + 1).map { second -> first to second }
+        }.filter { (first, second) ->
+            (first.rightPercent <= 40 && second.rightPercent >= 60) ||
+                (first.rightPercent >= 60 && second.rightPercent <= 40)
+        }.maxByOrNull { (first, second) ->
+            kotlin.math.abs(first.rightPercent - second.rightPercent)
+        }
+        val alignedPair = measuredDimensions.flatMapIndexed { index, first ->
+            measuredDimensions.drop(index + 1).map { second -> first to second }
+        }.filter { (first, second) ->
+            kotlin.math.abs(first.rightPercent - second.rightPercent) <= 15 &&
+                ((first.rightPercent <= 40 && second.rightPercent <= 40) ||
+                    (first.rightPercent >= 60 && second.rightPercent >= 60))
+        }.maxByOrNull { (first, second) ->
+            report.responses.count { it.dimensionId == first.dimension.id } +
+                report.responses.count { it.dimensionId == second.dimension.id }
+        }
+        val interactionSection = ProfessionalReportSection(
+            title = "성향의 조합과 서로 다른 반응",
+            finding = buildString {
+                if (contrastingPair == null && alignedPair == null) {
+                    append("현재 직접 응답이 확보된 영역 사이에서 뚜렷하게 대비되거나 함께 움직이는 조합을 특정하기 어렵습니다. 이는 성향 간 연결이 없다는 뜻이 아니라, 이번 검사 자료만으로 조합을 설명할 근거가 충분하지 않다는 뜻입니다.")
+                } else {
+                    contrastingPair?.let { (first, second) ->
+                        val firstResponse = report.responses.firstOrNull { it.dimensionId == first.dimension.id }
+                        val secondResponse = report.responses.firstOrNull { it.dimensionId == second.dimension.id }
+                        append("${first.dimension.title}에서는 '${first.tendency}' 방향의 선택이, ${second.dimension.title}에서는 '${second.tendency}' 방향의 선택이 상대적으로 나타났습니다. ")
+                        append("두 영역의 점수 차이는 ${kotlin.math.abs(first.rightPercent - second.rightPercent)}%p이며, 한 사람 안에서도 주제에 따라 편안하게 선택하는 방식이 달라질 수 있음을 보여줍니다. ")
+                        if (firstResponse != null && secondResponse != null) {
+                            append("예를 들어 '${firstResponse.prompt}' 문항에서는 '${firstResponse.selectedChoice}'를, '${secondResponse.prompt}' 문항에서는 '${secondResponse.selectedChoice}'를 선택했습니다. ")
+                        }
+                        append("이 차이가 실제 생활에서 어떤 조건과 함께 나타나는지는 해당 경험을 추가로 확인해야 하며, 한 영역이 다른 영역의 원인이라고 해석할 수는 없습니다.")
+                    }
+                    alignedPair?.let { (first, second) ->
+                        if (isNotEmpty()) append(" ")
+                        val firstResponse = report.responses.firstOrNull { it.dimensionId == first.dimension.id }
+                        val secondResponse = report.responses.firstOrNull { it.dimensionId == second.dimension.id }
+                        append("${first.dimension.title}과 ${second.dimension.title}은 이번 응답에서 비슷한 방향을 보였습니다(${first.rightPercent}% / ${second.rightPercent}%). ")
+                        if (firstResponse != null && secondResponse != null) {
+                            append("각 영역의 문항인 '${firstResponse.prompt}'와 '${secondResponse.prompt}'에서도 각각 '${firstResponse.selectedChoice}', '${secondResponse.selectedChoice}'를 선택했습니다. ")
+                        }
+                        append("이 공통 방향이 실제로 함께 나타나는 상황이 있는지 살펴보면 자신에게 익숙한 선택 패턴을 더 구체적으로 이해할 수 있습니다.")
+                    }
+                }
+            },
+            evidence = "각 영역에서 직접 답한 질문이 2개 이상인 경우만 조합 비교에 사용했습니다. 영역별 점수는 별개의 자기보고 응답이며, 상관관계나 인과관계를 검증한 통계 분석은 아닙니다.",
+            practicalGuidance = "대비되는 두 영역이 제시되었다면 각각의 선택이 실제로 나타났던 장면을 하나씩 기록해 보세요. 사람, 목표, 시간 압박, 감정 상태 중 무엇이 달랐는지 비교하되, 검사 결과에 맞추어 경험을 끼워 맞추지는 마세요. 비슷한 방향의 영역은 두 경향이 함께 나타났던 경험이 있는지 확인해 보세요."
+        )
         val profileSection = ProfessionalReportSection(
             title = "영역 간 패턴과 해석",
             finding = "${report.dimensions.size}개 핵심 영역 중 ${stronglyTilted.size}개는 한쪽 선호가 비교적 뚜렷하고, ${balanced.size}개는 균형에 가까우며, ${developing.size}개는 중간 정도의 기울기를 보입니다. ${patternSummary} 영역별 차이는 모순이라기보다 주제와 상황에 따라 편안한 방식이 달라질 수 있다는 단서입니다.",
@@ -425,7 +477,7 @@ object ProfessionalAssessmentReportEngine {
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
-            sections = listOf(profileSection, prioritySection, responseStorySection) + sections,
+            sections = listOf(profileSection, interactionSection, prioritySection, responseStorySection) + sections,
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },
