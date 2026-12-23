@@ -134,9 +134,13 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                         }
                     }
                 }
-                Theme2GoldButton(if (preparing) "질문 준비 중…" else "검사 시작하기",
-                    { onStart(selectedDepth, false) }, Modifier.fillMaxWidth(),
-                    enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1)
+                OutlinedButton(
+                    onClick = { onStart(selectedDepth, false) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1
+                ) {
+                    Text(if (preparing) "질문 준비 중…" else "검사 시작하기")
+                }
                 if (preparing) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 Text("완료한 단계에 따라 다음 단계가 열려요. 이전에 받은 문항을 고려해 새 질문을 배정하고 검사 중에는 광고를 표시하지 않아요.",
