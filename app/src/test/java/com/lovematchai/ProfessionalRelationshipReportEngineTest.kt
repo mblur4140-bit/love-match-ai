@@ -203,12 +203,96 @@ class ProfessionalRelationshipReportEngineTest {
             val responseStory = professional.sections.firstOrNull {
                 it.title == "실제 선택으로 읽는 나의 관계 행동 이야기"
             }
-            assertNotNull(responseStory)
+            assertTrue(responseStory != null)
             assertTrue(nuance.responses.any { response ->
                 responseStory!!.finding.contains(response.prompt) &&
                     responseStory.finding.contains(response.selectedChoice)
             })
-            assertFalse(responseStory!!.finding.contains("\${"))
+            assertFalse(responseStory!!.finding.contains('
+            assertTrue(professional.confidence.contains("응답"))
+            assertTrue(professional.limitations.contains("자기보고"))
+        }
+    }
+
+    @Test
+    fun reportUnlockFingerprintIsStableAndTracksConfidence() {
+        val report = fixture(RelationshipContext.ROMANTIC)
+        val first = reportUnlockFingerprint(report)
+        assertEquals(first, reportUnlockFingerprint(report))
+        assertEquals(64, first.length)
+        assertTrue(first.matches(Regex("[0-9a-f]{64}")))
+        assertFalse(first == reportUnlockFingerprint(report.copy(confidence = report.confidence + " 변경")))
+        assertFalse(first == reportUnlockFingerprint(report.copy(unlockScope = "friendship")))
+    }
+
+    @Test
+    fun pairedProfessionalReportShowsBothStrongestAndLowestAlignmentAreas() {
+        val questions = LoveDnaEngine.questionsForDepth(2)
+        val first = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 1) })
+        val second = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 5) })
+        val base = RelationshipCompatibilityEngine.analyze(first, second, RelationshipContext.ROMANTIC)
+        val deliberatelyRanked = base.dimensions.mapIndexed { index, fit ->
+            fit.copy(alignmentPercent = 100 - index * 6)
+        }
+        val compatibility = base.copy(
+            dimensions = deliberatelyRanked,
+            strongestAlignment = deliberatelyRanked.sortedByDescending { it.alignmentPercent }.take(3),
+            areasToDiscuss = deliberatelyRanked.sortedBy { it.alignmentPercent }.take(3)
+        )
+        val report = ProfessionalRelationshipReportEngine.create(
+            compatibility, first, second, RelationshipCoachEngine.create(first, second)
+        )
+        val expectedTitles = listOf(
+            deliberatelyRanked[0].title,
+            deliberatelyRanked[1].title,
+            deliberatelyRanked.last().title,
+            deliberatelyRanked[deliberatelyRanked.lastIndex - 1].title
+        )
+        assertEquals(expectedTitles, report.sections.map { it.title })
+    }
+
+    @Test
+    fun coreProfessionalReportBuildsAnIntegratedNarrativeFromActualChoices() {
+        val questions = LoveDnaEngine.questionsForDepth(1)
+        val answers = questions.map { question ->
+            val value = when (question.dimensionId) {
+                "emotion" -> 5
+                "conflict" -> 1
+                else -> 3
+            }
+            LoveAnswer(question.id, value)
+        }
+        val report = LoveDnaEngine.buildReport(1, answers, questions)
+        val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        val story = professional.sections.firstOrNull {
+            it.title == "나의 본질과 핵심 작동 방식"
+        } ?: error("통합 성향 서사 섹션이 생성되지 않았습니다.")
+
+        assertTrue(report.responses.any { story.finding.contains(it.prompt) })
+        assertTrue(story.finding.contains("실제 경험"))
+        assertTrue(story.finding.contains("유형으로 고정"))
+        assertTrue(story.evidence.contains("실제 문항별 응답"))
+    }
+
+    @Test
+    fun fiveChoiceEvidenceTagsReachTheProfessionalCoreNarrative() {
+        val question = CoreDnaQuestionBank.allQuestions.first {
+            it.dimensionId == "emotion" && it.facetIndex == 0
+        }
+        val report = LoveDnaEngine.buildReport(
+            depth = 0,
+            answers = listOf(LoveAnswer(question.id, 5)),
+            selectedQuestions = listOf(question)
+        )
+        val response = report.responses.single()
+        assertTrue(response.evidenceTags.contains("감정_명료화"))
+        val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        val emotionSection = professional.sections.first { it.title == "정서 인식과 표현" }
+        assertTrue(emotionSection.finding.contains("감정 명료화"))
+    }
+
+}
+.toString() + "{"))
             assertTrue(professional.confidence.contains("응답"))
             assertTrue(professional.limitations.contains("자기보고"))
         }
