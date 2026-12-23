@@ -296,6 +296,125 @@ object CoreDnaQuestionBank {
         )
     )
 
+
+    private val affectionAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "다른 사람의 평가와 관계없이 내가 중요하게 여기는 기준으로 나를 판단한다.", setOf("내적기준", "자기확신")),
+            QuestionAnswerOption(2, "주변의 의견을 참고하지만 최종적으로는 스스로 납득한 판단을 따른다.", setOf("참고후_자기판단", "독립적평가")),
+            QuestionAnswerOption(3, "내 기준과 주변의 반응을 비슷한 비중으로 고려한다.", setOf("내외부_균형", "평가조율")),
+            QuestionAnswerOption(4, "중요한 사람의 인정이나 반응이 내 판단에 꽤 큰 영향을 준다.", setOf("관계기반_확신", "인정민감")),
+            QuestionAnswerOption(5, "주변에서 잘하고 있다고 확인해 주어야 내 선택에 확신이 생긴다.", setOf("외부확인_의존", "인정욕구"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "기대와 다른 반응을 받아도 이유를 확인한 뒤 비교적 쉽게 마음을 정리한다.", setOf("반응수용", "빠른정리")),
+            QuestionAnswerOption(2, "잠시 신경 쓰이지만 다른 일에 집중하며 자연스럽게 넘긴다.", setOf("일시적_민감", "주의전환")),
+            QuestionAnswerOption(3, "상대의 의도와 상황을 생각해 본 뒤 반응의 의미를 판단한다.", setOf("맥락해석", "의도확인")),
+            QuestionAnswerOption(4, "왜 그런 반응이었는지 여러 번 떠올리며 내 행동을 돌아본다.", setOf("반응반추", "자기검토")),
+            QuestionAnswerOption(5, "기대와 다른 반응이 오래 마음에 남고 내 가치까지 의심하게 된다.", setOf("평가영향_지속", "자기가치_흔들림"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "칭찬을 들으면 고맙게 여기지만 이후 행동이나 동기는 크게 달라지지 않는다.", setOf("칭찬수용", "내적동기")),
+            QuestionAnswerOption(2, "칭찬은 기분을 좋게 하지만 스스로 세운 기준을 더 중요하게 여긴다.", setOf("긍정반응", "자기기준")),
+            QuestionAnswerOption(3, "칭찬과 내 평가가 모두 비슷하게 동기와 자신감에 영향을 준다.", setOf("내외부_동기균형", "자신감조율")),
+            QuestionAnswerOption(4, "구체적인 인정을 받으면 다음에도 더 잘하고 싶은 마음이 커진다.", setOf("인정기반_동기", "성취강화")),
+            QuestionAnswerOption(5, "주변의 칭찬과 인정이 있어야 내가 잘하고 있다는 확신과 의욕이 크게 생긴다.", setOf("외부인정_동기", "칭찬민감"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "작은 성취는 당연한 과정으로 여기고 다음 과제로 넘어간다.", setOf("성취_내면화", "성과절제")),
+            QuestionAnswerOption(2, "결과를 스스로 확인하며 잘한 점을 조용히 인정한다.", setOf("자기인정", "내적보상")),
+            QuestionAnswerOption(3, "성취의 의미를 돌아보고 필요하면 가까운 사람과 기쁨을 나눈다.", setOf("성취성찰", "선택적_공유")),
+            QuestionAnswerOption(4, "노력과 결과를 주변에 알리고 축하받는 과정도 중요하게 여긴다.", setOf("성취공유", "사회적_인정")),
+            QuestionAnswerOption(5, "다른 사람이 성취를 알아주고 구체적으로 인정해 줄 때 가장 큰 만족을 느낀다.", setOf("외부인정_추구", "성과확인"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대의 반응이 일정하지 않아도 각자의 상황을 고려하며 유연하게 받아들인다.", setOf("변동수용", "유연성")),
+            QuestionAnswerOption(2, "기본적인 신뢰가 있다면 연락이나 태도의 작은 차이는 크게 문제 삼지 않는다.", setOf("기본신뢰", "낮은확인욕구")),
+            QuestionAnswerOption(3, "중요한 약속과 평소 태도에서 일정한 일관성이 있으면 편안하다.", setOf("핵심일관성", "기준선")),
+            QuestionAnswerOption(4, "관계에서 예측 가능한 연락과 반응이 유지되어야 안정감을 느낀다.", setOf("예측가능성", "일관성욕구")),
+            QuestionAnswerOption(5, "상대의 태도나 관심이 조금만 달라져도 이유를 확인해야 마음이 놓인다.", setOf("변화민감", "안정확인욕구"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "정보를 충분히 확인했다면 다른 사람의 동의 없이도 결정하고 실행한다.", setOf("독립결정", "자기확신")),
+            QuestionAnswerOption(2, "필요한 경우에만 신뢰하는 한두 사람에게 의견을 묻는다.", setOf("선택적_확인", "제한적_의견수렴")),
+            QuestionAnswerOption(3, "결정의 중요도에 따라 혼자 판단할지 함께 확인할지 정한다.", setOf("중요도기반_확인", "상황조절")),
+            QuestionAnswerOption(4, "결정하기 전에 주변 사람들의 생각을 폭넓게 듣는 편이다.", setOf("폭넓은_의견수렴", "외부참고")),
+            QuestionAnswerOption(5, "다른 사람의 확인이나 동의가 없으면 결정한 뒤에도 불안한 편이다.", setOf("확인필요", "결정불안"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "타인의 평가와 다른 결론이어도 내 기준과 근거가 분명하면 그대로 선택한다.", setOf("자기기준_유지", "평가독립")),
+            QuestionAnswerOption(2, "평가를 듣고 검토하되 근거가 부족하면 기존 판단을 유지한다.", setOf("비판적_수용", "근거중심")),
+            QuestionAnswerOption(3, "외부 평가와 내 판단이 다르면 각각의 근거를 비교해 조정한다.", setOf("근거비교", "판단조율")),
+            QuestionAnswerOption(4, "주변의 반응을 고려해 내 선택이나 표현을 일부 수정하는 편이다.", setOf("평가반영", "행동조정")),
+            QuestionAnswerOption(5, "주변의 부정적인 평가를 받으면 내 판단이 틀렸다고 느껴 바꾸고 싶어진다.", setOf("평가민감", "외부기준_영향"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "실수했을 때 자신을 강하게 비판하며 부족한 점부터 떠올린다.", setOf("자기비판", "실수반추")),
+            QuestionAnswerOption(2, "실수를 인정하지만 스스로를 격려하는 말은 쉽게 나오지 않는다.", setOf("자기격려_어려움", "책임수용")),
+            QuestionAnswerOption(3, "잘못한 점과 잘한 점을 함께 돌아보며 균형 있게 평가한다.", setOf("균형적_자기평가", "자기성찰")),
+            QuestionAnswerOption(4, "실수의 원인을 살핀 뒤 다음에 시도할 방법을 스스로 제안한다.", setOf("건설적_자기격려", "재시도")),
+            QuestionAnswerOption(5, "결과가 좋지 않아도 노력과 배움을 인정하며 자신에게 따뜻하게 말한다.", setOf("자기연민", "내적지지"))
+        )
+    )
+
+    private val independenceAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "중요한 결정은 관련된 사람들과 충분히 상의해 공동으로 정하는 편이다.", setOf("공동판단", "의견수렴")),
+            QuestionAnswerOption(2, "주변 의견을 먼저 듣고 공통된 방향 안에서 내 선택을 정한다.", setOf("협의후_선택", "합의중심")),
+            QuestionAnswerOption(3, "함께 논의하되 사안에 따라 개인 판단과 공동 판단을 나눈다.", setOf("공동_개인_균형", "상황판단")),
+            QuestionAnswerOption(4, "내가 맡은 부분은 스스로 결정하고 결과를 공유하는 편이다.", setOf("담당영역_자율", "책임분리")),
+            QuestionAnswerOption(5, "다른 사람과 상의하기보다 내 기준으로 빠르게 판단하고 실행한다.", setOf("독립판단", "자기결정"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "쉬는 시간에도 가까운 사람과 함께 보내는 편이 더 편안하다.", setOf("동행선호", "공유시간")),
+            QuestionAnswerOption(2, "혼자 있는 시간도 좋지만 누군가 곁에 있으면 더 안정된다.", setOf("동반안정", "낮은_개인시간")),
+            QuestionAnswerOption(3, "함께하는 시간과 혼자 있는 시간이 비슷하게 필요하다.", setOf("개인시간_균형", "시간조율")),
+            QuestionAnswerOption(4, "일정한 개인 시간이 있어야 다른 사람과의 시간도 즐길 수 있다.", setOf("개인시간_필요", "회복공간")),
+            QuestionAnswerOption(5, "방해받지 않고 혼자 집중하거나 쉬는 시간이 충분해야 편안하다.", setOf("독립시간_중시", "개인공간"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "관계를 유지하기 위해 내 일정이나 선호를 자주 양보하는 편이다.", setOf("경계유연", "양보중심")),
+            QuestionAnswerOption(2, "부담이 크지 않다면 부탁을 우선 들어주고 나중에 내 사정을 조정한다.", setOf("수용후_조정", "관계우선")),
+            QuestionAnswerOption(3, "상대의 필요와 내 여건을 비교해 가능한 범위를 정한다.", setOf("상호조율", "경계균형")),
+            QuestionAnswerOption(4, "어려운 부탁에는 가능한 범위와 이유를 분명히 설명한다.", setOf("명확한_경계", "한계설명")),
+            QuestionAnswerOption(5, "관계가 불편해지더라도 내 시간과 기준을 침해하는 요구는 거절한다.", setOf("강한_경계", "자기보호"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "어려움이 생기면 주변에 바로 알리고 함께 해결하는 편이다.", setOf("도움요청_개방", "협력활용")),
+            QuestionAnswerOption(2, "혼자 해보다가 막히면 비교적 편하게 도움을 구한다.", setOf("필요시_요청", "유연한_의존")),
+            QuestionAnswerOption(3, "문제의 중요도와 상대의 여건을 살펴 도움을 요청할지 정한다.", setOf("상황기반_요청", "자원판단")),
+            QuestionAnswerOption(4, "가능한 한 스스로 해결하고 꼭 필요한 부분만 도움을 청한다.", setOf("제한적_요청", "자기해결")),
+            QuestionAnswerOption(5, "다른 사람에게 맡기기보다 시간이 걸려도 혼자 해결하는 편이다.", setOf("독립해결", "도움요청_억제"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "공동 과제에서는 역할을 함께 조정하며 서로의 일을 유연하게 돕는다.", setOf("유동적_협력", "상호지원")),
+            QuestionAnswerOption(2, "큰 역할은 나누되 진행 중 필요한 일은 서로 보완한다.", setOf("역할분담_협력", "상호보완")),
+            QuestionAnswerOption(3, "공동 책임과 개인 책임을 함께 정해 균형 있게 수행한다.", setOf("공동개인_책임", "역할균형")),
+            QuestionAnswerOption(4, "각자 맡은 범위와 결과를 명확히 정해 독립적으로 수행한다.", setOf("명확한_분담", "개별책임")),
+            QuestionAnswerOption(5, "다른 사람의 방식에 맞추기보다 내 담당 영역을 독자적으로 완성한다.", setOf("독립수행", "자율책임"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "함께 정한 방향이라면 내 의견과 달라도 적극적으로 맞춰가는 편이다.", setOf("합의우선", "의견조정")),
+            QuestionAnswerOption(2, "상대의 근거가 설득력 있으면 내 생각을 비교적 쉽게 바꾼다.", setOf("유연한_수정", "근거수용")),
+            QuestionAnswerOption(3, "공통 목표와 개인 기준을 함께 고려해 조정점을 찾는다.", setOf("상호조정", "기준균형")),
+            QuestionAnswerOption(4, "내가 중요하게 보는 기준은 설명하고 가능한 부분만 조정한다.", setOf("자기기준_설명", "부분조정")),
+            QuestionAnswerOption(5, "충분히 검토한 내 의견은 합의가 어렵더라도 쉽게 바꾸지 않는다.", setOf("독립의견_유지", "판단고수"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "주변에서 역할이나 순서를 정해주면 그에 맞춰 시작하는 편이다.", setOf("외부구조_활용", "지시기반")),
+            QuestionAnswerOption(2, "함께 계획을 세우면 그 안에서 맡은 일을 먼저 시작한다.", setOf("공동계획_실행", "역할기반")),
+            QuestionAnswerOption(3, "필요한 방향을 확인한 뒤 상황에 맞게 스스로 시작한다.", setOf("상황확인후_주도", "자율착수")),
+            QuestionAnswerOption(4, "해야 할 일을 스스로 정리하고 먼저 실행하는 편이다.", setOf("자기주도_착수", "계획실행")),
+            QuestionAnswerOption(5, "목표와 방법을 직접 정하고 다른 사람의 지시 없이도 추진한다.", setOf("독립주도", "자기설계"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "서로의 도움과 의지에 자연스럽게 기대며 함께 해결하는 것이 편하다.", setOf("상호의존", "공동해결")),
+            QuestionAnswerOption(2, "필요할 때 서로 기대고 각자 맡은 일은 독립적으로 처리한다.", setOf("상호지원_균형", "역할자율")),
+            QuestionAnswerOption(3, "함께할 일과 각자 해결할 일을 상황에 따라 나눈다.", setOf("상황기반_의존", "협력자율_조절")),
+            QuestionAnswerOption(4, "가능한 일은 각자 처리하고 필요한 부분만 서로 돕는 편이다.", setOf("제한적_상호의존", "독립처리")),
+            QuestionAnswerOption(5, "서로에게 기대기보다 각자 책임지고 해결하는 관계가 가장 편안하다.", setOf("독립성_우선", "낮은_상호의존"))
+        )
+    )
+
     private val choiceLabels = mapOf(
         "emotion" to ("감정을 차분히 정리해요" to "감정을 적극적으로 나눠요"),
         "conflict" to ("충분히 생각한 뒤 대응해요" to "바로 해결을 시도해요"),
@@ -332,6 +451,8 @@ object CoreDnaQuestionBank {
                         answerOptions = when (dimension.id) {
                             "emotion" -> emotionAnswerOptions[facetIndex]
                             "conflict" -> conflictAnswerOptions[facetIndex]
+                            "affection" -> affectionAnswerOptions[facetIndex]
+                            "independence" -> independenceAnswerOptions[facetIndex]
                             else -> emptyList()
                         }
                     )
