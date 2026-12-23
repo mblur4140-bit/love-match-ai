@@ -4494,148 +4494,136 @@ private fun ReportInventoryScreen(
     Column(
         modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF211D39), Color(0xFF38304F), Color(0xFFEEE4D7))))
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         if (section == 11) {
-        Card(
-            shape = RoundedCornerShape(23.dp),
-            border = BorderStroke(1.dp, Color(0xFFB99B70)),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747))
-        ) {
-            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(58.dp).background(Color(0xFF59486F), RoundedCornerShape(18.dp))
-                        .border(1.dp, Color(0xFFD0AE78), RoundedCornerShape(18.dp)),
-                    contentAlignment = Alignment.Center
-                ) { Text("🎒", fontSize = 32.sp) }
-                Spacer(Modifier.width(13.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("ADVENTURER'S BAG", color = Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
-                    Text("추억의 기록 보관함", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("검사로 발견한 나의 이야기를 수집하세요", color = Color(0xFFD8CEE5), fontSize = 11.sp)
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("COLLECTION", color = Color(0xFFCFB98F), fontSize=9.sp, fontWeight = FontWeight.Bold)
-                    Text("${reports.size.coerceAtMost(AssessmentSnapshotStore.MAX_RECORDS)}/${AssessmentSnapshotStore.MAX_RECORDS}", color = Color(0xFFFFE3B5), fontSize = 17.sp, fontWeight = FontWeight.Black)
-                }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("✦  소중한 두루마리", color = Color(0xFFFFE8C8), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.weight(1f))
-            Text("터치하여 선택", color = Color(0xFFD8CEE5), fontSize = 10.sp)
-        }
-        if (reports.isEmpty()) {
+            val displayedNbti = selectedArchiveEntry?.nbtiResult ?: if (selectedArchiveEntry == null) latestNbtiResult else null
+            val topTypes = displayedNbti?.let { RomanticMbtiEngine.topThreeTypes(it) }.orEmpty()
             Card(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F0E4))
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(26.dp),
+                border = BorderStroke(1.dp, Color(0xFFE8C9DA)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7FA)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
-                Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center) {
-                    Text("🗝️", fontSize = 42.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Text("아직 발견한 기록이 없어요", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                    Text("검사를 완료하면 빛나는 두루마리가 이 가방에 들어옵니다.", color = LoveUi.MutedStrong,
-                        fontSize = 12.sp, lineHeight = 19.sp)
-                    Spacer(Modifier.height(18.dp))
-                    Text("빈 보관 칸  ·  100", color = Color(0xFF9C8265), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(9.dp),
-                contentPadding = PaddingValues(bottom = 10.dp)
-            ) {
-                items((reports.size + 1) / 2) { rowIndex ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        for (columnIndex in 0..1) {
-                            val index = rowIndex * 2 + columnIndex
-                            val item = reports.getOrNull(index)
-                            if (item == null) {
-                                Box(Modifier.weight(1f).height(146.dp).border(
-                                    1.dp, Color(0x667E718C), RoundedCornerShape(16.dp)
-                                ).background(Color(0x1FFFFFFF), RoundedCornerShape(16.dp)))
-                            } else {
-                                val isSelected = selectedIndex == index
-                                val frame = if (item.first.startsWith("CORE")) Color(0xFFE4C17E)
-                                    else if (item.first.contains("LEVEL 3")) Color(0xFFB9A0E8)
-                                    else if (item.first.contains("LEVEL 2")) Color(0xFF9CC9D0)
-                                    else Color(0xFFCDA77A)
-                                Card(
-                                    modifier = Modifier.weight(1f).height(146.dp).clickable {
-                                        selectedIndex = if (isSelected) -1 else index
-                                        openedSnapshotText = null
-                                    },
-                                    shape = RoundedCornerShape(17.dp),
-                                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, frame),
-                                    colors = CardDefaults.cardColors(containerColor = if (isSelected) Color(0xFFFFEAC5) else Color(0xFFF5E9D7)),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 8.dp else 3.dp)
-                                ) {
-                                    Column(Modifier.fillMaxSize().padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.SpaceBetween) {
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically) {
-                                            Text(if (item.first.startsWith("CORE")) "LEGEND" else if (item.first.contains("LEVEL 3")) "EPIC" else "RARE",
-                                                color = Color(0xFF765A3D), fontSize=9.sp, fontWeight = FontWeight.Black)
-                                            Text(if (isSelected) "✦" else "◇", color = Color(0xFF9C744B), fontSize = 13.sp)
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(46.dp).background(
+                                Brush.linearGradient(listOf(Color(0xFFF5DDE9), Color(0xFFE9DFF8))),
+                                RoundedCornerShape(15.dp)
+                            ),
+                            contentAlignment = Alignment.Center
+                        ) { Text("♡", color = Color(0xFF9C6684), fontSize = 27.sp, fontWeight = FontWeight.Bold) }
+                        Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                            Text("MY PERSONAL DNA", color = Color(0xFF9B7188), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                            Text("나의 성향 기록", color = Color(0xFF493548), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        if (selectedArchiveEntry != null) {
+                            TextButton(onClick = { selectedArchiveEntry = null }) {
+                                Text("최신으로 돌아가기", color = Color(0xFF9A6280), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                        } else {
+                            Surface(color = Color(0xFFE7F3E9), shape = RoundedCornerShape(30.dp)) {
+                                Text("최신 통합", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = Color(0xFF527B5C), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                        Box(
+                            Modifier.size(76.dp).background(
+                                Brush.linearGradient(listOf(Color(0xFFF0DCE8), Color(0xFFE8E0F4))),
+                                RoundedCornerShape(21.dp)
+                            ),
+                            contentAlignment = Alignment.Center
+                        ) { Text(displayedNbti?.type ?: "—", color = Color(0xFF754A66), fontSize = 23.sp, fontWeight = FontWeight.Black) }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(if (selectedArchiveEntry == null) "나의 현재 대표 NBTI" else "선택한 과거 검사 당시의 NBTI",
+                                color = Color(0xFF654B5D), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(
+                                if (selectedArchiveEntry == null) "완료된 CORE DNA 단계의 최신 결과를 누적"
+                                else java.text.SimpleDateFormat("yyyy.MM.dd", java.util.Locale.getDefault()).format(java.util.Date(selectedArchiveEntry!!.createdAt)),
+                                color = Color(0xFF987B8C), fontSize = 10.sp
+                            )
+                            Text(if (displayedNbti == null) "CORE DNA 검사를 완료하면 통합 성향이 표시됩니다." else "자기이해를 위한 참고 성향 지표",
+                                color = Color(0xFF987B8C), fontSize = 9.sp)
+                        }
+                    }
+                    if (displayedNbti != null) {
+                        Divider(color = Color(0xFFEEDCE5))
+                        Text("네 가지 성향 지표", color = Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        displayedNbti.axes.forEach { axis ->
+                            val strength = if (axis.rightPercent >= 50) axis.rightPercent else 100 - axis.rightPercent
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(axis.axis + " · " + axis.preference, Modifier.weight(1f), color = Color(0xFF795D70), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                Text(strength.toString() + "%", color = Color(0xFF8E657C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFEDE1E8))) {
+                                Box(
+                                    Modifier.fillMaxWidth((strength / 100f).coerceIn(0f, 1f)).height(7.dp)
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(Brush.horizontalGradient(listOf(Color(0xFFD49AB6), Color(0xFFAA7DB8))))
+                                )
+                            }
+                        }
+                        if (topTypes.isNotEmpty()) {
+                            Text("NBTI TOP 3", color = Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                topTypes.forEachIndexed { index, match ->
+                                    Surface(Modifier.weight(1f), color = if (index == 0) Color(0xFFF3E1EB) else Color(0xFFF7EFF4), shape = RoundedCornerShape(12.dp)) {
+                                        Column(Modifier.padding(vertical = 9.dp, horizontal = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(match.type, color = Color(0xFF754A66), fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                            Text(match.similarityPercent.toString() + "% 유사", color = Color(0xFF987B8C), fontSize = 8.sp)
                                         }
-                                        Box(
-                                            Modifier.width(54.dp).height(61.dp)
-                                                .background(Brush.verticalGradient(listOf(Color(0xFFE5C58D), Color(0xFFAA794F))),
-                                                    RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 13.dp, bottomEnd = 13.dp))
-                                                .border(1.dp, Color(0xFF805837), RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp, topEnd = 13.dp, bottomEnd = 13.dp)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                                Text("✧", color = Color(0xFFFFF0C8), fontSize = 18.sp)
-                                                Text("📜", fontSize = 23.sp)
-                                                Text("✧", color = Color(0xFFFFF0C8), fontSize = 12.sp)
-                                            }
-                                        }
-                                        Text(item.first, color = Color(0xFF45364A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
-                                            maxLines = 2, lineHeight = 13.sp)
                                     }
                                 }
                             }
                         }
                     }
-                }
-            }
-            if (selected != null) {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD9B77E)),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF5E6))
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("선택한 기록", color = Color(0xFF987248), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                            Text(selected.first, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(selected.second, color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 16.sp)
-                        }
-                        Button(onClick = selected.third, shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF51436D))) {
-                            Text("펼치기", fontWeight = FontWeight.Bold)
+                    Divider(color = Color(0xFFEEDCE5))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("나의 검사 이력", color = Color(0xFF493548), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.weight(1f))
+                        Text(archiveEntries.size.toString() + "개 기록", color = Color(0xFF987B8C), fontSize = 9.sp)
+                    }
+                    if (archiveEntries.isEmpty()) {
+                        Text("첫 검사를 완료하면 이곳에 기록이 쌓여요.", color = Color(0xFF987B8C), fontSize = 11.sp,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center)
+                    } else {
+                        Column(
+                            Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            archiveEntries.forEachIndexed { index, entry ->
+                                val selected = selectedArchiveEntry?.id == entry.id
+                                Row(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+                                        .background(if (selected) Color(0xFFF0E1EB) else Color(0xFFFFFBFD))
+                                        .border(1.dp, if (selected) Color(0xFFD5A9C0) else Color(0xFFF0E4EA), RoundedCornerShape(13.dp))
+                                        .clickable { selectedArchiveEntry = entry }
+                                        .padding(horizontal = 11.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(Modifier.size(28.dp).background(Color(0xFFEEDDE7), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                                        Text((archiveEntries.size - index).toString(), color = Color(0xFF80576F), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Column(Modifier.weight(1f).padding(start = 9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(entry.title, color = Color(0xFF594454), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                        Text(java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(entry.createdAt)),
+                                            color = Color(0xFF9A8290), fontSize = 9.sp)
+                                    }
+                                    Text(entry.nbtiResult?.type ?: "기록", color = Color(0xFF8D6680), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Icon(Icons.Rounded.Insights, contentDescription = "이전 성향 보기", tint = Color(0xFFB17E9A), modifier = Modifier.padding(start = 5.dp).size(17.dp))
+                                }
+                            }
                         }
                     }
+                    Text("과거 기록을 선택하면 당시 NBTI와 성향 막대로 전환됩니다. 검사 기록은 덮어쓰지 않고 보존됩니다.",
+                        color = Color(0xFF9A8290), fontSize = 9.sp, lineHeight = 14.sp)
                 }
             }
-            if (openedSnapshotText != null) {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD9B77E)),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF5E6))
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text("저장된 검사 스냅샷", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                        Text(openedSnapshotText.orEmpty(), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 15.sp, maxLines = 10)
-                    }
-                }
-            }
-        }
         }
         if (section == Theme2Routes.TITLES) {
         Card(
