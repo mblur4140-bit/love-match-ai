@@ -121,7 +121,7 @@ class SupabaseConnection(
 
     private val refreshMutex = Mutex()
 
-    suspend fun authorizedRequest(
+    internal suspend fun authorizedRequest(
         request: suspend (bearerToken: String) -> SupabaseHttpResponse
     ): SupabaseHttpResponse {
         val rejectedToken = accessToken
