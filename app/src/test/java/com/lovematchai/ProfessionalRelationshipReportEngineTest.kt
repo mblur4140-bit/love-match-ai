@@ -193,6 +193,12 @@ class ProfessionalRelationshipReportEngineTest {
             assertFalse(professional.isPairReport)
             assertTrue(professional.sections.isNotEmpty())
             assertTrue(professional.sections.all { it.evidence.isNotBlank() })
+            assertTrue(nuance.responses.isNotEmpty())
+            assertTrue(professional.sections.any { section ->
+                nuance.responses.any { response ->
+                    section.finding.contains(response.selectedChoice) || section.evidence.contains(response.selectedChoice)
+                }
+            })
             assertTrue(professional.confidence.contains("응답"))
             assertTrue(professional.limitations.contains("자기보고"))
         }
