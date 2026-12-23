@@ -210,3 +210,13 @@
 4. 수정 파일: `Theme2Screens.kt`, `Theme2Design.kt`.
 5. 소스 커밋: `190f1eaf67adac89ee0081a12834d8dfb1adbce6`, `c68fb8600bd12a9dab326838dfdc2191305da835`.
 6. 변경 후 CI 검증 및 APK 빌드는 아직 완료되지 않았다. 실제 기기 확인은 새 APK 산출 후 진행한다.
+
+
+### 2026-12-23 23:xx KST — 관계별 대화 메뉴 원형 일러스트 매칭
+
+1. 사용자는 네 개 관계별 대화 메뉴의 원형 이미지도 기존 일러스트 중 의미가 맞는 것으로 적용해 달라고 요청했다.
+2. 기존 원형 타일 렌더링은 유지하고, 메뉴별 일러스트 참조만 의미에 맞게 교체했다: 우정 대화 `theme2_friend`, 연인 대화 `theme2_love`, 직장 대화 `theme2_work`, 가족 대화 `theme2_family`.
+3. 새 이미지 생성·편집 없이 저장소에 이미 존재하는 Theme 2 리소스만 사용했다. 원형 크롭/테두리 스타일은 기존 `Theme2Art`를 그대로 사용한다.
+4. 수정 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`.
+5. 소스 커밋: `bb58acb95e3f10b2342daba57ad6759ddba45c81`.
+6. CI 빌드, APK 구조 검사 및 실제 기기 UI 확인은 아직 수행 전이다.
