@@ -647,3 +647,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `1486edb21679d444889fb2f38663caf8a84903f0`
 - 소스 수정 결과 커밋 SHA: `62e5e3b002cb0c56c45804aabea37739ccba6d26`
 - 검증: 수정 파일을 최신 브랜치에서 다시 읽어 assertion 한 줄이 정상 Kotlin 문자열 표현으로 저장된 것을 확인했다. 새 CI 실행 및 테스트 결과는 아직 확인하지 않았다.
+
+
+### 2026-12-23 21:38:04 KST — 전문 리포트 테스트 문자열 검사식 재수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (테스트 소스 수정, 앱 UI 변경 없음)
+- 대형 기능 모듈: 전문 관계 리포트 회귀 테스트
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest.contextProfessionalReportsRemainSpecificAndEvidenceBounded`의 placeholder 문자열 검사
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`
+- 사용자 요청/이유: 직전 수정의 문자열 치환이 의도한 형태로 저장되지 않아 파일 재조회에서 확인된 검사식 문제를 바로잡는다.
+- 변경 내용: 깨진 문자열 이스케이프 검사를 Kotlin 문자열 두 조각을 결합하는 표현으로 교체했다. 테스트 의도는 유지하며 프로덕션 코드에는 변경이 없다.
+- 기준 커밋 SHA: `1bd4c9481b9dcb4fa8358b70712f76813fc95ce5`
+- 결과 커밋 SHA: `62e5e3b002cb0c56c45804aabea37739ccba6d26` (테스트 파일 수정)
+- 검증: 수정 파일 재조회에서 한 줄의 완전한 검사식임을 확인했다. 새 HEAD에 대한 CI 컴파일·단위 테스트·APK 빌드는 아직 결과 확인 전이다.
