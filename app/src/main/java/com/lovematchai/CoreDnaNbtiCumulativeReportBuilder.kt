@@ -28,21 +28,8 @@ internal object CoreDnaNbtiCumulativeReportBuilder {
         currentAnswers: Map<String, Int>
     ): LoveDnaReport? {
         val archived = AssessmentSnapshotStore.load(context, accessToken)
-            .asSequence()
             .filter { it.type == "CORE_DNA" && it.stage in 1..3 }
-            .mapNotNull { snapshot ->
-                val idsJson = snapshot.payload.optJSONArray("questionIds") ?: JSONArray()
-                val ids = (0 until idsJson.length()).mapNotNull { index ->
-                    idsJson.optString(index).takeIf { it.isNotBlank() }
-                }
-                val answerJson = snapshot.payload.optJSONObject("answers") ?: JSONObject()
-                val answers = ids.mapNotNull { id ->
-                    val value = answerJson.optInt(id, 0)
-                    if (value in 1..5) id to value else null
-                }.toMap()
-                if (ids.isEmpty() || answers.isEmpty()) null
-                else StageSession(snapshot.stage, snapshot.createdAt, ids, answers)
-            }.toList()
+            .mapNotNull(::toStageSession)
 
         val current = StageSession(
             stage = currentStage,
@@ -53,6 +40,32 @@ internal object CoreDnaNbtiCumulativeReportBuilder {
             }
         )
         return build(archived + current)
+    }
+
+    /** Reconstructs the cumulative report exactly as it stood when an archived attempt finished. */
+    fun buildHistorical(
+        context: Context,
+        accessToken: String,
+        throughTimestamp: Long
+    ): LoveDnaReport? {
+        val sessions = AssessmentSnapshotStore.load(context, accessToken)
+            .filter { it.type == "CORE_DNA" && it.stage in 1..3 && it.createdAt <= throughTimestamp }
+            .mapNotNull(::toStageSession)
+        return build(sessions)
+    }
+
+    private fun toStageSession(snapshot: AssessmentSnapshotStore.Snapshot): StageSession? {
+        val idsJson = snapshot.payload.optJSONArray("questionIds") ?: JSONArray()
+        val ids = (0 until idsJson.length()).mapNotNull { index ->
+            idsJson.optString(index).takeIf { it.isNotBlank() }
+        }
+        val answerJson = snapshot.payload.optJSONObject("answers") ?: JSONObject()
+        val answers = ids.mapNotNull { id ->
+            val value = answerJson.optInt(id, 0)
+            if (value in 1..5) id to value else null
+        }.toMap()
+        return if (ids.isEmpty() || answers.isEmpty()) null
+        else StageSession(snapshot.stage, snapshot.createdAt, ids, answers)
     }
 
     /** Pure builder kept separate so stage replacement and weighting can be unit-tested. */
