@@ -914,12 +914,40 @@ internal fun LoveTrainingTowerExperienceScreen(
         showFeedback=true
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
+    val showQuestionProgress = selectedMode!="growth" &&
+        !(selectedMode=="story" && !storyStarted) &&
+        !(selectedMode=="chat" && !chatStarted) &&
+        missingQuestIds.isEmpty() && questPool.isNotEmpty()
+    val currentQuestionNumber=(questionIndex+1).coerceIn(1,questPool.size.coerceAtLeast(1))
+    val questionProgress=currentQuestionNumber.toFloat()/questPool.size.coerceAtLeast(1).toFloat()
     Box(modifier.fillMaxSize()) {
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50)))))
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
-            verticalArrangement=Arrangement.spacedBy(12.dp)
-        ) {
+        Column(Modifier.fillMaxSize()) {
+            if(showQuestionProgress) {
+                Surface(
+                    Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp),
+                    color=Color(0xEE302B49),
+                    shape=RoundedCornerShape(14.dp),
+                    border=BorderStroke(1.dp,Color(0x99E8C6D9))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                            Text("질문 진행",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Text("$currentQuestionNumber / ${questPool.size}",color=Color(0xFFFFE9D5),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                        }
+                        LinearProgressIndicator(
+                            progress={questionProgress},
+                            modifier=Modifier.fillMaxWidth().height(8.dp),
+                            color=Color(0xFFFFD99B),
+                            trackColor=Color(0xFF5A5064)
+                        )
+                    }
+                }
+            }
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
+                verticalArrangement=Arrangement.spacedBy(12.dp)
+            ) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66F5D6B5))) {
                     TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=12.dp,vertical=3.dp)) {
@@ -1736,11 +1764,6 @@ internal fun LoveTrainingTowerExperienceScreen(
                             contentScale=ContentScale.Crop,alpha=0.30f)
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFFFFE0A6),fontSize=11.sp,fontWeight=FontWeight.Black)
-                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                            val answeredQuestions=(questionIndex+if(showFeedback) 1 else 0).coerceIn(0,questPool.size)
-                            LinearProgressIndicator(progress={answeredQuestions.toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.weight(1f).height(8.dp),color=Color(0xFFFFD99B),trackColor=Color(0xFF5A5064))
-                            Text("$answeredQuestions / ${questPool.size}",color=Color(0xFFEAD8F0),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                        }
                         if(selectedMode=="chat") {
                             Surface(color=Color(0xFFFEE500),shape=RoundedCornerShape(13.dp)) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
@@ -1947,6 +1970,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             Text("보상은 최초 완료 시 지급돼요. 상대 유형은 참고 정보예요.",Modifier.fillMaxWidth().padding(bottom=16.dp),color=Color(0xFFD8C9DF),fontSize=9.sp,lineHeight=13.sp)
+            }
         }
     }
     if(rewardMessage!=null && showFeedback) {
