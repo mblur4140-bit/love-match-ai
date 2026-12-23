@@ -354,6 +354,39 @@ object ProfessionalAssessmentReportEngine {
                 }
             )
         }
+        val contextProfiles = report.contextProfiles.filter { it.answeredCount > 0 }
+        val contextComparisonSection = if (contextProfiles.size >= 2) {
+            val contextComparisons = report.dimensions.mapNotNull { dimension ->
+                val observations = contextProfiles.mapNotNull { profile ->
+                    profile.dimensions.firstOrNull { it.dimensionId == dimension.id }
+                        ?.let { profile.contextKey to it }
+                }
+                if (observations.size < 2) null else {
+                    val range = observations.maxOf { it.second.rightPercent } - observations.minOf { it.second.rightPercent }
+                    Triple(dimension, observations, range)
+                }
+            }.sortedByDescending { it.third }
+            val notableDifferences = contextComparisons.filter { it.third >= 20 }.take(4)
+            ProfessionalReportSection(
+                title = "생활 맥락에 따라 달라지는 반응",
+                finding = buildString {
+                    append("일상생활·일과 학습·친구 및 공동 활동의 응답을 하나의 점수로만 해석하지 않고 각각 나누어 살펴봤습니다. ")
+                    if (notableDifferences.isEmpty()) {
+                        append("현재 응답에서는 맥락별 차이가 뚜렷하다고 말할 만큼 큰 점수 범위가 확인되지 않았습니다. 이는 세 상황에서 행동이 완전히 같다는 증거가 아니라, 이번 응답에서 큰 차이가 관찰되지 않았다는 뜻입니다.")
+                    } else {
+                        notableDifferences.forEach { (dimension, observations, range) ->
+                            append(dimension.title).append(": ")
+                            append(observations.joinToString(" · ") { (context, result) -> "${context} ${result.rightPercent}%" })
+                            append(" (맥락 간 범위 ${range}%p). ")
+                        }
+                        append("같은 영역에서도 생활 장면에 따라 편안하게 선택한 방식이 달라질 수 있습니다. 어느 한 결과를 진짜 성향으로 단정하지 말고, 당시의 역할·목표·시간 압박·함께한 사람을 비교해 보세요.")
+                    }
+                },
+                evidence = "맥락별 직접 응답: " + contextProfiles.joinToString(" · ") { "${it.contextKey} ${it.answeredCount}개" } +
+                    ". 각 점수는 해당 맥락에서 직접 응답한 문항만 사용하며, 응답이 없는 맥락은 추정해 채우지 않습니다.",
+                practicalGuidance = "점수 차이가 나타난 영역에서 실제 경험을 하나씩 떠올려 보세요. 일상과 일·학습, 친구·공동 활동에서 내가 맡은 역할과 기대가 무엇이었는지, 시간과 에너지가 충분했는지, 함께한 사람과의 관계가 어땠는지 기록하면 차이가 생긴 조건을 더 구체적으로 이해할 수 있습니다."
+            )
+        } else null
         val ranked = report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
         val stronglyTilted = ranked.filter { kotlin.math.abs(it.rightPercent - 50) >= 20 }
         val balanced = ranked.filter { kotlin.math.abs(it.rightPercent - 50) <= 10 }
@@ -593,7 +626,7 @@ object ProfessionalAssessmentReportEngine {
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
-            sections = listOf(profileSection, interactionSection, responseFlowSection, prioritySection, responseStorySection, coreStorySection) + sections,
+            sections = listOf(profileSection, interactionSection, responseFlowSection, prioritySection, responseStorySection, coreStorySection) + listOfNotNull(contextComparisonSection) + sections,
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },
