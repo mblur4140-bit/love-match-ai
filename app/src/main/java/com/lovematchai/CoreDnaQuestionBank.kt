@@ -772,6 +772,125 @@ object CoreDnaQuestionBank {
         )
     )
 
+
+    private val careAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "상대가 힘들어하면 해결 방법보다 먼저 곁에 머물며 이야기를 들어준다.", setOf("정서적_동행", "경청지원")),
+            QuestionAnswerOption(2, "상대가 원하는 위로의 방식을 물어보고 그에 맞춰 반응한다.", setOf("요구확인", "맞춤형_정서지원")),
+            QuestionAnswerOption(3, "감정을 들어주면서 필요한 현실적 도움도 함께 살핀다.", setOf("정서실무_균형", "통합지원")),
+            QuestionAnswerOption(4, "상대의 부담을 줄일 수 있는 구체적인 일을 찾아 대신 처리한다.", setOf("실무적_지원", "부담경감")),
+            QuestionAnswerOption(5, "문제를 해결할 수 있도록 자원과 방법을 마련해 적극적으로 돕는다.", setOf("해결중심_지원", "자원연결"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "도움이 필요해 보여도 먼저 상대의 마음을 살피며 곁에 있어 준다.", setOf("정서동행", "비개입적_지지")),
+            QuestionAnswerOption(2, "상대가 원하는지 확인한 뒤 필요한 작은 일을 도와준다.", setOf("요청확인", "선택적_실무지원")),
+            QuestionAnswerOption(3, "상대의 감정과 실제 필요를 함께 확인해 도움의 방식을 정한다.", setOf("필요통합_파악", "정서실무_연결")),
+            QuestionAnswerOption(4, "상대가 말하지 않아도 필요한 일을 발견하면 먼저 처리한다.", setOf("선제적_도움", "실행지원")),
+            QuestionAnswerOption(5, "문제가 해결될 때까지 계획을 세우고 구체적인 행동을 이어간다.", setOf("지속적_실행지원", "문제해결_책임"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "공동 목표에서도 각자 맡은 일을 분리해 독립적으로 진행하는 편이다.", setOf("분리수행", "개별책임")),
+            QuestionAnswerOption(2, "필요한 부분에서만 서로 돕고 대부분은 각자 해결한다.", setOf("선택적_협력", "제한적_지원")),
+            QuestionAnswerOption(3, "역할을 나누되 진행 상황을 공유하며 필요한 때 협력한다.", setOf("역할분담_협력", "진행공유")),
+            QuestionAnswerOption(4, "서로의 강점을 살려 일을 나누고 진행 과정에서도 적극적으로 돕는다.", setOf("강점기반_협력", "상호지원")),
+            QuestionAnswerOption(5, "공동의 결과를 위해 역할 경계를 넘어서도 함께 해결하는 편이다.", setOf("공동책임", "높은_협력"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "도움이 필요해도 우선 혼자 해결할 방법을 충분히 찾아본다.", setOf("자기해결_우선", "도움요청_지연")),
+            QuestionAnswerOption(2, "혼자 해결하기 어렵다고 판단되면 가까운 사람에게 제한적으로 요청한다.", setOf("필요시_요청", "선택적_의존")),
+            QuestionAnswerOption(3, "문제의 성격과 상대의 여건을 살펴 도움을 구할지 결정한다.", setOf("상황기반_요청", "상호배려")),
+            QuestionAnswerOption(4, "함께 해결하면 나은 일은 비교적 일찍 도움을 요청한다.", setOf("조기_요청", "협력활용")),
+            QuestionAnswerOption(5, "혼자 감당하기 어렵다면 부담을 숨기지 않고 필요한 지원을 구체적으로 부탁한다.", setOf("명확한_지원요청", "필요표현"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "각자 맡은 몫을 명확히 나누고 정해진 범위 안에서 책임지는 것이 공정하다.", setOf("개별분담", "책임경계")),
+            QuestionAnswerOption(2, "기본 역할은 나누되 사정이 생기면 가능한 범위에서 서로 보완한다.", setOf("기본분담", "조건부_보완")),
+            QuestionAnswerOption(3, "업무량과 여건을 함께 살펴 역할을 다시 조정한다.", setOf("부담기반_조정", "공정성")),
+            QuestionAnswerOption(4, "상대의 부담이 커지면 내 몫을 늘려 전체 균형을 맞춘다.", setOf("균형회복", "추가분담")),
+            QuestionAnswerOption(5, "공동의 결과가 중요하다면 역할 구분보다 서로 필요한 일을 먼저 처리한다.", setOf("공동결과_우선", "유연한_분담"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대의 부탁을 거절하기 어렵고 내 일정이나 에너지를 뒤로 미루는 편이다.", setOf("경계약함", "자기필요_후순위")),
+            QuestionAnswerOption(2, "부담이 있어도 관계가 불편해질까 봐 가능한 범위 이상으로 돕기도 한다.", setOf("관계우선_수용", "과잉지원")),
+            QuestionAnswerOption(3, "상대의 필요와 내 여건을 함께 고려해 도울 범위를 정한다.", setOf("상호고려", "경계균형")),
+            QuestionAnswerOption(4, "도울 수 있는 시간과 한계를 미리 설명하고 그 안에서 지원한다.", setof("한계설명", "조건부_지원")),
+            QuestionAnswerOption(5, "도움이 필요해도 내 책임과 여건을 넘는 요구는 분명히 거절한다.", setOf("경계유지", "자기보호"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "받은 도움을 기억하지만 돌려주어야 한다는 기대는 크게 두지 않는다.", setOf("비대칭_수용", "낮은_교환기대")),
+            QuestionAnswerOption(2, "고마움을 표현하고 여유가 생기면 자연스럽게 보답한다.", setOf("감사표현", "자발적_보답")),
+            QuestionAnswerOption(3, "서로 주고받는 정도가 장기적으로 균형을 이루는지 살핀다.", setOf("장기적_상호성", "균형인식")),
+            QuestionAnswerOption(4, "도움을 받으면 가능한 한 비슷한 수준으로 돌려주려 한다.", setOf("직접적_보답", "교환균형")),
+            QuestionAnswerOption(5, "한쪽만 계속 돕는 관계가 되지 않도록 상호 책임과 기여를 분명히 한다.", setOf("명시적_상호성", "기여공정성"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대가 말한 요청을 중심으로 필요한 것을 파악한다.", setOf("명시요청_중심", "직접정보")),
+            QuestionAnswerOption(2, "평소 알고 있는 상대의 취향과 습관을 바탕으로 필요를 짐작한다.", setOf("개인정보_활용", "경험기반_추론")),
+            QuestionAnswerOption(3, "상대의 말과 현재 상황을 함께 살펴 필요한 것을 확인한다.", setOf("상황통합_파악", "확인질문")),
+            QuestionAnswerOption(4, "표정과 행동의 작은 변화에서 말하지 않은 필요를 알아차리려 한다.", setOf("비언어단서_관찰", "잠재요구_추론")),
+            QuestionAnswerOption(5, "상대가 직접 요청하기 전에 맥락과 반복되는 패턴을 살펴 먼저 지원한다.", setOf("선제적_필요파악", "패턴기반_지원"))
+        )
+    )
+
+    private val stressAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "힘든 일을 겪으면 혼자 생각을 정리하고 감정을 가라앉히는 편이다.", setOf("혼자_정리", "내적회복")),
+            QuestionAnswerOption(2, "가까운 사람 한 명에게만 상황을 말하고 나머지는 혼자 처리한다.", setOf("선택적_공유", "제한적_도움")),
+            QuestionAnswerOption(3, "혼자 정리하는 시간과 믿는 사람에게 이야기하는 시간이 모두 필요하다.", setOf("혼자공유_균형", "복합회복")),
+            QuestionAnswerOption(4, "신뢰하는 사람과 이야기하며 감정과 생각을 정리한다.", setOf("대화기반_회복", "정서공유")),
+            QuestionAnswerOption(5, "힘든 일이 생기면 주변 사람들과 적극적으로 나누고 함께 해결한다.", setOf("폭넓은_공유", "공동대처"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "스트레스가 커지면 연락과 만남을 줄이고 혼자 있는 시간을 확보한다.", setOf("강한_거리두기", "사회적_휴식")),
+            QuestionAnswerOption(2, "잠시 혼자 쉬며 긴장이 풀린 뒤 다시 사람들과 소통한다.", setOf("일시적_거리두기", "회복후_복귀")),
+            QuestionAnswerOption(3, "상황에 따라 혼자 있을지 누군가와 함께할지 선택한다.", setOf("상황기반_거리", "회복방식_선택")),
+            QuestionAnswerOption(4, "힘든 시기에도 필요한 연락과 관계는 유지하며 도움을 주고받는다.", setOf("관계유지", "연결기반_대처")),
+            QuestionAnswerOption(5, "혼자 버티기보다 사람들과 계속 연결되어 함께 대응하는 편이다.", setOf("연결유지", "공동대처"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "피곤해도 일정을 유지하고 쉬는 것은 모든 일을 마친 뒤로 미룬다.", setOf("휴식후순위", "지속수행")),
+            QuestionAnswerOption(2, "몸이 힘들어지면 짧게 쉬고 다시 해야 할 일을 이어간다.", setOf("짧은_휴식", "빠른_복귀")),
+            QuestionAnswerOption(3, "일의 중요도와 피로 수준을 보고 휴식 시간을 조절한다.", setOf("필요기반_휴식", "균형조절")),
+            QuestionAnswerOption(4, "피로가 쌓이기 전에 일정과 활동을 줄여 회복 시간을 확보한다.", setOf("예방적_휴식", "부하조절")),
+            QuestionAnswerOption(5, "회복이 충분할 때까지 약속과 일을 과감히 줄이고 휴식을 우선한다.", setOf("휴식우선", "회복시간_보장"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "다른 사람의 조언보다 혼자 판단하고 직접 시도해 보는 것이 편하다.", setOf("독립판단", "조언_비선호")),
+            QuestionAnswerOption(2, "필요할 때만 한두 사람에게 의견을 물어 참고한다.", setOf("선택적_조언", "제한적_수용")),
+            QuestionAnswerOption(3, "조언을 듣되 내 상황에 맞는 부분을 골라 적용한다.", setOf("선별적_수용", "상황적용")),
+            QuestionAnswerOption(4, "신뢰하는 사람의 경험과 조언을 적극적으로 구해 해결에 활용한다.", setOf("적극적_조언활용", "경험학습")),
+            QuestionAnswerOption(5, "혼자 결정하기 어려운 스트레스 상황에서는 주변의 조언과 지원을 폭넓게 구한다.", setOf("폭넓은_조언", "지원활용"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "큰 문제를 한꺼번에 다루려다 무엇부터 해야 할지 막막해지는 편이다.", setOf("문제압도", "분해전략_낮음")),
+            QuestionAnswerOption(2, "가장 급한 부분부터 처리하고 나머지는 이후에 생각한다.", setOf("긴급부분_우선", "순차대응")),
+            QuestionAnswerOption(3, "문제를 몇 가지로 나누어 순서를 정한 뒤 처리한다.", set.of("문제분해", "순서설정")),
+            QuestionAnswerOption(4, "원인과 결과를 구분하고 해결 가능한 작은 행동부터 시작한다.", setOf("원인분석", "실행단위")),
+            QuestionAnswerOption(5, "복잡한 문제를 체계적으로 분해해 우선순위와 대안을 동시에 설계한다.", setOf("체계적_분해", "전략적_대안"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "감정이 커지면 행동을 멈추기보다 떠오르는 반응을 그대로 드러내는 편이다.", setOf("즉각반응", "조절어려움")),
+            QuestionAnswerOption(2, "감정을 표현한 뒤 시간이 지나면서 스스로 진정되는 편이다.", setOf("사후진정", "시간기반_조절")),
+            QuestionAnswerOption(3, "감정을 알아차리고 잠시 멈춰 반응을 선택하려 한다.", setOf("자기인식", "반응유예")),
+            QuestionAnswerOption(4, "호흡이나 생각 정리 등 나만의 방법으로 감정 강도를 낮춘다.", set.of("자기진정", "조절전략")),
+            QuestionAnswerOption(5, "감정을 인정하면서도 상황에 맞는 행동을 의식적으로 선택한다.", setOf("의도적_조절", "행동선택"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "스트레스가 끝나도 한동안 긴장과 피로가 오래 남는 편이다.", setOf("느린_회복", "잔여긴장")),
+            QuestionAnswerOption(2, "일상에 복귀하지만 평소 컨디션을 되찾는 데 며칠이 필요하다.", setOf("점진적_회복", "회복시간")),
+            QuestionAnswerOption(3, "휴식과 정리가 있으면 상황에 따라 회복 속도가 달라진다.", setOf("조건부_회복", "회복변동")),
+            QuestionAnswerOption(4, "원인을 정리하고 충분히 쉬면 비교적 빠르게 평소 리듬을 찾는다.", setOf("빠른_회복", "리듬복귀")),
+            QuestionAnswerOption(5, "어려운 일을 겪어도 필요한 도움과 회복 방법을 활용해 빠르게 균형을 되찾는다.", setOf("회복탄력", "자원활용"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "외부 자원을 활용하기보다 스스로 해결할 수 있는 범위에서 처리한다.", setOf("자기자원_우선", "외부활용_낮음")),
+            QuestionAnswerOption(2, "문제가 커질 때만 가까운 사람이나 익숙한 도구를 활용한다.", setOf("필요시_자원활용", "제한적_연결")),
+            QuestionAnswerOption(3, "상황에 맞춰 사람과 도구 중 적절한 자원을 선택한다.", setOf("상황기반_활용", "자원선택")),
+            QuestionAnswerOption(4, "도움이 될 만한 사람이나 제도를 적극적으로 찾아 활용한다.", set.of("적극적_자원탐색", "지원연결")),
+            QuestionAnswerOption(5, "혼자 해결하기 어려운 문제는 전문적인 지원까지 폭넓게 찾아 연결한다.", setOf("전문자원_활용", "적극적_지원요청"))
+        )
+    )
+
     private val choiceLabels = mapOf(
         "emotion" to ("감정을 차분히 정리해요" to "감정을 적극적으로 나눠요"),
         "conflict" to ("충분히 생각한 뒤 대응해요" to "바로 해결을 시도해요"),
@@ -816,6 +935,8 @@ object CoreDnaQuestionBank {
                             "decision" -> decisionAnswerOptions[facetIndex]
                             "future" -> futureAnswerOptions[facetIndex]
                             "social" -> socialAnswerOptions[facetIndex]
+                            "care" -> careAnswerOptions[facetIndex]
+                            "stress" -> stressAnswerOptions[facetIndex]
                             else -> emptyList()
                         }
                     )
