@@ -410,7 +410,6 @@ private fun createRelationshipSelfShareCard(
 private fun shareRelationshipSelfResult(
     context: Context,
     relationship: RelationshipContext,
-    result: MbtiResult,
     insight: RelationshipContextInsightReport,
     referralCode: String
 ) {
@@ -426,7 +425,7 @@ private fun shareRelationshipSelfResult(
         append("— LOVE MATCH AI · 마음을 이해하는 관계의 시작")
     }
     val sendIntent = runCatching {
-        val imageUri = createRelationshipSelfShareCard(context, relationship, result, insight, referralCode)
+        val imageUri = createRelationshipSelfShareCard(context, relationship, insight, referralCode)
         Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_SUBJECT, if (AppLanguage.language == "ko") "나의 ${relationship.label} 관계 성향" else "My ${appText(relationship.label).lowercase()} relationship style")
