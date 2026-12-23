@@ -343,3 +343,17 @@
 4. 현재 저장소에 존재하는 4개 우정 유형 파일은 아직 10문항 구형 구조이므로, 새 화면의 LEVEL 1 시작 조건(정확히 3문항)이 충족되지 않는다. 새 명세에 맞는 콘텐츠 파일을 작성한 뒤 실제 시작 흐름을 검증해야 한다. 연인·직장·가족 파일도 아직 준비되지 않았다.
 5. 수정 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`. 커밋: `2709e17c0caf1357f26774bda16889dd984a7c22`.
 6. 이 단계에서 Kotlin 컴파일, 단위 테스트, CI/APK 빌드 완료 여부, 실제 기기 UI 동작은 아직 확인하지 않았다. 커밋 이후 GitHub Actions 실행을 확인해야 한다.
+
+
+### 2026-12-23 14:20 KST — 우정 대화 LEVEL 1 첫 4개 유형 재작성
+
+1. 우정 대화 ISTJ·ISFJ·INFJ·INTJ의 기존 10문항 파일을 새 명세에 맞춰 유형별 3문항으로 전면 재구성했다. 기존 40문항을 그대로 노출하지 않고 각 유형의 대표 성향, 강점의 과잉 발휘, 약점·오해받기 쉬운 행동을 각각 한 문항씩 남겼다.
+2. 각 문항은 우정 관계의 구체적 상황을 사용하고, 정답을 가르치는 대신 선택에서 드러날 수 있는 성향과 가치 우선순위를 해석하도록 작성했다. 선택지 3개 각각에 개별 피드백을 작성하고 전문가 해설 4항목(strength, blindSpot, betterPhrase, practiceTip)을 포함했다.
+3. 수정 파일:
+   - `app/src/main/assets/question-bank/friendship/ISTJ.json` — 커밋 `9e6d488f0d4c16dd1f27ead68987e0775cb833f7`
+   - `app/src/main/assets/question-bank/friendship/ISFJ.json` — 커밋 `73c13f2341743ad7750259dc3e4db7ad1e28d0c8`
+   - `app/src/main/assets/question-bank/friendship/INFJ.json` — 커밋 `2a81164c9e79effb59c83042b2b0e95c4dcc30e1`
+   - `app/src/main/assets/question-bank/friendship/INTJ.json` — 커밋 `38b3c07a7918ec74eaae76ae557ee70dff2c7d92`
+4. GitHub에서 네 파일을 다시 읽어 JSON 파싱, 유형별 문항 수 3개, focus 3종 각 1개, 문항별 선택지 3개, 선택지 텍스트와 피드백, 전문가 해설 4항목을 정적 검사했고 모두 통과했다.
+5. 현재 우정 대화는 4/16 유형, 12/48문항만 새 기준으로 작성됐다. 나머지 12개 유형과 연인·직장·가족 메뉴는 미작성이다.
+6. 앱 화면 코드와 질문 콘텐츠 파일은 저장했지만, Kotlin 컴파일, 앱 테스트, 실제 질문 로딩 및 기기 UI는 아직 검증하지 않았다. 최신 커밋의 GitHub Actions 결과를 별도로 확인한다.
