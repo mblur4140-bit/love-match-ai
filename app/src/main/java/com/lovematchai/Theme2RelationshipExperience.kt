@@ -40,7 +40,7 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                 Text("LEVEL 선택", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
                 val stages = listOf("기본 성향", "관계 패턴", "심층 분석")
                 stages.forEachIndexed { index, title ->
-                    val available = index == 0 || index <= completed + 1
+                    val available = index == 0 || index <= completed
                     OutlinedCard(onClick = { onSelect(index) }, enabled = available && !loading,
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp),
                         border = BorderStroke(if (index == level) 2.dp else 1.dp,
