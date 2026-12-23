@@ -46,7 +46,12 @@ class CoreDnaNbtiCumulativeReportBuilderTest {
         assertFalse(stageOneOld.any { it.id in includedIds })
         assertTrue(stageTwo.all { it.id in includedIds })
         assertTrue(stageThree.all { it.id in includedIds })
-        assertEquals(192, report.nbtiResult?.answeredCount)
+        assertEquals(192, report.nbtiResult!!.answeredCount)
+        assertEquals(3, report.nbtiStageResults.size)
+        val originalStageThreeType = LoveDnaEngine.buildReport(
+            2, stageThree.map { LoveAnswer(it.id, 4) }, stageThree
+        ).nbtiResult!!.type
+        assertEquals(originalStageThreeType, report.nbtiStageResults.single { it.stage == 3 }.type)
         // The archived stage-three session remains unchanged after the stage-one retake.
         assertEquals(archivedStageThreeAnswers, sessions.first { it.stage == 3 }.answers)
     }
