@@ -301,7 +301,7 @@ object ProfessionalAssessmentReportEngine {
                 title = item.dimension.title,
                 finding = "${item.insight} 측정 해석: ${scoreInterpretation}",
                 evidence = "상위 영역 점수 ${item.rightPercent}% · ${item.tendency}. ${facetEvidence}",
-                practicalGuidance = "관계 적용: ${item.dimension.description}과 관련된 장면에서 무엇이 필요한지 먼저 확인해 보세요. 점검할 필요: ${item.possibleNeed} 실제 대화 예시: ${item.conversationTip}"
+                practicalGuidance = "상황 적용: ${item.dimension.description}과 관련된 실제 장면을 하나 떠올리고, 당시의 목표·상대·시간 압박·감정 상태를 기록해 보세요. 나에게 필요한 조건: ${item.possibleNeed} 대화에서 시도할 표현: ${item.conversationTip} 행동 실험: 다음에 비슷한 상황이 오면 익숙한 방식과 대안 방식 중 하나를 의식적으로 선택하고, 결과가 어떻게 달라졌는지 확인해 보세요. 점검 질문: '이 선택은 내가 중요하게 여기는 필요를 충족했는가, 상대에게도 이해 가능한 방식이었는가?'"
             )
         }
         val ranked = report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
