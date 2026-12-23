@@ -717,3 +717,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `3d4c7603cd3a3cf4cbbe3eb84c5572bcf26c4785`
 - 결과 커밋 SHA: `d3393c915bf81f9c0a4a51e57a647d0456a7c1a3`
 - 검증: 파일 커밋 및 브랜치 갱신 성공. 중복 선언 수와 새 CI validation/APK build 결과는 후속 확인한다.
+
+ 
+### 2026-12-23 22:54:59 KST — CORE DNA 전문 리포트를 전문 전용 화면으로 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과 및 전문 리포트)
+- 대형 기능 모듈: CORE DNA 결과 화면의 전문 리포트 표시 및 잠금 UI
+- 작은 세부 모듈: `Theme2CoreResults`의 `professionalContent` 진입, `ProfessionalReportOverviewCard`의 일반 리포트 섹션 표시 조건
+- 사용자 요청/이유: 전문 리포트 버튼을 눌렀을 때 일반 리포트가 위에 반복 표시되지 않고 전문 리포트만 별도 화면에 표시되도록 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 변경 내용: `ProfessionalReportOverviewCard`에 기본값이 true인 `showGeneralOverview` 옵션을 추가했다. CORE DNA 호출에서만 false로 전달해 일반 리포트 제목·요약·강점·보완점 블록을 숨기고 전문 리포트 헤드라인, 해제 안내, 잠금/해제된 심층 분석은 유지한다. 다른 관계별 전문 리포트 호출은 기존 표시 동작을 유지한다. 기존 CORE DNA 결과 화면의 전문 리포트 버튼과 별도 페이지 전환 구조는 유지한다.
+- 기준 커밋 SHA: `26d04376ddbc6a7054aa6eafbe00c05f7b9da5f3`
+- 소스 변경 커밋 SHA: `67f6f658839a6db5971284c082522e22e5fb5b86`, `370e30a1fe8e80fef778075dfeecbd0b1ca722b3`
+- 결과 커밋 SHA: 로그 반영 후 기록
+- 검증: GitHub 저장소에 두 소스 파일 수정 성공. Kotlin 컴파일, 단위 테스트, Android APK 빌드 및 실제 기기 화면 확인은 아직 수행하지 않았다.
