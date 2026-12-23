@@ -136,7 +136,7 @@ internal fun loveTrainingStoryQuestPool(scenarioTitle:String,baseIds:List<String
     return loveTrainingQuestSequence(baseIds).mapIndexed { index,quest ->
         quest.copy(
             title=if(index==0) scenario.title+" · "+quest.title else quest.title,
-            scene=if(index==0) scenario.description+"\\n\\n"+quest.scene else quest.scene
+            scene=scenario.description+"\\n\\n"+quest.scene
         )
     }
 }
@@ -756,7 +756,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         else -> "첫 만남"
     }
     val mode=modes.first { it.id==selectedMode }
-    val questPool=remember(selectedMode,selectedType,selectedChatScenario) {
+    val questPool=remember(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) {
         if(selectedMode=="talk") loveTrainingNbtiQuestionPool(selectedType,mode.questIds)
         else if(selectedMode=="chat") {
             val scenarioIndex=loveTalkScenarios.indexOfFirst { it.title==selectedChatScenario }.coerceAtLeast(0)+1
