@@ -208,7 +208,7 @@ class ProfessionalRelationshipReportEngineTest {
                 responseStory!!.finding.contains(response.prompt) &&
                     responseStory.finding.contains(response.selectedChoice)
             })
-            assertFalse(responseStory!!.finding.contains('
+            assertFalse(responseStory!!.finding.contains("$" + "{"))
             assertTrue(professional.confidence.contains("응답"))
             assertTrue(professional.limitations.contains("자기보고"))
         }
