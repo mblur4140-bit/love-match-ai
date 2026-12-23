@@ -443,3 +443,11 @@
 5. 화면 배경 일러스트의 30% 투명도 및 일반 콘텐츠 패널의 질감 투명도 30%는 메뉴 버튼이 아니므로 유지했다.
 6. 수정 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`. 소스 커밋: `396c25253c6b244c09bb4c89f0d7f6831df2c2d9`.
 7. 빌드·테스트 및 실제 기기 UI 확인은 후속 검증이 필요하다.
+
+
+### 2026-12-23 KST — 나를 알기 6개 서브메뉴 레벨 선택 후 시작 버튼 글자색
+
+1. 사용자가 지정한 범위는 나를 알기의 6개 서브메뉴에 진입한 뒤 레벨을 선택하고 표시되는 검사 시작 버튼의 글자색이다.
+2. 공통 Theme2QuestionPracticeScreen의 LEVEL 1 시작 버튼 호출에만 textColor = titleGold를 지정해 노란색 계열로 변경했다. 공통 버튼 배경 이미지, 버튼 형태, 다른 화면의 버튼 및 본문 색상은 변경하지 않았다.
+3. 수정 파일: app/src/main/java/com/lovematchai/Theme2Screens.kt.
+4. 소스 변경은 공식 브랜치 theme2-current에 저장했다. CI 빌드, APK 생성 및 실제 기기 화면 확인은 별도 검증 대상이다.
