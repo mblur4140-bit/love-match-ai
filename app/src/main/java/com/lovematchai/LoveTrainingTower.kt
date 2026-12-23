@@ -101,6 +101,16 @@ internal fun loveTrainingQuestSequence(ids:List<String>):List<RelationshipQuest>
 
 internal fun loveTrainingChatOptions(quest:RelationshipQuest):List<String> =
     quest.options.filterNot { it.contains("잘 모르겠어요") }.take(3)
+
+internal fun loveTrainingChatIncomingMessage(quest:RelationshipQuest):String = when(quest.id) {
+    "rom_chat_01" -> "매칭되어 반가워요! 프로필에서 공통 관심사를 봤어요 😊"
+    "rom_chat_02" -> "오늘은 일이 많아서 이제야 메시지를 확인했어요. 기다렸죠?"
+    "rom_chat_03" -> "ㅎㅎ 그러게요! 요즘은 퇴근하고 쉬는 게 제일 좋더라고요."
+    "rom_chat_04" -> "요즘 대화 즐거워요. 이번 주말에 시간 괜찮아요?"
+    "rom_chat_05" -> "응, 그렇구나."
+    "rom_chat_06" -> "오늘 이야기 즐거웠어요. 이제 슬슬 쉬어야겠네요 😊"
+    else -> quest.scene
+}
 private val loveTrainingNbtiFocus = mapOf(
 "ENFP" to "새로운 가능성과 감정의 활기를 나누되 상대의 선택지를 열어 둡니다.",
 "ENFJ" to "상대의 감정과 관계의 조화를 살피고 필요한 지원을 확인합니다.",
@@ -698,7 +708,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val quest=questPool.getOrNull(questionIndex)
     LaunchedEffect(selectedMode,selectedType,quest?.id) {
         if(selectedMode=="chat" && quest!=null && !loveTalkMessages.contains("#"+quest.id)) {
-            loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+quest.scene)
+            loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+loveTrainingChatIncomingMessage(quest))
         }
     }
     LaunchedEffect(selectedMode,loveTalkMessages.size) {
@@ -1557,7 +1567,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 }
                             }
                             Text("이 장면에서 어떤 선택을 할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                        } else {
+                        } else if(selectedMode!="chat") {
                             Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
                             if(selectedMode=="talk") {
                                 Text(
@@ -1566,8 +1576,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 )
                             }
                         }
-                        Text(when(selectedMode) {
-                            "chat" -> "MESSAGE CHOICE  ·  다음 대화 전략"
+                        if(selectedMode!="chat") Text(when(selectedMode) {
                             "story" -> "YOUR CHOICE  ·  이야기의 다음 장면"
                             else -> "DIALOGUE CHOICE  ·  마음을 전하는 방법"
                         },color=questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Black)
