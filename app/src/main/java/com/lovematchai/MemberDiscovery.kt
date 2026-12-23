@@ -113,55 +113,65 @@ private object DiscoveryFriendApi {
 }
 
 private object MemberDiscoveryApi {
-    suspend fun load(connection: SupabaseConnection, minimumCoreLevel: Int, minimumMatchScore: Int): List<DiscoverableMember> =
-        withContext(Dispatchers.IO) {
-            val http = (URL(connection.baseUrl.trimEnd('/') +
-                "/rest/v1/rpc/get_discoverable_profiles").openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15000
-                readTimeout = 15000
-                doOutput = true
-                setRequestProperty("apikey", connection.anonKey)
-                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
-                setRequestProperty("Content-Type", "application/json")
-            }
-            try {
-                http.outputStream.use {
-                    it.write(JSONObject().put("result_limit", 30).put("minimum_core_level", minimumCoreLevel.coerceIn(1, 18)).put("minimum_match_score", minimumMatchScore.coerceIn(60, 100)).toString().toByteArray(Charsets.UTF_8))
+    suspend fun load(connection: SupabaseConnection, minimumCoreLevel: Int, minimumMatchScore: Int): List<DiscoverableMember> {
+        val result = connection.authorizedRequest { bearerToken ->
+            withContext(Dispatchers.IO) {
+                val http = (URL(connection.baseUrl.trimEnd('/') +
+                    "/rest/v1/rpc/get_discoverable_profiles").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                    doOutput = true
+                    setRequestProperty("apikey", connection.anonKey)
+                    setRequestProperty("Authorization", "Bearer $bearerToken")
+                    setRequestProperty("Content-Type", "application/json")
                 }
-                val status = http.responseCode
-                val response = (if (status in 200..299) http.inputStream else http.errorStream)
-                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (status !in 200..299) {
-                    val hint = if (status == 404 || status == 400)
-                        " 회원 탐색 SQL 마이그레이션이 적용되었는지 확인해 주세요." else ""
-                    throw IllegalStateException("회원 목록을 불러오지 못했습니다 ($status).$hint")
+                try {
+                    http.outputStream.use {
+                        it.write(JSONObject().put("result_limit", 30)
+                            .put("minimum_core_level", minimumCoreLevel.coerceIn(1, 18))
+                            .put("minimum_match_score", minimumMatchScore.coerceIn(60, 100))
+                            .toString().toByteArray(Charsets.UTF_8))
+                    }
+                    val status = http.responseCode
+                    val response = (if (status in 200..299) http.inputStream else http.errorStream)
+                        ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    SupabaseHttpResponse(status, response)
+                } finally {
+                    http.disconnect()
                 }
-                val rows = JSONArray(response)
-                (0 until rows.length()).mapNotNull { index ->
-                    val row = rows.optJSONObject(index) ?: return@mapNotNull null
-                    val interests = row.optJSONArray("interests") ?: JSONArray()
-                    val score = if (row.isNull("similarity_percent")) null
-                        else row.optInt("similarity_percent").coerceIn(0, 100)
-                    DiscoverableMember(
-                        id = row.optString("member_id"),
-                        nickname = row.optString("nickname").ifBlank { "이름 없는 회원" },
-                        introduction = row.optString("introduction"),
-                        interests = (0 until interests.length()).map { interests.optString(it) }
-                            .filter { it.isNotBlank() }.take(8),
-                        avatarGender = if (row.optString("avatar_gender") == "male") "male" else "female",
-                        avatarStyle = row.optInt("avatar_style", 0).coerceIn(0, 7),
-                        photoPath = row.optString("avatar_url").takeIf { it.isNotBlank() },
-                        allowMessages = row.optBoolean("allow_messages", true),
-                        similarity = score,
-                        assessmentLevel = row.optInt("love_assessment_level", 0).coerceIn(0, 3),
-                        selfKnowledgeLevel = row.optInt("core_assessment_level", 0).coerceIn(0, 18)
-                    )
-                }
-            } finally {
-                http.disconnect()
             }
         }
+        if (result.statusCode !in 200..299) {
+            val hint = if (result.statusCode == 404 || result.statusCode == 400)
+                " 회원 탐색 SQL 마이그레이션이 적용되었는지 확인해 주세요." else ""
+            throw IllegalStateException(
+                if (result.statusCode == 401) "로그인 인증이 만료되었습니다. 다시 로그인해 주세요."
+                else "회원 목록을 불러오지 못했습니다 (${result.statusCode}).$hint"
+            )
+        }
+        val rows = JSONArray(result.body)
+        return (0 until rows.length()).mapNotNull { index ->
+            val row = rows.optJSONObject(index) ?: return@mapNotNull null
+            val interests = row.optJSONArray("interests") ?: JSONArray()
+            val score = if (row.isNull("similarity_percent")) null
+                else row.optInt("similarity_percent").coerceIn(0, 100)
+            DiscoverableMember(
+                id = row.optString("member_id"),
+                nickname = row.optString("nickname").ifBlank { "이름 없는 회원" },
+                introduction = row.optString("introduction"),
+                interests = (0 until interests.length()).map { interests.optString(it) }
+                    .filter { it.isNotBlank() }.take(8),
+                avatarGender = if (row.optString("avatar_gender") == "male") "male" else "female",
+                avatarStyle = row.optInt("avatar_style", 0).coerceIn(0, 7),
+                photoPath = row.optString("avatar_url").takeIf { it.isNotBlank() },
+                allowMessages = row.optBoolean("allow_messages", true),
+                similarity = score,
+                assessmentLevel = row.optInt("love_assessment_level", 0).coerceIn(0, 3),
+                selfKnowledgeLevel = row.optInt("core_assessment_level", 0).coerceIn(0, 18)
+            )
+        }
+    }
 }
 
 @Composable
