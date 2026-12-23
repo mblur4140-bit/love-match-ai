@@ -66,3 +66,14 @@
 5. 빌드 번호 / 소스 커밋 / Actions 실행 ID
 6. APK 아티팩트 및 다운로드 확인
 7. 미해결 사항 및 다음 작업
+
+
+### 2026-12-23 KST — 여러 AI 공통 작업 진입 규칙 적용
+
+1. `AI_WORK_RULES.md`를 공통 기준 문서로 추가했다.
+2. `AGENTS.md`를 공통 규칙 문서를 먼저 읽도록 수정했다.
+3. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`를 추가해 각 AI 도구의 진입점에서 공통 규칙을 참조하도록 연결했다.
+4. GitHub `theme2-current` 브랜치에서 다섯 파일을 다시 읽어 저장 및 내용을 확인했다.
+5. 적용 커밋: `7212ebf`, `1644e8c`, `9e1d1dd`, `2460c66`, `f1dd4be`. 확인된 브랜치 HEAD: `f1dd4be93d6ffe3d21d1bf11ba9ecd8f80ff4b32`.
+6. **중요 미해결 사항:** 루트 `PROJECT_RULES.md`는 `theme2-isolation`, `docs/PROJECT_RULES.md`는 `theme2-current`를 정식 브랜치로 지정한다. 공통 규칙에 이 충돌을 명시하고, 사용자 확인 전 앱 소스 수정 및 APK 빌드를 중단하도록 했다.
+7. 이번 작업은 저장소 지침 문서만 변경했다. Android 소스 변경, APK 빌드, 실제 기기 테스트는 수행하지 않았다.
