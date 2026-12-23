@@ -363,66 +363,54 @@ object ProfessionalAssessmentReportEngine {
     fun createContext(report: RelationshipContextInsightReport, nuance: MbtiNuanceReport): ProfessionalRelationshipReport {
         val context = RelationshipContext.values().firstOrNull { it.label == report.contextTitle }
             ?: error("지원하지 않는 관계 유형입니다.")
-        val nuanceByAxis = nuance.axes.associateBy { it.axisLabel }
-        val axisSections = report.axisInsights.map { insight ->
-            val measured = nuanceByAxis[insight.axisLabel]
+        val behaviorSections = report.axisInsights.mapIndexed { index, insight ->
+            val measured = nuance.axes.getOrNull(index)
             val evidence = if (measured == null) {
-                "세부 응답 일관성 자료가 연결되지 않아 패턴 라벨만 근거로 사용합니다."
+                "세부 응답 근거가 충분하지 않아 현재 해석은 잠정적입니다."
             } else {
-                "응답 ${measured.answeredCount}개 · 방향 일관성 ${measured.directionalConsistencyPercent}% · 응답 표준편차 ${"%.2f".format(java.util.Locale.ROOT, measured.standardDeviation)} · ${measured.pattern}"
-            }
-            val patternMeaning = when (measured?.pattern ?: insight.pattern) {
-                "비교적 일관된 경향" -> "반복 응답에서 한 방향의 선택이 비교적 꾸준했습니다. 익숙한 선호일 가능성이 있지만 모든 상황에서 고정적으로 나타난다고 볼 수는 없습니다."
-                "뚜렷한 기울기" -> "한 방향을 더 자주 선택했지만, 선호의 강도와 실제 행동 능력은 구분해야 합니다."
-                "완만한 기울기" -> "한 방향으로 약간 기울었으나 반대 방식도 충분히 활용할 여지가 있습니다."
-                "상황에 따라 달라짐" -> "서로 다른 방향의 선택이 함께 나타났습니다. 관계 상대, 역할, 피로도, 목표에 따라 선택 조건이 달라지는지 확인해야 합니다."
-                "균형에 가까움" -> "두 방향 중 하나가 뚜렷하게 앞서지 않았습니다. 우유부단함으로 해석하기보다 상황에 맞춘 조절 가능성을 살펴볼 수 있습니다."
-                else -> "직접 응답이 충분하지 않아 현재 해석은 잠정적입니다. 이 축의 성향을 단정하지 않습니다."
+                "직접 응답 ${measured.answeredCount}개 · 응답 일관성 ${measured.pattern}. 응답은 해당 관계 상황에서의 자기보고이며 고정된 성격을 뜻하지 않습니다."
             }
             ProfessionalReportSection(
                 title = insight.axisLabel,
-                finding = listOf(measured?.explanation, insight.tendency, patternMeaning, insight.helpfulSide)
-                    .filterNotNull().filter { it.isNotBlank() }.distinct().joinToString(" "),
-                evidence = evidence + if (measured != null) " 선호 방향 점수 ${measured.rightPercent}% · 응답 분산 ${"%.2f".format(java.util.Locale.ROOT, measured.standardDeviation)}. 점수는 선택 경향을 요약하며 능력이나 인격의 척도가 아닙니다." else "",
-                practicalGuidance = "관계에서 활용할 자원: ${insight.helpfulSide} 점검할 위험: ${insight.watchPoint} 실천: ${insight.conversationPrompt} 확인 질문: '${insight.axisLabel}에서 내가 편안함을 느끼는 조건과 부담을 느끼는 조건은 각각 무엇인가?'"
+                finding = listOf(insight.tendency, insight.helpfulSide).filter { it.isNotBlank() }.distinct().joinToString(" "),
+                evidence = evidence,
+                practicalGuidance = "관계에서 활용할 자원: ${insight.helpfulSide} 살펴볼 점: ${insight.watchPoint} 대화 실천: ${insight.conversationPrompt} 확인 질문: '${insight.axisLabel}에서 내가 편안함을 느끼는 조건과 부담을 느끼는 조건은 각각 무엇인가?'"
             )
         }
         val learningSections = nuance.knowledgeCards.take(4).map { knowledge ->
             ProfessionalReportSection(
                 title = "${knowledge.domain} · ${knowledge.title}",
                 finding = knowledge.explanation,
-                evidence = "검사에서 관찰된 패턴을 이해하기 위한 교육 자료입니다. 개인의 심리 상태를 진단하는 근거는 아닙니다. 관련성: ${knowledge.relevance}. 참고 이론: ${knowledge.sourceNotes.joinToString("; ")}",
+                evidence = "관계 행동을 이해하기 위한 참고 자료이며 개인의 심리 상태를 진단하는 근거는 아닙니다. 관련성: ${knowledge.relevance}. 참고 이론: ${knowledge.sourceNotes.joinToString("; ")}",
                 practicalGuidance = knowledge.practice
             )
         }
         val lowCoverage = nuance.axes.count { it.pattern == "응답 더 필요" }
-        val consistentAxes = nuance.axes.filter { it.pattern == "비교적 일관된 경향" || it.pattern == "뚜렷한 기울기" }
-        val flexibleAxes = nuance.axes.filter { it.pattern == "상황에 따라 달라짐" || it.pattern == "균형에 가까움" || it.pattern == "완만한 기울기" }
-        val lowEvidenceAxes = nuance.axes.filter { it.pattern == "응답 더 필요" }
-        val consistencySection = ProfessionalReportSection(
-            title = "전체 프로필 · 응답 일관성과 상황별 변화",
-            finding = nuance.overallExplanation + " 네 축을 함께 보면 일관된 선호가 관찰된 영역은 ${consistentAxes.size}개, 균형·상황 변화 가능성이 관찰된 영역은 ${flexibleAxes.size}개, 추가 응답이 필요한 영역은 ${lowEvidenceAxes.size}개입니다. 이 조합은 단일 유형 코드보다 관계에서 어떤 방식이 언제 편안한지 이해하는 데 활용해야 합니다.",
-            evidence = nuance.axes.joinToString(" · ") { axis ->
-                "${axis.axisLabel}: ${axis.answeredCount}개 응답, 선호 점수 ${axis.rightPercent}%, 방향 일관성 ${axis.directionalConsistencyPercent}%, 표준편차 ${"%.2f".format(java.util.Locale.ROOT, axis.standardDeviation)}, ${axis.pattern}"
-            },
-            practicalGuidance = nuance.reflectionPrompt + " 일주일 동안 이 네 축과 관련된 실제 장면을 기록하고, 응답과 일치한 행동·달랐던 행동을 각각 하나씩 찾아보세요. 달랐던 이유를 상대·역할·목표·컨디션으로 나누어 점검하면 해석을 구체화할 수 있습니다."
+        val consistentAreas = nuance.axes.count { it.pattern == "비교적 일관된 경향" || it.pattern == "뚜렷한 기울기" }
+        val flexibleAreas = nuance.axes.count { it.pattern == "상황에 따라 달라짐" || it.pattern == "균형에 가까움" || it.pattern == "완만한 기울기" }
+        val summarySection = ProfessionalReportSection(
+            title = "전체 프로필 · 관계 행동의 일관성과 상황별 변화",
+            finding = "${report.overview} 반복 응답에서 비교적 일관된 반응이 관찰된 영역은 ${consistentAreas}개, 상황에 따라 달라지거나 균형을 보인 영역은 ${flexibleAreas}개, 추가 응답이 필요한 영역은 ${lowCoverage}개입니다.",
+            evidence = nuance.axes.mapIndexed { index, axis ->
+                "${report.axisInsights.getOrNull(index)?.axisLabel ?: "관계 행동"}: 직접 응답 ${axis.answeredCount}개 · ${axis.pattern}"
+            }.joinToString(" · "),
+            practicalGuidance = "일주일 동안 관계에서 실제로 있었던 장면을 기록하고, 편안했던 행동과 부담스러웠던 행동을 각각 찾아보세요. 달랐던 이유를 상대·역할·목표·컨디션으로 나누어 점검하면 해석을 구체화할 수 있습니다."
         )
         val confidence = when {
-            lowCoverage == 0 && nuance.axes.all { it.answeredCount >= 8 } -> "네 축 모두 분석 가능한 응답 확보 · 축별 실제 응답 수와 일관성 반영"
-            lowCoverage == 0 -> "기본 응답 확보 · 상황별 차이와 혼합 패턴을 함께 고려"
-            else -> "${lowCoverage}개 축의 응답 근거가 부족함 · 해당 축은 임시 해석"
+            lowCoverage == 0 -> "네 가지 행동 영역에 기본 응답 근거가 확보됨 · 관계 상황별 반응을 중심으로 해석"
+            else -> "${lowCoverage}개 행동 영역의 응답 근거가 부족함 · 해당 영역은 잠정 해석"
         }
         return ProfessionalRelationshipReport(
             context = context,
-            headline = "${context.label} 관계 NBTI 심층 분석",
-            overview = "${report.overview} 네 가지 선호 축을 유형 코드 하나로 단정하지 않고, 응답 방향·일관성·상황에 따른 변화와 관계 맥락을 함께 해석합니다.",
+            headline = "${context.label} 관계 행동 심층 리포트",
+            overview = "${report.overview} 유형 코드나 성격 유형을 산출하지 않고, 관계에서 나타난 소통·판단·조율 행동과 실제 적용 방법을 정리합니다.",
             confidence = confidence,
-            sections = (listOf(consistencySection) + axisSections + learningSections).take(9),
+            sections = (listOf(summarySection) + behaviorSections + learningSections).take(9),
             sharedStrengths = report.sharedStrengths.take(4),
             adjustmentPoints = report.carePoints.take(4),
             conversationPlan = report.conversationExamples.take(4),
             weeklyPractice = report.weeklyPractice.take(5),
-            limitations = "이 분석은 해당 관계 유형을 떠올리며 답한 자기보고 응답에 기반합니다. NBTI 코드는 공식 MBTI 검사나 임상 평가가 아니며, 직장·가족·연인·친구 관계에서의 행동을 확정하지 않습니다. 낮은 응답 수, 혼합 응답, 역할과 상황의 차이는 해석의 불확실성을 높일 수 있습니다. 상대의 의도나 관계의 안전성을 점수만으로 판단하지 마세요.",
+            limitations = "이 분석은 해당 관계 유형을 떠올리며 답한 자기보고 응답에 기반합니다. 성격 유형이나 NBTI 코드를 산출하거나 판정하지 않으며, 실제 행동을 직접 관찰한 결과도 아닙니다. 낮은 응답 수와 역할·상황의 차이는 해석의 불확실성을 높일 수 있습니다. 상대의 의도나 관계의 안전성을 점수만으로 판단하지 마세요.",
             unlockScope = context.name.lowercase()
         )
     }
