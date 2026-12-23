@@ -46,6 +46,140 @@ object RelationshipNbtiQuestionBank {
         )
     )
 
+    private val contextualAnswerTexts = mapOf(
+        RelationshipContext.ROMANTIC to mapOf(
+            "EI" to listOf(
+                "연인과의 상황을 먼저 혼자 되짚고 내 생각이 정리된 뒤 필요한 말만 전한다.",
+                "혼자 마음을 가라앉힌 다음 연인과 일대일로 차분히 나눈다.",
+                "혼자 생각할 시간과 연인과 바로 나누는 대화가 모두 필요하다.",
+                "연인과 이야기를 주고받으며 내 감정과 생각을 구체화한다.",
+                "떠오른 감정과 생각을 연인에게 적극적으로 표현하며 함께 방향을 찾는다."
+            ),
+            "SN" to listOf(
+                "연인과 있었던 구체적인 말과 행동, 실제 약속이 지켜졌는지부터 살핀다.",
+                "최근의 사례와 확인된 사실을 모아 현재 상황을 판단한다.",
+                "실제 행동과 관계 전체의 흐름을 함께 비교해 이해한다.",
+                "반복되는 행동의 패턴과 관계가 앞으로 달라질 가능성을 함께 본다.",
+                "당장의 사건을 넘어 관계에 담긴 의미와 장기적인 가능성을 중심으로 해석한다."
+            ),
+            "TF" to listOf(
+                "서로에게 같은 기준을 적용할 수 있는지와 사실관계를 먼저 확인한다.",
+                "상대의 감정을 고려하되 문제의 원인과 기준을 분명히 정리한다.",
+                "문제 해결의 타당성과 두 사람의 정서적 영향을 함께 비교한다.",
+                "서로의 입장을 조율하고 관계를 해치지 않을 합의점을 찾는다.",
+                "연인이 느낄 감정과 관계의 안정감을 우선 고려해 판단한다."
+            ),
+            "JP" to listOf(
+                "데이트와 공동 약속의 시간·장소·역할을 미리 확정해 둔다.",
+                "중요한 약속은 정하되 세부 일정은 상황에 맞게 조정한다.",
+                "미리 준비하는 부분과 즉석에서 정하는 부분을 균형 있게 둔다.",
+                "큰 방향만 합의하고 함께 지내며 세부 계획을 바꿔 간다.",
+                "정해 둔 일정에 얽매이기보다 그날의 기분과 상황에 맞춰 움직인다."
+            )
+        ),
+        RelationshipContext.FRIENDSHIP to mapOf(
+            "EI" to listOf(
+                "친구와 있었던 일을 혼자 정리한 뒤 필요한 경우에만 공유한다.",
+                "생각을 정돈한 다음 가까운 친구 한두 명과 깊이 이야기한다.",
+                "혼자 돌아보는 시간과 친구들과 나누는 시간이 모두 필요하다.",
+                "친구와 대화하며 관점을 넓히고 생각을 정리한다.",
+                "모임이나 대화에서 먼저 이야기를 꺼내 여러 친구와 활발히 의견을 나눈다."
+            ),
+            "SN" to listOf(
+                "친구가 실제로 한 말과 행동, 약속의 구체적인 경위를 먼저 확인한다.",
+                "최근 사례와 직접 경험한 사실을 중심으로 친구의 상황을 이해한다.",
+                "구체적인 사건과 우정의 전체적인 흐름을 함께 살핀다.",
+                "친구의 반복되는 행동에서 패턴과 앞으로의 변화를 생각한다.",
+                "개별 사건보다 친구의 생각에 담긴 의미와 앞으로의 가능성을 먼저 탐색한다."
+            ),
+            "TF" to listOf(
+                "친구 사이에도 일관되게 적용할 수 있는 기준과 사실을 먼저 따진다.",
+                "상대의 사정을 듣되 문제의 핵심과 책임 소재를 분명히 한다.",
+                "공정한 해결과 친구 각자의 감정적 영향을 함께 고려한다.",
+                "친구들이 받아들일 수 있는 절충안과 관계 회복을 함께 모색한다.",
+                "친구가 느낄 서운함과 소속감, 관계의 온전함을 우선 살핀다."
+            ),
+            "JP" to listOf(
+                "친구들과의 약속·모임·공동 준비를 날짜와 역할까지 미리 정한다.",
+                "만남의 핵심 일정은 확정하고 세부 내용은 여지를 둔다.",
+                "계획된 일정과 즉흥적인 제안을 상황에 따라 조합한다.",
+                "대략적인 만남의 방향만 정하고 친구들과 상의하며 바꿔 간다.",
+                "정해진 일정에 얽매이지 않고 친구들의 컨디션과 현장 분위기에 맞춘다."
+            )
+        ),
+        RelationshipContext.WORKPLACE to mapOf(
+            "EI" to listOf(
+                "업무 쟁점을 혼자 검토하고 정리한 뒤 문서나 필요한 발언으로 공유한다.",
+                "먼저 개인적으로 정리한 후 신뢰하는 동료와 소규모로 논의한다.",
+                "혼자 집중하는 시간과 팀원들과 논의하는 시간을 함께 확보한다.",
+                "동료와 의견을 주고받으며 문제 정의와 해결 방향을 구체화한다.",
+                "회의와 협업에서 먼저 의견을 제시하고 여러 담당자와 적극적으로 조율한다."
+            ),
+            "SN" to listOf(
+                "업무 지표·요구사항·실제 사례처럼 확인 가능한 근거부터 점검한다.",
+                "기존 산출물과 구체적인 실행 사례를 기준으로 판단한다.",
+                "실제 데이터와 업무 전체의 목적·흐름을 함께 고려한다.",
+                "자료 사이의 패턴과 프로세스 개선 가능성을 찾아본다.",
+                "현재 지표를 넘어 사업·팀의 장기 방향과 새로운 가능성을 중심으로 본다."
+            ),
+            "TF" to listOf(
+                "규정·성과 기준·논리적 일관성에 따라 판단하고 같은 기준을 적용한다.",
+                "구성원의 사정은 듣되 사실과 업무 기준을 우선 확인한다.",
+                "성과의 타당성과 팀원·고객에게 미칠 영향을 함께 비교한다.",
+                "업무 목표와 구성원의 수용 가능성을 함께 고려해 합의를 만든다.",
+                "구성원의 부담·신뢰·협업 관계에 미칠 영향을 가장 먼저 살핀다."
+            ),
+            "JP" to listOf(
+                "업무 일정·담당·마감·완료 기준을 사전에 구체적으로 확정한다.",
+                "핵심 마감과 책임은 정하고 세부 절차에는 조정 여지를 둔다.",
+                "계획에 따른 진행과 상황 대응을 균형 있게 운영한다.",
+                "목표와 우선순위만 정한 뒤 진행 상황에 따라 방법을 개선한다.",
+                "고정된 순서보다 변화하는 업무 상황과 새로운 요청에 맞춰 유연하게 움직인다."
+            )
+        ),
+        RelationshipContext.FAMILY to mapOf(
+            "EI" to listOf(
+                "가족과의 일을 혼자 생각해 정리한 뒤 필요한 부분만 이야기한다.",
+                "마음을 가라앉힌 뒤 가족 중 믿을 만한 한 사람과 차분히 나눈다.",
+                "혼자 정리하는 시간과 가족과 함께 이야기하는 시간이 모두 필요하다.",
+                "가족과 대화하며 서로의 생각을 확인하고 내 입장도 다듬는다.",
+                "가족 모임이나 대화에서 먼저 말을 꺼내 여러 구성원과 적극적으로 소통한다."
+            ),
+            "SN" to listOf(
+                "가족이 실제로 한 말과 행동, 생활에서 확인된 사실을 먼저 살핀다.",
+                "구체적인 사례와 현재의 생활 여건을 확인해 상황을 이해한다.",
+                "실제 사건과 가족 관계의 오랜 흐름을 함께 고려한다.",
+                "반복되는 가족 상호작용의 패턴과 앞으로의 변화 가능성을 살핀다.",
+                "당장의 사건을 넘어 가족 구성원의 가치와 장기적인 삶의 방향을 중심으로 이해한다."
+            ),
+            "TF" to listOf(
+                "가족 구성원 모두에게 적용할 수 있는 기준과 사실관계를 우선한다.",
+                "가족의 감정은 듣되 문제의 원인과 책임을 먼저 분명히 한다.",
+                "공정한 해결과 가족 각자의 형편·감정에 미칠 영향을 함께 따진다.",
+                "서로의 입장을 조율해 가족이 받아들일 수 있는 합의점을 찾는다.",
+                "가족 구성원의 마음과 안전감, 관계의 유대감을 우선 고려한다."
+            ),
+            "JP" to listOf(
+                "가족 일정과 집안일의 담당·순서를 미리 정해 두는 편이다.",
+                "중요한 일정과 책임은 정하고 세부 방식은 가족 상황에 맞춘다.",
+                "가족의 계획과 갑작스러운 필요에 대응하는 방식을 균형 있게 사용한다.",
+                "큰 방향과 역할만 합의하고 생활하면서 필요한 부분을 조정한다.",
+                "정해진 순서보다 가족 구성원의 현재 상황과 필요에 맞춰 유연하게 움직인다."
+            )
+        )
+    )
+
+    private fun answerOptionsFor(
+        context: RelationshipContext,
+        axis: String
+    ): List<QuestionAnswerOption> {
+        val texts = contextualAnswerTexts.getValue(context).getValue(axis)
+        val generic = axisAnswerOptions.getValue(axis)
+        return generic.mapIndexed { index, option ->
+            option.copy(text = texts[index])
+        }
+    }
+
     private val extraPrompts = mapOf(
         RelationshipContext.ROMANTIC to mapOf(
             "EI" to listOf(
@@ -392,7 +526,7 @@ object RelationshipNbtiQuestionBank {
     val allQuestions: Map<RelationshipContext, List<MbtiQuestion>> by lazy {
         RelationshipContext.values().associateWith { context ->
             val base = if (context == RelationshipContext.ROMANTIC) RomanticMbtiEngine.questions.map { question ->
-                question.copy(answerOptions = axisAnswerOptions.getValue(question.axis))
+                question.copy(answerOptions = answerOptionsFor(context, question.axis))
             } else emptyList()
             val extras = extraPrompts.getValue(context).flatMap { (axis, prompts) ->
                 val labels = axisLabels.getValue(axis)
@@ -403,7 +537,7 @@ object RelationshipNbtiQuestionBank {
                         prompt = prompt,
                         leftLabel = labels.first,
                         rightLabel = labels.second,
-                        answerOptions = axisAnswerOptions.getValue(axis)
+                        answerOptions = answerOptionsFor(context, axis)
                     )
                 }
             }
