@@ -729,8 +729,8 @@ internal fun LoveTrainingTowerExperienceScreen(
         if(selectedMode=="talk") emptyList() else loveTrainingMissingQuestIds(mode.questIds)
     }
     val quest=questPool.getOrNull(questionIndex)
-    LaunchedEffect(selectedMode,selectedType,quest?.id) {
-        if(selectedMode=="chat" && quest!=null && !loveTalkMessages.contains("#"+quest.id)) {
+    LaunchedEffect(selectedMode,selectedType,quest?.id,chatStarted,selectedChatScenario) {
+        if(selectedMode=="chat" && chatStarted && quest!=null && !loveTalkMessages.contains("#"+quest.id)) {
             loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+loveTrainingChatIncomingMessage(quest,selectedChatScenario))
         }
     }
