@@ -605,3 +605,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `6508582e0fcb64e463ea175aa025788c4431fa18`
 - 결과 커밋 SHA: `9a1fafc8729866777ced9abb7c781a66140350e2`
 - 검증: 실패한 이전 CI의 컴파일 오류 두 곳을 로그로 특정하고 수정했다. 수정 커밋에 대한 새 Kotlin 단위 테스트·컴파일·APK 빌드는 재실행 중이다.
+
+
+### 2026-12-23 21:36:24 KST — CORE DNA 전문 리포트 테스트 문법 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (CORE DNA 리포트 로직이 아닌 테스트 소스 검증 수정)
+- 대형 기능 모듈: CORE DNA 전문 리포트 검증
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest.coreProfessionalReport...`의 JUnit assertion import 및 문자열 리터럴
+- 사용자 요청/이유: 이전 CI run `51332808872`에서 확인된 Kotlin 테스트 컴파일 오류를 수정해 점수/리포트 개선 작업의 검증 기반을 복구한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`
+- 변경 내용: 누락된 `org.junit.Assert.assertNotNull` import를 추가하고, 리포트 문자열에 포함된 Kotlin 템플릿 시작 문자 `${"${"}`를 검사하는 문자열을 올바르게 이스케이프했다. 프로덕션 코드와 사용자 데이터 처리 방식은 변경하지 않았다.
+- 기준 커밋 SHA: `df14b0594a91cd222c275e4462809fe3ab528c3b`
+- 소스 수정 결과 커밋 SHA: `f685670cc4b1069de4ee215f5ab6c0baa7643b4c`
+- 검증: GitHub Actions run `51332808872`의 테스트 컴파일 로그에서 두 오류와 후속 파싱 오류를 확인했다. 수정 파일을 커밋 후 재조회했다. 수정 커밋에 대한 새 테스트·APK 빌드는 이 로그 커밋 이후 실행 결과를 확인한다.
