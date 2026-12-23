@@ -27,6 +27,15 @@ Every new Markdown document MUST begin with this header. For formats without saf
 - 결과 커밋: `bcec3d51376596a7b8ac91aa23fb359ae9ee9f99` (이 정책 적용 커밋).
 - 검증: 공식 브랜치 HEAD가 위 결과 커밋으로 이동한 것을 확인. 최신 트리에서 Markdown 문서 23개를 확인했고, 규칙 문서·README·개인정보 처리방침을 다시 읽어 공통 헤더와 정책 ID를 확인했다. 앱 소스, 질문 JSON, 설정, workflow는 변경하지 않았다. Android 테스트·APK 빌드·실기기 테스트는 수행하지 않았다.
 - 이 로그 항목은 정책 적용 커밋의 변경 목록과 검증 결과를 기록하며, 아래에 남은 기존 이력은 수정·삭제하지 않았다.
+
+### 2026-12-23 20:45:19 KST — 규칙 문서 제목 번호 정합성 보완
+
+- 작업자: ChatGPT
+- 요청/이유: 공통 로그 정책 섹션 추가로 번호가 중복된 규칙 문서의 제목 번호를 순서대로 정리한다.
+- 기준 브랜치/커밋: `theme2-current` / `5f98ab1b55e51c14e5b8609a25629482fb80684d`.
+- 수정 파일: `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/WORK_LOG.md`.
+- 변경 내용: 두 규칙 문서의 후속 섹션 번호를 순차적으로 조정하고, 기존 규칙 내용은 변경하지 않았다. 이 로그 항목은 제목 번호 정합성 수정의 기록이다.
+- 검증 상태: 저장 후 브랜치 HEAD와 수정된 제목 번호를 재조회한다. 앱 소스·설정·workflow는 변경하지 않으며 Android 빌드/테스트는 수행하지 않는다.
 이 문서는 `theme2-current` 브랜치의 작업을 시간순으로 기록한다.
 모든 시간은 한국 표준시(KST, UTC+9) 기준이다.
 

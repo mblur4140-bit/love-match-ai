@@ -34,7 +34,7 @@ All repository changes, including a one-character edit to source, tests, assets,
 5. After every write, verify the resulting commit and confirm the branch head contains it.
 6. Report exactly what changed and what remains unverified. Never claim a change was made without a successful repository write and verification.
 
-## 3. Official Android APK policy
+## 4. Official Android APK policy
 
 - The only official APK build source is `theme2-current`.
 - The official workflow is `.github/workflows/android.yml` ("Theme 2 Android APK Build").
@@ -49,7 +49,7 @@ All repository changes, including a one-character edit to source, tests, assets,
 - The APK build should embed `BUILD_COMMIT` and `BUILD_BRANCH`; verify these identifiers when checking APK provenance whenever available.
 - If any check cannot be completed, do not provide the APK as current. Explain what is missing.
 
-## 4. Product decisions that must be preserved
+## 5. Product decisions that must be preserved
 
 - Keep the Theme 2 implementation as the active product baseline.
 - The Points Shop is currently disabled/hidden by default. Do not enable or expose it unless the user explicitly asks.
@@ -57,12 +57,12 @@ All repository changes, including a one-character edit to source, tests, assets,
 - The persisted Theme 2 world-theme ID is `theme2`; never alias it to `celestial` or let it fall back to `forest`. Theme 3 is a separate `theme3` slot and may render Theme 2 through the server-side slot-copy mapping.
 - Do not assume that source code for a backend migration or Edge Function means it has been applied to the live backend.
 
-## 5. Session handoff
+## 6. Session handoff
 
 At the start of every resumed task, independently re-check the repository. Do not rely on conversation memory for source selection.
 If the canonical branch or this file cannot be accessed, stop before editing and tell the user.
 At the end of a task, state the canonical branch, resulting commit SHA, build status (if applicable), and any unverified items.
 
-## 6. Safety against stale source
+## 7. Safety against stale source
 
 A source file or APK is not authoritative merely because it was used successfully before. Authority is determined only by the current `theme2-current` branch head and a build artifact proven to come from that exact commit.

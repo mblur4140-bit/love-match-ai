@@ -23,7 +23,7 @@ Every new Markdown document MUST begin with this header. For formats without saf
 - Android Theme 2 수정은 원칙적으로 이 브랜치에서만 진행한다.
 - 다른 브랜치나 APK의 기능을 임의로 가져오거나 기준으로 삼지 않는다.
 
-## 2. 원본 및 변경 범위
+## 3. 원본 및 변경 범위
 
 - 사용자가 확정한 원본 기준은 2026-12-23 대화에서 지정한 새벽 2:26 업로드 `love-match-ai-theme2.apk`다.
 - 원본 APK와 소스가 완전히 동일하게 복원되었다고 검증 없이 주장하지 않는다.
@@ -31,7 +31,7 @@ Every new Markdown document MUST begin with this header. For formats without saf
 - 기존 일러스트를 우선 활용하고, 기존 동화책 세계관과 시각적 통일감을 유지한다.
 - 이미지 생성 또는 편집은 사용자가 명확히 허락하거나 요청하기 전에는 하지 않는다.
 
-## 3. 모든 작업의 필수 순서
+## 4. 모든 작업의 필수 순서
 
 1. 이 규칙 파일과 작업 이력을 읽는다.
 2. 현재 브랜치, 최신 커밋, 작업 트리 및 최근 빌드 상태를 확인한다.
@@ -44,7 +44,7 @@ Every new Markdown document MUST begin with this header. For formats without saf
 9. 작업 이력에 실제 수행 순서, KST 시각, 커밋 SHA, 테스트, 빌드 ID, 아티팩트 ID 및 미해결 사항을 추가한다.
 10. 사용자에게 완료 항목, 미완료 항목, 검증 한계 및 최신 성공 APK를 구분해 보고한다.
 
-## 4. 최신 APK 안전 규칙
+## 5. 최신 APK 안전 규칙
 
 - 최신 APK란 정식 브랜치의 가장 최신 관련 소스 커밋을 대상으로 성공적으로 빌드하고 산출물 검증까지 마친 APK다.
 - 소스가 변경되면 이전 APK를 새 작업이 반영된 APK라고 부르지 않는다.
@@ -54,7 +54,7 @@ Every new Markdown document MUST begin with this header. For formats without saf
 - GitHub Actions artifact는 만료 기간이 있으므로 장기 보관이 필요한 최신 성공본은 별도 Release 또는 영구 저장 위치에 보관하는 방안을 유지한다.
 - 실제 Android 기기 UI 테스트를 하지 않았다면 CI 성공만으로 화면·버튼·서버 기능이 모두 정상이라고 주장하지 않는다.
 
-## 5. 시간순 작업 기록
+## 6. 시간순 작업 기록
 
 - `docs/WORK_LOG.md`에 모든 작업을 누적한다.
 - 시간은 KST(UTC+9)로 기록한다.
@@ -63,7 +63,7 @@ Every new Markdown document MUST begin with this header. For formats without saf
 - 기존 이력을 삭제하거나 덮어쓰지 않는다.
 - 자동화가 아직 구현되지 않은 부분은 자동화가 된 것처럼 기록하지 않는다.
 
-## 6. 새 대화의 시작 절차
+## 7. 새 대화의 시작 절차
 
 새 대화에서 앱 작업을 시작할 때:
 - 이 파일과 `docs/WORK_LOG.md`를 GitHub에서 다시 읽는다.
@@ -72,7 +72,7 @@ Every new Markdown document MUST begin with this header. For formats without saf
 - 작업이 진행 중이거나 빌드가 대기 중이면 상태를 먼저 알린다.
 - 과거 대화의 요약이나 기억과 저장소의 실제 상태가 다르면 저장소 상태를 확인하고 차이를 사용자에게 알린다.
 
-## 7. 보고 원칙
+## 8. 보고 원칙
 
 - 실제로 수행한 것만 완료라고 말한다.
 - 소스 검사, 단위 테스트, CI 빌드, APK 구조 검사, 실제 기기 UI 테스트를 서로 구분한다.
