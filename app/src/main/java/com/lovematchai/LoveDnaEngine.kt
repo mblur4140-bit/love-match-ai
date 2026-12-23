@@ -13,6 +13,12 @@ data class LoveDimension(
     val facets: List<String>
 )
 
+data class QuestionAnswerOption(
+    val value: Int,
+    val text: String,
+    val evidenceTags: Set<String> = emptySet()
+)
+
 data class LoveQuestion(
     val id: String,
     val dimensionId: String,
@@ -21,7 +27,8 @@ data class LoveQuestion(
     val leftChoice: String,
     val rightChoice: String,
     val reverse: Boolean = false,
-    val facetIndex: Int = -1
+    val facetIndex: Int = -1,
+    val answerOptions: List<QuestionAnswerOption> = emptyList()
 )
 
 data class LoveAnswer(val questionId: String, val value: Int)
@@ -280,7 +287,7 @@ object LoveDnaEngine {
                 ?: return@mapNotNull null
             val facetName = dimension.facets.getOrNull(question.facetIndex)
                 ?: dimension.facets.firstOrNull().orEmpty()
-            val selectedChoice = when (value) {
+            val selectedChoice = question.answerOptions.firstOrNull { it.value == value }?.text ?: when (value) {
                 1 -> question.leftChoice
                 2 -> "왼쪽 선택에 가까운 응답 (${question.leftChoice})"
                 3 -> "두 선택지 사이에서 균형에 가까운 응답"
