@@ -561,12 +561,33 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.theme2_love),
-                            contentDescription = "LOVE MATCH AI 일러스트 로고",
-                            modifier = Modifier.size(76.dp),
-                            contentScale = ContentScale.Fit
-                        )
+                        Column(
+                            modifier = Modifier.width(220.dp).height(76.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                "LOVE MATCH",
+                                color = Color.White,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 27.sp,
+                                letterSpacing = 1.1.sp,
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    shadow = androidx.compose.ui.text.TextStyle.Default.shadow
+                                )
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(.78f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .9f)))
+                                Text("  A I  ", color = Color.White, fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold, letterSpacing = 2.5.sp)
+                                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .9f)))
+                            }
+                        }
                         Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
