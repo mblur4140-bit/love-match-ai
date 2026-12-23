@@ -1162,7 +1162,8 @@ object CoreDnaQuestionBank {
                         rightChoice = labels.second,
                         facetIndex = facetIndex,
                         contextKey = contextLabel,
-                        answerOptions = when (dimension.id) {
+                        nbtiAxis = CoreDnaNbtiIntegration.axisFor(dimension.id),
+                        answerOptions = (when (dimension.id) {
                             "emotion" -> emotionAnswerOptions[facetIndex]
                             "conflict" -> conflictAnswerOptions[facetIndex]
                             "affection" -> affectionAnswerOptions[facetIndex]
@@ -1180,6 +1181,8 @@ object CoreDnaQuestionBank {
                             "repair" -> repairAnswerOptions[facetIndex]
                             "play" -> playAnswerOptions[facetIndex]
                             else -> emptyList()
+                        }).map { option ->
+                            option.copy(nbtiScoreValue = CoreDnaNbtiIntegration.scoreValue(dimension.id, option.scoreValue))
                         }
                     )
                 }
