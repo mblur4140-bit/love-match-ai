@@ -717,9 +717,9 @@ internal fun LoveTrainingTowerExperienceScreen(
     var selectedStoryScenario by rememberSaveable { mutableStateOf("첫 만남과 설렘") }
     var storyStarted by rememberSaveable { mutableStateOf(false) }
     var storyBranchMemory by rememberSaveable { mutableStateOf("") }
+    var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
     val storyAnswers = remember(selectedMode,selectedType,selectedStoryScenario) { mutableStateMapOf<String,Int>() }
     val storyCompletedQuestIds = remember(selectedMode,selectedType,selectedStoryScenario) { mutableStateListOf<String>() }
-    var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
     var questionIndex by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableIntStateOf(-1) }
     var showFeedback by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableStateOf(false) }
