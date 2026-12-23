@@ -2584,10 +2584,22 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             it.copy(context = "짧은 관계 장면을 떠올려 보세요. 정답은 없어요. 실제 나의 반응과 가장 가까운 쪽을 골라주세요.")
         } else selectedQuestions
     }
-    val report = remember(answers.toMap(), depth, questions) {
-        LoveDnaEngine.buildReport(
-            depth, answers.map { LoveAnswer(it.key, it.value) }, questions
-        )
+    val report = remember(answers.toMap(), depth, questions, showReport, connection.accessToken) {
+        if (showReport) {
+            CoreDnaNbtiCumulativeReportBuilder.build(
+                context = context,
+                accessToken = connection.accessToken,
+                currentStage = depth + 1,
+                currentQuestionIds = selectedQuestionIds,
+                currentAnswers = answers.toMap()
+            ) ?: LoveDnaEngine.buildReport(
+                depth, answers.map { LoveAnswer(it.key, it.value) }, questions
+            )
+        } else {
+            LoveDnaEngine.buildReport(
+                depth, answers.map { LoveAnswer(it.key, it.value) }, questions
+            )
+        }
     }
     val standout = report.dimensions.maxByOrNull { kotlin.math.abs(it.rightPercent - 50) }
     val shareScope = rememberCoroutineScope()
@@ -2633,19 +2645,61 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             onReview = { editingAnswers = true; currentQuestionIndex = questions.lastIndex.coerceAtLeast(0) },
             onFinish = {
                 if (questions.isNotEmpty() && answeredCount == questions.size) {
+                    val completedReport = CoreDnaNbtiCumulativeReportBuilder.build(
+                        context = context,
+                        accessToken = connection.accessToken,
+                        currentStage = depth + 1,
+                        currentQuestionIds = selectedQuestionIds,
+                        currentAnswers = answers.toMap()
+                    ) ?: LoveDnaEngine.buildReport(
+                        depth, answers.map { LoveAnswer(it.key, it.value) }, questions
+                    )
+                    val completedNbti = completedReport.nbtiResult
                     completedDepth = maxOf(completedDepth, depth)
                     started = false; showReport = true; editingAnswers = false
                     AssessmentSnapshotStore.add(
                         context, connection.accessToken, "CORE_DNA", depth + 1,
                         "CORE DNA · LEVEL ${depth + 1}",
-                        "완료 당시의 기본 성향 검사 응답과 단계별 기록",
+                        "완료 당시의 기본 성향 검사 응답과 NBTI 리포트 스냅샷",
                         JSONObject().put("questionIds", JSONArray(selectedQuestionIds))
                             .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
                             .put("scenarioMode", scenarioMode)
+                            .put("nbtiType", completedNbti?.type.orEmpty())
+                            .put("nbtiAxes", JSONArray().apply {
+                                completedNbti?.axes.orEmpty().forEach { axis ->
+                                    put(JSONObject()
+                                        .put("axis", axis.axis)
+                                        .put("preference", axis.preference.toString())
+                                        .put("rightPercent", axis.rightPercent))
+                                }
+                            })
+                            .put("nbtiTop3", JSONArray().apply {
+                                completedNbti?.let { RomanticMbtiEngine.topThreeTypes(it) }.orEmpty().forEach { match ->
+                                    put(JSONObject()
+                                        .put("type", match.type)
+                                        .put("similarityPercent", match.similarityPercent)
+                                        .put("description", match.description))
+                                }
+                            })
+                            .put("dimensionReports", JSONArray().apply {
+                                completedReport.dimensions.forEach { result ->
+                                    put(JSONObject()
+                                        .put("dimensionId", result.dimension.id)
+                                        .put("title", result.dimension.title)
+                                        .put("rightPercent", result.rightPercent)
+                                        .put("tendency", result.tendency)
+                                        .put("insight", result.insight)
+                                        .put("possibleNeed", result.possibleNeed)
+                                        .put("conversationTip", result.conversationTip))
+                                }
+                            })
                             .put("questionAnswers", JSONArray().apply {
                                 selectedQuestionIds.forEach { id ->
                                     val question = AssessmentQuestionRotation.allQuestions.firstOrNull { it.id == id }
-                                    put(JSONObject().put("question", question?.prompt ?: id).put("answer", answers[id]))
+                                    val answer = answers[id]
+                                    val answerText = question?.answerOptions?.firstOrNull { it.value == answer }?.text
+                                        ?: answer?.toString().orEmpty()
+                                    put(JSONObject().put("question", question?.prompt ?: id).put("answer", answerText))
                                 }
                             })
                     )
@@ -4283,6 +4337,37 @@ private fun ReportInventoryScreen(
             val openAction: () -> Unit = {
                 openedSnapshotText = buildString {
                     append("기록 시각: ").append(java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(snapshot.createdAt))).append('\n')
+                    val savedNbtiType = snapshot.payload.optString("nbtiType")
+                    if (savedNbtiType.isNotBlank()) {
+                        append("\n당시 누적 NBTI: ").append(savedNbtiType).append('\n')
+                        val savedAxes = snapshot.payload.optJSONArray("nbtiAxes") ?: JSONArray()
+                        for (axisIndex in 0 until savedAxes.length()) {
+                            val axis = savedAxes.optJSONObject(axisIndex) ?: continue
+                            append(axis.optString("axis")).append(" · ")
+                                .append(axis.optString("preference")).append(" · ")
+                                .append(axis.optInt("rightPercent")).append("%\n")
+                        }
+                        val savedTop3 = snapshot.payload.optJSONArray("nbtiTop3") ?: JSONArray()
+                        if (savedTop3.length() > 0) append("TOP 3\n")
+                        for (matchIndex in 0 until savedTop3.length()) {
+                            val match = savedTop3.optJSONObject(matchIndex) ?: continue
+                            append(match.optString("type")).append(" · ")
+                                .append(match.optInt("similarityPercent")).append("% · ")
+                                .append(match.optString("description")).append('\n')
+                        }
+                    }
+                    val savedDimensions = snapshot.payload.optJSONArray("dimensionReports") ?: JSONArray()
+                    if (savedDimensions.length() > 0) {
+                        append("\n당시 성향 리포트\n")
+                        for (dimensionIndex in 0 until savedDimensions.length()) {
+                            val dimension = savedDimensions.optJSONObject(dimensionIndex) ?: continue
+                            append(dimension.optString("title")).append(" · ")
+                                .append(dimension.optInt("rightPercent")).append("%\n")
+                            append(dimension.optString("insight")).append('\n')
+                            append("필요: ").append(dimension.optString("possibleNeed")).append('\n')
+                            append("대화 팁: ").append(dimension.optString("conversationTip")).append("\n\n")
+                        }
+                    }
                     val questionAnswers = snapshot.payload.optJSONArray("questionAnswers")
                     if (questionAnswers != null) {
                         for (index in 0 until questionAnswers.length()) {
