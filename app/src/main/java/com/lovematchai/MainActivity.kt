@@ -4164,7 +4164,7 @@ private fun ReportInventoryScreen(
         snapshots.forEach { snapshot ->
             val openAction: () -> Unit = {
                 openedSnapshotText = buildString {
-                    append("기록 시각: ").append(snapshot.createdAt).append('\n')
+                    append("기록 시각: ").append(java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(snapshot.createdAt))).append('\n')
                     val questionAnswers = snapshot.payload.optJSONArray("questionAnswers")
                     if (questionAnswers != null) {
                         for (index in 0 until questionAnswers.length()) {
