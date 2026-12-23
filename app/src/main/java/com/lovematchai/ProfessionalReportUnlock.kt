@@ -105,7 +105,8 @@ private object ProfessionalReportUnlockApi {
 fun ProfessionalReportOverviewCard(
     report: ProfessionalRelationshipReport,
     connection: SupabaseConnection,
-    autoStartUnlock: Boolean = false
+    autoStartUnlock: Boolean = false,
+    showGeneralOverview: Boolean = true
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -280,15 +281,17 @@ fun ProfessionalReportOverviewCard(
             Text(appText("✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
             Text(appText(report.headline), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
             Text(appText("분석 범위 · ${report.confidence}"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text(appText("일반 리포트 · 무료"), color = Ink, fontWeight = FontWeight.ExtraBold)
-            Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
-            if (report.sharedStrengths.isNotEmpty()) {
-                Text(appText(if (report.isPairReport) "함께 살릴 강점" else "나의 강점으로 활용할 점"), color = Ink, fontWeight = FontWeight.Bold)
-                report.sharedStrengths.forEach { Text(appText(it), color = Ink, fontSize = 13.sp, lineHeight = 22.sp) }
-            }
-            if (report.adjustmentPoints.isNotEmpty()) {
-                Text(appText(if (report.isPairReport) "대화로 조율할 부분" else "내가 연습해 볼 부분"), color = Ink, fontWeight = FontWeight.Bold)
-                report.adjustmentPoints.forEach { Text(appText(it), color = Ink, fontSize = 13.sp, lineHeight = 22.sp) }
+            if (showGeneralOverview) {
+                Text(appText("일반 리포트 · 무료"), color = Ink, fontWeight = FontWeight.ExtraBold)
+                Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                if (report.sharedStrengths.isNotEmpty()) {
+                    Text(appText(if (report.isPairReport) "함께 살릴 강점" else "나의 강점으로 활용할 점"), color = Ink, fontWeight = FontWeight.Bold)
+                    report.sharedStrengths.forEach { Text(appText(it), color = Ink, fontSize = 13.sp, lineHeight = 22.sp) }
+                }
+                if (report.adjustmentPoints.isNotEmpty()) {
+                    Text(appText(if (report.isPairReport) "대화로 조율할 부분" else "내가 연습해 볼 부분"), color = Ink, fontWeight = FontWeight.Bold)
+                    report.adjustmentPoints.forEach { Text(appText(it), color = Ink, fontSize = 13.sp, lineHeight = 22.sp) }
+                }
             }
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
             if (unlocked || AppFeatureFlags.reportAdsEnabled) {
