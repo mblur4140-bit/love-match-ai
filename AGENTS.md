@@ -1,7 +1,5 @@
-# Instructions for coding agents
+# Repository instructions for AI coding agents
 
-Before inspecting, editing, testing, or building this repository, read `PROJECT_RULES.md` in full and follow it.
+Before any repository task, read `AI_WORK_RULES.md` in full, then follow its required startup checks. Also read `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, and `docs/WORK_LOG.md` before Android work.
 
-The canonical active Android source is `theme2-isolation`. Do not infer the authoritative source from the default branch, a previous conversation, a local checkout, or an old APK. Re-fetch the current `theme2-isolation` head at the beginning of each task and verify APK provenance before delivery.
-
-If `PROJECT_RULES.md` is missing or cannot be read, stop before making changes and ask the user.
+Do not edit app source, merge branches, or build an APK while the canonical-branch conflict described in `AI_WORK_RULES.md` remains unresolved. If any required instruction file is unavailable or rules conflict, stop and ask the user. Never assume a branch or APK is authoritative.
