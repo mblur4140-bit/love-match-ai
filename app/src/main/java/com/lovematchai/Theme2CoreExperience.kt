@@ -328,7 +328,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                             Text("${report.answeredCount}개 응답을 바탕으로 각 성향 영역의 특징과 실제 생활에서의 의미를 정리했어요.",
                                 color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
                             report.dimensions.forEach { result ->
-                                Divider(color = Theme2Design.palette.border)
+                                Divider(color = Theme2Design.palette.outline)
                                 Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
                                     fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(appText(result.tendency), color = Theme2Design.palette.ink,
