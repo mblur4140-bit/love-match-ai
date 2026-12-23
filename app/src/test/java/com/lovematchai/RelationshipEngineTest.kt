@@ -108,6 +108,23 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun relationshipNbtiAnswersPreserveSelectedTextAndEvidenceTags() {
+        val original = RelationshipNbtiQuestionBank.questionsFor(RelationshipContext.FRIENDSHIP)
+            .first { it.axis == "EI" }
+        val remapped = original.copy(
+            answerOptions = original.answerOptions.map { option ->
+                if (option.value == 5) option.copy(scoreValue = 1) else option
+            }
+        )
+        val result = RomanticMbtiEngine.score(mapOf(remapped.id to 5), listOf(remapped))
+        val response = result.responses.single()
+        assertEquals(remapped.answerOptions.first { it.value == 5 }.text, response.selectedChoice)
+        assertEquals(1, response.scoredValue)
+        assertTrue(response.evidenceTags.isNotEmpty())
+        assertEquals(0, result.axes.first { it.axis == "에너지 방향" }.rightPercent)
+    }
+
+    @Test
     fun romanticMbtiQuestionnaireAndScoringAreStable() {
         assertEquals(20, RomanticMbtiEngine.questions.size)
         val answers = RomanticMbtiEngine.questions.associate { it.id to 5 }
@@ -122,6 +139,11 @@ class RelationshipEngineTest {
         assertEquals(768, all.size)
         assertEquals(all.size, all.map { it.id }.distinct().size)
         assertEquals(all.size, all.map { it.prompt.trim() }.distinct().size)
+        all.forEach { question ->
+            assertEquals(5, question.answerOptions.size)
+            assertEquals(5, question.answerOptions.map { it.text }.distinct().size)
+            assertTrue(question.answerOptions.all { it.evidenceTags.isNotEmpty() })
+        }
         RelationshipContext.values().forEach { context ->
             val questions = RelationshipNbtiQuestionBank.questionsFor(context)
             assertEquals(192, questions.size)
