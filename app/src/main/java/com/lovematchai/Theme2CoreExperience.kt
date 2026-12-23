@@ -261,7 +261,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                                     modifier = Modifier.fillMaxWidth().height(7.dp), color = Theme2Design.palette.primary,
                                     trackColor = Theme2Design.palette.primarySoft)
                             }
-                            Theme2GoldButton("전체 성향 분석", { page = "spectrum" }, Modifier.fillMaxWidth())
+                            OutlinedButton(onClick = { page = "spectrum" }, modifier = Modifier.fillMaxWidth()) { Text("전체 성향 분석") }
                             OutlinedButton(onClick = { page = "general" }, modifier = Modifier.fillMaxWidth()) { Text("일반 리포트") }
                             OutlinedButton(onClick = { page = "professional" }, modifier = Modifier.fillMaxWidth()) { Text("전문 리포트") }
                         }
