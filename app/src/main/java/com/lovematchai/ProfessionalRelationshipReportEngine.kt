@@ -299,9 +299,37 @@ object ProfessionalAssessmentReportEngine {
             }
             ProfessionalReportSection(
                 title = item.dimension.title,
-                finding = "${item.insight} 측정 해석: ${scoreInterpretation}",
+                finding = buildString {
+                    append(item.insight)
+                    append(" ")
+                    append(scoreInterpretation)
+                    if (measured.size >= 2) {
+                        val low = measured.filter { it.rightPercent <= 25 }
+                        val high = measured.filter { it.rightPercent >= 75 }
+                        if (low.isNotEmpty() && high.isNotEmpty()) {
+                            append(" 특히 ")
+                            append(low.joinToString("·") { it.name })
+                            append("에서는 한쪽 선택이, ")
+                            append(high.joinToString("·") { it.name })
+                            append("에서는 반대 방향 선택이 관찰됐습니다. 이는 한 가지 성향으로 단순화하기보다 주제별로 편안한 반응이 달라질 수 있음을 보여주는 단서입니다.")
+                        } else {
+                            val standout = measured.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(2)
+                            append(" 세부 응답에서는 ")
+                            append(standout.joinToString("·") { "${it.name} ${it.rightPercent}%" })
+                            append("가 비교적 뚜렷한 단서로 나타났습니다. 이 선택이 실제 생활에서 언제 나타나는지 구체적인 장면과 함께 확인하는 것이 좋습니다.")
+                        }
+                    } else {
+                        append(" 직접 측정된 세부 응답이 충분하지 않아 이 영역의 설명은 전체 점수에 기반한 잠정 해석입니다.")
+                    }
+                },
                 evidence = "상위 영역 점수 ${item.rightPercent}% · ${item.tendency}. ${facetEvidence}",
-                practicalGuidance = "상황 적용: ${item.dimension.description}과 관련된 실제 장면을 하나 떠올리고, 당시의 목표·상대·시간 압박·감정 상태를 기록해 보세요. 나에게 필요한 조건: ${item.possibleNeed} 대화에서 시도할 표현: ${item.conversationTip} 행동 실험: 다음에 비슷한 상황이 오면 익숙한 방식과 대안 방식 중 하나를 의식적으로 선택하고, 결과가 어떻게 달라졌는지 확인해 보세요. 점검 질문: '이 선택은 내가 중요하게 여기는 필요를 충족했는가, 상대에게도 이해 가능한 방식이었는가?'"
+                practicalGuidance = buildString {
+                    append("이 영역이 실제로 작동하는 장면: ${item.dimension.description}과 관련해 최근 경험한 일을 하나 떠올려 보세요. 당시 상대와의 관계, 내가 이루려던 목표, 시간 압박, 감정 상태를 함께 기록하면 응답의 맥락을 더 정확히 이해할 수 있습니다. ")
+                    append("현재 응답에서 중요할 수 있는 조건: ${item.possibleNeed} ")
+                    append("대화에서 시도할 표현: ${item.conversationTip} ")
+                    append("작은 행동 실험: 다음 비슷한 상황에서 익숙한 방식과 대안 방식을 각각 한 번씩 시도하고, 어느 쪽이 상황과 필요에 더 잘 맞았는지 비교해 보세요. ")
+                    append("성찰 질문: '내가 선택한 방식은 그 순간 무엇을 지키려는 선택이었나? 다른 선택을 했다면 무엇이 달라졌을까?'")
+                }
             )
         }
         val ranked = report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
@@ -322,17 +350,42 @@ object ProfessionalAssessmentReportEngine {
                 append("균형에 가까운 영역은 고정된 장점으로 단정하지 말고 상황에 따라 선택할 수 있는 영역으로 살펴보세요.")
             }
         )
+        val mixedResponseAreas = report.dimensions.filter { item ->
+            val observed = item.facets.filterNot { it.isEstimated }
+            observed.size >= 2 &&
+                observed.any { it.rightPercent <= 25 } &&
+                observed.any { it.rightPercent >= 75 }
+        }
+        val priorityCandidates = (mixedResponseAreas + ranked.filter { item ->
+            item.facets.count { !it.isEstimated } >= 2 && kotlin.math.abs(item.rightPercent - 50) <= 10
+        }).distinctBy { it.dimension.id }.take(3)
         val prioritySection = ProfessionalReportSection(
-            title = "이번 달 자기이해 우선순위",
-            finding = ranked.take(2).joinToString(" · ") { "${it.dimension.title}: ${it.tendency}" }
-                .ifBlank { "현재 우선순위를 정할 만큼의 영역별 응답이 없습니다." },
-            evidence = "우선순위는 50%에서 벗어난 정도를 기준으로 선정했습니다. 이는 중요도나 능력의 순위가 아니라 응답 경향을 더 자세히 살펴볼 후보입니다.",
-            practicalGuidance = ranked.take(2).joinToString(" ") {
-                "${it.dimension.title}: ${it.possibleNeed} 실제 상황에서 이 필요가 언제 중요해지는지 한 번 기록해 보세요."
-            }.ifBlank { "검사를 더 완료한 뒤 관심 있는 영역부터 살펴보세요." }
+            title = "나를 더 깊이 이해하기 위한 탐색 지점",
+            finding = if (priorityCandidates.isEmpty()) {
+                "현재 직접 측정된 세부 응답만으로는 특별히 우선 탐색할 영역을 고르기 어렵습니다. 뚜렷한 차이가 없다는 사실 자체를 문제로 볼 필요는 없습니다."
+            } else {
+                priorityCandidates.joinToString(" · ") { item ->
+                    val measured = item.facets.filterNot { it.isEstimated }
+                    "${item.dimension.title}: ${item.tendency} (직접 측정 ${measured.size}개)"
+                } + " 영역을 실제 경험과 대조해 보면 응답의 맥락을 더 깊이 이해할 수 있습니다."
+            },
+            evidence = "탐색 후보는 점수의 높고 낮음이 아니라, 직접 측정된 세부 응답 안의 서로 다른 선택 또는 균형에 가까운 영역을 기준으로 골랐습니다. 이는 결함이나 개선 필요의 순위가 아닙니다.",
+            practicalGuidance = priorityCandidates.joinToString(" ") {
+                "${it.dimension.title}: ${it.possibleNeed} 편안했던 장면과 부담스러웠던 장면을 각각 기록하고, 두 장면의 조건이 어떻게 달랐는지 비교해 보세요."
+            }.ifBlank { "다음 일주일 동안 인상 깊었던 선택 한 가지를 기록하고, 그 선택이 나온 상황을 살펴보세요." }
         )
-        val strengths = ranked.take(4).map { "${it.dimension.title}: ${it.insight}" }
-        val adjustments = ranked.take(4).map { "${it.dimension.title}: ${it.possibleNeed}" }
+        val evidenceRich = report.dimensions
+            .filter { item -> item.facets.count { !it.isEstimated } >= 2 }
+            .sortedByDescending { item -> item.facets.count { !it.isEstimated } }
+            .take(4)
+        val strengths = evidenceRich.map { item ->
+            val observed = item.facets.filterNot { it.isEstimated }
+                .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3)
+            "${item.dimension.title}: 직접 응답에서 ${observed.joinToString("·") { it.name }}에 관한 선호가 확인됐습니다. 이 경향이 실제 생활에서 도움이 된 경험을 찾아 활용 조건을 구체화해 보세요."
+        }
+        val adjustments = priorityCandidates.map { item ->
+            "${item.dimension.title}: ${item.possibleNeed} 이 내용은 약점 판정이 아니라 실제 상황에서 확인해 볼 자기이해 질문입니다."
+        }
         val confidence = when {
             coverage >= 80 && measuredFacets >= totalFacets / 2 -> "응답 범위가 넓고 직접 측정된 세부 항목이 충분한 편 · 응답 ${report.answeredCount}/${report.totalCount}"
             coverage >= 40 -> "중간 응답 범위 · 일부 세부 해석은 제한적 · 응답 ${report.answeredCount}/${report.totalCount}"
