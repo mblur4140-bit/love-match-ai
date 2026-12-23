@@ -891,6 +891,243 @@ object CoreDnaQuestionBank {
         )
     )
 
+
+    private val intimacyAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "새로운 사람에게는 개인적인 생각보다 가벼운 일상 이야기부터 나눈다.", setOf("점진적_자기공개", "일상정보")),
+            QuestionAnswerOption(2, "상대가 먼저 자신의 이야기를 나누면 나도 조금씩 경험을 공유한다.", setOf("상호적_개방", "반응기반_공유")),
+            QuestionAnswerOption(3, "관계의 분위기와 신뢰를 살피며 개인적인 이야기를 선택해 나눈다.", setOf("신뢰기반_공개", "선택적_공유")),
+            QuestionAnswerOption(4, "관심과 공감이 느껴지면 내 생각과 경험을 비교적 솔직하게 이야기한다.", setOf("자발적_자기공개", "정서적_개방")),
+            QuestionAnswerOption(5, "처음 만난 사람과도 나의 가치관과 개인적인 경험을 자연스럽게 나눈다.", setOf("빠른_자기공개", "높은_개방성"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "힘든 경험이나 약한 모습은 가까운 사람에게도 거의 이야기하지 않는다.", setOf("취약성_비공개", "자기보호")),
+            QuestionAnswerOption(2, "상대가 충분히 신뢰할 만하다고 느껴질 때만 어려움을 조금 나눈다.", setOf("신중한_취약성공유", "신뢰확인")),
+            QuestionAnswerOption(3, "상황과 상대에 따라 어느 정도까지 이야기할지 조절한다.", set.of("조건부_공유", "공개범위_조절")),
+            QuestionAnswerOption(4, "어려움을 숨기기보다 믿을 수 있는 사람에게 솔직히 털어놓는다.", setOf("솔직한_취약성공유", "정서적_신뢰")),
+            QuestionAnswerOption(5, "불안이나 실수도 자연스럽게 나누며 서로의 약한 모습을 함께 받아들인다.", setOf("개방적_취약성공유", "상호수용"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "오랜 시간 상대를 지켜보고 여러 경험을 거친 뒤에야 깊이 신뢰한다.", setOf("장기검증", "느린_신뢰")),
+            QuestionAnswerOption(2, "상대의 작은 약속과 반복 행동을 확인하며 조금씩 신뢰를 쌓는다.", setOf("점진적_신뢰", "행동관찰")),
+            QuestionAnswerOption(3, "기본적인 태도와 상황을 살펴 관계의 속도를 조절한다.", set.of("상황기반_신뢰", "속도조절")),
+            QuestionAnswerOption(4, "대화가 잘 통하고 일관성이 보이면 비교적 빠르게 마음을 연다.", setOf("빠른_신뢰", "일관성_확인")),
+            QuestionAnswerOption(5, "처음부터 상대를 긍정적으로 믿고 깊은 관계로 발전할 가능성을 열어둔다.", setOf("초기신뢰", "높은_신뢰개방"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "가까운 사이에서는 개인적인 일정과 정보를 대부분 공유해도 괜찮다.", setOf("개인경계_낮음", "높은_공유허용")),
+            QuestionAnswerOption(2, "상대가 궁금해하는 부분은 공유하지만 혼자 간직할 영역도 남겨둔다.", setOf("선택적_경계", "부분공유")),
+            QuestionAnswerOption(3, "관계의 친밀도와 주제에 따라 개인 영역을 조절한다.", set.of("상황기반_경계", "친밀도_조절")),
+            QuestionAnswerOption(4, "가까운 사이여도 개인 시간과 사생활을 분명히 구분한다.", setOf("명확한_개인경계", "사생활보호")),
+            QuestionAnswerOption(5, "친밀한 관계에서도 독립된 공간과 사적인 영역은 반드시 보장되어야 한다.", setOf("강한_개인경계", "독립영역_보호"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "도움을 받으면 부담을 느껴 가능한 한 혼자 해결하려 한다.", setOf("도움수용_어려움", "자기해결")),
+            QuestionAnswerOption(2, "작은 도움은 받지만 중요한 문제는 스스로 해결하고 싶다.", setOf("제한적_도움수용", "독립유지")),
+            QuestionAnswerOption(3, "상대의 상황과 도움의 성격을 살펴 받아들일지 정한다.", set.of("선별적_수용", "상호배려")),
+            QuestionAnswerOption(4, "신뢰하는 사람이 건네는 도움은 고맙게 받아들이고 필요한 점을 설명한다.", setOf("개방적_도움수용", "필요표현")),
+            QuestionAnswerOption(5, "도움이 필요할 때 편하게 요청하고 상대의 지원도 자연스럽게 받아들인다.", setOf("적극적_도움수용", "상호의존"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "관계를 불편하게 만들지 않으려고 다른 의견을 말하지 않는 편이다.", setOf("의견표현_억제", "관계불편_회피")),
+            QuestionAnswerOption(2, "중요한 차이가 있을 때만 조심스럽게 내 의견을 이야기한다.", setOf("선별적_의견표현", "완곡표현")),
+            QuestionAnswerOption(3, "상대와 상황을 고려해 표현의 시점과 강도를 정한다.", set.of("상황기반_표현", "표현조절")),
+            QuestionAnswerOption(4, "생각이 다르면 관계를 존중하면서도 내 입장을 분명히 설명한다.", setOf("존중기반_주장", "명확한_표현")),
+            QuestionAnswerOption(5, "가까운 사이일수록 숨김없이 의견과 불편함을 직접 나누는 편이다.", setOf("높은_자기주장", "개방적_소통"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "새로운 관계를 넓히기보다 이미 형성된 관계 안에서 편안함을 느낀다.", setOf("기존관계_선호", "관계확장_낮음")),
+            QuestionAnswerOption(2, "공통 관심사나 목적이 있을 때 새로운 관계를 천천히 시작한다.", setOf("목적기반_관계형성", "신중한_접근")),
+            QuestionAnswerOption(3, "상대와의 호흡을 살피며 친밀해질 가능성을 열어둔다.", set.of("상호작용_관찰", "관계형성_유연성")),
+            QuestionAnswerOption(4, "관심이 생기면 먼저 대화를 이어가며 관계를 발전시킨다.", setOf("적극적_관계형성", "친밀감_표현")),
+            QuestionAnswerOption(5, "새로운 사람과도 빠르게 공통점을 찾고 깊은 관계로 이어가려 한다.", setOf("빠른_관계형성", "친밀감_확장"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대가 가까워지려 해도 내 심리적 거리를 거의 바꾸지 않는다.", setOf("거리유지", "경계고정")),
+            QuestionAnswerOption(2, "상대가 편안함을 보여주면 조금씩 거리를 좁힌다.", setOf("상대반응_기반", "점진적_친밀")),
+            QuestionAnswerOption(3, "서로의 필요와 상황에 따라 가까워졌다가 거리를 조절한다.", set.of("상호조절", "거리유연성")),
+            QuestionAnswerOption(4, "신뢰가 쌓이면 정서적으로 가까운 관계를 적극적으로 유지한다.", setOf("친밀유지", "신뢰기반_접근")),
+            QuestionAnswerOption(5, "마음이 통하는 사람과는 깊이 연결되고 일상과 감정을 폭넓게 공유한다.", setOf("높은_친밀성", "전면적_교류"))
+        )
+    )
+
+    private val valuesAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "관계가 불편해질 수 있어도 사실을 왜곡하지 않고 그대로 말한다.", setOf("진실우선", "정직원칙")),
+            QuestionAnswerOption(2, "사실을 말하되 상대가 받아들일 수 있도록 표현과 시점을 조절한다.", setOf("배려있는_정직", "표현조절")),
+            QuestionAnswerOption(3, "정직함과 상대에게 미칠 영향을 함께 고려해 전달 방식을 정한다.", set.of("정직배려_균형", "영향고려")),
+            QuestionAnswerOption(4, "불필요한 상처를 주지 않는 범위에서 핵심 사실을 분명히 알린다.", setOf("명료한_사실전달", "배려표현")),
+            QuestionAnswerOption(5, "불편한 결과가 예상되어도 중요한 사실은 숨기지 않고 투명하게 공개한다.", setOf("투명성_중시", "완전한_솔직함"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "새로운 것을 배우기보다 현재 잘하는 일을 안정적으로 유지하는 편이 좋다.", setOf("숙련유지", "안정중심")),
+            QuestionAnswerOption(2, "필요한 역량을 중심으로 실용적인 배움을 이어간다.", set.of("실용적_성장", "필요기반_학습")),
+            QuestionAnswerOption(3, "현재의 안정과 새로운 성장 기회를 비슷하게 중요하게 여긴다.", setOf("안정성장_균형", "선택적_도전")),
+            QuestionAnswerOption(4, "익숙하지 않은 일도 배우며 역량을 넓히는 과정에 의미를 둔다.", setOf("성장지향", "역량확장")),
+            QuestionAnswerOption(5, "계속 배우고 한계를 넓히는 것이 삶에서 가장 중요한 동력 중 하나다.", setOf("지속성장", "도전중심"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "변화가 적고 예측 가능한 생활을 유지하는 것이 가장 중요하다.", setOf("안정우선", "예측가능성")),
+            QuestionAnswerOption(2, "기본적인 생활 기반이 확보되면 새로운 시도도 받아들인다.", set.of("기반안정", "조건부_변화")),
+            QuestionAnswerOption(3, "안정과 변화의 필요를 상황에 맞게 조절한다.", setOf("안정변화_균형", "상황판단")),
+            QuestionAnswerOption(4, "일정한 불확실성은 감수하더라도 더 나은 가능성을 찾아 움직인다.", setOf("변화수용", "가능성_추구")),
+            QuestionAnswerOption(5, "안정보다 자유로운 선택과 새로운 가능성을 넓히는 것을 더 중요하게 여긴다.", setOf("변화우선", "자유지향"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "정해진 방식과 역할 안에서 안정적으로 움직이는 것이 편안하다.", setOf("구조선호", "역할안정")),
+            QuestionAnswerOption(2, "기본적인 규칙은 필요하지만 내 방식으로 조정할 여지도 원한다.", set.of("규칙과_자율", "제한적_자유")),
+            QuestionAnswerOption(3, "공동 기준과 개인 선택의 범위를 함께 확보하는 것이 좋다.", setOf("자유책임_균형", "공동기준")),
+            QuestionAnswerOption(4, "내가 선택한 방식으로 일하고 생활할 수 있는 자율성을 중요하게 여긴다.", setOf("자율성_중시", "자기결정")),
+            QuestionAnswerOption(5, "다른 사람의 기대보다 스스로 정한 기준과 자유를 우선한다.", setOf("자유우선", "외부기대_독립"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "맡은 책임은 정해진 범위 안에서 수행하고 추가 역할은 신중히 맡는다.", setOf("책임범위_명확", "역할한정")),
+            QuestionAnswerOption(2, "내 역할을 우선 다하고 필요한 경우 주변과 책임을 나눈다.", set.of("역할책임", "협력적_분담")),
+            QuestionAnswerOption(3, "개인 책임과 공동 책임을 함께 고려해 역할을 조정한다.", setOf("책임균형", "공동기여")),
+            QuestionAnswerOption(4, "공동의 결과에 영향을 주는 일이라면 내 역할 밖에서도 적극 돕는다.", setOf("확장된_책임", "공동성과")),
+            QuestionAnswerOption(5, "결과에 필요한 일이라면 역할 구분을 넘어 끝까지 책임지고 해결한다.", setOf("강한_책임감", "완결책임"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "성과보다 일상에서 느끼는 만족과 안정적인 삶을 더 중요하게 여긴다.", setOf("삶의_만족", "성과비중_낮음")),
+            QuestionAnswerOption(2, "성과도 중요하지만 과정에서 얻는 경험과 균형을 함께 본다.", set.of("과정중심", "성과균형")),
+            QuestionAnswerOption(3, "성취와 개인 생활의 만족을 비슷한 비중으로 고려한다.", setOf("성과생활_균형", "균형가치")),
+            QuestionAnswerOption(4, "분명한 목표를 이루고 결과를 만들어 내는 과정에서 큰 보람을 느낀다.", setOf("성취지향", "목표달성")),
+            QuestionAnswerOption(5, "높은 성과와 탁월한 결과를 내는 것이 중요한 삶의 기준이다.", setOf("성과우선", "탁월성_추구"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "모든 사람에게 같은 기준을 적용하는 것보다 각자의 사정을 먼저 고려한다.", setOf("맥락적_공정", "개별사정")),
+            QuestionAnswerOption(2, "공통 기준을 지키되 특별한 사정이 있으면 예외를 검토한다.", set.of("원칙과_예외", "상황고려")),
+            QuestionAnswerOption(3, "일관된 기준과 개인별 상황을 함께 살펴 공정성을 판단한다.", setOf("균형적_공정", "기준조정")),
+            QuestionAnswerOption(4, "친분이나 사정과 관계없이 같은 기준을 적용하는 것이 중요하다.", setOf("동일기준", "절차적_공정")),
+            QuestionAnswerOption(5, "불리한 사람에게도 같은 권리와 기준이 보장되도록 적극적으로 확인한다.", setOf("권리보호", "적극적_공정"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "공동의 의무보다 내 삶의 방향과 개인 목표를 우선하는 편이다.", setOf("개인목표_우선", "헌신비중_낮음")),
+            QuestionAnswerOption(2, "내 여건이 허락하는 범위에서 공동의 일에 참여한다.", set.of("조건부_기여", "자원한도")),
+            QuestionAnswerOption(3, "개인 목표와 공동의 책임을 상황에 맞게 조율한다.", setOf("개인공동_균형", "역할조율")),
+            QuestionAnswerOption(4, "함께 정한 목표를 위해 꾸준히 시간을 내고 기여한다.", setOf("지속적_헌신", "공동목표")),
+            QuestionAnswerOption(5, "공동체나 소중한 사람을 위해 개인적인 편의를 기꺼이 양보한다.", setOf("높은_헌신", "공동체_우선"))
+        )
+    )
+
+    private val repairAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "실수를 지적받으면 먼저 상황이나 다른 사람의 영향을 설명하고 싶어진다.", setOf("외부요인_설명", "책임인정_지연")),
+            QuestionAnswerOption(2, "상대의 이야기를 들은 뒤 내 책임이 있는 부분을 살펴본다.", set.of("피드백후_성찰", "책임검토")),
+            QuestionAnswerOption(3, "내 행동과 당시 상황을 나누어 잘못된 부분을 확인한다.", setOf("행동상황_분리", "원인분석")),
+            QuestionAnswerOption(4, "내 잘못이 확인되면 변명하지 않고 인정하며 필요한 조치를 찾는다.", setOf("책임인정", "수정의지")),
+            QuestionAnswerOption(5, "실수를 인정하고 상대에게 미친 영향과 회복 방법까지 먼저 제안한다.", setOf("영향인식", "회복주도"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "피드백을 들으면 불편함이 커져 일단 거리를 두는 편이다.", setOf("피드백_방어", "정서적_거리")),
+            QuestionAnswerOption(2, "시간을 두고 생각한 뒤 받아들일 부분이 있는지 검토한다.", set.of("숙고후_수용", "독립검토")),
+            QuestionAnswerOption(3, "피드백의 근거와 내 경험을 비교해 타당한 부분을 찾는다.", setOf("근거비교", "선별수용")),
+            QuestionAnswerOption(4, "유용한 피드백은 다음 행동에 반영할 방법을 구체적으로 정한다.", setOf("행동반영", "개선계획")),
+            QuestionAnswerOption(5, "불편한 지적도 성장 자료로 받아들이고 적용 결과까지 확인한다.", setOf("적극적_수용", "결과점검"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "문제가 생긴 뒤에도 익숙한 행동을 유지하며 상황이 나아지길 기다린다.", setOf("행동유지", "변화유보")),
+            QuestionAnswerOption(2, "같은 문제가 다시 생기면 그때 한 가지 행동을 바꿔 본다.", set.of("문제발생후_수정", "단일변경")),
+            QuestionAnswerOption(3, "문제의 원인을 살펴 반복을 줄일 수 있는 행동을 정한다.", setOf("원인기반_변화", "예방행동")),
+            QuestionAnswerOption(4, "바꿀 행동을 구체적으로 정하고 일정 기간 꾸준히 실천한다.", setOf("계획적_변화", "지속실행")),
+            QuestionAnswerOption(5, "새로운 행동을 실험하고 결과를 점검하며 효과가 날 때까지 조정한다.", setOf("반복실험", "행동최적화"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "실패한 뒤에는 같은 시도를 반복하기보다 한동안 다른 일을 하는 편이다.", setOf("재시도_유보", "회피적_회복")),
+            QuestionAnswerOption(2, "다시 시도할 수 있을 만큼 마음이 정리될 때까지 기다린다.", set.of("회복후_재시도", "시간필요")),
+            QuestionAnswerOption(3, "이전 경험에서 바꿀 점을 정리한 뒤 비슷한 방법으로 다시 시도한다.", setOf("학습후_재시도", "부분수정")),
+            QuestionAnswerOption(4, "실패 원인에 맞춰 방법을 바꾸고 비교적 빠르게 다시 도전한다.", setOf("전략수정", "빠른_재도전")),
+            QuestionAnswerOption(5, "실패를 실험 과정으로 보고 여러 대안을 시도하며 끝까지 방법을 찾는다.", setOf("높은_재도전", "대안탐색"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "힘든 경험이 지나가면 자세히 돌아보기보다 일상으로 복귀하는 편이다.", setOf("감정정리_간소화", "일상복귀")),
+            QuestionAnswerOption(2, "혼자 생각할 시간을 가지며 감정을 천천히 가라앉힌다.", set.of("혼자_정리", "시간기반_회복")),
+            QuestionAnswerOption(3, "감정과 사건을 구분해 무엇이 힘들었는지 정리한다.", setOf("감정사건_분리", "자기성찰")),
+            QuestionAnswerOption(4, "믿는 사람과 이야기하거나 기록하며 경험의 의미를 정리한다.", setOf("대화기반_정리", "기록성찰")),
+            QuestionAnswerOption(5, "감정의 원인과 남은 영향을 깊이 살펴 다음 선택에 활용한다.", setOf("심층_정리", "경험통합"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "비슷한 실수가 반복되어도 매번 상황에 맞춰 대응하는 편이다.", setOf("반복원인_미점검", "즉시대응")),
+            QuestionAnswerOption(2, "문제가 다시 생기면 이전에 무엇이 달랐는지 간단히 돌아본다.", set.of("사후비교", "간헐적_점검")),
+            QuestionAnswerOption(3, "반복되는 조건과 행동을 비교해 공통 원인을 찾는다.", setOf("패턴인식", "조건비교")),
+            QuestionAnswerOption(4, "재발 원인을 찾으면 예방을 위한 절차나 행동을 정한다.", setOf("예방절차", "원인기반_개선")),
+            QuestionAnswerOption(5, "예방 방법을 적용하고 실제로 반복이 줄었는지 지속적으로 확인한다.", setOf("재발측정", "지속개선"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "결과가 좋지 않으면 내 책임보다 당시 환경의 영향을 먼저 생각한다.", setOf("외부귀인", "책임회피_가능성")),
+            QuestionAnswerOption(2, "내가 통제할 수 있었던 부분과 그렇지 않은 부분을 구분한다.", set.of("통제가능성_분리", "책임범위")),
+            QuestionAnswerOption(3, "내 선택이 결과에 미친 영향과 외부 조건을 함께 돌아본다.", setOf("복합귀인", "자기성찰")),
+            QuestionAnswerOption(4, "내가 바꿀 수 있었던 부분은 인정하고 다음 행동을 수정한다.", setOf("책임수용", "행동수정")),
+            QuestionAnswerOption(5, "결과를 수습하고 같은 문제가 반복되지 않도록 끝까지 책임진다.", setOf("결과책임", "재발방지"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "배운 점을 따로 정리하기보다 다음에 비슷한 일이 생기면 그때 판단한다.", setOf("경험학습_비구조", "상황기반_적용")),
+            QuestionAnswerOption(2, "중요한 경험에서 얻은 교훈을 기억해 두었다가 필요할 때 떠올린다.", set.of("선택적_학습", "경험기억")),
+            QuestionAnswerOption(3, "경험을 돌아보며 다음에 적용할 한두 가지 원칙을 정한다.", setOf("교훈정리", "원칙도출")),
+            QuestionAnswerOption(4, "배운 내용을 일상이나 업무의 구체적인 행동으로 옮긴다.", setOf("학습전이", "실천적용")),
+            QuestionAnswerOption(5, "새로운 경험을 계속 기록하고 비교해 내 판단 방식과 행동을 발전시킨다.", setOf("지속학습", "경험통합"))
+        )
+    )
+
+    private val playAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "웃기거나 장난스러운 표현보다 차분하고 진지한 대화를 더 편하게 느낀다.", setOf("차분한_표현", "유머절제")),
+            QuestionAnswerOption(2, "상황이 편안할 때 가까운 사람과 가벼운 농담을 나눈다.", set.of("친밀상황_유머", "선택적_표현")),
+            QuestionAnswerOption(3, "상대와 분위기에 맞춰 유머와 진지함을 오간다.", setOf("상황기반_유머", "분위기조절")),
+            QuestionAnswerOption(4, "일상에서 농담과 재치 있는 말로 분위기를 밝히는 편이다.", setOf("일상적_유머", "분위기환기")),
+            QuestionAnswerOption(5, "유머와 장난을 적극적으로 활용해 사람들과 즐거운 분위기를 만든다.", setOf("적극적_유머", "사회적_활력"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "갑작스러운 활동 제안은 부담스러워 미리 정해진 일정을 선호한다.", setOf("즉흥활동_낮음", "사전일정")),
+            QuestionAnswerOption(2, "부담이 적고 익숙한 활동이라면 갑자기 참여할 수 있다.", set.of("저부담_즉흥", "조건부_참여")),
+            QuestionAnswerOption(3, "컨디션과 일정에 따라 즉흥적인 활동을 선택한다.", setOf("상황기반_즉흥", "에너지_판단")),
+            QuestionAnswerOption(4, "재미있는 제안이면 계획을 바꾸어 새로운 활동을 즐긴다.", setOf("즉흥참여", "계획변경")),
+            QuestionAnswerOption(5, "예상하지 못한 활동을 먼저 제안하고 사람들을 모아 바로 실행하는 편이다.", setOf("즉흥주도", "활동개시"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "새로운 도전보다 익숙하고 잘하는 활동을 반복하는 것이 편안하다.", setOf("익숙한_활동", "도전선호_낮음")),
+            QuestionAnswerOption(2, "필요하거나 관심이 생긴 분야에서만 새로운 도전을 한다.", set.of("선택적_도전", "관심기반")),
+            QuestionAnswerOption(3, "익숙한 취미와 새로운 도전을 번갈아 경험한다.", setOf("도전균형", "경험다양성")),
+            QuestionAnswerOption(4, "새로운 기술이나 활동을 배우는 과정 자체를 즐긴다.", setOf("학습형_도전", "새기술_습득")),
+            QuestionAnswerOption(5, "실패 가능성이 있어도 낯선 활동과 어려운 도전을 적극적으로 찾아 나선다.", setOf("도전추구", "실패수용"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "여가 시간에는 집이나 익숙한 공간에서 조용히 쉬는 것을 가장 좋아한다.", setOf("정적_여가", "익숙한_공간")),
+            QuestionAnswerOption(2, "가까운 사람과 부담 없는 활동을 하며 편안하게 시간을 보낸다.", set.of("소규모_여가", "낮은_자극")),
+            QuestionAnswerOption(3, "휴식과 활동을 적절히 섞어 여가를 보내는 편이다.", setOf("여가균형", "활동조절")),
+            QuestionAnswerOption(4, "밖에서 움직이거나 새로운 장소를 방문하며 활력을 얻는다.", setOf("활동적_여가", "외부경험")),
+            QuestionAnswerOption(5, "다양한 일정과 자극이 있는 활동적인 여가를 선호한다.", setOf("고활동_여가", "다양한_자극"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "게임이나 놀이에서는 직접 참여하기보다 다른 사람의 활동을 지켜보는 편이다.", setOf("관찰자_역할", "낮은_참여")),
+            QuestionAnswerOption(2, "규칙이 익숙하고 편안한 활동이면 가끔 참여한다.", set.of("조건부_참여", "익숙한_놀이")),
+            QuestionAnswerOption(3, "함께하는 사람과 활동의 성격에 따라 참여 정도를 정한다.", setOf("상황기반_참여", "참여조절")),
+            QuestionAnswerOption(4, "놀이가 시작되면 적극적으로 참여하며 역할을 맡는 편이다.", setOf("적극적_참여", "역할수행")),
+            QuestionAnswerOption(5, "새로운 놀이를 제안하고 규칙이나 진행을 이끌며 즐기는 편이다.", setOf("놀이주도", "활동설계"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "기분이 좋아도 감정이나 반응을 크게 드러내지 않는 편이다.", setOf("활력표현_절제", "낮은_표현강도")),
+            QuestionAnswerOption(2, "가까운 사람과 있을 때만 밝은 반응과 에너지를 표현한다.", set.of("친밀상황_표현", "선택적_활력")),
+            QuestionAnswerOption(3, "장소와 상대에 따라 활력을 표현하는 정도가 달라진다.", setOf("상황기반_활력", "표현조절")),
+            QuestionAnswerOption(4, "즐거운 일이 있으면 표정과 말로 기분을 적극적으로 나타낸다.", setOf("긍정활력_표현", "정서표현")),
+            QuestionAnswerOption(5, "주변 사람들도 즐거워지도록 높은 에너지와 밝은 분위기를 적극적으로 만든다.", setOf("활력확산", "분위기주도"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "승패가 나뉘는 활동보다 함께 즐기고 과정에 집중하는 활동을 선호한다.", setOf("비경쟁_선호", "과정중심")),
+            QuestionAnswerOption(2, "경쟁이 있더라도 가볍고 부담 없는 수준이면 즐길 수 있다.", set.of("저강도_경쟁", "놀이중심")),
+            QuestionAnswerOption(3, "활동의 목적과 상대에 따라 경쟁과 협력을 선택한다.", setOf("경쟁협력_균형", "목적기반")),
+            QuestionAnswerOption(4, "규칙이 공정하다면 승패가 있는 게임이나 활동도 즐긴다.", setOf("경쟁수용", "공정규칙")),
+            QuestionAnswerOption(5, "실력을 겨루고 기록이나 순위를 높이는 과정에서 큰 재미를 느낀다.", setOf("경쟁추구", "성과동기"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "함께하는 사람의 취향에 맞추기보다 내가 편한 방식으로 즐긴다.", setOf("개인취향_우선", "낮은_맞춤")),
+            QuestionAnswerOption(2, "상대가 원하는 활동을 일부 반영하되 내 선호도 유지한다.", set.of("부분적_맞춤", "취향조율")),
+            QuestionAnswerOption(3, "서로 원하는 것을 번갈아 선택해 함께 즐긴다.", setOf("상호선택", "교대조율")),
+            QuestionAnswerOption(4, "상대가 좋아하는 활동과 분위기를 고려해 즐기는 방식을 바꾼다.", setOf("상대취향_배려", "유연한_조정")),
+            QuestionAnswerOption(5, "함께하는 사람이 가장 즐거워할 수 있도록 활동과 분위기를 적극적으로 맞춘다.", set.of("상대중심_맞춤", "공동즐거움"))
+        )
+    )
+
     private val choiceLabels = mapOf(
         "emotion" to ("감정을 차분히 정리해요" to "감정을 적극적으로 나눠요"),
         "conflict" to ("충분히 생각한 뒤 대응해요" to "바로 해결을 시도해요"),
@@ -937,6 +1174,10 @@ object CoreDnaQuestionBank {
                             "social" -> socialAnswerOptions[facetIndex]
                             "care" -> careAnswerOptions[facetIndex]
                             "stress" -> stressAnswerOptions[facetIndex]
+                            "intimacy" -> intimacyAnswerOptions[facetIndex]
+                            "values" -> valuesAnswerOptions[facetIndex]
+                            "repair" -> repairAnswerOptions[facetIndex]
+                            "play" -> playAnswerOptions[facetIndex]
                             else -> emptyList()
                         }
                     )
