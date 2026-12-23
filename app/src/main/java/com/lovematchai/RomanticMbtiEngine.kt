@@ -5,7 +5,8 @@ data class MbtiQuestion(
     val axis: String,
     val prompt: String,
     val leftLabel: String,
-    val rightLabel: String
+    val rightLabel: String,
+    val answerOptions: List<QuestionAnswerOption> = emptyList()
 )
 
 data class MbtiAxisResult(
