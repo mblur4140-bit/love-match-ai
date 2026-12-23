@@ -303,3 +303,12 @@
 3. 각 문항은 복수의 타당한 이해관계가 충돌하도록 구성했다. 선택지 3개는 각기 다른 전략을 제시하며 선택별 피드백과 전문가 해설 4항목(strength, blindSpot, betterPhrase, practiceTip)을 별도로 작성했다. MBTI 유형을 고정된 성격이나 행동으로 단정하지 않았다.
 4. 파일: `app/src/main/assets/question-bank/friendship/ISFJ.json`. 정적 검사에서 JSON 생성/파싱 가능 구조, 문항 10개, 카테고리 10개, 고유 ID, 문항별 선택지 3개 및 a/b/c 고유 ID, 선택지별 텍스트·피드백, 전문가 해설 4항목의 비어 있지 않음을 검사했다.
 5. 이 단계는 콘텐츠 파일과 작업 이력만 추가했다. 앱의 MBTI별 데이터 로딩/화면 연결, 앱 로딩 테스트, CI/APK 빌드 및 실제 Android 기기 검증은 수행하지 않았다.
+
+
+### 2026-12-23 14:09 KST — 우정 대화 INFJ 고난도 10문항 작성
+
+1. 작업 시작 전 `theme2-current` 브랜치 존재 여부와 공통 작업 규칙(`AI_WORK_RULES.md`, 루트 `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`), `docs/WORK_LOG.md`, `docs/QUESTION_CONTENT_SPEC.md`를 확인했다. 공식 작업 브랜치는 `theme2-current`로 일치했다.
+2. 기존 우정 ISTJ·ISFJ 콘텐츠 구조를 확인하고, INFJ 유형의 우정 대화 고난도 사례형 문항 10개를 신규 작성했다. 친밀감과 거리, 공감·경청, 약속·연락, 오해, 비밀과 안전, 소외감, 금전·호의, 갈등 회복, 관계 변화, 장기 우정을 각각 다룬다.
+3. 각 문항에 선택지 3개와 선택지별 개별 피드백, 전문가 해설 4항목(strength, blindSpot, betterPhrase, practiceTip)을 작성했다. MBTI는 대화 습관을 탐색하는 참고 프레임으로만 다뤘다.
+4. 파일: `app/src/main/assets/question-bank/friendship/INFJ.json`. GitHub에서 저장 후 다시 읽어 JSON 파싱, 문항 수 10, 카테고리 10개, ID 고유성, 선택지 3개와 선택지별 피드백, 전문가 해설 4항목, advanced 난이도를 검사했고 모두 통과했다.
+5. 콘텐츠와 작업 이력만 변경했다. 앱 로더 연결, 전체 640문항 완성, 앱 실행 테스트, CI/APK 빌드, 실제 Android 기기 검증은 수행하지 않았다.
