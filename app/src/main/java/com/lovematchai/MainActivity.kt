@@ -4103,8 +4103,7 @@ private fun ReportInventoryScreen(
         )
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
         val core = CoreDnaProgressStore.load(context, connection.accessToken)
-        if (core != null && core.showReport && core.questionIds.isNotEmpty() &&
-            core.questionIds.all { core.answers[it] != null }) {
+        if (core != null && core.completedDepth >= 0) {
             val lastCompletedCoreStage = core.completedDepth.coerceIn(-1, 2)
             for (stage in 0..lastCompletedCoreStage) {
                 found += Triple(
