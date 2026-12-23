@@ -19,32 +19,37 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 internal object CustomerSupportApi {
-    private suspend fun rpc(c: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
-        withContext(Dispatchers.IO) {
-            val http = (URL(c.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15000
-                readTimeout = 15000
-                setRequestProperty("apikey", c.anonKey)
-                setRequestProperty("Authorization", "Bearer ${c.accessToken}")
-                setRequestProperty("Content-Type", "application/json")
-                doOutput = true
+    private suspend fun rpc(c: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String {
+        val result = c.authorizedRequest { bearerToken ->
+            withContext(Dispatchers.IO) {
+                val http = (URL(c.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                    setRequestProperty("apikey", c.anonKey)
+                    setRequestProperty("Authorization", "Bearer $bearerToken")
+                    setRequestProperty("Content-Type", "application/json")
+                    doOutput = true
+                }
+                try {
+                    http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                    val code = http.responseCode
+                    val stream = if (code in 200..299) http.inputStream else http.errorStream
+                    val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    SupabaseHttpResponse(code, response)
+                } finally { http.disconnect() }
             }
-            try {
-                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-                val code = http.responseCode
-                val stream = if (code in 200..299) http.inputStream else http.errorStream
-                val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (code !in 200..299) throw IllegalStateException(
-                    when {
-                        response.contains("ticket_closed") -> "종료된 문의입니다. 새 문의를 등록해 주세요."
-                        response.contains("ticket_not_found") -> "문의를 찾을 수 없습니다."
-                        else -> "고객센터 서버 오류 ($code): " + response.take(180)
-                    }
-                )
-                response
-            } finally { http.disconnect() }
         }
+        if (result.statusCode !in 200..299) throw IllegalStateException(
+            when {
+                result.body.contains("ticket_closed") -> "종료된 문의입니다. 새 문의를 등록해 주세요."
+                result.body.contains("ticket_not_found") -> "문의를 찾을 수 없습니다."
+                result.statusCode == 401 -> "로그인 인증이 만료되었습니다. 다시 로그인해 주세요."
+                else -> "고객센터 서버 오류 (${result.statusCode}): " + result.body.take(180)
+            }
+        )
+        return result.body
+    }
 
     suspend fun create(c: SupabaseConnection, category: String, subject: String, body: String) =
         JSONObject(rpc(c, "support_create_ticket", JSONObject().put("p_category", category).put("p_subject", subject).put("p_body", body)))
