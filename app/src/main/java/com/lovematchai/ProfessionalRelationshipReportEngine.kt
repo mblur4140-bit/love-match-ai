@@ -667,6 +667,34 @@ object ProfessionalAssessmentReportEngine {
             }.joinToString(" · "),
             practicalGuidance = "일주일 동안 관계에서 실제로 있었던 장면을 기록해 보세요. 그때 상대가 누구였는지, 내가 맡은 역할은 무엇이었는지, 무엇을 지키거나 얻고 싶었는지, 몸과 마음의 여유는 어땠는지를 함께 적으면 좋습니다. 편안했던 행동과 부담스러웠던 행동을 비교하면서 같은 성향이 어떤 환경에서는 강점이 되고 다른 환경에서는 부담이 되는지 살펴보세요. 마지막으로 다음 비슷한 상황에서 시도할 작은 행동 하나를 정하고, 실제로 어떤 변화가 있었는지 확인해 보세요."
         )
+        val responseStorySection = ProfessionalReportSection(
+            title = "실제 선택으로 읽는 나의 관계 행동 이야기",
+            finding = buildString {
+                append("관계 행동을 이해할 때는 유형 이름보다 실제 질문에서 무엇을 선택했는지가 더 중요합니다. ")
+                append("아래 내용은 이번 검사에서 제출한 선택을 네 가지 행동 영역으로 묶어 읽은 것으로, 숨은 동기나 과거 경험을 단정하지 않습니다. ")
+                listOf("EI", "SN", "TF", "JP").forEach { axisCode ->
+                    val axisName = report.axisInsights.getOrNull(listOf("EI", "SN", "TF", "JP").indexOf(axisCode))?.axisLabel ?: axisCode
+                    val responses = nuance.responses.filter { it.axis == axisCode }
+                    if (responses.isNotEmpty()) {
+                        val low = responses.minByOrNull { it.scoredValue }
+                        val high = responses.maxByOrNull { it.scoredValue }
+                        append("$axisName 영역에서는 ")
+                        if (low != null) append("'\${low.prompt}' 질문에 '\${low.selectedChoice}'를 선택했습니다. ")
+                        if (high != null && high.questionId != low?.questionId) {
+                            append("다른 장면인 '\${high.prompt}' 질문에서는 '\${high.selectedChoice}'를 선택했습니다. ")
+                            if (high.scoredValue - (low?.scoredValue ?: high.scoredValue) >= 2) {
+                                append("두 응답의 차이는 관계 상황에 따라 반응이 달라질 가능성을 살펴볼 단서입니다. ")
+                            }
+                        }
+                    }
+                }
+                append("이 선택들은 관계에서 반복되는 고정 행동을 증명하지 않습니다. 실제 경험에서도 비슷한 반응이 반복되는지, 상대와 상황이 달라질 때 선택이 달라지는지 확인할 때 비로소 개인적인 의미가 분명해집니다.")
+            },
+            evidence = nuance.responses.takeIf { it.isNotEmpty() }?.let { responses ->
+                "실제 선택 응답 \${responses.size}개를 근거로 구성했습니다. 대표 문항과 선택지를 함께 제시하며, 선택 강도 차이는 추가 탐색 단서로만 사용합니다."
+            } ?: "실제 선택 응답이 없어 이 서술을 구성할 근거가 부족합니다.",
+            practicalGuidance = "최근의 관계 장면 하나를 떠올려 보세요. 질문에서 선택한 반응이 실제로 나타났는지, 그렇지 않았다면 당시의 상대·목표·시간 압박·감정 상태 중 무엇이 달랐는지 기록해 보세요. 다음 비슷한 상황에서는 기존 방식과 다른 작은 행동을 하나만 시도하고 결과를 비교해 보세요."
+        )
         val confidence = when {
             lowCoverage == 0 -> "네 가지 행동 영역에 기본 응답 근거가 확보됨 · 관계 상황별 반응을 중심으로 해석"
             else -> "${lowCoverage}개 행동 영역의 응답 근거가 부족함 · 해당 영역은 잠정 해석"
@@ -676,7 +704,7 @@ object ProfessionalAssessmentReportEngine {
             headline = "${context.label} 관계 행동 심층 리포트",
             overview = "${report.overview} 유형 코드나 성격 유형을 산출하지 않고, 관계에서 나타난 소통·판단·조율 행동과 실제 적용 방법을 정리합니다.",
             confidence = confidence,
-            sections = (listOf(summarySection) + behaviorSections + learningSections).take(9),
+            sections = (listOf(summarySection, responseStorySection) + behaviorSections + learningSections).take(9),
             sharedStrengths = report.sharedStrengths.take(4),
             adjustmentPoints = report.carePoints.take(4),
             conversationPlan = report.conversationExamples.take(4),
