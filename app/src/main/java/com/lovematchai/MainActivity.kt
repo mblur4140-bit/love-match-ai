@@ -5508,7 +5508,6 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     )
                 }
             }
-            CloudReferralCard(connection)
             if (AppFeatureFlags.romanticDiscoveryAvailable) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4F7))) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
