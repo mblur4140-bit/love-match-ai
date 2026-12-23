@@ -128,15 +128,16 @@ class LoveTrainingPartnerGenderTest {
         }
     }
 
-    @Test fun allDedicatedLoveTalkScenariosSupportUncertaintyAndHaveDistinctTitles() {
+    @Test fun allDedicatedLoveTalkScenariosHaveExactlyThreeMessageChoices() {
         val quests=loveTrainingChatQuestIds.map { id ->
             RelationshipQuestBook.allQuests.single { it.id==id && it.realm=="romantic" }
         }
         assertEquals(6,quests.map { it.title }.toSet().size)
         quests.forEach { quest ->
-            assertEquals(true,quest.options.contains("잘 모르겠어요"))
-            assertEquals(quest.options.indexOf("잘 모르겠어요"),quest.unsureOption)
-            assertEquals(true,quest.thoughtfulOption in quest.options.indices)
+            val choices=loveTrainingChatOptions(quest)
+            assertEquals(3,choices.size)
+            assertEquals(false,choices.any { it.contains("잘 모르겠어요") })
+            assertEquals(true,quest.thoughtfulOption in choices.indices)
         }
     }
 
