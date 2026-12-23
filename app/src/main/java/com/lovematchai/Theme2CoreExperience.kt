@@ -262,6 +262,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                                     trackColor = Theme2Design.palette.primarySoft)
                             }
                             Theme2GoldButton("전체 성향 분석", { page = "spectrum" }, Modifier.fillMaxWidth())
+                            OutlinedButton(onClick = { page = "general" }, modifier = Modifier.fillMaxWidth()) { Text("일반 리포트") }
                             OutlinedButton(onClick = { page = "professional" }, modifier = Modifier.fillMaxWidth()) { Text("전문 리포트") }
                         }
                     }
@@ -320,7 +321,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                         }
                     }
                 }
-                "professional" -> {
+                "general" -> {
                     item {
                         Theme2Panel {
                             Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
@@ -340,6 +341,8 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                             }
                         }
                     }
+                }
+                "professional" -> {
                     item {
                         Theme2Panel {
                             Text("전문 리포트 · 심층 분석", color = Theme2Design.palette.ink,
