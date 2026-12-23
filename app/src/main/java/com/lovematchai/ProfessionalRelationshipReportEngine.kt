@@ -356,6 +356,11 @@ object ProfessionalAssessmentReportEngine {
             else -> "현재 응답에서는 ${stronglyTilted.size}개 영역에서 한쪽 선호가 비교적 뚜렷하게 나타났습니다."
         }
         val responseHighlights = report.responses
+            .groupBy { it.dimensionId }
+            .values
+            .mapNotNull { responses ->
+                responses.maxByOrNull { kotlin.math.abs(it.answerValue - 3) }
+            }
             .sortedByDescending { kotlin.math.abs(it.answerValue - 3) }
             .take(5)
         val responseStorySection = ProfessionalReportSection(
@@ -369,6 +374,56 @@ object ProfessionalAssessmentReportEngine {
             },
             evidence = "검사에서 직접 답한 질문 ${report.responses.size}개를 보존해 분석에 연결했습니다. 각 문항의 선택은 질문이 제시한 상황 안에서만 해석하며, 실제 행동을 관찰한 결과로 간주하지 않습니다.",
             practicalGuidance = "위 질문 중 가장 마음에 남는 장면 하나를 골라 실제 경험을 떠올려 보세요. 그때의 상대와 환경, 내가 지키려던 것, 선택 이후의 결과를 기록하면 점수만으로는 드러나지 않는 선택의 맥락을 이해하는 데 도움이 됩니다."
+        )
+        val responsePatterns = report.responses
+            .groupBy { it.dimensionId }
+            .mapNotNull { (dimensionId, responses) ->
+                if (responses.size < 2) return@mapNotNull null
+                val dimension = report.dimensions.firstOrNull { it.dimension.id == dimensionId }
+                    ?: return@mapNotNull null
+                val spread = (responses.maxOf { it.answerValue } - responses.minOf { it.answerValue })
+                Triple(dimension, responses, spread)
+            }
+        val variedResponsePatterns = responsePatterns
+            .filter { it.third >= 3 }
+            .sortedByDescending { it.third }
+            .take(3)
+        val similarResponsePatterns = responsePatterns
+            .filter { it.third <= 1 }
+            .sortedByDescending { it.second.size }
+            .take(3)
+        val responseFlowSection = ProfessionalReportSection(
+            title = "상황에 따라 달라지는 선택의 흐름",
+            finding = buildString {
+                if (variedResponsePatterns.isEmpty() && similarResponsePatterns.isEmpty()) {
+                    append("같은 영역 안에서 질문별 선택의 차이나 유사한 방향을 비교할 만큼 충분한 응답이 확보되지 않았습니다. 각 문항의 결과를 따로 살펴보는 것이 더 정확합니다.")
+                } else {
+                    if (variedResponsePatterns.isNotEmpty()) {
+                        append("같은 영역 안에서도 질문에 따라 선택 강도가 달라진 부분이 있습니다. ")
+                        variedResponsePatterns.forEach { (dimension, responses, spread) ->
+                            val low = responses.minBy { it.answerValue }
+                            val high = responses.maxBy { it.answerValue }
+                            append("${dimension.dimension.title}에서는 '${low.prompt}'(${low.selectedChoice})와 '${high.prompt}'(${high.selectedChoice})의 응답 차이가 관찰됐습니다. ")
+                            if (low.context.isNotBlank() || high.context.isNotBlank()) {
+                                append("각 문항이 제시한 상황은 '${low.context}'와 '${high.context}'였습니다. ")
+                            }
+                        }
+                        append("이는 한 영역 안에서도 질문의 상황과 표현에 따라 선택이 달라질 수 있음을 보여주는 단서이며, 실제 생활에서 어떤 조건이 차이를 만드는지는 경험을 통해 확인해야 합니다. ")
+                    }
+                    if (similarResponsePatterns.isNotEmpty()) {
+                        append("반대로 여러 질문에서 비슷한 방향을 선택한 영역도 있습니다. ")
+                        similarResponsePatterns.forEach { (dimension, responses, _) ->
+                            val examples = responses.take(2).joinToString(" · ") {
+                                "'${it.prompt}'에서 '${it.selectedChoice}'"
+                            }
+                            append("${dimension.dimension.title}: ${examples}. ")
+                        }
+                        append("이 반복은 이번 검사에서 비교적 일관된 선택 방향이 관찰됐다는 뜻이며, 모든 상황에서 같은 행동을 한다는 의미는 아닙니다.")
+                    }
+                }
+            },
+            evidence = "같은 영역에 직접 답한 문항이 2개 이상인 경우에만 응답값 범위를 비교했습니다. 1~5점 응답의 차이는 자기보고 선택의 차이이며 실제 행동 빈도나 심리적 원인을 측정한 값은 아닙니다.",
+            practicalGuidance = "차이가 컸던 두 문항의 실제 경험을 각각 떠올리고, 상대·목표·시간 압박·감정 상태·선택 이후 결과를 비교해 보세요. 비슷한 응답이 반복된 영역에서는 그 방식이 도움이 되는 조건과 오히려 불편해지는 조건을 함께 찾아보세요."
         )
         val measuredDimensions = report.dimensions.filter { item ->
             report.responses.count { it.dimensionId == item.dimension.id } >= 2
@@ -477,7 +532,7 @@ object ProfessionalAssessmentReportEngine {
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
-            sections = listOf(profileSection, interactionSection, prioritySection, responseStorySection) + sections,
+            sections = listOf(profileSection, interactionSection, responseFlowSection, prioritySection, responseStorySection) + sections,
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },
