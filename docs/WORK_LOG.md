@@ -77,3 +77,13 @@
 5. 적용 커밋: `7212ebf`, `1644e8c`, `9e1d1dd`, `2460c66`, `f1dd4be`. 확인된 브랜치 HEAD: `f1dd4be93d6ffe3d21d1bf11ba9ecd8f80ff4b32`.
 6. **중요 미해결 사항:** 루트 `PROJECT_RULES.md`는 `theme2-isolation`, `docs/PROJECT_RULES.md`는 `theme2-current`를 정식 브랜치로 지정한다. 공통 규칙에 이 충돌을 명시하고, 사용자 확인 전 앱 소스 수정 및 APK 빌드를 중단하도록 했다.
 7. 이번 작업은 저장소 지침 문서만 변경했다. Android 소스 변경, APK 빌드, 실제 기기 테스트는 수행하지 않았다.
+
+
+### 2026-12-23 KST — 공식 작업 브랜치 확정 및 규칙 충돌 정리
+
+1. 사용자가 최근 작업이 진행된 `theme2-current`를 공식 작업 기준으로 확정했다.
+2. `.github/workflows/android.yml`을 확인했다. push 트리거, job 조건, checkout ref, source verification 모두 이미 `theme2-current`를 기준으로 설정되어 있어 수정하지 않았다.
+3. 루트 `PROJECT_RULES.md`의 `theme2-isolation` 기준 지정을 `theme2-current`로 정리하고, 공식 APK 빌드 브랜치도 동일하게 지정했다.
+4. `AI_WORK_RULES.md`에서 기준 브랜치 충돌로 인한 작업 중단 안내를 제거하고, 사용자 확정에 따라 `theme2-current`가 유일한 공식 브랜치임을 기록했다.
+5. `docs/PROJECT_RULES.md`는 이미 `theme2-current`를 지정하고 있어 변경하지 않았다.
+6. 이번 작업은 규칙 문서 정리다. Android 앱 소스 변경, APK 빌드, 실제 기기 UI 테스트는 수행하지 않았다.
