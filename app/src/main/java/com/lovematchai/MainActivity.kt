@@ -373,7 +373,7 @@ private fun createCoreReportShareCard(context: Context, report: LoveDnaReport, p
 
 private fun shareCoreReport(context: Context, report: LoveDnaReport, referralCode: String, professional: Boolean) {
     val title = if (professional) "CORE DNA 전문 리포트" else "CORE DNA 일반 리포트"
-    val message = "LOVE MATCH AI에서 확인한 나의 $title입니다.\n초대 코드: $referralCode\n${ReferralInstallTracker.playStoreInviteUrl(referralCode)}"
+    val message = "LOVE MATCH AI에서 확인한 나의 ${title}입니다.\n초대 코드: $referralCode\n${ReferralInstallTracker.playStoreInviteUrl(referralCode)}"
     val uri = createCoreReportShareCard(context, report, professional)
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"; putExtra(Intent.EXTRA_SUBJECT, title); putExtra(Intent.EXTRA_TEXT, message)
