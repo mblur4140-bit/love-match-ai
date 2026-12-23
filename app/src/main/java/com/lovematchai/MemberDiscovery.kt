@@ -1,6 +1,14 @@
 package com.lovematchai
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.RectF
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -180,6 +188,7 @@ private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMem
 fun MemberDiscoveryCard(connection: SupabaseConnection) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    var showInviteCard by remember { mutableStateOf(false) }
     var members by remember { mutableStateOf<List<DiscoverableMember>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
@@ -241,18 +250,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     Text("친구에게 LOVE MATCH AI를 소개하고 함께 인연을 찾아보세요. 문자나 카카오톡, 다른 소셜 앱으로 보낼 수 있어요.",
                         color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
                     Button(
-                        onClick = {
-                            val inviteText = """💗 LOVE MATCH AI 친구 초대
-
-나를 알아가고, 대화와 관계를 함께 연습하는 LOVE MATCH AI에서 만나자!
-앱에서 친구를 찾아 연결하고 쪽지도 주고받아 봐요."""
-                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "LOVE MATCH AI 친구 초대")
-                                putExtra(Intent.EXTRA_TEXT, inviteText)
-                            }
-                            context.startActivity(Intent.createChooser(sendIntent, "친구 초대 카드 보내기"))
-                        },
+                        onClick = { showInviteCard = true },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
                         contentPadding = PaddingValues(vertical = 12.dp)
@@ -484,6 +482,84 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 style = MaterialTheme.typography.labelSmall
             )
         }
+    }
+    if (showInviteCard) {
+        AlertDialog(
+            onDismissRequest = { showInviteCard = false },
+            title = { Text("친구 초대 카드", fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Image(
+                        painter = painterResource(R.drawable.theme2_scene_friends),
+                        contentDescription = "LOVE MATCH AI 친구 초대 카드 배경",
+                        modifier = Modifier.fillMaxWidth().height(150.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                    Text("나를 알아가는 새로운 방법", style = MaterialTheme.typography.titleMedium,
+                        color = Color(0xFF9B557C), fontWeight = FontWeight.ExtraBold)
+                    Text("성향을 알아보고, 다양한 상황에서 대화도 연습할 수 있는 LOVE MATCH AI를 소개합니다. 가볍게 둘러보고 새로운 기능을 경험해 보세요!",
+                        style = MaterialTheme.typography.bodyMedium)
+                    Text("카카오톡이나 문자, 다른 앱의 공유 메뉴에서 보낼 곳을 선택할 수 있어요.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    runCatching {
+                        val width = 1080
+                        val height = 1350
+                        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                        val canvas = Canvas(bitmap)
+                        val source = android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.theme2_scene_friends)
+                        val scale = maxOf(width.toFloat() / source.width, height.toFloat() / source.height)
+                        val scaledWidth = source.width * scale
+                        val scaledHeight = source.height * scale
+                        val dst = RectF((width - scaledWidth) / 2f, (height - scaledHeight) / 2f,
+                            (width + scaledWidth) / 2f, (height + scaledHeight) / 2f)
+                        canvas.drawBitmap(source, null, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+                        source.recycle()
+                        val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(145, 255, 246, 238) }
+                        canvas.drawRoundRect(RectF(76f, 260f, 1004f, 1090f), 48f, 48f, shade)
+                        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                            color = android.graphics.Color.rgb(164, 94, 131)
+                            textSize = 68f
+                            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                            textAlign = Paint.Align.CENTER
+                        }
+                        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                            color = android.graphics.Color.rgb(112, 94, 104)
+                            textSize = 43f
+                            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                            textAlign = Paint.Align.CENTER
+                        }
+                        canvas.drawText("작은 초대장을 보냅니다", 540f, 420f, titlePaint)
+                        canvas.drawText("나를 알아가는 새로운 방법", 540f, 560f, titlePaint)
+                        val lines = listOf("성향을 알아보고, 다양한 상황에서", "대화도 연습할 수 있는", "LOVE MATCH AI를 소개합니다.", "가볍게 둘러보고 새로운 기능을", "경험해 보세요!")
+                        lines.forEachIndexed { index, line -> canvas.drawText(line, 540f, 700f + index * 72f, bodyPaint) }
+                        titlePaint.textSize = 58f
+                        canvas.drawText("LOVE MATCH AI", 540f, 1010f, titlePaint)
+                        val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                        val imageFile = File(directory, "love_match_friend_invite.png")
+                        FileOutputStream(imageFile).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                        bitmap.recycle()
+                        val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", imageFile)
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "image/png"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            putExtra(Intent.EXTRA_SUBJECT, "LOVE MATCH AI 초대")
+                            putExtra(Intent.EXTRA_TEXT, "나를 알아가는 새로운 방법, LOVE MATCH AI를 소개합니다!")
+                            clipData = android.content.ClipData.newUri(context.contentResolver, "LOVE MATCH AI 초대 카드", uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        context.startActivity(Intent.createChooser(send, "초대 카드 보낼 앱 선택"))
+                    }
+                    showInviteCard = false
+                }) { Text("카드 보내기") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showInviteCard = false }) { Text("닫기") }
+            }
+        )
     }
     selectedMember?.let { member ->
         AlertDialog(
