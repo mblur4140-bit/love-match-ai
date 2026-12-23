@@ -131,12 +131,13 @@ internal val loveStoryScenarios=listOf(
     LoveStoryScenario("함께하는 약속","작은 약속을 지키며 신뢰를 쌓는 이야기",R.drawable.theme2_scene_friends),
     LoveStoryScenario("우리의 미래","앞으로의 관계와 바라는 모습을 나누는 이야기",R.drawable.theme2_scene_story)
 )
-internal fun loveTrainingStoryQuestPool(scenarioTitle:String,baseIds:List<String>):List<RelationshipQuest> {
+internal fun loveTrainingStoryQuestPool(scenarioTitle:String,baseIds:List<String>,branchMemory:String=""):List<RelationshipQuest> {
     val scenario=loveStoryScenarios.firstOrNull { it.title==scenarioTitle } ?: loveStoryScenarios.first()
     return loveTrainingQuestSequence(baseIds).mapIndexed { index,quest ->
+        val branchNote=if(index>0 && branchMemory.isNotBlank()) "앞선 선택의 여운: "+branchMemory+"\\n\\n" else ""
         quest.copy(
             title=if(index==0) scenario.title+" · "+quest.title else quest.title,
-            scene=scenario.description+"\\n\\n"+quest.scene
+            scene=scenario.description+"\\n\\n"+branchNote+quest.scene
         )
     }
 }
@@ -697,6 +698,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     var chatStarted by rememberSaveable { mutableStateOf(false) }
     var selectedStoryScenario by rememberSaveable { mutableStateOf("첫 만남과 설렘") }
     var storyStarted by rememberSaveable { mutableStateOf(false) }
+    var storyBranchMemory by rememberSaveable { mutableStateOf("") }
     var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
@@ -756,7 +758,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         else -> "첫 만남"
     }
     val mode=modes.first { it.id==selectedMode }
-    val questPool=remember(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) {
+    val questPool=remember(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario,storyBranchMemory) {
         if(selectedMode=="talk") loveTrainingNbtiQuestionPool(selectedType,mode.questIds)
         else if(selectedMode=="chat") {
             val scenarioIndex=loveTalkScenarios.indexOfFirst { it.title==selectedChatScenario }.coerceAtLeast(0)+1
@@ -766,7 +768,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     title=if(index==0) selectedChatScenario else source.title
                 )
             }
-        } else if(selectedMode=="story") loveTrainingStoryQuestPool(selectedStoryScenario,mode.questIds)
+        } else if(selectedMode=="story") loveTrainingStoryQuestPool(selectedStoryScenario,mode.questIds,storyBranchMemory)
         else loveTrainingQuestSequence(mode.questIds)
     }
     val missingQuestIds=remember(selectedMode) {
@@ -828,7 +830,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         selectedMode=id
         questionIndex=0
         if(id=="chat") { loveTalkMessages=emptyList(); chatStarted=false }
-        if(id=="story") storyStarted=false
+        if(id=="story") { storyStarted=false; storyBranchMemory="" }
         selectedAnswer=-1
         showFeedback=false
         completedCount=0
@@ -845,6 +847,16 @@ internal fun LoveTrainingTowerExperienceScreen(
         val current=quest ?: return
         val originalAnswerIndex=if(selectedMode=="chat") loveTrainingChatOptionIndices(current).getOrNull(selectedAnswer) ?: return else selectedAnswer
         if(originalAnswerIndex !in current.options.indices) return
+        if(selectedMode=="story") {
+            val chosen=current.options[originalAnswerIndex]
+            storyBranchMemory=when {
+                chosen.contains("공감") || chosen.contains("마음") || chosen.contains("감정") -> "상대의 감정을 먼저 살피는 선택을 했어요. 다음 장면에서는 서로 마음을 조금 더 솔직하게 나눠요."
+                chosen.contains("시간") || chosen.contains("기다") || chosen.contains("존중") -> "상대에게 생각할 여유와 선택권을 주었어요. 다음 장면에서는 편안한 속도로 관계를 이어가요."
+                chosen.contains("솔직") || chosen.contains("직접") || chosen.contains("분명") -> "내 마음을 분명하게 표현했어요. 다음 장면에서는 서로의 생각을 확인해요."
+                thoughtful -> "서로의 입장을 함께 고려했어요. 다음 장면에서는 신뢰가 쌓이는 계기를 만들어 봐요."
+                else -> "조금 다른 방식으로 마음을 전했어요. 다음 장면에서 상대의 반응을 살펴보고 다시 조율해요."
+            }
+        }
         val unsure=originalAnswerIndex==current.unsureOption || current.options[originalAnswerIndex].contains("잘 모르겠어요")
         val thoughtful=current.thoughtfulOption>=0 && originalAnswerIndex==current.thoughtfulOption
         if(selectedMode=="chat") {
@@ -1581,7 +1593,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                         rowScenarios.forEach { scenario ->
                                             val chosen=selectedStoryScenario==scenario.title
-                                            Surface(Modifier.weight(1f).clickable { selectedStoryScenario=scenario.title;questionIndex=0;selectedAnswer=-1;showFeedback=false },
+                                            Surface(Modifier.weight(1f).clickable { selectedStoryScenario=scenario.title;questionIndex=0;selectedAnswer=-1;showFeedback=false;storyBranchMemory="" },
                                                 color=if(chosen) Color(0xFFF4DCE7) else Color(0xFFFFFBF5),shape=RoundedCornerShape(15.dp),
                                                 border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFB9799B) else Color(0xFFE4D4C8))) {
                                                 Column(Modifier.padding(9.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -1594,7 +1606,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     }
                                 }
                             }
-                            Button(onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;storyStarted=true},
+                            Button(onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;storyBranchMemory="";storyStarted=true},
                                 modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB66F91),contentColor=Color.White),
                                 shape=RoundedCornerShape(15.dp)) { Text("이 설정으로 연애상황극 시작하기",fontWeight=FontWeight.ExtraBold) }
                             Text("기존 훈련 기록과 XP·호감도 보상은 그대로 유지돼요.",color=Color(0xFF8B7883),fontSize=9.sp)
