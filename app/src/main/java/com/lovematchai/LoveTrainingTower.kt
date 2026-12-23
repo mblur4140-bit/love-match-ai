@@ -1786,10 +1786,20 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Text(quest.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                         }
                         if(selectedMode=="story") {
+                            Theme2Art(
+                                loveStoryScenarios.firstOrNull { it.title==selectedStoryScenario }?.illustration ?: R.drawable.theme2_scene_story,
+                                Modifier.fillMaxWidth().height(138.dp)
+                            )
                             Surface(color=Color(0xFFFFF0D8),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFE7C27D))) {
                                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                                    Text("🌹 STORY EPISODE · EPISODE ${questionIndex+1}",color=Color(0xFF81552E),fontSize=10.sp,fontWeight=FontWeight.Black)
-                                    Text(quest.chapter,color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                        Theme2Art(R.drawable.theme2_scene_couple,Modifier.size(44.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text("🌹 STORY EPISODE · EPISODE ${questionIndex+1}",color=Color(0xFF81552E),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                            Text(quest.chapter,color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        }
+                                        Text(partnerExpression,fontSize=25.sp)
+                                    }
                                     Text(quest.scene,color=Color(0xFF493A36),fontSize=13.sp,lineHeight=21.sp)
                                     Text("장면 난이도  " + "★".repeat(quest.difficulty),color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
