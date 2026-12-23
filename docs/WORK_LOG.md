@@ -251,3 +251,15 @@
 3. 추가 문항의 세 선택지 문구와 선택별 피드백을 각각 상황에 맞게 구체화했다. 2차 작성 중 초안의 반복 선택지 문구를 발견해 같은 작업에서 10개 문항 모두 고유한 선택지로 교정했다.
 4. 파일: app/src/main/assets/question-bank/friendship/ISTJ.json. 질문 20개, 선택지 60개. 1차 커밋 644ddb2f202ee4366138e15b14f64e226a940366, 2차 확장 c99fdff263b9328ecf1f88f91a4e96910d53a73b, 선택지 구체화 0f47a02450d5ca2c41cf5b5af3e54ac7da4ebfd0.
 5. 아직 우정 대화 ISTJ 100개 중 20개만 작성됐다. 다른 유형과 메뉴 콘텐츠는 미작성이다. 앱 화면 연결, JSON schema 자동 검사, 앱 로딩 테스트, CI 및 APK 검증은 미수행이다.
+
+
+### 2026-12-23 23:xx KST — 우정 대화 ISTJ 21~30번 문항 추가
+
+1. 작업 시작 시 정식 브랜치 `theme2-current`의 최신 커밋을 확인하고, `AI_WORK_RULES.md`, 루트 `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, 본 작업 이력 및 `docs/QUESTION_CONTENT_SPEC.md`를 다시 읽었다. 시작 기준 최신 커밋은 `b4f0a4b24f21d0cd72c6642878c0d493a34a5078`이다.
+2. 기존 우정 대화 ISTJ 20문항을 유지하고 21~30번 10문항을 추가했다. 주제는 약속 확정, 지각, 반복적인 일정 변경, 즉흥 제안, 참석 확답, 준비 역할 분담, 연락 두절, 단체 일정 변경, 늦은 참석 응답, 다음 만남 일정 조율이다.
+3. 추가 문항 각각에 실제 대화 문장 형태의 선택지 3개와 선택별 개별 피드백, 전문가 해설(strength, blindSpot, betterPhrase, practiceTip)을 작성했다.
+4. 수정 파일: `app/src/main/assets/question-bank/friendship/ISTJ.json`. 총 30문항, 90개 선택지로 확장했다. 파일 메타데이터의 batch 범위도 1~30으로 갱신했다.
+5. JSON 파싱, 문항 ID 중복 여부, 각 문항의 선택지 3개 및 고유 선택지 ID, 선택지별 텍스트/피드백, 전문가 해설 4개 필드 비어 있지 않음을 자동 검사해 통과했다.
+6. 콘텐츠 파일 커밋: `8b20e126c61281a1fe672f00354de8180167da68`.
+7. 이번 작업은 질문 데이터와 작업 이력만 수정했다. 앱의 MBTI별 데이터 로딩/화면 연결, JSON schema 전체 자동화, 앱 로딩 테스트, CI 빌드, APK 산출물 검사 및 실제 Android 기기 UI 테스트는 수행하지 않았다.
+8. 동일 시점 확인된 이전 커밋 `9a2eb3e1c781d478464d1335f048dde89bb8825b`의 validation 및 APK Build 실행은 모두 `in_progress`로 표시되었다. 새 콘텐츠 커밋에 대한 최종 CI 결과 및 APK 산출물은 별도로 확인해야 한다.
