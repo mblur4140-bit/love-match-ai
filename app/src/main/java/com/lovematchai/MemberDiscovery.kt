@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -509,9 +512,16 @@ internal fun MemberDiscoveryScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit
 ) {
-    Column(
+    Box(modifier.fillMaxSize().background(Color(0xFF202B38))) {
+        Image(
+            painter = painterResource(R.drawable.theme2_scene_friends),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            alpha = 0.30f
+        )
+        Column(
         modifier.fillMaxSize()
-            .background(Color(0xFF202B38))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -572,5 +582,6 @@ internal fun MemberDiscoveryScreen(
         }
         MemberDiscoveryCard(connection)
         Spacer(Modifier.height(18.dp))
+        }
     }
 }
