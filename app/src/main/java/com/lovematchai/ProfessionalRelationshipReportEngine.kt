@@ -371,12 +371,20 @@ object ProfessionalAssessmentReportEngine {
             } else {
                 "응답 ${measured.answeredCount}개 · 방향 일관성 ${measured.directionalConsistencyPercent}% · 응답 표준편차 ${"%.2f".format(java.util.Locale.ROOT, measured.standardDeviation)} · ${measured.pattern}"
             }
+            val patternMeaning = when (measured?.pattern ?: insight.pattern) {
+                "비교적 일관된 경향" -> "반복 응답에서 한 방향의 선택이 비교적 꾸준했습니다. 익숙한 선호일 가능성이 있지만 모든 상황에서 고정적으로 나타난다고 볼 수는 없습니다."
+                "뚜렷한 기울기" -> "한 방향을 더 자주 선택했지만, 선호의 강도와 실제 행동 능력은 구분해야 합니다."
+                "완만한 기울기" -> "한 방향으로 약간 기울었으나 반대 방식도 충분히 활용할 여지가 있습니다."
+                "상황에 따라 달라짐" -> "서로 다른 방향의 선택이 함께 나타났습니다. 관계 상대, 역할, 피로도, 목표에 따라 선택 조건이 달라지는지 확인해야 합니다."
+                "균형에 가까움" -> "두 방향 중 하나가 뚜렷하게 앞서지 않았습니다. 우유부단함으로 해석하기보다 상황에 맞춘 조절 가능성을 살펴볼 수 있습니다."
+                else -> "직접 응답이 충분하지 않아 현재 해석은 잠정적입니다. 이 축의 성향을 단정하지 않습니다."
+            }
             ProfessionalReportSection(
                 title = insight.axisLabel,
-                finding = listOf(measured?.explanation, insight.tendency, insight.helpfulSide)
+                finding = listOf(measured?.explanation, insight.tendency, patternMeaning, insight.helpfulSide)
                     .filterNotNull().filter { it.isNotBlank() }.distinct().joinToString(" "),
-                evidence = evidence,
-                practicalGuidance = "관계에서 살릴 점: ${insight.helpfulSide} 주의할 점: ${insight.watchPoint} 실제 대화 제안: ${insight.conversationPrompt}"
+                evidence = evidence + if (measured != null) " 선호 방향 점수 ${measured.rightPercent}% · 응답 분산 ${"%.2f".format(java.util.Locale.ROOT, measured.standardDeviation)}. 점수는 선택 경향을 요약하며 능력이나 인격의 척도가 아닙니다." else "",
+                practicalGuidance = "관계에서 활용할 자원: ${insight.helpfulSide} 점검할 위험: ${insight.watchPoint} 실천: ${insight.conversationPrompt} 확인 질문: '${insight.axisLabel}에서 내가 편안함을 느끼는 조건과 부담을 느끼는 조건은 각각 무엇인가?'"
             )
         }
         val learningSections = nuance.knowledgeCards.take(4).map { knowledge ->
@@ -388,13 +396,16 @@ object ProfessionalAssessmentReportEngine {
             )
         }
         val lowCoverage = nuance.axes.count { it.pattern == "응답 더 필요" }
+        val consistentAxes = nuance.axes.filter { it.pattern == "비교적 일관된 경향" || it.pattern == "뚜렷한 기울기" }
+        val flexibleAxes = nuance.axes.filter { it.pattern == "상황에 따라 달라짐" || it.pattern == "균형에 가까움" || it.pattern == "완만한 기울기" }
+        val lowEvidenceAxes = nuance.axes.filter { it.pattern == "응답 더 필요" }
         val consistencySection = ProfessionalReportSection(
-            title = "응답 일관성과 상황별 변화",
-            finding = nuance.overallExplanation,
+            title = "전체 프로필 · 응답 일관성과 상황별 변화",
+            finding = nuance.overallExplanation + " 네 축을 함께 보면 일관된 선호가 관찰된 영역은 ${consistentAxes.size}개, 균형·상황 변화 가능성이 관찰된 영역은 ${flexibleAxes.size}개, 추가 응답이 필요한 영역은 ${lowEvidenceAxes.size}개입니다. 이 조합은 단일 유형 코드보다 관계에서 어떤 방식이 언제 편안한지 이해하는 데 활용해야 합니다.",
             evidence = nuance.axes.joinToString(" · ") { axis ->
-                "${axis.axisLabel}: ${axis.answeredCount}개 응답, 방향 일관성 ${axis.directionalConsistencyPercent}%, ${axis.pattern}"
+                "${axis.axisLabel}: ${axis.answeredCount}개 응답, 선호 점수 ${axis.rightPercent}%, 방향 일관성 ${axis.directionalConsistencyPercent}%, 표준편차 ${"%.2f".format(java.util.Locale.ROOT, axis.standardDeviation)}, ${axis.pattern}"
             },
-            practicalGuidance = nuance.reflectionPrompt
+            practicalGuidance = nuance.reflectionPrompt + " 일주일 동안 이 네 축과 관련된 실제 장면을 기록하고, 응답과 일치한 행동·달랐던 행동을 각각 하나씩 찾아보세요. 달랐던 이유를 상대·역할·목표·컨디션으로 나누어 점검하면 해석을 구체화할 수 있습니다."
         )
         val confidence = when {
             lowCoverage == 0 && nuance.axes.all { it.answeredCount >= 8 } -> "네 축 모두 분석 가능한 응답 확보 · 축별 실제 응답 수와 일관성 반영"
