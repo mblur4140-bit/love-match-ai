@@ -155,7 +155,7 @@ internal fun themeScreenKey(tab: Int): String = when (tab) {
     Theme2Routes.RECORDS -> "reports"
     Theme2Routes.TRAINING -> "training_landing"
     Theme2Routes.TALK -> "training_talk"
-    Theme2Routes.CHAT -> "training_chat"
+    Theme2Routes.QUESTION -> "training_question"
     Theme2Routes.STORY -> "training_story"
     Theme2Routes.GROWTH -> "training_growth"
     Theme2Routes.TITLES -> "record_titles"
