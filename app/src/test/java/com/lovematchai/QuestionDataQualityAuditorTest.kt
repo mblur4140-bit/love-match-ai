@@ -44,6 +44,8 @@ class QuestionDataQualityAuditorTest {
         assertEquals(768, relationship.totalQuestions)
         assertTrue("CORE DNA structural issues: ${core.findings}", core.isStructurallyValid)
         assertTrue("NBTI structural issues: ${relationship.findings}", relationship.isStructurallyValid)
+        assertEquals(384, core.findings.count { it.issue == QuestionQualityIssue.MISSING_ANSWER_OPTIONS })
+        assertEquals(768, relationship.findings.count { it.issue == QuestionQualityIssue.MISSING_ANSWER_OPTIONS })
     }
 
 
@@ -92,6 +94,7 @@ class QuestionDataQualityAuditorTest {
         )
 
         assertTrue(report.isStructurallyValid)
-        assertEquals(1, report.warningCount)
+        assertEquals(2, report.warningCount)
+        assertTrue(report.findings.any { it.issue == QuestionQualityIssue.MISSING_ANSWER_OPTIONS })
     }
 }
