@@ -4,6 +4,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.net.Uri
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
@@ -56,26 +66,32 @@ internal data class NetworkSnapshot(
 )
 
 internal object RelationshipNetworkApi {
-    private suspend fun rpc(c: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
-        withContext(Dispatchers.IO) {
-            val http = (URL(c.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15000
-                readTimeout = 15000
-                doOutput = true
-                setRequestProperty("apikey", c.anonKey)
-                setRequestProperty("Authorization", "Bearer ${c.accessToken}")
-                setRequestProperty("Content-Type", "application/json")
+    private suspend fun rpc(c: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String {
+        val result = c.authorizedRequest { bearerToken ->
+            withContext(Dispatchers.IO) {
+                val http = (URL(c.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                    doOutput = true
+                    setRequestProperty("apikey", c.anonKey)
+                    setRequestProperty("Authorization", "Bearer $bearerToken")
+                    setRequestProperty("Content-Type", "application/json")
+                }
+                try {
+                    http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                    val code = http.responseCode
+                    val response = (if (code in 200..299) http.inputStream else http.errorStream)
+                        ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    SupabaseHttpResponse(code, response)
+                } finally { http.disconnect() }
             }
-            try {
-                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-                val code = http.responseCode
-                val response = (if (code in 200..299) http.inputStream else http.errorStream)
-                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (code !in 200..299) throw IllegalStateException("관계망 서버 오류 ($code): " + response.take(180))
-                response
-            } finally { http.disconnect() }
         }
+        if (result.statusCode !in 200..299) {
+            throw IllegalStateException("관계망 서버 오류 (${result.statusCode}): " + result.body.take(180))
+        }
+        return result.body
+    }
 
     private fun scalar(raw: String): String =
         runCatching { org.json.JSONTokener(raw).nextValue()?.toString().orEmpty() }.getOrDefault(raw.trim().trim('"'))
@@ -844,12 +860,59 @@ private fun FriendInboxSection(
 }
 
 @Composable
+private fun createFriendInboxInviteCard(context: Context, publicId: String): Uri {
+    val width = 1080
+    val height = 1350
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val source = BitmapFactory.decodeResource(context.resources, R.drawable.theme2_scene_friends)
+    val scale = maxOf(width.toFloat() / source.width, height.toFloat() / source.height)
+    val scaledWidth = source.width * scale
+    val scaledHeight = source.height * scale
+    canvas.drawBitmap(source, null, RectF(
+        (width - scaledWidth) / 2f, (height - scaledHeight) / 2f,
+        (width + scaledWidth) / 2f, (height + scaledHeight) / 2f
+    ), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+    source.recycle()
+    val overlay = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(145, 39, 31, 55) }
+    canvas.drawRoundRect(RectF(58f, 58f, 1022f, 1292f), 48f, 48f, overlay)
+    val title = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.rgb(255, 226, 169)
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+    }
+    val body = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+    }
+    title.textSize = 72f
+    canvas.drawText("작은 초대장을 보냅니다", 540f, 350f, title)
+    title.textSize = 58f
+    canvas.drawText("나를 알아가는 새로운 방법", 540f, 485f, title)
+    body.textSize = 42f
+    listOf("성향을 알아보고, 다양한 상황에서", "대화도 연습할 수 있는", "LOVE MATCH AI를 소개합니다.", "편하게 둘러보고 마음에 들면", "함께 이야기 나눠요.").forEachIndexed { index, line ->
+        canvas.drawText(line, 540f, 640f + index * 68f, body)
+    }
+    title.textSize = 48f
+    canvas.drawText("내 친구 아이디", 540f, 1080f, title)
+    body.textSize = 46f
+    canvas.drawText(publicId.ifBlank { "앱에서 친구 아이디를 확인해 주세요" }, 540f, 1160f, body)
+    val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+    val imageFile = File(directory, "theme2_friend_inbox_invite.png")
+    FileOutputStream(imageFile).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    bitmap.recycle()
+    return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", imageFile)
+}
+
 internal fun FriendRequestsInboxScreen(
     connection: SupabaseConnection,
     modifier: Modifier = Modifier,
     onPendingCountChanged: (Int) -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var showInviteCard by remember { mutableStateOf(false) }
     var rows by remember { mutableStateOf<List<NetworkConnection>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("친구 요청을 확인하고 소중한 인연을 연결해 보세요.") }
@@ -915,6 +978,28 @@ internal fun FriendRequestsInboxScreen(
                 ) {
                     Text(if (busy) "확인 중…" else "새로고침", fontWeight = FontWeight.Bold)
                 }
+            }
+        }
+
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF403653)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(62.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("친구 초대 카드", color = Color(0xFFFFE7AE), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        Text("가까운 사람에게 앱을 가볍게 소개해 보세요.", color = Color(0xFFD8CFE3), fontSize = 12.sp)
+                    }
+                }
+                Button(
+                    onClick = { showInviteCard = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD995), contentColor = Color(0xFF302747)),
+                    shape = RoundedCornerShape(15.dp)
+                ) { Text("카카오톡 · 문자 · SNS로 카드 보내기", fontWeight = FontWeight.ExtraBold) }
             }
         }
 
@@ -1022,5 +1107,43 @@ internal fun FriendRequestsInboxScreen(
                 trackColor = Color(0xFF51436D)
             )
         }
+    }
+    if (showInviteCard) {
+        AlertDialog(
+            onDismissRequest = { showInviteCard = false },
+            containerColor = Color(0xFFFFF3DF),
+            title = { Text("친구 초대 카드", color = Color(0xFF302747), fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.fillMaxWidth().height(138.dp))
+                    Text("나를 알아가는 새로운 방법", color = Color(0xFF70445F), fontWeight = FontWeight.Bold)
+                    Text("성향을 알아보고 다양한 상황에서 대화도 연습할 수 있는 LOVE MATCH AI를 소개합니다. 부담 없이 둘러보세요.")
+                    Text("내 친구 아이디: ${myMemberId.ifBlank { "불러오는 중" }}", color = Color(0xFF70445F), fontWeight = FontWeight.Bold)
+                    Text("공유 메뉴에서 카카오톡, 문자, 원하는 소셜 앱을 선택할 수 있어요.", fontSize = 12.sp)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    runCatching {
+                        val uri = createFriendInboxInviteCard(context, myMemberId)
+                        val invitation = "나를 알아가는 새로운 방법, LOVE MATCH AI를 소개합니다.\n내 친구 아이디: $myMemberId\n친구 화면에서 아이디를 검색해 연결해 주세요."
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "image/png"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            putExtra(Intent.EXTRA_SUBJECT, "LOVE MATCH AI 친구 초대")
+                            putExtra(Intent.EXTRA_TEXT, invitation)
+                            clipData = ClipData.newUri(context.contentResolver, "LOVE MATCH AI 친구 초대 카드", uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        context.startActivity(Intent.createChooser(send, "친구 초대 카드를 보낼 앱 선택"))
+                        message = "초대 카드를 보낼 앱을 선택해 주세요."
+                    }.onFailure {
+                        message = it.message ?: "초대 카드를 만들지 못했어요."
+                    }
+                    showInviteCard = false
+                }) { Text("카드 보내기") }
+            },
+            dismissButton = { TextButton(onClick = { showInviteCard = false }) { Text("닫기") } }
+        )
     }
 }
