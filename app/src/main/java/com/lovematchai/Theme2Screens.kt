@@ -924,7 +924,7 @@ internal fun Theme2QuestionPracticeScreen(
                         questionIndex = 0
                         selectedOption = -1
                         started = true
-                    }, Modifier.fillMaxWidth(), enabled = questions.isNotEmpty())
+                    }, Modifier.fillMaxWidth(), enabled = questions.isNotEmpty(), textColor = titleGold)
                 }
             }
             OutlinedButton(onClick = { selectedLevel = -1 },
