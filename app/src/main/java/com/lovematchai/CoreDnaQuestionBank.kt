@@ -534,6 +534,125 @@ object CoreDnaQuestionBank {
         )
     )
 
+
+    private val noveltyAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "익숙한 방법이 검증되어 있다면 굳이 새로운 방식을 시도하지 않는다.", setOf("검증방식_선호", "변화절제")),
+            QuestionAnswerOption(2, "기존 방식에 불편이 있을 때 필요한 부분만 새롭게 바꿔 본다.", setOf("필요기반_변화", "점진적_시도")),
+            QuestionAnswerOption(3, "익숙한 방법과 새로운 방법의 장단점을 비교해 선택한다.", setOf("비교후_선택", "균형적_탐색")),
+            QuestionAnswerOption(4, "흥미로운 방법이 있으면 기존 방식과 함께 시험해 보는 편이다.", setOf("탐색적_시도", "병행실험")),
+            QuestionAnswerOption(5, "효율이나 재미를 높일 수 있다면 낯선 방법도 적극적으로 시도한다.", setOf("적극적_실험", "새로움_추구"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "계획에 없던 변화가 생기면 원래 일정과 방식을 유지하려 한다.", setOf("계획유지", "변화저항")),
+            QuestionAnswerOption(2, "변화의 이유와 영향을 확인한 뒤 필요한 만큼만 조정한다.", setOf("변화검토", "선택적_수용")),
+            QuestionAnswerOption(3, "상황에 따라 계획을 유지하거나 바꾸는 편이다.", setOf("상황기반_수용", "유연한_판단")),
+            QuestionAnswerOption(4, "새로운 가능성이 보이면 계획을 수정해 경험해 보려 한다.", setOf("가능성_탐색", "계획수정")),
+            QuestionAnswerOption(5, "예상하지 못한 변화도 새로운 기회로 여기며 적극적으로 받아들인다.", setOf("변화환영", "기회지향"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "가본 곳이나 잘 아는 주제를 다시 경험하는 것이 가장 편안하다.", setOf("익숙한_탐색", "반복선호")),
+            QuestionAnswerOption(2, "새로운 장소나 주제도 관심이 생기면 충분히 알아본 뒤 접근한다.", setOf("정보확인후_탐색", "신중한_호기심")),
+            QuestionAnswerOption(3, "익숙한 경험과 새로운 경험을 번갈아 선택한다.", setOf("탐색균형", "경험다양성")),
+            QuestionAnswerOption(4, "낯선 장소나 주제를 발견하면 관련 정보를 찾아 직접 경험한다.", setOf("적극적_탐색", "현장경험")),
+            QuestionAnswerOption(5, "잘 모르는 분야일수록 먼저 뛰어들어 폭넓게 경험하고 싶어진다.", setOf("강한_호기심", "개척적_탐험"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "일상이 반복되어도 익숙한 리듬과 안정감에서 만족을 느낀다.", setOf("일상안정", "반복만족")),
+            QuestionAnswerOption(2, "익숙한 일상에 작은 변화가 가끔 더해지면 충분히 즐겁다.", setOf("소규모_변화", "안정속_새로움")),
+            QuestionAnswerOption(3, "일상의 안정과 새로운 경험이 비슷하게 필요하다.", setOf("일상경험_균형", "변화조절")),
+            QuestionAnswerOption(4, "반복이 길어지면 새로운 활동이나 환경을 찾아 활력을 얻는다.", setOf("반복탈피", "새활동_탐색")),
+            QuestionAnswerOption(5, "매일 다른 경험과 자극이 있어야 생활이 흥미롭다고 느낀다.", setOf("높은_자극욕구", "다양성_추구"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "새로운 경험은 세부 계획이 충분히 정리된 뒤 시작하고 싶다.", setOf("사전계획_중시", "불확실성_관리")),
+            QuestionAnswerOption(2, "중요한 일정과 준비물만 정하고 나머지는 현장에서 결정한다.", setOf("핵심계획", "부분적_유연성")),
+            QuestionAnswerOption(3, "계획과 자유시간을 적절히 섞어 경험을 구성한다.", setOf("계획자유_균형", "유연한_구성")),
+            QuestionAnswerOption(4, "큰 방향만 정하고 세부 내용은 경험하면서 채워간다.", setOf("방향중심_계획", "현장조정")),
+            QuestionAnswerOption(5, "계획을 최소화하고 그때그때 끌리는 선택을 따라가는 편이다.", setOf("즉흥적_경험", "낮은_계획의존"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "충분히 생각하지 못한 제안은 즉흥적으로 시작하지 않는 편이다.", setOf("즉흥성_낮음", "사전검토")),
+            QuestionAnswerOption(2, "위험이 작고 부담이 적은 일이라면 가볍게 시도한다.", setOf("저위험_즉흥", "가벼운_시도")),
+            QuestionAnswerOption(3, "기분과 여건을 살펴 즉흥적으로 움직일지 정한다.", setOf("조건부_즉흥", "상황판단")),
+            QuestionAnswerOption(4, "흥미가 생기면 세부 계획 없이도 일단 시작해 본다.", setOf("자발적_시작", "즉시행동")),
+            QuestionAnswerOption(5, "예상 밖의 제안이나 기회가 생기면 망설이지 않고 바로 경험한다.", setOf("높은_즉흥성", "기회즉시_활용"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "관심이 생겨도 필요한 정보만 확인하고 깊게 파고들지는 않는다.", setOf("제한적_호기심", "필요정보_중심")),
+            QuestionAnswerOption(2, "실제 도움이 될 만한 주제라면 관련 내용을 찾아본다.", setOf("실용적_탐색", "목적기반_학습")),
+            QuestionAnswerOption(3, "관심 분야는 기본 원리와 배경까지 알아보려 한다.", setOf("원리탐색", "중간깊이_탐구")),
+            QuestionAnswerOption(4, "흥미로운 주제는 여러 관점과 자료를 비교하며 깊이 알아본다.", setOf("다각도_탐구", "심층학습")),
+            QuestionAnswerOption(5, "당장 쓸모가 없어도 궁금한 주제라면 오랫동안 파고드는 편이다.", setOf("자발적_심층탐구", "지식호기심"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "익숙한 방식이 잘 작동하면 경험의 범위를 넓힐 필요를 크게 느끼지 않는다.", setOf("현재방식_유지", "확장욕구_낮음")),
+            QuestionAnswerOption(2, "필요한 경우에만 새로운 경험을 추가해 기존 생활에 적용한다.", setOf("필요기반_확장", "점진적_적용")),
+            QuestionAnswerOption(3, "익숙함을 유지하면서 정기적으로 새로운 경험을 찾아본다.", setOf("균형적_확장", "주기적_탐색")),
+            QuestionAnswerOption(4, "새로운 사람이나 활동을 만나며 경험의 범위를 넓히려 한다.", setOf("관계활동_확장", "경험확대")),
+            QuestionAnswerOption(5, "일부러 낯선 환경과 도전을 찾아 기존의 한계를 넘어보려 한다.", setOf("의도적_확장", "도전추구"))
+        )
+    )
+
+    private val decisionAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "결정을 서두르지 않고 충분히 검토할 시간이 확보될 때 선택한다.", setOf("숙고중심", "결정유보")),
+            QuestionAnswerOption(2, "핵심 정보를 확인하고 큰 문제가 없으면 결정한다.", setOf("핵심검토", "신중한_결정")),
+            QuestionAnswerOption(3, "결정의 중요도와 시간 여유에 따라 속도를 조절한다.", setOf("상황기반_속도", "결정조절")),
+            QuestionAnswerOption(4, "대체로 빠르게 방향을 정하고 실행하면서 필요한 부분을 보완한다.", setOf("신속결정", "실행중_보완")),
+            QuestionAnswerOption(5, "기회가 있을 때 빠르게 선택하고 결과를 보며 다음 판단을 한다.", setOf("즉시결정", "행동우선"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "이미 가진 정보로 판단할 수 있다면 추가 자료를 많이 찾지 않는다.", setOf("기존정보_활용", "정보수집_절제")),
+            QuestionAnswerOption(2, "결정에 직접 필요한 핵심 자료만 찾아 확인한다.", setOf("핵심정보_수집", "목적기반_검색")),
+            QuestionAnswerOption(3, "중요한 선택에서는 여러 출처의 정보를 비교한다.", setOf("다중출처_비교", "정보검증")),
+            QuestionAnswerOption(4, "놓친 변수가 없는지 관련 자료와 사례를 폭넓게 살핀다.", setOf("폭넓은_수집", "변수탐색")),
+            QuestionAnswerOption(5, "불확실성을 줄이기 위해 가능한 자료를 충분히 모은 뒤 결정한다.", setOf("광범위한_수집", "불확실성_최소화"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "공동 결정에서도 내 판단을 우선하고 다른 의견은 참고로 듣는다.", setOf("개인판단_우선", "제한적_조율")),
+            QuestionAnswerOption(2, "책임을 맡은 사람이 방향을 정하고 필요한 의견만 반영하는 것이 편하다.", setOf("책임자_결정", "선별의견")),
+            QuestionAnswerOption(3, "각자의 의견을 듣고 사안에 맞는 수준에서 합의점을 찾는다.", setOf("합의점_탐색", "의견균형")),
+            QuestionAnswerOption(4, "결정에 영향을 받는 사람들과 충분히 논의해 방향을 정한다.", setOf("참여형_결정", "폭넓은_조율")),
+            QuestionAnswerOption(5, "모두가 납득할 때까지 논의하고 공동의 동의를 얻는 것을 중요하게 여긴다.", setOf("합의중심", "공동동의"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "방향이 정해져 있지 않으면 누군가 먼저 제안할 때까지 기다리는 편이다.", setOf("주도성_낮음", "방향대기")),
+            QuestionAnswerOption(2, "필요한 역할이 분명할 때 맡은 부분에서 먼저 움직인다.", setOf("역할기반_주도", "제한적_착수")),
+            QuestionAnswerOption(3, "상황을 살펴 내가 나서는 것이 적절할 때 방향을 제안한다.", setOf("상황판단_주도", "선택적_제안")),
+            QuestionAnswerOption(4, "문제가 생기면 해결 방향을 먼저 제시하고 실행을 시작한다.", setOf("선제적_주도", "실행개시")),
+            QuestionAnswerOption(5, "불확실한 상황에서도 목표를 정하고 다른 사람을 이끌어 결정을 진행한다.", setOf("강한_주도성", "방향설정"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "실패 가능성이 크면 익숙하고 안전한 선택을 우선한다.", setOf("위험회피", "안전우선")),
+            QuestionAnswerOption(2, "손실을 감당할 수 있는 범위에서만 새로운 선택을 한다.", setOf("제한적_위험수용", "손실한도")),
+            QuestionAnswerOption(3, "예상 이익과 위험을 비교해 감당할 만한 수준을 선택한다.", setOf("위험편익_비교", "균형판단")),
+            QuestionAnswerOption(4, "불확실성이 있어도 기대효과가 크면 시도해 보는 편이다.", setOf("적극적_위험수용", "기회중심")),
+            QuestionAnswerOption(5, "성공 가능성이 완전히 확실하지 않아도 큰 기회라면 과감히 선택한다.", setOf("높은_위험감수", "과감한_선택"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "한번 정한 계획은 특별한 문제가 없는 한 그대로 유지한다.", setOf("계획유지", "변경절제")),
+            QuestionAnswerOption(2, "변경이 필요해도 영향이 적은 부분만 수정한다.", setOf("최소수정", "안정적_운영")),
+            QuestionAnswerOption(3, "새로운 정보와 기존 계획의 타당성을 비교해 수정 여부를 정한다.", setOf("근거기반_수정", "계획검토")),
+            QuestionAnswerOption(4, "상황이 달라지면 목표를 유지하되 실행 방법은 유연하게 바꾼다.", setOf("방법유연성", "목표유지")),
+            QuestionAnswerOption(5, "기존 계획보다 나은 방향이 보이면 목표와 방법을 모두 과감히 재설계한다.", setOf("적극적_재설계", "방향전환"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "해야 할 일을 그때그때 처리하며 우선순위를 따로 정하지 않는 편이다.", setOf("즉시대응", "우선순위_낮음")),
+            QuestionAnswerOption(2, "마감이나 긴급한 일을 먼저 처리하고 나머지는 여유에 따라 진행한다.", setOf("긴급도_중심", "마감우선")),
+            QuestionAnswerOption(3, "중요도와 긴급도를 함께 고려해 순서를 정한다.", setOf("중요긴급_균형", "우선순위_설정")),
+            QuestionAnswerOption(4, "장기 목표에 기여하는 일을 먼저 배치하고 일정을 관리한다.", setOf("목표기여_우선", "계획적_배치")),
+            QuestionAnswerOption(5, "여러 과제의 영향과 자원까지 비교해 가장 효과가 큰 일부터 집중한다.", setOf("전략적_우선순위", "자원배분"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "결과가 좋지 않으면 당시의 환경이나 다른 사람의 영향부터 살핀다.", setOf("외부요인_주목", "책임거리두기")),
+            QuestionAnswerOption(2, "내가 맡은 부분과 외부 조건을 나누어 책임을 판단한다.", setOf("책임범위_구분", "상황분석")),
+            QuestionAnswerOption(3, "결과를 돌아보며 내 선택이 미친 영향을 함께 확인한다.", setOf("선택영향_성찰", "책임검토")),
+            QuestionAnswerOption(4, "내 판단의 결과는 인정하고 필요한 수정이나 보완을 직접 진행한다.", setOf("결과책임", "수정실행")),
+            QuestionAnswerOption(5, "예상과 다른 결과가 나와도 최종 해결까지 주도적으로 책임진다.", setOf("강한_결과책임", "완결주도"))
+        )
+    )
+
     private val choiceLabels = mapOf(
         "emotion" to ("감정을 차분히 정리해요" to "감정을 적극적으로 나눠요"),
         "conflict" to ("충분히 생각한 뒤 대응해요" to "바로 해결을 시도해요"),
@@ -574,6 +693,8 @@ object CoreDnaQuestionBank {
                             "independence" -> independenceAnswerOptions[facetIndex]
                             "communication" -> communicationAnswerOptions[facetIndex]
                             "trust" -> trustAnswerOptions[facetIndex]
+                            "romance" -> noveltyAnswerOptions[facetIndex]
+                            "decision" -> decisionAnswerOptions[facetIndex]
                             else -> emptyList()
                         }
                     )
