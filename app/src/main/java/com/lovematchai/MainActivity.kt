@@ -2538,11 +2538,6 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                         "완료 당시의 기본 성향 검사 응답과 단계별 기록",
                         JSONObject().put("questionIds", JSONArray(selectedQuestionIds))
                             .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
-                                .put("questionAnswers", JSONArray().apply {
-                                    selectedNbtiQuestions.forEach { question ->
-                                        put(JSONObject().put("question", question.prompt).put("answer", answers[question.id]))
-                                    }
-                                })
                             .put("scenarioMode", scenarioMode)
                             .put("questionAnswers", JSONArray().apply {
                                 selectedQuestionIds.forEach { id ->
@@ -2782,11 +2777,6 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                                 "완료 당시의 기본 성향 검사 응답과 단계별 기록",
                                 JSONObject().put("questionIds", JSONArray(selectedQuestionIds))
                                     .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
-                                .put("questionAnswers", JSONArray().apply {
-                                    selectedNbtiQuestions.forEach { question ->
-                                        put(JSONObject().put("question", question.prompt).put("answer", answers[question.id]))
-                                    }
-                                })
                                     .put("scenarioMode", scenarioMode)
                             .put("questionAnswers", JSONArray().apply {
                                 selectedQuestionIds.forEach { id ->
@@ -4174,13 +4164,13 @@ private fun ReportInventoryScreen(
         snapshots.forEach { snapshot ->
             val openAction: () -> Unit = {
                 openedSnapshotText = buildString {
-                    append("기록 시각: ").append(snapshot.createdAt).append("\\n")
+                    append("기록 시각: ").append(snapshot.createdAt).append('\n')
                     val questionAnswers = snapshot.payload.optJSONArray("questionAnswers")
                     if (questionAnswers != null) {
                         for (index in 0 until questionAnswers.length()) {
                             val row = questionAnswers.optJSONObject(index) ?: continue
                             append(index + 1).append(". ").append(row.optString("question"))
-                                .append("\\n   답변: ").append(row.optString("answer")).append("\\n")
+                                .append("\\n   답변: ").append(row.optString("answer")).append('\n')
                         }
                     } else {
                         val innerAnswers = snapshot.payload.optJSONArray("answers")
@@ -4188,7 +4178,7 @@ private fun ReportInventoryScreen(
                             for (index in 0 until innerAnswers.length()) {
                                 val row = innerAnswers.optJSONObject(index) ?: continue
                                 append(index + 1).append(". ").append(row.optString("prompt"))
-                                    .append("\\n   답변: ").append(row.optString("answer")).append("\\n")
+                                    .append("\\n   답변: ").append(row.optString("answer")).append('\n')
                             }
                         } else {
                             append("저장된 응답 데이터가 포함되어 있습니다.")
