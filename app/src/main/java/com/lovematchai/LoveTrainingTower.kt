@@ -2098,23 +2098,28 @@ internal fun LoveTrainingTowerExperienceScreen(
             Text("보상은 최초 완료 시 지급돼요. 상대 유형은 참고 정보예요.",Modifier.fillMaxWidth().padding(bottom=16.dp),color=Color(0xFFD8C9DF),fontSize=9.sp,lineHeight=13.sp)
         }
         if(showQuestionProgress) {
-            Surface(
-                Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp),
-                color=Color(0xEE302B49),
-                shape=RoundedCornerShape(14.dp),
-                border=BorderStroke(1.dp,Color(0x99E8C6D9))
+            Box(
+                modifier=Modifier.fillMaxSize(),
+                contentAlignment=Alignment.TopCenter
             ) {
-                Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                        Text("질문 진행",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                        Text(if(selectedMode=="story") "완료 $storyProgressCount / ${questPool.size}" else "$currentQuestionNumber / ${questPool.size}",color=Color(0xFFFFE9D5),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                Surface(
+                    Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp),
+                    color=Color(0xEE302B49),
+                    shape=RoundedCornerShape(14.dp),
+                    border=BorderStroke(1.dp,Color(0x99E8C6D9))
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                            Text("질문 진행",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Text(if(selectedMode=="story") "완료 $storyProgressCount / ${questPool.size}" else "$currentQuestionNumber / ${questPool.size}",color=Color(0xFFFFE9D5),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                        }
+                        LinearProgressIndicator(
+                            progress={questionProgress},
+                            modifier=Modifier.fillMaxWidth().height(8.dp),
+                            color=Color(0xFFFFD99B),
+                            trackColor=Color(0xFF5A5064)
+                        )
                     }
-                    LinearProgressIndicator(
-                        progress={questionProgress},
-                        modifier=Modifier.fillMaxWidth().height(8.dp),
-                        color=Color(0xFFFFD99B),
-                        trackColor=Color(0xFF5A5064)
-                    )
                 }
             }
         }
