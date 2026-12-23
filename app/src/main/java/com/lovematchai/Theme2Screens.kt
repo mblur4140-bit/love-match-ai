@@ -745,76 +745,239 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
 }
 
 
+private data class Theme2PersonalityOption(
+    val id: String,
+    val text: String,
+    val feedback: String
+)
+
+private data class Theme2PersonalityQuestion(
+    val id: String,
+    val focus: String,
+    val scenario: String,
+    val question: String,
+    val options: List<Theme2PersonalityOption>,
+    val strength: String,
+    val blindSpot: String,
+    val betterPhrase: String,
+    val practiceTip: String
+)
+
+private fun loadTheme2PersonalityQuestions(
+    context: android.content.Context,
+    menuId: String,
+    mbtiType: String
+): List<Theme2PersonalityQuestion> {
+    val file = "question-bank/$menuId/$mbtiType.json"
+    val root = org.json.JSONObject(context.assets.open(file).bufferedReader().use { it.readText() })
+    val array = root.optJSONArray("questions") ?: return emptyList()
+    return (0 until array.length()).mapNotNull { index ->
+        val item = array.optJSONObject(index) ?: return@mapNotNull null
+        val optionArray = item.optJSONArray("options") ?: return@mapNotNull null
+        val options = (0 until optionArray.length()).mapNotNull { optionIndex ->
+            val option = optionArray.optJSONObject(optionIndex) ?: return@mapNotNull null
+            Theme2PersonalityOption(
+                id = option.optString("id"),
+                text = option.optString("text"),
+                feedback = option.optString("feedback")
+            )
+        }
+        val expert = item.optJSONObject("expertFeedback") ?: org.json.JSONObject()
+        if (options.size != 3) return@mapNotNull null
+        Theme2PersonalityQuestion(
+            id = item.optString("id"),
+            focus = item.optString("focus"),
+            scenario = item.optString("scenario"),
+            question = item.optString("question"),
+            options = options,
+            strength = expert.optString("strength"),
+            blindSpot = expert.optString("blindSpot"),
+            betterPhrase = expert.optString("betterPhrase"),
+            practiceTip = expert.optString("practiceTip")
+        )
+    }
+}
+
 /**
- * Independent question-room prototype.
- * It deliberately does not call LoveTrainingTower or reuse its mode/session state.
- * This first build validates that a fresh question screen is visible and interactive.
+ * Relationship-specific MBTI personality discovery.
+ * Every level opens its own explanation. Only Level 1 currently has question content.
  */
 @Composable
 internal fun Theme2QuestionPracticeScreen(
     onBack: () -> Unit,
-    screenTitle: String = "새 질문 연습실"
+    screenTitle: String = "관계 성격 발견"
 ) {
-    val questions = remember {
-        listOf(
-            Triple(
-                "상대가 오늘은 조금 지친 것 같다고 말했어요. 어떻게 답하면 좋을까요?",
-                listOf("무슨 일인지 말하고 싶을 때 들어줄게요.", "다들 힘든 날이 있죠.", "기분 전환하러 당장 나가요."),
-                "상대의 상태를 먼저 인정하고, 이야기할지 쉴지 선택할 여지를 주는 답변이에요."
-            ),
-            Triple(
-                "약속 시간을 바꾸고 싶다는 연락을 받았어요.",
-                listOf("괜찮아요. 가능한 시간을 같이 찾아봐요.", "또 바꾸는 거예요?", "그럼 다음에는 제가 정할게요."),
-                "상대의 사정을 확인하면서도 함께 가능한 대안을 찾는 태도가 좋아요."
-            ),
-            Triple(
-                "내가 한 말 때문에 상대가 서운했다고 해요.",
-                listOf("그렇게 느꼈다면 미안해요. 어떤 부분이 그랬는지 듣고 싶어요.", "그런 뜻으로 말한 건 아니었어요.", "너무 예민하게 받아들이는 것 같아요."),
-                "의도부터 해명하기보다 상대가 받은 감정을 듣고 책임 있게 확인하는 방식이에요."
-            ),
-            Triple(
-                "상대가 혼자만의 시간이 필요하다고 말했어요.",
-                listOf("알겠어요. 편히 쉬고 이야기하고 싶을 때 연락해요.", "나랑 있는 게 싫어진 거예요?", "그럼 저도 연락하지 않을게요."),
-                "개인 시간을 존중하면서 관계가 안전하게 이어진다는 신호를 전할 수 있어요."
-            ),
-            Triple(
-                "서로 연락하는 빈도가 달라 조율이 필요해졌어요.",
-                listOf("각자 편한 연락 방식과 기대를 이야기해 볼까요?", "좋아하면 자주 연락해야죠.", "그냥 상대 방식에 맞출게요."),
-                "한쪽이 참기보다 서로의 기대와 현실적인 기준을 함께 조율하는 답변이에요."
-            )
-        )
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val menuId = when {
+        screenTitle.contains("우정") -> "friendship"
+        screenTitle.contains("연인") -> "romance"
+        screenTitle.contains("직장") -> "workplace"
+        screenTitle.contains("가족") -> "family"
+        else -> "friendship"
     }
-    var questionIndex by rememberSaveable { mutableIntStateOf(0) }
-    var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
-    val completed = questionIndex >= questions.size
+    val art = when (menuId) {
+        "friendship" -> R.drawable.theme2_friend
+        "romance" -> R.drawable.theme2_love
+        "workplace" -> R.drawable.theme2_work
+        else -> R.drawable.theme2_family
+    }
+    val levels = listOf(
+        Triple(
+            "LEVEL 1 · 성격 발견",
+            "이 관계에서 내가 무엇을 중요하게 여기고 어떤 방식으로 반응하는지 알아봅니다. 대표적인 성향과 강점, 강점이 지나치게 발휘되는 순간, 약점 또는 오해받기 쉬운 행동을 살펴봅니다.",
+            "현재 질문 제공"
+        ),
+        Triple(
+            "LEVEL 2 · 관계 패턴 이해",
+            "내 성향이 상대의 성향과 만날 때 반복되는 관계 패턴과 오해를 살펴봅니다. 같은 행동이 관계와 상황에 따라 어떻게 다르게 받아들여지는지 이해합니다.",
+            "질문 콘텐츠 추후 제공"
+        ),
+        Triple(
+            "LEVEL 3 · 심층 성격 이해",
+            "서로 충돌하는 욕구와 가치, 강점과 약점의 양면성, 관계마다 다르게 나타나는 내면의 패턴을 깊이 살펴봅니다.",
+            "질문 콘텐츠 추후 제공"
+        )
+    )
+    val mbtiTypes = listOf(
+        "ISTJ", "ISFJ", "INFJ", "INTJ",
+        "ISTP", "ISFP", "INFP", "INTP",
+        "ESTP", "ESFP", "ENFP", "ENTP",
+        "ESTJ", "ESFJ", "ENFJ", "ENTJ"
+    )
+    var selectedLevel by rememberSaveable(menuId) { mutableIntStateOf(-1) }
+    var selectedMbti by rememberSaveable(menuId) { mutableStateOf("") }
+    var started by rememberSaveable(menuId, selectedMbti) { mutableStateOf(false) }
+    var questionIndex by rememberSaveable(menuId, selectedMbti) { mutableIntStateOf(0) }
+    var selectedOption by rememberSaveable(menuId, selectedMbti) { mutableIntStateOf(-1) }
+    val questions = remember(menuId, selectedMbti) {
+        if (selectedMbti.isBlank()) emptyList()
+        else runCatching { loadTheme2PersonalityQuestions(context, menuId, selectedMbti) }
+            .getOrDefault(emptyList())
+    }
+    val completed = started && questionIndex >= questions.size && questions.isNotEmpty()
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         Theme2FeatureHeader(
             screenTitle,
-            "질문 하나씩, 세 가지 답변으로 연습해 보세요.",
-            R.drawable.theme2_scene_talk
+            "관계 속에서 드러나는 나와 상대의 성격을 발견해요.",
+            art
         )
-        if (completed) {
+
+        if (selectedLevel < 0) {
             Theme2Panel {
-                Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(116.dp))
-                Text("테스트 질문을 모두 확인했어요!", color = ink,
+                Text("어떤 깊이로 알아볼까요?", color = ink,
                     fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text("새 화면의 질문 표시, 답변 선택, 다음 질문 이동이 정상적으로 동작했습니다.",
-                    color = ink, lineHeight = 21.sp)
-                Theme2GoldButton("처음부터 다시하기", {
+                Text("세 단계는 모두 선택할 수 있어요. 각 단계를 눌러 설명을 먼저 읽어보세요.",
+                    color = ink, fontSize = 13.sp, lineHeight = 20.sp)
+            }
+            levels.forEachIndexed { index, level ->
+                Card(
+                    onClick = {
+                        selectedLevel = index
+                        selectedMbti = ""
+                        started = false
+                        questionIndex = 0
+                        selectedOption = -1
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
+                    border = BorderStroke(1.dp, Theme2Design.gold)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Theme2Art(
+                            when (index) {
+                                0 -> R.drawable.theme2_core
+                                1 -> R.drawable.theme2_scene_friends
+                                else -> R.drawable.theme2_scene_story
+                            },
+                            Modifier.size(62.dp)
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(level.first, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                            Text(level.third, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(level.second, color = ink, fontSize = 12.sp, lineHeight = 18.sp, maxLines = 3)
+                        }
+                        Text("›", color = Theme2Design.gold, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        } else if (!started) {
+            val level = levels[selectedLevel]
+            Theme2Panel {
+                Text(level.first, color = ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(level.second, color = ink, fontSize = 14.sp, lineHeight = 22.sp)
+                if (selectedLevel == 0) {
+                    Text("이 관계에서 살펴볼 MBTI 유형을 선택하세요.",
+                        color = Color(0xFF8A6AC1), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    mbtiTypes.chunked(4).forEach { rowTypes ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            rowTypes.forEach { type ->
+                                val chosen = selectedMbti == type
+                                OutlinedButton(
+                                    onClick = {
+                                        selectedMbti = type
+                                        questionIndex = 0
+                                        selectedOption = -1
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = if (chosen) Color(0xFFE8DFFF) else Theme2Design.cream
+                                    ),
+                                    border = BorderStroke(
+                                        if (chosen) 2.dp else 1.dp,
+                                        if (chosen) Color(0xFF8A6AC1) else Theme2Design.gold
+                                    )
+                                ) {
+                                    Text(type, color = ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                    if (selectedMbti.isNotBlank()) {
+                        if (questions.size == 3) {
+                            Text("$selectedMbti · 질문 3개가 준비되어 있어요.",
+                                color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Theme2GoldButton("질문 시작하기", {
+                                questionIndex = 0
+                                selectedOption = -1
+                                started = true
+                            }, Modifier.fillMaxWidth())
+                        } else {
+                            Text("$selectedMbti 질문은 콘텐츠를 준비하고 있어요. 준비가 끝나면 이곳에서 시작할 수 있습니다.",
+                                color = ink, fontSize = 13.sp, lineHeight = 19.sp)
+                        }
+                    }
+                } else {
+                    Text(level.third, color = Color(0xFF8A6AC1), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
+            OutlinedButton(onClick = { selectedLevel = -1; selectedMbti = "" },
+                modifier = Modifier.fillMaxWidth()) { Text("레벨 선택으로 돌아가기") }
+        } else if (completed) {
+            Theme2Panel {
+                Theme2Art(art, Modifier.size(100.dp))
+                Text("$selectedMbti · 성격 발견 완료", color = ink,
+                    fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text("세 가지 상황에서 선택한 반응을 돌아보세요. 이 결과는 유형을 확정하는 판정이 아니라, 이 관계에서 나타날 수 있는 성향을 이해하기 위한 참고입니다.",
+                    color = ink, fontSize = 13.sp, lineHeight = 20.sp)
+                Theme2GoldButton("같은 유형 다시 살펴보기", {
                     questionIndex = 0
-                    selectedAnswer = -1
+                    selectedOption = -1
                 }, Modifier.fillMaxWidth())
             }
         } else {
             val item = questions[questionIndex]
-            Text(
-                "질문 ${questionIndex + 1} / ${questions.size}",
-                color = titleGold, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp
-            )
+            Text("질문 ${questionIndex + 1} / ${questions.size}",
+                color = titleGold, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
             LinearProgressIndicator(
                 progress = { (questionIndex + 1).toFloat() / questions.size },
                 modifier = Modifier.fillMaxWidth(),
@@ -822,15 +985,20 @@ internal fun Theme2QuestionPracticeScreen(
                 trackColor = Color(0x665C5A91)
             )
             Theme2Panel {
-                Text("상황을 읽어보세요", color = Color(0xFF8A6AC1),
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(item.first, color = ink, fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
+                Text(when (item.focus) {
+                    "signature_strength" -> "대표 성향과 강점"
+                    "overextended_strength" -> "강점의 과잉 발휘"
+                    "misunderstood_weakness" -> "약점과 오해받기 쉬운 행동"
+                    else -> "성격 발견"
+                }, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(item.scenario, color = ink, fontSize = 14.sp, lineHeight = 21.sp)
+                Text(item.question, color = ink, fontSize = 17.sp,
+                    fontWeight = FontWeight.ExtraBold, lineHeight = 25.sp)
             }
-            item.second.forEachIndexed { index, answer ->
-                val chosen = selectedAnswer == index
+            item.options.forEachIndexed { index, option ->
+                val chosen = selectedOption == index
                 Card(
-                    onClick = { selectedAnswer = index },
+                    onClick = { selectedOption = index },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
@@ -841,40 +1009,68 @@ internal fun Theme2QuestionPracticeScreen(
                         if (chosen) Color(0xFF8A6AC1) else Theme2Design.gold
                     )
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(15.dp),
+                    Row(Modifier.fillMaxWidth().padding(15.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(11.dp)
-                    ) {
-                        Text(if (chosen) "●" else "○",
-                            color = Color(0xFF7953AF), fontSize = 17.sp)
-                        Text(answer, color = ink, fontSize = 14.sp,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(if (chosen) "●" else "○", color = Color(0xFF7953AF), fontSize = 17.sp)
+                        Text(option.text, color = ink, fontSize = 14.sp,
                             fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
                             lineHeight = 20.sp)
                     }
                 }
             }
-            if (selectedAnswer >= 0) {
+            if (selectedOption >= 0) {
+                val chosen = item.options[selectedOption]
                 Theme2Panel {
-                    Text("생각해 보기", color = Color(0xFF8A6AC1),
+                    Text("이 선택에서 드러날 수 있는 성향", color = Color(0xFF8A6AC1),
                         fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                    Text(item.third, color = ink, fontSize = 13.sp, lineHeight = 20.sp)
+                    Text(chosen.feedback, color = ink, fontSize = 13.sp, lineHeight = 20.sp)
+                    Divider(color = Theme2Design.gold.copy(alpha = .65f))
+                    Text("전문가 해설", color = ink, fontWeight = FontWeight.ExtraBold)
+                    listOf(
+                        "강점" to item.strength,
+                        "살펴볼 점" to item.blindSpot,
+                        "균형 있는 표현" to item.betterPhrase,
+                        "성찰 팁" to item.practiceTip
+                    ).forEach { (label, value) ->
+                        if (value.isNotBlank()) {
+                            Text(label, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(value, color = ink, fontSize = 12.sp, lineHeight = 18.sp)
+                        }
+                    }
                 }
             }
             Theme2GoldButton(
-                if (questionIndex == questions.lastIndex) "결과 확인" else "다음 질문",
+                if (questionIndex == questions.lastIndex) "성격 발견 마치기" else "다음 질문",
                 {
-                    if (selectedAnswer >= 0) {
+                    if (selectedOption >= 0) {
                         questionIndex += 1
-                        selectedAnswer = -1
+                        selectedOption = -1
                     }
                 },
                 Modifier.fillMaxWidth(),
-                enabled = selectedAnswer >= 0
+                enabled = selectedOption >= 0
             )
+            OutlinedButton(onClick = {
+                started = false
+                questionIndex = 0
+                selectedOption = -1
+            }, modifier = Modifier.fillMaxWidth()) { Text("유형 선택으로 돌아가기") }
         }
-        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-            Text("훈련 메뉴로 돌아가기")
+
+        OutlinedButton(onClick = {
+            if (started) {
+                started = false
+                questionIndex = 0
+                selectedOption = -1
+            } else if (selectedLevel >= 0) {
+                selectedLevel = -1
+                selectedMbti = ""
+            } else {
+                onBack()
+            }
+        }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (selectedLevel < 0) "관계 메뉴로 돌아가기" else "뒤로")
         }
     }
 }
