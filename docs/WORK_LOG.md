@@ -156,3 +156,13 @@
 4. 카카오톡 말풍선, NBTI 선택, LOVE TALK 상황 선택, 관계 상황극의 세로 질문 목록, 질문/응답 데이터, 보상 로직은 변경하지 않았다. 진행 막대는 기존처럼 질문 풀이 진행되는 경우에만 표시한다.
 5. 소스 수정 커밋: `c1342c8d7b93740e5c48dac53c11c80c7d3a93ed`.
 6. 정적 diff 확인 결과 레이아웃 변경은 해당 화면 파일 한 곳에 한정된다. CI 빌드 및 자동 테스트 결과는 이 기록 갱신 시점에 대기 중이다. 실제 Android 기기 UI 재현/확인은 아직 수행하지 않았다.
+
+
+### 2026-12-23 12:52 KST — 훈련실 진행 막대 정렬 컴파일 오류 수정
+
+1. 직전 Actions 실행에서 `LoveTrainingTower.kt:2102`의 `Modifier.align(Alignment.TopCenter)`가 유효한 BoxScope 수신자 없이 호출되어 Kotlin 컴파일이 실패한 것을 로그로 확인했다.
+2. 진행 막대 Surface를 `Box(Modifier.fillMaxSize(), contentAlignment=Alignment.TopCenter)` 안에 배치하고, Surface 자체에는 BoxScope 전용 `align()` 호출을 사용하지 않도록 수정했다. 상단 고정 위치와 본문 여백은 유지한다.
+3. 수정 파일: `app/src/main/java/com/lovematchai/LoveTrainingTower.kt`.
+4. 수정 커밋: `d3bed166181428e18040d08b93739041913e0c35`.
+5. 현재 정식 브랜치 `theme2-current`에 반영했다. 새 커밋의 자동 Kotlin 검증 및 APK 빌드 결과는 아직 대기 중이다.
+6. 실제 Android 기기 UI 테스트는 수행하지 않았다. APK는 빌드 성공 및 산출물 확인 전까지 제공하지 않는다.
