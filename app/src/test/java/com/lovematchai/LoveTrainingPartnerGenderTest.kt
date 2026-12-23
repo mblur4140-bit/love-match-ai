@@ -141,6 +141,16 @@ class LoveTrainingPartnerGenderTest {
         }
     }
 
+    @Test fun loveTalkScenariosStartWithNaturalChatMessages() {
+        val messages=loveTrainingChatQuestIds.map { id ->
+            val quest=RelationshipQuestBook.allQuests.single { it.id==id && it.realm=="romantic" }
+            loveTrainingChatIncomingMessage(quest)
+        }
+        assertEquals(6,messages.toSet().size)
+        messages.forEach { assertEquals(true,it.isNotBlank()) }
+        assertEquals(true,messages.none { it.contains("어떻게 할까요") })
+    }
+
 
     @Test fun growthSnapshotAdvancesEveryTenPoints() {
         assertEquals(1,loveTrainingGrowthSnapshot(0).level)
