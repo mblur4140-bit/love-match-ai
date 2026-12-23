@@ -34,14 +34,14 @@ object RelationshipNbtiQuestionBank {
             QuestionAnswerOption(1, "일관된 원칙과 객관적인 기준에 따라 판단하는 것이 우선이다.", setOf("원칙우선", "논리적_일관성")),
             QuestionAnswerOption(2, "감정은 고려하되 사실과 기준을 먼저 확인한 뒤 결론을 내린다.", setOf("사실기반_판단", "감정후순위")),
             QuestionAnswerOption(3, "논리적 타당성과 사람에게 미칠 영향을 함께 비교한다.", setOf("사고감정_균형", "영향평가")),
-            QuestionAnswerOption(4, "관계와 감정을 고려해 서로 받아들일 수 있는 결론을 찾는다.", set.of("관계고려", "조화추구")),
+            QuestionAnswerOption(4, "관계와 감정을 고려해 서로 받아들일 수 있는 결론을 찾는다.", setOf("관계고려", "조화추구")),
             QuestionAnswerOption(5, "사람의 입장과 정서적 영향을 가장 중요한 판단 기준으로 삼는다.", setOf("사람중심", "정서적_영향"))
         ),
         "JP" to listOf(
             QuestionAnswerOption(1, "미리 정한 계획과 순서를 지키며 진행하는 것이 편안하다.", setOf("계획중심", "순서유지")),
             QuestionAnswerOption(2, "핵심 일정은 정해 두고 세부 내용은 필요할 때 조정한다.", setOf("핵심계획", "부분적_유연성")),
             QuestionAnswerOption(3, "계획과 즉흥적인 조정을 상황에 따라 균형 있게 사용한다.", setOf("계획유연_균형", "상황조절")),
-            QuestionAnswerOption(4, "큰 방향만 정하고 진행하면서 더 나은 방법을 찾아 바꾼다.", set.of("방향중심", "진행중_조정")),
+            QuestionAnswerOption(4, "큰 방향만 정하고 진행하면서 더 나은 방법을 찾아 바꾼다.", setOf("방향중심", "진행중_조정")),
             QuestionAnswerOption(5, "정해진 순서에 얽매이지 않고 상황과 기회에 맞춰 유연하게 움직인다.", setOf("유연성중심", "즉흥적_조정"))
         )
     )
@@ -402,7 +402,8 @@ object RelationshipNbtiQuestionBank {
                         axis = axis,
                         prompt = prompt,
                         leftLabel = labels.first,
-                        rightLabel = labels.second
+                        rightLabel = labels.second,
+                        answerOptions = axisAnswerOptions.getValue(axis)
                     )
                 }
             }
