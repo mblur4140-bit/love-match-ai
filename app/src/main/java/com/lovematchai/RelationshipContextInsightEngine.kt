@@ -57,6 +57,7 @@ object RelationshipContextInsightEngine {
 
     fun analyze(context: RelationshipContext, nuance: MbtiNuanceReport): RelationshipContextInsightReport {
         val contextCopy = copy.getValue(context)
+        val behaviorAreas = listOf("대화와 에너지 사용", "정보를 이해하고 공유하는 방식", "갈등과 의사결정 방식", "약속과 일정 조율")
         val insights = nuance.axes.mapIndexed { index, axis ->
             val key = listOf("EI", "SN", "TF", "JP")[index]
             val item = contextCopy.getValue(key)
@@ -86,7 +87,7 @@ object RelationshipContextInsightEngine {
                 left -> item.leftPrompt
                 else -> item.rightPrompt
             }
-            RelationshipContextAxisInsight(axis.axisLabel, axis.pattern, tendency, strength, watch, prompt)
+            RelationshipContextAxisInsight(behaviorAreas[index], axis.pattern, tendency, strength, watch, prompt)
         }
         val usable = insights.filter { it.pattern != "응답 더 필요" }
         val mixedCount = usable.count { it.pattern == "상황에 따라 달라짐" || it.pattern == "균형에 가까움" }
@@ -94,12 +95,12 @@ object RelationshipContextInsightEngine {
         val lowCount = insights.count { it.pattern == "응답 더 필요" }
         val strongest = usable.maxByOrNull { kotlin.math.abs(nuance.axes.firstOrNull { axis -> axis.axisLabel == it.axisLabel }?.rightPercent?.minus(50) ?: 0) }
         val overview = when {
-            usable.isEmpty() -> "아직 네 가지 관계 축을 해석할 직접 응답이 충분하지 않습니다. 지금은 유형을 확정하지 않고, 추가 응답과 실제 경험을 통해 편안한 소통 방식·판단 기준·일정 조율 방식을 확인하는 단계입니다."
+            usable.isEmpty() -> "아직 관계 행동을 해석할 직접 응답이 충분하지 않습니다. 지금은 유형을 정하지 않고, 추가 응답과 실제 경험을 통해 편안한 소통 방식·판단 기준·일정 조율 방식을 확인하는 단계입니다."
             else -> buildString {
-                append("${context.label} 관계에서 제출한 응답을 네 가지 축으로 나누어 살펴봤습니다. ")
+                append("${context.label} 관계에서 제출한 응답을 네 가지 행동 영역으로 나누어 살펴봤습니다. ")
                 append("현재 해석 가능한 축은 ${usable.size}/4개이며, 비교적 일관된 선호가 관찰된 축은 ${consistentCount}개, 상황에 따라 달라지거나 균형에 가까운 축은 ${mixedCount}개입니다. ")
                 if (lowCount > 0) append("${lowCount}개 축은 응답 근거가 부족해 잠정 해석에서 제외하거나 제한적으로 참고해야 합니다. ")
-                strongest?.let { append("상대적으로 눈에 띄는 영역은 '${it.axisLabel}'이며, '${it.tendency}'라는 응답 방향이 관찰됐습니다. ") }
+                strongest?.let { append("상대적으로 눈에 띄는 영역은 '${it.axisLabel}'이며, '${it.tendency}'라는 반응이 관찰됐습니다. ") }
                 append("이 결과는 고정된 성격 유형을 판정하지 않습니다. 어떤 사람과 어떤 상황에서 이 방식이 편안하거나 부담스러운지 실제 장면을 함께 확인하는 것이 중요합니다.")
             }
         }
