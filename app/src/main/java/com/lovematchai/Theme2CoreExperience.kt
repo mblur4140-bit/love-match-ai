@@ -143,20 +143,6 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                     color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
-        item {
-            Theme2Panel {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Theme2Art(R.drawable.theme2_scene_story, Modifier.size(54.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("관계 장면으로 시작하기", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
-                        Text("익숙한 순간을 떠올리는 16문항", color = Theme2Design.palette.muted, fontSize = 12.sp)
-                    }
-                }
-                OutlinedButton(onClick = { onStart(0, true) }, enabled = !preparing, modifier = Modifier.fillMaxWidth()) {
-                    Text("상황형 검사")
-                }
-            }
-        }
     }
 }
 
