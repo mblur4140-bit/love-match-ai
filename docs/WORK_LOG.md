@@ -747,3 +747,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 결과 커밋 SHA: `1155866987ed6db7897b59db819fe2ffdce76393`
 - 로그 반영 커밋 SHA: 이 항목을 포함한 후속 커밋으로 GitHub 브랜치 이력에서 확인 가능
 - 검증: 세 파일의 GitHub 반영 및 `theme2-current` HEAD 갱신을 확인했다. Kotlin 컴파일, 단위 테스트, Android APK 빌드, 실제 기기 화면 검증은 아직 수행하지 않았다.
+
+
+### 2026-12-23 23:37:41 KST — 전문 리포트 Kotlin 문법 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과 및 전문 리포트)
+- 대형 기능 모듈: CORE DNA 결과 화면의 일반·전문 리포트 동시 표시 및 전문 리포트 접근 제어
+- 작은 세부 모듈: `ProfessionalReportOverviewCard`의 전문 리포트 제목 뒤 조건부 렌더링 블록 경계
+- 사용자 요청/이유: 사용자가 APK 빌드 실패 원인을 확인하고 수정해 다시 빌드하도록 승인했다. 직전 Actions에서 `ProfessionalReportUnlock.kt:388`의 `Syntax error: Expecting a top level declaration`가 확인됐다.
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`, `docs/WORK_LOG.md`
+- 변경 내용: 전문 리포트 제목 `Text` 다음에 잘못 남아 있던 여분의 닫는 중괄호 하나를 제거했다. 이를 통해 `if (professionalReportAvailable)` 블록이 정상적인 Composable 함수 내부에 유지되도록 했다. 일반 리포트 위쪽 표시, 전문 본문 내용, 광고/접근 제어 로직은 변경하지 않았다.
+- 기준 커밋 SHA: `568dc7ff226fc67ae1902556f12896801a32a7b4`
+- 소스 수정 결과 커밋 SHA: `1dbeba7a8c8de3c0e1182b79aa70e01da15ae4ec`
+- 로그 반영 커밋 SHA: 이 항목을 포함한 후속 커밋으로 확인한다.
+- 검증: 문제 구간에서 중복 닫는 중괄호가 제거된 것을 소스 문자열 비교로 확인했다. Kotlin 컴파일, 단위 테스트, APK 빌드는 새 로그 반영 커밋의 GitHub Actions에서 확인 예정이며, 실제 Android 기기 UI 테스트는 아직 수행하지 않았다.
