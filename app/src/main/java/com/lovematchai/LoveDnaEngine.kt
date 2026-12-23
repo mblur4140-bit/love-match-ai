@@ -232,21 +232,32 @@ object LoveDnaEngine {
                     "에 관한 선택이 눈에 띄었어요. 이 부분은 이 영역 안에서도 당신다운 특징을 이해하는 단서가 될 수 있습니다."
                 else -> ""
             }
-            val baseInsight = when {
-                percent < 40 -> "당신은 ${dimension.leftPole} 쪽에서 편안함을 느끼는 경향이 있어요. 이 방식은 관계에서 자신만의 리듬과 기준을 지키는 데 도움을 줄 수 있습니다."
-                percent > 60 -> "당신은 ${dimension.rightPole} 쪽에서 편안함을 느끼는 경향이 있어요. 이 방식은 관계에서 원하는 것을 분명히 나누는 데 도움을 줄 수 있습니다."
-                else -> "당신은 한쪽으로 고정되기보다 상황과 상대에 따라 방식을 조절하는 경향을 보였어요. 유연함이 장점이지만, 때로는 자신의 진짜 선호를 확인하는 것도 중요합니다."
+            val directionLabel = when {
+                percent < 40 -> dimension.leftPole
+                percent > 60 -> dimension.rightPole
+                else -> "두 방향을 상황에 따라 조절하는 방식"
             }
-            val insight = listOf(baseInsight, individualDetail).filter { it.isNotBlank() }.joinToString(" ")
+            val evidenceLabel = when {
+                values.size < 3 -> "직접 응답이 아직 적어 이 해석은 잠정적입니다."
+                hasOppositeChoices -> "서로 반대되는 선택도 함께 확인되어, 관계와 상황에 따른 차이를 살펴볼 필요가 있습니다."
+                kotlin.math.abs(percent - 50) >= 20 -> "응답에서 한쪽 방향의 선호가 비교적 뚜렷하게 나타났습니다."
+                else -> "양쪽 선택이 함께 나타나 한 가지 방식으로 단정하기 어렵습니다."
+            }
+            val baseInsight = when {
+                percent < 40 -> "이 영역에서 당신은 '${dimension.leftPole}' 쪽을 더 편안하게 선택했어요. 이는 ${dimension.description}과 관련된 상황에서 먼저 이 방식을 고려할 가능성이 있다는 뜻입니다. 다만 반대 방식을 할 수 없다는 의미는 아니며, 필요와 환경에 따라 선택은 달라질 수 있어요."
+                percent > 60 -> "이 영역에서 당신은 '${dimension.rightPole}' 쪽을 더 편안하게 선택했어요. 이는 ${dimension.description}과 관련된 상황에서 이 방식이 익숙하거나 만족스러울 가능성을 보여줍니다. 다만 모든 상황에서 같은 반응을 한다는 뜻은 아니에요."
+                else -> "이 영역에서는 한쪽으로 강하게 기울기보다 '${dimension.leftPole}'와 '${dimension.rightPole}' 사이를 상황에 맞게 조절하는 모습이 나타났어요. 어떤 상황에서는 한쪽이, 다른 상황에서는 반대쪽이 더 적절할 수 있습니다."
+            }
+            val insight = listOf(baseInsight, evidenceLabel, individualDetail).filter { it.isNotBlank() }.joinToString(" ")
             val need = when {
-                percent < 40 -> "상대가 당신의 속도와 경계를 존중해 주면 더 편안하게 마음을 열 수 있어요."
-                percent > 60 -> "상대가 당신의 기대를 알아차릴 수 있도록 구체적으로 표현하고 반응해 주면 안정감을 느낄 수 있어요."
-                else -> "상황에 따라 무엇이 필요한지 먼저 확인하고, 그때그때 솔직하게 나누는 것이 도움이 됩니다."
+                percent < 40 -> "당신에게는 충분히 생각하거나 감정을 정리할 여유, 그리고 자신의 속도와 경계를 존중받는 경험이 중요할 수 있어요. 상대에게 필요한 시간을 미리 설명하면 침묵이나 거리 두기가 무관심으로 오해되는 일을 줄일 수 있습니다."
+                percent > 60 -> "당신에게는 기대와 마음을 주고받는 과정에서 상대의 반응을 확인하는 일이 중요할 수 있어요. 원하는 것을 구체적으로 말하되, 상대가 표현할 수 있는 방식과 여건도 함께 조율해 보세요."
+                else -> "당신에게 필요한 방식은 상황의 긴급성, 상대와의 친밀도, 당시의 컨디션에 따라 달라질 수 있어요. 먼저 지금 원하는 것이 공감·시간·정보·실행 중 무엇인지 확인하면 선택이 쉬워집니다."
             }
             val tip = when {
-                percent < 40 -> "“나는 ${dimension.leftPole} 쪽이 조금 더 편해. 그렇다고 마음이 적다는 뜻은 아니야. 내 방식도 존중해 주면 고마워.”"
-                percent > 60 -> "“나는 ${dimension.rightPole} 쪽에서 사랑을 더 잘 느껴. 가능할 때 이런 방식으로 마음을 나눠줄 수 있을까?”"
-                else -> "“상황에 따라 내가 원하는 방식이 달라질 수 있어. 먼저 서로 어떤 상태인지 물어봐 주면 좋겠어.”"
+                percent < 40 -> "“나는 '${directionLabel}' 방식이 조금 더 편안해. 마음이 없어서가 아니라 생각을 정리할 시간이 필요할 때가 있어. 언제 다시 이야기하면 좋을지 함께 정하자.”"
+                percent > 60 -> "“나는 '${directionLabel}' 방식으로 마음을 나눌 때 안정감을 느껴. 내가 바라는 점을 구체적으로 말해볼게. 너에게 편안한 방식도 함께 듣고 싶어.”"
+                else -> "“상황에 따라 나에게 필요한 방식이 달라질 수 있어. 지금은 어떤 도움이 좋을지 서로 먼저 물어보고 정하면 좋겠어.”"
             }
             DimensionResult(dimension, percent, tendency, insight, need, tip, facetScores)
         }
