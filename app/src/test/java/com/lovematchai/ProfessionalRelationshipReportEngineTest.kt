@@ -235,4 +235,27 @@ class ProfessionalRelationshipReportEngineTest {
         assertEquals(expectedTitles, report.sections.map { it.title })
     }
 
+    @Test
+    fun coreProfessionalReportBuildsAnIntegratedNarrativeFromActualChoices() {
+        val questions = LoveDnaEngine.questionsForDepth(1)
+        val answers = questions.map { question ->
+            val value = when (question.dimensionId) {
+                "emotion" -> 5
+                "conflict" -> 1
+                else -> 3
+            }
+            LoveAnswer(question.id, value)
+        }
+        val report = LoveDnaEngine.buildReport(1, answers, questions)
+        val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        val story = professional.sections.firstOrNull {
+            it.title == "나의 본질과 핵심 작동 방식"
+        } ?: error("통합 성향 서사 섹션이 생성되지 않았습니다.")
+
+        assertTrue(report.responses.any { story.finding.contains(it.prompt) })
+        assertTrue(story.finding.contains("실제 경험"))
+        assertTrue(story.finding.contains("유형으로 고정"))
+        assertTrue(story.evidence.contains("실제 문항별 응답"))
+    }
+
 }
