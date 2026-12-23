@@ -78,7 +78,11 @@ object RomanticMbtiEngine {
         val axes = axisDefinitions.map { (label, left, right) ->
             val axisCode = when (left) { 'I' -> "EI"; 'S' -> "SN"; 'T' -> "TF"; else -> "JP" }
             val values = selectedQuestions.filter { it.axis == axisCode }
-                .mapNotNull { q -> answers[q.id]?.coerceIn(1,5) }
+                .mapNotNull { question ->
+                    val rawValue = answers[question.id] ?: return@mapNotNull null
+                    question.answerOptions.firstOrNull { it.value == rawValue }?.scoreValue?.coerceIn(1, 5)
+                        ?: rawValue.coerceIn(1, 5)
+                }
             val average = if (values.isEmpty()) 3.0 else values.average()
             val percent = ((average - 1.0) * 25).toInt().coerceIn(0,100)
             val preference = if (percent >= 50) right else left
