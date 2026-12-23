@@ -1,5 +1,7 @@
 # Repository instructions for AI coding agents
 
-Before any repository task, read `AI_WORK_RULES.md` in full, then follow its required startup checks. Also read `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, and `docs/WORK_LOG.md` before Android work.
+Before any repository task, read `AI_WORK_RULES.md` in full and follow its required startup checks. For Android work, also read `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, and `docs/WORK_LOG.md`.
 
-Do not edit app source, merge branches, or build an APK while the canonical-branch conflict described in `AI_WORK_RULES.md` remains unresolved. If any required instruction file is unavailable or rules conflict, stop and ask the user. Never assume a branch or APK is authoritative.
+The sole official working and Android APK build branch is `theme2-current`, as confirmed by the user on 2026-12-23. Verify its current HEAD and repository state before making changes. Do not use or merge another branch as a source of truth unless the user explicitly requests it.
+
+Follow the source-baseline, limited-change, verification, APK provenance, and work-log requirements in the project rules. Distinguish source inspection, tests, CI builds, APK validation, and real-device UI testing; never claim checks that were not performed.
