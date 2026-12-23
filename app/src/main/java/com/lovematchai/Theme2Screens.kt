@@ -751,7 +751,10 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
  * This first build validates that a fresh question screen is visible and interactive.
  */
 @Composable
-internal fun Theme2QuestionPracticeScreen(onBack: () -> Unit) {
+internal fun Theme2QuestionPracticeScreen(
+    onBack: () -> Unit,
+    screenTitle: String = "새 질문 연습실"
+) {
     val questions = remember {
         listOf(
             Triple(
@@ -790,8 +793,8 @@ internal fun Theme2QuestionPracticeScreen(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Theme2FeatureHeader(
-            "새 질문 연습실",
-            "기존 LOVE TALK와 분리한 독립 테스트 화면",
+            screenTitle,
+            "질문 하나씩, 세 가지 답변으로 연습해 보세요.",
             R.drawable.theme2_scene_talk
         )
         if (completed) {
