@@ -990,32 +990,13 @@ internal fun LoveTrainingTowerExperienceScreen(
         else currentQuestionNumber.toFloat()/questPool.size.coerceAtLeast(1).toFloat()
     Box(modifier.fillMaxSize()) {
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50)))))
-        Column(Modifier.fillMaxSize()) {
-            if(showQuestionProgress) {
-                Surface(
-                    Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp),
-                    color=Color(0xEE302B49),
-                    shape=RoundedCornerShape(14.dp),
-                    border=BorderStroke(1.dp,Color(0x99E8C6D9))
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                            Text("질문 진행",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                            Text(if(selectedMode=="story") "완료 $storyProgressCount / ${questPool.size}" else "$currentQuestionNumber / ${questPool.size}",color=Color(0xFFFFE9D5),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
-                        }
-                        LinearProgressIndicator(
-                            progress={questionProgress},
-                            modifier=Modifier.fillMaxWidth().height(8.dp),
-                            color=Color(0xFFFFD99B),
-                            trackColor=Color(0xFF5A5064)
-                        )
-                    }
-                }
-            }
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),
-                verticalArrangement=Arrangement.spacedBy(12.dp)
-            ) {
+        Column(
+            Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal=16.dp,vertical=12.dp)
+                .padding(top=if(showQuestionProgress) 58.dp else 0.dp),
+            verticalArrangement=Arrangement.spacedBy(12.dp)
+        ) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66F5D6B5))) {
                     TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=12.dp,vertical=3.dp)) {
@@ -2115,6 +2096,26 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             }
             Text("보상은 최초 완료 시 지급돼요. 상대 유형은 참고 정보예요.",Modifier.fillMaxWidth().padding(bottom=16.dp),color=Color(0xFFD8C9DF),fontSize=9.sp,lineHeight=13.sp)
+        }
+        if(showQuestionProgress) {
+            Surface(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp),
+                color=Color(0xEE302B49),
+                shape=RoundedCornerShape(14.dp),
+                border=BorderStroke(1.dp,Color(0x99E8C6D9))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                        Text("질문 진행",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text(if(selectedMode=="story") "완료 $storyProgressCount / ${questPool.size}" else "$currentQuestionNumber / ${questPool.size}",color=Color(0xFFFFE9D5),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                    }
+                    LinearProgressIndicator(
+                        progress={questionProgress},
+                        modifier=Modifier.fillMaxWidth().height(8.dp),
+                        color=Color(0xFFFFD99B),
+                        trackColor=Color(0xFF5A5064)
+                    )
+                }
             }
         }
     }
