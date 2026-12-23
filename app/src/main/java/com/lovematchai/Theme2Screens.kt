@@ -890,7 +890,7 @@ internal fun Theme2QuestionPracticeScreen(
             Theme2Panel {
                 Text("어떤 깊이로 알아볼까요?", color = ink,
                     fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text("세 단계는 모두 선택할 수 있어요. 각 단계를 눌러 설명을 먼저 읽어보세요.",
+                Text("1단계부터 차례로 완료하면 다음 단계가 열려요. 메뉴별 진행은 서로 독립적으로 저장됩니다.",
                     color = ink, fontSize = 13.sp, lineHeight = 20.sp)
             }
             levels.forEachIndexed { index, level ->
