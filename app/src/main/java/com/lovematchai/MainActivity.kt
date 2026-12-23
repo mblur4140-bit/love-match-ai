@@ -304,6 +304,16 @@ private fun createCoreReportShareCard(context: Context, report: LoveDnaReport, p
     fun body(value: String) { if (value.isNotBlank()) lines += value to 0 }
     heading(if (professional) "CORE DNA · 전문 리포트" else "CORE DNA · 일반 리포트")
     body("응답 ${report.answeredCount}개 · 분석 영역 ${report.dimensions.size}개")
+    report.nbtiResult?.let { nbti ->
+        heading("NBTI 통합 성향 · 대표 유형 ${nbti.type}")
+        nbti.axes.forEach { axis -> body("${axis.axis} · ${axis.preference} (${axis.rightPercent}%)") }
+        RomanticMbtiEngine.topThreeTypes(nbti).forEach { match ->
+            heading("${match.type} · ${match.similarityPercent}%")
+            body(match.description)
+            if (professional) body(CoreDnaNbtiIntegration.typeInsight(nbti, match.type))
+        }
+        body("유사도는 네 축의 응답 방향을 바탕으로 한 자기이해 참고 지표입니다.")
+    }
     if (professional) {
         val p = ProfessionalAssessmentReportEngine.createCore(report)
         heading(p.headline); body(p.overview); body("분석 근거 범위 · ${p.confidence}")
