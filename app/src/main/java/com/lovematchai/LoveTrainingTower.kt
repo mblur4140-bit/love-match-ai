@@ -717,6 +717,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     var selectedStoryScenario by rememberSaveable { mutableStateOf("첫 만남과 설렘") }
     var storyStarted by rememberSaveable { mutableStateOf(false) }
     var storyBranchMemory by rememberSaveable { mutableStateOf("") }
+    val storyAnswers = remember(selectedMode,selectedType,selectedStoryScenario) { mutableStateMapOf<String,Int>() }
+    val storyCompletedQuestIds = remember(selectedMode,selectedType,selectedStoryScenario) { mutableStateListOf<String>() }
     var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
     var questionIndex by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableIntStateOf(-1) }
@@ -936,12 +938,56 @@ internal fun LoveTrainingTowerExperienceScreen(
         showFeedback=true
         rewardMessage=if(wasCompleted) "이번 상황은 이미 훈련한 기록이 있어. 다시 연습하며 대화법을 익혀보자." else if(unsure) "모르는 것을 인정한 것도 좋은 선택이야. 정답 점수 대신 경험을 쌓았어." else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어. 기본 보상 60 XP와 성찰 보너스 20 XP를 획득했어!" else "선택의 결과를 살펴보고 다음에는 다른 접근도 연습해 보자. 기본 경험치 60 XP를 획득했어."
     }
+    fun finishStoryAnswer(current:RelationshipQuest,answerIndex:Int) {
+        if(answerIndex !in current.options.indices) return
+        val questId="tower_story_"+current.id
+        if(questId in storyCompletedQuestIds) return
+        val chosen=current.options[answerIndex]
+        storyBranchMemory=when {
+            chosen.contains("공감") || chosen.contains("마음") || chosen.contains("감정") -> "상대의 감정을 먼저 살피는 선택을 했어요. 다음 장면에서는 서로 마음을 조금 더 솔직하게 나눠요."
+            chosen.contains("시간") || chosen.contains("기다") || chosen.contains("존중") -> "상대에게 생각할 여유와 선택권을 주었어요. 다음 장면에서는 편안한 속도로 관계를 이어가요."
+            chosen.contains("솔직") || chosen.contains("직접") || chosen.contains("분명") -> "내 마음을 분명하게 표현했어요. 다음 장면에서는 서로의 생각을 확인해요."
+            current.thoughtfulOption>=0 && current.thoughtfulOption==answerIndex -> "서로의 입장을 함께 고려했어요. 다음 장면에서는 신뢰가 쌓이는 계기를 만들어 봐요."
+            else -> "조금 다른 방식으로 마음을 전했어요. 다음 장면에서 상대의 반응을 살펴보고 다시 조율해요."
+        }
+        val unsure=answerIndex==current.unsureOption || current.options[answerIndex].contains("잘 모르겠어요")
+        val thoughtful=current.thoughtfulOption>=0 && current.thoughtfulOption==answerIndex
+        val wasCompleted=questId in progress.completedQuestIds
+        val previousXp=progress.totalXp
+        val previousAffinity=progress.romanceAffinity
+        progress=CharacterQuestProgressStore.complete(
+            context=context,token=accessToken,quest=questId,realm="romantic",
+            attribute=current.attribute,bonus=thoughtful,
+            score=loveTrainingGrowthScore(thoughtful,unsure),selectedAnswer=answerIndex,
+            healthDamage=0,affinityGain=if(thoughtful) 2 else 0
+        )
+        rewardXp=(progress.totalXp-previousXp).coerceAtLeast(0)
+        rewardAffinity=(progress.romanceAffinity-previousAffinity).coerceAtLeast(0)
+        if(!wasCompleted && thoughtful) {
+            sessionAffinity=loveTrainingNextAffinity(sessionAffinity,2)
+            affinityPrefs.edit().putInt(affinityKey,sessionAffinity).apply()
+            val sceneDate=java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())
+            val sceneMemory="$sceneDate · 마음이 통하는 순간\n$selectedType 상대와의 연애 상황극: ${current.title}\n나의 선택: ${current.options[answerIndex]}\n${character.name}: 서로의 마음을 존중하며 한 걸음 가까워졌어요."
+            dateMemories=(dateMemories+sceneMemory).takeLast(20)
+            val savedScenes=org.json.JSONArray()
+            dateMemories.forEach { savedScenes.put(it) }
+            affinityPrefs.edit().putString(memoryKey,savedScenes.toString()).apply()
+        }
+        if(!wasCompleted) completedCount+=1
+        storyCompletedQuestIds.add(questId)
+        rewardMessage=if(wasCompleted) "이미 훈련한 장면이에요. 다시 선택을 살펴봤어요."
+            else if(unsure) "모르는 것을 인정한 것도 좋은 선택이에요. 경험을 쌓았어요."
+            else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어요!"
+            else "선택의 결과를 살펴보고 다른 접근도 생각해 보세요."
+    }
     val showQuestionProgress = selectedMode!="growth" &&
         !(selectedMode=="story" && !storyStarted) &&
         !(selectedMode=="chat" && !chatStarted) &&
         missingQuestIds.isEmpty() && questPool.isNotEmpty()
     val currentQuestionNumber=(questionIndex+1).coerceIn(1,questPool.size.coerceAtLeast(1))
-    val questionProgress=currentQuestionNumber.toFloat()/questPool.size.coerceAtLeast(1).toFloat()
+    val storyProgressCount=storyCompletedQuestIds.size.coerceIn(0,questPool.size)
+    val questionProgress=if(selectedMode=="story") storyProgressCount.toFloat()/questPool.size.coerceAtLeast(1).toFloat()
+        else currentQuestionNumber.toFloat()/questPool.size.coerceAtLeast(1).toFloat()
     Box(modifier.fillMaxSize()) {
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50)))))
         Column(Modifier.fillMaxSize()) {
@@ -955,7 +1001,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                             Text("질문 진행",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                            Text("$currentQuestionNumber / ${questPool.size}",color=Color(0xFFFFE9D5),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(if(selectedMode=="story") "완료 $storyProgressCount / ${questPool.size}" else "$currentQuestionNumber / ${questPool.size}",color=Color(0xFFFFE9D5),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
                         }
                         LinearProgressIndicator(
                             progress={questionProgress},
@@ -1653,10 +1699,91 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     }
                                 }
                             }
-                            Button(onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;storyBranchMemory="";storyStarted=true},
+                            Button(onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;storyBranchMemory="";storyAnswers.clear();storyCompletedQuestIds.clear();storyStarted=true},
                                 modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB66F91),contentColor=Color.White),
                                 shape=RoundedCornerShape(15.dp)) { Text("이 설정으로 연애상황극 시작하기",fontWeight=FontWeight.ExtraBold) }
                             Text("기존 훈련 기록과 XP·호감도 보상은 그대로 유지돼요.",color=Color(0xFF8B7883),fontSize=9.sp)
+                        }
+                    }
+                }
+            } else if(selectedMode=="story") {
+                Column(verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                    Surface(color=Color(0xFFFDF4E8),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFE5C18C))) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Theme2Art(loveStoryScenarios.firstOrNull { it.title==selectedStoryScenario }?.illustration ?: R.drawable.theme2_scene_story,Modifier.size(72.dp))
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                Text(selectedStoryScenario,color=Color(0xFF49354C),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                                Text("상대 NBTI · $selectedType",color=Color(0xFF796878),fontSize=10.sp)
+                                Text("각 장면의 질문과 선택지를 아래로 이어서 확인해요.",color=Color(0xFF705D6A),fontSize=10.sp,lineHeight=14.sp)
+                            }
+                        }
+                    }
+                    questPool.forEachIndexed { index, storyQuest ->
+                        val answer=storyAnswers[storyQuest.id] ?: -1
+                        val completed="tower_story_"+storyQuest.id in storyCompletedQuestIds
+                        val storyOptions=storyQuest.options
+                        Card(
+                            colors=CardDefaults.cardColors(containerColor=Color(0xDD654A58)),
+                            border=BorderStroke(1.dp,Color(0xFFFFD59A)),
+                            shape=RoundedCornerShape(20.dp)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                                    Text("EPISODE ${index+1}",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                    if(completed) Text("완료 ✓",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                }
+                                Text(storyQuest.title,color=Color.White,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                                if(index==0) {
+                                    Theme2Art(loveStoryScenarios.firstOrNull { it.title==selectedStoryScenario }?.illustration ?: R.drawable.theme2_scene_story,Modifier.fillMaxWidth().height(132.dp))
+                                }
+                                Surface(color=Color(0xFFFFF0D8),shape=RoundedCornerShape(14.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                                        Text(storyQuest.chapter,color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text(storyQuest.scene,color=Color(0xFF493A36),fontSize=12.sp,lineHeight=19.sp)
+                                    }
+                                }
+                                Text("어떤 선택을 할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                storyOptions.forEachIndexed { optionIndex,option ->
+                                    val chosen=answer==optionIndex
+                                    Surface(
+                                        Modifier.fillMaxWidth().clickable(enabled=!completed){storyAnswers[storyQuest.id]=optionIndex},
+                                        color=if(chosen) Color(0xFFFFE4B8) else Color(0x55404760),
+                                        shape=RoundedCornerShape(13.dp),
+                                        border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFFFD59A) else Color(0x557C8190))
+                                    ) {
+                                        Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                            Text(if(chosen) "✓" else "${optionIndex+1}",color=if(chosen)Color(0xFF493A36) else Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Black)
+                                            Text(option,Modifier.weight(1f),color=if(chosen)Color(0xFF493A36) else Color.White,fontSize=11.sp,lineHeight=16.sp)
+                                        }
+                                    }
+                                }
+                                if(completed) {
+                                    val chosenIndex=answer.coerceAtLeast(0)
+                                    val thoughtful=storyQuest.thoughtfulOption>=0 && chosenIndex==storyQuest.thoughtfulOption
+                                    Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                                        Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                            Text(if(thoughtful)"상대의 마음을 잘 살폈어요" else "선택한 장면을 기록했어요",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                            Text(storyQuest.wisdom,color=Color.White,fontSize=10.sp,lineHeight=16.sp)
+                                        }
+                                    }
+                                } else {
+                                    Button(
+                                        onClick={finishStoryAnswer(storyQuest,answer)},
+                                        enabled=answer>=0,
+                                        modifier=Modifier.fillMaxWidth(),
+                                        colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB66F91),contentColor=Color.White)
+                                    ) { Text("이 장면 선택 완료") }
+                                }
+                            }
+                        }
+                    }
+                    if(storyCompletedQuestIds.size==questPool.size) {
+                        Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),shape=RoundedCornerShape(18.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                                Text("연애 이야기 완성!",color=Color(0xFFFFE6B8),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                                Text("모든 장면의 선택을 마쳤어요. 다른 상황도 경험해 보세요.",color=Color.White,fontSize=11.sp)
+                                Button(onClick={storyStarted=false;storyAnswers.clear();storyCompletedQuestIds.clear();questionIndex=0;storyBranchMemory=""},modifier=Modifier.fillMaxWidth()) { Text("다른 이야기 선택하기") }
+                            }
                         }
                     }
                 }
