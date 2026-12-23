@@ -859,7 +859,6 @@ private fun FriendInboxSection(
     }
 }
 
-@Composable
 private fun createFriendInboxInviteCard(context: Context, publicId: String): Uri {
     val width = 1080
     val height = 1350
@@ -905,6 +904,7 @@ private fun createFriendInboxInviteCard(context: Context, publicId: String): Uri
     return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", imageFile)
 }
 
+@Composable
 internal fun FriendRequestsInboxScreen(
     connection: SupabaseConnection,
     modifier: Modifier = Modifier,
