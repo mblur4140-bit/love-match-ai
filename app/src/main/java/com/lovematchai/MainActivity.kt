@@ -336,7 +336,6 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referral
 private fun createRelationshipSelfShareCard(
     context: Context,
     relationship: RelationshipContext,
-    result: MbtiResult,
     insight: RelationshipContextInsightReport,
     referralCode: String
 ): Uri {
@@ -385,14 +384,15 @@ private fun createRelationshipSelfShareCard(
     text("LOVE MATCH AI", 112f, 150f, 36f, android.graphics.Color.rgb(205, 112, 147), true)
     text(appText("MY RELATIONSHIP STORY"), 112f, 205f, 28f, android.graphics.Color.rgb(153, 120, 165))
     text(appText("관계 속 나를 발견하다"), 112f, 340f, 62f, android.graphics.Color.rgb(53, 43, 58), true)
-    text(appText(relationship.label) + " NBTI", 112f, 410f, 34f, android.graphics.Color.rgb(181, 104, 145), true)
+    text(appText(relationship.label) + " 관계 탐색", 112f, 410f, 34f, android.graphics.Color.rgb(181, 104, 145), true)
     paint.color = android.graphics.Color.rgb(255, 244, 248)
     canvas.drawRoundRect(RectF(100f, 465f, 980f, 690f), 30f, 30f, paint)
-    text(appText("이번 응답에서 가까웠던 유형"), 140f, 530f, 27f, android.graphics.Color.rgb(145, 110, 137), true)
-    text(result.type, 140f, 625f, 92f, android.graphics.Color.rgb(53, 43, 58), true)
-    text(appText("응답 ${result.answeredCount}개 · 자기이해를 위한 참고 결과"), 140f, 670f, 23f, android.graphics.Color.rgb(130, 108, 139))
-    text(appText("이 관계에서 나타난 나의 모습"), 112f, 780f, 32f, android.graphics.Color.rgb(53, 43, 58), true)
-    wrapped(appText(insight.overview), 112f, 840f, 850f, 29f, android.graphics.Color.rgb(100, 88, 108), 4)
+    text(appText("이 관계에서 발견한 나의 모습"), 140f, 530f, 27f, android.graphics.Color.rgb(145, 110, 137), true)
+    wrapped(appText(insight.overview), 140f, 590f, 800f, 25f, android.graphics.Color.rgb(100, 88, 108), 4)
+    text(appText("소통과 관계 행동 살펴보기"), 112f, 780f, 32f, android.graphics.Color.rgb(53, 43, 58), true)
+    insight.axisInsights.take(2).forEachIndexed { index, item ->
+        wrapped(appText("${item.axisLabel}: ${item.tendency}"), 112f, 840f + index * 90f, 850f, 23f, android.graphics.Color.rgb(100, 88, 108), 2)
+    }
     text(if (AppLanguage.language == "ko") "초대 코드  $referralCode" else "Invite code  $referralCode", 112f, 1085f, 27f, android.graphics.Color.rgb(181, 104, 145), true)
     text(appText("성향은 나를 가두는 이름이 아니라,"), 112f, 1135f, 27f, android.graphics.Color.rgb(130, 108, 139))
     text(appText("서로를 이해하는 대화의 시작입니다."), 112f, 1180f, 27f, android.graphics.Color.rgb(130, 108, 139))
@@ -415,7 +415,7 @@ private fun shareRelationshipSelfResult(
 ) {
     val message = buildString {
         appendLine(if (AppLanguage.language == "ko") "🌷 이번에는 ${relationship.label} 관계 속 나의 모습을 살펴봤어요." else "🌷 I explored how I show up in my ${appText(relationship.label).lowercase()} relationship.")
-        appendLine(if (AppLanguage.language == "ko") "나의 자기이해용 NBTI 결과는 ${result.type}이에요." else "My NBTI reflection result is ${result.type}.")
+        appendLine(appText("이 관계에서 나타난 소통 방식과 행동 패턴을 살펴봤어요."))
         appendLine(appText(insight.overview))
         appendLine()
         appendLine("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이라고 생각해요.")
@@ -3736,7 +3736,7 @@ private fun CompatibilityScreen(
                                 nbtiScope.launch {
                                     try {
                                         val code = CloudProfileApi.getMyReferralCode(connection)
-                                        shareRelationshipSelfResult(context, relationshipContext, self, contextInsight, code)
+                                        shareRelationshipSelfResult(context, relationshipContext, contextInsight, code)
                                     } catch (error: Exception) {
                                         nbtiQuestionError = error.message ?: "공유 링크를 준비하지 못했어요."
                                     }
@@ -3745,181 +3745,6 @@ private fun CompatibilityScreen(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(15.dp)
                         ) { Text(appText("✉  내 ${relationshipContext.label} 성향 카드 공유하기")) }
-                    }
-                }
-            }
-            item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text(appText("이번 응답에서 가까웠던 유형"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text(self.type, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, color = Ink, letterSpacing = 2.sp)
-                        Text(appText("이번 응답에서 상대적으로 편안하다고 선택한 방향을 조합한 자기이해용 추정 유형입니다."), color = LoveUi.MutedStrong, lineHeight = 22.sp, fontSize = 14.sp)
-                        Divider(color = LoveUi.SurfaceTint)
-                        Text(appText("나와 가까운 MBTI 유형 TOP 3"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        Text(appText("네 가지 선호 축의 응답 점수와 각 유형의 조합이 얼마나 가까운지 비교했어요. 확률이나 성격의 정확도를 뜻하지는 않습니다."), color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
-                        RomanticMbtiEngine.topThreeTypes(self).forEachIndexed { rank, match ->
-                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text((rank + 1).toString() + "위  " + match.type, modifier = Modifier.weight(1f), color = if (rank == 0) Rose else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                                    Text(appText("근접도 ") + match.similarityPercent + "%", color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                }
-                                LinearProgressIndicator(progress = { match.similarityPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = if (rank == 0) Rose else Color(0xFFB99BC8), trackColor = Color(0xFFF5EAF0))
-                                Text(appText(match.description), color = LoveUi.MutedStrong, fontSize = 11.sp)
-                            }
-                        }
-                        Divider(color = LoveUi.SurfaceTint)
-                        Text(appText("나의 관계 선호 네 가지 축"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        self.axes.forEach { axis ->
-                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(appText(axis.axis), modifier = Modifier.weight(1f), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    Text(appText("${axis.preference} · ${axis.rightPercent}%"), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
-                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Rose, trackColor = Color(0xFFF5EAF0))
-                            }
-                        }
-                    }
-                }
-            }
-            integratedPersonalityReport?.let { integrated ->
-                item {
-                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F5FC))) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Text(appText("나의 통합 성향 지도"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-                            Text(appText("CORE DNA를 기본 성향의 기준으로 두고, 완료한 관계별 NBTI에서 반복되거나 달라지는 반응을 살펴봅니다. 서로 다른 검사의 점수를 억지로 합산하지 않습니다."), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
-                            Text(appText("CORE DNA 근거 수준 · ${integrated.coreEvidence.label}"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text(appText(integrated.coreEvidence.explanation), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
-                            if (integrated.coreAnchors.isNotEmpty()) {
-                                Text(appText("반복 응답으로 관찰된 핵심 단서"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                integrated.coreAnchors.forEach { anchor ->
-                                    Text(appText("• ${anchor.title}: ${anchor.tendency} · 관찰 문항 ${anchor.observedItemCount}개"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                }
-                            }
-                            Divider(color = LoveUi.SurfaceTint)
-                            integrated.innerMindIndicator?.let { indicator ->
-                                Text(appText("심층분석 보조지표"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text(appText(indicator.evidenceLevel), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                Text(appText(indicator.summary), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
-                                indicator.domains.filter { it.answerCount > 0 }.forEach { domain ->
-                                    Text(
-                                        appText("${domain.domain.title} · ${domain.evidenceLevel} · 응답 ${domain.answerCount}개"),
-                                        color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(appText(domain.interpretationHint), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
-                                }
-                                if (integrated.innerMindCrossReferences.isNotEmpty()) {
-                                    Text(appText("심층분석과 관계별 결과의 교차 참고"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    integrated.innerMindCrossReferences.forEach { note ->
-                                        Text(appText("• $note"), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
-                                    }
-                                }
-                                Text(appText(indicator.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
-                                Divider(color = LoveUi.SurfaceTint)
-                            }
-                            integrated.behavioralPsychology?.let { behavioral ->
-                                Divider(color = LoveUi.SurfaceTint)
-                                Text(appText(behavioral.headline), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                                Text(appText("CORE DNA 기본 관찰"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                Text(appText(behavioral.coreFoundation), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
-                                Text(appText(behavioral.synthesis), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
-                                behavioral.findings.forEach { finding ->
-                                    Surface(color = LoveUi.RoseTint, shape = RoundedCornerShape(14.dp)) {
-                                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            Text(appText(finding.domainTitle), color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                                            Text(appText("근거 · ${finding.evidenceSummary}"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp)
-                                            Text(appText("CORE DNA와 함께 보기 · ${finding.coreDnaContext}"), color = Ink, fontSize = 11.sp, lineHeight = 17.sp)
-                                            Text(appText("행동심리 관점 · ${finding.behavioralLens}"), color = Ink, fontSize = 11.sp, lineHeight = 17.sp)
-                                            Text(appText("관계별 비교 · ${finding.relationshipContext}"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp)
-                                            Text(appText("다른 가능성 · ${finding.alternativeExplanations}"), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
-                                            Text(appText("실천 제안 · ${finding.practicalExperiment}"), color = LoveUi.RoseAccent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 17.sp)
-                                            Text(appText("근거 수준 · ${finding.confidenceLabel}"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                                            Text(appText("근거의 범위 · ${finding.evidenceBoundary}"), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
-                                            Text(appText("추가 확인 기준 · ${finding.verificationTarget}"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp)
-                                            Text(appText("해석 수정 조건 · ${finding.interpretationChangeCondition}"), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
-                                        }
-                                    }
-                                }
-                                Text(appText("분석 근거 점검"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                behavioral.evidenceAudit.forEach { item -> Text(appText("• $item"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp) }
-                                Text(appText("다음 검토 기준"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                behavioral.nextReviewCriteria.forEach { item -> Text(appText("• $item"), color = LoveUi.MutedStrong, fontSize = 10.sp, lineHeight = 16.sp) }
-                                Text(appText(behavioral.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
-                            }
-                            Text(appText("관계에 따라 달라지는 성향"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text(appText("완료한 관계 검사 ${integrated.contextCount}/4개"), color = LoveUi.MutedSoft, fontSize = 11.sp)
-                            if (integrated.dynamics.isEmpty()) {
-                                Text(appText("서로 다른 관계의 결과가 두 가지 이상 쌓이면 상황에 따른 차이를 비교할 수 있어요. 현재는 숨은 성향을 추측해 단정하지 않습니다."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
-                            } else {
-                                integrated.dynamics.forEach { finding ->
-                                    Surface(color = Color.White, shape = RoundedCornerShape(14.dp)) {
-                                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            Text(appText(finding.title), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                                            Text(appText(finding.interpretation), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
-                                            Text(appText(finding.evidenceSummary), color = LoveUi.MutedStrong, fontSize = 11.sp, lineHeight = 17.sp)
-                                            Text(appText("근거 수준 · ${finding.confidenceLabel}"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                            finding.observations.forEach { observation ->
-                                                Text(appText("${observation.context.label}: ${observation.preferredCode} · 응답 ${observation.answeredCount}개 · 일관성 ${observation.consistencyPercent}%"), color = LoveUi.MutedSoft, fontSize = 10.sp)
-                                            }
-                                        }
-                                    }
-                                }
-                                Text(appText("심리학적 추론 가설"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                integrated.hypotheses.forEach { hypothesis ->
-                                    Text(appText("• $hypothesis"), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 19.sp)
-                                }
-                            }
-                            Text(appText(integrated.limitations), color = LoveUi.MutedSoft, fontSize = 10.sp, lineHeight = 16.sp)
-                        }
-                    }
-                }
-            }
-            item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                        Text(appText("답변의 결을 함께 살펴볼게요"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                        Text(appText(nuance.overallExplanation), color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
-                        nuance.axes.forEach { axis ->
-                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(axis.axisLabel, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Surface(color = Color(0xFFF1ECFF), shape = RoundedCornerShape(50.dp)) {
-                                        Text(axis.pattern, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                                Text(axis.explanation, color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 21.sp)
-                            }
-                        }
-                        Divider(color = LoveUi.SurfaceTint)
-                        Text(nuance.reflectionPrompt, color = Color(0xFF8E4F69), fontSize = 12.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
-                        nuance.insightLenses.forEach { lens ->
-                            Surface(color = Color(0xFFF8F5FC), shape = RoundedCornerShape(15.dp)) {
-                                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(lens.field + " · " + lens.title, color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                                    Text(lens.explanation, color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
-                                    Text(appText("작은 실험"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                    Text(lens.practicalExperiment, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                }
-                            }
-                        }
-                        Text(appText("나에게 연결된 관계 지식"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        Text(appText("답변 패턴과 연결되는 심리·대화·행동 지식을 골랐어요."), color = LoveUi.MutedSoft, fontSize = 11.sp)
-                        nuance.knowledgeCards.forEach { knowledge ->
-                            Surface(color = Color(0xFFFFF8F4), shape = RoundedCornerShape(15.dp)) {
-                                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(knowledge.domain, color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                                    Text(appText(knowledge.title), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                                    Text(knowledge.explanation, color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 21.sp)
-                                    Text(appText("오늘의 적용"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                    Text(knowledge.practice, color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
-                                    if (knowledge.sourceNotes.isNotEmpty()) {
-                                        Text(appText("참고한 이론과 자료"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                                        knowledge.sourceNotes.forEach { source ->
-                                            Text(source, color = Color(0xFF8A808D), fontSize = 10.sp, lineHeight = 15.sp)
-                                        }
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }
