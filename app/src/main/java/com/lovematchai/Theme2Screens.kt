@@ -861,6 +861,9 @@ internal fun Theme2QuestionPracticeScreen(
         "ESTJ", "ESFJ", "ENFJ", "ENTJ"
     )
     var selectedLevel by rememberSaveable(menuId) { mutableIntStateOf(-1) }
+    // Each relationship menu keeps its own highest completed entry stage.
+    // Stage 1 is available from the beginning; later stages unlock in order.
+    var highestCompletedLevel by rememberSaveable(menuId) { mutableIntStateOf(0) }
     var started by rememberSaveable(menuId) { mutableStateOf(false) }
     var questionIndex by rememberSaveable(menuId) { mutableIntStateOf(0) }
     var selectedOption by rememberSaveable(menuId) { mutableIntStateOf(-1) }
@@ -891,17 +894,22 @@ internal fun Theme2QuestionPracticeScreen(
                     color = ink, fontSize = 13.sp, lineHeight = 20.sp)
             }
             levels.forEachIndexed { index, level ->
+                val unlocked = index <= highestCompletedLevel
                 Card(
                     onClick = {
-                        selectedLevel = index
-                        started = false
-                        questionIndex = 0
-                        selectedOption = -1
+                        if (unlocked) {
+                            selectedLevel = index
+                            started = false
+                            questionIndex = 0
+                            selectedOption = -1
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
-                    border = BorderStroke(1.dp, Theme2Design.gold)
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (unlocked) Theme2Design.cream else Color(0xFFE3DFE8)
+                    ),
+                    border = BorderStroke(1.dp, if (unlocked) Theme2Design.gold else Color(0xFF9B94A5))
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(16.dp),
@@ -918,10 +926,17 @@ internal fun Theme2QuestionPracticeScreen(
                         )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(level.first, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                            Text(level.third, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(level.second, color = ink, fontSize = 12.sp, lineHeight = 18.sp, maxLines = 3)
+                            Text(
+                                if (unlocked) level.third else "🔒 이전 단계 완료 후 열립니다",
+                                color = if (unlocked) Color(0xFF8A6AC1) else Color(0xFF77717E),
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold
+                            )
+                            Text(level.second, color = if (unlocked) ink else Color(0xFF77717E),
+                                fontSize = 12.sp, lineHeight = 18.sp, maxLines = 3)
                         }
-                        Text("›", color = Theme2Design.gold, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        Text(if (unlocked) "›" else "🔒",
+                            color = if (unlocked) Theme2Design.gold else Color(0xFF77717E),
+                            fontSize = 23.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1028,6 +1043,9 @@ internal fun Theme2QuestionPracticeScreen(
                 if (questionIndex == questions.lastIndex) "성격 발견 마치기" else "다음 질문",
                 {
                     if (selectedOption >= 0) {
+                        if (questionIndex == questions.lastIndex && selectedLevel == 0) {
+                            highestCompletedLevel = maxOf(highestCompletedLevel, 1)
+                        }
                         questionIndex += 1
                         selectedOption = -1
                     }
