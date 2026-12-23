@@ -75,7 +75,9 @@ object QuestionDataQualityAuditor {
             if (compoundMarkers.any { prompt.contains(it) }) {
                 findings += finding(item, QuestionQualityIssue.POSSIBLE_DOUBLE_BARREL, "두 가지 행동이나 판단을 한 문항에서 묻는지 검토해야 합니다.")
             }
-            if (item.answerOptions.isNotEmpty()) {
+            if (item.answerOptions.isEmpty()) {
+                findings += finding(item, QuestionQualityIssue.MISSING_ANSWER_OPTIONS, "정보가 구별되는 5개 객관식 답안이 아직 작성되지 않았습니다.")
+            } else {
                 if (item.answerOptions.size != 5) {
                     findings += finding(item, QuestionQualityIssue.ANSWER_OPTION_COUNT, "객관식 선택지는 정확히 5개여야 합니다.")
                 }
