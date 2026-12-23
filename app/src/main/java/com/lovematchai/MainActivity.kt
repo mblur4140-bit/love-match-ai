@@ -4262,6 +4262,8 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
     }
 }
 
+private data class ArchiveHistoryEntry(val id: String, val title: String, val description: String, val createdAt: Long, val nbtiResult: MbtiResult?)
+
 @Composable
 private fun ReportInventoryScreen(
     modifier: Modifier = Modifier,
@@ -4276,6 +4278,9 @@ private fun ReportInventoryScreen(
     var selectedIndex by remember { mutableIntStateOf(-1) }
     var openedSnapshotText by remember { mutableStateOf<String?>(null) }
     var reports by remember { mutableStateOf<List<Triple<String, String, () -> Unit>>>(emptyList()) }
+    var archiveEntries by remember { mutableStateOf<List<ArchiveHistoryEntry>>(emptyList()) }
+    var latestNbtiResult by remember { mutableStateOf<MbtiResult?>(null) }
+    var selectedArchiveEntry by remember { mutableStateOf<ArchiveHistoryEntry?>(null) }
     var completedStageCount by remember { mutableIntStateOf(0) }
     var playerLevel by remember { mutableIntStateOf(1) }
     var claimedTitles by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -4333,6 +4338,18 @@ private fun ReportInventoryScreen(
         )
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
         val snapshots = AssessmentSnapshotStore.load(context, connection.accessToken)
+        latestNbtiResult = CoreDnaNbtiCumulativeReportBuilder.buildHistorical(
+            context, connection.accessToken, Long.MAX_VALUE
+        )?.nbtiResult
+        archiveEntries = snapshots.map { snapshot ->
+            val historicalNbti = if (snapshot.type == "CORE_DNA") {
+                CoreDnaNbtiCumulativeReportBuilder.buildHistorical(
+                    context, connection.accessToken, snapshot.createdAt
+                )?.nbtiResult
+            } else null
+            ArchiveHistoryEntry(snapshot.id, snapshot.title, snapshot.description, snapshot.createdAt, historicalNbti)
+        }
+        selectedArchiveEntry = null
         snapshots.forEach { snapshot ->
             val openAction: () -> Unit = {
                 val historicalCoreReport = if (snapshot.type == "CORE_DNA") {
