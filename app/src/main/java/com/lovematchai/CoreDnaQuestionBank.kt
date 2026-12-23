@@ -236,6 +236,66 @@ object CoreDnaQuestionBank {
         )
     )
 
+
+    private val conflictAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "의견이 다르면 바로 반응하지 않고 대화를 멈춘 뒤 혼자 생각한다.", setOf("즉시대응_유보", "내적숙고")),
+            QuestionAnswerOption(2, "상대의 말을 끝까지 들은 다음 내 생각을 정리한다.", setOf("경청후_정리", "정보수집")),
+            QuestionAnswerOption(3, "서로 다른 지점을 확인하고 쟁점을 나누어 본다.", setOf("쟁점분리", "관점비교")),
+            QuestionAnswerOption(4, "내 입장을 설명하면서 상대가 중요하게 보는 점을 확인한다.", setOf("상호설명", "관점확인")),
+            QuestionAnswerOption(5, "의견 차이가 생기면 대화를 주도해 해결 방향을 바로 찾는다.", setOf("즉시논의", "해결주도"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "긴장이 높아지면 대화를 중단하고 진정될 때까지 거리를 둔다.", setOf("대화중단", "정서적_거리두기")),
+            QuestionAnswerOption(2, "감정이 가라앉을 시간을 요청하고 다시 이야기할 시점을 정한다.", setOf("시간요청", "재논의_약속")),
+            QuestionAnswerOption(3, "잠시 쉬면서도 논의해야 할 문제를 메모해 둔다.", setOf("일시중단", "쟁점보존")),
+            QuestionAnswerOption(4, "긴장된 상태임을 알리고 말의 속도와 강도를 낮춰 대화를 이어간다.", setOf("긴장_명시", "표현강도_조절")),
+            QuestionAnswerOption(5, "감정이 올라와도 핵심 쟁점을 바로 확인하며 해결을 시도한다.", setOf("감정상태_수용", "즉시해결"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대의 말에 반응하느라 논의의 핵심을 놓치는 경우가 있다.", setOf("반응중심", "논점유지_어려움")),
+            QuestionAnswerOption(2, "대화가 길어지면 처음에 무엇을 해결하려 했는지 다시 확인한다.", setOf("목표재확인", "논점복귀")),
+            QuestionAnswerOption(3, "서로의 주장 중 공통점과 차이점을 구분해 정리한다.", setOf("공통점_차이점", "구조화")),
+            QuestionAnswerOption(4, "논의가 벗어나면 해결할 쟁점을 다시 제안한다.", setOf("논점회복", "대화조율")),
+            QuestionAnswerOption(5, "핵심 문제와 결정해야 할 사항을 분명히 정하고 논의를 이끈다.", setOf("핵심정의", "논의주도"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "문제가 생기면 당장 해결책을 찾기보다 상황이 지나가길 기다린다.", setOf("해결유보", "상황관망")),
+            QuestionAnswerOption(2, "익숙한 방법이나 이전에 효과가 있었던 해결책을 먼저 떠올린다.", setOf("기존해법", "경험활용")),
+            QuestionAnswerOption(3, "가능한 방법을 두세 가지 비교한 뒤 실행할 것을 고른다.", setOf("대안비교", "선택숙고")),
+            QuestionAnswerOption(4, "상대와 역할을 나누어 해결책을 하나씩 시험해 본다.", setOf("공동실험", "역할분담")),
+            QuestionAnswerOption(5, "여러 대안을 빠르게 제시하고 실행 가능한 방법부터 시도한다.", setOf("대안확장", "빠른실행"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "내 방식이 틀렸을 수 있어도 바꾸기보다 기존 판단을 유지한다.", setOf("기존판단_고수", "변경저항")),
+            QuestionAnswerOption(2, "상대의 지적을 들은 뒤 혼자 검토할 시간이 필요하다.", setOf("피드백_숙고", "독립검토")),
+            QuestionAnswerOption(3, "상대 의견에서 타당한 부분을 찾아 내 방식과 비교한다.", setOf("타당성_검토", "비교평가")),
+            QuestionAnswerOption(4, "더 나은 근거가 있으면 내 방법을 일부 수정한다.", setOf("근거기반_수정", "유연성")),
+            QuestionAnswerOption(5, "내 방식이 최선이 아니라고 판단되면 대안을 받아들이고 바꾼다.", setOf("판단수정", "대안수용"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "내 실수로 문제가 생겨도 먼저 상황이나 다른 원인을 설명한다.", setOf("책임인정_지연", "외부요인_주목")),
+            QuestionAnswerOption(2, "상대가 문제를 제기하면 그때 내 책임이 있는지 살펴본다.", setOf("요청후_성찰", "책임검토")),
+            QuestionAnswerOption(3, "내가 한 행동과 상황의 영향을 나누어 확인한다.", setOf("행동분석", "상황요인_분리")),
+            QuestionAnswerOption(4, "내 잘못이 확인되면 이유를 설명하고 먼저 인정한다.", setOf("책임인정", "이유설명")),
+            QuestionAnswerOption(5, "잘못을 인정한 뒤 상대에게 미친 영향과 수습 방법까지 제안한다.", setOf("영향인식", "회복행동"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "비슷한 문제가 반복돼도 그때그때 상황에 맞춰 넘긴다.", setOf("반복패턴_미점검", "즉시대응")),
+            QuestionAnswerOption(2, "문제가 생긴 뒤 무엇이 잘못됐는지 간단히 돌아본다.", setOf("사후회고", "원인탐색")),
+            QuestionAnswerOption(3, "반복되는 상황과 그때의 조건을 비교해 공통점을 찾는다.", setOf("반복조건_비교", "패턴인식")),
+            QuestionAnswerOption(4, "원인을 찾으면 다음에 바꿀 행동이나 절차를 정한다.", setOf("개선행동_설계", "예방계획")),
+            QuestionAnswerOption(5, "변경한 방법을 실제로 적용하고 결과를 확인해 다시 조정한다.", setOf("개선실행", "결과점검"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "압박을 받으면 감정에 휩쓸려 말이나 행동이 빨라진다.", setOf("압박반응", "충동조절_어려움")),
+            QuestionAnswerOption(2, "상황을 피하거나 말을 줄여 긴장이 커지지 않게 한다.", setOf("회피적_조절", "표현축소")),
+            QuestionAnswerOption(3, "잠시 멈춰 감정을 가라앉힌 뒤 필요한 행동을 고른다.", setOf("일시정지", "자기진정")),
+            QuestionAnswerOption(4, "압박의 원인을 구분하고 지금 처리할 일부터 정한다.", setOf("문제분해", "우선순위")),
+            QuestionAnswerOption(5, "긴장된 상태에서도 감정을 인식하고 의도한 방식으로 대응한다.", setOf("감정인식", "의도적_대응"))
+        )
+    )
+
     private val choiceLabels = mapOf(
         "emotion" to ("감정을 차분히 정리해요" to "감정을 적극적으로 나눠요"),
         "conflict" to ("충분히 생각한 뒤 대응해요" to "바로 해결을 시도해요"),
@@ -269,7 +329,7 @@ object CoreDnaQuestionBank {
                         leftChoice = labels.first,
                         rightChoice = labels.second,
                         facetIndex = facetIndex,
-                        answerOptions = if (dimension.id == "emotion") emotionAnswerOptions[facetIndex] else emptyList()
+                        answerOptions = when (dimension.id) {\n                            "emotion" -> emotionAnswerOptions[facetIndex]\n                            "conflict" -> conflictAnswerOptions[facetIndex]\n                            else -> emptyList()\n                        }
                     )
                 }
             }
