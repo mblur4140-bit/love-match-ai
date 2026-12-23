@@ -7,7 +7,8 @@ data class QuestionQualityRecord(
     val prompt: String,
     val context: String,
     val choiceA: String = "",
-    val choiceB: String = ""
+    val choiceB: String = "",
+    val answerOptions: List<String> = emptyList()
 )
 
 enum class QuestionQualityIssue {
@@ -73,6 +74,18 @@ object QuestionDataQualityAuditor {
             }
             if (compoundMarkers.any { prompt.contains(it) }) {
                 findings += finding(item, QuestionQualityIssue.POSSIBLE_DOUBLE_BARREL, "두 가지 행동이나 판단을 한 문항에서 묻는지 검토해야 합니다.")
+            }
+            if (item.answerOptions.isNotEmpty()) {
+                if (item.answerOptions.size != 5) {
+                    findings += finding(item, QuestionQualityIssue.ANSWER_OPTION_COUNT, "객관식 선택지는 정확히 5개여야 합니다.")
+                }
+                val normalizedOptions = item.answerOptions.map(::normalize)
+                if (normalizedOptions.distinct().size != normalizedOptions.size) {
+                    findings += finding(item, QuestionQualityIssue.DUPLICATE_ANSWER_OPTION, "다섯 선택지 중 표현이 중복됩니다.")
+                }
+                if (item.answerOptions.size == 5 && item.answerOptions.count { it.trim().length >= 12 } < 4) {
+                    findings += finding(item, QuestionQualityIssue.LOW_INFORMATION_ANSWER_OPTIONS, "선택지 대부분이 너무 짧아 행동 차이를 구분하기 어렵습니다.")
+                }
             }
             if (item.choiceA.isNotBlank() || item.choiceB.isNotBlank()) {
                 if (item.choiceA.isBlank() || item.choiceB.isBlank() ||
