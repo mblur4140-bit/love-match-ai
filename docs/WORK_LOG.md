@@ -591,3 +591,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `22e8e2e9050708f2fc5178c8935a5b0a4c8254c5`
 - 결과 커밋 SHA: `5f9a642eff90f132fec86106b322bce7b8df6144`
 - 검증: 최신 브랜치 기준 전체 Git 트리를 유지해 새 커밋을 만들고 `theme2-current` ref를 fast-forward 갱신했다. Kotlin 컴파일·단위 테스트·Android 빌드는 후속 CI에서 확인한다.
+
+ 
+### 2026-12-23 21:31:04 KST — CORE DNA 맥락 비교 리포트 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 전문 리포트)
+- 대형 기능 모듈: CORE DNA 전문 리포트 생성
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createCore`의 맥락별 비교 항목 참조
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`
+- 변경 이유: GitHub Actions 검증 run `51332422965`의 Kotlin 컴파일 로그에서 `DimensionResult`에 직접 `id`와 `title`을 참조해 발생한 오류 2건을 확인했다.
+- 변경 내용: 비교 대상의 실제 영역 모델인 `dimension.dimension.id` 및 `dimension.dimension.title`을 참조하도록 수정했다. 비교 기준과 사용자에게 표시하는 점수·문구의 의미는 변경하지 않았다.
+- 기준 커밋 SHA: `6508582e0fcb64e463ea175aa025788c4431fa18`
+- 결과 커밋 SHA: `9a1fafc8729866777ced9abb7c781a66140350e2`
+- 검증: 실패한 이전 CI의 컴파일 오류 두 곳을 로그로 특정하고 수정했다. 수정 커밋에 대한 새 Kotlin 단위 테스트·컴파일·APK 빌드는 재실행 중이다.
