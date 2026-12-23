@@ -151,6 +151,30 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun coreProfessionalReportDescribesWithinDimensionResponseVariation() {
+        val questions = LoveDnaEngine.questionsForDepth(1)
+        val targetGroup = questions.groupBy { it.dimensionId }.values.first { it.size >= 2 }
+        val targetId = targetGroup.first().dimensionId
+        val answers = questions.map { question ->
+            val value = if (question.dimensionId == targetId) {
+                if (targetGroup.indexOf(question) % 2 == 0) 1 else 5
+            } else 3
+            LoveAnswer(question.id, value)
+        }
+        val report = LoveDnaEngine.buildReport(1, answers, questions)
+        val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        val flow = professional.sections.firstOrNull {
+            it.title == "상황에 따라 달라지는 선택의 흐름"
+        } ?: error("응답 흐름 분석 섹션이 생성되지 않았습니다.")
+        val targetTitle = report.dimensions.first { it.dimension.id == targetId }.dimension.title
+
+        assertTrue(flow.finding.contains("같은 영역 안에서도 질문에 따라"))
+        assertTrue(flow.finding.contains(targetTitle))
+        assertTrue(flow.evidence.contains("자기보고"))
+        assertTrue(flow.practicalGuidance.contains("실제 경험"))
+    }
+
+    @Test
     fun contextProfessionalReportsRemainSpecificAndEvidenceBounded() {
         RelationshipContext.values().forEach { context ->
             val questions = RelationshipNbtiQuestionBank.selectFresh(
