@@ -99,8 +99,10 @@ internal fun loveTrainingUnlockedEpisodeCount(affinity:Int):Int = when {
 internal fun loveTrainingQuestSequence(ids:List<String>):List<RelationshipQuest> =
     ids.mapNotNull { id -> RelationshipQuestBook.allQuests.firstOrNull { it.id==id && it.realm=="romantic" } }
 
+internal fun loveTrainingChatOptionIndices(quest:RelationshipQuest):List<Int> =
+    quest.options.indices.filter { !quest.options[it].contains("잘 모르겠어요") }.take(3)
 internal fun loveTrainingChatOptions(quest:RelationshipQuest):List<String> =
-    quest.options.filterNot { it.contains("잘 모르겠어요") }.take(3)
+    loveTrainingChatOptionIndices(quest).map { quest.options[it] }
 
 internal data class LoveTalkScenario(val title:String,val description:String,val opener:String)
 internal val loveTalkScenarios=listOf(
@@ -729,6 +731,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         if(selectedMode=="talk") emptyList() else loveTrainingMissingQuestIds(mode.questIds)
     }
     val quest=questPool.getOrNull(questionIndex)
+    val selectedQuestAnswerIndex=if(selectedMode=="chat" && quest!=null) loveTrainingChatOptionIndices(quest).getOrNull(selectedAnswer) ?: -1 else selectedAnswer
     LaunchedEffect(selectedMode,selectedType,quest?.id,chatStarted,selectedChatScenario) {
         if(selectedMode=="chat" && chatStarted && quest!=null && !loveTalkMessages.contains("#"+quest.id)) {
             loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+loveTrainingChatIncomingMessage(quest,selectedChatScenario))
@@ -739,8 +742,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     }
     val reaction=when {
         !showFeedback -> "😊"
-        selectedAnswer==quest?.thoughtfulOption -> "🥰"
-        quest?.let { selectedAnswer==it.unsureOption || it.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요") }==true -> "🙂"
+        selectedQuestAnswerIndex==quest?.thoughtfulOption -> "🥰"
+        quest?.let { selectedQuestAnswerIndex==it.unsureOption || it.options.getOrNull(selectedQuestAnswerIndex).orEmpty().contains("잘 모르겠어요") }==true -> "🙂"
         else -> "🤔"
     }
     val partnerMood = when {
@@ -797,11 +800,12 @@ internal fun LoveTrainingTowerExperienceScreen(
     }
     fun finishAnswer() {
         val current=quest ?: return
-        if(selectedAnswer !in current.options.indices) return
-        val unsure=selectedAnswer==current.unsureOption || current.options[selectedAnswer].contains("잘 모르겠어요")
-        val thoughtful=current.thoughtfulOption>=0 && selectedAnswer==current.thoughtfulOption
+        val originalAnswerIndex=if(selectedMode=="chat") loveTrainingChatOptionIndices(current).getOrNull(selectedAnswer) ?: return else selectedAnswer
+        if(originalAnswerIndex !in current.options.indices) return
+        val unsure=originalAnswerIndex==current.unsureOption || current.options[originalAnswerIndex].contains("잘 모르겠어요")
+        val thoughtful=current.thoughtfulOption>=0 && originalAnswerIndex==current.thoughtfulOption
         if(selectedMode=="chat") {
-            val chosenMessage=loveTrainingChatOptions(current).getOrNull(selectedAnswer) ?: return
+            val chosenMessage=current.options[originalAnswerIndex]
             loveTalkMessages=loveTalkMessages + listOf(
                 "M|"+chosenMessage,
                 "P|"+loveTrainingChatPracticeReply(character.name,chosenMessage,current.title,selectedType).substringAfter(": ")
@@ -819,7 +823,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             attribute=current.attribute,
             bonus=thoughtful,
             score=loveTrainingGrowthScore(thoughtful,unsure),
-            selectedAnswer=selectedAnswer,
+            selectedAnswer=originalAnswerIndex,
             healthDamage=0,
             affinityGain=if(thoughtful) 2 else 0
         )
@@ -831,7 +835,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             affinityPrefs.edit().putInt(affinityKey,sessionAffinity).apply()
             // Save a meaningful training moment to the same illustrated memory album as dates.
             val sceneDate=java.text.SimpleDateFormat("yyyy.MM.dd",java.util.Locale.KOREA).format(java.util.Date())
-            val sceneMemory="$sceneDate · 마음이 통하는 순간\n$selectedType 상대와의 대화 훈련: ${current.title}\n나의 선택: ${current.options[selectedAnswer]}\n${character.name}: 서로의 마음을 존중하며 한 걸음 가까워졌어요."
+            val sceneMemory="$sceneDate · 마음이 통하는 순간\n$selectedType 상대와의 대화 훈련: ${current.title}\n나의 선택: ${current.options[originalAnswerIndex]}\n${character.name}: 서로의 마음을 존중하며 한 걸음 가까워졌어요."
             dateMemories=(dateMemories+sceneMemory).takeLast(20)
             val savedScenes=org.json.JSONArray()
             dateMemories.forEach { savedScenes.put(it) }
@@ -1720,14 +1724,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         }
                         if(showFeedback) {
-                            val unsure=selectedAnswer==quest.unsureOption || quest.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요")
-                            val thoughtful=selectedAnswer==quest.thoughtfulOption
+                            val unsure=selectedQuestAnswerIndex==quest.unsureOption || quest.options.getOrNull(selectedQuestAnswerIndex).orEmpty().contains("잘 모르겠어요")
+                            val thoughtful=selectedQuestAnswerIndex==quest.thoughtfulOption
                             val counterpartReply = loveTrainingDialogueReply(selectedType,thoughtful,unsure,character.name)
                             val personaLine = character.voice + " " + character.pace
                             val relationshipStageLine = "현재 관계 단계: $relationshipStage · 누적 호감도 $sessionAffinity"
                             val nextPrompt = when {
                                 selectedMode=="chat" && unsure -> "다음 메시지: 모르는 부분은 추측하지 말고, 상대가 편할 때 답할 수 있도록 여유를 주세요."
-                                selectedMode=="chat" -> "다음 메시지: 상대가 답하기 쉬운 열린 질문이나 공통 관심사를 하나 남겨보세요."
+                                selectedMode=="chat" && selectedChatDifficulty=="쉬움" -> "쉬움 단계: 상대의 감정을 한 번 확인하고 짧고 따뜻한 답장을 건네보세요."
+                                selectedMode=="chat" && selectedChatDifficulty=="도전" -> "도전 단계: 말의 의도뿐 아니라 상대의 경계와 숨은 감정까지 확인하는 질문을 남겨보세요."
+                                selectedMode=="chat" -> "보통 단계: 상대가 답하기 쉬운 열린 질문이나 공통 관심사를 하나 남겨보세요."
                                 selectedMode=="story" -> "다음 장면: 상대의 감정과 나의 경계를 함께 살피며 선택을 이어가 보세요."
                                 unsure -> "다음 대화: 상대에게 부담을 주지 않으면서 궁금한 점을 한 가지 질문해 보세요."
                                 selectedType.startsWith("E") -> "다음 대화: 상대의 이야기를 들은 뒤, 당신의 경험도 짧게 나눠보세요."
