@@ -214,6 +214,19 @@ fun InnerMindPanel(
                         ).candidates
                     }.orEmpty()
                 } else emptyList()
+                if (plan.shouldFinalize && adaptiveCandidates.isEmpty() && deepLevel > 0) {
+                    (1..deepLevel).forEach { stage ->
+                        AssessmentSnapshotStore.add(
+                            context, accessToken, "INNER_MIND", stage,
+                            "INNER MIND · LEVEL $stage",
+                            "완료 당시의 내면 탐색 응답과 영역별 분석 기록",
+                            JSONObject(saved.toString()).put("relationshipContext", relationshipContext.name)
+                                .put("analysisLevel", deepLevel)
+                                .put("answeredDomainCount", report.answeredDomainCount)
+                                .put("sufficientlyExploredDomainCount", report.sufficientlyExploredDomainCount)
+                        )
+                    }
+                }
                 status = if (plan.shouldFinalize && adaptiveCandidates.isEmpty()) {
                     "여섯 영역의 현재 탐색을 마쳤어요. 답변 범위와 한계가 함께 유지됩니다."
                 } else {
