@@ -1,3 +1,32 @@
+<!--
+LOVE MATCH AI — MANDATORY AI CHANGE LOG POLICY
+Policy ID: MANDATORY_AI_CHANGE_LOG_POLICY
+Before any repository task, read AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, and docs/WORK_LOG.md; verify the live theme2-current HEAD and relevant repository state.
+Every successful modification, however small (source, tests, resources, configuration, workflows, or documents), MUST be recorded in docs/WORK_LOG.md with a KST timestamp to seconds, actor, exact path(s), user request/reason, change summary, base commit and resulting commit (or exact diff), and verification status.
+Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
+Append entries only; never overwrite or delete prior history. Record each later modification separately.
+Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+-->
+# Theme 2 작업 이력
+
+## 변경 로그 강제 정책
+
+- `AI_WORK_RULES.md`의 `MANDATORY_AI_CHANGE_LOG_POLICY`가 모든 저장소 변경에 적용된다.
+- 소스 한 글자, 코드, 테스트, 리소스, 설정, workflow, 문서 등 모든 성공한 변경은 사용자 보고 전에 이 파일에 기록한다.
+- 각 항목에는 KST(UTC+9) 초 단위 시각, 작업자, 정확한 경로, 요청/이유, 변경 요약, 기준 커밋 SHA, 결과 커밋 SHA(또는 정확한 diff), 검증 상태를 적는다.
+- 이 파일은 append-only다. 기존 기록을 수정·삭제·덮어쓰지 않고 후속 변경은 새 항목으로 추가한다.
+- 로그를 갱신하지 못한 경우 변경을 완료로 보고하지 않고 미기록 상태를 명시한다.
+
+## 2026-12-23 — 공통 변경 로그 정책 전면 적용
+
+- 요청: 모든 문서와 향후 문서 생성에 작업 로그 의무 및 문서 헤더 정책을 적용한다.
+- 기준 브랜치/커밋: `theme2-current` / `b0b78862464014c330d9b380f2a3605c4840cafa`.
+- 적용 범위: 저장소 내 모든 Markdown 문서. 새 Markdown 문서도 동일한 공통 헤더를 반드시 포함한다.
+- 기록 의무: 한 글자라도 변경하면 KST 초 단위 시각, 작업자, 경로, 요청/이유, 변경 내용, 기준/결과 커밋 SHA 또는 diff, 검증 상태를 기록하고, 로그 기록 전에는 사용자에게 수정 완료를 보고하지 않는다.
+- 기계 판독 파일(JSON/XML/YAML 등)은 안전하지 않은 주석 헤더를 삽입하지 않고, 가까운 지원 지침 문서에서 정책을 참조한다.
+- 변경 파일 목록과 결과 커밋 SHA는 이 정책 적용 커밋에서 확인한다.
+- 검증 상태: 문서 트리와 기존 규칙 문서를 조사 완료. 저장/커밋 및 사후 재조회는 후속 확인한다.
+
 # Theme 2 작업 이력
 
 이 문서는 `theme2-current` 브랜치의 작업을 시간순으로 기록한다.

@@ -1,6 +1,26 @@
+<!--
+LOVE MATCH AI — MANDATORY AI CHANGE LOG POLICY
+Policy ID: MANDATORY_AI_CHANGE_LOG_POLICY
+Before any repository task, read AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, and docs/WORK_LOG.md; verify the live theme2-current HEAD and relevant repository state.
+Every successful modification, however small (source, tests, resources, configuration, workflows, or documents), MUST be recorded in docs/WORK_LOG.md with a KST timestamp to seconds, actor, exact path(s), user request/reason, change summary, base commit and resulting commit (or exact diff), and verification status.
+Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
+Append entries only; never overwrite or delete prior history. Record each later modification separately.
+Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+-->
 # AI_WORK_RULES.md — 공통 AI 작업 시작 규칙
 
 이 문서는 LOVE MATCH AI 저장소에서 일하는 모든 AI 에이전트의 공통 진입점이다. 개별 에이전트 안내 파일은 이 문서를 먼저 읽도록 연결한다.
+
+## MANDATORY_AI_CHANGE_LOG_POLICY — 최우선 의무
+
+- 소스 한 글자, 코드, 테스트, 리소스, 설정, workflow, 문서 등 저장소의 모든 변경은 크기와 무관하게 `docs/WORK_LOG.md`에 반드시 기록한다.
+- 기록 시각은 KST(UTC+9) 초 단위이며, 작업자, 정확한 파일 경로, 사용자 요청/변경 이유, 변경 요약, 기준 커밋 SHA, 결과 커밋 SHA(또는 정확한 diff), 검증 상태를 포함한다.
+- GitHub 또는 로컬 저장소에 변경을 성공적으로 기록한 직후, 사용자에게 수정 사실을 보고하기 전에 작업 로그를 먼저 갱신한다.
+- 로그 갱신이 실패하면 실패 사실과 미기록 상태를 명시하고, 작업 전체를 완료했다고 보고하지 않는다.
+- 로그는 시간순 append-only다. 과거 항목을 덮어쓰거나 삭제하지 않으며, 후속 수정은 별도 항목으로 기록한다.
+- 모든 신규 Markdown 문서는 파일 첫머리에 `MANDATORY_AI_CHANGE_LOG_POLICY` 공통 헤더를 포함한다. 기존 Markdown 문서에도 이 헤더를 적용한다.
+- JSON, XML, YAML, 코드 등 주석 삽입이 문법을 깨뜨릴 수 있는 파일에는 임의로 주석을 넣지 않는다. 해당 형식의 신규 파일은 가장 가까운 지원되는 지침 문서/메타데이터에서 이 정책을 참조하고, 생성 절차를 기록한다.
+- 이 정책은 이 문서의 다른 일반 기록 규칙보다 우선한다.
 
 ## 작업 시작 전 필수 확인
 1. 이 문서 전체를 읽는다.

@@ -1,3 +1,12 @@
+<!--
+LOVE MATCH AI — MANDATORY AI CHANGE LOG POLICY
+Policy ID: MANDATORY_AI_CHANGE_LOG_POLICY
+Before any repository task, read AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, and docs/WORK_LOG.md; verify the live theme2-current HEAD and relevant repository state.
+Every successful modification, however small (source, tests, resources, configuration, workflows, or documents), MUST be recorded in docs/WORK_LOG.md with a KST timestamp to seconds, actor, exact path(s), user request/reason, change summary, base commit and resulting commit (or exact diff), and verification status.
+Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
+Append entries only; never overwrite or delete prior history. Record each later modification separately.
+Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+-->
 # LOVE MATCH AI — Project Rules
 
 > These rules are the source of truth for every future development session and agent working on this repository.
@@ -12,7 +21,11 @@
 - Future app changes must be limited to changes the user explicitly requests, applied to a source reconstruction derived from the confirmed APK. Never silently restore, remove, or infer features from another version.
 - APK-only recovery cannot guarantee exact restoration of the original Gradle/Kotlin project or its full source history. Keep this limitation explicit.
 
-## 2. Change procedure
+## 2. Mandatory change logging
+
+All repository changes, including a one-character edit to source, tests, assets, configuration, workflows, or documentation, are governed by `MANDATORY_AI_CHANGE_LOG_POLICY` in `AI_WORK_RULES.md`. Every successful write must be appended to `docs/WORK_LOG.md` before the change is reported to the user. Each entry records KST time to seconds, actor, exact paths, user request/reason, change summary, base/result commit SHA (or exact diff), and verification status. The log is append-only. Every new or existing Markdown document carries the common policy header; machine-readable formats use the nearest supported instruction/metadata reference instead of unsafe comments. If logging fails, disclose it and do not report full completion.
+
+## 3. Change procedure
 
 1. Read this file, `AI_WORK_RULES.md`, `docs/PROJECT_RULES.md`, and `docs/WORK_LOG.md`.
 2. Fetch the current head of `theme2-current` and inspect the relevant current files.

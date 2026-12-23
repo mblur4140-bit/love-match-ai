@@ -1,9 +1,22 @@
+<!--
+LOVE MATCH AI — MANDATORY AI CHANGE LOG POLICY
+Policy ID: MANDATORY_AI_CHANGE_LOG_POLICY
+Before any repository task, read AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, and docs/WORK_LOG.md; verify the live theme2-current HEAD and relevant repository state.
+Every successful modification, however small (source, tests, resources, configuration, workflows, or documents), MUST be recorded in docs/WORK_LOG.md with a KST timestamp to seconds, actor, exact path(s), user request/reason, change summary, base commit and resulting commit (or exact diff), and verification status.
+Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
+Append entries only; never overwrite or delete prior history. Record each later modification separately.
+Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+-->
 # Theme 2 프로젝트 작업 규칙
 
 > 이 문서는 모든 후속 작업에서 먼저 읽어야 하는 기준 문서다.
 > 새 대화에서도 작업을 시작하기 전에 이 파일과 `docs/WORK_LOG.md`를 확인한다.
 
-## 1. 기준 저장소와 브랜치
+## 1. 모든 변경의 필수 로그 정책
+
+`AI_WORK_RULES.md`의 `MANDATORY_AI_CHANGE_LOG_POLICY`를 모든 작업에 적용한다. 소스 한 글자, 코드, 테스트, 리소스, 설정, workflow, 문서 등 모든 변경은 성공적으로 저장한 직후 사용자에게 보고하기 전에 `docs/WORK_LOG.md`에 KST 초 단위 시각, 작업자, 정확한 파일 경로, 요청/이유, 변경 요약, 기준/결과 커밋 SHA(또는 diff), 검증 상태를 기록한다. 로그는 append-only이며 과거 기록을 덮어쓰거나 삭제하지 않는다. 모든 기존·신규 Markdown 문서는 공통 정책 헤더를 포함한다. JSON/XML/YAML 등 기계 판독 형식은 문법을 깨는 주석을 넣지 않고 가장 가까운 지침 문서에서 정책을 참조한다. 로그 기록 실패 시 실패 사실을 알리고 완료로 보고하지 않는다.
+
+## 2. 기준 저장소와 브랜치
 
 - 저장소: `mblur4140-bit/love-match-ai`
 - 정식 작업 브랜치: `theme2-current`
