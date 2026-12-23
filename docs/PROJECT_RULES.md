@@ -6,6 +6,7 @@ Every successful modification, however small (source, tests, resources, configur
 Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
 Append entries only; never overwrite or delete prior history. Record each later modification separately.
 Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+App page: For every app UI change, identify the actual app page affected; for shared or non-UI work, use N/A with a brief reason.
 -->
 # Theme 2 프로젝트 작업 규칙
 

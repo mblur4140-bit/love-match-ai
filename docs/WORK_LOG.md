@@ -6,6 +6,7 @@ Every successful modification, however small (source, tests, resources, configur
 Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
 Append entries only; never overwrite or delete prior history. Record each later modification separately.
 Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+App page: For every app UI change, identify the actual app page affected; for shared or non-UI work, use N/A with a brief reason.
 -->
 # Theme 2 작업 이력
 
@@ -500,3 +501,16 @@ Every new Markdown document MUST begin with this header. For formats without saf
 7. **변경 요약:** 앱 페이지 → 대형 기능 모듈 → 작은 세부 모듈의 정의와 기록 의무를 추가한다. 실제 독립 내비게이션 페이지와 내부 탭/다이얼로그를 구분하고, 확인되지 않은 페이지 수를 추정하지 않도록 한다. 모든 로그 항목에 세 계층과 전체 파일 경로를 포함한다.
 8. **검증:** 규칙 원문 및 기준 브랜치를 재확인했다. 커밋 후 변경 파일을 다시 읽어 확인한다. Android 빌드·테스트·기기 검증은 해당 없음.
 9. **기준/결과:** 기준 SHA `1e7583eceee478d18f437f8360dea3c8da731464`. 결과 커밋 SHA는 이 항목을 포함한 커밋 diff 및 후속 확인 결과로 연결한다.
+
+
+### 2026-12-23 21:13:18 KST — 공통 헤더의 앱 페이지 항목만 유지
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (저장소 공통 규칙 문서 수정)
+- 대형 기능 모듈: 저장소 작업 규칙·문서 관리 체계
+- 작은 세부 모듈: 공통 Markdown 정책 헤더
+- 요청/이유: 사용자의 지시에 따라 헤더에는 앱 페이지 항목만 추가하고, 대형 기능 모듈·작은 세부 모듈 추적 문구는 헤더에서 제외한다.
+- 변경 파일: `AI_WORK_RULES.md`, `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/WORK_LOG.md`, `docs/APP_PAGE_MODULE_MAP.md`.
+- 변경 내용: 공통 정책 헤더에서 계층 3단계 문구를 제거하고 앱 페이지 식별 한 줄만 남겼다. 상세 모듈 추적 기준과 WORK_LOG 기록 형식은 본문에 유지한다.
+- 기준 커밋: `ada4980ec7ffdee865efc151d664734c87ff607a`.
+- 검증: 커밋 후 다섯 파일의 헤더와 WORK_LOG 신규 항목을 재조회해 확인한다. Android 소스·APK는 변경하지 않았으며 빌드/기기 테스트는 해당 없음.
