@@ -4146,7 +4146,7 @@ private fun ReportInventoryScreen(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text("COLLECTION", color = Color(0xFFCFB98F), fontSize=9.sp, fontWeight = FontWeight.Bold)
-                    Text("${reports.size}/15", color = Color(0xFFFFE3B5), fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Text("${reports.size.coerceAtMost(30)}/30", color = Color(0xFFFFE3B5), fontSize = 17.sp, fontWeight = FontWeight.Black)
                 }
             }
         }
@@ -4169,7 +4169,7 @@ private fun ReportInventoryScreen(
                     Text("검사를 완료하면 빛나는 두루마리가 이 가방에 들어옵니다.", color = LoveUi.MutedStrong,
                         fontSize = 12.sp, lineHeight = 19.sp)
                     Spacer(Modifier.height(18.dp))
-                    Text("빈 보관 칸  ·  15", color = Color(0xFF9C8265), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("빈 보관 칸  ·  30", color = Color(0xFF9C8265), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         } else {
