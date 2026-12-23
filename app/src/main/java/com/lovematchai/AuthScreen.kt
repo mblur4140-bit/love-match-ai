@@ -35,6 +35,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -105,7 +107,41 @@ internal val AuthEmailKey = stringPreferencesKey("email")
 
 private data class AuthSession(val accessToken: String, val refreshToken: String, val email: String)
 
-data class SupabaseConnection(val baseUrl: String, val anonKey: String, val accessToken: String)
+internal data class SupabaseHttpResponse(val statusCode: Int, val body: String)
+
+class SupabaseConnection(
+    val baseUrl: String,
+    val anonKey: String,
+    accessToken: String,
+    private val refreshSession: (suspend () -> Pair<String, String>)? = null
+) {
+    @Volatile
+    var accessToken: String = accessToken
+        private set
+
+    private val refreshMutex = Mutex()
+
+    suspend fun authorizedRequest(
+        request: suspend (bearerToken: String) -> SupabaseHttpResponse
+    ): SupabaseHttpResponse {
+        val rejectedToken = accessToken
+        var result = request(rejectedToken)
+        if (result.statusCode != 401 || refreshSession == null) return result
+
+        val retryToken = refreshMutex.withLock {
+            if (accessToken != rejectedToken) {
+                accessToken
+            } else {
+                val refreshed = refreshSession.invoke()
+                require(refreshed.first.isNotBlank()) { "로그인 세션을 갱신하지 못했습니다. 다시 로그인해 주세요." }
+                accessToken = refreshed.first
+                refreshed.first
+            }
+        }
+        if (retryToken != rejectedToken) result = request(retryToken)
+        return result
+    }
+}
 
 private object SupabaseAuth {
     suspend fun request(baseUrl: String, anonKey: String, path: String, body: JSONObject): JSONObject =
@@ -435,7 +471,21 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     if (loading) {
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     } else if (!accessToken.isNullOrBlank()) {
-        val connection = SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty())
+        val connection = remember(baseUrl, anonKey, accessToken) {
+            SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty()) {
+                val refreshToken = context.authDataStore.data.first()[AuthRefreshKey].orEmpty()
+                if (refreshToken.isBlank()) {
+                    throw IllegalStateException("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.")
+                }
+                val refreshed = SupabaseAuth.refresh(baseUrl, anonKey, refreshToken)
+                context.authDataStore.edit { prefs ->
+                    prefs[AuthAccessKey] = refreshed.accessToken
+                    prefs[AuthRefreshKey] = refreshed.refreshToken
+                    if (refreshed.email.isNotBlank()) prefs[AuthEmailKey] = refreshed.email
+                }
+                refreshed.accessToken to refreshed.refreshToken
+            }
+        }
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             content(email, connection, ::signOut)
             if (needsBirthDate) {
