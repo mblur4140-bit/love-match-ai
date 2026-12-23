@@ -266,13 +266,11 @@ internal data class LoveCharacterLevelSnapshot(
 )
 
 /** One unlimited level is shared by the three scored training modes.
- * The first level requires 300 XP; each later level requires 30 XP more. */
+ * Every level requires the same 300 XP, so progression stays predictable. */
 internal fun loveCharacterLevelSnapshot(totalXp:Int):LoveCharacterLevelSnapshot {
     val safeXp=totalXp.coerceAtLeast(0).toLong()
-    fun threshold(level:Long):Long {
-        val completedLevels=(level-1L).coerceAtLeast(0L)
-        return completedLevels*300L + completedLevels*(completedLevels-1L)/2L*30L
-    }
+    fun threshold(level:Long):Long =
+        (level-1L).coerceAtLeast(0L)*300L
     var low=1L
     var high=100_000L
     var currentLevel=1L
