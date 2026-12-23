@@ -1078,14 +1078,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onAppearance = { openTheme2(Theme2Routes.APPEARANCE) }
                             )
                             Theme2Routes.TRAINING -> Theme2TrainingLanding { openTheme2(it) }
-                            Theme2Routes.QUESTION -> key(selectedTab) {
-                                Theme2QuestionPracticeScreen(onBack = { backTheme2() })
-                            }
-                            in Theme2Routes.modeRoutes -> key(selectedTab) {
-                                LoveTrainingTowerExperienceScreen(
-                                    connection.accessToken, Modifier.fillMaxSize(), onBack = { backTheme2() },
-                                    initialMode = Theme2Routes.trainingMode(selectedTab) ?: "talk",
-                                    coreReport = latestLoveReport
+                            in (Theme2Routes.modeRoutes + Theme2Routes.QUESTION) -> key(selectedTab) {
+                                Theme2QuestionPracticeScreen(
+                                    onBack = { backTheme2() },
+                                    screenTitle = Theme2Routes.title(selectedTab)
                                 )
                             }
                             Theme2Routes.TITLES, Theme2Routes.APPEARANCE -> ReportInventoryScreen(
