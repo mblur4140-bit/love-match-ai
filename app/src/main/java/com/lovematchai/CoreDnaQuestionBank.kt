@@ -176,6 +176,66 @@ object CoreDnaQuestionBank {
         )
     )
 
+
+    private val emotionAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "감정이 뒤섞이면 일단 판단을 미루고 조용히 시간을 보낸다.", setOf("감정_거리두기", "숙고")),
+            QuestionAnswerOption(2, "몸의 긴장이나 기분 변화부터 살피며 어떤 상태인지 짐작한다.", setOf("신체신호_인식", "내적관찰")),
+            QuestionAnswerOption(3, "지금 느끼는 감정을 몇 가지 익숙한 단어로 구분해 본다.", setOf("감정_명명", "자기인식")),
+            QuestionAnswerOption(4, "감정이 생긴 이유와 원하는 것을 말이나 글로 정리한다.", setOf("감정_언어화", "욕구인식")),
+            QuestionAnswerOption(5, "감정의 원인과 필요를 구체적으로 파악해 다른 사람에게 설명한다.", setOf("감정_명료화", "감정_공유"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "좋은 일을 혼자 간직하며 마음속으로 충분히 즐긴다.", setOf("긍정감정_내적경험", "사적표현")),
+            QuestionAnswerOption(2, "가까운 사람 한 명에게 나중에 조용히 알린다.", setOf("선택적_공유", "친밀관계")),
+            QuestionAnswerOption(3, "상대가 물어보거나 자연스러운 계기가 생기면 이야기한다.", setOf("상황기반_공유", "반응관찰")),
+            QuestionAnswerOption(4, "기쁜 마음이 들면 가까운 사람에게 먼저 소식을 전한다.", setOf("자발적_공유", "긍정표현")),
+            QuestionAnswerOption(5, "기쁨을 주변 사람들과 적극적으로 나누며 함께 축하한다.", setOf("확장된_공유", "사회적_표현"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "불편해도 바로 드러내지 않고 혼자 감당하거나 넘긴다.", setOf("불편감_억제", "갈등회피")),
+            QuestionAnswerOption(2, "표정이나 말투에 조금 드러나지만 이유는 설명하지 않는다.", setOf("간접표현", "비언어표현")),
+            QuestionAnswerOption(3, "상대가 알아차리거나 물으면 불편했던 점을 말한다.", setOf("반응후_표현", "조건부_표현")),
+            QuestionAnswerOption(4, "상황이 적절할 때 무엇이 불편했는지 차분히 설명한다.", setOf("직접표현", "상황조절")),
+            QuestionAnswerOption(5, "불편함을 느끼면 이유와 바라는 변화를 분명하게 전달한다.", setOf("명확한_표현", "요구전달"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "말로 설명하기보다 혼자 생각하며 감정이 가라앉기를 기다린다.", setOf("비언어_정리", "내적처리")),
+            QuestionAnswerOption(2, "짧은 말이나 표정으로 상태만 알리고 자세한 설명은 미룬다.", setOf("간결표현", "설명유보")),
+            QuestionAnswerOption(3, "무슨 감정인지 대략 설명하고 정확한 표현은 나중에 찾는다.", setOf("부분적_언어화", "점진적_정리")),
+            QuestionAnswerOption(4, "상황과 감정을 구분해 상대가 이해할 수 있게 설명한다.", setOf("맥락화", "감정_설명")),
+            QuestionAnswerOption(5, "감정의 미묘한 차이와 그 배경까지 구체적인 말로 표현한다.", setOf("정교한_언어화", "자기이해"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대의 감정 변화가 드러나도 알아차리는 데 시간이 걸린다.", setOf("정서신호_늦은인식", "관찰시간")),
+            QuestionAnswerOption(2, "표정이나 말투가 평소와 크게 달라질 때 변화를 눈치챈다.", setOf("명확한_신호인식", "비언어단서")),
+            QuestionAnswerOption(3, "말과 행동이 평소와 다른 점을 살피며 상태를 짐작한다.", setOf("행동변화_관찰", "맥락관찰")),
+            QuestionAnswerOption(4, "작은 말투나 반응의 변화에서도 감정의 단서를 알아차린다.", setOf("미세신호_인식", "정서민감성")),
+            QuestionAnswerOption(5, "표현되지 않은 감정도 맥락을 살펴 조심스럽게 확인한다.", setOf("맥락기반_추론", "확인질문"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "감정이 강해지면 일단 표현을 멈추고 혼자 진정한다.", setOf("표현중단", "자기진정")),
+            QuestionAnswerOption(2, "말을 줄이거나 자리를 잠시 벗어나 감정이 가라앉기를 기다린다.", setOf("거리두기", "충동조절")),
+            QuestionAnswerOption(3, "핵심 감정만 짧게 말하고 자세한 대화는 뒤로 미룬다.", setOf("부분표현", "대화유보")),
+            QuestionAnswerOption(4, "감정은 알리되 표현의 강도와 시점을 조절한다.", setOf("조절된_표현", "시점선택")),
+            QuestionAnswerOption(5, "감정이 강해도 현재 느끼는 점과 필요한 대화를 분명히 전한다.", setOf("감정표현_유지", "명시적_소통"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "고마움이나 만족을 느껴도 마음속으로만 간직하는 편이다.", setOf("긍정감정_내면화", "비표현")),
+            QuestionAnswerOption(2, "특별한 계기가 있을 때 짧게 고마움을 표현한다.", setOf("간헐적_감사표현", "계기중심")),
+            QuestionAnswerOption(3, "상대가 알아주었으면 하는 순간에 말이나 행동으로 전한다.", setOf("필요기반_표현", "선택적_표현")),
+            QuestionAnswerOption(4, "작은 배려나 성취에도 고마움과 만족을 자주 표현한다.", setOf("일상적_긍정표현", "감사표현")),
+            QuestionAnswerOption(5, "구체적으로 무엇이 좋았는지 말하며 긍정적인 마음을 적극 나눈다.", setOf("구체적_인정", "적극적_공유"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "감정 표현을 거의 하지 않고 상황이 지나가도록 둔다.", setOf("표현최소화", "상황의존")),
+            QuestionAnswerOption(2, "상대나 장소가 안전하다고 느껴질 때만 표현한다.", setOf("안전조건", "선택적_개방")),
+            QuestionAnswerOption(3, "상황에 따라 표현하되 조절 기준이 뚜렷하지는 않다.", setOf("상황반응", "조절기준_유동")),
+            QuestionAnswerOption(4, "상대의 이해도와 대화 목적에 맞춰 표현의 양을 조절한다.", setOf("상대맞춤", "목적기반_조절")),
+            QuestionAnswerOption(5, "상대와 상황을 살피면서도 필요한 감정과 요구는 빠뜨리지 않고 전한다.", setOf("맥락조절", "핵심전달"))
+        )
+    )
+
     private val choiceLabels = mapOf(
         "emotion" to ("감정을 차분히 정리해요" to "감정을 적극적으로 나눠요"),
         "conflict" to ("충분히 생각한 뒤 대응해요" to "바로 해결을 시도해요"),
@@ -208,7 +268,8 @@ object CoreDnaQuestionBank {
                         context = "${contextLabel} 자신이 실제로 보이는 모습을 떠올려 주세요. 이상적인 모습보다 평소 행동에 가까운 답을 선택해 주세요.",
                         leftChoice = labels.first,
                         rightChoice = labels.second,
-                        facetIndex = facetIndex
+                        facetIndex = facetIndex,
+                        answerOptions = if (dimension.id == "emotion") emotionAnswerOptions[facetIndex] else emptyList()
                     )
                 }
             }
