@@ -35,7 +35,7 @@ internal object Theme2Routes {
     const val RECORDS = 106
     const val TRAINING = 107
     const val TALK = 108
-    const val CHAT = 109
+    const val QUESTION = 109
     const val STORY = 110
     const val GROWTH = 111
     const val TITLES = 112
@@ -43,7 +43,7 @@ internal object Theme2Routes {
 
     val primary = listOf(0, SELF, ROMANCE, RECORDS, TRAINING)
     val presentationOnly = (100..113).toSet()
-    val modeRoutes = setOf(TALK, CHAT, STORY, GROWTH)
+    val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.
     fun historyAfterOpen(current: Int, target: Int, history: List<Int>, reset: Boolean): ArrayList<Int> {
@@ -56,7 +56,6 @@ internal object Theme2Routes {
 
     fun trainingMode(tab: Int): String? = when (tab) {
         TALK -> "talk"
-        CHAT -> "chat"
         STORY -> "story"
         GROWTH -> "growth"
         else -> null
@@ -85,7 +84,7 @@ internal object Theme2Routes {
         RECORDS -> "기억의 보물창고"
         TRAINING -> "러브트레이닝"
         TALK -> "관계 대화 훈련"
-        CHAT -> "LOVE TALK"
+        QUESTION -> "새 질문 연습실"
         STORY -> "관계 상황극"
         GROWTH -> "능력 성장실"
         TITLES -> "나의 칭호"
