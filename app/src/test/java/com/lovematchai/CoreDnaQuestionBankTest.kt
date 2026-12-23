@@ -38,6 +38,19 @@ class CoreDnaQuestionBankTest {
         assertTrue("CORE DNA should use universal, non-romantic prompts.", matches.isEmpty())
     }
 
+
+    @Test
+    fun emotionQuestionsProvideFiveDistinctEvidenceTaggedChoices() {
+        val emotionQuestions = CoreDnaQuestionBank.allQuestions.filter { it.dimensionId == "emotion" }
+        assertEquals(24, emotionQuestions.size)
+        emotionQuestions.forEach { question ->
+            assertEquals(5, question.answerOptions.size)
+            assertEquals((1..5).toSet(), question.answerOptions.map { it.value }.toSet())
+            assertEquals(5, question.answerOptions.map { it.text }.distinct().size)
+            assertTrue(question.answerOptions.all { it.evidenceTags.isNotEmpty() })
+        }
+    }
+
     @Test
     fun eachAssessmentDepthCanSelectFreshBalancedQuestions() {
         val levelOne = AssessmentQuestionRotation.select(0, emptySet())
