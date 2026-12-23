@@ -119,6 +119,28 @@ internal val loveTalkScenarios=listOf(
     LoveTalkScenario("경계 존중","상대의 불편함과 개인 공간 존중하기","오늘은 혼자 생각할 시간이 조금 필요해요."),
     LoveTalkScenario("미래 이야기","관계의 속도와 앞으로의 기대 나누기","앞으로 어떤 관계를 만들어가고 싶은지 문득 궁금해졌어요.")
 )
+
+internal data class LoveStoryScenario(val title:String,val description:String,val illustration:Int)
+internal val loveStoryScenarios=listOf(
+    LoveStoryScenario("첫 만남과 설렘","처음 마주친 두 사람이 서로를 알아가는 이야기",R.drawable.theme2_scene_story),
+    LoveStoryScenario("두근거리는 데이트","함께할 장소와 시간을 정하며 가까워지는 이야기",R.drawable.theme2_scene_couple),
+    LoveStoryScenario("서로 다른 취향","다른 생각과 생활 방식을 이해하는 이야기",R.drawable.theme2_scene_talk),
+    LoveStoryScenario("질투와 오해","서운함을 확인하고 오해를 풀어가는 이야기",R.drawable.theme2_scene_story),
+    LoveStoryScenario("다툼과 화해","감정을 가라앉히고 진심으로 사과하는 이야기",R.drawable.theme2_scene_couple),
+    LoveStoryScenario("마음 고백","서로의 마음을 조심스럽게 확인하는 이야기",R.drawable.theme2_scene_talk),
+    LoveStoryScenario("함께하는 약속","작은 약속을 지키며 신뢰를 쌓는 이야기",R.drawable.theme2_scene_friends),
+    LoveStoryScenario("우리의 미래","앞으로의 관계와 바라는 모습을 나누는 이야기",R.drawable.theme2_scene_story)
+)
+internal fun loveTrainingStoryQuestPool(scenarioTitle:String,baseIds:List<String>):List<RelationshipQuest> {
+    val scenario=loveStoryScenarios.firstOrNull { it.title==scenarioTitle } ?: loveStoryScenarios.first()
+    return loveTrainingQuestSequence(baseIds).mapIndexed { index,quest ->
+        quest.copy(
+            title=if(index==0) scenario.title+" · "+quest.title else quest.title,
+            scene=if(index==0) scenario.description+"\\n\\n"+quest.scene else quest.scene
+        )
+    }
+}
+
 internal fun loveTrainingChatIncomingMessage(quest:RelationshipQuest,scenarioTitle:String,isOpening:Boolean):String {
     if(isOpening) return loveTalkScenarios.firstOrNull { it.title==scenarioTitle }?.opener
         ?: loveTrainingChatIncomingMessage(quest)
@@ -673,6 +695,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     var selectedChatScenario by rememberSaveable { mutableStateOf("첫 연락") }
     var selectedChatDifficulty by rememberSaveable { mutableStateOf("보통") }
     var chatStarted by rememberSaveable { mutableStateOf(false) }
+    var selectedStoryScenario by rememberSaveable { mutableStateOf("첫 만남과 설렘") }
+    var storyStarted by rememberSaveable { mutableStateOf(false) }
     var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
@@ -742,7 +766,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                     title=if(index==0) selectedChatScenario else source.title
                 )
             }
-        } else loveTrainingQuestSequence(mode.questIds)
+        } else if(selectedMode=="story") loveTrainingStoryQuestPool(selectedStoryScenario,mode.questIds)
+        else loveTrainingQuestSequence(mode.questIds)
     }
     val missingQuestIds=remember(selectedMode) {
         if(selectedMode=="talk") emptyList() else loveTrainingMissingQuestIds(mode.questIds)
@@ -803,6 +828,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         selectedMode=id
         questionIndex=0
         if(id=="chat") { loveTalkMessages=emptyList(); chatStarted=false }
+        if(id=="story") storyStarted=false
         selectedAnswer=-1
         showFeedback=false
         completedCount=0
@@ -917,7 +943,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/300 XP",
                     color=Color(0xFF635A76),fontSize=10.sp,textAlign=TextAlign.End,modifier=Modifier.fillMaxWidth())
             }
-            if(loveTrainingShowsCompanionPanels(selectedMode) && selectedMode!="chat" && showCompanionPanels) {
+            if(loveTrainingShowsCompanionPanels(selectedMode) && selectedMode!="chat" && showCompanionPanels && !(selectedMode=="story" && !storyStarted)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Theme2Art(
                     if(selectedMode=="chat") R.drawable.theme2_scene_chat else if(selectedMode=="story") R.drawable.theme2_scene_story else R.drawable.theme2_scene_talk,
@@ -1510,6 +1536,71 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
                 Text("역량 점수는 첫 완료 때 반영돼요. '잘 모르겠어요'는 제외돼요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=14.sp)
                 Text("성격 판정이 아닌 훈련 기록이에요.",color=Color(0xFFD8C9DF),fontSize=10.sp)
+
+            } else if(selectedMode=="story" && !storyStarted) {
+                Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFFDF4E8)),border=BorderStroke(1.dp,Color(0xFFE5C18C)),shape=RoundedCornerShape(24.dp)) {
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))) {
+                        Image(painterResource(R.drawable.theme2_scene_story),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop,alpha=0.16f)
+                        Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                Theme2Art(R.drawable.theme2_scene_story,Modifier.size(96.dp))
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                    Text("우리의 연애 이야기 만들기",color=Color(0xFF49354C),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text("상대의 NBTI와 이야기 주제를 고르면 장면별 선택으로 스토리가 이어져요.",color=Color(0xFF705D6A),fontSize=10.sp,lineHeight=15.sp)
+                                }
+                            }
+                            Divider(color=Color(0xFFDCC7B8))
+                            Text("STEP 1 · 이야기 속 상대 NBTI",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                                nbtiTypes.chunked(4).forEach { rowTypes ->
+                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                        rowTypes.forEach { type ->
+                                            FilterChip(modifier=Modifier.weight(1f),selected=selectedType==type,
+                                                onClick={selectedType=type;questionIndex=0;selectedAnswer=-1;showFeedback=false},
+                                                label={Text(type,fontSize=9.sp)},
+                                                colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFFE9C6D8),selectedLabelColor=Color(0xFF4D344A)))
+                                        }
+                                    }
+                                }
+                            }
+                            Surface(color=Color(0xFFFFFBF4),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFFE8D7C6))) {
+                                Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                                    Theme2Art(R.drawable.theme2_scene_couple,Modifier.size(48.dp))
+                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                        Text("이야기 속 상대",color=Color(0xFF96718C),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                        Text(character.name+" · "+selectedType,color=Color(0xFF49354C),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                                        Text(character.title,color=Color(0xFF796878),fontSize=10.sp)
+                                    }
+                                    Text(partnerExpression,fontSize=28.sp)
+                                }
+                            }
+                            Divider(color=Color(0xFFDCC7B8))
+                            Text("STEP 2 · 연애 상황 선택",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                loveStoryScenarios.chunked(2).forEach { rowScenarios ->
+                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                        rowScenarios.forEach { scenario ->
+                                            val chosen=selectedStoryScenario==scenario.title
+                                            Surface(Modifier.weight(1f).clickable { selectedStoryScenario=scenario.title;questionIndex=0;selectedAnswer=-1;showFeedback=false },
+                                                color=if(chosen) Color(0xFFF4DCE7) else Color(0xFFFFFBF5),shape=RoundedCornerShape(15.dp),
+                                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFB9799B) else Color(0xFFE4D4C8))) {
+                                                Column(Modifier.padding(9.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                                    Theme2Art(scenario.illustration,Modifier.fillMaxWidth().height(68.dp))
+                                                    Text((if(chosen)"✦ " else "")+scenario.title,color=Color(0xFF50394D),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
+                                                    Text(scenario.description,color=Color(0xFF786A75),fontSize=9.sp,lineHeight=13.sp,maxLines=2)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Button(onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;storyStarted=true},
+                                modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB66F91),contentColor=Color.White),
+                                shape=RoundedCornerShape(15.dp)) { Text("이 설정으로 연애상황극 시작하기",fontWeight=FontWeight.ExtraBold) }
+                            Text("기존 훈련 기록과 XP·호감도 보상은 그대로 유지돼요.",color=Color(0xFF8B7883),fontSize=9.sp)
+                        }
+                    }
+                }
             } else if(selectedMode=="chat" && !chatStarted) {
                 Card(
                     colors=CardDefaults.cardColors(containerColor=Color(0xFFFDF4E8)),
