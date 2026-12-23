@@ -267,7 +267,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Theme2Art(entry.art, Modifier.size(picture))
                             Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
-                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize(), alpha = 0.30f)
+                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize(), alpha = 1f)
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(entry.title, color = titleGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
