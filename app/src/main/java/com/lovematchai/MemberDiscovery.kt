@@ -23,7 +23,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
@@ -53,31 +52,38 @@ private data class DiscoverableMember(
 
 
 private object DiscoveryFriendApi {
-    private suspend fun rpc(connection: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
-        withContext(Dispatchers.IO) {
-            val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15000
-                readTimeout = 15000
-                doOutput = true
-                setRequestProperty("apikey", connection.anonKey)
-                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
-                setRequestProperty("Content-Type", "application/json")
-            }
-            try {
-                http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-                val status = http.responseCode
-                val response = (if (status in 200..299) http.inputStream else http.errorStream)
-                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (status !in 200..299) {
-                    val detail = runCatching { JSONObject(response).optString("message") }.getOrNull().orEmpty()
-                    throw IllegalStateException(detail.ifBlank { "친구 요청을 보내지 못했습니다. ($status)" })
+    private suspend fun rpc(connection: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String {
+        val result = connection.authorizedRequest { bearerToken ->
+            withContext(Dispatchers.IO) {
+                val http = (URL(connection.baseUrl.trimEnd('/') + "/rest/v1/rpc/" + name).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                    doOutput = true
+                    setRequestProperty("apikey", connection.anonKey)
+                    setRequestProperty("Authorization", "Bearer $bearerToken")
+                    setRequestProperty("Content-Type", "application/json")
                 }
-                response
-            } finally {
-                http.disconnect()
+                try {
+                    http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                    val status = http.responseCode
+                    val response = (if (status in 200..299) http.inputStream else http.errorStream)
+                        ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    SupabaseHttpResponse(status, response)
+                } finally {
+                    http.disconnect()
+                }
             }
         }
+        if (result.statusCode !in 200..299) {
+            val detail = runCatching { JSONObject(result.body).optString("message") }.getOrNull().orEmpty()
+            throw IllegalStateException(detail.ifBlank {
+                if (result.statusCode == 401) "로그인 인증이 만료되었습니다. 다시 로그인해 주세요."
+                else "친구 요청을 보내지 못했습니다. (${result.statusCode})"
+            })
+        }
+        return result.body
+    }
 
     suspend fun sendRequest(
         connection: SupabaseConnection,
