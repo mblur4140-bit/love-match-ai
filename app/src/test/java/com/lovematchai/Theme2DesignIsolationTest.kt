@@ -30,8 +30,7 @@ class Theme2DesignIsolationTest {
         assertEquals(Theme2Routes.RECORDS, Theme2Routes.parent(11))
         assertEquals(Theme2Routes.TRAINING, Theme2Routes.parent(Theme2Routes.TALK))
         assertEquals("growth", Theme2Routes.trainingMode(Theme2Routes.GROWTH))
-        assertEquals(setOf("talk", "chat", "story", "growth"), Theme2Routes.modeRoutes.mapNotNull(Theme2Routes::trainingMode).toSet())
-        assertEquals("training_chat", themeScreenKey(Theme2Routes.CHAT))
+        assertEquals(setOf("talk", "story", "growth"), Theme2Routes.modeRoutes.mapNotNull(Theme2Routes::trainingMode).toSet())
         assertEquals(Theme2Routes.presentationOnly.size, Theme2Routes.presentationOnly.map(::themeScreenKey).distinct().size)
     }
 
