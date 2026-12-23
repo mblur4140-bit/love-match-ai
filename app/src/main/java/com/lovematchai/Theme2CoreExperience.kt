@@ -252,6 +252,9 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                         }
                     }
                     item {
+                        Theme2NbtiSection(report.nbtiResult, professional = false)
+                    }
+                    item {
                         Theme2Panel {
                             Text("성향 분석", color = Theme2Design.palette.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                             report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3).forEach { r ->
@@ -335,6 +338,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("${report.answeredCount}개 응답을 바탕으로 각 성향 영역의 특징과 실제 생활에서의 의미를 정리했어요.",
                                     color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
+                                Theme2NbtiSection(report.nbtiResult, professional = false)
                                 report.dimensions.forEach { result ->
                                     Divider(color = Color(0xFFF0DDE7))
                                     Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
@@ -366,6 +370,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Text("전문 리포트 · 심층 분석", color = Theme2Design.palette.ink,
                                         fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                    Theme2NbtiSection(report.nbtiResult, professional = true)
                                     professionalContent()
                                 }
                             }
@@ -388,6 +393,57 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Theme2NbtiSection(result: MbtiResult?, professional: Boolean) {
+    if (result == null) return
+    val topThree = RomanticMbtiEngine.topThreeTypes(result)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Divider(color = Color(0xFFF0DDE7))
+        Text("NBTI 통합 성향", color = Theme2Design.palette.primary,
+            fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(result.type, color = Theme2Design.palette.ink, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+            Text("대표 유형", color = Theme2Design.palette.muted, fontSize = 12.sp)
+        }
+        Text("네 가지 선호 축", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        result.axes.forEach { axis ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(axis.axis, color = Theme2Design.palette.ink, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                Text("${axis.leftCode}  ${axis.rightCode}  ·  ${axis.preference}",
+                    color = Theme2Design.palette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            LinearProgressIndicator(
+                progress = { (axis.rightPercent / 100f).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(6.dp),
+                color = Theme2Design.palette.primary,
+                trackColor = Theme2Design.palette.primarySoft
+            )
+        }
+        Text("가장 가까운 유형 TOP 3", color = Theme2Design.palette.ink,
+            fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        topThree.forEach { match ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${match.type} · ${match.description}", color = Theme2Design.palette.ink,
+                    fontSize = 11.sp, modifier = Modifier.weight(1f))
+                Text("${match.similarityPercent}%", color = Theme2Design.palette.primary,
+                    fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            LinearProgressIndicator(
+                progress = { (match.similarityPercent / 100f).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(7.dp),
+                color = Theme2Design.palette.primary,
+                trackColor = Theme2Design.palette.primarySoft
+            )
+            if (professional) {
+                Text(CoreDnaNbtiIntegration.typeInsight(result, match.type),
+                    color = Theme2Design.palette.ink, fontSize = 12.sp, lineHeight = 18.sp)
+            }
+        }
+        Text("유사도는 네 축의 응답 방향을 바탕으로 계산한 참고 지표이며, 공식 MBTI 검사나 고정된 성격 판정이 아닙니다.",
+            color = Theme2Design.palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
     }
 }
 
