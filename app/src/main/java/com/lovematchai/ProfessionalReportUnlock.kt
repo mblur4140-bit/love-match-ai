@@ -284,11 +284,11 @@ fun ProfessionalReportOverviewCard(
             Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
             if (report.sharedStrengths.isNotEmpty()) {
                 Text(appText(if (report.isPairReport) "함께 살릴 강점" else "나의 강점으로 활용할 점"), color = Ink, fontWeight = FontWeight.Bold)
-                report.sharedStrengths.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
+                report.sharedStrengths.forEach { Text(appText(it), color = Ink, fontSize = 13.sp, lineHeight = 22.sp) }
             }
             if (report.adjustmentPoints.isNotEmpty()) {
                 Text(appText(if (report.isPairReport) "대화로 조율할 부분" else "내가 연습해 볼 부분"), color = Ink, fontWeight = FontWeight.Bold)
-                report.adjustmentPoints.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
+                report.adjustmentPoints.forEach { Text(appText(it), color = Ink, fontSize = 13.sp, lineHeight = 22.sp) }
             }
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
             if (unlocked || AppFeatureFlags.reportAdsEnabled) {
@@ -333,11 +333,11 @@ fun ProfessionalReportOverviewCard(
                 }
                 report.sections.forEach { section ->
                     Text(appText(section.title), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(appText(section.finding), color = Ink, fontSize = 13.sp, lineHeight = 20.sp)
+                    Text(appText(section.finding), color = Ink, fontSize = 14.sp, lineHeight = 24.sp)
                     Text(appText("응답 근거"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text(appText(section.evidence), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     Text(appText("실천 제안"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(appText(section.practicalGuidance), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
+                    Text(appText(section.practicalGuidance), color = Ink, fontSize = 13.sp, lineHeight = 22.sp)
                 }
                 Text(appText("대화 제안"), color = Ink, fontWeight = FontWeight.Bold)
                 report.conversationPlan.forEachIndexed { index, item -> Text(appText("${index + 1}. $item"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
