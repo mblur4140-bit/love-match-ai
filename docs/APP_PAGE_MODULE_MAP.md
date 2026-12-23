@@ -45,7 +45,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 조사 후 기입 | 조사 후 기입 | 실제 변경 단위까지 기입 | 전체 경로 | 라우트/호출 근거 | 미확인 |
-| 나의 본질 (CORE DNA 결과) | CORE DNA 결과 요약 및 전문 리포트 표시 | `Theme2CoreResults`의 전문 리포트 진입, `ProfessionalReportOverviewCard`의 일반/전문 본문 표시, `professionalReportAvailable` 잠금 판정 | `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`; `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `MainActivity`의 `Theme2CoreExperience` 호출 및 `Theme2CoreResults`의 전문 리포트 버튼·콘텐츠 슬롯 연결 | 소스 호출 관계 확인
+| 나의 본질 (CORE DNA 결과) | CORE DNA 결과 요약 및 전문 리포트 표시 | `Theme2CoreResults`의 전문 리포트 진입, 전문 화면 내 전체 일반 리포트 반복 출력, 그 아래 전문 리포트 카드 표시, `ProfessionalReportOverviewCard`의 전문 본문 및 `professionalReportAvailable` 잠금 판정 | `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`; `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `MainActivity`의 `Theme2CoreExperience` 호출, `Theme2CoreResults`의 전문 리포트 버튼·콘텐츠 슬롯, `professional` 페이지의 일반→전문 순차 LazyColumn 항목 | 소스 연결 수정
 
 ## 작업 로그 필수 기록 형식
 
