@@ -58,10 +58,7 @@ internal object AssessmentSnapshotStore {
         }.getOrDefault(emptyList())
     }
 
-    /**
-     * Adds a completed-session snapshot. An identical last completion is ignored
-     * to protect against duplicate UI callbacks; changed answers create a new record.
-     */
+    /** Adds one new immutable record for every completed assessment event. */
     fun add(
         context: Context,
         accessToken: String,
@@ -73,10 +70,6 @@ internal object AssessmentSnapshotStore {
     ) {
         val key = accountKey(accessToken) ?: return
         val current = load(context, accessToken)
-        val payloadText = payload.toString()
-        val duplicate = current.firstOrNull { it.type == type && it.stage == stage }
-        if (duplicate != null && duplicate.payload.toString() == payloadText) return
-
         val snapshot = JSONObject()
             .put("id", UUID.randomUUID().toString())
             .put("type", type)
