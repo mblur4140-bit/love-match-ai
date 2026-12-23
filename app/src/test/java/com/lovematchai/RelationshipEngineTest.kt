@@ -108,6 +108,35 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun relationshipAnswerTextsAreTailoredToEachRelationshipContext() {
+        val contexts = listOf(
+            RelationshipContext.ROMANTIC,
+            RelationshipContext.FRIENDSHIP,
+            RelationshipContext.WORKPLACE,
+            RelationshipContext.FAMILY
+        )
+        listOf("EI", "SN", "TF", "JP").forEach { axis ->
+            val choicesByContext = contexts.map { context ->
+                RelationshipNbtiQuestionBank.questionsFor(context)
+                    .first { it.axis == axis }.answerOptions
+            }
+            choicesByContext.forEach { choices ->
+                assertEquals(5, choices.size)
+                assertEquals((1..5).toSet(), choices.map { it.value }.toSet())
+                assertTrue(choices.all { it.evidenceTags.isNotEmpty() })
+            }
+            assertEquals(
+                4,
+                choicesByContext.map { choices -> choices.joinToString("|") { it.text } }.distinct().size
+            )
+            assertEquals(
+                (1..5).toList(),
+                choicesByContext.first().map { it.scoreValue }
+            )
+        }
+    }
+
+    @Test
     fun relationshipNbtiAnswersPreserveSelectedTextAndEvidenceTags() {
         val original = RelationshipNbtiQuestionBank.questionsFor(RelationshipContext.FRIENDSHIP)
             .first { it.axis == "EI" }
