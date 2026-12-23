@@ -111,7 +111,9 @@ class ProfessionalRelationshipReportEngineTest {
         val questions = LoveDnaEngine.questionsForDepth(1)
         val answers = questions.map { LoveAnswer(it.id, 4) }
         val report = LoveDnaEngine.buildReport(1, answers, questions)
+        assertEquals(questions.size, report.responses.size)
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        assertTrue(professional.sections.any { it.finding.contains(report.responses.first().prompt) })
         assertEquals("core", professional.unlockScope)
         assertEquals(null, professional.context)
         assertEquals(ProfessionalReportKind.CORE_DNA, professional.kind)
