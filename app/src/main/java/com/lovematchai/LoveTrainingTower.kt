@@ -950,28 +950,6 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
                 Text("실제 메시지 전송 없이 안전하게 연습해요.",color=Color(0xFF635A76),fontSize=10.sp,lineHeight=14.sp)
             }
-            Theme2Panel {
-                Text("훈련 현황",color=Color(0xFF30284F),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                    listOf(
-                        Triple("$totalCharacterXp","누적 XP","✦"),
-                        Triple("$totalCompleted","완료 퀘스트","✓"),
-                        Triple("${characterLevel.level}","캐릭터 Lv.","♛")
-                    ).forEach { stat ->
-                        Surface(Modifier.weight(1f),color=Color(0xFFFFFBF3),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Theme2Design.gold)) {
-                            Column(Modifier.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                Text(stat.third,color=Color(0xFF7953AF),fontSize=11.sp)
-                                Text(stat.first,color=Color(0xFF30284F),fontSize=16.sp,fontWeight=FontWeight.Black)
-                                Text(stat.second,color=Color(0xFF635A76),fontSize=9.sp)
-                            }
-                        }
-                    }
-                }
-                LinearProgressIndicator(progress={characterLevel.progress},modifier=Modifier.fillMaxWidth().height(6.dp),
-                    color=Color(0xFF875DC2),trackColor=Color(0xFFE7D7F4))
-                Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/${characterLevel.xpIntoLevel+characterLevel.xpToNextLevel} XP",
-                    color=Color(0xFF635A76),fontSize=10.sp,textAlign=TextAlign.End,modifier=Modifier.fillMaxWidth())
-            }
             if(loveTrainingShowsCompanionPanels(selectedMode) && selectedMode!="chat" && showCompanionPanels && !(selectedMode=="story" && !storyStarted)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Theme2Art(
