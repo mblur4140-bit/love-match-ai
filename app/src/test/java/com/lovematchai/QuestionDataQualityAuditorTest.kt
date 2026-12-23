@@ -46,6 +46,40 @@ class QuestionDataQualityAuditorTest {
         assertTrue("NBTI structural issues: ${relationship.findings}", relationship.isStructurallyValid)
     }
 
+
+    @Test
+    fun fiveChoiceAuditFlagsMissingOrRepeatedInformation() {
+        val report = QuestionDataQualityAuditor.audit(
+            listOf(
+                QuestionQualityRecord(
+                    id = "five_options",
+                    axisCode = "EI",
+                    prompt = "새로운 모임에서 나는 어떻게 행동하나요?",
+                    context = "friendship",
+                    answerOptions = listOf(
+                        "먼저 주변을 살피며 편안한 사람을 찾는다",
+                        "아는 사람과 대화를 시작하며 천천히 참여한다",
+                        "상황을 보며 대화와 관찰을 오간다",
+                        "관심 있는 사람에게 먼저 다가가 말을 건다",
+                        "여러 사람에게 먼저 인사하며 대화를 이끈다"
+                    )
+                ),
+                QuestionQualityRecord(
+                    id = "bad_options",
+                    axisCode = "EI",
+                    prompt = "새로운 모임에서 나는 어떻게 행동하나요?",
+                    context = "work",
+                    answerOptions = listOf("관찰한다", "관찰한다", "참여한다")
+                )
+            )
+        )
+
+        assertTrue(report.findings.any { it.questionId == "bad_options" && it.issue == QuestionQualityIssue.ANSWER_OPTION_COUNT })
+        assertTrue(report.findings.any { it.questionId == "bad_options" && it.issue == QuestionQualityIssue.DUPLICATE_ANSWER_OPTION })
+        assertTrue(report.findings.any { it.questionId == "bad_options" && it.issue == QuestionQualityIssue.LOW_INFORMATION_ANSWER_OPTIONS })
+        assertFalse(report.findings.any { it.questionId == "five_options" && it.issue == QuestionQualityIssue.ANSWER_OPTION_COUNT })
+    }
+
     @Test
     fun wordingWarningsDoNotBecomeScoringOrStructuralFailures() {
         val report = QuestionDataQualityAuditor.audit(
