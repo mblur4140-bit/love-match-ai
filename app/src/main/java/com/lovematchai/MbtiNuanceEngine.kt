@@ -29,7 +29,8 @@ data class MbtiNuanceReport(
     val overallExplanation: String,
     val reflectionPrompt: String,
     val insightLenses: List<MbtiInsightLens>,
-    val knowledgeCards: List<RelationshipKnowledgeCard>
+    val knowledgeCards: List<RelationshipKnowledgeCard>,
+    val responses: List<MbtiResponseEvidence> = emptyList()
 )
 
 /**
@@ -46,9 +47,9 @@ object MbtiNuanceEngine {
         val scored = RomanticMbtiEngine.score(answers, selectedQuestions)
         val axes = scored.axes.map { axis ->
             val axisCode = prefixes.getValue(axis.leftCode).uppercase()
-            val values = selectedQuestions
+            val values = scored.responses
                 .filter { it.axis == axisCode }
-                .mapNotNull { question -> answers[question.id]?.coerceIn(1, 5) }
+                .map { it.scoredValue.coerceIn(1, 5) }
             val nonNeutral = values.filter { it != 3 }
             val dominantCount = nonNeutral.count { value ->
                 if (axis.preference == axis.rightCode) value > 3 else value < 3
@@ -107,7 +108,8 @@ object MbtiNuanceEngine {
             overallExplanation = overall,
             reflectionPrompt = "이 설명 중 실제 나와 잘 맞는 부분은 무엇인가요? 반대로 특정 사람이나 상황에서만 나타나는 모습은 무엇인가요?",
             insightLenses = lenses,
-            knowledgeCards = RelationshipKnowledgeLibrary.select(axes)
+            knowledgeCards = RelationshipKnowledgeLibrary.select(axes),
+            responses = scored.responses
         )
     }
 
