@@ -323,21 +323,30 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                 }
                 "general" -> {
                     item {
-                        Theme2Panel {
-                            Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
-                                fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("${report.answeredCount}개 응답을 바탕으로 각 성향 영역의 특징과 실제 생활에서의 의미를 정리했어요.",
-                                color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
-                            report.dimensions.forEach { result ->
-                                Divider(color = Theme2Design.palette.outline)
-                                Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
-                                    fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(appText(result.tendency), color = Theme2Design.palette.ink,
-                                    fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Theme2CoreParagraph("이 성향은", result.dimension.description)
-                                Theme2CoreParagraph("나를 발견하다", result.insight)
-                                Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
-                                Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
+                        Card(
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FB)),
+                            border = BorderStroke(1.dp, Color(0xFFF0DDE7))
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(11.dp)
+                            ) {
+                                Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
+                                    fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("${report.answeredCount}개 응답을 바탕으로 각 성향 영역의 특징과 실제 생활에서의 의미를 정리했어요.",
+                                    color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
+                                report.dimensions.forEach { result ->
+                                    Divider(color = Color(0xFFF0DDE7))
+                                    Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
+                                        fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(appText(result.tendency), color = Theme2Design.palette.ink,
+                                        fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Theme2CoreParagraph("이 성향은", result.dimension.description)
+                                    Theme2CoreParagraph("나를 발견하다", result.insight)
+                                    Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
+                                    Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
+                                }
                             }
                         }
                     }
