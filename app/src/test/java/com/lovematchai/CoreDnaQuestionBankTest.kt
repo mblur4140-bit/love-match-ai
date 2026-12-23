@@ -94,6 +94,21 @@ class CoreDnaQuestionBankTest {
     }
 
     @Test
+    fun noveltyAndDecisionQuestionsProvideFiveEvidenceTaggedChoices() {
+        listOf("romance", "decision").forEach { dimensionId ->
+            val related = CoreDnaQuestionBank.allQuestions.filter { it.dimensionId == dimensionId }
+            assertEquals(24, related.size)
+            related.forEach { question ->
+                assertEquals(5, question.answerOptions.size)
+                assertEquals((1..5).toSet(), question.answerOptions.map { it.value }.toSet())
+                assertEquals(5, question.answerOptions.map { it.text }.distinct().size)
+                assertTrue(question.answerOptions.all { it.evidenceTags.isNotEmpty() })
+                assertTrue(question.answerOptions.all { it.scoreValue in 1..5 })
+            }
+        }
+    }
+
+    @Test
     fun fiveChoiceCanCarryIndependentScoringValueWithoutChangingSelectedText() {
         val original = CoreDnaQuestionBank.allQuestions.first {
             it.dimensionId == "emotion" && it.facetIndex == 0
