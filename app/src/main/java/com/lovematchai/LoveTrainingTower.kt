@@ -102,6 +102,26 @@ internal fun loveTrainingQuestSequence(ids:List<String>):List<RelationshipQuest>
 internal fun loveTrainingChatOptions(quest:RelationshipQuest):List<String> =
     quest.options.filterNot { it.contains("잘 모르겠어요") }.take(3)
 
+internal data class LoveTalkScenario(val title:String,val description:String,val opener:String)
+internal val loveTalkScenarios=listOf(
+    LoveTalkScenario("첫 연락","처음 매칭된 상대와 자연스럽게 인사하기","안녕하세요! 프로필에서 공통 관심사를 봤어요. 반가워요 😊"),
+    LoveTalkScenario("답장 간격","답장이 늦어진 상황에서 부담 없이 대화하기","오늘 정신이 없어서 이제야 답장해요. 기다리게 했죠?"),
+    LoveTalkScenario("대화 이어가기","짧은 답장 뒤에 공통 관심사 찾기","ㅎㅎ 맞아요. 요즘은 퇴근하고 쉬는 시간이 제일 좋아요."),
+    LoveTalkScenario("호감 표현","서로의 호감을 확인하고 마음 전하기","요즘 당신과 이야기하는 시간이 기다려져요."),
+    LoveTalkScenario("첫 데이트 신청","상대의 일정과 취향을 존중하며 약속 제안하기","이번 주말에 시간 괜찮으면 같이 커피 마실래요?"),
+    LoveTalkScenario("데이트 거절","거절 의사를 존중하고 관계 이어가기","이번 주말은 개인 일정이 있어서 만나기 어려울 것 같아요."),
+    LoveTalkScenario("질투와 불안","불편한 감정을 비난 없이 표현하기","어제 모임에서 있었던 일이 조금 마음에 남았어요."),
+    LoveTalkScenario("오해 풀기","의도와 다르게 전달된 말을 차분히 확인하기","아까 그 말이 조금 서운하게 들렸어요. 어떤 뜻이었는지 궁금해요."),
+    LoveTalkScenario("사과와 화해","상처를 인정하고 회복 방법 찾기","어제는 내가 너무 예민하게 말한 것 같아. 미안해요."),
+    LoveTalkScenario("연락 빈도","서로 편안한 연락 방식 조율하기","나는 연락을 자주 하는 편은 아닌데, 당신은 어떤 편이에요?"),
+    LoveTalkScenario("경계 존중","상대의 불편함과 개인 공간 존중하기","오늘은 혼자 생각할 시간이 조금 필요해요."),
+    LoveTalkScenario("미래 이야기","관계의 속도와 앞으로의 기대 나누기","앞으로 어떤 관계를 만들어가고 싶은지 문득 궁금해졌어요.")
+)
+internal fun loveTrainingChatIncomingMessage(quest:RelationshipQuest,scenarioTitle:String):String =
+    if(quest.id=="rom_chat_01") loveTalkScenarios.firstOrNull { it.title==scenarioTitle }?.opener
+        ?: loveTrainingChatIncomingMessage(quest)
+    else loveTrainingChatIncomingMessage(quest)
+
 internal fun loveTrainingChatIncomingMessage(quest:RelationshipQuest):String = when(quest.id) {
     "rom_chat_01" -> "매칭되어 반가워요! 프로필에서 공통 관심사를 봤어요 😊"
     "rom_chat_02" -> "오늘은 일이 많아서 이제야 메시지를 확인했어요. 기다렸죠?"
@@ -639,6 +659,9 @@ internal fun LoveTrainingTowerExperienceScreen(
     )
     val nbtiTypes=listOf("ENFP","ENFJ","ENTP","ENTJ","ESFP","ESFJ","ESTP","ESTJ","INFP","INFJ","INTP","INTJ","ISFP","ISFJ","ISTP","ISTJ")
     var selectedType by rememberSaveable { mutableStateOf("INFP") }
+    var selectedChatScenario by rememberSaveable { mutableStateOf("첫 연락") }
+    var selectedChatDifficulty by rememberSaveable { mutableStateOf("보통") }
+    var chatStarted by rememberSaveable { mutableStateOf(false) }
     var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
@@ -708,7 +731,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val quest=questPool.getOrNull(questionIndex)
     LaunchedEffect(selectedMode,selectedType,quest?.id) {
         if(selectedMode=="chat" && quest!=null && !loveTalkMessages.contains("#"+quest.id)) {
-            loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+loveTrainingChatIncomingMessage(quest))
+            loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+loveTrainingChatIncomingMessage(quest,selectedChatScenario))
         }
     }
     LaunchedEffect(selectedMode,loveTalkMessages.size) {
@@ -759,7 +782,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         if(selectedMode==id) return
         selectedMode=id
         questionIndex=0
-        if(id=="chat") loveTalkMessages=emptyList()
+        if(id=="chat") { loveTalkMessages=emptyList(); chatStarted=false }
         selectedAnswer=-1
         showFeedback=false
         completedCount=0
@@ -873,7 +896,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/300 XP",
                     color=Color(0xFF635A76),fontSize=10.sp,textAlign=TextAlign.End,modifier=Modifier.fillMaxWidth())
             }
-            if(loveTrainingShowsCompanionPanels(selectedMode) && showCompanionPanels) {
+            if(loveTrainingShowsCompanionPanels(selectedMode) && selectedMode!="chat" && showCompanionPanels) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Theme2Art(
                     if(selectedMode=="chat") R.drawable.theme2_scene_chat else if(selectedMode=="story") R.drawable.theme2_scene_story else R.drawable.theme2_scene_talk,
@@ -1466,6 +1489,99 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
                 Text("역량 점수는 첫 완료 때 반영돼요. '잘 모르겠어요'는 제외돼요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=14.sp)
                 Text("성격 판정이 아닌 훈련 기록이에요.",color=Color(0xFFD8C9DF),fontSize=10.sp)
+            } else if(selectedMode=="chat" && !chatStarted) {
+                Card(
+                    colors=CardDefaults.cardColors(containerColor=Color(0xFFFDF4E8)),
+                    border=BorderStroke(1.dp,Color(0xFFE5C18C)),
+                    shape=RoundedCornerShape(24.dp)
+                ) {
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))) {
+                        Image(painterResource(R.drawable.theme2_scene_chat),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop,alpha=0.13f)
+                        Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                Theme2Art(R.drawable.theme2_scene_chat,Modifier.size(92.dp))
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                    Text("우리의 대화 장면 만들기",color=Color(0xFF49354C),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text("상대의 성향과 오늘의 상황을 고르면 카카오톡 스타일의 대화가 시작돼요.",color=Color(0xFF705D6A),fontSize=10.sp,lineHeight=15.sp)
+                                }
+                            }
+                            Divider(color=Color(0xFFDCC7B8))
+                            Text("STEP 1 · 상대 NBTI 선택",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                                nbtiTypes.chunked(4).forEach { rowTypes ->
+                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                        rowTypes.forEach { type ->
+                                            FilterChip(
+                                                modifier=Modifier.weight(1f),
+                                                selected=selectedType==type,
+                                                onClick={selectedType=type;questionIndex=0;selectedAnswer=-1;showFeedback=false;loveTalkMessages=emptyList()},
+                                                label={Text(type,fontSize=9.sp)},
+                                                colors=FilterChipDefaults.filterChipColors(
+                                                    selectedContainerColor=Color(0xFFE9C6D8),
+                                                    selectedLabelColor=Color(0xFF4D344A)
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            Surface(color=Color(0xFFFFFBF4),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFFE8D7C6))) {
+                                Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                                    Theme2Art(R.drawable.theme2_scene_talk,Modifier.size(48.dp))
+                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                        Text("선택한 상대",color=Color(0xFF96718C),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                        Text(character.name+" · "+selectedType,color=Color(0xFF49354C),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                                        Text(character.title,color=Color(0xFF796878),fontSize=10.sp)
+                                    }
+                                    Text(partnerExpression,fontSize=28.sp)
+                                }
+                            }
+                            Divider(color=Color(0xFFDCC7B8))
+                            Text("STEP 2 · 대화 상황 선택",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                                loveTalkScenarios.chunked(2).forEach { scenarioRow ->
+                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                        scenarioRow.forEach { scenario ->
+                                            val chosen=selectedChatScenario==scenario.title
+                                            Surface(
+                                                Modifier.weight(1f).clickable { selectedChatScenario=scenario.title },
+                                                color=if(chosen) Color(0xFFF4DCE7) else Color(0xFFFFFBF5),
+                                                shape=RoundedCornerShape(13.dp),
+                                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFB9799B) else Color(0xFFE4D4C8))
+                                            ) {
+                                                Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                                    Text((if(chosen)"✦ " else "")+scenario.title,color=Color(0xFF50394D),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                                                    Text(scenario.description,color=Color(0xFF786A75),fontSize=9.sp,lineHeight=13.sp)
+                                                }
+                                            }
+                                        }
+                                        if(scenarioRow.size==1) Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                            Divider(color=Color(0xFFDCC7B8))
+                            Text("STEP 3 · 연습 난이도",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                listOf("쉬움","보통","도전").forEach { level ->
+                                    FilterChip(
+                                        modifier=Modifier.weight(1f),selected=selectedChatDifficulty==level,
+                                        onClick={selectedChatDifficulty=level},
+                                        label={Text(level,fontSize=10.sp)},
+                                        colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFFE9C6D8),selectedLabelColor=Color(0xFF4D344A))
+                                    )
+                                }
+                            }
+                            Text("선택한 상황: "+loveTalkScenarios.first { it.title==selectedChatScenario }.description,color=Color(0xFF6D5867),fontSize=10.sp,lineHeight=15.sp)
+                            Button(
+                                onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;loveTalkMessages=emptyList();chatStarted=true},
+                                modifier=Modifier.fillMaxWidth(),
+                                colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB66F91),contentColor=Color.White),
+                                shape=RoundedCornerShape(15.dp)
+                            ) { Text("이 설정으로 LOVE TALK 시작하기",fontWeight=FontWeight.ExtraBold) }
+                            Text("기존 훈련 기록과 보상은 유지돼요. 실제 메시지는 전송되지 않아요.",color=Color(0xFF8B7883),fontSize=9.sp)
+                        }
+                    }
+                }
             } else if(missingQuestIds.isNotEmpty() || questPool.isEmpty()) {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),border=BorderStroke(1.dp,Color(0xFFFFC98B)),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
