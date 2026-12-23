@@ -615,14 +615,26 @@ object ProfessionalAssessmentReportEngine {
             ?: error("지원하지 않는 관계 유형입니다.")
         val behaviorSections = report.axisInsights.mapIndexed { index, insight ->
             val measured = nuance.axes.getOrNull(index)
+            val axisCode = listOf("EI", "SN", "TF", "JP").getOrNull(index)
+            val directResponses = nuance.responses
+                .filter { it.axis == axisCode }
+                .sortedByDescending { kotlin.math.abs(it.scoredValue - 3) }
+                .take(2)
+            val responseNarrative = directResponses.joinToString(" ") { response ->
+                "질문 '${response.prompt}'에서 '${response.selectedChoice}'를 선택했습니다."
+            }
+            val responseTags = directResponses.flatMap { it.evidenceTags }.distinct().take(4)
+                .joinToString("·") { it.replace('_', ' ') }
             val evidence = if (measured == null) {
                 "세부 응답 근거가 충분하지 않아 현재 해석은 잠정적입니다."
             } else {
-                "직접 응답 ${measured.answeredCount}개 · 응답 일관성 ${measured.pattern}. 응답은 해당 관계 상황에서의 자기보고이며 고정된 성격을 뜻하지 않습니다."
+                "직접 응답 ${measured.answeredCount}개 · 응답 일관성 ${measured.pattern}. ${responseNarrative} 응답은 해당 관계 상황에서의 자기보고이며 고정된 성격을 뜻하지 않습니다."
             }
             ProfessionalReportSection(
                 title = insight.axisLabel,
-                finding = listOf(insight.tendency, insight.helpfulSide).filter { it.isNotBlank() }.distinct().joinToString(" "),
+                finding = listOf(insight.tendency, insight.helpfulSide, responseNarrative,
+                    responseTags.takeIf { it.isNotBlank() }?.let { "선택에서 드러난 단서: $it." }.orEmpty())
+                    .filter { it.isNotBlank() }.distinct().joinToString(" "),
                 evidence = evidence,
                 practicalGuidance = "관계에서 활용할 자원: ${insight.helpfulSide} 살펴볼 점: ${insight.watchPoint} 대화 실천: ${insight.conversationPrompt} 확인 질문: '${insight.axisLabel}에서 내가 편안함을 느끼는 조건과 부담을 느끼는 조건은 각각 무엇인가?'"
             )
