@@ -727,9 +727,6 @@ internal fun LoveTrainingTowerExperienceScreen(
     val loveTalkScrollState=rememberScrollState()
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
-    val assessmentStageCount=remember(accessToken,coreReport?.answeredCount,coreReport?.totalCount) {
-        completedCharacterAssessmentStages(context,accessToken,coreReport).size.coerceIn(0,15)
-    }
     val totalCharacterXp=progress.totalXp.coerceAtLeast(0)
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var rewardXp by rememberSaveable { mutableIntStateOf(0) }
