@@ -291,8 +291,6 @@ class ProfessionalRelationshipReportEngineTest {
         assertTrue(emotionSection.finding.contains("감정 명료화"))
     }
 
-}
-.toString() + "{"))
             assertTrue(professional.confidence.contains("응답"))
             assertTrue(professional.limitations.contains("자기보고"))
         }
