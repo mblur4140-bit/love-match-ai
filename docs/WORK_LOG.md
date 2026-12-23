@@ -762,3 +762,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 결과 커밋 SHA: `1dbeba7a8c8de3c0e1182b79aa70e01da15ae4ec`
 - 로그 반영 커밋 SHA: 이 항목을 포함한 후속 커밋으로 확인한다.
 - 검증: 문제 구간에서 중복 닫는 중괄호가 제거된 것을 소스 문자열 비교로 확인했다. Kotlin 컴파일, 단위 테스트, APK 빌드는 새 로그 반영 커밋의 GitHub Actions에서 확인 예정이며, 실제 Android 기기 UI 테스트는 아직 수행하지 않았다.
+
+
+
+### 2026-12-23 23:50:24 KST — CORE DNA 전문 리포트 화면에 일반 리포트 전체를 상단 출력
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과 및 전문 리포트)
+- 대형 기능 모듈: CORE DNA 결과 화면의 일반·전문 리포트 표시
+- 작은 세부 모듈: `Theme2CoreResults`의 `professional` 페이지 LazyColumn 항목 구성, `ProfessionalReportOverviewCard`의 `showGeneralOverview` 옵션 연결
+- 사용자 요청/이유: 전문 리포트 버튼을 누르면 일반 리포트 전체가 먼저 나오고 바로 아래에 전문 리포트 전체가 이어서 표시되도록 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 내용: 전문 리포트 페이지에 일반 리포트 전용 섹션을 추가하고 응답 수, 모든 성향 영역의 경향·설명·인사이트·가능한 필요·대화 제안을 순서대로 표시한다. 이어지는 아래 섹션에서 전문 리포트를 렌더링한다. 전문 리포트 카드 내부의 중복 일반 요약은 `showGeneralOverview = false`로 숨겨 일반/전문 영역이 명확히 분리되도록 했다. 기존 전문 리포트 본문 및 광고 해제 흐름은 유지했다. 페이지-모듈 추적 지도도 실제 표시 흐름에 맞게 갱신했다.
+- 기준 커밋 SHA: `08eea252b89d463ee5aae017c8b54424b3f5846d`
+- 소스/지도 변경 커밋 SHA: `4a5e3bf92a1a9b3bc223c2897c120ec0be7afa4a` (Theme2CoreExperience.kt), `983d75d4664164457c978779e1eb802ca0f1f51e` (MainActivity.kt), `21e5b46a3b0ee62ab8bb1eefba5aef29b6ae286d` (APP_PAGE_MODULE_MAP.md)
+- 로그 반영 커밋 SHA: 이 항목을 포함한 후속 커밋으로 확인한다.
+- 검증: GitHub 저장소 쓰기 성공. Kotlin 컴파일, 단위 테스트, APK 빌드 및 실제 Android 기기 UI 테스트는 아직 수행하지 않았다.
