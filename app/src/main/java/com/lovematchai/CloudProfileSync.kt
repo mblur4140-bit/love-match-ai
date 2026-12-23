@@ -30,29 +30,36 @@ internal data class SelfKnowledgeLevels(
 ) { val total: Int get() = core + romantic + friend + work + family + innerMind }
 
 internal object CloudProfileApi {
-    private suspend fun request(connection: SupabaseConnection, method: String, path: String, body: JSONObject? = null): String =
-        withContext(Dispatchers.IO) {
-            val http = (URL(connection.baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection).apply {
-                requestMethod = method
-                connectTimeout = 15000
-                readTimeout = 15000
-                setRequestProperty("apikey", connection.anonKey)
-                setRequestProperty("Authorization", "Bearer ${connection.accessToken}")
-                setRequestProperty("Content-Type", "application/json")
-                if (method == "POST" && !path.contains("/rpc/")) {
-                    setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal")
+    private suspend fun request(connection: SupabaseConnection, method: String, path: String, body: JSONObject? = null): String {
+        val result = connection.authorizedRequest { bearerToken ->
+            withContext(Dispatchers.IO) {
+                val http = (URL(connection.baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection).apply {
+                    requestMethod = method
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                    setRequestProperty("apikey", connection.anonKey)
+                    setRequestProperty("Authorization", "Bearer $bearerToken")
+                    setRequestProperty("Content-Type", "application/json")
+                    if (method == "POST" && !path.contains("/rpc/")) {
+                        setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal")
+                    }
+                    if (body != null) doOutput = true
                 }
-                if (body != null) doOutput = true
+                try {
+                    if (body != null) http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                    val code = http.responseCode
+                    val stream = if (code in 200..299) http.inputStream else http.errorStream
+                    val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    SupabaseHttpResponse(code, response)
+                } finally { http.disconnect() }
             }
-            try {
-                if (body != null) http.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-                val code = http.responseCode
-                val stream = if (code in 200..299) http.inputStream else http.errorStream
-                val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (code !in 200..299) throw IllegalStateException("서버 응답 오류 ($code): " + response.take(220))
-                response
-            } finally { http.disconnect() }
         }
+        if (result.statusCode !in 200..299) throw IllegalStateException(
+            if (result.statusCode == 401) "로그인 인증이 만료되었습니다. 다시 로그인해 주세요."
+            else "서버 응답 오류 (${result.statusCode}): " + result.body.take(220)
+        )
+        return result.body
+    }
 
     suspend fun load(connection: SupabaseConnection): JSONObject {
         val user = JSONObject(request(connection, "GET", "/auth/v1/user"))
