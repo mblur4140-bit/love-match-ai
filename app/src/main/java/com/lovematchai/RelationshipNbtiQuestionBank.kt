@@ -14,6 +14,38 @@ object RelationshipNbtiQuestionBank {
         "JP" to ("미리 정한 계획과 순서" to "상황에 따른 유연한 조정")
     )
 
+
+    private val axisAnswerOptions = mapOf(
+        "EI" to listOf(
+            QuestionAnswerOption(1, "먼저 혼자 생각을 정리하고 필요한 내용만 나중에 나눈다.", setOf("내적처리", "독립적_정리")),
+            QuestionAnswerOption(2, "혼자 정리한 뒤 신뢰하는 한두 사람과 이야기한다.", setOf("선택적_공유", "소수교류")),
+            QuestionAnswerOption(3, "혼자 생각하는 시간과 다른 사람과 나누는 시간이 모두 필요하다.", setOf("내외향_균형", "상황기반_선택")),
+            QuestionAnswerOption(4, "대화를 나누며 생각을 정리하고 상대의 반응을 참고한다.", setOf("대화형_정리", "상호작용")),
+            QuestionAnswerOption(5, "사람들과 적극적으로 이야기하고 의견을 주고받으며 방향을 찾는다.", setOf("외부처리", "폭넓은_교류"))
+        ),
+        "SN" to listOf(
+            QuestionAnswerOption(1, "직접 확인한 사실과 구체적인 경험을 기준으로 판단한다.", setOf("사실중심", "경험기반")),
+            QuestionAnswerOption(2, "현재 확인할 수 있는 정보와 실제 사례를 우선 살핀다.", setOf("구체정보", "사례중심")),
+            QuestionAnswerOption(3, "구체적인 사실과 전체적인 흐름을 함께 고려한다.", setOf("사실직관_균형", "통합판단")),
+            QuestionAnswerOption(4, "여러 정보 사이의 패턴과 앞으로의 가능성을 함께 생각한다.", setOf("패턴인식", "가능성탐색")),
+            QuestionAnswerOption(5, "당장 드러난 사실보다 숨은 의미와 장기적인 가능성을 중심으로 본다.", setOf("직관중심", "미래가능성"))
+        ),
+        "TF" to listOf(
+            QuestionAnswerOption(1, "일관된 원칙과 객관적인 기준에 따라 판단하는 것이 우선이다.", setOf("원칙우선", "논리적_일관성")),
+            QuestionAnswerOption(2, "감정은 고려하되 사실과 기준을 먼저 확인한 뒤 결론을 내린다.", setOf("사실기반_판단", "감정후순위")),
+            QuestionAnswerOption(3, "논리적 타당성과 사람에게 미칠 영향을 함께 비교한다.", setOf("사고감정_균형", "영향평가")),
+            QuestionAnswerOption(4, "관계와 감정을 고려해 서로 받아들일 수 있는 결론을 찾는다.", set.of("관계고려", "조화추구")),
+            QuestionAnswerOption(5, "사람의 입장과 정서적 영향을 가장 중요한 판단 기준으로 삼는다.", setOf("사람중심", "정서적_영향"))
+        ),
+        "JP" to listOf(
+            QuestionAnswerOption(1, "미리 정한 계획과 순서를 지키며 진행하는 것이 편안하다.", setOf("계획중심", "순서유지")),
+            QuestionAnswerOption(2, "핵심 일정은 정해 두고 세부 내용은 필요할 때 조정한다.", setOf("핵심계획", "부분적_유연성")),
+            QuestionAnswerOption(3, "계획과 즉흥적인 조정을 상황에 따라 균형 있게 사용한다.", setOf("계획유연_균형", "상황조절")),
+            QuestionAnswerOption(4, "큰 방향만 정하고 진행하면서 더 나은 방법을 찾아 바꾼다.", set.of("방향중심", "진행중_조정")),
+            QuestionAnswerOption(5, "정해진 순서에 얽매이지 않고 상황과 기회에 맞춰 유연하게 움직인다.", setOf("유연성중심", "즉흥적_조정"))
+        )
+    )
+
     private val extraPrompts = mapOf(
         RelationshipContext.ROMANTIC to mapOf(
             "EI" to listOf(
@@ -359,7 +391,9 @@ object RelationshipNbtiQuestionBank {
 
     val allQuestions: Map<RelationshipContext, List<MbtiQuestion>> by lazy {
         RelationshipContext.values().associateWith { context ->
-            val base = if (context == RelationshipContext.ROMANTIC) RomanticMbtiEngine.questions else emptyList()
+            val base = if (context == RelationshipContext.ROMANTIC) RomanticMbtiEngine.questions.map { question ->
+                question.copy(answerOptions = axisAnswerOptions.getValue(question.axis))
+            } else emptyList()
             val extras = extraPrompts.getValue(context).flatMap { (axis, prompts) ->
                 val labels = axisLabels.getValue(axis)
                 prompts.mapIndexed { index, prompt ->
