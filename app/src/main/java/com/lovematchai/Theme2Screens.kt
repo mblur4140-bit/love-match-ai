@@ -312,10 +312,10 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
 internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
     Theme2SectionGrid("대화하고 이해하며 관계를 가꾸어 보세요.",
         listOf(
-            Theme2FeatureTile("관계 대화 훈련", "NBTI별 대화 연습", R.drawable.theme2_scene_talk) { onOpen(Theme2Routes.TALK) },
+            Theme2FeatureTile("관계 대화 훈련", "질문 하나씩, 세 가지 답변으로 연습", R.drawable.theme2_scene_talk) { onOpen(Theme2Routes.TALK) },
             Theme2FeatureTile("새 질문 연습실", "독립된 질문 화면 테스트", R.drawable.theme2_scene_talk) { onOpen(Theme2Routes.QUESTION) },
-            Theme2FeatureTile("관계 상황극", "다양한 관계 장면", R.drawable.theme2_scene_story) { onOpen(Theme2Routes.STORY) },
-            Theme2FeatureTile("능력 성장실", "나의 실제 성장 기록", R.drawable.theme2_scene_growth) { onOpen(Theme2Routes.GROWTH) }
+            Theme2FeatureTile("관계 상황극", "질문 하나씩, 세 가지 답변으로 연습", R.drawable.theme2_scene_story) { onOpen(Theme2Routes.STORY) },
+            Theme2FeatureTile("능력 성장실", "질문 하나씩, 세 가지 답변으로 연습", R.drawable.theme2_scene_growth) { onOpen(Theme2Routes.GROWTH) }
         ))
 }
 
