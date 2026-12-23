@@ -118,7 +118,7 @@ class ProfessionalRelationshipReportEngineTest {
         assertFalse(professional.isPairReport)
         assertTrue(professional.sections.size >= 13)
         assertEquals("영역 간 패턴과 해석", professional.sections[0].title)
-        assertEquals("이번 달 자기이해 우선순위", professional.sections[1].title)
+        assertEquals("나를 더 깊이 이해하기 위한 탐색 지점", professional.sections[1].title)
         assertTrue(professional.sections.any { it.evidence.contains("직접 측정된 세부 항목") })
         assertTrue(professional.weeklyPractice.any { it.contains("이번 주 실제 상황") })
         assertTrue(professional.limitations.contains("자기보고"))
