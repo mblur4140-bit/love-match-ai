@@ -825,8 +825,8 @@ internal fun Theme2QuestionPracticeScreen(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val menuId = when {
-        screenTitle.contains("우정") -> "friendship"
-        screenTitle.contains("연인") -> "romance"
+        screenTitle.contains("우정") || screenTitle.contains("친구") -> "friendship"
+        screenTitle.contains("사랑") || screenTitle.contains("연인") || screenTitle.contains("연애") -> "romance"
         screenTitle.contains("직장") -> "workplace"
         screenTitle.contains("가족") -> "family"
         else -> "friendship"
