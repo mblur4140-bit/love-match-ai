@@ -1536,13 +1536,6 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text("6가지 역량 점수는 세 가지 훈련의 선택 결과로만 누적돼요.",color=Color(0xFFEADFF0),fontSize=9.sp)
                     }
                 }
-                Surface(color=Color(0xCC3C4A4A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text((if(totalGrowthPoints==0) "첫 성장 목표 · " else "다음 성장 목표 · ")+weakestGrowth.second,color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(loveTrainingGrowthTip(weakestGrowth.first),color=Color.White,fontSize=10.sp,lineHeight=14.sp)
-                        Text("현재 가장 높은 역량 · ${strongestGrowth.second}",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                    }
-                }
                 Text("관계 능력 도감",color=Color(0xFFFFE7C1),fontSize=10.sp,fontWeight=FontWeight.Black)
                 growthValues.forEach { (key,label,value) ->
                     val skill=loveTrainingGrowthSnapshot(value)
