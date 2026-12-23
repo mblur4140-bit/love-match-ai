@@ -26,6 +26,17 @@ data class LoveQuestion(
 
 data class LoveAnswer(val questionId: String, val value: Int)
 
+data class LoveResponseEvidence(
+    val questionId: String,
+    val dimensionId: String,
+    val dimensionTitle: String,
+    val facetName: String,
+    val prompt: String,
+    val context: String,
+    val selectedChoice: String,
+    val answerValue: Int
+)
+
 data class FacetResult(
     val name: String,
     val rightPercent: Int,
@@ -62,7 +73,8 @@ data class LoveDnaCompatibilityReport(
 data class LoveDnaReport(
     val dimensions: List<DimensionResult>,
     val answeredCount: Int,
-    val totalCount: Int
+    val totalCount: Int,
+    val responses: List<LoveResponseEvidence> = emptyList()
 ) {
     val completionPercent: Int
         get() = if (totalCount == 0) 0 else answeredCount * 100 / totalCount
@@ -261,8 +273,31 @@ object LoveDnaEngine {
             }
             DimensionResult(dimension, percent, tendency, insight, need, tip, facetScores)
         }
-        val answeredCount = questions.count { question -> answers.any { it.questionId == question.id } }
-        return LoveDnaReport(results, answeredCount, questions.size)
+        val answerById = answers.associate { it.questionId to it.value.coerceIn(1, 5) }
+        val responses = questions.mapNotNull { question ->
+            val value = answerById[question.id] ?: return@mapNotNull null
+            val dimension = dimensions.firstOrNull { it.id == question.dimensionId }
+                ?: return@mapNotNull null
+            val facetName = dimension.facets.getOrNull(question.facetIndex)
+                ?: dimension.facets.firstOrNull().orEmpty()
+            val selectedChoice = when {
+                value <= 2 -> question.leftChoice
+                value >= 4 -> question.rightChoice
+                else -> "두 선택지 사이에서 균형에 가까운 응답"
+            }
+            LoveResponseEvidence(
+                questionId = question.id,
+                dimensionId = dimension.id,
+                dimensionTitle = dimension.title,
+                facetName = facetName,
+                prompt = question.prompt,
+                context = question.context,
+                selectedChoice = selectedChoice,
+                answerValue = value
+            )
+        }
+        val answeredCount = responses.size
+        return LoveDnaReport(results, answeredCount, questions.size, responses)
     }
 
     /**
