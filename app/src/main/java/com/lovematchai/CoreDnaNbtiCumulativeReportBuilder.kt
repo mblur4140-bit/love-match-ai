@@ -114,6 +114,26 @@ internal object CoreDnaNbtiCumulativeReportBuilder {
             type = weightedAxes.joinToString("") { it.preference.toString() },
             axes = weightedAxes
         )
-        return base.copy(nbtiResult = weightedNbti)
+        val stageResults = latestByStage.values.sortedBy { it.stage }.mapNotNull { session ->
+            val stageQuestions = session.questionIds.mapNotNull(questionById::get)
+            val stageAnswers = session.answers.filterKeys { id -> stageQuestions.any { it.id == id } }
+            val stageReport = LoveDnaEngine.buildReport(
+                depth = session.stage - 1,
+                answers = stageAnswers.map { (id, value) -> LoveAnswer(id, value) },
+                selectedQuestions = stageQuestions
+            )
+            val stageNbti = stageReport.nbtiResult ?: return@mapNotNull null
+            CoreDnaNbtiStageResult(
+                stage = session.stage,
+                label = when (session.stage) {
+                    1 -> "기본 성향"
+                    2 -> "관계 패턴"
+                    else -> "심층 분석"
+                },
+                type = stageNbti.type,
+                answeredCount = stageNbti.answeredCount
+            )
+        }
+        return base.copy(nbtiResult = weightedNbti, nbtiStageResults = stageResults)
     }
 }
