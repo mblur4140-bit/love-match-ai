@@ -134,10 +134,10 @@ internal val loveStoryScenarios=listOf(
 internal fun loveTrainingStoryQuestPool(scenarioTitle:String,baseIds:List<String>,branchMemory:String=""):List<RelationshipQuest> {
     val scenario=loveStoryScenarios.firstOrNull { it.title==scenarioTitle } ?: loveStoryScenarios.first()
     return loveTrainingQuestSequence(baseIds).mapIndexed { index,quest ->
-        val branchNote=if(index>0 && branchMemory.isNotBlank()) "앞선 선택의 여운: "+branchMemory+"\\n\\n" else ""
+        val branchNote=if(index>0 && branchMemory.isNotBlank()) "앞선 선택의 여운: "+branchMemory+"\n\n" else ""
         quest.copy(
             title=if(index==0) scenario.title+" · "+quest.title else quest.title,
-            scene=scenario.description+"\\n\\n"+branchNote+quest.scene
+            scene=scenario.description+"\n\n"+branchNote+quest.scene
         )
     }
 }
