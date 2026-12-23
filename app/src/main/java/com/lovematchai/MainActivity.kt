@@ -2566,7 +2566,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
             },
             shareBusy = shareBusy, shareStatus = shareStatus,
-            professionalContent = { ProfessionalReportOverviewCard(ProfessionalReportPublisher.publishCore(report), connection, showGeneralOverview = false) }
+            professionalContent = { ProfessionalReportOverviewCard(ProfessionalReportPublisher.publishCore(report), connection, showGeneralOverview = true) }
         )
         return
     }

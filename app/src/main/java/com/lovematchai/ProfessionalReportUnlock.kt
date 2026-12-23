@@ -123,6 +123,8 @@ fun ProfessionalReportOverviewCard(
     var rewardPending by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
     var autoUnlockStarted by remember(reportKey, connection.accessToken) { mutableStateOf(false) }
     var message by remember(reportKey, connection.accessToken) { mutableStateOf("리포트 이용 권한을 확인하고 있습니다.") }
+    // 광고가 비활성화된 관리 설정에서는 회원 인증 결과와 무관하게 전문 리포트를 표시한다.
+    val professionalReportAvailable = unlocked || !AppFeatureFlags.reportAdsEnabled
 
     LaunchedEffect(reportKey, connection.accessToken, AppFeatureFlags.reportAdsEnabled) {
         loading = true
@@ -139,7 +141,8 @@ fun ProfessionalReportOverviewCard(
                 else -> "전문 리포트를 열기 위해 선택한 광고를 준비하고 있습니다."
             }
         } catch (error: Exception) {
-            message = error.message ?: "리포트 이용 권한을 확인하지 못했습니다."
+            message = if (!AppFeatureFlags.reportAdsEnabled) "관리자 설정에 따라 전문 리포트를 광고 없이 제공합니다."
+                else error.message ?: "리포트 이용 권한을 확인하지 못했습니다."
         } finally { loading = false }
     }
 
@@ -294,11 +297,10 @@ fun ProfessionalReportOverviewCard(
                 }
             }
             Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
-            if (unlocked || AppFeatureFlags.reportAdsEnabled) {
-                Text(appText(if (unlocked) "심층 리포트 · 해제 완료" else if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"),
+            Text(appText(if (professionalReportAvailable) "심층 리포트 · 해제 완료" else if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"),
                     color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             }
-            if (unlocked) {
+            if (professionalReportAvailable) {
                 if (report.isPairReport) {
                     Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
                     Text(appText("나의 강점으로 활용할 수 있는 성향"), color = Rose, fontWeight = FontWeight.ExtraBold)
