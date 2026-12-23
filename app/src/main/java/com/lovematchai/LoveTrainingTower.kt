@@ -853,7 +853,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 chosen.contains("공감") || chosen.contains("마음") || chosen.contains("감정") -> "상대의 감정을 먼저 살피는 선택을 했어요. 다음 장면에서는 서로 마음을 조금 더 솔직하게 나눠요."
                 chosen.contains("시간") || chosen.contains("기다") || chosen.contains("존중") -> "상대에게 생각할 여유와 선택권을 주었어요. 다음 장면에서는 편안한 속도로 관계를 이어가요."
                 chosen.contains("솔직") || chosen.contains("직접") || chosen.contains("분명") -> "내 마음을 분명하게 표현했어요. 다음 장면에서는 서로의 생각을 확인해요."
-                thoughtful -> "서로의 입장을 함께 고려했어요. 다음 장면에서는 신뢰가 쌓이는 계기를 만들어 봐요."
+                current.thoughtfulOption>=0 && current.thoughtfulOption==originalAnswerIndex -> "서로의 입장을 함께 고려했어요. 다음 장면에서는 신뢰가 쌓이는 계기를 만들어 봐요."
                 else -> "조금 다른 방식으로 마음을 전했어요. 다음 장면에서 상대의 반응을 살펴보고 다시 조율해요."
             }
         }
