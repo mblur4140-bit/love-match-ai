@@ -312,10 +312,10 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
 internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
     Theme2SectionGrid("다양한 관계에서 마음을 전하는 대화를 연습해 보세요.",
         listOf(
-            Theme2FeatureTile("우정 대화", "친구와 마음을 나누고 이해하는 연습", R.drawable.theme2_scene_friends) { onOpen(Theme2Routes.TALK) },
-            Theme2FeatureTile("연인 대화", "사랑과 감정을 다정하게 표현하는 연습", R.drawable.theme2_scene_talk) { onOpen(Theme2Routes.QUESTION) },
-            Theme2FeatureTile("직장 대화", "동료와 배려하며 협력하는 연습", R.drawable.theme2_scene_story) { onOpen(Theme2Routes.STORY) },
-            Theme2FeatureTile("가족 대화", "가족의 마음을 이해하고 소통하는 연습", R.drawable.theme2_scene_growth) { onOpen(Theme2Routes.GROWTH) }
+            Theme2FeatureTile("우정 대화", "친구와 마음을 나누고 이해하는 연습", R.drawable.theme2_friend) { onOpen(Theme2Routes.TALK) },
+            Theme2FeatureTile("연인 대화", "사랑과 감정을 다정하게 표현하는 연습", R.drawable.theme2_love) { onOpen(Theme2Routes.QUESTION) },
+            Theme2FeatureTile("직장 대화", "동료와 배려하며 협력하는 연습", R.drawable.theme2_work) { onOpen(Theme2Routes.STORY) },
+            Theme2FeatureTile("가족 대화", "가족의 마음을 이해하고 소통하는 연습", R.drawable.theme2_family) { onOpen(Theme2Routes.GROWTH) }
         ))
 }
 
