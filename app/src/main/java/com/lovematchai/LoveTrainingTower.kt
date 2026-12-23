@@ -718,11 +718,25 @@ internal fun LoveTrainingTowerExperienceScreen(
     var storyStarted by rememberSaveable { mutableStateOf(false) }
     var storyBranchMemory by rememberSaveable { mutableStateOf("") }
     var selectedMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
-    var questionIndex by rememberSaveable(selectedMode) { mutableIntStateOf(0) }
-    var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
-    var showFeedback by rememberSaveable { mutableStateOf(false) }
-    var loveTalkMessages by rememberSaveable(selectedType) { mutableStateOf(emptyList<String>()) }
+    var questionIndex by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableIntStateOf(0) }
+    var selectedAnswer by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableIntStateOf(-1) }
+    var showFeedback by rememberSaveable(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario) { mutableStateOf(false) }
+    var loveTalkMessages by rememberSaveable(selectedType,selectedChatScenario) { mutableStateOf(emptyList<String>()) }
     val loveTalkScrollState=rememberScrollState()
+    // Re-entering a training route always starts a fresh one-question session.
+    // Saveable state may otherwise restore a previous route's terminal question index.
+    LaunchedEffect(initialMode) {
+        selectedMode=initialMode
+        questionIndex=0
+        selectedAnswer=-1
+        showFeedback=false
+        chatStarted=false
+        storyStarted=false
+        storyBranchMemory=""
+        loveTalkMessages=emptyList()
+        rewardMessage=null
+        completedCount=0
+    }
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     val totalCharacterXp=progress.totalXp.coerceAtLeast(0)
@@ -790,6 +804,14 @@ internal fun LoveTrainingTowerExperienceScreen(
         if(selectedMode=="talk") emptyList() else loveTrainingMissingQuestIds(mode.questIds)
     }
     val quest=questPool.getOrNull(questionIndex)
+    // Guard against a restored index that no longer belongs to this mode/scenario.
+    LaunchedEffect(selectedMode,selectedType,selectedChatScenario,selectedStoryScenario,chatStarted,storyStarted,questPool.size) {
+        if(questionIndex<0 || questionIndex>questPool.size) {
+            questionIndex=0
+            selectedAnswer=-1
+            showFeedback=false
+        }
+    }
     val selectedQuestAnswerIndex=if(selectedMode=="chat" && quest!=null) loveTrainingChatOptionIndices(quest).getOrNull(selectedAnswer) ?: -1 else selectedAnswer
     LaunchedEffect(selectedMode,selectedType,quest?.id,chatStarted,selectedChatScenario) {
         if(selectedMode=="chat" && chatStarted && quest!=null && !loveTalkMessages.contains("#"+quest.id)) {
