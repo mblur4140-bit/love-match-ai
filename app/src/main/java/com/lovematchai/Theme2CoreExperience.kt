@@ -370,7 +370,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Text("전문 리포트 · 심층 분석", color = Theme2Design.palette.ink,
                                         fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                                    Theme2NbtiSection(report.nbtiResult, professional = true)
+                                    Theme2NbtiSection(report.nbtiResult, professional = true, stageResults = report.nbtiStageResults)
                                     professionalContent()
                                 }
                             }
@@ -397,7 +397,11 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
 }
 
 @Composable
-private fun Theme2NbtiSection(result: MbtiResult?, professional: Boolean) {
+private fun Theme2NbtiSection(
+    result: MbtiResult?,
+    professional: Boolean,
+    stageResults: List<CoreDnaNbtiStageResult> = emptyList()
+) {
     if (result == null) return
     val topThree = RomanticMbtiEngine.topThreeTypes(result)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -421,6 +425,18 @@ private fun Theme2NbtiSection(result: MbtiResult?, professional: Boolean) {
                 color = Theme2Design.palette.primary,
                 trackColor = Theme2Design.palette.primarySoft
             )
+        }
+        if (professional && stageResults.isNotEmpty()) {
+            Text("단계별 NBTI 변화", color = Theme2Design.palette.ink,
+                fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            stageResults.forEach { stage ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${stage.stage}단계 · ${stage.label}", color = Theme2Design.palette.muted,
+                        fontSize = 11.sp, modifier = Modifier.weight(1f))
+                    Text("${stage.type} · ${stage.answeredCount}개 응답",
+                        color = Theme2Design.palette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
         Text("가장 가까운 유형 TOP 3", color = Theme2Design.palette.ink,
             fontSize = 13.sp, fontWeight = FontWeight.Bold)
