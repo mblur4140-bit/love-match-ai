@@ -563,3 +563,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `e8d09211e0d4f63c77860f33ab6fff31d6dd89ee`
 - 결과 커밋 SHA: `e43a9fc286fb241398ea40e33d89db81742ce561`
 - 검증: Git tree는 기준 트리 `b7b360346d2fa38e1b8be7799685cdaddc0087f4`를 base로 사용했고, `theme2-current` ref가 결과 커밋으로 fast-forward 갱신된 것을 확인했다. 소스 재조회·Kotlin 컴파일·단위 테스트·Android 빌드는 아직 수행하지 않았다.
+
+ 
+### 2026-12-23 21:28:31 KST — CORE DNA 전문 리포트에 맥락별 비교 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과 및 전문 리포트)
+- 대형 기능 모듈: CORE DNA 전문 리포트 생성
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createCore`의 생활 맥락 비교 섹션
+- 사용자 요청/이유: 일상·일/학습·친구/공동 활동의 응답 차이가 하나의 평균으로 희석되지 않도록, 전문 리포트에서도 맥락별 근거와 차이를 직접 설명한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`
+- 변경 내용: CORE DNA 응답에 두 개 이상의 실제 맥락이 존재하면 전문 리포트에 '생활 맥락에 따라 달라지는 반응' 섹션을 추가한다. 각 영역에서 두 맥락 이상에 직접 응답한 경우만 비교하고, 20%p 이상 차이가 관찰된 최대 4개 영역을 사례로 제시한다. 비교할 근거가 부족하거나 차이가 뚜렷하지 않으면 그 사실을 그대로 알리며, 미응답 맥락을 추정 점수로 채우지 않는다.
+- 기준 커밋 SHA: `da97c824e2a87250577c45a519e076079e1d0b54`
+- 결과 커밋 SHA: `3599b6207c276e9571b62dac0b9567b2835829f3`
+- 검증: 최신 `theme2-current` HEAD를 기준으로 전체 Git 트리를 보존한 새 트리를 생성하고 브랜치를 fast-forward 갱신했다. Kotlin 컴파일·단위 테스트·Android 빌드는 아직 수행하지 않았다.
