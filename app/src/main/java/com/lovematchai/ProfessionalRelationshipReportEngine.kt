@@ -388,13 +388,22 @@ object ProfessionalAssessmentReportEngine {
         val lowCoverage = nuance.axes.count { it.pattern == "응답 더 필요" }
         val consistentAreas = nuance.axes.count { it.pattern == "비교적 일관된 경향" || it.pattern == "뚜렷한 기울기" }
         val flexibleAreas = nuance.axes.count { it.pattern == "상황에 따라 달라짐" || it.pattern == "균형에 가까움" || it.pattern == "완만한 기울기" }
+        val narrativeAxes = report.axisInsights.mapIndexed { index, insight ->
+            val pattern = nuance.axes.getOrNull(index)?.pattern ?: "응답 근거 확인 필요"
+            "${insight.axisLabel}에서는 ${insight.tendency}라는 응답 경향이 나타났습니다. 이 방식은 ${insight.helpfulSide}라는 자원이 될 수 있지만, ${insight.watchPoint}와 같은 장면에서는 조정이 필요할 수 있습니다. 현재 응답 패턴은 '${pattern}'로 분류됩니다."
+        }
         val summarySection = ProfessionalReportSection(
             title = "전체 프로필 · 관계 행동의 일관성과 상황별 변화",
-            finding = "${report.overview} 반복 응답에서 비교적 일관된 반응이 관찰된 영역은 ${consistentAreas}개, 상황에 따라 달라지거나 균형을 보인 영역은 ${flexibleAreas}개, 추가 응답이 필요한 영역은 ${lowCoverage}개입니다.",
+            finding = buildString {
+                append(report.overview)
+                append(" 네 가지 행동 영역을 함께 보면, 비교적 일관된 반응이 관찰된 영역은 ${consistentAreas}개이고 상황에 따라 달라지거나 균형을 보인 영역은 ${flexibleAreas}개입니다. 추가 응답이 필요한 영역은 ${lowCoverage}개입니다. ")
+                append("이 결과는 하나의 성격 유형으로 당신을 규정하기보다, 관계의 맥락에 따라 어떤 방식이 편안하고 어떤 상황에서 조정이 필요한지를 이해하기 위한 지도에 가깝습니다. ")
+                append(narrativeAxes.joinToString(" "))
+            },
             evidence = nuance.axes.mapIndexed { index, axis ->
                 "${report.axisInsights.getOrNull(index)?.axisLabel ?: "관계 행동"}: 직접 응답 ${axis.answeredCount}개 · ${axis.pattern}"
             }.joinToString(" · "),
-            practicalGuidance = "일주일 동안 관계에서 실제로 있었던 장면을 기록하고, 편안했던 행동과 부담스러웠던 행동을 각각 찾아보세요. 달랐던 이유를 상대·역할·목표·컨디션으로 나누어 점검하면 해석을 구체화할 수 있습니다."
+            practicalGuidance = "일주일 동안 관계에서 실제로 있었던 장면을 기록해 보세요. 그때 상대가 누구였는지, 내가 맡은 역할은 무엇이었는지, 무엇을 지키거나 얻고 싶었는지, 몸과 마음의 여유는 어땠는지를 함께 적으면 좋습니다. 편안했던 행동과 부담스러웠던 행동을 비교하면서 같은 성향이 어떤 환경에서는 강점이 되고 다른 환경에서는 부담이 되는지 살펴보세요. 마지막으로 다음 비슷한 상황에서 시도할 작은 행동 하나를 정하고, 실제로 어떤 변화가 있었는지 확인해 보세요."
         )
         val confidence = when {
             lowCoverage == 0 -> "네 가지 행동 영역에 기본 응답 근거가 확보됨 · 관계 상황별 반응을 중심으로 해석"
