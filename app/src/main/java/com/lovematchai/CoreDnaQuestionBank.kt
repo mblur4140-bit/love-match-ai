@@ -813,7 +813,7 @@ object CoreDnaQuestionBank {
             QuestionAnswerOption(1, "상대의 부탁을 거절하기 어렵고 내 일정이나 에너지를 뒤로 미루는 편이다.", setOf("경계약함", "자기필요_후순위")),
             QuestionAnswerOption(2, "부담이 있어도 관계가 불편해질까 봐 가능한 범위 이상으로 돕기도 한다.", setOf("관계우선_수용", "과잉지원")),
             QuestionAnswerOption(3, "상대의 필요와 내 여건을 함께 고려해 도울 범위를 정한다.", setOf("상호고려", "경계균형")),
-            QuestionAnswerOption(4, "도울 수 있는 시간과 한계를 미리 설명하고 그 안에서 지원한다.", setof("한계설명", "조건부_지원")),
+            QuestionAnswerOption(4, "도울 수 있는 시간과 한계를 미리 설명하고 그 안에서 지원한다.", setOf("한계설명", "조건부_지원")),
             QuestionAnswerOption(5, "도움이 필요해도 내 책임과 여건을 넘는 요구는 분명히 거절한다.", setOf("경계유지", "자기보호"))
         ),
         listOf(
@@ -864,7 +864,7 @@ object CoreDnaQuestionBank {
         listOf(
             QuestionAnswerOption(1, "큰 문제를 한꺼번에 다루려다 무엇부터 해야 할지 막막해지는 편이다.", setOf("문제압도", "분해전략_낮음")),
             QuestionAnswerOption(2, "가장 급한 부분부터 처리하고 나머지는 이후에 생각한다.", setOf("긴급부분_우선", "순차대응")),
-            QuestionAnswerOption(3, "문제를 몇 가지로 나누어 순서를 정한 뒤 처리한다.", set.of("문제분해", "순서설정")),
+            QuestionAnswerOption(3, "문제를 몇 가지로 나누어 순서를 정한 뒤 처리한다.", setOf("문제분해", "순서설정")),
             QuestionAnswerOption(4, "원인과 결과를 구분하고 해결 가능한 작은 행동부터 시작한다.", setOf("원인분석", "실행단위")),
             QuestionAnswerOption(5, "복잡한 문제를 체계적으로 분해해 우선순위와 대안을 동시에 설계한다.", setOf("체계적_분해", "전략적_대안"))
         ),
@@ -872,7 +872,7 @@ object CoreDnaQuestionBank {
             QuestionAnswerOption(1, "감정이 커지면 행동을 멈추기보다 떠오르는 반응을 그대로 드러내는 편이다.", setOf("즉각반응", "조절어려움")),
             QuestionAnswerOption(2, "감정을 표현한 뒤 시간이 지나면서 스스로 진정되는 편이다.", setOf("사후진정", "시간기반_조절")),
             QuestionAnswerOption(3, "감정을 알아차리고 잠시 멈춰 반응을 선택하려 한다.", setOf("자기인식", "반응유예")),
-            QuestionAnswerOption(4, "호흡이나 생각 정리 등 나만의 방법으로 감정 강도를 낮춘다.", set.of("자기진정", "조절전략")),
+            QuestionAnswerOption(4, "호흡이나 생각 정리 등 나만의 방법으로 감정 강도를 낮춘다.", setOf("자기진정", "조절전략")),
             QuestionAnswerOption(5, "감정을 인정하면서도 상황에 맞는 행동을 의식적으로 선택한다.", setOf("의도적_조절", "행동선택"))
         ),
         listOf(
@@ -886,7 +886,7 @@ object CoreDnaQuestionBank {
             QuestionAnswerOption(1, "외부 자원을 활용하기보다 스스로 해결할 수 있는 범위에서 처리한다.", setOf("자기자원_우선", "외부활용_낮음")),
             QuestionAnswerOption(2, "문제가 커질 때만 가까운 사람이나 익숙한 도구를 활용한다.", setOf("필요시_자원활용", "제한적_연결")),
             QuestionAnswerOption(3, "상황에 맞춰 사람과 도구 중 적절한 자원을 선택한다.", setOf("상황기반_활용", "자원선택")),
-            QuestionAnswerOption(4, "도움이 될 만한 사람이나 제도를 적극적으로 찾아 활용한다.", set.of("적극적_자원탐색", "지원연결")),
+            QuestionAnswerOption(4, "도움이 될 만한 사람이나 제도를 적극적으로 찾아 활용한다.", setOf("적극적_자원탐색", "지원연결")),
             QuestionAnswerOption(5, "혼자 해결하기 어려운 문제는 전문적인 지원까지 폭넓게 찾아 연결한다.", setOf("전문자원_활용", "적극적_지원요청"))
         )
     )
