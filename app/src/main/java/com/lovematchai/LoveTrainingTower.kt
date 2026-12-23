@@ -99,6 +99,8 @@ internal fun loveTrainingUnlockedEpisodeCount(affinity:Int):Int = when {
 internal fun loveTrainingQuestSequence(ids:List<String>):List<RelationshipQuest> =
     ids.mapNotNull { id -> RelationshipQuestBook.allQuests.firstOrNull { it.id==id && it.realm=="romantic" } }
 
+internal fun loveTrainingChatOptions(quest:RelationshipQuest):List<String> =
+    quest.options.filterNot { it.contains("잘 모르겠어요") }.take(3)
 private val loveTrainingNbtiFocus = mapOf(
 "ENFP" to "새로운 가능성과 감정의 활기를 나누되 상대의 선택지를 열어 둡니다.",
 "ENFJ" to "상대의 감정과 관계의 조화를 살피고 필요한 지원을 확인합니다.",
@@ -631,6 +633,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
     var showFeedback by rememberSaveable { mutableStateOf(false) }
+    var loveTalkMessages by rememberSaveable(selectedType) { mutableStateOf(emptyList<String>()) }
+    val loveTalkScrollState=remember(selectedType) { rememberScrollState() }
     var completedCount by rememberSaveable { mutableIntStateOf(0) }
     var progress by remember(accessToken) { mutableStateOf(CharacterQuestProgressStore.load(context,accessToken)) }
     val assessmentStageCount=remember(accessToken,coreReport?.answeredCount,coreReport?.totalCount) {
@@ -692,6 +696,14 @@ internal fun LoveTrainingTowerExperienceScreen(
         if(selectedMode=="talk") emptyList() else loveTrainingMissingQuestIds(mode.questIds)
     }
     val quest=questPool.getOrNull(questionIndex)
+    LaunchedEffect(selectedMode,selectedType,quest?.id) {
+        if(selectedMode=="chat" && quest!=null && !loveTalkMessages.contains("#"+quest.id)) {
+            loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+quest.scene)
+        }
+    }
+    LaunchedEffect(selectedMode,loveTalkMessages.size) {
+        if(selectedMode=="chat") loveTalkScrollState.animateScrollTo(loveTalkScrollState.maxValue)
+    }
     val reaction=when {
         !showFeedback -> "😊"
         selectedAnswer==quest?.thoughtfulOption -> "🥰"
@@ -737,6 +749,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         if(selectedMode==id) return
         selectedMode=id
         questionIndex=0
+        if(id=="chat") loveTalkMessages=emptyList()
         selectedAnswer=-1
         showFeedback=false
         completedCount=0
@@ -754,6 +767,13 @@ internal fun LoveTrainingTowerExperienceScreen(
         if(selectedAnswer !in current.options.indices) return
         val unsure=selectedAnswer==current.unsureOption || current.options[selectedAnswer].contains("잘 모르겠어요")
         val thoughtful=current.thoughtfulOption>=0 && selectedAnswer==current.thoughtfulOption
+        if(selectedMode=="chat") {
+            val chosenMessage=loveTrainingChatOptions(current).getOrNull(selectedAnswer) ?: return
+            loveTalkMessages=loveTalkMessages + listOf(
+                "M|"+chosenMessage,
+                "P|"+loveTrainingChatPracticeReply(character.name,chosenMessage,current.title,selectedType).substringAfter(": ")
+            )
+        }
         val questId="tower_"+selectedMode+"_"+current.id
         val wasCompleted=questId in progress.completedQuestIds
         val previousXp=progress.totalXp
@@ -1475,20 +1495,59 @@ internal fun LoveTrainingTowerExperienceScreen(
                             LinearProgressIndicator(progress={answeredQuestions.toFloat()/questPool.size.coerceAtLeast(1)},modifier=Modifier.weight(1f).height(8.dp),color=Color(0xFFFFD99B),trackColor=Color(0xFF5A5064))
                             Text("$answeredQuestions / ${questPool.size}",color=Color(0xFFEAD8F0),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                         }
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                            Text(partnerExpression,fontSize=23.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
-                            Column {
-                                Text(character.name+" · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                Text(character.title,color=Color(0xFFEAD8F0),fontSize=10.sp)
-                            }
-                        }
-                        Text(quest.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                         if(selectedMode=="chat") {
-                            Surface(color=Color(0xFFEEF0F8),shape=RoundedCornerShape(topStart=4.dp,topEnd=15.dp,bottomEnd=15.dp,bottomStart=15.dp)) {
-                                Text(quest.scene,Modifier.fillMaxWidth().padding(12.dp),color=Color(0xFF30364B),fontSize=12.sp,lineHeight=19.sp)
+                            Surface(color=Color(0xFFFEE500),shape=RoundedCornerShape(13.dp)) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                    Text("‹",color=Color(0xFF332D22),fontSize=25.sp,fontWeight=FontWeight.Bold)
+                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                        Text(character.name+" ("+selectedType+")",color=Color(0xFF332D22),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                                        Text("LOVE TALK · 대화 중",color=Color(0xFF665D3C),fontSize=9.sp)
+                                    }
+                                    Text("☰",color=Color(0xFF332D22),fontSize=18.sp)
+                                }
                             }
-                            Text("상대의 메시지를 읽고 가장 적절한 답장을 아래에서 골라보세요.",color=Color(0xFFEADFF0),fontSize=11.sp,lineHeight=16.sp)
-                        } else if(selectedMode=="story") {
+                            Column(
+                                Modifier.fillMaxWidth().heightIn(min=250.dp,max=370.dp)
+                                    .background(Color(0xFFB2C5D8),RoundedCornerShape(13.dp))
+                                    .verticalScroll(loveTalkScrollState).padding(11.dp),
+                                verticalArrangement=Arrangement.spacedBy(9.dp)
+                            ) {
+                                Text("오늘",Modifier.align(Alignment.CenterHorizontally),color=Color(0xFF52677D),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                loveTalkMessages.filterNot { it.startsWith("#") }.forEach { message ->
+                                    val isMe=message.startsWith("M|")
+                                    val body=message.substringAfter("|")
+                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=if(isMe) Arrangement.End else Arrangement.Start,verticalAlignment=Alignment.Top) {
+                                        if(!isMe) {
+                                            Surface(color=Color(0xFFFFE4EC),shape=RoundedCornerShape(18.dp)) {
+                                                Box(Modifier.size(30.dp),contentAlignment=Alignment.Center) { Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=17.sp) }
+                                            }
+                                            Spacer(Modifier.width(5.dp))
+                                        }
+                                        Column(Modifier.widthIn(max=270.dp),verticalArrangement=Arrangement.spacedBy(2.dp),horizontalAlignment=if(isMe) Alignment.End else Alignment.Start) {
+                                            if(!isMe) Text(character.name+" ("+selectedType+")",color=Color(0xFF40556A),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                            Surface(color=if(isMe) Color(0xFFFEE500) else Color.White,shape=RoundedCornerShape(
+                                                topStart=if(isMe) 13.dp else 4.dp,topEnd=13.dp,bottomEnd=13.dp,bottomStart=13.dp
+                                            )) {
+                                                Text(body,Modifier.padding(horizontal=11.dp,vertical=9.dp),color=Color(0xFF30343A),fontSize=11.sp,lineHeight=17.sp)
+                                            }
+                                        }
+                                    }
+                                }
+                                if(showFeedback) Text("읽음  ·  방금",Modifier.align(Alignment.End),color=Color(0xFF52677D),fontSize=8.sp)
+                            }
+                            Text(quest.title,color=Color(0xFFFFE2AC),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text("답장 3개 중 하나를 선택하세요.",color=Color(0xFFEADFF0),fontSize=10.sp)
+                        } else {
+                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                Text(partnerExpression,fontSize=23.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
+                                Column {
+                                    Text(character.name+" · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(character.title,color=Color(0xFFEAD8F0),fontSize=10.sp)
+                                }
+                            }
+                            Text(quest.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                        }
+                        if(selectedMode=="story") {
                             Surface(color=Color(0xFFFFF0D8),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFE7C27D))) {
                                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                                     Text("🌹 STORY EPISODE · EPISODE ${questionIndex+1}",color=Color(0xFF81552E),fontSize=10.sp,fontWeight=FontWeight.Black)
@@ -1512,20 +1571,26 @@ internal fun LoveTrainingTowerExperienceScreen(
                             "story" -> "YOUR CHOICE  ·  이야기의 다음 장면"
                             else -> "DIALOGUE CHOICE  ·  마음을 전하는 방법"
                         },color=questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Black)
-                        quest.options.forEachIndexed { index,option ->
+                        val visibleOptions=if(selectedMode=="chat") loveTrainingChatOptions(quest) else quest.options
+                        Text(when(selectedMode) {
+                            "chat" -> "답장 선택"
+                            "story" -> "YOUR CHOICE  ·  이야기의 다음 장면"
+                            else -> "DIALOGUE CHOICE  ·  마음을 전하는 방법"
+                        },color=if(selectedMode=="chat") Color(0xFFFFE2AC) else questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Black)
+                        visibleOptions.forEachIndexed { index,option ->
                             val chosen=selectedAnswer==index
                             Surface(
                                 Modifier.fillMaxWidth().clickable(enabled=!showFeedback){selectedAnswer=index},
-                                color=if(chosen)questPanelColors.second.copy(alpha=0.30f) else Color(0x55404760),
-                                shape=RoundedCornerShape(14.dp),
-                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)questPanelColors.second else Color(0x557C8190))
+                                color=if(selectedMode=="chat") { if(chosen) Color(0xFFFFECA8) else Color(0xFFFEE500) } else if(chosen)questPanelColors.second.copy(alpha=0.30f) else Color(0x55404760),
+                                shape=RoundedCornerShape(if(selectedMode=="chat") 18.dp else 14.dp),
+                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(selectedMode=="chat") Color(0xFFB69B00) else if(chosen)questPanelColors.second else Color(0x557C8190))
                             ) {
-                                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                                    Surface(color=if(chosen)questPanelColors.second else Color(0x55302E4A),shape=RoundedCornerShape(9.dp)) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                                    if(selectedMode!="chat") Surface(color=if(chosen)questPanelColors.second else Color(0x55302E4A),shape=RoundedCornerShape(9.dp)) {
                                         Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen)Color(0xFF302B43) else Color(0xFFEADFF0),fontSize=10.sp,fontWeight=FontWeight.Black)
                                     }
-                                    Text(option,Modifier.weight(1f),color=Color.White,fontSize=11.sp,lineHeight=16.sp)
-                                    if(chosen) Text("선택",color=questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(option,Modifier.weight(1f),color=if(selectedMode=="chat") Color(0xFF332D22) else Color.White,fontSize=11.sp,lineHeight=16.sp)
+                                    if(chosen) Text("선택",color=if(selectedMode=="chat") Color(0xFF6D5B00) else questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                             }
                         }
