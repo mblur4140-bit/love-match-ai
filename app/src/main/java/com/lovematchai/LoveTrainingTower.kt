@@ -265,15 +265,35 @@ internal data class LoveCharacterLevelSnapshot(
     val xpToNextLevel:Int
 )
 
-/** Character level is shared by all four Love Training rooms: 300 earned XP per level. */
+/** One unlimited level is shared by the three scored training modes.
+ * The first level requires 300 XP; each later level requires 30 XP more. */
 internal fun loveCharacterLevelSnapshot(totalXp:Int):LoveCharacterLevelSnapshot {
-    val safeXp=totalXp.coerceAtLeast(0)
-    val withinLevel=safeXp%300
+    val safeXp=totalXp.coerceAtLeast(0).toLong()
+    fun threshold(level:Long):Long {
+        val completedLevels=(level-1L).coerceAtLeast(0L)
+        return completedLevels*300L + completedLevels*(completedLevels-1L)/2L*30L
+    }
+    var low=1L
+    var high=100_000L
+    var currentLevel=1L
+    while(low<=high) {
+        val middle=(low+high)/2L
+        if(threshold(middle)<=safeXp) {
+            currentLevel=middle
+            low=middle+1L
+        } else {
+            high=middle-1L
+        }
+    }
+    val levelStart=threshold(currentLevel)
+    val nextLevelStart=threshold(currentLevel+1L)
+    val intoLevel=(safeXp-levelStart).coerceAtLeast(0L)
+    val required=(nextLevelStart-levelStart).coerceAtLeast(1L)
     return LoveCharacterLevelSnapshot(
-        level=safeXp/300+1,
-        progress=withinLevel/300f,
-        xpIntoLevel=withinLevel,
-        xpToNextLevel=300-withinLevel
+        level=currentLevel.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+        progress=(intoLevel.toFloat()/required.toFloat()).coerceIn(0f,1f),
+        xpIntoLevel=intoLevel.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+        xpToNextLevel=(required-intoLevel).coerceAtLeast(0L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     )
 }
 
@@ -710,7 +730,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val assessmentStageCount=remember(accessToken,coreReport?.answeredCount,coreReport?.totalCount) {
         completedCharacterAssessmentStages(context,accessToken,coreReport).size.coerceIn(0,15)
     }
-    val totalCharacterXp=characterTotalXp(assessmentStageCount,progress.totalXp)
+    val totalCharacterXp=progress.totalXp.coerceAtLeast(0)
     var rewardMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var rewardXp by rememberSaveable { mutableIntStateOf(0) }
     var rewardAffinity by rememberSaveable { mutableIntStateOf(0) }
@@ -952,7 +972,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
                 LinearProgressIndicator(progress={characterLevel.progress},modifier=Modifier.fillMaxWidth().height(6.dp),
                     color=Color(0xFF875DC2),trackColor=Color(0xFFE7D7F4))
-                Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/300 XP",
+                Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/${characterLevel.xpIntoLevel+characterLevel.xpToNextLevel} XP",
                     color=Color(0xFF635A76),fontSize=10.sp,textAlign=TextAlign.End,modifier=Modifier.fillMaxWidth())
             }
             if(loveTrainingShowsCompanionPanels(selectedMode) && selectedMode!="chat" && showCompanionPanels && !(selectedMode=="story" && !storyStarted)) {
@@ -1493,17 +1513,27 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                             Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                Text("나의 관계 역량",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                Text("LEVEL ${growthSnapshot.level}",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
+                                Text("세 가지 훈련으로 함께 성장해요",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text("LEVEL ${characterLevel.level}",color=Color.White,fontSize=27.sp,fontWeight=FontWeight.Black)
+                                Text("NBTI 대화 · 연애 상황극 · LOVE TALK",color=Color(0xFFEAD8F0),fontSize=9.sp)
                             }
                             Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                Text("$totalGrowthPoints 점",color=Color(0xFFFFD995),fontSize=20.sp,fontWeight=FontWeight.Black)
-                                Text("누적 성장 점수",color=Color(0xFFEAD8F0),fontSize=10.sp)
+                                Text("$totalCharacterXp XP",color=Color(0xFFFFD995),fontSize=20.sp,fontWeight=FontWeight.Black)
+                                Text("연애 성장 경험치",color=Color(0xFFEAD8F0),fontSize=10.sp)
+                                Text("$totalCompleted회 훈련 완료",color=Color(0xFFEAD8F0),fontSize=9.sp)
                             }
                         }
-                        LinearProgressIndicator(progress={growthSnapshot.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
-                        Text("다음 레벨까지 ${growthSnapshot.pointsToNextLevel}점 · 훈련 완료 ${totalCompleted}회",color=Color(0xFFEADFF0),fontSize=10.sp)
-                        Text(loveTrainingGrowthStatus(totalGrowthPoints,totalCompleted),color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=14.sp,maxLines=2)
+                        LinearProgressIndicator(progress={characterLevel.progress},modifier=Modifier.fillMaxWidth().height(8.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
+                        Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/${characterLevel.xpIntoLevel+characterLevel.xpToNextLevel} XP",color=Color(0xFFEADFF0),fontSize=10.sp)
+                        Text("레벨이 오를수록 다음 단계에 필요한 경험치가 조금씩 늘어나요. 레벨 상한은 없어요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=14.sp)
+                    }
+                }
+                Surface(color=Color(0xCC3C4A4A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Text((if(totalGrowthPoints==0) "첫 성장 목표 · " else "다음 성장 목표 · ")+weakestGrowth.second,color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(loveTrainingGrowthTip(weakestGrowth.first),color=Color.White,fontSize=10.sp,lineHeight=14.sp)
+                        Text("현재 가장 높은 역량 · ${strongestGrowth.second}",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("6가지 역량 점수는 세 가지 훈련의 선택 결과로만 누적돼요.",color=Color(0xFFEADFF0),fontSize=9.sp)
                     }
                 }
                 Surface(color=Color(0xCC3C4A4A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
@@ -1538,7 +1568,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                                     Text(label,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                                    Text("LV.${skill.level}  ·  $value XP",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text("LV.${skill.level}  ·  $value 점",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                                 LinearProgressIndicator(progress={skill.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
                                 Text("다음 레벨까지 ${skill.pointsToNextLevel}점",color=Color(0xFFD9CDE2),fontSize=10.sp)
