@@ -748,8 +748,8 @@ internal fun LoveTrainingTowerExperienceScreen(
     }
     val partnerMood = when {
         !showFeedback -> "gentle"
-        selectedAnswer==quest?.thoughtfulOption -> "warm"
-        quest?.let { selectedAnswer==it.unsureOption || it.options.getOrNull(selectedAnswer).orEmpty().contains("잘 모르겠어요") }==true -> "gentle"
+        selectedQuestAnswerIndex==quest?.thoughtfulOption -> "warm"
+        quest?.let { selectedQuestAnswerIndex==it.unsureOption || it.options.getOrNull(selectedQuestAnswerIndex).orEmpty().contains("잘 모르겠어요") }==true -> "gentle"
         else -> "thinking"
     }
     val partnerExpression = loveTrainingPartnerExpression(playerAppearance.avatarGender, partnerMood)
