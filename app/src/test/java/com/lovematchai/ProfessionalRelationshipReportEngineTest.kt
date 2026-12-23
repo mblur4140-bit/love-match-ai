@@ -2,6 +2,7 @@ package com.lovematchai
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import java.security.MessageDigest
 import org.junit.Test
@@ -207,7 +208,7 @@ class ProfessionalRelationshipReportEngineTest {
                 responseStory!!.finding.contains(response.prompt) &&
                     responseStory.finding.contains(response.selectedChoice)
             })
-            assertFalse(responseStory!!.finding.contains("${"))
+            assertFalse(responseStory!!.finding.contains("\${"))
             assertTrue(professional.confidence.contains("응답"))
             assertTrue(professional.limitations.contains("자기보고"))
         }
