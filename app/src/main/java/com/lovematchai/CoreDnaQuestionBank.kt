@@ -230,7 +230,8 @@ object CoreDnaQuestionBank {
                 prompt = question.prompt,
                 context = question.context,
                 choiceA = question.leftChoice,
-                choiceB = question.rightChoice
+                choiceB = question.rightChoice,
+                answerOptions = question.answerOptions.map { it.text }
             )
         }
     )
