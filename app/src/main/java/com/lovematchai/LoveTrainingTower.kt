@@ -1495,7 +1495,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("$totalCharacterXp XP",color=Color(0xFFFFD995),fontSize=20.sp,fontWeight=FontWeight.Black)
                                 Text("연애 성장 경험치",color=Color(0xFFEAD8F0),fontSize=10.sp)
-                                Text("$totalCompleted회 훈련 완료",color=Color(0xFFEAD8F0),fontSize=9.sp)
+                                Text("${totalCompleted}회 훈련 완료",color=Color(0xFFEAD8F0),fontSize=9.sp)
                             }
                         }
                         LinearProgressIndicator(progress={characterLevel.progress},modifier=Modifier.fillMaxWidth().height(8.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
