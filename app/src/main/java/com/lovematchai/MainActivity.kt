@@ -2531,6 +2531,14 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 if (questions.isNotEmpty() && answeredCount == questions.size) {
                     completedDepth = maxOf(completedDepth, depth)
                     started = false; showReport = true; editingAnswers = false
+                    AssessmentSnapshotStore.add(
+                        context, connection.accessToken, "CORE_DNA", depth + 1,
+                        "CORE DNA · LEVEL ${depth + 1}",
+                        "완료 당시의 기본 성향 검사 응답과 단계별 기록",
+                        JSONObject().put("questionIds", JSONArray(selectedQuestionIds))
+                            .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                            .put("scenarioMode", scenarioMode)
+                    )
                     shareScope.launch { runCatching { CloudProfileApi.updateMyCoreAssessmentLevel(connection, depth + 1) } }
                 }
             },
@@ -2756,6 +2764,14 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             completedDepth = maxOf(completedDepth, depth)
                             started = false
                             showReport = true
+                            AssessmentSnapshotStore.add(
+                                context, connection.accessToken, "CORE_DNA", depth + 1,
+                                "CORE DNA · LEVEL ${depth + 1}",
+                                "완료 당시의 기본 성향 검사 응답과 단계별 기록",
+                                JSONObject().put("questionIds", JSONArray(selectedQuestionIds))
+                                    .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                                    .put("scenarioMode", scenarioMode)
+                            )
                             shareScope.launch {
                                 runCatching { CloudProfileApi.updateMyCoreAssessmentLevel(connection, depth + 1) }
                             }
@@ -3213,6 +3229,15 @@ private fun CompatibilityScreen(
                         RelationshipNbtiProgressStore.saveCompletedLevel(context, accessToken, relationshipContext, nbtiCompletedLevel)
                         nbtiScope.launch { runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) } }
                         showResult = true
+                        AssessmentSnapshotStore.add(
+                            context, accessToken, "RELATIONSHIP_${relationshipContext.name}", nbtiLevel + 1,
+                            "${relationshipContext.label} NBTI · LEVEL ${nbtiLevel + 1}",
+                            "완료 당시의 관계별 NBTI 응답과 단계 기록",
+                            JSONObject().put("relationship", relationshipContext.name)
+                                .put("level", nbtiLevel + 1)
+                                .put("questionIds", JSONArray(selectedNbtiQuestions.map { it.id }))
+                                .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                        )
                         theme2RelationInQuestion = false
                     } else if (selected > 0) {
                         theme2QuestionPage = if (index < selectedNbtiQuestions.lastIndex) index + 1
@@ -3623,6 +3648,15 @@ private fun CompatibilityScreen(
                     runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) }
                 }
                 showResult = true
+                AssessmentSnapshotStore.add(
+                    context, accessToken, "RELATIONSHIP_${relationshipContext.name}", nbtiLevel + 1,
+                    "${relationshipContext.label} NBTI · LEVEL ${nbtiLevel + 1}",
+                    "완료 당시의 관계별 NBTI 응답과 단계 기록",
+                    JSONObject().put("relationship", relationshipContext.name)
+                        .put("level", nbtiLevel + 1)
+                        .put("questionIds", JSONArray(selectedNbtiQuestions.map { it.id }))
+                        .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                )
             },
                 enabled = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size,
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
@@ -4102,15 +4136,35 @@ private fun ReportInventoryScreen(
             "aura" to titlePrefs[EquippedAuraKey].orEmpty()
         )
         val found = mutableListOf<Triple<String, String, () -> Unit>>()
+        val snapshots = AssessmentSnapshotStore.load(context, connection.accessToken)
+        snapshots.forEach { snapshot ->
+            val openAction: () -> Unit = when {
+                snapshot.type == "CORE_DNA" -> onOpenCore
+                snapshot.type.startsWith("RELATIONSHIP_") -> {
+                    val relationship = runCatching {
+                        RelationshipContext.valueOf(snapshot.type.removePrefix("RELATIONSHIP_"))
+                    }.getOrNull()
+                    if (relationship == null) onOpenCore else {
+                        { onOpenRelationship(relationship, (snapshot.stage - 1).coerceIn(0, 2)) }
+                    }
+                }
+                snapshot.type == "INNER_MIND" -> onOpenInnerMind
+                else -> onOpenCore
+            }
+            found += Triple(snapshot.title, snapshot.description, openAction)
+        }
+        val archivedKeys = snapshots.map { "${it.type}_${it.stage}" }.toSet()
         val core = CoreDnaProgressStore.load(context, connection.accessToken)
         if (core != null && core.completedDepth >= 0) {
             val lastCompletedCoreStage = core.completedDepth.coerceIn(-1, 2)
             for (stage in 0..lastCompletedCoreStage) {
-                found += Triple(
-                    "CORE DNA · LEVEL ${stage + 1}",
-                    "나의 기본 성향과 생각·감정·행동을 살펴본 핵심 리포트",
-                    onOpenCore
-                )
+                if ("CORE_DNA_${stage + 1}" !in archivedKeys) {
+                    found += Triple(
+                        "CORE DNA · LEVEL ${stage + 1}",
+                        "나의 기본 성향과 생각·감정·행동을 살펴본 핵심 리포트",
+                        onOpenCore
+                    )
+                }
             }
         }
         RelationshipContext.values().forEach { relationship ->
@@ -4118,7 +4172,8 @@ private fun ReportInventoryScreen(
                 val saved = RelationshipNbtiProgressStore.load(context, connection.accessToken, relationship, level)
                     ?: continue
                 val expected = RelationshipNbtiQuestionBank.questionsForLevel(level)
-                if (saved.showResult && saved.questionIds.size == expected && saved.questionIds.all { saved.answers[it] != null }) {
+                if (saved.showResult && saved.questionIds.size == expected && saved.questionIds.all { saved.answers[it] != null } &&
+                    "RELATIONSHIP_${relationship.name}_${level + 1}" !in archivedKeys) {
                     found += Triple("${relationship.label} NBTI · LEVEL ${level + 1}",
                         "${relationship.label} 관계에서 발견한 나의 성향 리포트",
                         { onOpenRelationship(relationship, level) })
@@ -4135,14 +4190,16 @@ private fun ReportInventoryScreen(
                 else -> 0
             }
             for (stage in 1..innerLevel) {
-                found += Triple(
-                    "INNER MIND · LEVEL $stage",
-                    "내면의 감정·욕구·갈등·보호 패턴을 탐색한 심층분석 기록",
-                    onOpenInnerMind
-                )
+                if ("INNER_MIND_$stage" !in archivedKeys) {
+                    found += Triple(
+                        "INNER MIND · LEVEL $stage",
+                        "내면의 감정·욕구·갈등·보호 패턴을 탐색한 심층분석 기록",
+                        onOpenInnerMind
+                    )
+                }
             }
         }
-        reports = found.take(30)
+        reports = found.take(AssessmentSnapshotStore.MAX_RECORDS)
     }
 
     val selected = reports.getOrNull(selectedIndex)
@@ -4172,7 +4229,7 @@ private fun ReportInventoryScreen(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text("COLLECTION", color = Color(0xFFCFB98F), fontSize=9.sp, fontWeight = FontWeight.Bold)
-                    Text("${reports.size.coerceAtMost(30)}/30", color = Color(0xFFFFE3B5), fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Text("${reports.size.coerceAtMost(AssessmentSnapshotStore.MAX_RECORDS)}/${AssessmentSnapshotStore.MAX_RECORDS}", color = Color(0xFFFFE3B5), fontSize = 17.sp, fontWeight = FontWeight.Black)
                 }
             }
         }
@@ -4195,7 +4252,7 @@ private fun ReportInventoryScreen(
                     Text("검사를 완료하면 빛나는 두루마리가 이 가방에 들어옵니다.", color = LoveUi.MutedStrong,
                         fontSize = 12.sp, lineHeight = 19.sp)
                     Spacer(Modifier.height(18.dp))
-                    Text("빈 보관 칸  ·  30", color = Color(0xFF9C8265), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("빈 보관 칸  ·  100", color = Color(0xFF9C8265), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         } else {
