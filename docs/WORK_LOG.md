@@ -487,3 +487,16 @@ Every new Markdown document MUST begin with this header. For formats without saf
 2. 공통 Theme2QuestionPracticeScreen의 LEVEL 1 시작 버튼 호출에만 textColor = titleGold를 지정해 노란색 계열로 변경했다. 공통 버튼 배경 이미지, 버튼 형태, 다른 화면의 버튼 및 본문 색상은 변경하지 않았다.
 3. 수정 파일: app/src/main/java/com/lovematchai/Theme2Screens.kt.
 4. 소스 변경은 공식 브랜치 theme2-current에 저장했다. CI 빌드, APK 생성 및 실제 기기 화면 확인은 별도 검증 대상이다.
+
+
+### 2026-12-23 21:11:17 KST — 앱 페이지·모듈 3단계 추적 규칙 도입
+
+1. **요청:** 앱 페이지를 최상위로 두고 대형 기능 모듈, 작은 세부 모듈까지 식별하며, 모든 소스 변경을 작업 로그에 누적하는 공통 방식을 적용한다.
+2. **기준:** 저장소 `theme2-current`, 시작 커밋 `1e7583eceee478d18f437f8360dea3c8da731464`. 작업 범위는 규칙·문서이며 Android 앱 동작 소스는 변경하지 않았다.
+3. **앱 페이지:** N/A (공통 저장소 작업 규칙).
+4. **대형 기능 모듈:** 저장소 작업 규칙·문서 관리 체계.
+5. **작은 세부 모듈:** 공통 AI 작업 규칙, 프로젝트 규칙, 페이지-모듈 매핑 문서, WORK_LOG 항목.
+6. **변경 파일:** `AI_WORK_RULES.md`, `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/WORK_LOG.md`, `docs/APP_PAGE_MODULE_MAP.md`.
+7. **변경 요약:** 앱 페이지 → 대형 기능 모듈 → 작은 세부 모듈의 정의와 기록 의무를 추가한다. 실제 독립 내비게이션 페이지와 내부 탭/다이얼로그를 구분하고, 확인되지 않은 페이지 수를 추정하지 않도록 한다. 모든 로그 항목에 세 계층과 전체 파일 경로를 포함한다.
+8. **검증:** 규칙 원문 및 기준 브랜치를 재확인했다. 커밋 후 변경 파일을 다시 읽어 확인한다. Android 빌드·테스트·기기 검증은 해당 없음.
+9. **기준/결과:** 기준 SHA `1e7583eceee478d18f437f8360dea3c8da731464`. 결과 커밋 SHA는 이 항목을 포함한 커밋 diff 및 후속 확인 결과로 연결한다.

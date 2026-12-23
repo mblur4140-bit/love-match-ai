@@ -25,6 +25,9 @@ Every new Markdown document MUST begin with this header. For formats without saf
 
 All repository changes, including a one-character edit to source, tests, assets, configuration, workflows, or documentation, are governed by `MANDATORY_AI_CHANGE_LOG_POLICY` in `AI_WORK_RULES.md`. Every successful write must be appended to `docs/WORK_LOG.md` before the change is reported to the user. Each entry records KST time to seconds, actor, exact paths, user request/reason, change summary, base/result commit SHA (or exact diff), and verification status. The log is append-only. Every new or existing Markdown document carries the common policy header; machine-readable formats use the nearest supported instruction/metadata reference instead of unsafe comments. If logging fails, disclose it and do not report full completion.
 
+## 앱 페이지 → 대형 기능 모듈 → 작은 세부 모듈
+
+앱 화면과 관련된 모든 조사·수정은 실제 화면 페이지를 최상위로 식별하고, 그 아래 대형 기능 모듈과 실제 변경한 가장 작은 세부 모듈까지 추적한다. 페이지/모듈 관계는 `docs/APP_PAGE_MODULE_MAP.md`를 기준으로 확인·누적한다. 다이얼로그·탭·카드·내부 상태를 독립 페이지로 임의 계산하지 않는다. 공통 모듈 변경은 영향받는 페이지를 모두 기록한다. 앱 UI와 무관한 작업은 페이지를 `N/A`로 표시하고 도메인/모듈/세부 단위를 기록한다.
 ## 3. Change procedure
 
 1. Read this file, `AI_WORK_RULES.md`, `docs/PROJECT_RULES.md`, and `docs/WORK_LOG.md`.

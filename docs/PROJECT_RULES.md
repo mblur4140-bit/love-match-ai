@@ -16,6 +16,9 @@ Every new Markdown document MUST begin with this header. For formats without saf
 
 `AI_WORK_RULES.md`의 `MANDATORY_AI_CHANGE_LOG_POLICY`를 모든 작업에 적용한다. 소스 한 글자, 코드, 테스트, 리소스, 설정, workflow, 문서 등 모든 변경은 성공적으로 저장한 직후 사용자에게 보고하기 전에 `docs/WORK_LOG.md`에 KST 초 단위 시각, 작업자, 정확한 파일 경로, 요청/이유, 변경 요약, 기준/결과 커밋 SHA(또는 diff), 검증 상태를 기록한다. 로그는 append-only이며 과거 기록을 덮어쓰거나 삭제하지 않는다. 모든 기존·신규 Markdown 문서는 공통 정책 헤더를 포함한다. JSON/XML/YAML 등 기계 판독 형식은 문법을 깨는 주석을 넣지 않고 가장 가까운 지침 문서에서 정책을 참조한다. 로그 기록 실패 시 실패 사실을 알리고 완료로 보고하지 않는다.
 
+## 앱 페이지 → 대형 기능 모듈 → 작은 세부 모듈
+
+앱 화면과 관련된 모든 조사·수정은 실제 화면 페이지를 최상위로 식별하고, 그 아래 대형 기능 모듈과 실제 변경한 가장 작은 세부 모듈까지 추적한다. 페이지/모듈 관계는 `docs/APP_PAGE_MODULE_MAP.md`를 기준으로 확인·누적한다. 다이얼로그·탭·카드·내부 상태를 독립 페이지로 임의 계산하지 않는다. 공통 모듈 변경은 영향받는 페이지를 모두 기록한다. 앱 UI와 무관한 작업은 페이지를 `N/A`로 표시하고 도메인/모듈/세부 단위를 기록한다.
 ## 2. 기준 저장소와 브랜치
 
 - 저장소: `mblur4140-bit/love-match-ai`

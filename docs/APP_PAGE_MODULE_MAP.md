@@ -1,0 +1,62 @@
+<!--
+LOVE MATCH AI — MANDATORY AI CHANGE LOG POLICY
+Policy ID: MANDATORY_AI_CHANGE_LOG_POLICY
+Before any repository task, read AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, and docs/WORK_LOG.md; verify the live theme2-current HEAD and relevant repository state.
+Every successful modification, however small (source, tests, resources, configuration, workflows, or documents), MUST be recorded in docs/WORK_LOG.md with a KST timestamp to seconds, actor, exact path(s), user request/reason, change summary, base commit and resulting commit (or exact diff), and verification status.
+Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
+Append entries only; never overwrite or delete prior history. Record each later modification separately.
+Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+App hierarchy: For every app UI change, identify App page -> Large feature module -> Small submodule, plus exact changed file paths.
+For shared, backend, infrastructure, or documentation work, mark App page as N/A and identify the relevant domain/module and smallest changed unit.
+Maintain verified page/module relationships in docs/APP_PAGE_MODULE_MAP.md; never guess page counts or classify dialogs/tabs as pages without checking navigation.
+Every WORK_LOG entry must include App page, Large feature module, Small submodule, and exact paths (or N/A with reason).
+-->
+# 앱 페이지·기능 모듈 추적 지도
+
+## 목적
+
+앱의 모든 화면과 기능 변경을 다음 3단계로 추적한다.
+
+1. **앱 페이지** — 사용자가 앱에서 독립적인 진입 경로를 통해 보는 실제 화면.
+2. **대형 기능 모듈** — 해당 페이지가 제공하는 핵심 기능 묶음.
+3. **작은 세부 모듈** — 실제 수정·검사한 가장 작은 Composable, 함수, 클래스, 상태, 데이터 정의, 리소스 또는 API 단위.
+
+## 분류 기준
+
+- 독립적인 앱 내비게이션 진입 경로와 사용자 화면이 확인된 경우에만 별도 페이지로 분류한다.
+- 페이지 내부 탭, 다이얼로그, 팝업, 카드, 하위 패널, 질문 단계는 독립 진입·복귀 흐름이 확인되지 않는 한 페이지 수에 별도로 더하지 않는다.
+- 하나의 페이지가 여러 대형 모듈을 포함할 수 있다.
+- 하나의 대형 모듈이 여러 페이지에서 공유될 수 있다. 이 경우 영향받는 모든 페이지를 기록한다.
+- 공통 인프라·백엔드·데이터·디자인 시스템 변경은 앱 페이지를 N/A로 기록하고 도메인 및 세부 모듈을 지정한다.
+- 실제 소스 연결을 확인하지 못한 관계는 미확인으로 둔다. 이름이나 파일명만으로 페이지 수·연결 관계를 단정하지 않는다.
+
+## 페이지 인벤토리 상태
+
+**조사 진행 전**
+
+주요 내비게이션 및 화면 구현 파일은 다음과 같다.
+
+- `app/src/main/java/com/lovematchai/MainActivity.kt`
+- `app/src/main/java/com/lovematchai/Theme2Navigation.kt`
+- `app/src/main/java/com/lovematchai/theme2/Theme2Routes.kt`
+- `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+
+이 파일 목록만으로 전체 페이지 개수나 모든 페이지-모듈 관계를 확정하지 않는다. 실제 화면 라우팅, 조건부 진입, 테마별 분기, 화면 내부 상태를 조사한 뒤 아래 표를 채운다.
+
+## 검증된 페이지·모듈 연결표
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 조사 후 기입 | 조사 후 기입 | 실제 변경 단위까지 기입 | 전체 경로 | 라우트/호출 근거 | 미확인 |
+
+## 작업 로그 필수 기록 형식
+
+- 작업 일시: KST, 초 단위
+- 앱 페이지: 실제 페이지명 또는 N/A와 사유
+- 대형 기능 모듈
+- 작은 세부 모듈
+- 변경 파일: 저장소 기준 전체 경로
+- 사용자 요청 및 변경 이유
+- 변경 내용
+- 기준 커밋 SHA와 결과 커밋 SHA 또는 정확한 diff
+- 테스트·검증 결과 및 미검증 항목
