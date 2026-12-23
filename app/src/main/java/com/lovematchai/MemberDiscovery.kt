@@ -1,5 +1,6 @@
 package com.lovematchai
 
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -177,6 +179,7 @@ private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMem
 @Composable
 fun MemberDiscoveryCard(connection: SupabaseConnection) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var members by remember { mutableStateOf<List<DiscoverableMember>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
@@ -224,6 +227,38 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(appText("탐험대의 인연 기록"), style = MaterialTheme.typography.titleLarge, color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
                     Text(appText("DISCOVERY QUEST  ·  나와 맞는 인연 찾기"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
+                }
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFFFFEAF1),
+                shape = RoundedCornerShape(18.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEBC7D8))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("💌 친구 초대 카드", color = Color(0xFF70445F), fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.titleMedium)
+                    Text("친구에게 LOVE MATCH AI를 소개하고 함께 인연을 찾아보세요. 문자나 카카오톡, 다른 소셜 앱으로 보낼 수 있어요.",
+                        color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
+                    Button(
+                        onClick = {
+                            val inviteText = """💗 LOVE MATCH AI 친구 초대
+
+나를 알아가고, 대화와 관계를 함께 연습하는 LOVE MATCH AI에서 만나자!
+앱에서 친구를 찾아 연결하고 쪽지도 주고받아 봐요."""
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, "LOVE MATCH AI 친구 초대")
+                                putExtra(Intent.EXTRA_TEXT, inviteText)
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, "친구 초대 카드 보내기"))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(vertical = 12.dp)
+                    ) {
+                        Text("카카오톡 · 문자 · 소셜로 카드 보내기")
+                    }
                 }
             }
             Text(appText("⚔ 탐험 조건  01 · 궁합의 별"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
@@ -300,7 +335,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 shape = MaterialTheme.shapes.medium,
                 contentPadding = PaddingValues(vertical = 13.dp)
             ) {
-                Text(if (loading) "회원 확인 중..." else if (loaded) "새로고침" else "공개된 회원 만나보기")
+                Text(if (loading) "회원 확인 중..." else if (loaded) "회원 목록 새로고침" else "친구 찾기 · 친구 요청 보내기")
             }
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (members.isNotEmpty()) {
