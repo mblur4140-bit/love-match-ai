@@ -653,6 +653,125 @@ object CoreDnaQuestionBank {
         )
     )
 
+
+    private val futureAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "먼 미래의 목표를 정하기보다 지금 필요한 일에 집중하며 방향을 찾아간다.", setOf("현재중심", "목표유동")),
+            QuestionAnswerOption(2, "가까운 시기에 이루고 싶은 목표를 정하고 상황에 맞춰 바꾼다.", setOf("단기목표", "유연한_조정")),
+            QuestionAnswerOption(3, "중요한 목표 몇 가지를 정하고 단기 계획과 연결한다.", setOf("중기목표", "목표연결")),
+            QuestionAnswerOption(4, "장기 목표를 구체적으로 세우고 단계별로 나누어 추진한다.", setOf("장기목표", "단계적_추진")),
+            QuestionAnswerOption(5, "여러 해 뒤의 방향까지 미리 정하고 현재 선택을 그 목표에 맞춘다.", setOf("장기비전", "미래정렬"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "먼 미래를 세세하게 계획하기보다 당장의 기회와 필요에 따라 움직인다.", setOf("현재대응", "장기계획_낮음")),
+            QuestionAnswerOption(2, "큰 방향만 생각하고 구체적인 일정은 가까워졌을 때 정한다.", setOf("방향중심", "단기계획")),
+            QuestionAnswerOption(3, "중요한 일은 미리 계획하되 세부 일정은 상황에 따라 조정한다.", setOf("핵심계획", "일정유연성")),
+            QuestionAnswerOption(4, "장기 목표와 중간 점검 시점을 미리 정해 두는 편이다.", setOf("장기일정", "중간점검")),
+            QuestionAnswerOption(5, "여러 단계의 일정과 예상 변수를 미리 고려해 구체적인 계획을 세운다.", setOf("세부계획", "변수예측"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "수입과 지출을 그때그때 관리하며 현재 필요한 소비를 우선한다.", setOf("현재소비", "즉시관리")),
+            QuestionAnswerOption(2, "큰 지출이 있을 때만 예산을 확인하고 평소에는 유연하게 쓴다.", setOf("필요시_예산", "소비유연")),
+            QuestionAnswerOption(3, "정기 지출과 저축 목표를 정하되 여유 범위 안에서 조정한다.", setOf("기본예산", "저축균형")),
+            QuestionAnswerOption(4, "월별 예산과 저축 계획을 세우고 지출을 주기적으로 확인한다.", setOf("정기예산", "지출점검")),
+            QuestionAnswerOption(5, "장기 재무 목표와 위험 요소까지 고려해 자금 계획을 세밀하게 관리한다.", setOf("장기재무", "위험고려"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "일정은 미리 정하기보다 그날의 상황과 에너지에 맞춰 움직인다.", setOf("유동일정", "현재상태_반영")),
+            QuestionAnswerOption(2, "꼭 필요한 일정만 정하고 나머지는 여유 있게 남겨둔다.", setOf("핵심일정", "여유시간")),
+            QuestionAnswerOption(3, "중요한 일정은 계획하고 예상치 못한 일을 위한 여지도 둔다.", setOf("계획여유_균형", "일정조절")),
+            QuestionAnswerOption(4, "목표에 맞춰 주간 일정을 정하고 진행 상황을 확인한다.", setOf("주간계획", "진행관리")),
+            QuestionAnswerOption(5, "시간을 세분화해 우선순위와 마감에 맞춰 체계적으로 관리한다.", setOf("시간세분화", "체계적_관리"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "직업이나 학습의 방향은 현재 만족도와 기회에 따라 유연하게 정한다.", setOf("현재만족", "경로유연")),
+            QuestionAnswerOption(2, "당장 필요한 역량을 쌓으며 다음 기회를 살펴보는 편이다.", setOf("단기역량", "기회탐색")),
+            QuestionAnswerOption(3, "관심 분야를 정하고 일정 기간 경험하며 적성을 확인한다.", setOf("분야탐색", "경험검증")),
+            QuestionAnswerOption(4, "장기적인 전문성이나 경력 목표를 정해 필요한 단계를 준비한다.", setOf("전문성_목표", "경력설계")),
+            QuestionAnswerOption(5, "장기 비전과 역할을 구체화하고 현재의 선택을 전략적으로 연결한다.", setOf("커리어비전", "전략적_준비"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "환경이 바뀌어도 원래 목표를 가능한 한 유지하려 한다.", setOf("목표고수", "변경절제")),
+            QuestionAnswerOption(2, "목표의 핵심은 유지하고 일정이나 방법만 필요한 만큼 바꾼다.", setOf("핵심유지", "수단조정")),
+            QuestionAnswerOption(3, "새로운 조건이 생기면 기존 목표와 새 가능성을 비교해 조정한다.", setOf("조건비교", "목표재평가")),
+            QuestionAnswerOption(4, "환경 변화에 맞춰 목표를 현실적으로 다시 설정하는 편이다.", setOf("목표수정", "현실적_적응")),
+            QuestionAnswerOption(5, "변화 자체를 새로운 방향을 찾는 계기로 삼아 목표를 적극적으로 재설계한다.", setOf("방향전환", "기회기반_재설계"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "진행 상황을 따로 점검하기보다 마감이나 결과가 다가올 때 확인한다.", setOf("결과시점_확인", "낮은_점검빈도")),
+            QuestionAnswerOption(2, "중요한 단계가 끝났을 때만 목표에 얼마나 가까워졌는지 살핀다.", setOf("단계별_점검", "간헐적_확인")),
+            QuestionAnswerOption(3, "일정한 간격으로 진행 상황을 확인하고 필요한 부분을 조정한다.", setOf("정기점검", "중간조정")),
+            QuestionAnswerOption(4, "계획 대비 진행률을 기록하며 작은 지연도 일찍 확인한다.", setOf("진행률_기록", "조기확인")),
+            QuestionAnswerOption(5, "수치와 결과를 지속적으로 추적하고 점검 결과에 따라 계획을 재구성한다.", setOf("지속측정", "데이터기반_조정"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "여러 목표가 겹치면 당장 급한 일부터 처리하며 순서를 유동적으로 바꾼다.", setOf("긴급대응", "유동우선순위")),
+            QuestionAnswerOption(2, "현재 부담이 큰 목표를 먼저 끝내고 나머지는 이후에 조정한다.", setOf("부담우선", "순차완료")),
+            QuestionAnswerOption(3, "중요도와 시급성을 비교해 현실적인 우선순위를 정한다.", setOf("중요도비교", "우선순위_균형")),
+            QuestionAnswerOption(4, "장기 목표에 미치는 영향을 고려해 단기 과제의 순서를 바꾼다.", setOf("장기영향", "전략적_재배치")),
+            QuestionAnswerOption(5, "시간과 자원을 재배분해 가장 중요한 목표에 집중하도록 전체 계획을 조정한다.", setOf("자원재배분", "핵심목표_집중"))
+        )
+    )
+
+    private val socialAnswerOptions = listOf(
+        listOf(
+            QuestionAnswerOption(1, "처음 만난 사람에게 먼저 다가가기보다 상대가 말을 걸 때까지 기다린다.", setOf("초면_관망", "접근신중")),
+            QuestionAnswerOption(2, "공통 관심사나 소개가 있을 때 자연스럽게 대화를 시작한다.", setOf("계기기반_접근", "공통점_활용")),
+            QuestionAnswerOption(3, "상황이 편안하면 먼저 인사하고 대화를 이어간다.", setOf("상황기반_접근", "선택적_주도")),
+            QuestionAnswerOption(4, "관심 있는 사람이 있으면 먼저 말을 걸어 관계를 시작한다.", setOf("적극적_접근", "관계개시")),
+            QuestionAnswerOption(5, "낯선 자리에서도 여러 사람에게 먼저 다가가 대화를 넓힌다.", setOf("폭넓은_접근", "사회적_주도"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "여럿이 모이는 자리는 피하고 소수나 혼자 보내는 시간을 더 편하게 느낀다.", setOf("모임비선호", "소규모_선호")),
+            QuestionAnswerOption(2, "목적이나 참석자가 익숙한 모임이라면 가끔 참여한다.", setOf("조건부_참여", "익숙한_모임")),
+            QuestionAnswerOption(3, "모임의 분위기와 컨디션에 따라 참여 여부를 정한다.", setOf("상황기반_참여", "에너지_조절")),
+            QuestionAnswerOption(4, "사람들과 어울리는 모임을 정기적으로 즐기는 편이다.", setOf("정기적_참여", "교류선호")),
+            QuestionAnswerOption(5, "새로운 모임이나 큰 모임에도 적극적으로 참여하며 에너지를 얻는다.", setOf("높은_모임선호", "집단교류"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "여러 사람과 폭넓게 교류하는 편이 더 즐겁고 편안하다.", setOf("다수교류", "관계폭")),
+            QuestionAnswerOption(2, "다양한 사람을 만나되 마음을 나누는 관계는 자연스럽게 좁혀간다.", setOf("폭넓은_만남", "선별적_친밀")),
+            QuestionAnswerOption(3, "여러 관계와 소수의 깊은 관계를 비슷하게 유지한다.", setOf("관계폭_깊이_균형", "관계다양성")),
+            QuestionAnswerOption(4, "많은 사람보다 소수와 시간을 들여 깊게 교류하는 편이다.", setOf("소수관계", "관계깊이")),
+            QuestionAnswerOption(5, "아주 가까운 몇 사람과 꾸준히 깊은 관계를 유지하는 것이 가장 편하다.", setOf("좁고_깊은_관계", "친밀집중"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "팀이나 공동체 활동에서는 맡은 역할만 수행하고 앞에 나서지는 않는다.", setOf("역할중심_참여", "낮은_집단주도")),
+            QuestionAnswerOption(2, "필요한 일이 있을 때 요청을 받아 맡은 부분을 돕는다.", setOf("요청기반_참여", "지원역할")),
+            QuestionAnswerOption(3, "관심 있는 활동에는 참여하고 상황에 따라 의견을 보탠다.", setOf("선택적_참여", "의견기여")),
+            QuestionAnswerOption(4, "공동 활동의 진행과 준비에 먼저 참여하는 편이다.", setOf("적극적_기여", "준비참여")),
+            QuestionAnswerOption(5, "팀의 목표를 위해 역할을 제안하고 사람들을 연결하며 활동을 이끈다.", setOf("집단주도", "조직화"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "새로운 사람을 넓게 만나기보다 이미 알고 있는 관계를 유지하는 편이다.", setOf("기존관계_유지", "확장욕구_낮음")),
+            QuestionAnswerOption(2, "필요한 목적이나 공통 관심사가 있을 때 새로운 관계를 만든다.", setOf("목적기반_확장", "선택적_연결")),
+            QuestionAnswerOption(3, "기회가 있으면 새로운 사람을 만나되 관계의 깊이는 천천히 정한다.", setOf("기회기반_확장", "점진적_관계")),
+            QuestionAnswerOption(4, "새로운 모임과 활동에 참여하며 다양한 사람을 알아가는 편이다.", setOf("적극적_관계확장", "네트워킹")),
+            QuestionAnswerOption(5, "일부러 새로운 환경에 참여해 폭넓은 인맥과 교류 기회를 만든다.", setOf("의도적_확장", "넓은_네트워크"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "사람들과 오래 어울려도 혼자 쉬어야 할 필요를 거의 느끼지 않는다.", setOf("사회활동_지속", "낮은_혼자회복")),
+            QuestionAnswerOption(2, "피곤할 때만 잠시 혼자 쉬면 다시 사람들과 어울릴 수 있다.", setOf("짧은_혼자회복", "빠른_재충전")),
+            QuestionAnswerOption(3, "사회적 활동과 혼자 쉬는 시간을 번갈아 가져야 균형이 맞는다.", setOf("교류회복_균형", "시간배분")),
+            QuestionAnswerOption(4, "사람들과 오래 보낸 뒤에는 혼자 조용히 회복할 시간이 필요하다.", setOf("혼자회복_필요", "사회피로")),
+            QuestionAnswerOption(5, "많은 교류 후에는 충분한 혼자만의 시간이 있어야 에너지가 돌아온다.", setOf("긴_혼자회복", "독립적_재충전"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "모임에서 다른 사람의 의견을 듣고 정해진 흐름에 맞춰 참여한다.", setOf("참여자_역할", "진행비주도")),
+            QuestionAnswerOption(2, "필요한 순간에만 의견을 내고 진행은 다른 사람에게 맡긴다.", setOf("선택적_발언", "진행위임")),
+            QuestionAnswerOption(3, "상황에 따라 의견을 내거나 진행을 도우며 역할을 바꾼다.", setOf("유동적_역할", "상황적_기여")),
+            QuestionAnswerOption(4, "논의가 정체되면 의견을 제안하고 다음 순서를 정리한다.", setOf("진행지원", "논의촉진")),
+            QuestionAnswerOption(5, "모임의 방향과 분위기를 주도하며 사람들의 참여를 이끈다.", setOf("진행주도", "집단리더십"))
+        ),
+        listOf(
+            QuestionAnswerOption(1, "상대가 누구든 비슷한 방식으로 대하며 행동을 크게 바꾸지 않는다.", setOf("일관된_사회방식", "낮은_상황조정")),
+            QuestionAnswerOption(2, "익숙한 사람과 낯선 사람을 구분해 기본적인 태도만 조정한다.", setOf("관계기반_조정", "제한적_적응")),
+            QuestionAnswerOption(3, "장소와 상대에 따라 말투와 참여 정도를 적절히 바꾼다.", setOf("상황기반_적응", "표현조절")),
+            QuestionAnswerOption(4, "상대의 성향과 모임의 목적에 맞춰 대화 방식과 역할을 유연하게 바꾼다.", setOf("상대맞춤_적응", "역할유연성")),
+            QuestionAnswerOption(5, "낯선 환경에서도 분위기와 규칙을 빠르게 파악해 자연스럽게 어울린다.", setOf("빠른_사회적응", "맥락민감성"))
+        )
+    )
+
     private val choiceLabels = mapOf(
         "emotion" to ("감정을 차분히 정리해요" to "감정을 적극적으로 나눠요"),
         "conflict" to ("충분히 생각한 뒤 대응해요" to "바로 해결을 시도해요"),
@@ -695,6 +814,8 @@ object CoreDnaQuestionBank {
                             "trust" -> trustAnswerOptions[facetIndex]
                             "romance" -> noveltyAnswerOptions[facetIndex]
                             "decision" -> decisionAnswerOptions[facetIndex]
+                            "future" -> futureAnswerOptions[facetIndex]
+                            "social" -> socialAnswerOptions[facetIndex]
                             else -> emptyList()
                         }
                     )
