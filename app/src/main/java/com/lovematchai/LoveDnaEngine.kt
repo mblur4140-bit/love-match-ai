@@ -280,10 +280,12 @@ object LoveDnaEngine {
                 ?: return@mapNotNull null
             val facetName = dimension.facets.getOrNull(question.facetIndex)
                 ?: dimension.facets.firstOrNull().orEmpty()
-            val selectedChoice = when {
-                value <= 2 -> question.leftChoice
-                value >= 4 -> question.rightChoice
-                else -> "두 선택지 사이에서 균형에 가까운 응답"
+            val selectedChoice = when (value) {
+                1 -> question.leftChoice
+                2 -> "왼쪽 선택에 가까운 응답 (${question.leftChoice})"
+                3 -> "두 선택지 사이에서 균형에 가까운 응답"
+                4 -> "오른쪽 선택에 가까운 응답 (${question.rightChoice})"
+                else -> question.rightChoice
             }
             LoveResponseEvidence(
                 questionId = question.id,
