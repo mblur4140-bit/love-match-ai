@@ -64,6 +64,27 @@ class CoreDnaQuestionBankTest {
     }
 
     @Test
+    fun fiveChoiceCanCarryIndependentScoringValueWithoutChangingSelectedText() {
+        val original = CoreDnaQuestionBank.allQuestions.first {
+            it.dimensionId == "emotion" && it.facetIndex == 0
+        }
+        val remapped = original.copy(
+            answerOptions = original.answerOptions.map { option ->
+                if (option.value == 5) option.copy(scoreValue = 1) else option
+            }
+        )
+        val report = LoveDnaEngine.buildReport(
+            depth = 0,
+            answers = listOf(LoveAnswer(remapped.id, 5)),
+            selectedQuestions = listOf(remapped)
+        )
+        val emotion = report.dimensions.first { it.dimension.id == "emotion" }
+        assertEquals(0, emotion.rightPercent)
+        assertEquals(1, report.responses.single().scoredValue)
+        assertTrue(report.responses.single().selectedChoice.contains("감정의 원인"))
+    }
+
+    @Test
     fun eachAssessmentDepthCanSelectFreshBalancedQuestions() {
         val levelOne = AssessmentQuestionRotation.select(0, emptySet())
         val levelTwo = AssessmentQuestionRotation.select(1, levelOne.map { it.id }.toSet())
