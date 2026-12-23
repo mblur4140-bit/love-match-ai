@@ -424,3 +424,11 @@
 3. `Theme2SelfScreen` 및 `Theme2SectionGrid`에서 메뉴명 뒤에 놓이는 `theme2_nav_bar` 단추 이미지의 alpha를 0.30f에서 1f로 변경했다. 메뉴명 텍스트와 단추 디자인은 수정하지 않았다.
 4. 수정 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`. 소스 수정 커밋: `806efac707859e4d6525599987c6afa50dc60572`.
 5. 이 기록 시점에 저장 후 소스 재조회 및 새 커밋 기준 CI 빌드/검증은 후속 확인이 필요하다. 실제 Android 기기 UI 테스트는 아직 수행하지 않았다.
+
+
+### 2026-12-23 14:58 KST — 서브메뉴 메뉴명 단추 투명도 잔여 항목 보완
+
+1. 첫 수정 후 파일 재조회 과정에서 `Theme2SectionGrid`의 메뉴명 배경 단추 한 곳에 alpha 0.30f가 남아 있음을 발견했다.
+2. 해당 메뉴명 배경 단추도 alpha 1f로 수정했다. 이제 `Theme2SelfScreen`과 `Theme2SectionGrid`의 메뉴명 배경 단추는 모두 불투명하며, 비홈 서브메뉴 배경 일러스트의 alpha 0.30f는 유지한다.
+3. 최종 소스 커밋: `cb554523ffdc00a48e82b1855d31344f05264d74`. 앞선 기록의 `806efac`는 첫 수정 커밋이며 최종 수정은 이 후속 커밋에 포함된다.
+4. 최종 소스 및 CI 실행 결과는 후속 재조회한다. 실제 Android 기기 UI 테스트는 아직 수행하지 않았다.
