@@ -5,7 +5,7 @@ Before any repository task, read AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJEC
 Every successful modification, however small (source, tests, resources, configuration, workflows, or documents), MUST be recorded in docs/WORK_LOG.md with a KST timestamp to seconds, actor, exact path(s), user request/reason, change summary, base commit and resulting commit (or exact diff), and verification status.
 Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
 Append entries only; never overwrite or delete prior history. Record each later modification separately.
-Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+Every newly created file MUST carry the App page header using that file format's valid native comment/header syntax. For formats that do not safely support comments or embedded metadata (for example strict JSON), do not invalidate the file: record the App page association in the nearest governing manifest, metadata file, or WORK_LOG entry. Binary assets and generated binaries must be tracked through their owning manifest/map and WORK_LOG rather than modified to inject text. The header contains only the App page field; do not add large-module or submodule fields to the header.
 App page: For every app UI change, identify the actual app page affected; for shared or non-UI work, use N/A with a brief reason.
 -->
 # AI_WORK_RULES.md — 공통 AI 작업 시작 규칙
@@ -31,6 +31,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 3. **작은 세부 모듈**: 실제 수정·검사한 가장 작은 Composable, 함수, 클래스, 상태, 데이터 정의 또는 리소스 단위.
 
 작업 전 `docs/APP_PAGE_MODULE_MAP.md`에서 기존 연결 관계를 확인하고, 새로 확인한 관계는 근거와 함께 갱신한다. 한 파일이 여러 페이지에 걸치면 영향받는 페이지를 모두 기록하고, 공통 기능이면 공통 모듈로 표시한다. 페이지 수와 이름은 라우팅·진입 경로를 확인하기 전 추정하지 않는다. UI와 무관한 변경은 앱 페이지를 `N/A`로 쓰고 도메인/대형 모듈/작은 단위를 기록한다.
+## 신규 파일 헤더 적용
+
+신규 파일은 파일 형식이 허용하는 유효한 기본 헤더/주석 문법으로 `App page` 항목만 포함한다. Kotlin/Java는 `//`, Python은 `#`, JavaScript/TypeScript는 `//`, XML/HTML은 해당 형식의 주석 문법, Markdown은 HTML 주석을 사용한다. 형식별 문법과 충돌하지 않도록 한다.
+
+JSON 등 주석을 허용하지 않는 엄격한 형식은 파일 내용을 변형해 주석을 삽입하지 않는다. 이 경우 가장 가까운 manifest/metadata 또는 `docs/APP_PAGE_MODULE_MAP.md`와 `docs/WORK_LOG.md`에 해당 파일의 앱 페이지 연결을 기록한다. 이미지, APK 등 바이너리/생성 산출물도 바이너리 자체에 텍스트를 삽입하지 않고 소유 manifest/매핑 문서 및 작업 로그에서 추적한다.
+
+헤더에는 앱 페이지명 또는 `N/A`와 간단한 사유만 둔다. 대형 기능 모듈과 작은 세부 모듈을 헤더에 추가하지 않는다.
 ## 작업 시작 전 필수 확인
 1. 이 문서 전체를 읽는다.
 2. `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/WORK_LOG.md`를 모두 확인한다.

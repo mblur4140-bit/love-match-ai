@@ -5,7 +5,7 @@ Before any repository task, read AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJEC
 Every successful modification, however small (source, tests, resources, configuration, workflows, or documents), MUST be recorded in docs/WORK_LOG.md with a KST timestamp to seconds, actor, exact path(s), user request/reason, change summary, base commit and resulting commit (or exact diff), and verification status.
 Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
 Append entries only; never overwrite or delete prior history. Record each later modification separately.
-Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+Every newly created file MUST carry the App page header using that file format's valid native comment/header syntax. For formats that do not safely support comments or embedded metadata (for example strict JSON), do not invalidate the file: record the App page association in the nearest governing manifest, metadata file, or WORK_LOG entry. Binary assets and generated binaries must be tracked through their owning manifest/map and WORK_LOG rather than modified to inject text. The header contains only the App page field; do not add large-module or submodule fields to the header.
 App page: For every app UI change, identify the actual app page affected; for shared or non-UI work, use N/A with a brief reason.
 -->
 # Theme 2 작업 이력
@@ -526,3 +526,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 이유: 직전 커밋 생성 과정에서 기준 트리를 지정하지 않은 것을 확인했다. 기존 저장소 파일이 브랜치 최신 트리에서 누락되지 않도록 직전 기준 커밋의 전체 트리를 기반으로 수정 파일만 다시 반영한다.
 - 복구 기준 트리: `35b8559ab794b2370b5fd3de164e80dd8bc7251b` (직전 정상 커밋 `ada4980ec7ffdee865efc151d664734c87ff607a`).
 - 검증: 복구 커밋 후 전체 재귀 트리의 파일 수와 5개 수정 문서의 내용을 재조회한다. 앱 소스 및 APK 내용은 변경하지 않는다.
+
+
+### 2026-12-23 21:15:09 KST — 신규 생성 모든 파일의 앱 페이지 헤더 적용 범위 확대
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (저장소 공통 파일 생성 규칙)
+- 대형 기능 모듈: 저장소 작업 규칙·문서 관리 체계
+- 작은 세부 모듈: 신규 파일 헤더 정책
+- 사용자 요청/이유: 신규 Markdown뿐 아니라 새로 생성하는 모든 파일에 앱 페이지 헤더를 적용하는 규칙을 명확히 한다.
+- 변경 파일: `AI_WORK_RULES.md`, `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/WORK_LOG.md`, `docs/APP_PAGE_MODULE_MAP.md`.
+- 변경 내용: 모든 신규 파일에 형식별 유효한 기본 주석/헤더로 App page 항목만 기록하도록 확장했다. JSON 등 주석 불가 형식은 문법을 보존하고 가장 가까운 manifest/metadata 및 WORK_LOG에서 연결한다. 바이너리/생성 산출물은 내부에 텍스트를 삽입하지 않고 소유 문서와 로그로 추적한다. 대형 모듈·세부 모듈 정보는 헤더에 넣지 않는다.
+- 기준 커밋: `8a6e8808d494ef11378065ec63112d05112cd8fa`.
+- 검증: 커밋 후 전체 파일 트리 보존과 다섯 규칙 문서 헤더를 재조회한다. Android 앱 소스 및 APK는 수정하지 않으며 빌드/기기 테스트는 해당 없음.

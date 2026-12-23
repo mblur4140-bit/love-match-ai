@@ -5,7 +5,7 @@ Before any repository task, read AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJEC
 Every successful modification, however small (source, tests, resources, configuration, workflows, or documents), MUST be recorded in docs/WORK_LOG.md with a KST timestamp to seconds, actor, exact path(s), user request/reason, change summary, base commit and resulting commit (or exact diff), and verification status.
 Record actual changes immediately after the write and before reporting them to the user. If the log cannot be updated, disclose the failure and do not claim the work is fully complete.
 Append entries only; never overwrite or delete prior history. Record each later modification separately.
-Every new Markdown document MUST begin with this header. For formats without safe comment syntax, put the policy reference in the nearest supported instruction/metadata document; never corrupt machine-readable files.
+Every newly created file MUST carry the App page header using that file format's valid native comment/header syntax. For formats that do not safely support comments or embedded metadata (for example strict JSON), do not invalidate the file: record the App page association in the nearest governing manifest, metadata file, or WORK_LOG entry. Binary assets and generated binaries must be tracked through their owning manifest/map and WORK_LOG rather than modified to inject text. The header contains only the App page field; do not add large-module or submodule fields to the header.
 App page: For every app UI change, identify the actual app page affected; for shared or non-UI work, use N/A with a brief reason.
 -->
 # 앱 페이지·기능 모듈 추적 지도
@@ -57,3 +57,8 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용
 - 기준 커밋 SHA와 결과 커밋 SHA 또는 정확한 diff
 - 테스트·검증 결과 및 미검증 항목
+
+
+## 신규 파일 헤더 적용 기준
+
+모든 신규 파일은 파일 형식의 유효한 기본 헤더/주석 문법으로 `App page` 항목만 기록한다. 주석을 허용하지 않는 엄격한 형식(예: JSON)은 파일 문법을 훼손하지 말고 가장 가까운 manifest/metadata 또는 이 문서와 `docs/WORK_LOG.md`에서 페이지 연결을 기록한다. 이미지·APK 등 바이너리 및 생성 산출물도 바이너리 내용을 변형하지 않고 소유 manifest/매핑 문서와 WORK_LOG로 추적한다. 대형 기능 모듈·작은 세부 모듈 항목은 헤더에 넣지 않는다.
