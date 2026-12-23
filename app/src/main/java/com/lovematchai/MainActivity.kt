@@ -2741,7 +2741,8 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             selected = selected,
                             leftLabel = question.leftChoice,
                             rightLabel = question.rightChoice,
-                            onSelect = { answers[question.id] = it }
+                            onSelect = { answers[question.id] = it },
+                            answerOptions = question.answerOptions
                         )
                     }
                 }
@@ -3635,6 +3636,7 @@ private fun CompatibilityScreen(
                         selected = selected,
                         leftLabel = q.leftLabel,
                         rightLabel = q.rightLabel,
+                        answerOptions = q.answerOptions,
                         onSelect = {
                             val previous = answers[q.id]
                             val firstResponse = responseTiming[q.id]
@@ -3892,7 +3894,8 @@ private fun CompatibilityScreen(
                             selected = selected,
                             leftLabel = q.leftChoice,
                             rightLabel = q.rightChoice,
-                            onSelect = { partnerAnswers[q.id] = it }
+                            onSelect = { partnerAnswers[q.id] = it },
+                            answerOptions = q.answerOptions
                         )
                     }
                 }
@@ -5935,23 +5938,20 @@ private fun AssessmentAnswerScale(
     selected: Int,
     leftLabel: String,
     rightLabel: String,
-    onSelect: (Int) -> Unit
+    onSelect: (Int) -> Unit,
+    answerOptions: List<QuestionAnswerOption> = emptyList()
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            (1..5).forEach { value ->
-                val isSelected = selected == value
+        if (answerOptions.size == 5) {
+            answerOptions.sortedBy { it.value }.forEach { option ->
+                val isSelected = selected == option.value
                 Card(
-                    onClick = { onSelect(value) },
-                    modifier = Modifier.weight(1f).height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    onClick = { onSelect(option.value) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(15.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = if (isSelected) Rose else Color(0xFFFFF7FA)
                     ),
@@ -5960,64 +5960,101 @@ private fun AssessmentAnswerScale(
                         if (isSelected) Rose else Color(0xFFEADCE5)
                     )
                 ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            value.toString(),
-                            color = if (isSelected) Color.White else Color(0xFF493B4A),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.ExtraBold
+                    Text(
+                        option.text,
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        color = if (isSelected) Color.White else Color(0xFF493B4A),
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                    )
+                }
+            }
+            Text(
+                "가장 실제 모습에 가까운 답 하나를 선택해 주세요.",
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF6B5D6D),
+                fontSize = 12.sp,
+                lineHeight = 18.sp
+            )
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                (1..5).forEach { value ->
+                    val isSelected = selected == value
+                    Card(
+                        onClick = { onSelect(value) },
+                        modifier = Modifier.weight(1f).height(52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isSelected) Rose else Color(0xFFFFF7FA)
+                        ),
+                        border = androidx.compose.foundation.BorderStroke(
+                            if (isSelected) 0.dp else 1.dp,
+                            if (isSelected) Rose else Color(0xFFEADCE5)
                         )
+                    ) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                value.toString(),
+                                color = if (isSelected) Color.White else Color(0xFF493B4A),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
                     }
                 }
             }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text("① 왼쪽에 가까워요", color = Color(0xFF85506A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text("⑤ 오른쪽에 가까워요", color = Color(0xFF65538D), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Card(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3F6))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    appText(leftLabel),
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    color = Color(0xFF493B4A),
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Text("① 왼쪽에 가까워요", color = Color(0xFF85506A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("⑤ 오른쪽에 가까워요", color = Color(0xFF65538D), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
-            Card(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F0FB))
-            ) {
-                Text(
-                    appText(rightLabel),
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    color = Color(0xFF493B4A),
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Card(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3F6))
+                ) {
+                    Text(
+                        appText(leftLabel),
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        color = Color(0xFF493B4A),
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Card(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F0FB))
+                ) {
+                    Text(
+                        appText(rightLabel),
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        color = Color(0xFF493B4A),
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
+            Text(
+                appText("1은 왼쪽, 5는 오른쪽 설명에 가까운 답이에요. 3은 두 성향의 중간에 해당해요."),
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF6B5D6D),
+                fontSize = 12.sp,
+                lineHeight = 18.sp
+            )
         }
-        Text(
-            appText("1은 왼쪽, 5는 오른쪽 설명에 가까운 답이에요. 3은 두 성향의 중간에 해당해요."),
-            modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFF6B5D6D),
-            fontSize = 12.sp,
-            lineHeight = 18.sp
-        )
     }
 }
-
 
 @Composable
 private fun AssessmentQuestionPrompt(
