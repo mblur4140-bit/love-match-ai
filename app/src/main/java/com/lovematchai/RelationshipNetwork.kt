@@ -928,7 +928,7 @@ internal fun FriendRequestsInboxScreen(
         busy = true
         try {
             refresh()
-            myMemberId = RelationshipNetworkApi.myMemberId(connection)
+            myMemberId = runCatching { RelationshipNetworkApi.myMemberId(connection) }.getOrDefault("")
             message = "친구 요청을 확인하고 소중한 인연을 연결해 보세요."
         } catch (e: Exception) {
             message = e.message ?: "친구 요청을 불러오지 못했어요."
