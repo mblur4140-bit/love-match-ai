@@ -312,7 +312,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
     Theme2SectionGrid("대화하고 이해하며 관계를 가꾸어 보세요.",
         listOf(
             Theme2FeatureTile("관계 대화 훈련", "NBTI별 대화 연습", R.drawable.theme2_scene_talk) { onOpen(Theme2Routes.TALK) },
-            Theme2FeatureTile("LOVE TALK", "메시지 대화 연습", R.drawable.theme2_scene_chat) { onOpen(Theme2Routes.CHAT) },
+            Theme2FeatureTile("새 질문 연습실", "독립된 질문 화면 테스트", R.drawable.theme2_scene_talk) { onOpen(Theme2Routes.QUESTION) },
             Theme2FeatureTile("관계 상황극", "다양한 관계 장면", R.drawable.theme2_scene_story) { onOpen(Theme2Routes.STORY) },
             Theme2FeatureTile("능력 성장실", "나의 실제 성장 기록", R.drawable.theme2_scene_growth) { onOpen(Theme2Routes.GROWTH) }
         ))
@@ -619,7 +619,7 @@ internal fun theme2HeaderArt(screen: String): Int = when (screen) {
     "reports", "record_titles", "record_appearance" -> R.drawable.theme2_scene_archive
     "compatibility", "romance_garden", "romance_landing", "pair_landing" -> R.drawable.theme2_scene_couple
     "training", "training_landing", "training_talk" -> R.drawable.theme2_scene_talk
-    "training_chat" -> R.drawable.theme2_scene_chat
+    "training_question" -> R.drawable.theme2_scene_talk
     "training_story" -> R.drawable.theme2_scene_story
     "training_growth" -> R.drawable.theme2_scene_growth
     "guess_other", "inner_mind" -> R.drawable.theme2_inner
@@ -740,5 +740,137 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
         })
         OutlinedButton(onClick = { onPage("summary") }, modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.cream)) { Text("내 프로필로 돌아가기") }
+    }
+}
+
+
+/**
+ * Independent question-room prototype.
+ * It deliberately does not call LoveTrainingTower or reuse its mode/session state.
+ * This first build validates that a fresh question screen is visible and interactive.
+ */
+@Composable
+internal fun Theme2QuestionPracticeScreen(onBack: () -> Unit) {
+    val questions = remember {
+        listOf(
+            Triple(
+                "상대가 오늘은 조금 지친 것 같다고 말했어요. 어떻게 답하면 좋을까요?",
+                listOf("무슨 일인지 말하고 싶을 때 들어줄게요.", "다들 힘든 날이 있죠.", "기분 전환하러 당장 나가요."),
+                "상대의 상태를 먼저 인정하고, 이야기할지 쉴지 선택할 여지를 주는 답변이에요."
+            ),
+            Triple(
+                "약속 시간을 바꾸고 싶다는 연락을 받았어요.",
+                listOf("괜찮아요. 가능한 시간을 같이 찾아봐요.", "또 바꾸는 거예요?", "그럼 다음에는 제가 정할게요."),
+                "상대의 사정을 확인하면서도 함께 가능한 대안을 찾는 태도가 좋아요."
+            ),
+            Triple(
+                "내가 한 말 때문에 상대가 서운했다고 해요.",
+                listOf("그렇게 느꼈다면 미안해요. 어떤 부분이 그랬는지 듣고 싶어요.", "그런 뜻으로 말한 건 아니었어요.", "너무 예민하게 받아들이는 것 같아요."),
+                "의도부터 해명하기보다 상대가 받은 감정을 듣고 책임 있게 확인하는 방식이에요."
+            ),
+            Triple(
+                "상대가 혼자만의 시간이 필요하다고 말했어요.",
+                listOf("알겠어요. 편히 쉬고 이야기하고 싶을 때 연락해요.", "나랑 있는 게 싫어진 거예요?", "그럼 저도 연락하지 않을게요."),
+                "개인 시간을 존중하면서 관계가 안전하게 이어진다는 신호를 전할 수 있어요."
+            ),
+            Triple(
+                "서로 연락하는 빈도가 달라 조율이 필요해졌어요.",
+                listOf("각자 편한 연락 방식과 기대를 이야기해 볼까요?", "좋아하면 자주 연락해야죠.", "그냥 상대 방식에 맞출게요."),
+                "한쪽이 참기보다 서로의 기대와 현실적인 기준을 함께 조율하는 답변이에요."
+            )
+        )
+    }
+    var questionIndex by rememberSaveable { mutableIntStateOf(0) }
+    var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
+    val completed = questionIndex >= questions.size
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Theme2FeatureHeader(
+            "새 질문 연습실",
+            "기존 LOVE TALK와 분리한 독립 테스트 화면",
+            R.drawable.theme2_scene_talk
+        )
+        if (completed) {
+            Theme2Panel {
+                Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(116.dp))
+                Text("테스트 질문을 모두 확인했어요!", color = ink,
+                    fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text("새 화면의 질문 표시, 답변 선택, 다음 질문 이동이 정상적으로 동작했습니다.",
+                    color = ink, lineHeight = 21.sp)
+                Theme2GoldButton("처음부터 다시하기", {
+                    questionIndex = 0
+                    selectedAnswer = -1
+                }, Modifier.fillMaxWidth())
+            }
+        } else {
+            val item = questions[questionIndex]
+            Text(
+                "질문 ${questionIndex + 1} / ${questions.size}",
+                color = titleGold, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp
+            )
+            LinearProgressIndicator(
+                progress = { (questionIndex + 1).toFloat() / questions.size },
+                modifier = Modifier.fillMaxWidth(),
+                color = Theme2Design.gold,
+                trackColor = Color(0x665C5A91)
+            )
+            Theme2Panel {
+                Text("상황을 읽어보세요", color = Color(0xFF8A6AC1),
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(item.first, color = ink, fontSize = 18.sp,
+                    fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
+            }
+            item.second.forEachIndexed { index, answer ->
+                val chosen = selectedAnswer == index
+                Card(
+                    onClick = { selectedAnswer = index },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (chosen) Color(0xFFE8DFFF) else Theme2Design.cream
+                    ),
+                    border = BorderStroke(
+                        if (chosen) 2.dp else 1.dp,
+                        if (chosen) Color(0xFF8A6AC1) else Theme2Design.gold
+                    )
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(15.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp)
+                    ) {
+                        Text(if (chosen) "●" else "○",
+                            color = Color(0xFF7953AF), fontSize = 17.sp)
+                        Text(answer, color = ink, fontSize = 14.sp,
+                            fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
+                            lineHeight = 20.sp)
+                    }
+                }
+            }
+            if (selectedAnswer >= 0) {
+                Theme2Panel {
+                    Text("생각해 보기", color = Color(0xFF8A6AC1),
+                        fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    Text(item.third, color = ink, fontSize = 13.sp, lineHeight = 20.sp)
+                }
+            }
+            Theme2GoldButton(
+                if (questionIndex == questions.lastIndex) "결과 확인" else "다음 질문",
+                {
+                    if (selectedAnswer >= 0) {
+                        questionIndex += 1
+                        selectedAnswer = -1
+                    }
+                },
+                Modifier.fillMaxWidth(),
+                enabled = selectedAnswer >= 0
+            )
+        }
+        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+            Text("훈련 메뉴로 돌아가기")
+        }
     }
 }
