@@ -218,7 +218,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                             verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Theme2Art(tile.artwork, Modifier.size(portrait))
                             Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
-                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize(), alpha = 0.30f)
+                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize(), alpha = 1f)
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(3.dp)) {
