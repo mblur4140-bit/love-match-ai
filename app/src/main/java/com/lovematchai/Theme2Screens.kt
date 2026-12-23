@@ -181,9 +181,23 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(12.dp))
-        Image(painter = painterResource(R.drawable.theme2_love),
-            contentDescription = "LOVE MATCH AI 일러스트 로고",
-            modifier = Modifier.size(124.dp), contentScale = ContentScale.Fit)
+        Column(
+            modifier = Modifier.width(300.dp).height(112.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text("LOVE MATCH", color = Color.White,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                fontWeight = FontWeight.Bold, fontSize = 39.sp, letterSpacing = 1.5.sp,
+                style = TextStyle(shadow = titleShadow))
+            Row(Modifier.fillMaxWidth(.76f), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center) {
+                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .95f)))
+                Text("  A I  ", color = Color.White, fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold, letterSpacing = 3.sp)
+                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .95f)))
+            }
+        }
         Text("당신의 마음이\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
             style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 8.dp))
