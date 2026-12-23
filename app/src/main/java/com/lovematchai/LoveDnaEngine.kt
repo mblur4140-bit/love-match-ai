@@ -41,7 +41,8 @@ data class LoveResponseEvidence(
     val prompt: String,
     val context: String,
     val selectedChoice: String,
-    val answerValue: Int
+    val answerValue: Int,
+    val evidenceTags: Set<String> = emptySet()
 )
 
 data class FacetResult(
@@ -302,7 +303,8 @@ object LoveDnaEngine {
                 prompt = question.prompt,
                 context = question.context,
                 selectedChoice = selectedChoice,
-                answerValue = value
+                answerValue = value,
+                evidenceTags = question.answerOptions.firstOrNull { it.value == value }?.evidenceTags.orEmpty()
             )
         }
         val answeredCount = responses.size
