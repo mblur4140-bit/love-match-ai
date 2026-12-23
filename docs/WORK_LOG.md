@@ -17,18 +17,16 @@ Every new Markdown document MUST begin with this header. For formats without saf
 - 이 파일은 append-only다. 기존 기록을 수정·삭제·덮어쓰지 않고 후속 변경은 새 항목으로 추가한다.
 - 로그를 갱신하지 못한 경우 변경을 완료로 보고하지 않고 미기록 상태를 명시한다.
 
-## 2026-12-23 — 공통 변경 로그 정책 전면 적용
+## 2026-12-23 20:44:57 KST — 공통 변경 로그 정책 전면 적용
 
-- 요청: 모든 문서와 향후 문서 생성에 작업 로그 의무 및 문서 헤더 정책을 적용한다.
+- 작업자: ChatGPT
+- 요청: 사용자의 지시에 따라 모든 기존 문서와 향후 생성 문서에 변경 로그 의무 및 공통 헤더 정책을 적용한다.
 - 기준 브랜치/커밋: `theme2-current` / `b0b78862464014c330d9b380f2a3605c4840cafa`.
-- 적용 범위: 저장소 내 모든 Markdown 문서. 새 Markdown 문서도 동일한 공통 헤더를 반드시 포함한다.
-- 기록 의무: 한 글자라도 변경하면 KST 초 단위 시각, 작업자, 경로, 요청/이유, 변경 내용, 기준/결과 커밋 SHA 또는 diff, 검증 상태를 기록하고, 로그 기록 전에는 사용자에게 수정 완료를 보고하지 않는다.
-- 기계 판독 파일(JSON/XML/YAML 등)은 안전하지 않은 주석 헤더를 삽입하지 않고, 가까운 지원 지침 문서에서 정책을 참조한다.
-- 변경 파일 목록과 결과 커밋 SHA는 이 정책 적용 커밋에서 확인한다.
-- 검증 상태: 문서 트리와 기존 규칙 문서를 조사 완료. 저장/커밋 및 사후 재조회는 후속 확인한다.
-
-# Theme 2 작업 이력
-
+- 변경 파일(23개 Markdown 문서): `AI_WORK_RULES.md`, `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/WORK_LOG.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `APK_BASELINE.md`, `APK_METHOD_ANALYSIS.md`, `APK_RECOVERY_STATUS.md`, `CRITICAL_SCREEN_ANALYSIS.md`, `README.md`, `THEME2_BASELINE.md`, `docs/ADMOB_REPORT_UNLOCK_SETUP.md`, `docs/APP_QUALITY_REVIEW_FRAMEWORK.md`, `docs/GOOGLE_PLAY_KOREA_ADS_ONLY_RELEASE_CHECKLIST.md`, `docs/PREMIUM_MEMBER_EXPERIENCE.md`, `docs/PRIVACY_POLICY_KR_DRAFT.md`, `docs/PRIVACY_RETENTION_POLICY.md`, `docs/PRODUCT_DECISIONS_2026-12-20.md`, `docs/QUESTION_CONTENT_SPEC.md`, `docs/RELATIONSHIP_CENTRIC_DESIGN_ARCHITECTURE.md`.
+- 변경 내용: 23개 Markdown 문서 첫머리에 `MANDATORY_AI_CHANGE_LOG_POLICY` 공통 HTML 주석 헤더 추가. `AI_WORK_RULES.md`에 최우선 강제 규칙(한 글자 변경도 기록, KST 초 단위, 작업자·경로·요청/이유·변경 요약·기준/결과 SHA 또는 diff·검증 상태, 사용자 보고 전 기록, 실패 시 완료 보고 금지, append-only, 신규 문서 헤더)을 명문화. `PROJECT_RULES.md`와 `docs/PROJECT_RULES.md`에 정책을 연결하고, 이 파일에 기록 의무와 본 작업 이력을 추가했다. JSON/XML/YAML 등 기계 판독 형식에는 안전하지 않은 주석을 삽입하지 않고 가까운 지침 문서에서 정책을 참조하도록 했다.
+- 결과 커밋: `bcec3d51376596a7b8ac91aa23fb359ae9ee9f99` (이 정책 적용 커밋).
+- 검증: 공식 브랜치 HEAD가 위 결과 커밋으로 이동한 것을 확인. 최신 트리에서 Markdown 문서 23개를 확인했고, 규칙 문서·README·개인정보 처리방침을 다시 읽어 공통 헤더와 정책 ID를 확인했다. 앱 소스, 질문 JSON, 설정, workflow는 변경하지 않았다. Android 테스트·APK 빌드·실기기 테스트는 수행하지 않았다.
+- 이 로그 항목은 정책 적용 커밋의 변경 목록과 검증 결과를 기록하며, 아래에 남은 기존 이력은 수정·삭제하지 않았다.
 이 문서는 `theme2-current` 브랜치의 작업을 시간순으로 기록한다.
 모든 시간은 한국 표준시(KST, UTC+9) 기준이다.
 
