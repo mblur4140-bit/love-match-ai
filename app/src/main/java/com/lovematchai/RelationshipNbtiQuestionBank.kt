@@ -562,7 +562,10 @@ object RelationshipNbtiQuestionBank {
                     id = question.id,
                     axisCode = question.axis,
                     prompt = question.prompt,
-                    context = context.name
+                    context = context.name,
+                    choiceA = question.leftLabel,
+                    choiceB = question.rightLabel,
+                    answerOptions = question.answerOptions.map { it.text }
                 )
             }
         }
