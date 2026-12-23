@@ -577,3 +577,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `da97c824e2a87250577c45a519e076079e1d0b54`
 - 결과 커밋 SHA: `3599b6207c276e9571b62dac0b9567b2835829f3`
 - 검증: 최신 `theme2-current` HEAD를 기준으로 전체 Git 트리를 보존한 새 트리를 생성하고 브랜치를 fast-forward 갱신했다. Kotlin 컴파일·단위 테스트·Android 빌드는 아직 수행하지 않았다.
+
+ 
+### 2026-12-23 21:29:14 KST — CORE DNA 맥락별 세부 점수의 null 안전성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과 화면)
+- 대형 기능 모듈: CORE DNA 점수 분석
+- 작은 세부 모듈: `LoveDnaEngine.buildReport`의 맥락별 facet score 계산
+- 변경 파일: `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`
+- 변경 이유: 질문 맥락별 세부 점수 계산에서 선택 문항이 없는 경우 nullable 질문 객체를 안전하게 처리하도록 명시적인 null 분기를 둔다.
+- 변경 내용: nullable `LoveQuestion`에 대한 안전한 분기 후 해당 문항의 응답과 선택지 점수를 계산하도록 변경했다. 계산 규칙과 기존 응답 점수는 변경하지 않았다.
+- 기준 커밋 SHA: `22e8e2e9050708f2fc5178c8935a5b0a4c8254c5`
+- 결과 커밋 SHA: `5f9a642eff90f132fec86106b322bce7b8df6144`
+- 검증: 최신 브랜치 기준 전체 Git 트리를 유지해 새 커밋을 만들고 `theme2-current` ref를 fast-forward 갱신했다. Kotlin 컴파일·단위 테스트·Android 빌드는 후속 CI에서 확인한다.
