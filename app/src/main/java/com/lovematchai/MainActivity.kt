@@ -1052,7 +1052,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onOpenCore = { playGameSound(); selectedTab = 1 },
                                 onOpenRelationship = { relationship, level ->
                                     playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; selectedTab = 2
-                                }
+                                },
+                                onOpenInnerMind = { playGameSound(); openTheme2(Theme2Routes.INNER) }
                             )
                             Theme2Routes.SELF -> Theme2SelfScreen(
                                 onCore = { playGameSound(); openTheme2(1) },
@@ -1092,7 +1093,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     selectedRelationshipContextName = relationship.name
                                     selectedRelationshipNbtiLevel = level
                                     openTheme2(2)
-                                }
+                                },
+                                onOpenInnerMind = { openTheme2(Theme2Routes.INNER) }
                             )
                             Theme2Routes.MORE -> Theme2MoreScreen(buildList {
                                 add(Theme2MenuItem("♙", "내 프로필", "계정과 성장 기록") { openTheme2(3) })
@@ -4037,6 +4039,7 @@ private fun ReportInventoryScreen(
     connection: SupabaseConnection,
     onOpenCore: () -> Unit,
     onOpenRelationship: (RelationshipContext, Int) -> Unit,
+    onOpenInnerMind: () -> Unit = {},
     section: Int = 11
 ) {
     val context = LocalContext.current
@@ -4102,7 +4105,14 @@ private fun ReportInventoryScreen(
         val core = CoreDnaProgressStore.load(context, connection.accessToken)
         if (core != null && core.showReport && core.questionIds.isNotEmpty() &&
             core.questionIds.all { core.answers[it] != null }) {
-            found += Triple("CORE DNA · 나의 본질", "나의 기본 성향과 생각·감정·행동을 살펴본 핵심 리포트", onOpenCore)
+            val lastCompletedCoreStage = core.completedDepth.coerceIn(-1, 2)
+            for (stage in 0..lastCompletedCoreStage) {
+                found += Triple(
+                    "CORE DNA · LEVEL ${stage + 1}",
+                    "나의 기본 성향과 생각·감정·행동을 살펴본 핵심 리포트",
+                    onOpenCore
+                )
+            }
         }
         RelationshipContext.values().forEach { relationship ->
             for (level in 0..2) {
@@ -4114,6 +4124,23 @@ private fun ReportInventoryScreen(
                         "${relationship.label} 관계에서 발견한 나의 성향 리포트",
                         { onOpenRelationship(relationship, level) })
                 }
+            }
+        }
+        val innerAnswers = InnerMindProgressStore.loadAll(context, connection.accessToken)
+        if (innerAnswers.isNotEmpty()) {
+            val innerReport = InnerMindAnalysisEngine.analyze(innerAnswers)
+            val innerLevel = when {
+                innerReport.sufficientlyExploredDomainCount >= 6 -> 3
+                innerReport.sufficientlyExploredDomainCount >= 4 -> 2
+                innerReport.sufficientlyExploredDomainCount >= 2 -> 1
+                else -> 0
+            }
+            for (stage in 1..innerLevel) {
+                found += Triple(
+                    "INNER MIND · LEVEL $stage",
+                    "내면의 감정·욕구·갈등·보호 패턴을 탐색한 심층분석 기록",
+                    onOpenInnerMind
+                )
             }
         }
         reports = found.take(30)
