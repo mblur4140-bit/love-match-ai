@@ -178,3 +178,13 @@
 6. 수정 파일: `Theme2Design.kt`, `Theme2Screens.kt`, `MainActivity.kt`, `docs/WORK_LOG.md`. Theme 2 route와 화면 아트 매핑은 `Theme2Design.kt`에서 관리된다.
 7. 코드 변경은 저장소에 순차 반영했다. 자동 테스트, CI APK 빌드, APK 구조 검사 및 실제 기기 UI 테스트는 아직 수행 전이다.
 8. 주의: 이전 LOVE TALK 구현의 내부 코드 일부는 기존 훈련 엔진에 남아 있지만 Theme 2 사용자 메뉴 및 route 109에서는 더 이상 접근하지 않는다. 새 질문 연습실이 실제 기기에서 표시·동작하는 것을 확인한 뒤 미사용 코드 정리 여부를 결정한다.
+
+
+### 2026-12-23 KST — 새 질문 연습실 컴파일 오류 수정
+
+1. 새 질문 연습실 1차 빌드의 GitHub Actions 로그를 확인했다. `Theme2Screens.kt:783-784`에서 `rememberSaveable` 미해결 참조가 발생했고, 그 결과 상태 변수 타입 추론에 연쇄 비교 연산 오류가 발생했다.
+2. 원인은 Compose runtime 기본 import만 있고 saveable 패키지의 `rememberSaveable` 명시 import가 누락된 것이다.
+3. `app/src/main/java/com/lovematchai/Theme2Screens.kt`에 `androidx.compose.runtime.saveable.rememberSaveable` import 한 줄을 추가했다. 질문 동작 및 UI 로직은 변경하지 않았다.
+4. 수정 커밋: a3eb39967f44fadc3acd522ced09cbbe3cb732e8.
+5. 이 수정 커밋에 대해 Kotlin 검증 및 Android APK 재빌드를 실행할 예정이다. CI 결과는 완료 후 별도로 기록한다.
+6. 실제 Android 기기 UI 테스트는 아직 수행하지 않았다.
