@@ -633,3 +633,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `01152dae63e969dd662cadeafc6e555cdb334868`
 - 결과 커밋 SHA: `640a2751ea38a4868c02d811ac4bcebb8b1a6b25`
 - 검증: GitHub 파일 변경 및 `theme2-current` ref 갱신 성공. 수정 후 CI 단위 테스트·컴파일·APK 빌드는 아직 재실행/확인하지 않았다.
+
+
+### 2026-12-23 21:38:16 KST — 전문 리포트 테스트의 Kotlin 문자열 검사 구문 최종 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (테스트 소스만 수정, 앱 UI 변경 없음)
+- 대형 기능 모듈: 전문 관계 리포트 회귀 테스트
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest.contextProfessionalReportsRemainSpecificAndEvidenceBounded`의 문자열 토큰 assertion
+- 사용자 요청/이유: 최신 검증 run `51332808872`에서 드러난 테스트 컴파일 오류를 정리하고, 직전 보완 이후에도 남아 있던 잘못된 문자열 리터럴을 제거한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`
+- 변경 내용: 문자열 보간 시작 토큰 `${` 검사는 Kotlin의 `"$" + "{"` 결합 표현을 사용하도록 수정했다. null 확인은 기존 import로 가능한 `assertTrue(responseStory != null)`을 유지했다. 테스트 의도와 프로덕션 코드는 변경하지 않았다.
+- 기준 커밋 SHA: `1486edb21679d444889fb2f38663caf8a84903f0`
+- 소스 수정 결과 커밋 SHA: `62e5e3b002cb0c56c45804aabea37739ccba6d26`
+- 검증: 수정 파일을 최신 브랜치에서 다시 읽어 assertion 한 줄이 정상 Kotlin 문자열 표현으로 저장된 것을 확인했다. 새 CI 실행 및 테스트 결과는 아직 확인하지 않았다.
