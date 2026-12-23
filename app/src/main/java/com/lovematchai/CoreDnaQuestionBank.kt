@@ -332,7 +332,8 @@ object CoreDnaQuestionBank {
                         answerOptions = when (dimension.id) {
                             "emotion" -> emotionAnswerOptions[facetIndex]
                             "conflict" -> conflictAnswerOptions[facetIndex]
-                            else -> emptyList()\n                        }
+                            else -> emptyList()
+                        }
                     )
                 }
             }
