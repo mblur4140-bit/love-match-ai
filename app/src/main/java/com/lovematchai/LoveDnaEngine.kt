@@ -98,13 +98,21 @@ data class CoreDnaContextProfile(
     val dimensions: List<CoreDnaContextDimensionResult>
 )
 
+data class CoreDnaNbtiStageResult(
+    val stage: Int,
+    val label: String,
+    val type: String,
+    val answeredCount: Int
+)
+
 data class LoveDnaReport(
     val dimensions: List<DimensionResult>,
     val answeredCount: Int,
     val totalCount: Int,
     val responses: List<LoveResponseEvidence> = emptyList(),
     val contextProfiles: List<CoreDnaContextProfile> = emptyList(),
-    val nbtiResult: MbtiResult? = null
+    val nbtiResult: MbtiResult? = null,
+    val nbtiStageResults: List<CoreDnaNbtiStageResult> = emptyList()
 ) {
     val completionPercent: Int
         get() = if (totalCount == 0) 0 else answeredCount * 100 / totalCount
