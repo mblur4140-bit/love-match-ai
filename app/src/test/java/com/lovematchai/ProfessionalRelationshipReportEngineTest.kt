@@ -258,4 +258,21 @@ class ProfessionalRelationshipReportEngineTest {
         assertTrue(story.evidence.contains("실제 문항별 응답"))
     }
 
+    @Test
+    fun fiveChoiceEvidenceTagsReachTheProfessionalCoreNarrative() {
+        val question = CoreDnaQuestionBank.allQuestions.first {
+            it.dimensionId == "emotion" && it.facetIndex == 0
+        }
+        val report = LoveDnaEngine.buildReport(
+            depth = 0,
+            answers = listOf(LoveAnswer(question.id, 5)),
+            selectedQuestions = listOf(question)
+        )
+        val response = report.responses.single()
+        assertTrue(response.evidenceTags.contains("감정_명료화"))
+        val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        val emotionSection = professional.sections.first { it.title == "정서 인식과 표현" }
+        assertTrue(emotionSection.finding.contains("감정 명료화"))
+    }
+
 }
