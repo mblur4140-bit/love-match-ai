@@ -1,0 +1,70 @@
+package com.lovematchai
+
+import kotlin.random.Random
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CoreDnaNbtiCumulativeReportBuilderTest {
+
+    @Test
+    fun retakingStageOneReplacesOnlyItsCurrentContribution() {
+        val stageOneOld = AssessmentQuestionRotation.select(0, emptySet(), Random(11))
+        val stageTwo = AssessmentQuestionRotation.select(
+            1, stageOneOld.map { it.id }.toSet(), Random(22)
+        )
+        val stageThree = AssessmentQuestionRotation.select(
+            2, (stageOneOld + stageTwo).map { it.id }.toSet(), Random(33)
+        )
+        val stageOneRetake = AssessmentQuestionRotation.select(
+            0, (stageOneOld + stageTwo + stageThree).map { it.id }.toSet(), Random(44)
+        )
+
+        val archivedStageThreeAnswers = stageThree.associate { it.id to 4 }
+        val sessions = listOf(
+            CoreDnaNbtiCumulativeReportBuilder.StageSession(
+                1, 100L, stageOneOld.map { it.id }, stageOneOld.associate { it.id to 1 }
+            ),
+            CoreDnaNbtiCumulativeReportBuilder.StageSession(
+                2, 200L, stageTwo.map { it.id }, stageTwo.associate { it.id to 2 }
+            ),
+            CoreDnaNbtiCumulativeReportBuilder.StageSession(
+                3, 300L, stageThree.map { it.id }, archivedStageThreeAnswers
+            ),
+            CoreDnaNbtiCumulativeReportBuilder.StageSession(
+                1, 400L, stageOneRetake.map { it.id }, stageOneRetake.associate { it.id to 5 }
+            )
+        )
+
+        val report = CoreDnaNbtiCumulativeReportBuilder.build(sessions)
+            ?: error("Expected a cumulative report")
+        val includedIds = report.responses.map { it.questionId }.toSet()
+
+        assertEquals(192, report.answeredCount)
+        assertTrue(stageOneRetake.all { it.id in includedIds })
+        assertFalse(stageOneOld.any { it.id in includedIds })
+        assertTrue(stageTwo.all { it.id in includedIds })
+        assertTrue(stageThree.all { it.id in includedIds })
+        assertEquals(192, report.nbtiResult?.answeredCount)
+        // The archived stage-three session remains unchanged after the stage-one retake.
+        assertEquals(archivedStageThreeAnswers, sessions.first { it.stage == 3 }.answers)
+    }
+
+    @Test
+    fun cumulativeNbtiKeepsAllFourAxesAndRanksTopThreeTypes() {
+        val stageOne = AssessmentQuestionRotation.select(0, emptySet(), Random(55))
+        val report = CoreDnaNbtiCumulativeReportBuilder.build(
+            listOf(
+                CoreDnaNbtiCumulativeReportBuilder.StageSession(
+                    1, 100L, stageOne.map { it.id }, stageOne.associate { it.id to 3 }
+                )
+            )
+        ) ?: error("Expected a stage-one report")
+        val nbti = report.nbtiResult ?: error("Expected NBTI result")
+
+        assertEquals(16, nbti.answeredCount)
+        assertEquals(setOf("EI", "SN", "TF", "JP"), nbti.responses.map { it.axis }.toSet())
+        assertEquals(3, RomanticMbtiEngine.topThreeTypes(nbti).size)
+    }
+}
