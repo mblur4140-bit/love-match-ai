@@ -29,7 +29,8 @@ data class LoveQuestion(
     val rightChoice: String,
     val reverse: Boolean = false,
     val facetIndex: Int = -1,
-    val answerOptions: List<QuestionAnswerOption> = emptyList()
+    val answerOptions: List<QuestionAnswerOption> = emptyList(),
+    val contextKey: String = ""
 )
 
 data class LoveAnswer(val questionId: String, val value: Int)
@@ -80,11 +81,26 @@ data class LoveDnaCompatibilityReport(
     val summary: String
 )
 
+data class CoreDnaContextDimensionResult(
+    val dimensionId: String,
+    val dimensionTitle: String,
+    val rightPercent: Int,
+    val answeredCount: Int,
+    val facets: List<FacetResult>
+)
+
+data class CoreDnaContextProfile(
+    val contextKey: String,
+    val answeredCount: Int,
+    val dimensions: List<CoreDnaContextDimensionResult>
+)
+
 data class LoveDnaReport(
     val dimensions: List<DimensionResult>,
     val answeredCount: Int,
     val totalCount: Int,
-    val responses: List<LoveResponseEvidence> = emptyList()
+    val responses: List<LoveResponseEvidence> = emptyList(),
+    val contextProfiles: List<CoreDnaContextProfile> = emptyList()
 ) {
     val completionPercent: Int
         get() = if (totalCount == 0) 0 else answeredCount * 100 / totalCount
@@ -319,7 +335,35 @@ object LoveDnaEngine {
             )
         }
         val answeredCount = responses.size
-        return LoveDnaReport(results, answeredCount, questions.size, responses)
+        val contextProfiles = questions
+            .filter { it.contextKey.isNotBlank() }
+            .groupBy { it.contextKey }
+            .mapNotNull { (contextKey, contextQuestions) ->
+                val contextAnsweredCount = contextQuestions.count { it.id in answerById }
+                if (contextAnsweredCount == 0) return@mapNotNull null
+                val contextDimensions = dimensions.mapNotNull { dimension ->
+                    val related = contextQuestions.filter { it.dimensionId == dimension.id }
+                    val values = related.mapNotNull { question ->
+                        val value = answerById[question.id] ?: return@mapNotNull null
+                        question.answerOptions.firstOrNull { it.value == value }?.scoreValue?.coerceIn(1, 5)
+                            ?: value.coerceIn(1, 5)
+                    }
+                    if (values.isEmpty()) return@mapNotNull null
+                    val percent = ((values.average() - 1.0) * 25).toInt().coerceIn(0, 100)
+                    val facets = dimension.facets.mapIndexed { facetIndex, facetName ->
+                        val question = related.firstOrNull { it.facetIndex == facetIndex }
+                        val score = question?.let { answerById[it.id] }?.let { value ->
+                            question.answerOptions.firstOrNull { it.value == value }?.scoreValue?.coerceIn(1, 5)
+                                ?: value.coerceIn(1, 5)
+                        }
+                        val facetPercent = score?.let { ((it - 1.0) * 25).toInt().coerceIn(0, 100) } ?: percent
+                        FacetResult(facetName, facetPercent, score == null)
+                    }
+                    CoreDnaContextDimensionResult(dimension.id, dimension.title, percent, values.size, facets)
+                }
+                CoreDnaContextProfile(contextKey, contextAnsweredCount, contextDimensions)
+            }
+        return LoveDnaReport(results, answeredCount, questions.size, responses, contextProfiles)
     }
 
     /**

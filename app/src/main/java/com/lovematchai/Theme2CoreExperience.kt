@@ -41,7 +41,8 @@ internal data class Theme2QuestionUi(
     val context: String,
     val left: String,
     val right: String,
-    val selected: Int
+    val selected: Int,
+    val answerOptions: List<String> = emptyList()
 )
 
 /** These composables accept only the data and actions their presentation needs. */
@@ -187,7 +188,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                             fontSize = 13.sp, lineHeight = 19.sp)
                     }
                 }
-                item { Theme2AnswerScale(question.selected, question.left, question.right, onAnswer) }
+                item { Theme2AnswerScale(question.selected, question.left, question.right, onAnswer, question.answerOptions) }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

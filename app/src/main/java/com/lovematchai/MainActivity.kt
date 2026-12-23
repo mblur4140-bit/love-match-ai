@@ -2511,7 +2511,11 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
         Theme2CoreExperience(
             modifier = modifier, phase = phase, completedDepth = completedDepth, selectedDepth = depth,
             preparing = preparingQuestions, error = questionLoadError,
-            question = question?.let { Theme2QuestionUi(index + 1, questions.size, answeredCount, it.prompt, it.context, it.leftChoice, it.rightChoice, selected) },
+            question = question?.let { Theme2QuestionUi(
+                index + 1, questions.size, answeredCount, it.prompt, it.context,
+                it.leftChoice, it.rightChoice, selected,
+                it.answerOptions.sortedBy { option -> option.value }.map { option -> option.text }
+            ) },
             report = report,
             onDepth = { depth = it; currentQuestionIndex = 0 },
             onStart = { target, scenario -> editingAnswers = false; startAssessment(target, scenario) },

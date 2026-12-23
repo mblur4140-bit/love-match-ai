@@ -173,6 +173,24 @@ class CoreDnaQuestionBankTest {
     }
 
     @Test
+    fun contextProfilesKeepDailyWorkAndSocialResponsesSeparate() {
+        val questions = CoreDnaQuestionBank.allQuestions.filter {
+            it.dimensionId == "emotion" && it.facetIndex == 0
+        }
+        assertEquals(3, questions.map { it.contextKey }.distinct().size)
+        val answers = questions.mapIndexed { index, question ->
+            LoveAnswer(question.id, index * 2 + 1)
+        }
+        val report = LoveDnaEngine.buildReport(depth = 0, answers = answers, selectedQuestions = questions)
+
+        assertEquals(3, report.contextProfiles.size)
+        assertEquals(setOf(0, 50, 100), report.contextProfiles.map {
+            it.dimensions.single { dimension -> dimension.dimensionId == "emotion" }.rightPercent
+        }.toSet())
+        assertEquals(50, report.dimensions.first { it.dimension.id == "emotion" }.rightPercent)
+        assertEquals(3, report.contextProfiles.sumOf { it.answeredCount })
+    }
+    @Test
     fun eachAssessmentDepthCanSelectFreshBalancedQuestions() {
         val levelOne = AssessmentQuestionRotation.select(0, emptySet())
         val levelTwo = AssessmentQuestionRotation.select(1, levelOne.map { it.id }.toSet())

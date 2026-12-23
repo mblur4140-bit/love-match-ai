@@ -515,8 +515,15 @@ internal fun Theme2ResultHeader(title: String, subtitle: String, count: String) 
 
 /** A vertical five-choice control preserves the original scoring scale exactly. */
 @Composable
-internal fun Theme2AnswerScale(selected: Int, left: String, right: String, onSelect: (Int) -> Unit) {
-    val choices = listOf(left, "왼쪽에 조금 더 가까워요", "두 가지 모두 비슷해요", "오른쪽에 조금 더 가까워요", right)
+internal fun Theme2AnswerScale(
+    selected: Int,
+    left: String,
+    right: String,
+    onSelect: (Int) -> Unit,
+    answerOptions: List<String> = emptyList()
+) {
+    val choices = answerOptions.takeIf { it.size == 5 }
+        ?: listOf(left, "왼쪽에 조금 더 가까워요", "두 가지 모두 비슷해요", "오른쪽에 조금 더 가까워요", right)
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         choices.forEachIndexed { i, answer ->
             val chosen = selected == i + 1
