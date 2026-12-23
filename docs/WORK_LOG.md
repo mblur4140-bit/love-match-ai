@@ -675,3 +675,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `6586317173aa62dc1416482435f38a66ef8b5929`
 - 결과 커밋 SHA: 로그 반영 후 기록
 - 검증: GitHub commit API에서 두 커밋의 parent SHA를 직접 확인했다.
+
+
+### 2026-12-23 21:40:33 KST — 전문 리포트 테스트 클래스 구조 복구
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (테스트 소스만 수정, 앱 UI 변경 없음)
+- 대형 기능 모듈: CORE DNA 전문 리포트 회귀 테스트
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest` 클래스의 닫는 중괄호 및 후속 테스트 메서드 배치
+- 사용자 요청/이유: GitHub Actions run `51334083003` 로그에서 테스트 파일 295행 이후 다수의 최상위 선언 문법 오류가 확인되어, 이전 문자열 수정 과정에서 클래스 종료 구문과 잔여 문자열이 잘못 남은 문제를 바로잡는다.
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`
+- 변경 내용: 테스트 클래스가 중간에서 닫히고 `.toString() + "{"))` 잔여 표현식이 뒤에 남아 있던 부분을 제거했다. 후속 회귀 테스트 메서드들은 동일한 테스트 클래스 안에 유지하고 마지막 닫는 중괄호가 클래스 전체를 닫도록 복구했다. 프로덕션 코드와 앱 기능은 변경하지 않았다.
+- 기준 커밋 SHA: `851a02fd38dfd18f8f5bb6c6b34c113ad74f0792`
+- 소스 수정 결과 커밋 SHA: `2f153dc82a9d8dcb960b8fa4aa125266f2fd317c`
+- 검증: 변경된 테스트 파일을 다시 조회해 stray expression 제거와 377행 파일 구조를 확인했다. 새 validation 및 APK build 결과는 후속 CI에서 확인한다.
