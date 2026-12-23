@@ -294,6 +294,96 @@ private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri
     )
 }
 
+
+private fun createCoreReportShareCard(context: Context, report: LoveDnaReport, professional: Boolean): Uri {
+    val ink = android.graphics.Color.rgb(53, 43, 58)
+    val accent = android.graphics.Color.rgb(190, 105, 145)
+    val muted = android.graphics.Color.rgb(119, 105, 124)
+    val lines = mutableListOf<Pair<String, Int>>()
+    fun heading(value: String) { lines += value to 1 }
+    fun body(value: String) { if (value.isNotBlank()) lines += value to 0 }
+    heading(if (professional) "CORE DNA · 전문 리포트" else "CORE DNA · 일반 리포트")
+    body("응답 ${report.answeredCount}개 · 분석 영역 ${report.dimensions.size}개")
+    if (professional) {
+        val p = ProfessionalAssessmentReportEngine.createCore(report)
+        heading(p.headline); body(p.overview); body("분석 근거 범위 · ${p.confidence}")
+        p.sections.forEach { section ->
+            heading(section.title); body("핵심 분석"); body(section.finding)
+            body("응답 근거"); body(section.evidence); body("실천 가이드"); body(section.practicalGuidance)
+        }
+        if (p.sharedStrengths.isNotEmpty()) { heading("관찰된 강점 단서"); p.sharedStrengths.forEach(::body) }
+        if (p.adjustmentPoints.isNotEmpty()) { heading("조정해 볼 지점"); p.adjustmentPoints.forEach(::body) }
+        if (p.conversationPlan.isNotEmpty()) { heading("대화 계획"); p.conversationPlan.forEachIndexed { i, s -> body("${i + 1}. $s") } }
+        if (p.weeklyPractice.isNotEmpty()) { heading("주간 실천"); p.weeklyPractice.forEachIndexed { i, s -> body("${i + 1}. $s") } }
+        heading("해석의 한계"); body(p.limitations)
+    } else {
+        body("각 성향 영역의 특징과 실제 생활에서의 의미를 정리한 결과입니다.")
+        report.dimensions.forEach { item ->
+            heading(item.dimension.title)
+            body("성향 경향 · ${item.tendency} · ${item.rightPercent}%")
+            body("이 성향은"); body(item.dimension.description)
+            body("나를 발견하다"); body(item.insight)
+            body("내 마음에 숨어 있을 수 있는 필요"); body(item.possibleNeed)
+            body("상대에게 이렇게 말해보세요"); body(item.conversationTip)
+        }
+        body("검사 결과는 자기이해를 위한 참고이며 심리 진단이나 고정된 성격 판정이 아닙니다.")
+    }
+    val width = 1080
+    val measure = Paint(Paint.ANTI_ALIAS_FLAG)
+    val wrapped = mutableListOf<Pair<String, Int>>()
+    lines.forEach { (value, type) ->
+        measure.textSize = if (type == 1) 42f else 31f
+        var remaining = value
+        if (remaining.isEmpty()) wrapped += "" to type
+        while (remaining.isNotEmpty()) {
+            val count = measure.breakText(remaining, true, 860f, null).coerceAtLeast(1)
+            wrapped += remaining.substring(0, count) to type
+            remaining = remaining.substring(count)
+        }
+    }
+    val heights = wrapped.map { if (it.second == 1) 72f else 54f }
+    val height = (heights.sum() + 300f).toInt().coerceIn(1350, 24000)
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.shader = android.graphics.LinearGradient(0f, 0f, width.toFloat(), height.toFloat(),
+        intArrayOf(android.graphics.Color.rgb(255, 239, 245), android.graphics.Color.rgb(241, 237, 255), android.graphics.Color.rgb(255, 248, 240)),
+        null, android.graphics.Shader.TileMode.CLAMP)
+    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint); paint.shader = null
+    paint.color = android.graphics.Color.WHITE
+    canvas.drawRoundRect(RectF(42f, 42f, 1038f, height - 42f), 42f, 42f, paint)
+    paint.color = accent; paint.textSize = 34f
+    paint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+    canvas.drawText("LOVE MATCH AI", 100f, 130f, paint)
+    var y = 220f
+    wrapped.forEachIndexed { index, pair ->
+        paint.textSize = if (pair.second == 1) 42f else 31f
+        paint.typeface = Typeface.create("sans-serif", if (pair.second == 1) Typeface.BOLD else Typeface.NORMAL)
+        paint.color = if (pair.second == 1) accent else ink
+        canvas.drawText(pair.first, 100f, y, paint); y += heights[index]
+    }
+    paint.color = muted; paint.textSize = 24f
+    canvas.drawText("LOVE MATCH AI · 마음을 이해하는 관계의 시작", 100f, (height - 95).toFloat(), paint)
+    val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+    val output = File(directory, "core_${if (professional) "professional" else "general"}_${System.currentTimeMillis()}.png")
+    java.io.FileOutputStream(output).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    bitmap.recycle()
+    return androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", output)
+}
+
+private fun shareCoreReport(context: Context, report: LoveDnaReport, referralCode: String, professional: Boolean) {
+    val title = if (professional) "CORE DNA 전문 리포트" else "CORE DNA 일반 리포트"
+    val message = "LOVE MATCH AI에서 확인한 나의 $title입니다.\n초대 코드: $referralCode\n${ReferralInstallTracker.playStoreInviteUrl(referralCode)}"
+    val uri = createCoreReportShareCard(context, report, professional)
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "image/png"; putExtra(Intent.EXTRA_SUBJECT, title); putExtra(Intent.EXTRA_TEXT, message)
+        putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = android.content.ClipData.newUri(context.contentResolver, title, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(intent, "$title 공유하기"))
+}
+
 private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referralCode: String) {
     val highlights = report.dimensions
         .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
@@ -2553,15 +2643,27 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                 }
             },
             onRetake = { answers.clear(); selectedQuestionIds = emptyList(); currentQuestionIndex = 0; started = false; showReport = false; scenarioMode = false; depth = 0; editingAnswers = false },
-            onShare = {
+            onShareGeneral = {
                 shareScope.launch {
-                    shareBusy = true; shareStatus = "초대 링크를 준비하고 있어요."
+                    shareBusy = true; shareStatus = "일반 리포트 카드를 준비하고 있어요."
                     try {
                         val code = CloudProfileApi.getMyReferralCode(connection)
-                        shareLoveDnaResult(context, report, code)
-                        shareStatus = "공유할 앱을 선택해 주세요."
+                        shareCoreReport(context, report, code, professional = false)
+                        shareStatus = "일반 리포트 공유 화면을 열었어요."
                     } catch (error: Exception) {
-                        shareStatus = error.message ?: "공유 링크를 준비하지 못했어요. 다시 시도해 주세요."
+                        shareStatus = error.message ?: "일반 리포트 카드를 준비하지 못했어요."
+                    } finally { shareBusy = false }
+                }
+            },
+            onShareProfessional = {
+                shareScope.launch {
+                    shareBusy = true; shareStatus = "전문 리포트 카드를 준비하고 있어요."
+                    try {
+                        val code = CloudProfileApi.getMyReferralCode(connection)
+                        shareCoreReport(context, report, code, professional = true)
+                        shareStatus = "전문 리포트 공유 화면을 열었어요."
+                    } catch (error: Exception) {
+                        shareStatus = error.message ?: "전문 리포트 카드를 준비하지 못했어요."
                     } finally { shareBusy = false }
                 }
             },
