@@ -191,6 +191,53 @@ class CoreDnaQuestionBankTest {
         assertEquals(3, report.contextProfiles.sumOf { it.answeredCount })
     }
     @Test
+    fun integratedQuestionPoolHasBalancedNbtiAxisCoverage() {
+        val questions = CoreDnaQuestionBank.allQuestions
+        assertEquals(384, questions.size)
+        CoreDnaNbtiIntegration.axisCodes.forEach { axis ->
+            val related = questions.filter { it.nbtiAxis == axis }
+            assertEquals(96, related.size)
+            related.forEach { question ->
+                assertTrue(question.answerOptions.all { it.nbtiScoreValue in 1..5 })
+            }
+        }
+    }
+
+    @Test
+    fun coreAssessmentProducesFourAxisNbtiFromTheSameAnswers() {
+        val selected = AssessmentQuestionRotation.select(0, emptySet())
+        assertEquals(16, selected.size)
+        assertEquals(setOf(4), selected.groupBy { it.nbtiAxis }.values.map { it.size }.toSet())
+
+        val answers = selected.map { LoveAnswer(it.id, 5) }
+        val report = LoveDnaEngine.buildReport(0, answers, selected)
+        val nbti = report.nbtiResult ?: error("CORE DNA must include its integrated NBTI result")
+
+        assertEquals(16, nbti.answeredCount)
+        assertEquals(4, nbti.axes.size)
+        assertEquals(setOf("EI", "SN", "TF", "JP"), nbti.responses.map { it.axis }.toSet())
+        assertEquals(3, RomanticMbtiEngine.topThreeTypes(nbti).size)
+    }
+
+    @Test
+    fun nbtiScoringMetadataDoesNotReplaceCoreDnaDimensionScores() {
+        val original = CoreDnaQuestionBank.allQuestions.first { it.dimensionId == "social" }
+        val altered = original.copy(
+            answerOptions = original.answerOptions.map { it.copy(nbtiScoreValue = 6 - it.nbtiScoreValue) }
+        )
+        val answer = listOf(LoveAnswer(original.id, 5))
+        val before = LoveDnaEngine.buildReport(0, answer, listOf(original))
+        val after = LoveDnaEngine.buildReport(0, answer, listOf(altered))
+
+        assertEquals(
+            before.dimensions.first { it.dimension.id == "social" }.rightPercent,
+            after.dimensions.first { it.dimension.id == "social" }.rightPercent
+        )
+        assertTrue(before.nbtiResult!!.axes.first { it.axis == "에너지 방향" }.rightPercent !=
+            after.nbtiResult!!.axes.first { it.axis == "에너지 방향" }.rightPercent)
+    }
+
+    @Test
     fun eachAssessmentDepthCanSelectFreshBalancedQuestions() {
         val levelOne = AssessmentQuestionRotation.select(0, emptySet())
         val levelTwo = AssessmentQuestionRotation.select(1, levelOne.map { it.id }.toSet())
