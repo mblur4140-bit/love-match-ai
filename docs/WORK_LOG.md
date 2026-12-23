@@ -732,3 +732,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋 SHA: `67f6f658839a6db5971284c082522e22e5fb5b86`, `370e30a1fe8e80fef778075dfeecbd0b1ca722b3`
 - 결과 커밋 SHA: 로그 반영 후 기록
 - 검증: GitHub 저장소에 두 소스 파일 수정 성공. Kotlin 컴파일, 단위 테스트, Android APK 빌드 및 실제 기기 화면 확인은 아직 수행하지 않았다.
+
+
+### 2026-12-23 23:32:16 KST — CORE DNA 전문 리포트에 일반·전문 본문 동시 표시 복구
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과 및 전문 리포트)
+- 대형 기능 모듈: CORE DNA 결과 화면의 리포트 표시 및 전문 리포트 잠금/접근 제어
+- 작은 세부 모듈: `MainActivity`의 `professionalContent` 연결, `ProfessionalReportOverviewCard`의 `showGeneralOverview` 및 `professionalReportAvailable` 조건
+- 사용자 요청/이유: 전문리포트 버튼을 누르면 일반 리포트가 위에 나오고 그 아래에 전문 리포트가 함께 출력되도록 복구한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`, `docs/APP_PAGE_MODULE_MAP.md`
+- 변경 내용: CORE DNA 전문 리포트 진입에서 `showGeneralOverview = true`로 복구해 일반 리포트 요약·강점·보완점을 전문 리포트 위에 함께 표시한다. 광고가 비활성화된 경우에는 회원 인증 조회가 실패해도 `unlocked` 값 하나에 본문 표시가 종속되지 않도록 `professionalReportAvailable = unlocked || !reportAdsEnabled`를 적용했다. 관리자 광고 OFF 설정에서 전문 본문과 해제 완료 안내를 표시하고, 인증 오류 문구가 무료 제공 안내를 덮지 않도록 조정했다. 페이지-모듈 연결을 추적 지도에 추가했다.
+- 기준 커밋 SHA: `34283edce25f286f53897055c4af1a62f34ebe4e`
+- 소스 변경 결과 커밋 SHA: `1155866987ed6db7897b59db819fe2ffdce76393`
+- 로그 반영 커밋 SHA: 이 항목을 포함한 후속 커밋으로 GitHub 브랜치 이력에서 확인 가능
+- 검증: 세 파일의 GitHub 반영 및 `theme2-current` HEAD 갱신을 확인했다. Kotlin 컴파일, 단위 테스트, Android APK 빌드, 실제 기기 화면 검증은 아직 수행하지 않았다.
