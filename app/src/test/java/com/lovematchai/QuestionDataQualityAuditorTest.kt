@@ -89,13 +89,21 @@ class QuestionDataQualityAuditorTest {
                     prompt = "새로운 모임에서 나는 어떻게 행동하나요?",
                     context = "work",
                     answerOptions = listOf("관찰한다", "관찰한다", "참여한다")
+                ),
+                QuestionQualityRecord(
+                    id = "short_options",
+                    axisCode = "EI",
+                    prompt = "새로운 모임에서 나는 어떻게 행동하나요?",
+                    context = "work_short",
+                    answerOptions = listOf("관찰한다", "기다린다", "참여한다", "대화한다", "듣는다")
                 )
             )
         )
 
         assertTrue(report.findings.any { it.questionId == "bad_options" && it.issue == QuestionQualityIssue.ANSWER_OPTION_COUNT })
         assertTrue(report.findings.any { it.questionId == "bad_options" && it.issue == QuestionQualityIssue.DUPLICATE_ANSWER_OPTION })
-        assertTrue(report.findings.any { it.questionId == "bad_options" && it.issue == QuestionQualityIssue.LOW_INFORMATION_ANSWER_OPTIONS })
+        assertFalse(report.findings.any { it.questionId == "bad_options" && it.issue == QuestionQualityIssue.LOW_INFORMATION_ANSWER_OPTIONS })
+        assertTrue(report.findings.any { it.questionId == "short_options" && it.issue == QuestionQualityIssue.LOW_INFORMATION_ANSWER_OPTIONS })
         assertFalse(report.findings.any { it.questionId == "five_options" && it.issue == QuestionQualityIssue.ANSWER_OPTION_COUNT })
     }
 
