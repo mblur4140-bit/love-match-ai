@@ -119,10 +119,19 @@ internal val loveTalkScenarios=listOf(
     LoveTalkScenario("경계 존중","상대의 불편함과 개인 공간 존중하기","오늘은 혼자 생각할 시간이 조금 필요해요."),
     LoveTalkScenario("미래 이야기","관계의 속도와 앞으로의 기대 나누기","앞으로 어떤 관계를 만들어가고 싶은지 문득 궁금해졌어요.")
 )
-internal fun loveTrainingChatIncomingMessage(quest:RelationshipQuest,scenarioTitle:String):String =
-    if(quest.id=="rom_chat_01") loveTalkScenarios.firstOrNull { it.title==scenarioTitle }?.opener
+internal fun loveTrainingChatIncomingMessage(quest:RelationshipQuest,scenarioTitle:String,isOpening:Boolean):String {
+    if(isOpening) return loveTalkScenarios.firstOrNull { it.title==scenarioTitle }?.opener
         ?: loveTrainingChatIncomingMessage(quest)
-    else loveTrainingChatIncomingMessage(quest)
+    return when(quest.id.substringBefore("_scenario_")) {
+        "rom_chat_01" -> "그런 이야기를 나눌 수 있어서 좋아요. 당신은 어떻게 생각해요?"
+        "rom_chat_02" -> "답장이 늦어져서 미안해요. 서로 편한 연락 방식이 있을까요?"
+        "rom_chat_03" -> "그 이야기 더 듣고 싶어요. 요즘 가장 즐거웠던 일은 뭐예요?"
+        "rom_chat_04" -> "당신과 함께라면 좋겠어요. 어떤 장소가 편할까요?"
+        "rom_chat_05" -> "내 마음도 조금 복잡했어요. 서로 오해한 부분이 있는지 이야기해 볼까요?"
+        "rom_chat_06" -> "오늘 대화 고마웠어요. 다음에도 편하게 이야기 나눠요 😊"
+        else -> quest.scene
+    }
+}
 
 internal fun loveTrainingChatIncomingMessage(quest:RelationshipQuest):String = when(quest.id) {
     "rom_chat_01" -> "매칭되어 반가워요! 프로필에서 공통 관심사를 봤어요 😊"
@@ -723,9 +732,17 @@ internal fun LoveTrainingTowerExperienceScreen(
         else -> "첫 만남"
     }
     val mode=modes.first { it.id==selectedMode }
-    val questPool=remember(selectedMode,selectedType) {
+    val questPool=remember(selectedMode,selectedType,selectedChatScenario) {
         if(selectedMode=="talk") loveTrainingNbtiQuestionPool(selectedType,mode.questIds)
-        else loveTrainingQuestSequence(mode.questIds)
+        else if(selectedMode=="chat") {
+            val scenarioIndex=loveTalkScenarios.indexOfFirst { it.title==selectedChatScenario }.coerceAtLeast(0)+1
+            loveTrainingQuestSequence(mode.questIds).mapIndexed { index, source ->
+                source.copy(
+                    id=source.id+"_scenario_"+scenarioIndex,
+                    title=if(index==0) selectedChatScenario else source.title
+                )
+            }
+        } else loveTrainingQuestSequence(mode.questIds)
     }
     val missingQuestIds=remember(selectedMode) {
         if(selectedMode=="talk") emptyList() else loveTrainingMissingQuestIds(mode.questIds)
@@ -734,7 +751,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val selectedQuestAnswerIndex=if(selectedMode=="chat" && quest!=null) loveTrainingChatOptionIndices(quest).getOrNull(selectedAnswer) ?: -1 else selectedAnswer
     LaunchedEffect(selectedMode,selectedType,quest?.id,chatStarted,selectedChatScenario) {
         if(selectedMode=="chat" && chatStarted && quest!=null && !loveTalkMessages.contains("#"+quest.id)) {
-            loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+loveTrainingChatIncomingMessage(quest,selectedChatScenario))
+            loveTalkMessages=loveTalkMessages + listOf("#"+quest.id,"P|"+loveTrainingChatIncomingMessage(quest,selectedChatScenario,questionIndex==0))
         }
     }
     LaunchedEffect(selectedMode,loveTalkMessages.size) {
