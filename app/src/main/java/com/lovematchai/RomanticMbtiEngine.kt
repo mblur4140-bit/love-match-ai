@@ -23,10 +23,21 @@ data class MbtiTypeMatch(
     val description: String
 )
 
+data class MbtiResponseEvidence(
+    val questionId: String,
+    val axis: String,
+    val prompt: String,
+    val selectedChoice: String,
+    val answerValue: Int,
+    val scoredValue: Int,
+    val evidenceTags: Set<String> = emptySet()
+)
+
 data class MbtiResult(
     val type: String,
     val axes: List<MbtiAxisResult>,
-    val answeredCount: Int
+    val answeredCount: Int,
+    val responses: List<MbtiResponseEvidence> = emptyList()
 )
 
 data class CompatibilityInsight(
@@ -88,8 +99,28 @@ object RomanticMbtiEngine {
             val preference = if (percent >= 50) right else left
             MbtiAxisResult(label,left,right,percent,preference)
         }
-        val answeredCount = selectedQuestions.count { answers.containsKey(it.id) }
-        return MbtiResult(axes.joinToString("") { it.preference.toString() }, axes, answeredCount)
+        val responses = selectedQuestions.mapNotNull { question ->
+            val rawValue = answers[question.id]?.coerceIn(1, 5) ?: return@mapNotNull null
+            val option = question.answerOptions.firstOrNull { it.value == rawValue }
+            val selectedChoice = option?.text ?: when (rawValue) {
+                1 -> question.leftLabel
+                2 -> "왼쪽 선택에 가까운 응답 (${question.leftLabel})"
+                3 -> "두 선택지 사이에서 균형에 가까운 응답"
+                4 -> "오른쪽 선택에 가까운 응답 (${question.rightLabel})"
+                else -> question.rightLabel
+            }
+            MbtiResponseEvidence(
+                questionId = question.id,
+                axis = question.axis,
+                prompt = question.prompt,
+                selectedChoice = selectedChoice,
+                answerValue = rawValue,
+                scoredValue = option?.scoreValue?.coerceIn(1, 5) ?: rawValue,
+                evidenceTags = option?.evidenceTags.orEmpty()
+            )
+        }
+        val answeredCount = responses.size
+        return MbtiResult(axes.joinToString("") { it.preference.toString() }, axes, answeredCount, responses)
     }
 
     /**
