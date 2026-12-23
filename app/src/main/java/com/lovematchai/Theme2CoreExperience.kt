@@ -66,7 +66,8 @@ internal fun Theme2CoreExperience(
     onReview: () -> Unit,
     onFinish: () -> Unit,
     onRetake: () -> Unit,
-    onShare: () -> Unit,
+    onShareGeneral: () -> Unit,
+    onShareProfessional: () -> Unit,
     shareBusy: Boolean,
     shareStatus: String,
     professionalContent: @Composable () -> Unit
@@ -87,7 +88,7 @@ internal fun Theme2CoreExperience(
                 question, R.drawable.theme2_core, onAnswer, onPrevious, onNext, nextAllowed, nextLabel
             )
             Theme2CorePhase.REVIEW -> Theme2CoreReview(report.answeredCount, onReview, onFinish)
-            Theme2CorePhase.RESULT -> Theme2CoreResults(report, onRetake, onShare, shareBusy, shareStatus, professionalContent)
+            Theme2CorePhase.RESULT -> Theme2CoreResults(report, onRetake, onShareGeneral, onShareProfessional, shareBusy, shareStatus, professionalContent)
         }
     }
 }
@@ -219,8 +220,8 @@ private fun Theme2CoreReview(answered: Int, onReview: () -> Unit, onFinish: () -
 }
 
 @Composable
-private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onShare: () -> Unit,
-    shareBusy: Boolean, shareStatus: String, professionalContent: @Composable () -> Unit) {
+private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
+    onShareGeneral: () -> Unit, onShareProfessional: () -> Unit, shareBusy: Boolean, shareStatus: String, professionalContent: @Composable () -> Unit) {
     // summary -> spectrum -> axis detail, or summary -> professional report.
     var page by rememberSaveable { mutableStateOf("summary") }
     var axisIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -268,10 +269,6 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                     }
                     item {
                         Theme2Panel {
-                            OutlinedButton(onClick = onShare, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
-                                Text(if (shareBusy) "공유 준비 중…" else "결과 공유하기")
-                            }
-                            if (shareStatus.isNotBlank()) Text(shareStatus, color = Theme2Design.palette.muted, fontSize = 12.sp)
                             OutlinedButton(onClick = onRetake, modifier = Modifier.fillMaxWidth()) { Text("다시 검사하기") }
                         }
                     }
@@ -350,6 +347,14 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                             }
                         }
                     }
+                    item {
+                        Theme2Panel {
+                            OutlinedButton(onClick = onShareGeneral, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
+                                Text(if (shareBusy) "카드 준비 중…" else "일반 리포트 카드 공유하기")
+                            }
+                            if (shareStatus.isNotBlank()) Text(shareStatus, color = Theme2Design.palette.muted, fontSize = 12.sp)
+                        }
+                    }
                 }
                 "professional" -> {
                     item {
@@ -357,6 +362,14 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit, onSha
                             Text("전문 리포트 · 심층 분석", color = Theme2Design.palette.ink,
                                 fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                             professionalContent()
+                        }
+                    }
+                    item {
+                        Theme2Panel {
+                            OutlinedButton(onClick = onShareProfessional, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
+                                Text(if (shareBusy) "카드 준비 중…" else "전문 리포트 카드 공유하기")
+                            }
+                            if (shareStatus.isNotBlank()) Text(shareStatus, color = Theme2Design.palette.muted, fontSize = 12.sp)
                         }
                     }
                 }
