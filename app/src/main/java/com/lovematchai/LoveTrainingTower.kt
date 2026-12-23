@@ -1634,19 +1634,20 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             Divider(color=Color(0xFFDCC7B8))
                             Text("STEP 2 · 연애 상황 선택",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
-                            Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                                loveStoryScenarios.chunked(2).forEach { rowScenarios ->
-                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                        rowScenarios.forEach { scenario ->
-                                            val chosen=selectedStoryScenario==scenario.title
-                                            Surface(Modifier.weight(1f).clickable { selectedStoryScenario=scenario.title;questionIndex=0;selectedAnswer=-1;showFeedback=false;storyBranchMemory="" },
-                                                color=if(chosen) Color(0xFFF4DCE7) else Color(0xFFFFFBF5),shape=RoundedCornerShape(15.dp),
-                                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFB9799B) else Color(0xFFE4D4C8))) {
-                                                Column(Modifier.padding(9.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                                    Theme2Art(scenario.illustration,Modifier.fillMaxWidth().height(68.dp))
-                                                    Text((if(chosen)"✦ " else "")+scenario.title,color=Color(0xFF50394D),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
-                                                    Text(scenario.description,color=Color(0xFF786A75),fontSize=9.sp,lineHeight=13.sp,maxLines=2)
-                                                }
+                            Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                                loveStoryScenarios.forEach { scenario ->
+                                    val chosen=selectedStoryScenario==scenario.title
+                                    Surface(
+                                        Modifier.fillMaxWidth().clickable { selectedStoryScenario=scenario.title;questionIndex=0;selectedAnswer=-1;showFeedback=false;storyBranchMemory="" },
+                                        color=if(chosen) Color(0xFFF4DCE7) else Color(0xFFFFFBF5),
+                                        shape=RoundedCornerShape(15.dp),
+                                        border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFB9799B) else Color(0xFFE4D4C8))
+                                    ) {
+                                        Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                            Theme2Art(scenario.illustration,Modifier.size(width=104.dp,height=76.dp))
+                                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                                Text((if(chosen)"✦ " else "")+scenario.title,color=Color(0xFF50394D),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                                                Text(scenario.description,color=Color(0xFF786A75),fontSize=10.sp,lineHeight=14.sp)
                                             }
                                         }
                                     }
@@ -1708,24 +1709,19 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             Divider(color=Color(0xFFDCC7B8))
                             Text("STEP 2 · 대화 상황 선택",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
-                            Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                                loveTalkScenarios.chunked(2).forEach { scenarioRow ->
-                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                        scenarioRow.forEach { scenario ->
-                                            val chosen=selectedChatScenario==scenario.title
-                                            Surface(
-                                                Modifier.weight(1f).clickable { selectedChatScenario=scenario.title },
-                                                color=if(chosen) Color(0xFFF4DCE7) else Color(0xFFFFFBF5),
-                                                shape=RoundedCornerShape(13.dp),
-                                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFB9799B) else Color(0xFFE4D4C8))
-                                            ) {
-                                                Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                                    Text((if(chosen)"✦ " else "")+scenario.title,color=Color(0xFF50394D),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
-                                                    Text(scenario.description,color=Color(0xFF786A75),fontSize=9.sp,lineHeight=13.sp)
-                                                }
-                                            }
+                            Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                                loveTalkScenarios.forEach { scenario ->
+                                    val chosen=selectedChatScenario==scenario.title
+                                    Surface(
+                                        Modifier.fillMaxWidth().clickable { selectedChatScenario=scenario.title },
+                                        color=if(chosen) Color(0xFFF4DCE7) else Color(0xFFFFFBF5),
+                                        shape=RoundedCornerShape(13.dp),
+                                        border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFB9799B) else Color(0xFFE4D4C8))
+                                    ) {
+                                        Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                            Text((if(chosen)"✦ " else "")+scenario.title,color=Color(0xFF50394D),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                                            Text(scenario.description,color=Color(0xFF786A75),fontSize=10.sp,lineHeight=14.sp)
                                         }
-                                        if(scenarioRow.size==1) Spacer(Modifier.weight(1f))
                                     }
                                 }
                             }
@@ -1741,7 +1737,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     )
                                 }
                             }
-                            Text("선택한 상황: "+loveTalkScenarios.first { it.title==selectedChatScenario }.description,color=Color(0xFF6D5867),fontSize=10.sp,lineHeight=15.sp)
+                            Text("선택한 상황: "+loveTalkScenarios.firstOrNull { it.title==selectedChatScenario }?.description.orEmpty(),color=Color(0xFF6D5867),fontSize=10.sp,lineHeight=15.sp)
                             Button(
                                 onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;loveTalkMessages=emptyList();chatStarted=true},
                                 modifier=Modifier.fillMaxWidth(),
