@@ -52,8 +52,10 @@ internal object AnnouncementApi {
 
 @Composable
 internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    val rose = MaterialTheme.colorScheme.primary
-    val ink = MaterialTheme.colorScheme.onBackground
+    // Announcement cards use a light surface in every world theme; keep text colors
+    // explicitly dark/high-contrast so theme background colors cannot wash them out.
+    val rose = Color(0xFF9A496B)
+    val ink = Color(0xFF352B3A)
     var notices by remember { mutableStateOf(JSONArray()) }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -89,9 +91,9 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
             LoveScreenHeading("LOVE LETTER", if (selected == null) "공지사항" else "소식 자세히 보기", if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.")
         }
         item {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp)) {
+            Surface(color = Color.White, shape = RoundedCornerShape(16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(if (unread > 0) "읽지 않은 공지 ${unread}개" else "모든 공지를 확인했어요 ✨", color = rose, fontWeight = FontWeight.Bold)
+                    Text(if (unread > 0) "읽지 않은 공지 ${unread}개" else "모든 공지를 확인했어요 ✨", color = ink, fontWeight = FontWeight.Bold)
                     TextButton(onClick = { load() }, enabled = !busy) { Text(appText("새로고침")) }
                 }
             }
