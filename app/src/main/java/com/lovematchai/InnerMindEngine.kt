@@ -168,6 +168,40 @@ object InnerMindQuestionEngine {
         )
     }
 
+    /** Shared multiple-choice options used by every theme's INNER MIND panel. */
+    fun optionsFor(domain: InnerMindDomain): List<String> = when (domain) {
+        InnerMindDomain.EMOTIONAL_ROOTS -> listOf(
+            "서운함이나 상처가 가장 크게 남는다", "불안하거나 걱정되는 마음이 오래 간다",
+            "질투나 비교하는 마음이 생긴다", "외롭거나 소외된 느낌이 든다",
+            "화나고 답답한 감정이 먼저 든다", "상황에 따라 다르거나 크게 흔들리지 않는다"
+        )
+        InnerMindDomain.ATTACHMENT_SECURITY -> listOf(
+            "가까워질수록 편안하고 안정된다", "가까워질수록 잃을까 봐 불안해진다",
+            "상대의 반응과 마음을 자주 확인하고 싶다", "혼자만의 시간과 거리가 필요해진다",
+            "다가가고 싶지만 동시에 조심스러워진다", "상대와 상황에 따라 달라진다"
+        )
+        InnerMindDomain.RELATIONSHIP_REPETITION -> listOf(
+            "문제가 생기면 먼저 대화로 풀려고 한다", "참고 넘기다가 감정이 쌓인 뒤 표현한다",
+            "불편해지면 연락이나 만남을 줄인다", "상대에게 맞추거나 양보하는 편이다",
+            "비슷한 갈등이나 선택이 반복되는 편이다", "상황에 따라 다르게 행동한다"
+        )
+        InnerMindDomain.LOVE_NEEDS -> listOf(
+            "애정 표현과 따뜻한 말", "함께 보내는 시간과 관심",
+            "약속을 지키는 신뢰와 일관성", "존중과 나의 입장을 이해해 주는 태도",
+            "필요할 때 보여주는 실질적인 도움", "상황에 따라 중요도가 달라진다"
+        )
+        InnerMindDomain.PROTECTIVE_PATTERNS -> listOf(
+            "내 감정을 솔직하게 말한다", "일단 참거나 괜찮은 척한다",
+            "혼자 생각할 시간을 가지며 거리를 둔다", "농담이나 다른 이야기로 넘긴다",
+            "상대의 반응을 살피며 먼저 방어한다", "상황에 따라 반응이 달라진다"
+        )
+        InnerMindDomain.INNER_CONFLICT -> listOf(
+            "원하는 마음을 우선해 행동한다", "현실적인 조건과 책임을 우선한다",
+            "상대와 관계에 미칠 영향을 먼저 고려한다", "상처받지 않으려고 망설이거나 미룬다",
+            "다가가고 싶지만 동시에 피하고 싶어진다", "상황에 따라 선택이 달라진다"
+        )
+    }
+
     fun questionById(id: String): InnerMindQuestion? = questions.firstOrNull { it.id == id }
     fun allQuestions(): List<InnerMindQuestion> = questions.toList()
 }
@@ -181,9 +215,13 @@ object InnerMindAnalysisEngine {
         val valid = answers.filter { it.answer.trim().isNotEmpty() }
         val domains = InnerMindDomain.values().map { domain ->
             val domainAnswers = valid.filter { it.domain == domain }
-            val substantive = domainAnswers.filter { it.answer.trim().length >= MIN_SUBSTANTIVE_CHARS }
+            val substantive = domainAnswers.filter {
+                it.answer.trim().length >= MIN_SUBSTANTIVE_CHARS ||
+                    InnerMindQuestionEngine.optionsFor(domain).contains(it.answer.trim())
+            }
             val hasExample = substantive.any { answer ->
-                concreteMarkers.any { marker -> answer.answer.contains(marker, ignoreCase = true) }
+                InnerMindQuestionEngine.optionsFor(domain).contains(answer.answer.trim()) ||
+                    concreteMarkers.any { marker -> answer.answer.contains(marker, ignoreCase = true) }
             }
             InnerMindDomainEvidence(
                 domain = domain,

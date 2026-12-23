@@ -1,6 +1,8 @@
 package com.lovematchai
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,7 +28,10 @@ internal data class SharedCharacterAppearance(
     val hat: String = "",
     val accessory: String = "",
     val wings: String = "",
-    val aura: String = ""
+    val aura: String = "",
+    val shopFrame: String = "",
+    val shopBadge: String = "",
+    val shopAvatarDecor: String = ""
 )
 
 @Composable
@@ -42,7 +47,10 @@ internal fun SharedCharacterAvatar(
     hat: String = "",
     accessory: String = "",
     wings: String = "",
-    aura: String = ""
+    aura: String = "",
+    shopFrame: String = "",
+    shopBadge: String = "",
+    shopAvatarDecor: String = ""
 ) {
     val avatars = if (avatarGender == "female") {
         listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
@@ -65,5 +73,8 @@ internal fun SharedCharacterAvatar(
         val visibleAccessory = accessory.ifBlank { if (outfit.isBlank() && hairstyle.isBlank() && hat.isBlank() && wings.isBlank() && aura.isBlank()) equippedAppearance else "" }
         if (visibleAccessory.isNotBlank() || legacyAccessory != null) Text(icon(visibleAccessory).orEmpty().ifBlank { legacyAccessory.orEmpty() },
             modifier = Modifier.align(Alignment.CenterEnd).padding(1.dp), fontSize = (fontSize.value * 0.38f).sp)
+        if (shopAvatarDecor == "garden_avatar") Text("🌿", modifier = Modifier.align(Alignment.BottomStart).padding(1.dp), fontSize = (fontSize.value * 0.42f).sp)
+        if (shopBadge == "star_badge") Text("⭐", modifier = Modifier.align(Alignment.TopEnd).padding(1.dp), fontSize = (fontSize.value * 0.34f).sp)
+        if (shopFrame == "rose_frame") Box(Modifier.fillMaxSize().border(2.dp,Color(0xFFE7A0BC),RoundedCornerShape(50)))
     }
 }

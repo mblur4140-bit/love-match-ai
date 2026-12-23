@@ -36,6 +36,11 @@ internal object CoreDnaProgressStore {
     private fun preferences(context: Context) =
         context.getSharedPreferences("core_dna_progress", Context.MODE_PRIVATE)
 
+    fun clear(context: Context, accessToken: String) {
+        val key = storageKey(accessToken) ?: return
+        preferences(context).edit().remove(key).apply()
+    }
+
     fun load(context: Context, accessToken: String): Progress? {
         val key = storageKey(accessToken) ?: return null
         val raw = preferences(context).getString(key, null) ?: return null

@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +38,8 @@ internal data class MemberIdSearchResult(
 )
 internal data class WorldMapVisitor(
     val userId: String, val nickname: String, val badgeIcon: String,
-    val badgeName: String, val equippedTitle: String, val avatarGender: String, val avatarStyle: Int
+    val badgeName: String, val equippedTitle: String, val avatarGender: String, val avatarStyle: Int,
+    val shopFrame: String = "", val shopBadge: String = "", val shopAvatarDecor: String = ""
 )
 internal data class NetworkShare(
     val id: String, val nickname: String, val context: String,
@@ -110,7 +112,9 @@ internal object RelationshipNetworkApi {
                         row.optString("romance_badge_icon"), row.optString("romance_badge_name"),
                         row.optString("equipped_character_title"),
                         row.optString("avatar_gender", "female"),
-                        row.optInt("avatar_style", 0).coerceIn(0, 7)
+                        row.optInt("avatar_style", 0).coerceIn(0, 7),
+                        row.optString("equipped_profile_frame"), row.optString("equipped_profile_badge"),
+                        row.optString("equipped_avatar_decor")
                     )
                 }.getOrNull()
             }
@@ -344,25 +348,37 @@ internal fun RelationshipNetworkPanel(
                                     message = "친구 아이디를 복사했어요. 친구에게 알려주세요."
                                 }
                             }, enabled = myMemberId.isNotBlank()) { Text(appText("복사")) }
-                            TextButton(onClick = {
-                                if (myMemberId.isNotBlank()) {
-                                    val invitation = "LOVE MATCH AI에서 친구로 연결해요!\\n친구 추가 화면에서 아래 아이디를 검색해 주세요.\\n\\n내 친구 아이디: $myMemberId"
-                                    runCatching {
-                                        context.startActivity(Intent.createChooser(
-                                            Intent(Intent.ACTION_SEND).apply {
-                                                type = "text/plain"
-                                                putExtra(Intent.EXTRA_TEXT, invitation)
-                                            },
-                                            appText("친구 초대하기")
-                                        ))
-                                        message = "초대할 앱을 선택해 주세요."
-                                    }.onFailure {
-                                        message = "초대 창을 열지 못했어요. 아이디 복사로 친구에게 전달해 주세요."
-                                    }
-                                }
-                            }, enabled = myMemberId.isNotBlank()) { Text(appText("초대")) }
+
                         }
                     }
+                }
+                Button(
+                    onClick = {
+                        if (myMemberId.isNotBlank()) {
+                            val invitation = "LOVE MATCH AI에서 친구로 연결해요!\\n친구 추가 화면에서 아래 아이디를 검색해 주세요.\\n\\n내 친구 아이디: $myMemberId"
+                            runCatching {
+                                context.startActivity(Intent.createChooser(
+                                    Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, invitation)
+                                    },
+                                    appText("친구 초대하기")
+                                ))
+                                message = "초대할 앱을 선택해 주세요."
+                            }.onFailure {
+                                message = "초대 창을 열지 못했어요. 아이디 복사로 친구에게 전달해 주세요."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = myMemberId.isNotBlank(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFFFD995),
+                        contentColor = Color(0xFF302747)
+                    ),
+                    shape = RoundedCornerShape(15.dp)
+                ) {
+                    Text(appText("✉  친구 초대하기"), fontWeight = FontWeight.ExtraBold)
                 }
                 OutlinedTextField(
                     value = memberIdQuery,
@@ -804,6 +820,30 @@ internal fun RelationshipNetworkPanel(
 
 
 @Composable
+private fun FriendInboxSection(
+    title: String,
+    emptyMessage: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Text(title, color = Color(0xFFFFE7AE), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            if (emptyMessage != null) {
+                Text(emptyMessage, color = Color(0xFFF1E8D7), fontSize = 13.sp, lineHeight = 19.sp)
+            }
+            content()
+        }
+    }
+}
+
+@Composable
 internal fun FriendRequestsInboxScreen(
     connection: SupabaseConnection,
     modifier: Modifier = Modifier,
@@ -815,129 +855,172 @@ internal fun FriendRequestsInboxScreen(
     var message by remember { mutableStateOf("친구 요청을 확인하고 소중한 인연을 연결해 보세요.") }
 
     suspend fun refresh() {
-        rows = RelationshipNetworkApi.connections(connection)
-        onPendingCountChanged(rows.count { it.status == "pending" && !it.iAmRequester })
+        val updatedRows = RelationshipNetworkApi.connections(connection)
+        rows = updatedRows
+        onPendingCountChanged(updatedRows.count { it.status == "pending" && !it.iAmRequester })
     }
 
     LaunchedEffect(connection.accessToken) {
         busy = true
-        try { refresh() }
-        catch (e: Exception) { message = e.message ?: "친구 요청을 불러오지 못했어요." }
-        finally { busy = false }
+        try {
+            refresh()
+            message = "친구 요청을 확인하고 소중한 인연을 연결해 보세요."
+        } catch (e: Exception) {
+            message = e.message ?: "친구 요청을 불러오지 못했어요."
+        } finally {
+            busy = false
+        }
     }
 
     val incoming = rows.filter { it.status == "pending" && !it.iAmRequester }
     val outgoing = rows.filter { it.status == "pending" && it.iAmRequester }
     val friends = rows.filter { it.status == "accepted" && it.requesterType == "friend" }
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(
+        modifier.fillMaxSize().background(Color(0xFF241F33))
+            .verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
             border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
         ) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("💌", fontSize = 29.sp)
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("친구 요청 우편함", color = Color(0xFFFFE7AE), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                         Text("서로의 마음이 닿으면 친구가 될 수 있어요.", color = Color(0xFFD8CFE3), fontSize = 12.sp)
                     }
                 }
                 Text(message, color = Color(0xFFF1E8D7), fontSize = 12.sp, lineHeight = 18.sp)
-                OutlinedButton(onClick = {
-                    scope.launch {
-                        busy = true
-                        try { refresh(); message = "친구 요청함을 새로 확인했어요." }
-                        catch (e: Exception) { message = e.message ?: "새로고침에 실패했어요." }
-                        finally { busy = false }
-                    }
-                }, enabled = !busy) { Text(if (busy) "확인 중…" else "새로고침") }
-            }
-        }
-
-        Text("받은 친구 요청  ${incoming.size}", color = Color(0xFFFFE7AE), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        if (incoming.isEmpty()) {
-            Text("아직 도착한 친구 요청이 없어요. 새로운 인연을 천천히 기다려 보세요.",
-                color = Color(0xFFE5DCEC), fontSize = 12.sp)
-        }
-        incoming.forEach { item ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xD9342E49)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFBFA4D8)),
-                shape = RoundedCornerShape(18.dp)) {
-                Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("🧚", fontSize = 25.sp)
-                    Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(item.nickname.ifBlank { "새로운 모험가" }, color = Color.White, fontWeight = FontWeight.Bold)
-                        Text("친구가 되고 싶다는 요청을 보냈어요.", color = Color(0xFFD8CFE3), fontSize = 12.sp)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        TextButton(enabled = !busy, onClick = {
-                            scope.launch {
-                                busy = true
-                                try {
-                                    RelationshipNetworkApi.respondConnection(connection, item.id, true, "friend")
-                                    refresh()
-                                    message = "${item.nickname}님과 친구가 되었어요!"
-                                } catch (e: Exception) { message = e.message ?: "요청을 수락하지 못했어요." }
-                                finally { busy = false }
-                            }
-                        }) { Text("수락", color = Color(0xFFFFD995), fontWeight = FontWeight.Bold) }
-                        TextButton(enabled = !busy, onClick = {
-                            scope.launch {
-                                busy = true
-                                try {
-                                    RelationshipNetworkApi.respondConnection(connection, item.id, false)
-                                    refresh()
-                                    message = "친구 요청을 정중히 거절했어요."
-                                } catch (e: Exception) { message = e.message ?: "요청을 처리하지 못했어요." }
-                                finally { busy = false }
-                            }
-                        }) { Text("거절", color = Color(0xFFD8CFE3)) }
-                    }
-                }
-            }
-        }
-
-        Text("보낸 친구 요청  ${outgoing.size}", color = Color(0xFFFFE7AE), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        if (outgoing.isEmpty()) Text("보낸 친구 요청이 없습니다.", color = Color(0xFFE5DCEC), fontSize = 12.sp)
-        outgoing.forEach { item ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xB92F3D50)),
-                shape = RoundedCornerShape(16.dp)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("✉️", fontSize = 21.sp)
-                    Text(item.nickname.ifBlank { "모험가" }, Modifier.weight(1f).padding(start = 10.dp),
-                        color = Color.White, fontWeight = FontWeight.SemiBold)
-                    TextButton(enabled = !busy, onClick = {
+                OutlinedButton(
+                    onClick = {
                         scope.launch {
                             busy = true
                             try {
-                                RelationshipNetworkApi.revokeConnection(connection, item.id)
                                 refresh()
-                                message = "보낸 친구 요청을 취소했어요."
-                            } catch (e: Exception) { message = e.message ?: "요청을 취소하지 못했어요." }
-                            finally { busy = false }
+                                message = "친구 요청함을 새로 확인했어요."
+                            } catch (e: Exception) {
+                                message = e.message ?: "새로고침에 실패했어요."
+                            } finally {
+                                busy = false
+                            }
                         }
-                    }) { Text("요청 취소", color = Color(0xFFFFD995)) }
+                    },
+                    enabled = !busy,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFFE7AE)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+                ) {
+                    Text(if (busy) "확인 중…" else "새로고침", fontWeight = FontWeight.Bold)
                 }
             }
         }
 
-        Text("내 친구  ${friends.size}", color = Color(0xFFFFE7AE), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        if (friends.isEmpty()) Text("아직 친구가 없어요. 인연 탐색에서 첫 친구를 만나 보세요.",
-            color = Color(0xFFE5DCEC), fontSize = 12.sp)
-        friends.forEach { item ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xB9354C43)),
-                shape = RoundedCornerShape(16.dp)) {
-                Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("🌟", fontSize = 21.sp)
-                    Text(item.nickname.ifBlank { "친구" }, Modifier.weight(1f).padding(start = 10.dp),
-                        color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Text("친구", color = Color(0xFFD6E8C9), fontSize = 12.sp)
+        FriendInboxSection(
+            title = "받은 친구 요청  ${incoming.size}",
+            emptyMessage = if (incoming.isEmpty()) "아직 도착한 친구 요청이 없어요. 새로운 인연을 천천히 기다려 보세요." else null
+        ) {
+            incoming.forEach { item ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF403653)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🧚", fontSize = 25.sp)
+                        Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(item.nickname.ifBlank { "새로운 모험가" }, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text("친구가 되고 싶다는 요청을 보냈어요.", color = Color(0xFFD8CFE3), fontSize = 12.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            TextButton(enabled = !busy, onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        RelationshipNetworkApi.respondConnection(connection, item.id, true, "friend")
+                                        refresh()
+                                        message = "${item.nickname}님과 친구가 되었어요!"
+                                    } catch (e: Exception) {
+                                        message = e.message ?: "요청을 수락하지 못했어요."
+                                    } finally { busy = false }
+                                }
+                            }) { Text("수락", color = Color(0xFFFFD995), fontWeight = FontWeight.Bold) }
+                            TextButton(enabled = !busy, onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        RelationshipNetworkApi.respondConnection(connection, item.id, false)
+                                        refresh()
+                                        message = "친구 요청을 정중히 거절했어요."
+                                    } catch (e: Exception) {
+                                        message = e.message ?: "요청을 처리하지 못했어요."
+                                    } finally { busy = false }
+                                }
+                            }) { Text("거절", color = Color(0xFFD8CFE3)) }
+                        }
+                    }
                 }
             }
+        }
+
+        FriendInboxSection(
+            title = "보낸 친구 요청  ${outgoing.size}",
+            emptyMessage = if (outgoing.isEmpty()) "보낸 친구 요청이 없습니다." else null
+        ) {
+            outgoing.forEach { item ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF403653)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("✉️", fontSize = 21.sp)
+                        Text(item.nickname.ifBlank { "모험가" }, Modifier.weight(1f).padding(start = 10.dp),
+                            color = Color.White, fontWeight = FontWeight.SemiBold)
+                        TextButton(enabled = !busy, onClick = {
+                            scope.launch {
+                                busy = true
+                                try {
+                                    RelationshipNetworkApi.revokeConnection(connection, item.id)
+                                    refresh()
+                                    message = "보낸 친구 요청을 취소했어요."
+                                } catch (e: Exception) {
+                                    message = e.message ?: "요청을 취소하지 못했어요."
+                                } finally { busy = false }
+                            }
+                        }) { Text("요청 취소", color = Color(0xFFFFD995)) }
+                    }
+                }
+            }
+        }
+
+        FriendInboxSection(
+            title = "내 친구  ${friends.size}",
+            emptyMessage = if (friends.isEmpty()) "아직 친구가 없어요. 인연 탐색에서 첫 친구를 만나 보세요." else null
+        ) {
+            friends.forEach { item ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF403653)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🌟", fontSize = 21.sp)
+                        Text(item.nickname.ifBlank { "친구" }, Modifier.weight(1f).padding(start = 10.dp),
+                            color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("친구", color = Color(0xFFD6E8C9), fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+        if (busy) {
+            LinearProgressIndicator(
+                Modifier.fillMaxWidth(),
+                color = Color(0xFFFFD995),
+                trackColor = Color(0xFF51436D)
+            )
         }
     }
 }
