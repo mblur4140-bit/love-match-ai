@@ -679,9 +679,9 @@ object ProfessionalAssessmentReportEngine {
                         val low = responses.minByOrNull { it.scoredValue }
                         val high = responses.maxByOrNull { it.scoredValue }
                         append("$axisName 영역에서는 ")
-                        if (low != null) append("'\${low.prompt}' 질문에 '\${low.selectedChoice}'를 선택했습니다. ")
+                        if (low != null) append("'${low.prompt}' 질문에 '${low.selectedChoice}'를 선택했습니다. ")
                         if (high != null && high.questionId != low?.questionId) {
-                            append("다른 장면인 '\${high.prompt}' 질문에서는 '\${high.selectedChoice}'를 선택했습니다. ")
+                            append("다른 장면인 '${high.prompt}' 질문에서는 '${high.selectedChoice}'를 선택했습니다. ")
                             if (high.scoredValue - (low?.scoredValue ?: high.scoredValue) >= 2) {
                                 append("두 응답의 차이는 관계 상황에 따라 반응이 달라질 가능성을 살펴볼 단서입니다. ")
                             }
@@ -691,7 +691,7 @@ object ProfessionalAssessmentReportEngine {
                 append("이 선택들은 관계에서 반복되는 고정 행동을 증명하지 않습니다. 실제 경험에서도 비슷한 반응이 반복되는지, 상대와 상황이 달라질 때 선택이 달라지는지 확인할 때 비로소 개인적인 의미가 분명해집니다.")
             },
             evidence = nuance.responses.takeIf { it.isNotEmpty() }?.let { responses ->
-                "실제 선택 응답 \${responses.size}개를 근거로 구성했습니다. 대표 문항과 선택지를 함께 제시하며, 선택 강도 차이는 추가 탐색 단서로만 사용합니다."
+                "실제 선택 응답 ${responses.size}개를 근거로 구성했습니다. 대표 문항과 선택지를 함께 제시하며, 선택 강도 차이는 추가 탐색 단서로만 사용합니다."
             } ?: "실제 선택 응답이 없어 이 서술을 구성할 근거가 부족합니다.",
             practicalGuidance = "최근의 관계 장면 하나를 떠올려 보세요. 질문에서 선택한 반응이 실제로 나타났는지, 그렇지 않았다면 당시의 상대·목표·시간 압박·감정 상태 중 무엇이 달랐는지 기록해 보세요. 다음 비슷한 상황에서는 기존 방식과 다른 작은 행동을 하나만 시도하고 결과를 비교해 보세요."
         )
