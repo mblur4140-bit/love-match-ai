@@ -143,11 +143,11 @@ class ProfessionalRelationshipReportEngineTest {
             it.title == "성향의 조합과 서로 다른 반응"
         }
 
-        assertNotNull(interaction)
-        assertTrue(interaction!!.finding.contains("정서 인식과 표현"))
-        assertTrue(interaction.finding.contains("갈등·문제 대처"))
-        assertTrue(interaction.evidence.contains("인과관계"))
-        assertTrue(interaction.practicalGuidance.contains("실제"))
+        val section = interaction ?: error("성향 조합 분석 섹션이 생성되지 않았습니다.")
+        assertTrue(section.finding.contains("정서 인식과 표현"))
+        assertTrue(section.finding.contains("갈등·문제 대처"))
+        assertTrue(section.evidence.contains("인과관계"))
+        assertTrue(section.practicalGuidance.contains("실제"))
     }
 
     @Test
