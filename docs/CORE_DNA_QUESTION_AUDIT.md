@@ -3178,3 +3178,89 @@ released manifest는 수정하지 않는다. 수정이 필요하면 새 question
 - social03의 0명 범주, intimacy02의 공유 대상 없음/비공개 사유, stress07의 미종결 사건, play01의 분모 불명확, repair05의 r01 배타성은 선택지·결측 정의의 수정 후보로 기록한다.
 - 본 감사는 문구 기반 사전 위험 분석이다. 실제 응답자 자료, 전문가 판정, 인지면접, 파일럿, 통계 검증은 수행하지 않았다.
 - 앱 코드·질문 은행·선택지·evidenceTag·응답 저장·점수·NBTI·전문 리포트는 변경하지 않았다.
+
+
+## 31. P0 선택지 경계·결측 사유·노출 정보 스키마 교차 점검
+
+> 상태: 섹션 27~30의 문항 초안을 데이터 계약 관점에서 재검토한 제안이다. 실제 문항 확정이나 구현 명세 승인은 아니다.
+
+### 31-1. 선택지 경계 및 응답 유형 교차 점검
+
+| 문항 | 현재 선택지 경계 점검 | 발견된 빈틈·충돌 | 문서상 수정 후보 및 release 조건 |
+|---|---|---|---|
+| social03 | 1~3 / 4~7 / 8~15 / 16~30 / 31+는 서로 겹치지 않지만 0명 누락 | 0명을 선택하고 싶은 경우와 관계 유지 대상이 없는 경우를 구분하지 못함. 큰 구간은 31명 이상을 한 범주로 묶어 상한 정보가 손실됨 | 0명 범주 추가 여부를 면접에서 확인. 후보 범위는 0, 1~3, 4~7, 8~15, 16~30, 31+의 6개로 재검토하되 확정 전 파일럿. 대상 없음과 0명 응답을 자동으로 동일시하지 않음 |
+| social06 | 0분 / 0분 초과~15분 / 15분 초과~1시간 / 1시간 초과~3시간 / 3시간 초과는 수학적으로 상호 배타적 | d01의 '거의 필요 없음'과 0분 표기가 의미상 중복처럼 보임. 필요 시간·실제 휴식 시간 혼동 | d01을 '혼자 쉬는 시간이 필요하지 않음(0분)'으로 단순화하는 후보. 시간은 필요한 시간의 자기보고 범주이며 실제 확보 시간은 별도 노출 정보로만 검토 |
+| stress01 | 다섯 전략은 명목형이며 displayOrder에 의미 순위 없음 | 전략은 병행·연속 가능. '가장 먼저'는 시간 순서이나 질문의 '주로' 표현과 충돌할 수 있음 | 질문에서 '주로'와 '가장 먼저' 중 하나만 선택. 단일 선택은 첫 행동을 명확히 정의하고, 복수선택은 선택 개수·순서 필드를 별도 정의. NOMINAL/MULTI_SELECT 결정 전 released 금지 |
+| stress07 | 6시간 이내 / 6시간 초과~24시간 / 24시간 초과~3일 / 3일 초과~7일 / 7일 초과는 상호 배타적 | 미종결·반복 사건은 기준 시점을 특정하기 어려움. t05는 상한이 없고 7일 초과의 긴 회상 범위가 큼 | 각 구간을 ≤6h, >6h–≤24h, >24h–≤3d, >3d–≤7d, >7d로 내부 정의. 미종결·반복 사건은 억지 시간 범주 대신 문항별 허용 MissingReason 또는 별도 사건 상태로 처리 |
+| future02 | 선택지는 계획 요소가 누적되는 듯한 순서 | 목표만 세우는 유형, 일정만 정하는 유형, 계획을 세웠다가 변경하는 유형 등 비누적 조합을 포착하지 못함. p05가 더 바람직한 답처럼 보일 수 있음 | 누적 순서형 척도라는 가정 자체를 인지면접에서 확인. 선택지가 실제로 서열화되지 않으면 ORDINAL을 폐기하고 계획 요소 체크리스트/명목형으로 재설계. 계획의 양을 우수성으로 표현하지 않음 |
+| intimacy02 | i01~i05는 공개 범위가 커지는 듯한 배열 | 공개하지 않는 이유와 공개 깊이를 혼합할 수 있으며 i05의 '취약하게 느끼는 부분'은 해석 폭이 큼. 경험이 없는 경우와 의도적 비공개가 다름 | i01은 유효한 응답 범주로 유지하고 결측으로 바꾸지 않음. 최근 해당 경험 없음은 NOT_EXPERIENCED, 공유할 대상이 없었음은 문항 적용성 검토 후 NOT_APPLICABLE 또는 별도 사유. i05는 응답자 언어로 이해되는지 면접 확인 |
+| repair05 | r01~r05는 명목 전략 후보 | r01(별도 회고 없음)은 다른 전략과 동시에 선택할 수 없는 배타 범주. r02~r05는 병행 가능. 의무적 사후 보고와 자발적 회고가 혼합 | MULTI_SELECT라면 r01 선택 시 다른 옵션 선택을 막는 배타 규칙 필요. 단일 NOMINAL이면 '주된 방식'의 기준을 정의. 의무 절차와 자발적 회고를 구분할 수 없으면 질문 범위를 재설계 |
+| play01 | 0~1/10 미만, 1~3/10, 4~5/10, 6~8/10, 9~10/10으로 해석하면 수치상 빈 구간 없음 | 실제 10회 대화가 아니라 비율 추정인지 불명확. 대화 기회가 10회 미만일 수 있고 유머 가능 여부가 응답자 주관에 좌우됨 | '10번 중'이 실제 분모가 아닌 비율 예시임을 명시하거나 실제 대화 수를 기준으로 다시 설계. 분모가 기억나지 않거나 기회가 없으면 별도 처리. 유머 예시 범위를 인지면접으로 정함 |
+
+### 31-2. 결측 사유 적용 원칙
+
+결측은 낮은 빈도·낮은 능력·중립 응답을 뜻하지 않는다. 모든 문항에서 모든 사유를 무조건 허용하지 말고, 문항별 missingReasonsAllowed로 실제 적용 가능한 사유만 선언한다.
+
+| MissingReason | 적용 의미 | 주의·금지 |
+|---|---|---|
+| NOT_APPLICABLE | 해당 맥락이나 관계·역할 자체가 응답자에게 적용되지 않음 | 단순히 선택지가 마음에 들지 않는 경우에 사용하지 않음 |
+| NO_OPPORTUNITY | 측정하려는 행동을 할 기회가 해당 기간·맥락에 없었음 | 행동을 하지 않았다는 선택과 구분 |
+| NOT_EXPERIENCED | 질문이 전제한 사건·경험을 해당 회상 기간에 겪지 않음 | 경험 후 특정 행동을 하지 않은 경우와 구분 |
+| UNSURE | 경험은 있으나 범주·시간·빈도를 판단하기 어려움 | 답변 거부와 혼동하지 않음 |
+| DECLINED | 응답자가 답변을 원하지 않음 | 사유 설명을 강제하거나 불이익을 주지 않음 |
+
+문항별 허용 후보:
+- social03: UNSURE, DECLINED; 관계 유지 대상이 없는 상황을 NOT_APPLICABLE로 처리할지, 0명 범주로 응답할지는 면접에서 구분한다.
+- social06: UNSURE, DECLINED; 해당 교류 경험이 전혀 없는 기간은 질문의 기준 기간을 정한 뒤 NO_OPPORTUNITY 적용 여부를 결정한다.
+- stress01: NO_OPPORTUNITY, NOT_EXPERIENCED, UNSURE, DECLINED; 스트레스 상황이 없었던 것과 대처 행동 기회가 없었던 것을 구분한다.
+- stress07: NOT_EXPERIENCED, UNSURE, DECLINED; 사건이 아직 일단락되지 않은 경우를 NOT_EXPERIENCED로 오분류하지 말고 별도 ONGOING_EVENT 상태 또는 문항별 결측 사유 확장을 검토한다.
+- future02: NOT_APPLICABLE, UNSURE, DECLINED; 해당 기간에 중요한 과제가 없었던 경우와 계획을 세우지 않은 경우를 구분한다.
+- intimacy02: NOT_EXPERIENCED, NOT_APPLICABLE, UNSURE, DECLINED 후보. i01 '거의 이야기하지 않음'은 유효 선택이며 결측이 아니다. 공유 대상이 없었던 경우를 단순 비공개와 합치지 않는다.
+- repair05: NOT_EXPERIENCED, NOT_APPLICABLE, UNSURE, DECLINED; r01 '별도 회고 없이 일상으로 돌아감'은 경험이 있었지만 별도 회고를 하지 않은 유효 선택이다.
+- play01: NO_OPPORTUNITY, UNSURE, DECLINED; 대화 기회 없음과 기회가 있었지만 유머를 사용하지 않은 0% 응답을 분리한다.
+
+ONGOING_EVENT는 기존 MissingReason enum에 없으므로 신규 enum 확정이 아니라 문항 상태 필드로 표현할지, 결측 사유 사전을 버전업할지 별도 결정한다. 현재 enum에 없는 값을 코드나 저장 데이터에 임의로 기록하지 않는다.
+
+### 31-3. 노출 정보(exposureContext) 최소 스키마 후보
+
+목적은 응답을 설명하는 데 필요한 맥락만 기록하는 것이다. 자유 서술형 사건 내용, 상대방 이름, 회사·학교명, 건강·정신건강 정보 등 불필요한 민감정보를 수집하지 않는다. 값은 허용된 enum 또는 제한된 범주로만 저장하고, 응답 자체와 분리한다.
+
+| 문항 | 노출 정보 후보 | 수집하지 않을 정보·주의 |
+|---|---|---|
+| social03 | relationship_scope(personal/work_learning/group), reference_period | 연락처·이름·구체적 관계 목록, 조직명 |
+| social06 | interaction_type(conversation/meeting/class/group_activity), exposure_duration_band, group_size_band, back_to_back_activity | 참석자 식별정보, 대화 내용, 실제 휴식시간을 필요량으로 대체 |
+| stress01 | stress_context(daily/work_learning/interpersonal/group), role(directly_involved/observer/shared_responsibility), event_status(single/repeated/ongoing) | 스트레스 원인 자유 서술, 진단·증상·상대방 정보 |
+| stress07 | stress_context, event_status, impact_scope(routine_only/work_or_study/interpersonal_or_multiple), event_intensity_self_report(low/moderate/high/unsure) | 사건의 객관적 심각도처럼 표현하거나 강도 값을 회복시간 점수로 합산하지 않음 |
+| future02 | task_context, task_complexity_self_report(small/medium/large/unsure), task_familiarity(familiar/partly_new/new/unsure), individual_or_shared | 과제명·회사·학교명·성과평가 자료 |
+| intimacy02 | relationship_category(close_friend/family/partner/other_close_person/prefer_not_to_say), sharing_opportunity(yes/no/unsure) | 상대방 식별정보, 공유한 사적 내용, 관계의 질 평가 |
+| repair05 | experience_context, review_required(yes/no/unsure), review_voluntary_or_required(voluntary/required/both/unsure) | 사건 세부 내용, 개인·조직 식별정보, 평가 기록 원문 |
+| play01 | conversation_context, humor_opportunity(yes/no/unsure), conversation_count_band, social_constraint(none/some/strong/unsure) | 대화 상대·발언 원문·정치/종교 등 민감한 농담 내용 |
+
+이 표의 값은 구현된 enum이 아니라 후보 사전이다. 모든 필드는 선택적으로 시작하고, 분석상 필요한지·응답자가 정확히 답할 수 있는지·민감정보를 유추할 위험이 없는지 검토한 뒤 최소 필드만 채택한다. unsure는 노출 정보의 실제 범주와 구분되는 값으로 보존한다.
+
+### 31-4. 응답 계약 교차 검증 규칙
+
+1. 유효 선택과 Missing(reason)은 상호 배타적이다. 두 값이 함께 저장되면 invalid.
+2. NO_OPPORTUNITY와 '기회가 있었지만 행동하지 않음'은 다르다. 후자는 문항 선택지로 측정 가능한 경우에만 유효 응답이다.
+3. NOT_EXPERIENCED는 사건·경험 부재를 뜻하며, 경험은 있으나 회고·공유·대처를 하지 않은 응답을 뜻하지 않는다.
+4. NOMINAL/MULTI_SELECT는 숫자 순서나 평균을 만들지 않는다. MULTI_SELECT의 선택 집합은 중복 optionId를 허용하지 않는다.
+5. 배타 선택지(예: repair05의 r01 후보)는 다른 선택지와 동시에 선택할 수 없다는 제약을 manifest에 명시해야 한다.
+6. ORDINAL은 응답자가 실제로 단조로운 순서를 인식한다는 인지면접 근거가 있어야 한다. 선택지의 정보량이 누적되는 것처럼 작성됐다는 이유만으로 순서형을 확정하지 않는다.
+7. COUNT_BAND/DURATION_BAND/PROPORTION_BAND는 내부 경계·포함 여부·상한을 명시하고, display label만으로 파싱하지 않는다.
+8. 노출 정보는 점수·선택지·evidenceTag로 자동 변환하지 않는다. 노출 조건은 결과 해석의 제한과 표본 설명에만 사용한다.
+9. 맥락별 exposureContext는 공통 필드처럼 보이더라도 서로 다른 모집단·역할을 뜻할 수 있으므로 contextKey 간 자동 비교·합산 금지.
+10. 노출 정보는 최소 수집·목적 제한·보유 기간·삭제 정책을 함께 승인한 뒤 수집한다.
+
+### 31-5. 다음 승인 전 미결정 항목
+
+- social03의 0명 범주 추가와 31+ 구간 유지 여부.
+- stress01의 '가장 먼저' 단일 선택과 복수 전략 기록 중 선택.
+- repair05의 r01 배타성 및 단일/복수 응답 방식.
+- stress07의 ongoing event 처리와 t05 장기 범주 표현.
+- future02가 실제 순서형인지 계획 요소 체크리스트인지.
+- intimacy02의 공유 대상 없음과 비공개 선택의 구분.
+- play01의 실제 분모 수집 여부와 비율 추정 방식.
+- 문항별 MissingReason 확정 및 ONGOING_EVENT 등 상태 확장 필요성.
+- exposureContext 후보 중 실제로 필요한 최소 필드, 저장·보유·삭제 정책.
+
+이 섹션은 문서상 교차 점검이다. 문항·선택지·응답 유형·MissingReason enum·노출 정보 모델·저장 데이터·점수·NBTI·리포트·UI 코드는 변경하지 않았다. 실제 인지면접·전문가 검토·파일럿·통계 검증도 수행하지 않았다.
