@@ -141,7 +141,8 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                 ) {
                     Text(if (preparing) "질문 준비 중…" else "검사 시작하기")
                 }
-                if (preparing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (preparing) LinearProgressIndicator(Modifier.fillMaxWidth(),
+                    color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 Text("완료한 단계에 따라 다음 단계가 열려요. 이전에 받은 문항을 고려해 새 질문을 배정하고 검사 중에는 광고를 표시하지 않아요.",
                     color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -297,7 +298,9 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                         Theme2Panel {
                             Text(appText(result.dimension.title), fontSize = 23.sp, color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold)
                             Text(appText(result.tendency), color = Theme2Design.palette.primary, fontWeight = FontWeight.Bold)
-                            LinearProgressIndicator(progress = { (result.rightPercent / 100f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp))
+                            LinearProgressIndicator(progress = { (result.rightPercent / 100f).coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(8.dp),
+                                color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                             Text("${result.dimension.leftPole} · ${result.rightPercent}% · ${result.dimension.rightPole}",
                                 color = Theme2Design.palette.muted, fontSize = 12.sp)
                             Theme2CoreParagraph("이 성향은", result.dimension.description)
@@ -326,7 +329,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
                                 Theme2NbtiSection(report.nbtiResult, professional = false)
                                 report.dimensions.forEach { result ->
-                                    Divider(color = Color(0xFFF0DDE7))
+                                    Divider(color = Theme2Design.palette.outline)
                                     Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
                                         fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                                     Text(appText(result.tendency), color = Theme2Design.palette.ink,
