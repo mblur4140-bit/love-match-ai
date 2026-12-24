@@ -1412,3 +1412,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 후속 보완: 러브트레이닝 화면에 남아 있던 모험/레벨/XP/퀘스트 계열의 노출 문구를 연습/성장 단계/성장 포인트/이야기 장면 표현으로 추가 정리했다. 훈련 데이터와 포인트 산정·누적 방식은 유지했다. 추가 소스 커밋: `d0f83325b02cec9e61b92ab8ebfc329f87178753`, `dc476625b26b11413215b7139c96b0a054dbf0be`.
 
 - 표기 통일: 러브트레이닝의 잔여 '연애 성장 경험치/이번 훈련 경험치'를 '성장 포인트'로 맞췄다. 추가 소스 커밋: `bcaf9809a353abab721b28410144c6baab79818f`.
+
+
+### 2026-12-24 15:48:18 KST — Theme 2 시각 위계 및 러브트레이닝 성장 안내 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 러브트레이닝, CORE DNA 검사 질문, 나를 알기, 기억의 보물창고
+- 대형 기능 모듈: 관계별 대화 훈련, 자기이해 검사, 주요 메뉴 및 기록 탐색
+- 작은 세부 모듈: `LoveTrainingTowerScreen`의 답변 선택 라벨·성장 단계 안내·장면 보조 라벨, `Theme2QuestionPage`의 질문 번호 캡션, `Theme2DiscoveryCard`의 설명문 및 `Theme2RecordsLanding`의 성장/꾸미기·하단 장식 캡션
+- 변경 파일: `app/src/main/java/com/lovematchai/LoveTrainingTower.kt`, `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 작은 영문 라벨과 8~9sp 보조 문구가 시각적 완성도와 가독성을 동시에 약화하는 부분이 있었고, 성장 단계 안내 문구가 실제 고정 포인트 기준과 불일치했다.
+- 변경 내용: 훈련 화면의 영문 답변 라벨을 의미가 분명한 한국어 캡션으로 대체하되 캡션 영역과 기존 장식 위계는 유지했다. 일부 작은 보조 문구를 9~10sp로 조정하고 과도한 자간을 완화했다. 성장 단계마다 동일한 기준 포인트가 필요한 실제 계산과 일치하도록 안내 문구를 수정했다.
+- 보존 사항: 훈련 질문·선택지·점수·성장 포인트 산정 및 저장, 성장 단계 계산, 검사 진행·응답·결과, 페이지 라우팅, 카드 구조·그라데이션·일러스트·장식선은 변경하지 않았다. 다른 테마, RPG 코드 및 이미지 리소스는 이번 변경에서 수정하지 않았다.
+- 기준 브랜치: `theme2-current`; 시작 기준 파일 상태는 작업 직전 해당 브랜치에서 읽은 파일 blob SHA를 기준으로 수정했다.
+- 결과 소스 커밋: `0560dbda5a88b6c44af5d24290fbfde625126fc1`, `f2099f279e0679f95646e873f6fa4223bdec35ce`, `c311eec42e408f29cfbf1fa386b90693335433cd`.
+- 검증: 세 파일을 브랜치에서 다시 읽어 수정된 한국어 라벨 및 성장 안내 문구를 확인했다. Android 컴파일, CI/APK 빌드, 실기기 화면 검증은 아직 수행하지 않았다.
