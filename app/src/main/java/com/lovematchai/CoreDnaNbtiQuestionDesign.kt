@@ -39,6 +39,233 @@ object CoreDnaNbtiQuestionDesign {
 
     // Positive signal means the first pole (E/S/T/J); negative means I/N/F/P.
     // Magnitude 2 = stronger behavioral evidence, magnitude 1 = weaker evidence.
+    val baseDrafts: List<CoreDnaNbtiDraftQuestion> = listOf(
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_001", stage = 1, dimensionId = "emotion",
+            facetName = "정서 신호를 처음 알아차리는 방식", primaryAxis = "EI",
+            measurementFocus = "정서 변화의 단서를 포착할 때 상호작용을 통한 확인과 독립적인 관찰·숙고 중 어떤 경로를 주로 활용하는지 살핀다.",
+            prompt = "가까운 사람이 평소와 다르게 반응할 때, 당신은 무엇을 통해 그 변화를 가장 먼저 알아차리나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "대화를 나누며 말투와 반응의 변화를 바로 감지한다", 2, setOf("interactive_cue")),
+                CoreDnaNbtiDraftOption(2, "표정과 행동을 살피고 먼저 안부를 물어 확인한다", 1, setOf("direct_checkin")),
+                CoreDnaNbtiDraftOption(3, "눈에 띄는 변화가 있는지 관찰한 뒤 판단한다", 0, setOf("observable_cue")),
+                CoreDnaNbtiDraftOption(4, "혼자 최근 상황을 되짚으며 변화의 이유를 정리한다", -1, setOf("private_reflection")),
+                CoreDnaNbtiDraftOption(5, "직접 확인하는 과정과 혼자 돌아보는 과정을 함께 활용한다", -2, setOf("integrated_detection"))
+            ),
+            reportRationale = "정서 변화의 단서를 포착할 때 상호작용을 통한 확인과 독립적인 관찰·숙고 중 어떤 경로를 주로 활용하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_002", stage = 1, dimensionId = "conflict",
+            facetName = "문제를 다룰 때 우선하는 판단 기준", primaryAxis = "TF",
+            measurementFocus = "문제 해결에서 논리적 일관성과 효율, 사람의 정서적 영향과 관계적 가치를 어떻게 저울질하는지 살핀다.",
+            prompt = "중요한 문제를 해결해야 할 때, 무엇을 가장 먼저 기준으로 삼나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "문제를 일으킨 사실과 원인을 정확히 구분한다", 2, setOf("fact_analysis")),
+                CoreDnaNbtiDraftOption(2, "효과가 검증된 해결책과 현실적인 결과를 우선한다", 1, setOf("effectiveness")),
+                CoreDnaNbtiDraftOption(3, "원칙과 관련된 사람들의 입장을 함께 비교한다", 0, setOf("balanced_criteria")),
+                CoreDnaNbtiDraftOption(4, "당사자들이 느끼는 영향과 관계의 회복 가능성을 먼저 살핀다", -1, setOf("relational_impact")),
+                CoreDnaNbtiDraftOption(5, "객관적인 해결 가능성과 사람들에게 미칠 영향을 함께 따진다", -2, setOf("integrated_judgment"))
+            ),
+            reportRationale = "문제 해결에서 논리적 일관성과 효율, 사람의 정서적 영향과 관계적 가치를 어떻게 저울질하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_003", stage = 1, dimensionId = "affection",
+            facetName = "인정과 애정을 확인하는 단서", primaryAxis = "TF",
+            measurementFocus = "인정 욕구가 성과와 기여의 확인에 가까운지, 정서적 수용과 관계적 의미에 가까운지, 또는 두 요소의 결합인지 살핀다.",
+            prompt = "누군가가 당신을 소중하게 여긴다는 확신은 주로 어디에서 생기나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "내 역할과 기여를 구체적으로 인정해 줄 때", 2, setOf("contribution_recognition")),
+                CoreDnaNbtiDraftOption(2, "말뿐 아니라 약속과 행동으로 신뢰를 보여줄 때", 1, setOf("behavioral_reliability")),
+                CoreDnaNbtiDraftOption(3, "나의 노력과 마음을 함께 알아봐 줄 때", 0, setOf("effort_understanding")),
+                CoreDnaNbtiDraftOption(4, "있는 모습 그대로 이해하고 받아들여 줄 때", -1, setOf("emotional_acceptance")),
+                CoreDnaNbtiDraftOption(5, "실질적인 배려와 정서적인 수용이 함께 느껴질 때", -2, setOf("integrated_affection"))
+            ),
+            reportRationale = "인정 욕구가 성과와 기여의 확인에 가까운지, 정서적 수용과 관계적 의미에 가까운지, 또는 두 요소의 결합인지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_004", stage = 1, dimensionId = "independence",
+            facetName = "자율성과 관계의 경계를 조율하는 방식", primaryAxis = "JP",
+            measurementFocus = "경계와 자율성을 지키는 과정에서 사전 구조화와 유동적 조정 중 어떤 방식을 편안하게 사용하는지 살핀다.",
+            prompt = "관계에서 서로의 개인 시간과 공동 시간을 조율해야 한다면 어떻게 하는 편인가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "각자의 시간과 함께할 시간을 미리 구분해 정한다", 2, setOf("planned_boundaries")),
+                CoreDnaNbtiDraftOption(2, "기본적인 약속을 정하고 나머지는 상황에 맞춘다", 1, setOf("protected_time")),
+                CoreDnaNbtiDraftOption(3, "필요한 시점마다 서로의 일정을 확인해 조정한다", 0, setOf("ongoing_coordination")),
+                CoreDnaNbtiDraftOption(4, "계획을 고정하기보다 자연스러운 흐름을 우선한다", -1, setOf("spontaneous_flexibility")),
+                CoreDnaNbtiDraftOption(5, "중요한 공동 시간은 확보하되 변화에 맞춰 유연하게 조정한다", -2, setOf("adaptive_structure"))
+            ),
+            reportRationale = "경계와 자율성을 지키는 과정에서 사전 구조화와 유동적 조정 중 어떤 방식을 편안하게 사용하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_005", stage = 1, dimensionId = "communication",
+            facetName = "대화에서 정보를 받아들이는 방식", primaryAxis = "SN",
+            measurementFocus = "대화에서 구체적인 언어 정보와 관찰 가능한 세부 사항, 맥락·패턴·암묵적 의미 중 주목하는 정보의 종류를 살핀다.",
+            prompt = "상대의 말을 이해할 때 무엇에 가장 먼저 주의를 기울이나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "상대가 실제로 사용한 표현과 구체적인 사실", 2, setOf("literal_wording")),
+                CoreDnaNbtiDraftOption(2, "말의 순서와 사례, 확인할 수 있는 세부 내용", 1, setOf("concrete_detail")),
+                CoreDnaNbtiDraftOption(3, "말과 상황 사이의 연결 관계와 반복되는 흐름", 0, setOf("relational_pattern")),
+                CoreDnaNbtiDraftOption(4, "직접 말하지 않은 의도와 전체적인 맥락", -1, setOf("implicit_meaning")),
+                CoreDnaNbtiDraftOption(5, "구체적인 표현을 확인하면서 그 말이 놓인 맥락도 함께 본다", -2, setOf("context_integration"))
+            ),
+            reportRationale = "대화에서 구체적인 언어 정보와 관찰 가능한 세부 사항, 맥락·패턴·암묵적 의미 중 주목하는 정보의 종류를 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_006", stage = 1, dimensionId = "trust",
+            facetName = "신뢰를 판단하는 기준", primaryAxis = "JP",
+            measurementFocus = "신뢰 형성에서 명확한 합의와 일관된 이행, 상황에 따른 재협상과 자율성 중 어떤 구조를 선호하는지 살핀다.",
+            prompt = "누군가와 중요한 약속을 맺을 때 신뢰를 형성하는 데 가장 중요한 것은 무엇인가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "약속의 내용과 책임 범위를 처음부터 명확히 정하는 것", 2, setOf("explicit_commitment")),
+                CoreDnaNbtiDraftOption(2, "정한 기준을 꾸준히 지키고 결과를 확인하는 것", 1, setOf("consistent_followthrough")),
+                CoreDnaNbtiDraftOption(3, "상황이 달라지면 서로 합의해 약속을 조정하는 것", 0, setOf("renegotiation")),
+                CoreDnaNbtiDraftOption(4, "상대의 자율성을 존중하며 필요할 때 믿고 맡기는 것", -1, setOf("autonomous_trust")),
+                CoreDnaNbtiDraftOption(5, "핵심 책임은 분명히 하면서 변화에 맞춰 함께 조정하는 것", -2, setOf("flexible_accountability"))
+            ),
+            reportRationale = "신뢰 형성에서 명확한 합의와 일관된 이행, 상황에 따른 재협상과 자율성 중 어떤 구조를 선호하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_007", stage = 1, dimensionId = "romance",
+            facetName = "새로운 경험을 선택하는 동기", primaryAxis = "EI",
+            measurementFocus = "새로운 경험에서 외부 교류와 즉각적인 상호작용이 주는 에너지, 개인적 탐색과 내적 의미 형성이 주는 에너지의 비중을 살핀다.",
+            prompt = "새로운 활동이나 경험을 선택할 때 당신을 가장 움직이게 하는 것은 무엇인가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "함께하는 사람들과 즉시 경험을 나누는 즐거움", 2, setOf("shared_excitement")),
+                CoreDnaNbtiDraftOption(2, "다른 사람의 반응과 새로운 자극에서 얻는 활력", 1, setOf("social_stimulation")),
+                CoreDnaNbtiDraftOption(3, "흥미가 생기면 먼저 알아보고 참여 여부를 결정하는 것", 0, setOf("independent_sampling")),
+                CoreDnaNbtiDraftOption(4, "혼자 충분히 탐색하고 내게 의미 있는 경험인지 판단하는 것", -1, setOf("private_exploration")),
+                CoreDnaNbtiDraftOption(5, "사람들과의 교류와 개인적인 탐색이 모두 충족되는 경험", -2, setOf("dual_energy"))
+            ),
+            reportRationale = "새로운 경험에서 외부 교류와 즉각적인 상호작용이 주는 에너지, 개인적 탐색과 내적 의미 형성이 주는 에너지의 비중을 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_008", stage = 1, dimensionId = "decision",
+            facetName = "선택지를 비교하고 결정하는 방식", primaryAxis = "SN",
+            measurementFocus = "의사결정에서 현재 확인 가능한 사실과 구체적 조건, 미래 가능성과 개념적 연결 중 어떤 정보를 우선 처리하는지 살핀다.",
+            prompt = "중요한 선택을 앞두고 여러 가능성을 검토할 때 무엇을 중심으로 판단하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "이미 확인된 사실과 구체적인 결과를 비교한다", 2, setOf("verified_facts")),
+                CoreDnaNbtiDraftOption(2, "실행 조건과 현실적인 차이를 하나씩 점검한다", 1, setOf("practical_comparison")),
+                CoreDnaNbtiDraftOption(3, "현재의 근거와 앞으로의 가능성을 함께 비교한다", 0, setOf("evidence_and_projection")),
+                CoreDnaNbtiDraftOption(4, "선택이 가져올 장기적인 의미와 새로운 가능성을 먼저 그려본다", -1, setOf("future_possibility")),
+                CoreDnaNbtiDraftOption(5, "구체적인 근거를 확인한 뒤 장기적인 가능성까지 연결해 판단한다", -2, setOf("integrated_forecasting"))
+            ),
+            reportRationale = "의사결정에서 현재 확인 가능한 사실과 구체적 조건, 미래 가능성과 개념적 연결 중 어떤 정보를 우선 처리하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_009", stage = 1, dimensionId = "future",
+            facetName = "미래 목표를 구체화하는 방식", primaryAxis = "SN",
+            measurementFocus = "미래를 설계할 때 구체적인 조건과 실행 단계를 중심으로 접근하는지, 가능성과 큰 방향을 먼저 탐색하는지 살핀다.",
+            prompt = "앞으로 이루고 싶은 목표를 세울 때 어떤 방식이 가장 자연스러운가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "실현 가능한 목표와 필요한 행동을 구체적으로 정한다", 2, setOf("concrete_goal")),
+                CoreDnaNbtiDraftOption(2, "기간과 자원을 계산해 단계별 계획을 세운다", 1, setOf("stepwise_planning")),
+                CoreDnaNbtiDraftOption(3, "큰 방향을 정하고 상황에 맞춰 세부 목표를 조정한다", 0, setOf("directional_adaptation")),
+                CoreDnaNbtiDraftOption(4, "가능성을 넓게 탐색하며 아직 정해지지 않은 방향도 열어둔다", -1, setOf("open_possibilities")),
+                CoreDnaNbtiDraftOption(5, "장기적인 비전을 세우고 현실적인 단계로 구체화한다", -2, setOf("vision_to_action"))
+            ),
+            reportRationale = "미래를 설계할 때 구체적인 조건과 실행 단계를 중심으로 접근하는지, 가능성과 큰 방향을 먼저 탐색하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_010", stage = 1, dimensionId = "social",
+            facetName = "사회적 상황에서 에너지를 회복하는 방식", primaryAxis = "EI",
+            measurementFocus = "사회적 활동 이후 에너지를 회복하는 과정에서 교류의 지속과 독립적인 휴식 중 어떤 조건이 필요한지 살핀다.",
+            prompt = "사람들과 많은 시간을 보낸 뒤 에너지를 회복하는 데 무엇이 가장 도움이 되나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "친한 사람과 대화를 이어가며 기분을 전환한다", 2, setOf("social_recharge")),
+                CoreDnaNbtiDraftOption(2, "가벼운 모임이나 활동에 참여해 활력을 얻는다", 1, setOf("group_activation")),
+                CoreDnaNbtiDraftOption(3, "사람들과의 시간과 혼자 있는 시간을 적절히 섞는다", 0, setOf("mixed_recovery")),
+                CoreDnaNbtiDraftOption(4, "혼자 조용히 쉬며 자극을 줄이고 생각을 정리한다", -1, setOf("solitary_recovery")),
+                CoreDnaNbtiDraftOption(5, "상황에 따라 교류를 이어가거나 혼자 쉬는 방식을 선택한다", -2, setOf("contextual_recovery"))
+            ),
+            reportRationale = "사회적 활동 이후 에너지를 회복하는 과정에서 교류의 지속과 독립적인 휴식 중 어떤 조건이 필요한지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_011", stage = 1, dimensionId = "care",
+            facetName = "타인을 배려할 때 우선하는 기준", primaryAxis = "TF",
+            measurementFocus = "배려에서 문제 해결과 실질적 지원, 정서적 공감과 수용 중 무엇을 우선하며 상대의 필요에 맞춰 조정하는지 살핀다.",
+            prompt = "가까운 사람이 어려움을 겪을 때 어떤 도움을 주는 것이 가장 중요하다고 느끼나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "문제의 원인을 파악하고 실질적인 해결책을 제시한다", 2, setOf("solution_support")),
+                CoreDnaNbtiDraftOption(2, "필요한 자원이나 구체적인 행동으로 부담을 덜어준다", 1, setOf("practical_help")),
+                CoreDnaNbtiDraftOption(3, "상대가 원하는 도움의 방식부터 확인한다", 0, setOf("needs_assessment")),
+                CoreDnaNbtiDraftOption(4, "감정을 충분히 듣고 혼자가 아니라는 안정감을 준다", -1, setOf("emotional_presence")),
+                CoreDnaNbtiDraftOption(5, "현실적인 도움과 정서적인 지지를 상대의 필요에 맞춰 조합한다", -2, setOf("integrated_care"))
+            ),
+            reportRationale = "배려에서 문제 해결과 실질적 지원, 정서적 공감과 수용 중 무엇을 우선하며 상대의 필요에 맞춰 조정하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_012", stage = 1, dimensionId = "stress",
+            facetName = "압박 상황에서 대응 순서를 정하는 방식", primaryAxis = "JP",
+            measurementFocus = "스트레스 상황에서 구조화와 통제 가능성 확보, 즉각적 적응과 유동적 대응 중 어떤 전략을 사용하는지 살핀다.",
+            prompt = "여러 문제가 한꺼번에 생겨 부담이 커졌을 때 어떻게 대응하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "문제를 목록으로 정리하고 우선순위와 일정을 정한다", 2, setOf("structured_triage")),
+                CoreDnaNbtiDraftOption(2, "가장 시급한 일부터 처리하며 진행 상황을 확인한다", 1, setOf("priority_execution")),
+                CoreDnaNbtiDraftOption(3, "상황을 파악하면서 우선순위를 계속 조정한다", 0, setOf("dynamic_reprioritization")),
+                CoreDnaNbtiDraftOption(4, "당장 가능한 일부터 시작하고 흐름에 따라 대응한다", -1, setOf("immediate_adaptation")),
+                CoreDnaNbtiDraftOption(5, "최소한의 틀을 만든 뒤 예상치 못한 변화에 맞춰 조정한다", -2, setOf("flexible_structure"))
+            ),
+            reportRationale = "스트레스 상황에서 구조화와 통제 가능성 확보, 즉각적 적응과 유동적 대응 중 어떤 전략을 사용하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_013", stage = 1, dimensionId = "intimacy",
+            facetName = "친밀감을 형성하는 대화의 출발점", primaryAxis = "EI",
+            measurementFocus = "친밀감 형성에서 상호작용을 통한 개방과 관계 경험의 확장, 내적 숙고와 점진적인 자기 공개 중 편안한 경로를 살핀다.",
+            prompt = "누군가와 더 깊이 가까워지고 싶을 때 어떤 방식으로 관계를 시작하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "관심 있는 주제를 먼저 꺼내 자연스럽게 대화를 넓힌다", 2, setOf("active_openness")),
+                CoreDnaNbtiDraftOption(2, "함께 시간을 보내며 경험과 생각을 주고받는다", 1, setOf("shared_experience")),
+                CoreDnaNbtiDraftOption(3, "상대의 반응을 살피며 조금씩 개인적인 이야기를 나눈다", 0, setOf("gradual_disclosure")),
+                CoreDnaNbtiDraftOption(4, "혼자 생각을 정리한 뒤 신뢰가 생겼을 때 속마음을 전한다", -1, setOf("reflective_disclosure")),
+                CoreDnaNbtiDraftOption(5, "함께하는 경험과 차분한 일대일 대화를 상황에 맞게 오간다", -2, setOf("adaptive_intimacy"))
+            ),
+            reportRationale = "친밀감 형성에서 상호작용을 통한 개방과 관계 경험의 확장, 내적 숙고와 점진적인 자기 공개 중 편안한 경로를 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_014", stage = 1, dimensionId = "values",
+            facetName = "가치관이 충돌할 때 판단하는 방식", primaryAxis = "TF",
+            measurementFocus = "가치 충돌에서 보편적 원칙과 논리적 타당성, 개인의 의미와 정서적 가치를 어떻게 조정하는지 살핀다.",
+            prompt = "중요한 가치관이 다른 사람과 함께 결정을 내려야 한다면 무엇을 가장 우선하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "누구에게나 동일하게 적용할 수 있는 원칙을 지킨다", 2, setOf("universal_principle")),
+                CoreDnaNbtiDraftOption(2, "주장의 근거와 결과를 비교해 타당한 쪽을 선택한다", 1, setOf("rational_consistency")),
+                CoreDnaNbtiDraftOption(3, "원칙을 지키면서 서로의 사정도 함께 고려한다", 0, setOf("principle_with_context")),
+                CoreDnaNbtiDraftOption(4, "각자가 중요하게 여기는 의미와 감정을 존중한다", -1, setOf("personal_meaning")),
+                CoreDnaNbtiDraftOption(5, "공통으로 지킬 원칙을 찾되 서로에게 중요한 가치를 반영한다", -2, setOf("integrated_values"))
+            ),
+            reportRationale = "가치 충돌에서 보편적 원칙과 논리적 타당성, 개인의 의미와 정서적 가치를 어떻게 조정하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_015", stage = 1, dimensionId = "repair",
+            facetName = "실패나 갈등 이후 회복하는 방식", primaryAxis = "JP",
+            measurementFocus = "회복 과정에서 원인 분석과 계획된 개선, 대화와 경험에 따른 점진적 조정 중 어떤 방식을 선호하는지 살핀다.",
+            prompt = "실수하거나 관계에 문제가 생긴 뒤 다시 회복하려 할 때 어떤 방식으로 접근하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "무엇이 잘못됐는지 정리하고 재발 방지 방법을 정한다", 2, setOf("root_cause_review")),
+                CoreDnaNbtiDraftOption(2, "책임질 부분을 분명히 하고 구체적인 개선 행동을 시작한다", 1, setOf("accountable_action")),
+                CoreDnaNbtiDraftOption(3, "상대와 대화하며 필요한 조치를 함께 정한다", 0, setOf("collaborative_repair")),
+                CoreDnaNbtiDraftOption(4, "상황을 충분히 돌아본 뒤 준비가 되었을 때 다시 시도한다", -1, setOf("reflective_recovery")),
+                CoreDnaNbtiDraftOption(5, "우선 필요한 조치를 취하고 이후 상황을 보며 개선 방법을 다듬는다", -2, setOf("iterative_improvement"))
+            ),
+            reportRationale = "회복 과정에서 원인 분석과 계획된 개선, 대화와 경험에 따른 점진적 조정 중 어떤 방식을 선호하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_base_016", stage = 1, dimensionId = "play",
+            facetName = "즐거움과 유연성을 만드는 방식", primaryAxis = "SN",
+            measurementFocus = "즐거움을 찾을 때 감각적으로 확인할 수 있는 경험과 익숙한 현실의 확장, 추상적 가능성과 새로운 의미 탐색 중 주목하는 방향을 살핀다.",
+            prompt = "여가 시간에 새로운 즐거움을 찾을 때 어떤 경험에 더 끌리나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "직접 해보고 감각적으로 즐길 수 있는 활동", 2, setOf("sensory_engagement")),
+                CoreDnaNbtiDraftOption(2, "구체적인 장소와 활동이 정해진 경험", 1, setOf("concrete_activity")),
+                CoreDnaNbtiDraftOption(3, "익숙한 활동에 새로운 요소를 조금씩 더하는 경험", 0, setOf("novelty_in_familiarity")),
+                CoreDnaNbtiDraftOption(4, "상상력을 자극하거나 새로운 관점을 발견하는 경험", -1, setOf("conceptual_discovery")),
+                CoreDnaNbtiDraftOption(5, "직접 경험하는 재미와 새로운 의미를 발견하는 즐거움이 함께 있는 활동", -2, setOf("experience_and_meaning"))
+            ),
+            reportRationale = "즐거움을 찾을 때 감각적으로 확인할 수 있는 경험과 익숙한 현실의 확장, 추상적 가능성과 새로운 의미 탐색 중 주목하는 방향을 살핀다."
+        )
+    )
+
     val relationshipDrafts: List<CoreDnaNbtiDraftQuestion> = listOf(
         CoreDnaNbtiDraftQuestion(
             id = "core_rel_001", stage = 2, dimensionId = "emotion",
