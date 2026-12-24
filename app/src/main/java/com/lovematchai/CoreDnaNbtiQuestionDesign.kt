@@ -207,6 +207,48 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(5, "결정의 중요도와 새 정보의 영향에 따라 유지하거나 다시 논의한다.", 0, setOf("conditional_revision", "contextual_commitment"))
             ),
             reportRationale = "결정을 확정하고 실행을 안정화하는지, 변화하는 정보에 맞춰 선택지를 계속 재검토하는지 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_025", stage = 2, dimensionId = "future",
+            facetName = "미래 계획을 공유하는 방식", primaryAxis = "EI",
+            measurementFocus = "공동의 미래를 구상할 때 대화 속 공동 사고와 개인 숙고 중 주로 사용하는 방식",
+            prompt = "두 사람의 미래에 관해 생각할 때, 자신의 바람과 계획을 가장 자연스럽게 구체화하는 방법은 무엇인가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "상대와 생각을 주고받으며 함께 이야기하는 과정에서 원하는 미래가 선명해진다.", 2, setOf("collaborative_visioning", "interactive_ideation")),
+                CoreDnaNbtiDraftOption(2, "먼저 큰 방향을 이야기하고 상대의 의견을 들으며 세부 계획을 발전시킨다.", 1, setOf("shared_direction", "responsive_planning")),
+                CoreDnaNbtiDraftOption(3, "혼자 원하는 삶의 모습을 정리한 뒤 상대와 현실적으로 맞춰본다.", -1, setOf("independent_clarification", "deliberate_sharing")),
+                CoreDnaNbtiDraftOption(4, "충분히 혼자 생각해 내 기준이 분명해진 다음에 미래 이야기를 꺼낸다.", -2, setOf("private_reflection", "internal_clarity")),
+                CoreDnaNbtiDraftOption(5, "혼자 생각하는 시간과 함께 의견을 나누는 시간이 모두 있어야 방향이 잡힌다.", 0, setOf("balanced_ideation", "dual_processing"))
+            ),
+            reportRationale = "미래상을 관계적 대화 속에서 형성하는지, 개인의 숙고를 거쳐 공유하는지 구분한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_026", stage = 2, dimensionId = "future",
+            facetName = "장기 목표를 바라보는 관점", primaryAxis = "SN",
+            measurementFocus = "미래 목표를 세울 때 구체적 조건과 실행 가능한 단계 또는 잠재적 방향성과 변화 가능성 중 주목하는 정보",
+            prompt = "함께 이루고 싶은 장기 목표를 세울 때, 무엇을 중심으로 생각하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "현재 자원과 여건을 확인하고 실현 가능한 목표부터 정한다.", 2, setOf("current_resources", "feasible_targets")),
+                CoreDnaNbtiDraftOption(2, "과거 경험과 지금의 조건을 바탕으로 단계별 가능성을 따져본다.", 1, setOf("experience_based_projection", "stepwise_feasibility")),
+                CoreDnaNbtiDraftOption(3, "목표가 두 사람의 삶을 어떤 방향으로 바꿀지 큰 흐름을 살핀다.", -1, setOf("long_range_direction", "transformational_view")),
+                CoreDnaNbtiDraftOption(4, "아직 정해지지 않은 기회와 새로운 가능성을 열어두고 목표를 상상한다.", -2, setOf("emerging_opportunities", "possibility_orientation")),
+                CoreDnaNbtiDraftOption(5, "현실적인 실행 조건을 확인하면서 목표가 확장할 가능성도 함께 고려한다.", 0, setOf("grounded_vision", "integrated_projection"))
+            ),
+            reportRationale = "목표를 구체적인 조건과 단계로 구성하는지, 장기적인 방향과 아직 드러나지 않은 가능성을 중심으로 구상하는지 분석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_027", stage = 2, dimensionId = "future",
+            facetName = "미래 선택에서 서로의 가치 조율", primaryAxis = "TF",
+            measurementFocus = "미래의 중요한 선택에서 효율·일관성 중심의 판단과 각자의 가치·정서적 영향 중심의 판단 중 우선하는 기준",
+            prompt = "두 사람의 미래를 위해 한쪽의 희망을 조정해야 하는 상황이라면, 어떤 기준으로 결정하는 것이 가장 중요하다고 생각하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "장기적인 결과와 현실적인 부담을 비교해 가장 타당한 방안을 선택한다.", 2, setOf("outcome_analysis", "practical_tradeoff")),
+                CoreDnaNbtiDraftOption(2, "두 사람에게 적용할 기준을 분명히 세우고 공평하게 조정한다.", 1, setOf("consistent_standards", "fair_allocation")),
+                CoreDnaNbtiDraftOption(3, "각자가 포기하기 어려운 이유와 감정적 부담을 충분히 이해한다.", -1, setOf("emotional_cost", "perspective_taking")),
+                CoreDnaNbtiDraftOption(4, "당장의 효율보다 서로에게 중요한 가치와 관계의 의미를 지키는 쪽을 택한다.", -2, setOf("shared_values", "relational_meaning")),
+                CoreDnaNbtiDraftOption(5, "현실적인 결과와 각자의 가치가 훼손되는 정도를 함께 비교해 조정한다.", 0, setOf("integrated_tradeoff", "value_outcome_balance"))
+            ),
+            reportRationale = "미래 계획의 조정에서 객관적 결과와 공평한 기준을 우선하는지, 개인의 가치와 정서적 의미를 우선하는지 살핀다."
         )
     )
 
