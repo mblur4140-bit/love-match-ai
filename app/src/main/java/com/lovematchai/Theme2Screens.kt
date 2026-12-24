@@ -2864,7 +2864,7 @@ internal fun Theme2QuestionPracticeScreen(
                             questionIndex=0
                             selectedOption=-1
                             started=true
-                        },Modifier.fillMaxWidth(),enabled=questions.isNotEmpty(),textColor=titleGold)
+                        },Modifier.fillMaxWidth(),enabled=questions.isNotEmpty(),textColor=Color.White)
                     }
                 }
             }
