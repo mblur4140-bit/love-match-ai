@@ -3342,3 +3342,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 페이지 지도 커밋: `a181de8d5bd42b6b9102f1c202ff25050563fbb9`.
 - 결과 커밋: 작업 로그 갱신 커밋 생성 후 SHA를 별도 append-only 항목으로 보충.
 - 검증: GitHub 공식 브랜치에 UI와 페이지 지도 변경 저장 확인. 정적 소스 검토만 수행했으며 Kotlin 컴파일, 단위 테스트, APK 빌드, 실제 기기 화면 검증은 미실행.
+
+
+## 2026-12-25 08:27:12 KST — 검사 허브 페이지 지도 과거 구성 이력 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브
+- 대형 기능 모듈: 페이지·모듈 변경 이력 추적
+- 작은 세부 모듈: `docs/APP_PAGE_MODULE_MAP.md`의 최초 검사 허브 재편 항목
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 분야별 검사 허브로 현재 구성을 갱신하면서 이전 페이지 매핑 이력이 사라지지 않도록 보존.
+- 변경 내용: 분야별 탐색 재배치 항목 앞에 최초 검사 허브 재편 구성을 이전 상태로 다시 기록하고, 현재 상태는 신규 분야별 탐색 항목이 기준임을 명시.
+- 기준 브랜치/커밋: `theme2-current` / `ea4ad7fe680a1e27a61c4de89fd470ac23443451`.
+- 페이지 지도 커밋: `41ccaeeb79f5818a79fd2eab6d31d512be93b5d9`.
+- 결과 커밋: 작업 로그 갱신 커밋 생성 후 SHA를 별도 append-only 항목으로 보충.
+- 검증: 공식 브랜치 페이지 지도에서 이전 구성 이력과 현재 분야별 구성 항목이 모두 존재함을 확인.
