@@ -130,11 +130,11 @@ internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modif
             containerColor = Theme2Design.palette.primary,
             contentColor = Color.White,
             disabledContainerColor = Color(0xFFD8CDE6),
-            disabledContentColor = Color(0xFF81758F)
+            disabledContentColor = Color(0xFF5B486F)
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp)
     ) {
-        Text(text, color = if (enabled) textColor else Color(0xFF81758F),
+        Text(text, color = if (enabled) textColor else Color(0xFF5B486F),
             fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
     }
 }
