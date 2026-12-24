@@ -91,7 +91,13 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
             LoveScreenHeading("LOVE LETTER", if (selected == null) "공지사항" else "소식 자세히 보기", if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.")
         }
         item {
-            Surface(color = Color.White, shape = RoundedCornerShape(16.dp)) {
+            Surface(
+                color = if (Theme2Design.active) Color(0xFFFFFCFF) else Color.White,
+                shape = RoundedCornerShape(if (Theme2Design.active) 19.dp else 16.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, if (Theme2Design.active) Color(0xFFE7DCEF) else Color.Transparent
+                )
+            ) {
                 Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(if (unread > 0) "읽지 않은 공지 ${unread}개" else "모든 공지를 확인했어요 ✨", color = ink, fontWeight = FontWeight.Bold)
                     TextButton(onClick = { load() }, enabled = !busy) { Text(appText("새로고침")) }
@@ -115,8 +121,15 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                             } catch (e: Exception) { message = e.message ?: "읽음 처리를 완료하지 못했습니다." }
                         }
                     },
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    shape = RoundedCornerShape(18.dp)
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (Theme2Design.active && isUnread) Color(0xFFFFFAFF) else Color.White
+                    ),
+                    shape = RoundedCornerShape(if (Theme2Design.active) 21.dp else 18.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (Theme2Design.active && isUnread) 1.5.dp else 0.7.dp,
+                        if (Theme2Design.active && isUnread) Color(0xFFD9C4E8) else if (Theme2Design.active) Color(0xFFECE4F0) else Color.Transparent
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 2.dp else 0.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -129,11 +142,14 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                            if (notice.optBoolean("is_pinned")) Text(appText("📌 중요 공지"), color = rose, style = MaterialTheme.typography.labelMedium)
+                            if (notice.optBoolean("is_pinned")) Text(appText("중요 공지"), color = if (Theme2Design.active) Color(0xFF8A6A9F) else rose, style = MaterialTheme.typography.labelMedium)
                         }
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Spacer(Modifier.weight(1f))
-                            if (isUnread) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(30.dp)) {
+                            if (isUnread) Surface(
+                                color = if (Theme2Design.active) Color(0xFFEDE2F4) else MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(30.dp)
+                            ) {
                                 Text(appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
                             }
                         }
@@ -145,7 +161,15 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         } else {
             item {
                 TextButton(onClick = { selected = null; load() }) { Text(appText("← 공지 목록"), color = rose) }
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(if (Theme2Design.active) 24.dp else 20.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (Theme2Design.active) 1.dp else 0.dp,
+                        if (Theme2Design.active) Color(0xFFE5D9ED) else Color.Transparent
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 3.dp else 0.dp)
+                ) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(when(selected?.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold)
                         Text(selected?.optString("title").orEmpty(), color = ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
