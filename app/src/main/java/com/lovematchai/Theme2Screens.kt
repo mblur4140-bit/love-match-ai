@@ -460,10 +460,10 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Theme2VectorBadge(R.drawable.theme2_scene_archive, 76.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("별빛 모험 메뉴", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("필요한 기능을 그림으로 찾아 편하게 이동해 보세요.", color = Color(0xFF665777),
+                    Text("전체 메뉴", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("앱의 주요 기능을 한곳에서 확인하고 이동하세요.", color = Color(0xFF665777),
                         fontSize = 11.sp, lineHeight = 16.sp)
-                    Text("ADVENTURER MENU", color = Color(0xFF7953AF), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                    Text("QUICK MENU", color = Color(0xFF7953AF), fontSize = 9.sp, fontWeight = FontWeight.Black)
                 }
             }
         }
@@ -471,14 +471,16 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { item ->
                     Card(onClick = item.action, modifier = Modifier.weight(1f).heightIn(min = 154.dp),
-                        shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Theme2Design.cream),
-                        border = BorderStroke(1.dp, Theme2Design.gold)) {
-                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Theme2VectorBadge(theme2MenuArtwork(item.label, item.description), 68.dp)
-                            }
-                            Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                            Text(item.description, color = Color(0xFF665777), fontSize = 11.sp, lineHeight = 15.sp)
+                        shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = BorderStroke(1.dp, Theme2Design.palette.outline),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Theme2VectorBadge(theme2MenuArtwork(item.label, item.description), 68.dp)
+                            Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
+                                textAlign = TextAlign.Center)
+                            Text(item.description, color = Color(0xFF665777), fontSize = 11.sp, lineHeight = 15.sp,
+                                textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -509,7 +511,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                 if (onPremium != null) add(Theme2MenuItem("★", "프리미엄", "이용 가능한 서비스", onPremium))
             }
             rows.forEach { item ->
-                HorizontalDivider(color = Color(0xFFE8D3AA))
+                HorizontalDivider(color = Theme2Design.palette.outline)
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = item.action)
                     .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Theme2VectorBadge(theme2MenuArtwork(item.label, item.description), 44.dp)
