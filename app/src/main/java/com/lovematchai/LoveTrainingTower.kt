@@ -1406,14 +1406,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                         modifier=Modifier.fillMaxSize().padding(2.dp),fontSize=36.sp
                                                     )
                                                 }
-                                                Text("나",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                                Text("나",color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                             }
                                             Text("♥",color=Theme2Design.palette.primary,fontSize=20.sp)
                                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                                 Box(Modifier.size(58.dp).background(Color(0x66FFF0D5),RoundedCornerShape(29.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(29.dp)),contentAlignment=Alignment.Center) {
                                                     Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=37.sp)
                                                 }
-                                                Text(character.name,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                                Text(character.name,color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                             }
                                         }
                                         Text("✧",Modifier.align(Alignment.TopEnd).padding(8.dp),color=Theme2Design.palette.primary,fontSize=18.sp)
@@ -1488,16 +1488,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                                             }
                                         }
                                     }
-                                },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
+                                },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Theme2Design.palette.ink,fontSize=10.sp) }
                             }
                             if(dateStoryResult!=null) {
-                                Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                                Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                                     Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                                        Text("💞 우리 둘의 데이트 장면",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text("💞 우리 둘의 데이트 장면",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Box(
                                             Modifier.fillMaxWidth().height(138.dp)
-                                                .background(Brush.linearGradient(listOf(Color(0xFF59496F),Color(0xFF31566A),Color(0xFF876A75))),RoundedCornerShape(13.dp))
-                                                .border(1.dp,Color(0xFFFFD995),RoundedCornerShape(13.dp)),
+                                                .background(Brush.linearGradient(listOf(Color(0xFFEDE3FF),Color(0xFFFFEAF2),Color(0xFFE5E0FA))),RoundedCornerShape(13.dp))
+                                                .border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(13.dp)),
                                             contentAlignment=Alignment.Center
                                         ) {
                                             Text(
@@ -1508,11 +1508,11 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                     else -> "✨"
                                                 },
                                                 Modifier.align(Alignment.TopStart).padding(10.dp),
-                                                color=Color.White,fontSize=22.sp
+                                                color=Theme2Design.palette.primary,fontSize=22.sp
                                             )
                                             Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceEvenly) {
                                                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                                    Box(Modifier.size(66.dp).background(Color(0x66FFF0D5),RoundedCornerShape(33.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(33.dp))) {
+                                                    Box(Modifier.size(66.dp).background(Color(0xFFEDE3FF),RoundedCornerShape(33.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(33.dp))) {
                                                         SharedCharacterAvatar(
                                                             avatarGender=playerAppearance.avatarGender,avatarStyle=playerAppearance.avatarStyle,
                                                             photoUri=playerAppearance.photoUri,equippedAppearance=playerAppearance.equippedAppearance,
@@ -1523,18 +1523,18 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                     }
                                                     Text("나",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                                 }
-                                                Text("♥",color=Color(0xFFFFD99C),fontSize=23.sp)
+                                                Text("♥",color=Theme2Design.palette.primary,fontSize=23.sp)
                                                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                                    Box(Modifier.size(66.dp).background(Color(0x66FFF0D5),RoundedCornerShape(33.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(33.dp)),contentAlignment=Alignment.Center) {
+                                                    Box(Modifier.size(66.dp).background(Color(0xFFEDE3FF),RoundedCornerShape(33.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(33.dp)),contentAlignment=Alignment.Center) {
                                                         Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=42.sp)
                                                     }
                                                     Text(character.name,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                                 }
                                             }
-                                            Text("✧",Modifier.align(Alignment.TopEnd).padding(9.dp),color=Color(0xFFFFE5A8),fontSize=20.sp)
+                                            Text("✧",Modifier.align(Alignment.TopEnd).padding(9.dp),color=Theme2Design.palette.primary,fontSize=20.sp)
                                         }
-                                        Text("선택한 장소 · ${chosenPlace.first}",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                        Text(dateStoryResult.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                        Text("선택한 장소 · ${chosenPlace.first}",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text(dateStoryResult.orEmpty(),color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                     }
                                 }
                             }
