@@ -534,9 +534,9 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                                 } catch(e:Exception) { message=e.message ?: "구매에 실패했습니다." }
                                 finally { buying=null }
                             }
-                        },enabled=buying==null && !loading,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFD8B36C)),
+                        },enabled=buying==null && !loading,colors=ButtonDefaults.buttonColors(containerColor=Theme2Design.palette.primary),
                             contentPadding=PaddingValues(horizontal=12.dp,vertical=8.dp)) {
-                            Text(if(buying==product.key) "구매 중" else "구매",color=Color(0xFF302344),fontWeight=FontWeight.Bold)
+                            Text(if(buying==product.key) "구매 중" else "구매",color=Color.White,fontWeight=FontWeight.Bold)
                         }
                     }
                 }
