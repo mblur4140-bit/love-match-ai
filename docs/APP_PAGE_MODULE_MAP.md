@@ -129,11 +129,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 모든 신규 파일은 파일 형식의 유효한 기본 헤더/주석 문법으로 `App page` 항목만 기록한다. 주석을 허용하지 않는 엄격한 형식(예: JSON)은 파일 문법을 훼손하지 말고 가장 가까운 manifest/metadata 또는 이 문서와 `docs/WORK_LOG.md`에서 페이지 연결을 기록한다. 이미지·APK 등 바이너리 및 생성 산출물도 바이너리 내용을 변형하지 않고 소유 manifest/매핑 문서와 WORK_LOG로 추적한다. 대형 기능 모듈·작은 세부 모듈 항목은 헤더에 넣지 않는다.
 
 
-## 검사 중심 홈 화면 1차 재편 (2026-12-25)
+## 검사 허브 분야별 탐색 재배치 (2026-12-25)
 
-| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 변경 파일 | 연결·표시 기준 | 상태 |
 |---|---|---|---|---|---|
-| 홈·검사 허브 | NBTI/ADHD/사이코패스 검사 진입 및 보조 기능 분리 | `Theme2HomeScreen`, `TestEntry`, `FeatureEntry`, 홈의 `onSelf` 라우트 콜백 | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 앱 하단 홈 탭 → NBTI 카드 → 기존 CORE DNA(1번); 관계 기능/기록/대화 연습은 보조 영역으로 분리 | NBTI는 기존 CORE DNA로 연결. ADHD·사이코패스는 실제 문항·채점·보고서 엔진이 확인되지 않아 준비 중으로 표시하고 진입 비활성. 기존 관계/기록/대화 기능과 디자인 컴포넌트 보존. |
+| 홈·검사 허브 | 분야별 심리·성향 검사 탐색 | `Theme2HomeScreen.categories`, `TestCategory`, `TestEntry` 및 검사 카드의 활성/준비 상태 표시 | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 앱 하단 홈 탭 → 분야별 검사 카테고리 → 활성 검사 카드의 기존 라우트 | 성격과 관계, 주의력과 행동, 마음 건강, 심리 특성과 대처, 생활 습관의 5개 분야로 구성. 현재 연결된 NBTI·ADHD·사이코패스 성향 자체 검사 3개만 진입 가능하며 나머지는 준비 중으로 비활성 표시. 신규 검사 라우트·문항·채점은 추가하지 않음. |
+| 홈·검사 허브 | 검사 기록 및 기존 보조 기능 진입 | `Theme2HomeScreen.features` | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 분야별 검사 목록 아래 검사 기록 카드 | 기존 기록 진입 및 기타 화면 동작 보존. |
 
 
 ## 검사 기록 페이지 정리 (2026-12-25)
