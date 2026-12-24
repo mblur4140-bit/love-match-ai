@@ -224,7 +224,7 @@ internal fun Theme2PairExperience(
                                             Text("${result.coverage}%",color=Theme2Design.palette.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                                         }
                                     }
-                                    Surface(Modifier.weight(1f),color=Theme2Design.palette.pinkSoft,shape=RoundedCornerShape(14.dp)) {
+                                    Surface(Modifier.weight(1f),color=Theme2Design.pinkSoft,shape=RoundedCornerShape(14.dp)) {
                                         Column(Modifier.padding(11.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                             Text("분석 신뢰도",color=Theme2Design.palette.secondaryInk,fontSize=9.sp,fontWeight=FontWeight.Bold)
                                             Text(result.confidence,color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
