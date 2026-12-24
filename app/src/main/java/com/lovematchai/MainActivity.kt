@@ -5988,7 +5988,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF806D83), fontSize = 10.sp, maxLines = 2
                         )
                     }
-                    Text(if (profileBadgeTier > 0) "T$profileBadgeTier" else "NEW", color = Color(0xFF76536D), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    Text(if (profileBadgeTier > 0) "기록 $profileBadgeTier" else "새 기록", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF76536D), fontSize = 11.sp, fontWeight = FontWeight.Black)
                 }
             }
             Text(appText("나의 자기소개"), fontWeight = FontWeight.Bold)
@@ -6016,11 +6016,11 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     }, label = { Text(interest, fontSize = 11.sp) })
                 }
             }
-            Text(appText("선택한 관심사: ${selectedInterests.joinToString().ifBlank { "없음" }}"), color = LoveUi.MutedStrong, fontSize = 13.sp)
+            Text(appText("선택한 관심사: ${selectedInterests.joinToString().ifBlank { "없음" }}"), color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 13.sp)
 
             Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFF0E7ED))
-            Text(appText("계정 및 개인정보"), fontWeight = FontWeight.Bold, color = Ink)
-            Text(appText("회원 탈퇴 시 프로필·검사·매칭·회원 간 쪽지 등 일반 데이터는 삭제됩니다. 고객센터 문의·답변은 마지막 갱신일부터 3년간 계정 식별정보와 분리 보관 후 자동 삭제되며, 관리자 감사기록은 식별 참조를 제거해 최대 3년 보관 후 삭제됩니다."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
+            Text(appText("계정 및 개인정보"), fontWeight = FontWeight.Bold, color = if (Theme2Design.active) Theme2Design.palette.ink else Ink)
+            Text(appText("회원 탈퇴 시 프로필·검사·매칭·회원 간 쪽지 등 일반 데이터는 삭제됩니다. 고객센터 문의·답변은 마지막 갱신일부터 3년간 계정 식별정보와 분리 보관 후 자동 삭제되며, 관리자 감사기록은 식별 참조를 제거해 최대 3년 보관 후 삭제됩니다."), color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
             OutlinedButton(
                 onClick = { showAccountDeletionDialog = true },
                 enabled = !accountDeletionBusy,
@@ -6098,14 +6098,14 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             profileVisibility = "매칭 회원만"
                             profileDiscoveryAllowed = false
                             showDeleteProfileDialog = false
-                        }) { Text(appText("기기 입력 초기화"), color = LoveUi.RoseAccent) }
+                        }) { Text(appText("기기 입력 초기화"), color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.RoseAccent) }
                     },
                     dismissButton = {
                         TextButton(onClick = { showDeleteProfileDialog = false }) { Text(appText("취소")) }
                     }
                 )
             }
-            Text(appText("프로필 변경 내용은 위의 서버에 저장하기를 눌러야 다른 회원에게도 반영됩니다. 사진 업로드와 캐릭터 선택은 별도로 저장 상태를 확인해 주세요. 아래 초기화는 이 기기의 입력 내용만 지우며, 서버에 저장된 프로필과 사진 파일을 삭제하지 않습니다."), color = LoveUi.LavenderAccent, fontSize = 11.sp, lineHeight = 17.sp)
+            Text(appText("프로필 변경 내용은 위의 서버에 저장하기를 눌러야 다른 회원에게도 반영됩니다. 사진 업로드와 캐릭터 선택은 별도로 저장 상태를 확인해 주세요. 아래 초기화는 이 기기의 입력 내용만 지우며, 서버에 저장된 프로필과 사진 파일을 삭제하지 않습니다."), color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.LavenderAccent, fontSize = 11.sp, lineHeight = 17.sp)
         }
     }
 }
