@@ -128,12 +128,12 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(23.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (selected) Color(0xFFF5EDFF) else Theme2Design.cardSurface,
+                    containerColor = if (selected) Theme2Design.palette.primarySoft else Theme2Design.cardSurface,
                     disabledContainerColor = Color(0xFFF9F5FB)
                 ),
                 border = BorderStroke(
                     if (selected) 1.8.dp else 1.dp,
-                    if (selected) Color(0xFFAA87D2) else Theme2Design.cardOutline
+                    if (selected) Theme2Design.palette.primary else Theme2Design.cardOutline
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 3.dp else 1.dp)
             ) {
@@ -144,33 +144,33 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                 ) {
                     Theme2CoreLevelArtwork(level, 82.dp, available)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("LEVEL 0${level + 1}", color = Color(0xFF9B7ABF),
+                        Text("나를 이해하는 단계 ${level + 1}", color = Theme2Design.palette.primary,
                             fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
                         Text(entry.first, color = Theme2Design.palette.ink,
                             fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                         Text(entry.second, color = Theme2Design.palette.muted,
                             fontSize = 11.sp, lineHeight = 16.sp)
-                        Text(entry.third, color = Color(0xFF8966AE),
+                        Text(entry.third, color = Theme2Design.palette.primary,
                             fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(
                             when {
                                 completed -> "완료"
-                                !available -> "잠김"
+                                !available -> "대기 중"
                                 selected -> "선택됨"
                                 else -> "선택"
                             },
                             color = when {
-                                completed -> Color(0xFF8C6AAE)
-                                !available -> Color(0xFFB7AABD)
-                                selected -> Color(0xFF8056B1)
+                                completed -> Theme2Design.palette.primary
+                                !available -> Theme2Design.palette.muted
+                                selected -> Theme2Design.palette.primary
                                 else -> Theme2Design.palette.muted
                             },
                             fontSize = 10.sp, fontWeight = FontWeight.Bold
                         )
                         if (selected) {
-                            Box(Modifier.size(7.dp).background(Color(0xFF9C76C7), CircleShape))
+                            Box(Modifier.size(7.dp).background(Theme2Design.palette.primary, CircleShape))
                         }
                     }
                 }
@@ -194,9 +194,9 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                         enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1,
                         shape = RoundedCornerShape(17.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF8965BC),
+                            containerColor = Theme2Design.palette.primary,
                             contentColor = Color.White,
-                            disabledContainerColor = Color(0xFFD9CBE6)
+                            disabledContainerColor = Theme2Design.palette.primarySoft
                         )
                     ) {
                         Text(if (preparing) "질문을 준비하고 있어요…" else "검사 시작하기",
