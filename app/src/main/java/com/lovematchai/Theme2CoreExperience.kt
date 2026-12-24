@@ -690,7 +690,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             Theme2Panel {
                                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                    Text("PERSONAL PATTERN  ·  ${(axisIndex + 1).toString().padStart(2, '0')}",
+                                    Text("성향 영역  ·  ${(axisIndex + 1).toString().padStart(2, '0')}", 
                                         color = Color(0xFF9B7ABD), fontSize = 9.sp,
                                         fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
                                     Text(appText(result.dimension.title), Modifier.fillMaxWidth(),
@@ -884,7 +884,7 @@ private fun Theme2NbtiSection(
                 drawCircle(Color(0xFFD5B98D), radius = 2.5.dp.toPx())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("NBTI INTEGRATED PROFILE", color = Color(0xFF9674BB), fontSize = 9.sp,
+                Text("✦ 통합 성향 프로필 ✦", color = Color(0xFF9674BB), fontSize = 10.sp,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = 1.25.sp)
                 Text("나의 통합 성향", color = Theme2Design.palette.ink, fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold)
