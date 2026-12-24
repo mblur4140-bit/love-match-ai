@@ -523,9 +523,7 @@ internal fun Theme2HomeScreen(
     )
     data class FeatureEntry(val title: String, val subtitle: String, val art: String, val action: () -> Unit)
     val features = listOf(
-        FeatureEntry("관계 기능", "인연과 관계를 살펴봐요", "friends", onRomance),
-        FeatureEntry("검사 기록", "나의 결과와 변화를 모아봐요", "book", onRecords),
-        FeatureEntry("대화 연습", "일상 속 소통을 연습해요", "chat", onTraining)
+        FeatureEntry("검사 기록", "나의 결과와 변화를 모아봐요", "book", onRecords)
     )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
