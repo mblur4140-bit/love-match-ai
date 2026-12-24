@@ -146,7 +146,8 @@ internal object Theme2Routes {
         PAIR, 8, 12, 13, 14, 15 -> ROMANCE
         11, TITLES, APPEARANCE, 17 -> RECORDS
         18, in modeRoutes -> TRAINING
-        4, 5, 7, 10, 16, 3, POINTS, MORE -> 0
+        4 -> 16
+        5, 7, 10, 16, 3, POINTS, MORE -> 0
         else -> 0
     }
     // Core app navigation: tests, test history, notices, and settings.

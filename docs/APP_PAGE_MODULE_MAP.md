@@ -270,3 +270,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 홈·검사 기록·공지사항·설정·고객센터 | 하단 내비게이션의 현재 메뉴 표시 | `Theme2BottomBar.active` | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 설정에서 고객센터로 이동한 경우 포함 | 고객센터(4)와 설정(16) 화면에서 설정 탭이 선택되도록 보완. |
+
+
+## 고객센터 뒤로가기 경로 보완 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 고객센터 | 설정 하위 화면 내비게이션 | `Theme2Routes.parent(4)` | `app/src/main/java/com/lovematchai/Theme2Design.kt`; `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt` | 설정 → 고객센터 → 뒤로가기 | 고객센터의 부모 화면을 설정(16)으로 지정하고 회귀 테스트 추가. |

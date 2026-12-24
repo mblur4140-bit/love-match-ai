@@ -29,6 +29,7 @@ class Theme2DesignIsolationTest {
         assertEquals(listOf(0, Theme2Routes.RECORDS, 5, 16), Theme2Routes.bottomDestinations)
         assertEquals(0, Theme2Routes.bottomSelected(2, pairMode = true))
         assertEquals(16, Theme2Routes.bottomSelected(4))
+        assertEquals(16, Theme2Routes.parent(4))
         assertEquals(5, Theme2Routes.bottomSelected(5))
         assertEquals(16, Theme2Routes.bottomSelected(16))
         assertFalse(Theme2Routes.hideBottom(4))
