@@ -402,7 +402,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Box(Modifier.fillMaxWidth().height(190.dp)) {
+                Box(Modifier.fillMaxWidth().height(172.dp)) {
                     AdminArchiveVectorBackdrop(Modifier.fillMaxSize())
                     Box(
                         Modifier.fillMaxSize().background(
@@ -410,7 +410,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         )
                     )
                     Column(
-                        Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(18.dp),
+                        Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(17.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
                         Text("✦  LOVE MATCH · ADMIN", color = Color(0xFFFFD98A), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
@@ -432,11 +432,11 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             if (navItem == "포인트 상점" || navItem == "상점 상품" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리") { selectedSupportTicket = null; refresh() }
                         },
                         color = if (selected) Color(0xFF34447D) else Color(0xFF202C56),
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(15.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color(0xFFFFD98A) else Color(0xFF59658E))
                     ) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
-                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
                             color = Color.White, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                     }
                 }
@@ -466,20 +466,21 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 else -> R.drawable.theme2_scene_archive
             }
             Surface(
-                color = Color(0xFF222E5B),
+                color = Color(0xFFF3EEFF),
                 shape = RoundedCornerShape(22.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE3D8F4)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 104.dp).padding(13.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 94.dp).padding(horizontal = 15.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(13.dp)
                 ) {
-                    Theme2Art(sectionArt, Modifier.size(82.dp))
+                    Theme2Art(sectionArt, Modifier.size(68.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("ADMIN · MANAGEMENT", color = Color(0xFFFFD98A), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text(page, color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                        Text("운영 항목을 확인하고 필요한 설정을 관리합니다.", color = Color.White.copy(alpha = .82f), style = MaterialTheme.typography.bodySmall)
+                        Text("ADMIN · MANAGEMENT", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text(page, color = Color(0xFF342B4A), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                        Text("운영 항목을 확인하고 필요한 설정을 관리합니다.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -1348,16 +1349,21 @@ private fun AdminMetric(label: String, value: String, modifier: Modifier = Modif
         label.contains("포인트") || label.contains("출석") -> R.drawable.theme2_scene_growth
         else -> R.drawable.theme2_scene_archive
     }
-    Surface(modifier, color = Color(0xFF27345F), shape = RoundedCornerShape(20.dp)) {
+    Surface(
+        modifier,
+        color = Color(0xFFF8F4FF),
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8DFF3))
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(11.dp),
+            Modifier.fillMaxWidth().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Theme2Art(artwork, Modifier.size(38.dp))
+            Theme2Art(artwork, Modifier.size(40.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(label, color = Color.White.copy(alpha = .78f), style = MaterialTheme.typography.labelSmall)
-                Text(value, color = Color(0xFFFFD98A), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Text(label, color = Color(0xFF756B82), style = MaterialTheme.typography.labelSmall)
+                Text(value, color = Color(0xFF4C3A68), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             }
         }
     }
