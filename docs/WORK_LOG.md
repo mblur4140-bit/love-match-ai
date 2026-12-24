@@ -1835,3 +1835,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `72d5e3d245803f7706d6aa9d96a607cbd8d2cc21` (대상 파일 기준 blob SHA).
 - 소스 결과 커밋: `297a9dc55614a5d232e8382c7e82caf72991263e`, 후속 색상 정합성 커밋: `e6b7d63ef2ec176f62fc4ce17fa85e0fd4f85b4b`.
 - 검증: 최신 파일을 다시 읽어 어두운 네이비 헤더/탭/공지 패널의 잔여 색상 토큰이 없는 것을 확인했다. 기능·서버 호출·상태·권한 로직은 수정하지 않았다. Android 컴파일, 자동 테스트, APK 빌드 및 실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-24T17:40:11 KST — 관리자 메뉴 외곽선 색상 잔여 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자 센터
+- 대형 기능 모듈: 관리자 공통 프레임·운영 메뉴 탐색
+- 작은 세부 모듈: `AdminCenterScreen` 가로 메뉴 탭의 비선택 테두리
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `docs/WORK_LOG.md`
+- 요청/이유: 앞선 관리자 디자인 수정 후 잔여 색상 토큰을 재검사하는 과정에서 비선택 메뉴 테두리에 기존 어두운 남색이 남아 있는 것을 확인했다.
+- 변경 내용: 비선택 메뉴 테두리를 어두운 남색에서 안내 배너와 일치하는 연한 라벤더 테두리로 변경했다. 메뉴 동작과 상태는 변경하지 않았다.
+- 기준 파일 blob SHA: `9be284d13f52a59d6581fc1c06b998e7e4f335ca`.
+- 결과 소스 커밋: `3dc28353b93297d49242b790ca6917fb173aedf1`.
+- 검증: 후속 소스 재조회 및 잔여 색상 토큰 확인 예정. Android 컴파일·테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
