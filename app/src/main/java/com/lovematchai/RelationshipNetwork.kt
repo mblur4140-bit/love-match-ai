@@ -266,6 +266,62 @@ private fun relationshipLabel(type: String): String = appText(when (type) {
 })
 
 @Composable
+private fun FriendConnectionVectorArt(modifier: Modifier = Modifier) {
+    // Original Theme 2 vector artwork: two people connected by a flowing ribbon.
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val unit = minOf(w, h)
+        val center = androidx.compose.ui.geometry.Offset(w * .5f, h * .5f)
+        val lavender = Color(0xFFEDE3FF)
+        val plum = Color(0xFF7650B8)
+        val deep = Color(0xFF513779)
+        val rose = Color(0xFFD99ABF)
+        val gold = Color(0xFFD9C5ED)
+
+        drawCircle(lavender, unit * .48f, center)
+        drawCircle(gold.copy(alpha = .9f), unit * .435f, center, style = androidx.compose.ui.graphics.drawscope.Stroke(unit * .018f))
+        drawCircle(rose.copy(alpha = .48f), unit * .365f, center, style = androidx.compose.ui.graphics.drawscope.Stroke(unit * .012f))
+
+        drawCircle(rose, unit * .105f, androidx.compose.ui.geometry.Offset(w * .365f, h * .365f))
+        drawCircle(plum.copy(alpha = .88f), unit * .105f, androidx.compose.ui.geometry.Offset(w * .635f, h * .365f))
+
+        val leftShoulder = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * .16f, h * .76f)
+            cubicTo(w * .17f, h * .58f, w * .29f, h * .51f, w * .40f, h * .57f)
+            cubicTo(w * .47f, h * .61f, w * .48f, h * .69f, w * .49f, h * .78f)
+            close()
+        }
+        val rightShoulder = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * .51f, h * .78f)
+            cubicTo(w * .52f, h * .69f, w * .53f, h * .61f, w * .60f, h * .57f)
+            cubicTo(w * .71f, h * .51f, w * .83f, h * .58f, w * .84f, h * .76f)
+            close()
+        }
+        drawPath(leftShoulder, rose.copy(alpha = .94f))
+        drawPath(rightShoulder, deep.copy(alpha = .9f))
+
+        val ribbon = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * .31f, h * .57f)
+            cubicTo(w * .40f, h * .48f, w * .44f, h * .69f, w * .50f, h * .63f)
+            cubicTo(w * .56f, h * .57f, w * .60f, h * .48f, w * .69f, h * .57f)
+        }
+        drawPath(ribbon, gold, style = androidx.compose.ui.graphics.drawscope.Stroke(unit * .035f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+
+        val heart = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * .50f, h * .50f)
+            cubicTo(w * .40f, h * .40f, w * .38f, h * .54f, w * .50f, h * .62f)
+            cubicTo(w * .62f, h * .54f, w * .60f, h * .40f, w * .50f, h * .50f)
+            close()
+        }
+        drawPath(heart, rose)
+        drawCircle(Color.White.copy(alpha = .9f), unit * .018f, androidx.compose.ui.geometry.Offset(w * .22f, h * .24f))
+        drawCircle(Color.White.copy(alpha = .75f), unit * .013f, androidx.compose.ui.geometry.Offset(w * .79f, h * .25f))
+        drawCircle(gold, unit * .022f, androidx.compose.ui.geometry.Offset(w * .79f, h * .77f))
+    }
+}
+
+@Composable
 internal fun RelationshipNetworkPanel(
     connection: SupabaseConnection,
     selfReport: LoveDnaReport?,
@@ -340,7 +396,7 @@ internal fun RelationshipNetworkPanel(
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(62.dp))
+                    FriendConnectionVectorArt( Modifier.size(62.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("친구 연결", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Theme2Design.textPrimary)
                         Text("친구를 초대하고 서로의 일상을 나눠 보세요.", fontSize = 12.sp, color = Theme2Design.textSecondary)
@@ -959,7 +1015,7 @@ internal fun FriendRequestsInboxScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(54.dp))
+                    FriendConnectionVectorArt( Modifier.size(54.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("친구 요청 우편함", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE7AE), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                         Text("서로의 마음이 닿으면 친구가 될 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3), fontSize = 12.sp)
@@ -996,7 +1052,7 @@ internal fun FriendRequestsInboxScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(62.dp))
+                    FriendConnectionVectorArt( Modifier.size(62.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE7AE), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                         Text("가까운 사람에게 앱을 가볍게 소개해 보세요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3), fontSize = 12.sp)
@@ -1174,7 +1230,7 @@ internal fun FriendRequestsInboxScreen(
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(42.dp))
+                        FriendConnectionVectorArt( Modifier.size(42.dp))
                         Text(item.nickname.ifBlank { "친구" }, Modifier.weight(1f).padding(start = 10.dp),
                             color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.SemiBold)
                         Text("친구", color = Color(0xFFD6E8C9), fontSize = 12.sp)
@@ -1197,7 +1253,7 @@ internal fun FriendRequestsInboxScreen(
             title = { Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF302747), fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.fillMaxWidth().height(138.dp))
+                    FriendConnectionVectorArt( Modifier.fillMaxWidth().height(138.dp))
                     Text("나를 알아가는 새로운 방법", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF70445F), fontWeight = FontWeight.Bold)
                     Text("성향을 알아보고 다양한 상황에서 대화도 연습할 수 있는 LOVE MATCH AI를 소개합니다. 부담 없이 둘러보세요.")
                     Text("내 친구 아이디: ${myMemberId.ifBlank { "불러오는 중" }}", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF70445F), fontWeight = FontWeight.Bold)
