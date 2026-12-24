@@ -1662,3 +1662,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: MainActivity `fca382f04a5cf07fcb9ac82d59ccc5b3edc41254`.
 - 결과 소스 커밋: MainActivity `b85533cf92dfba82c372618851df033f74d173fa`.
 - 검증: 표시 문자열과 카드 장식만 수정했다. 최신 Android 테스트·컴파일·APK 빌드는 CI 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 관계 훈련 화면의 영문 장식 라벨 정리
+- 앱 페이지: 러브트레이닝 > 관계별 상황 학습
+- 대형 기능 모듈: 관계 이해 및 상황별 대화 훈련
+- 작은 세부 모듈: 관계 훈련 소개 패널의 상단 영문 캡션
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipQuestScreen.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 한국어 교육 콘텐츠의 첫 소개 패널에 LOVE TRAINING / RELATIONSHIP TRAINING 영문 장식 라벨이 남아 화면 언어 체계와 어긋났다.
+- 변경 내용: Theme 2에서 각각 '연애 관계 학습'과 '관계 이해 학습'으로 표시한다. 다른 테마의 기존 라벨은 그대로 둔다.
+- 보존 사항: 학습 단계·XP·학습 성취·문항·선택·성찰·저장·해금 조건 및 관계별 콘텐츠는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: RelationshipQuestScreen `9b88f66d59ed27fbd722bc39d3f4138ca8725510`.
+- 결과 소스 커밋: RelationshipQuestScreen `39ca4c6acfa35bfe8ab9dbe101b256a08ec650d0`.
+- 검증: 대상 라벨의 정확한 1회 치환을 확인했다. Android 테스트·컴파일·APK 빌드는 최신 CI 확인이 필요하다.
