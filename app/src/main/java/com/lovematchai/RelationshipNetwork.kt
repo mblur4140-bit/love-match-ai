@@ -1297,7 +1297,7 @@ internal fun FriendRequestsInboxScreen(
                         FriendConnectionVectorArt( Modifier.size(42.dp))
                         Text(item.nickname.ifBlank { "친구" }, Modifier.weight(1f).padding(start = 10.dp),
                             color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.SemiBold)
-                        Text("친구", color = Color(0xFFD6E8C9), fontSize = 12.sp)
+                        Text("친구", color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else Color(0xFFD6E8C9), fontSize = 12.sp)
                     }
                 }
             }
@@ -1306,7 +1306,7 @@ internal fun FriendRequestsInboxScreen(
             LinearProgressIndicator(
                 Modifier.fillMaxWidth(),
                 color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD995),
-                trackColor = Color(0xFF51436D)
+                trackColor = if (Theme2Design.active) Theme2Design.palette.primarySoft else Color(0xFF51436D)
             )
         }
     }
