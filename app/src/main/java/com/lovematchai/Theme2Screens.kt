@@ -1471,32 +1471,72 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                     fontWeight=FontWeight.Black,letterSpacing=1.2.sp)
             }
             items.forEachIndexed { index,item ->
-                Card(onClick=item.action,modifier=Modifier.fillMaxWidth(),
-                    shape=RoundedCornerShape(21.dp),
-                    colors=CardDefaults.cardColors(containerColor=Color.White),
-                    border=BorderStroke(1.dp,Theme2Design.cardOutline),
-                    elevation=CardDefaults.cardElevation(defaultElevation=1.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=12.dp),
-                        verticalAlignment=Alignment.CenterVertically,
-                        horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(58.dp).background(
-                            Brush.linearGradient(listOf(Color(0xFFF5ECFC),Color(0xFFFFF0F5))),
-                            RoundedCornerShape(18.dp)
-                        ),contentAlignment=Alignment.Center) {
-                            Theme2MenuSeal(index+1,Modifier.size(51.dp))
+                Card(
+                    onClick = item.action,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCFF)),
+                    border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Box(
+                        Modifier.fillMaxWidth().background(
+                            Brush.linearGradient(
+                                if (index % 2 == 0)
+                                    listOf(Color(0xFFFFFCFF), Color(0xFFF3ECFB), Color(0xFFFFF5F9))
+                                else
+                                    listOf(Color(0xFFFFFCFF), Color(0xFFFFF0F5), Color(0xFFF4EDFB))
+                            )
+                        )
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                Modifier.size(62.dp)
+                                    .background(
+                                        Brush.radialGradient(
+                                            listOf(Color.White, Color(0xFFE9DDF8), Color(0xFFF8E3EF))
+                                        ),
+                                        RoundedCornerShape(19.dp)
+                                    )
+                                    .border(1.dp, Color(0x88D8C5E9), RoundedCornerShape(19.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Theme2MenuSeal(index + 1, Modifier.size(54.dp))
+                            }
+                            Column(
+                                Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    "0${index + 1}  ·  MENU",
+                                    color = Theme2Design.palette.secondaryInk,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.sp
+                                )
+                                Text(item.label, color = Theme2Design.textPrimary,
+                                    fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(item.description, color = Theme2Design.textSecondary,
+                                    fontSize = 11.sp, lineHeight = 16.sp)
+                            }
+                            Box(
+                                Modifier.size(30.dp).clip(CircleShape)
+                                    .background(Brush.linearGradient(
+                                        listOf(Color(0xFFE9DDF8), Color(0xFFFFEAF2))
+                                    ))
+                                    .border(1.dp, Color(0x88D8C5E9), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("›", color = Theme2Design.palette.primary,
+                                    fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
-                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text(item.label,color=Theme2Design.textPrimary,fontSize=14.sp,
-                                fontWeight=FontWeight.ExtraBold)
-                            Text(item.description,color=Theme2Design.textSecondary,
-                                fontSize=11.sp,lineHeight=16.sp)
-                        }
-                        Box(Modifier.size(29.dp).clip(CircleShape)
-                            .background(Theme2Design.palette.primarySoft),
-                            contentAlignment=Alignment.Center) {
-                            Text("›",color=Theme2Design.palette.primary,fontSize=21.sp,
-                                fontWeight=FontWeight.Bold)
-                        }
+                        Box(Modifier.align(Alignment.TopEnd).padding(11.dp).size(4.dp)
+                            .background(Theme2Design.orbitGold, CircleShape))
                     }
                 }
             }
