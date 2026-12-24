@@ -399,7 +399,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
             RelationshipContext.values().toList().chunked(2).forEach { group ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     group.forEach { item ->
-                        FilterChip(relationship == item, { relationship = item }, { Text(item.label) }, modifier = Modifier.weight(1f))
+                        FilterChip(relationship == item, { relationship = item }, { Text(item.label) }, modifier = Modifier.weight(1f), colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
                     }
                 }
             }

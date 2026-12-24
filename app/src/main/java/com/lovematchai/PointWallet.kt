@@ -506,7 +506,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                                 OutlinedButton(onClick={
                                     pendingResetPurchaseId=unusedCoreResetItems.first().optString("id")
                                     showResetConfirm=true
-                                },enabled=buying==null && !loading,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
+                                },enabled=buying==null && !loading,colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary),contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
                                     Text("초기화권 사용",color=Theme2Design.palette.primary,fontSize=11.sp)
                                 }
                             }
@@ -522,7 +522,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                                     try { PointsShopSettingsApi.equip(connection,product.key,!equipped); refresh(); onCosmeticsChanged(CloudProfileApi.load(connection)); message=if(equipped) "장착을 해제했어요." else "장착했어요. 프로필과 편지 화면에 적용됩니다." }
                                     catch(e:Exception) { message=e.message ?: "장착에 실패했습니다." }
                                     finally { buying=null }
-                                } },enabled=buying==null && !loading,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
+                                } },enabled=buying==null && !loading,colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary),contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
                                     Text(if(buying==product.key) "적용 중" else if(equipped) "해제" else "장착",color=Theme2Design.palette.primary,fontSize=11.sp)
                                 }
                             }
@@ -553,7 +553,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
             try { refresh(); message="상점과 포인트 잔액을 새로고침했습니다." }
             catch(e:Exception) { message=e.message ?: "새로고침 실패" }
             finally { loading=false }
-        }},modifier=Modifier.fillMaxWidth(),enabled=!loading && buying==null) {
+        }},modifier=Modifier.fillMaxWidth(),enabled=!loading && buying==null,colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary)) {
             Text("상점 새로고침",color=Theme2Design.palette.primary)
         }
     }
