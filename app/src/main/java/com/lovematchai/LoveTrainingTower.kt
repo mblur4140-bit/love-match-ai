@@ -1101,7 +1101,6 @@ internal fun LoveTrainingTowerExperienceScreen(
             bonus=thoughtful,
             score=loveTrainingGrowthScore(thoughtful,unsure),
             selectedAnswer=originalAnswerIndex,
-            healthDamage=0,
             affinityGain=if(thoughtful) 2 else 0
         )
         rewardXp=(progress.totalXp-previousXp).coerceAtLeast(0)
@@ -1142,7 +1141,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             context=context,token=accessToken,quest=questId,realm="romantic",
             attribute=current.attribute,bonus=thoughtful,
             score=loveTrainingGrowthScore(thoughtful,unsure),selectedAnswer=answerIndex,
-            healthDamage=0,affinityGain=if(thoughtful) 2 else 0
+            affinityGain=if(thoughtful) 2 else 0
         )
         rewardXp=(progress.totalXp-previousXp).coerceAtLeast(0)
         rewardAffinity=(progress.romanceAffinity-previousAffinity).coerceAtLeast(0)
