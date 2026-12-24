@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.delay
 
 @Composable
 private fun RelationshipQuestThemeMark(index: Int, unlocked: Boolean, completed: Boolean, modifier: Modifier = Modifier) {
@@ -101,7 +100,6 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             )
         }
     }
-    LaunchedEffect(accessToken) { while(true) { delay(30_000L); progress=CharacterQuestProgressStore.load(context,accessToken) } }
     var rewardNotice by rememberSaveable { mutableStateOf<String?>(null) }
     val tabs=if(initialRealm=="romantic") listOf("romantic" to "연인의 성") else listOf("all" to "모든 세계","romantic" to "연인의 성","friendship" to "우정의 숲","workplace" to "일의 탑","family" to "가족의 정원")
     val romanceEpisodes = listOf(
@@ -151,15 +149,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                 }
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                     Text("모험가 · Lv.${progress.totalXp/300+1}",color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
-                        Text("HP",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Black)
-                        Row(horizontalArrangement=Arrangement.spacedBy(2.dp)){
-                            repeat(3){index->Text(if(index<progress.hp)"♥" else "♡",color=if(index<progress.hp)Color(0xFFFF6B78)else Color(0xFF82909A),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)}
-                        }
-                        Text("${progress.hp}/3",color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFFFE4B0),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                    }
-                    if(progress.hp<3) { val mins=(progress.hpRecoveryRemainingMs/60000L).toInt(); val secs=((progress.hpRecoveryRemainingMs%60000L)/1000L).toInt(); Text("다음 HP 회복까지 %02d:%02d".format(mins,secs),color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFFFC0C6),fontSize=11.sp,fontWeight=FontWeight.Medium) } else Text("생명력 충만",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFBFE3C0),fontSize=11.sp)
-                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
                         Text("XP",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Black)
                         Box(Modifier.weight(1f).height(6.dp).padding(end=2.dp)){
                             Surface(Modifier.fillMaxSize(),color=if (theme2Romance) Color(0xFFE8DDED) else Color(0xFF526575),shape=RoundedCornerShape(8.dp)){} 
@@ -180,7 +170,6 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                 shape=RoundedCornerShape(26.dp),
                 elevation=CardDefaults.cardElevation(defaultElevation=if (theme2Romance) 4.dp else 0.dp)
             ){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)){RelationshipQuestCrest(Modifier.size(78.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY · SEASON 1" else "RELATIONSHIP ADVENTURE",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=panelInk,fontSize=22.sp,fontWeight=FontWeight.ExtraBold);Text("마음과 선택이 이어지는 작은 모험",color=panelMuted,fontSize=12.sp)}};Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFF0EAF5),fontSize=12.sp,lineHeight=19.sp);Surface(color=if (theme2Romance) Theme2Design.palette.primarySoft else Color(0xFF554B70),shape=RoundedCornerShape(12.dp)){Text("최초 완료 60 XP  ·  성찰적인 선택 +20 XP  ·  반복 보상 없음",Modifier.padding(horizontal=11.dp,vertical=8.dp),color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE5B5),fontSize=10.sp,fontWeight=FontWeight.SemiBold)}}}
-            if(progress.hp==0) Text("생명력이 모두 소진됐어요. 30분마다 HP가 자동 회복되니 잠시 기다려 주세요.",color=if (theme2Romance) Color(0xFFAD5874) else Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
         item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1;followUpAnswer=-1;selectedEpisode=if(id=="romantic") 0 else -1},label={Text(label,fontSize=11.sp)})}}}
         if(initialRealm=="romantic" && realm=="romantic") item {
@@ -328,8 +317,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     val gainedXp=60+(if(q.thoughtfulOption>=0 && answer==q.thoughtfulOption)20 else 0)+storyBonusXp
                     val oldCharacterLevel=before.totalXp/300+1
                     val oldAttributeLevel=(before.attributePoints[q.attribute]?:0)+1
-                    val healthDamage=if(answer in q.healthRiskOptions && answer!=q.unsureOption)1 else 0
-                    progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,q.thoughtfulOption>=0 && answer==q.thoughtfulOption,answer!=q.unsureOption,answer,healthDamage,storyBonusXp,affinityGain)
+                    progress=CharacterQuestProgressStore.complete(context,accessToken,q.id,q.realm,q.attribute,q.thoughtfulOption>=0 && answer==q.thoughtfulOption,answer!=q.unsureOption,answer,storyBonusXp,affinityGain)
                     val actualGainedXp=progress.totalXp-before.totalXp
                     val milestoneReward=actualGainedXp-gainedXp
                     val newCharacterLevel=progress.totalXp/300+1
@@ -338,17 +326,14 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         append("퀘스트 보상 +$gainedXp XP")
                         if(milestoneReward>0) append("\n🌟 호감도 특별 장면 해금 보너스 +$milestoneReward XP")
                         if(affinityGain>0) append("\n💗 스토리 호감도 +$affinityGain · 성장 보너스 +$storyBonusXp XP")
-                        if(healthDamage>0) append("\\n💔 위험한 선택으로 HP 1 감소 · 현재 ${progress.hp}/3")
-                        else append("\\n♥ HP 피해 없음")
                         if(newCharacterLevel>oldCharacterLevel) append("\n✨ 모험가 레벨 업! Lv.$oldCharacterLevel → Lv.$newCharacterLevel")
                         if(answer!=q.unsureOption) {
                             append("\n⭐ ${q.attributeLabel} +1")
                             if(newAttributeLevel>oldAttributeLevel) append("\n능력치 레벨 업! Lv.$oldAttributeLevel → Lv.$newAttributeLevel")
                         } else append("\n‘잘 모르겠어요’ 응답은 능력치 숙련 기록에 반영하지 않았어요.")
                     }
-                },modifier=Modifier.fillMaxWidth(),enabled=progress.hp>0 && followUpAnswer>=0){Text("이야기 마무리 · 모험 기록 저장")};Text("선택을 확정하기 전에는 경험치와 능력치가 변경되지 않아요.",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFBFCFD8),fontSize=11.sp);q.choiceReflections.getOrNull(answer)?.let{Text("선택 해설",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFE0E9DE),fontSize=12.sp)};q.practicalSteps.getOrNull(answer)?.let{Text("생활 속 실천",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFE0E9DE),fontSize=12.sp)};Text(q.wisdom,color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFE0E9DE),fontSize=12.sp)}
-                if(progress.hp==0) Text("HP가 0이면 자동 회복될 때까지 새로운 선택을 확정할 수 없어요.",color=if (theme2Romance) Color(0xFFAD5874) else Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                Text("모든 상황에 정답 하나가 있는 것은 아니에요. 맥락·안전·동의가 중요합니다. ‘잘 모르겠어요’는 HP를 잃지 않아요.",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFBFCFD8),fontSize=11.sp)
+                },modifier=Modifier.fillMaxWidth(),enabled=followUpAnswer>=0){Text("이야기 마무리 · 모험 기록 저장")};Text("선택을 확정하기 전에는 경험치와 능력치가 변경되지 않아요.",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFBFCFD8),fontSize=11.sp);q.choiceReflections.getOrNull(answer)?.let{Text("선택 해설",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFE0E9DE),fontSize=12.sp)};q.practicalSteps.getOrNull(answer)?.let{Text("생활 속 실천",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFE0E9DE),fontSize=12.sp)};Text(q.wisdom,color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFE0E9DE),fontSize=12.sp)}
+                Text("모든 상황에 정답 하나가 있는 것은 아니에요. 맥락·안전·동의가 중요합니다. ‘잘 모르겠어요’도 존중되는 응답이에요.",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFBFCFD8),fontSize=11.sp)
                 TextButton(onClick={activeId="";answer=-1;followUpAnswer=-1}){Text("퀘스트 목록으로",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE4B0))}
             }}
         } else items(allQuests.filter{quest -> (realm=="all"||quest.realm==realm) && (initialRealm!="romantic" || realm!="romantic" || selectedEpisode<0 || quest.id in romanceEpisodes[selectedEpisode].third)}){quest->
