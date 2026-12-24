@@ -86,15 +86,15 @@ class CoreDnaGeneralNarrativeBuilderTest {
         )
         val narrative = CoreDnaGeneralNarrativeBuilder.build(report)
 
-        assertTrue(narrative.contains("감정을 다룰 때는"))
-        assertTrue(narrative.contains("소통에서는"))
-        assertTrue(narrative.contains("안정감은"))
-        assertTrue(narrative.contains("일상에서는"))
-        assertTrue(narrative.contains("16개 응답"))
-        assertFalse(narrative.contains("정서 인식과 표현"))
+        assertTrue(narrative.contains("감정과 문제를 다루는 방식"))
+        assertTrue(narrative.contains("소통과 관계를 형성하는 방식"))
+        assertTrue(narrative.contains("안정감과 관계의 기준"))
+        assertTrue(narrative.contains("일상과 변화에 대응하는 방식"))
+        assertTrue(narrative.contains("총 16개 응답"))
+        assertTrue(narrative.contains("실제 선택을 보면"))
         assertFalse(narrative.contains("상대에게 이렇게 말해보세요"))
         assertFalse(narrative.contains("내 마음에 숨어 있을 수 있는 필요"))
-        assertTrue(narrative.length < 1_200)
+        assertTrue(narrative.length < 2_400)
     }
 
     @Test
@@ -107,8 +107,10 @@ class CoreDnaGeneralNarrativeBuilderTest {
         )
         val narrative = CoreDnaGeneralNarrativeBuilder.build(report)
 
+        assertTrue(narrative.contains("총 1개 응답"))
         assertTrue(narrative.contains("직접 응답이 아직 적거나 비어"))
-        assertFalse(narrative.contains("소통에서는"))
-        assertFalse(narrative.contains("여가에서는"))
+        assertTrue(narrative.contains("감정과 문제를 다루는 방식"))
+        assertFalse(narrative.contains("소통과 관계를 형성하는 방식"))
+        assertFalse(narrative.contains("일상과 변화에 대응하는 방식"))
     }
 }

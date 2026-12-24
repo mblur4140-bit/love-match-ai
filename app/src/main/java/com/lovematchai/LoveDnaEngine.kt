@@ -448,6 +448,7 @@ object LoveDnaEngine {
 internal object CoreDnaGeneralNarrativeBuilder {
     fun build(report: LoveDnaReport): String {
         val responsesByDimension = report.responses.groupBy { it.dimensionId }
+        val responseCount = report.responses.map { it.questionId }.distinct().size
         val measured = report.dimensions.filter { responsesByDimension[it.dimension.id].orEmpty().isNotEmpty() }
         if (measured.isEmpty()) {
             return "아직 직접 응답과 연결된 성향 영역이 없어 개인의 관계 패턴을 설명할 근거가 충분하지 않습니다. 응답이 쌓이면 실제 선택을 중심으로 해석할 수 있습니다."
@@ -536,7 +537,7 @@ internal object CoreDnaGeneralNarrativeBuilder {
             paragraphs += "${first.dimension.title}과 ${second.dimension.title}에서는 서로 다른 방향의 선호가 함께 관찰됩니다. 이는 한 사람 안에서 모순이 발생했다는 뜻이 아니라, 주제에 따라 중요하게 여기는 조건이나 편안한 선택이 달라질 수 있다는 단서입니다. 실제 생활에서 두 반응이 나타났던 장면을 비교해 보면 어떤 상황 요인이 선택에 영향을 주는지 더 구체적으로 이해할 수 있습니다."
         }
 
-        paragraphs += "종합하면 이번 결과는 특정 유형이나 한두 개의 점수로 사람을 규정하기보다, 실제 응답에서 반복된 선택과 상황에 따라 달라진 선택을 함께 살펴보도록 돕는 자료입니다. 이번 해석은 직접 응답이 연결된 ${measured.size}개 영역을 중심으로 작성했으며, 응답이 적거나 확인되지 않은 부분은 성향으로 단정하지 않았습니다. 검사 결과와 실제 경험이 다르게 느껴진다면 실제 경험을 우선해 해석을 조정해 주세요."
+        paragraphs += "종합하면 이번 결과는 특정 유형이나 한두 개의 점수로 사람을 규정하기보다, 실제 응답에서 반복된 선택과 상황에 따라 달라진 선택을 함께 살펴보도록 돕는 자료입니다. 총 ${responseCount}개 응답을 바탕으로 직접 응답이 연결된 ${measured.size}개 영역을 중심으로 해석했으며, 직접 응답이 아직 적거나 비어 있는 영역은 성향으로 단정하지 않았습니다. 검사 결과와 실제 경험이 다르게 느껴진다면 실제 경험을 우선해 해석을 조정해 주세요."
         return paragraphs.joinToString("\n\n")
     }
 }
