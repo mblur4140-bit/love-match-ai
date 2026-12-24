@@ -91,7 +91,7 @@ fun NoteComposerDialog(
                     border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.palette.outline)
                 ) {
                     Text(
-                        "A PERSONAL LETTER",
+                        "마음을 담은 편지",
                         modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
                         color = Theme2Design.palette.primary,
                         style = MaterialTheme.typography.labelSmall,
