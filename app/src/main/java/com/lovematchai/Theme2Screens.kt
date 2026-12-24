@@ -550,9 +550,33 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
 }
 
 @Composable
+private fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
+    val symbol = when (art) {
+        R.drawable.theme2_scene_chat -> "⌁"
+        R.drawable.theme2_scene_friends -> "✧"
+        R.drawable.theme2_scene_growth -> "↗"
+        R.drawable.theme2_scene_archive -> "▤"
+        R.drawable.theme2_scene_couple -> "♡"
+        R.drawable.theme2_scene_talk -> "◌"
+        R.drawable.theme2_scene_story -> "◇"
+        R.drawable.theme2_inner -> "◎"
+        else -> "✦"
+    }
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(size * 0.30f))
+            .background(Brush.linearGradient(listOf(Color(0xFFE8DDFB), Color(0xFFFFE6F0))))
+            .border(1.dp, Color(0xFFDCCBEF), RoundedCornerShape(size * 0.30f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(symbol, color = Color(0xFF805EAD), fontSize = (size.value * 0.46f).sp,
+            fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
 internal fun Theme2ResultHeader(title: String, subtitle: String, count: String) {
     Theme2Panel {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2Art(R.drawable.theme2_inner, Modifier.size(145.dp)) }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2VectorBadge(R.drawable.theme2_inner, 112.dp) }
         Text(title, modifier = Modifier.fillMaxWidth(), color = Color(0xFF7653AA), fontWeight = FontWeight.ExtraBold,
             fontSize = 23.sp, textAlign = TextAlign.Center)
         Text(subtitle, modifier = Modifier.fillMaxWidth(), color = ink, textAlign = TextAlign.Center, lineHeight = 20.sp)
@@ -600,7 +624,7 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
         item {
             Theme2Panel {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Theme2Art(art, Modifier.size(102.dp))
+                    Theme2VectorBadge(art, 82.dp)
                 }
                 Text(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = ink,
                     fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
@@ -621,8 +645,8 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                 Row(Modifier.fillMaxWidth().then(if (entry.onOpen != null)
                     Modifier.clickable(role = Role.Button, onClick = entry.onOpen) else Modifier),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Theme2Art(if (art == R.drawable.theme2_scene_archive) R.drawable.theme2_scene_archive else R.drawable.theme2_scene_growth,
-                        Modifier.size(48.dp))
+                    Theme2VectorBadge(if (art == R.drawable.theme2_scene_archive) R.drawable.theme2_scene_archive else R.drawable.theme2_scene_growth,
+                        48.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(entry.title, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         if (entry.description.isNotBlank()) Text(entry.description, color = ink, fontSize = 12.sp, lineHeight = 17.sp)
