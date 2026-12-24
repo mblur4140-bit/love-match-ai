@@ -277,21 +277,45 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                         Card(
                             onClick = { selected = thread },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.medium,
-                            colors = CardDefaults.cardColors(containerColor = if (thread.unread > 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)),
-                            border = if (thread.unread > 0) CardDefaults.outlinedCardBorder() else null
+                            shape = RoundedCornerShape(if (Theme2Design.active) 19.dp else 14.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (Theme2Design.active) {
+                                    if (thread.unread > 0) Color(0xFFF5EEF9) else Color(0xFFFFFCFE)
+                                } else if (thread.unread > 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+                            ),
+                            border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(
+                                if (thread.unread > 0) 1.3.dp else 0.8.dp,
+                                if (thread.unread > 0) Color(0xFFD7C1E5) else Color(0xFFEDE5EF)
+                            ) else if (thread.unread > 0) CardDefaults.outlinedCardBorder() else null
                         ) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                                Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(44.dp)) {
+                                Surface(
+                                    shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 18.dp),
+                                    color = if (Theme2Design.active) Color(0xFFEDE2F4) else MaterialTheme.colorScheme.secondaryContainer,
+                                    modifier = Modifier.size(if (Theme2Design.active) 48.dp else 44.dp)
+                                ) {
                                     Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                        Text(thread.partnerName.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold)
+                                        if (Theme2Design.active) {
+                                            Theme2LetterSeal(Modifier.fillMaxSize(), emphasized = thread.unread > 0)
+                                        } else {
+                                            Text(thread.partnerName.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold)
+                                        }
                                     }
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                         Text(thread.partnerName, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-                                        if (thread.unread > 0) Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
-                                            Text(appText("안 읽음 ${thread.unread}"), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        if (thread.unread > 0) Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = if (Theme2Design.active) Color(0xFFE7D8F0) else MaterialTheme.colorScheme.primary
+                                        ) {
+                                            Text(
+                                                appText("안 읽음 ${thread.unread}"),
+                                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                                color = if (Theme2Design.active) Color(0xFF76568F) else MaterialTheme.colorScheme.onPrimary,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
                                         }
                                     }
                                     Text(thread.preview.ifBlank { "대화를 열어 편지를 확인해 보세요." }, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
