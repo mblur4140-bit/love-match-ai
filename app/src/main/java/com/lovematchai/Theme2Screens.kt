@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +24,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
@@ -260,61 +264,192 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
     }
 }
 
-private data class DiscoveryTile(val title: String, val subtitle: String, val artwork: Int, val color: Color, val action: () -> Unit)
+private data class DiscoveryEntry(
+    val title: String,
+    val subtitle: String,
+    val index: Int,
+    val action: () -> Unit
+)
 
 @Composable
 internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipContext) -> Unit, onInner: () -> Unit) {
-    val tiles = listOf(
-        Triple("나의 본질", "CORE DNA", R.drawable.theme2_core) to onCore,
-        Triple("사랑 속의 나", "LOVE DNA", R.drawable.theme2_love) to { onRelation(RelationshipContext.ROMANTIC) },
-        Triple("우정 속의 나", "FRIEND DNA", R.drawable.theme2_friend) to { onRelation(RelationshipContext.FRIENDSHIP) },
-        Triple("일하는 나", "WORK DNA", R.drawable.theme2_work) to { onRelation(RelationshipContext.WORKPLACE) },
-        Triple("가족 속의 나", "FAMILY DNA", R.drawable.theme2_family) to { onRelation(RelationshipContext.FAMILY) },
-        Triple("마음 깊은 곳", "심층분석", R.drawable.theme2_inner) to onInner
+    val core = DiscoveryEntry("나의 본질", "CORE DNA  ·  타고난 성향과 나만의 중심", 0, onCore)
+    val relations = listOf(
+        DiscoveryEntry("사랑 속의 나", "LOVE DNA", 1) { onRelation(RelationshipContext.ROMANTIC) },
+        DiscoveryEntry("우정 속의 나", "FRIEND DNA", 2) { onRelation(RelationshipContext.FRIENDSHIP) },
+        DiscoveryEntry("일하는 나", "WORK DNA", 3) { onRelation(RelationshipContext.WORKPLACE) },
+        DiscoveryEntry("가족 속의 나", "FAMILY DNA", 4) { onRelation(RelationshipContext.FAMILY) }
     )
+    val inner = DiscoveryEntry("마음 깊은 곳", "INNER DISCOVERY  ·  내면의 감정과 숨은 패턴", 5, onInner)
+
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Theme2Design.pageHorizontalPadding.dp, vertical = Theme2Design.pageVerticalPadding.dp),
-        verticalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = Theme2Design.pageHorizontalPadding.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Theme2Title("나를 알아가는 여섯 가지 시선", "나의 본질부터 관계 속 모습까지, 여섯 가지 관점으로 살펴보세요.")
-        tiles.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp)) {
-                row.forEach { (tile, action) ->
-                    Card(
-                        onClick = action,
-                        modifier = Modifier.weight(1f).heightIn(min = 176.dp),
-                        shape = RoundedCornerShape(Theme2Design.cardCornerRadius.dp),
-                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
-                        border = BorderStroke(1.dp, Theme2Design.cardOutline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                Modifier.size(82.dp).background(
-                                    Brush.linearGradient(listOf(Color(0xFFF0E5FF), Color(0xFFFFEAF4))),
-                                    CircleShape
-                                ).border(1.dp, Theme2Design.cardOutline, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Theme2VectorBadge(tile.third, 64.dp)
-                            }
-                            Text(tile.first, color = Theme2Design.textPrimary, fontSize = 15.sp,
-                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
-                            Text(tile.second, color = Theme2Design.textSecondary, fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        }
-                    }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("SELF DISCOVERY", color = Color(0xFF9A7BC0), fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold, letterSpacing = 2.4.sp)
+            Text("나를 알아가는 여섯 가지 시선", color = Theme2Design.textPrimary,
+                fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
+            Text("나의 본질에서 관계 속 모습까지,\n서로 다른 시선으로 나를 발견해 보세요.",
+                color = Theme2Design.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
+        }
+        Theme2DiscoveryCard(core, featured = true)
+        relations.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                pair.forEach { entry ->
+                    Box(Modifier.weight(1f)) { Theme2DiscoveryCard(entry, featured = false) }
                 }
             }
         }
-        Text("나를 이해하는 만큼, 관계도 더 깊어집니다.",
-            modifier = Modifier.fillMaxWidth(), color = Color(0xFF927FA5),
-            fontSize = 11.sp, textAlign = TextAlign.Center)
+        Theme2DiscoveryCard(inner, featured = true, quiet = true)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center) {
+            Box(Modifier.width(28.dp).height(1.dp).background(Color(0xFFD8C4E8)))
+            Text("  UNDERSTAND YOURSELF  ", color = Color(0xFF9A83B0),
+                fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+            Box(Modifier.width(28.dp).height(1.dp).background(Color(0xFFD8C4E8)))
+        }
+    }
+}
+
+@Composable
+private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet: Boolean = false) {
+    val shape = RoundedCornerShape(if (featured) 25.dp else 22.dp)
+    Card(
+        onClick = entry.action,
+        modifier = Modifier.fillMaxWidth().then(if (featured) Modifier.heightIn(min = 142.dp) else Modifier.heightIn(min = 178.dp)),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+        border = BorderStroke(1.dp, if (quiet) Color(0xFFEAD9E9) else Theme2Design.cardOutline),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Box(Modifier.fillMaxWidth().background(
+            Brush.linearGradient(
+                if (quiet) listOf(Color(0xFFFFF8FC), Color(0xFFF1E9FF))
+                else listOf(Color(0xFFFFFCFF), Color(0xFFF2EAFF), Color(0xFFFFF1F7))
+            )
+        )) {
+            if (featured) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Theme2DiscoveryArtwork(entry.index, 104.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("0${entry.index + 1}", color = Color(0xFFB69ACF), fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                        Text(entry.title, color = Theme2Design.textPrimary, fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 11.sp,
+                            lineHeight = 16.sp)
+                        Text("자세히 알아보기  ›", color = Color(0xFF8059B5), fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold)
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Theme2DiscoveryArtwork(entry.index, 88.dp)
+                    Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
+                    Text(entry.subtitle, color = Color(0xFF8B789D), fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
+                }
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(5.dp)
+                .background(Color(0xFFD8B9E8), CircleShape))
+        }
+    }
+}
+
+@Composable
+private fun Theme2DiscoveryArtwork(index: Int, size: androidx.compose.ui.unit.Dp) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val c = Offset(w / 2f, h / 2f)
+        val unit = w / 100f
+        val violet = Color(0xFF9670C5)
+        val deep = Color(0xFF7652A9)
+        val pink = Color(0xFFDFA8C7)
+        val gold = Color(0xFFD9BC88)
+        drawCircle(Color(0x24B99AE0), radius = w * .47f, center = c)
+        drawCircle(Color(0x66FFFFFF), radius = w * .39f, center = c,
+            style = Stroke(width = 1.2f * unit))
+        drawCircle(gold.copy(alpha = .75f), radius = w * .34f, center = c,
+            style = Stroke(width = .8f * unit))
+        when (index) {
+            0 -> {
+                val left = Path().apply {
+                    moveTo(w * .34f, h * .17f)
+                    cubicTo(w * .08f, h * .34f, w * .66f, h * .64f, w * .34f, h * .83f)
+                }
+                val right = Path().apply {
+                    moveTo(w * .66f, h * .17f)
+                    cubicTo(w * .92f, h * .34f, w * .34f, h * .64f, w * .66f, h * .83f)
+                }
+                drawPath(left, deep, style = Stroke(2.5f * unit))
+                drawPath(right, pink, style = Stroke(2.5f * unit))
+                for (i in 0..4) {
+                    val y = h * (.25f + i * .125f)
+                    val x1 = if (i % 2 == 0) w * .39f else w * .47f
+                    val x2 = w - x1
+                    drawLine(gold, Offset(x1, y), Offset(x2, y), 1.5f * unit)
+                }
+            }
+            1 -> {
+                val heart = Path().apply {
+                    moveTo(c.x, h * .76f)
+                    cubicTo(w * .05f, h * .49f, w * .20f, h * .16f, c.x, h * .36f)
+                    cubicTo(w * .80f, h * .16f, w * .95f, h * .49f, c.x, h * .76f)
+                }
+                drawPath(heart, deep, style = Stroke(3f * unit))
+                drawPath(heart, pink.copy(alpha = .45f), style = Stroke(7f * unit))
+                drawCircle(gold, radius = 2.4f * unit, center = Offset(w * .72f, h * .31f))
+            }
+            2 -> {
+                drawLine(gold, Offset(w * .29f, h * .36f), Offset(w * .70f, h * .36f), 1.5f * unit)
+                drawLine(gold, Offset(w * .29f, h * .36f), Offset(w * .50f, h * .70f), 1.5f * unit)
+                drawLine(gold, Offset(w * .70f, h * .36f), Offset(w * .50f, h * .70f), 1.5f * unit)
+                drawCircle(violet, w * .105f, Offset(w * .29f, h * .36f))
+                drawCircle(pink, w * .105f, Offset(w * .70f, h * .36f))
+                drawCircle(deep, w * .13f, Offset(w * .50f, h * .70f))
+                drawCircle(Color.White, w * .035f, Offset(w * .29f, h * .36f))
+                drawCircle(Color.White, w * .035f, Offset(w * .70f, h * .36f))
+                drawCircle(Color.White, w * .04f, Offset(w * .50f, h * .70f))
+            }
+            3 -> {
+                val diamond = Path().apply {
+                    moveTo(c.x, h * .19f); lineTo(w * .79f, c.y)
+                    lineTo(c.x, h * .81f); lineTo(w * .21f, c.y); close()
+                }
+                drawPath(diamond, violet, style = Stroke(2f * unit))
+                for (i in 0..2) {
+                    val x = w * (.38f + i * .12f)
+                    val top = h * (.57f - i * .11f)
+                    drawLine(pink, Offset(x, h * .65f), Offset(x, top), 3.2f * unit)
+                }
+                drawCircle(gold, 2.5f * unit, Offset(w * .73f, h * .28f))
+            }
+            4 -> {
+                drawCircle(violet, w * .15f, Offset(w * .35f, h * .39f), style = Stroke(2.2f * unit))
+                drawCircle(pink, w * .15f, Offset(w * .65f, h * .39f), style = Stroke(2.2f * unit))
+                drawCircle(deep, w * .20f, Offset(w * .50f, h * .63f), style = Stroke(2.4f * unit))
+                drawArc(gold, 205f, 130f, false, Offset(w * .24f, h * .35f),
+                    androidx.compose.ui.geometry.Size(w * .52f, h * .46f), style = Stroke(1.5f * unit))
+            }
+            else -> {
+                for (i in 0..2) {
+                    drawArc(if (i == 1) pink else violet, 205f + i * 9f, 230f - i * 18f,
+                        false, Offset(w * (.24f + i * .09f), h * (.24f + i * .09f)),
+                        androidx.compose.ui.geometry.Size(w * (.52f - i * .18f), h * (.52f - i * .18f)),
+                        style = Stroke(2.2f * unit))
+                }
+                drawCircle(gold, w * .045f, c)
+                drawCircle(Color.White, w * .018f, c)
+            }
+        }
     }
 }
 
