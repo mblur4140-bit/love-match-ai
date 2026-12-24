@@ -833,21 +833,6 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                     }
                 }
                 "professional" -> {
-                    // The professional view intentionally includes the complete general report first.
-                    item {
-                        Theme2Panel {
-                            SelectionContainer {
-                                Column(
-                                    Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
-                                    verticalArrangement = Arrangement.spacedBy(13.dp)
-                                ) {
-                                    Theme2ReportCover("CORE DNA  ·  GENERAL REPORT", "일반 리포트", "${report.answeredCount}개 응답으로 살펴본 전체 관계 성향")
-                                    Theme2NbtiSection(report.nbtiResult, professional = false)
-                                    Theme2GeneralNarrative(report)
-                                }
-                            }
-                        }
-                    }
                     item {
                         Theme2Panel {
                             SelectionContainer {
