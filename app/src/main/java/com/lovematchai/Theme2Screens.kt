@@ -986,14 +986,19 @@ internal fun Theme2QuestionPracticeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Theme2Art(
-                            when (index) {
-                                0 -> R.drawable.theme2_core
-                                1 -> R.drawable.theme2_scene_friends
-                                else -> R.drawable.theme2_scene_story
-                            },
-                            Modifier.size(62.dp)
-                        )
+                        Box(
+                            Modifier.size(62.dp).clip(RoundedCornerShape(19.dp))
+                                .background(Brush.linearGradient(
+                                    listOf(Color(0xFFE9E0FA), Color(0xFFFFE8F0))
+                                )).border(1.dp, Color(0xFFDCCBEF), RoundedCornerShape(19.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                when (index) { 0 -> "◎"; 1 -> "⌁"; else -> "✧" },
+                                color = Color(0xFF805EAD), fontSize = 29.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(level.first, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                             Text(
@@ -1030,7 +1035,16 @@ internal fun Theme2QuestionPracticeScreen(
                 modifier = Modifier.fillMaxWidth()) { Text("레벨 선택으로 돌아가기") }
         } else if (completed) {
             Theme2Panel {
-                Theme2Art(art, Modifier.size(100.dp))
+                Box(
+                    Modifier.size(82.dp).clip(RoundedCornerShape(25.dp))
+                        .background(Brush.linearGradient(
+                            listOf(Color(0xFFE9E0FA), Color(0xFFFFE8F0))
+                        )).border(1.dp, Color(0xFFDCCBEF), RoundedCornerShape(25.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("✓", color = Color(0xFF805EAD), fontSize = 42.sp,
+                        fontWeight = FontWeight.Bold)
+                }
                 Text("성격 발견 완료", color = ink,
                     fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                 Text("총 48개 질문을 모두 살펴봤어요. 질문에 표시된 유형은 성격을 확정하는 판정이 아니라, 관계에서 나타날 수 있는 성향을 이해하기 위한 참고입니다.",
