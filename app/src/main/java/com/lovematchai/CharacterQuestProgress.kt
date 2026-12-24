@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.security.MessageDigest
 
 internal object CharacterQuestProgressStore {
-    data class Progress(val totalXp:Int, val completedQuestIds:Set<String>, val attributePoints:Map<String,Int>, val realmPoints:Map<String,Int>, val selectedAnswers:Map<String,Int> = emptyMap(), val hp:Int = 3, val hpRecoveryRemainingMs:Long = 30L*60L*1000L, val romanceAffinity:Int = 0, val romanceMilestones:Set<Int> = emptySet())
+    data class Progress(val totalXp:Int, val completedQuestIds:Set<String>, val attributePoints:Map<String,Int>, val realmPoints:Map<String,Int>, val selectedAnswers:Map<String,Int> = emptyMap(), val romanceAffinity:Int = 0, val romanceMilestones:Set<Int> = emptySet())
     private fun key(token:String):String? {
         val sub=runCatching {
             val p=token.split(".").getOrNull(1)?:error("JWT")
@@ -16,8 +16,6 @@ internal object CharacterQuestProgressStore {
         return MessageDigest.getInstance("SHA-256").digest(sub.toByteArray()).take(12).joinToString(""){"%02x".format(it)}
             .let { "rpg_progress_$it" }
     }
-    private const val HP_RECOVERY_INTERVAL_MS = 30L * 60L * 1000L
-    private const val HP_RECOVERY_KEY = "hpRecoveryAt"
 
     @Synchronized
     fun load(context:Context,token:String):Progress {
@@ -28,40 +26,22 @@ internal object CharacterQuestProgressStore {
             val j=JSONObject(raw); val a=j.optJSONArray("quests")?:JSONArray()
             val ids=(0 until a.length()).map { a.getString(it) }.toSet()
             fun map(name:String):Map<String,Int>{ val o=j.optJSONObject(name)?:JSONObject(); val m=mutableMapOf<String,Int>(); val it=o.keys(); while(it.hasNext()){val x=it.next();m[x]=o.optInt(x).coerceAtLeast(0)};return m }
-            val now=System.currentTimeMillis()
-            val oldHp=j.optInt("hp",3).coerceIn(0,3)
-            var recoveryAt=j.optLong(HP_RECOVERY_KEY,now).takeIf{it>0}?:now
-            var hp=oldHp
-            if(hp>=3){hp=3;recoveryAt=now}
-            else {
-                val elapsed=(now-recoveryAt).coerceAtLeast(0L)
-                val recovered=(elapsed/HP_RECOVERY_INTERVAL_MS).toInt()
-                if(recovered>0){
-                    hp=(hp+recovered).coerceAtMost(3)
-                    recoveryAt=if(hp==3) now else recoveryAt+recovered*HP_RECOVERY_INTERVAL_MS
-                }
-            }
-            val remaining=if(hp>=3)HP_RECOVERY_INTERVAL_MS else (HP_RECOVERY_INTERVAL_MS-(now-recoveryAt).coerceAtLeast(0L)%HP_RECOVERY_INTERVAL_MS)
-            if(hp!=oldHp || !j.has(HP_RECOVERY_KEY) || j.optLong(HP_RECOVERY_KEY)!=recoveryAt){
-                j.put("hp",hp).put(HP_RECOVERY_KEY,recoveryAt)
-                prefs.edit().putString(k,j.toString()).apply()
-            }
-            Progress(j.optInt("xp").coerceAtLeast(0),ids,map("attrs"),map("realms"),map("answers"),hp,remaining,j.optInt("romanceAffinity").coerceIn(0,100),(0 until (j.optJSONArray("romanceMilestones")?.length() ?: 0)).mapNotNull { i -> j.optJSONArray("romanceMilestones")?.optInt(i) }.toSet())
+            Progress(j.optInt("xp").coerceAtLeast(0),ids,map("attrs"),map("realms"),map("answers"),j.optInt("romanceAffinity").coerceIn(0,100),(0 until (j.optJSONArray("romanceMilestones")?.length() ?: 0)).mapNotNull { i -> j.optJSONArray("romanceMilestones")?.optInt(i) }.toSet())
         }.getOrDefault(Progress(0,emptySet(),emptyMap(),emptyMap()))
     }
     // Serialize read-modify-write so rapid or concurrent completion callbacks cannot award twice.
     @Synchronized
-    fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true,selectedAnswer:Int=-1,healthDamage:Int=0,storyBonusXp:Int=0,affinityGain:Int=0):Progress {
+    fun complete(context:Context,token:String,quest:String,realm:String,attribute:String,bonus:Boolean,score:Boolean=true,selectedAnswer:Int=-1,storyBonusXp:Int=0,affinityGain:Int=0):Progress {
         val k=key(token)?:return load(context,token); val old=load(context,token)
         if(quest in old.completedQuestIds)return old
         val xp=60+(if(bonus)20 else 0)+storyBonusXp.coerceAtLeast(0)
         val attrs=old.attributePoints.toMutableMap().apply { if(score)this[attribute]=(this[attribute]?:0)+1 }
         val realms=old.realmPoints.toMutableMap().apply { if(score)this[realm]=(this[realm]?:0)+1 }
-        val answers=old.selectedAnswers.toMutableMap().apply { if(selectedAnswer>=0)this[quest]=selectedAnswer }; val hp=(old.hp-healthDamage.coerceAtLeast(0)).coerceIn(0,3)
+        val answers=old.selectedAnswers.toMutableMap().apply { if(selectedAnswer>=0)this[quest]=selectedAnswer }
         fun obj(m:Map<String,Int>)=JSONObject().apply { m.forEach{(x,v)->put(x,v)} }
-        val affinity=(old.romanceAffinity+affinityGain.coerceAtLeast(0)).coerceIn(0,100); val milestones=(old.romanceMilestones+listOf(20,40,60,80).filter { it !in old.romanceMilestones && old.romanceAffinity<it && affinity>=it }).toSet(); val milestoneBonus=milestones.minus(old.romanceMilestones).size*30; val totalXp=xp+milestoneBonus; val now=System.currentTimeMillis(); val recoveryAt=if(hp>=3 || healthDamage>0)now else now-(HP_RECOVERY_INTERVAL_MS-old.hpRecoveryRemainingMs).coerceIn(0L,HP_RECOVERY_INTERVAL_MS); val j=JSONObject().put("xp",old.totalXp+totalXp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms)).put("answers",obj(answers)).put("hp",hp).put("romanceAffinity",affinity).put("romanceMilestones",JSONArray(milestones.toList())).put(HP_RECOVERY_KEY,recoveryAt)
+        val affinity=(old.romanceAffinity+affinityGain.coerceAtLeast(0)).coerceIn(0,100); val milestones=(old.romanceMilestones+listOf(20,40,60,80).filter { it !in old.romanceMilestones && old.romanceAffinity<it && affinity>=it }).toSet(); val milestoneBonus=milestones.minus(old.romanceMilestones).size*30; val totalXp=xp+milestoneBonus; val j=JSONObject().put("xp",old.totalXp+totalXp).put("quests",JSONArray(old.completedQuestIds+quest)).put("attrs",obj(attrs)).put("realms",obj(realms)).put("answers",obj(answers)).put("romanceAffinity",affinity).put("romanceMilestones",JSONArray(milestones.toList()))
         context.getSharedPreferences("love_match_rpg",Context.MODE_PRIVATE).edit().putString(k,j.toString()).apply()
-        return Progress(old.totalXp+totalXp,old.completedQuestIds+quest,attrs,realms,answers,hp,if(hp>=3)HP_RECOVERY_INTERVAL_MS else if(healthDamage>0)HP_RECOVERY_INTERVAL_MS else old.hpRecoveryRemainingMs,affinity,milestones)
+        return Progress(old.totalXp+totalXp,old.completedQuestIds+quest,attrs,realms,answers,affinity,milestones)
     }
 }
 
@@ -117,7 +97,7 @@ internal fun completedCharacterAssessmentStages(
     return earned
 }
 
-internal data class RelationshipQuest(val id:String,val realm:String,val label:String,val title:String,val scene:String,val options:List<String>,val wisdom:String,val attribute:String,val attributeLabel:String,val thoughtfulOption:Int,val unsureOption:Int=3,val choiceReflections:List<String> = emptyList(),val practicalSteps:List<String> = emptyList(),val learningFocus:String = "",val chapter:String = "마음의 관찰",val difficulty:Int = 1,val chapterOrder:Int = 1,val healthRiskOptions:Set<Int> = emptySet())
+internal data class RelationshipQuest(val id:String,val realm:String,val label:String,val title:String,val scene:String,val options:List<String>,val wisdom:String,val attribute:String,val attributeLabel:String,val thoughtfulOption:Int,val unsureOption:Int=3,val choiceReflections:List<String> = emptyList(),val practicalSteps:List<String> = emptyList(),val learningFocus:String = "",val chapter:String = "마음의 관찰",val difficulty:Int = 1,val chapterOrder:Int = 1)
 internal object RelationshipQuestBook {
     val quests=listOf(
         RelationshipQuest("rom_01","romantic","연인","답장이 늦어진 저녁","평소보다 답장이 늦어요. 이유를 모르는 상황에서 어떻게 할까요?",listOf("관심이 식었다고 단정한다","상황을 확인하고 내 불안도 차분히 표현한다","일부러 답장을 늦춰 반응을 본다","잘 모르겠어요"),"답장 속도만으로 마음을 단정할 수 없어요. 사실과 내 감정을 나누고 부담 없는 확인 대화를 시도해 보세요.","empathy","공감 이해력",1),
@@ -198,12 +178,7 @@ internal object RelationshipQuestBook {
         )
     }
 
-    private val legacyHealthRisks = mapOf(
-        "rom_01" to setOf(2), "rom_03" to setOf(0,2), "rom_06" to setOf(0,2),
-        "friend_03" to setOf(0,2), "friend_04" to setOf(0,2),
-        "work_06" to setOf(0,2), "work_08" to setOf(0,2),
-        "family_03" to setOf(0,2), "family_06" to setOf(0,2)
-    )
+
 
     // Chapter and difficulty are based on story order within each world, never character level.
     val allQuests: List<RelationshipQuest> = run {
@@ -221,7 +196,7 @@ internal object RelationshipQuestBook {
                 in 4..7 -> 2
                 else -> 3
             }
-            quest.copy(chapter = chapter, difficulty = difficulty, chapterOrder = order, healthRiskOptions = quest.healthRiskOptions.ifEmpty { legacyHealthRisks[quest.id] ?: emptySet() })
+            quest.copy(chapter = chapter, difficulty = difficulty, chapterOrder = order)
         }
     }
 }
