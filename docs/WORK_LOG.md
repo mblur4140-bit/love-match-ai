@@ -1575,3 +1575,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `6db5ed2f3147efd7bca21d04dfb53148b1534800`의 부모는 현재 HEAD `75aa52cfa4615c65aeb3aad8b679c9133dfa6055`.
 - 결과 소스 커밋 SHA: `6db5ed2f3147efd7bca21d04dfb53148b1534800`.
 - 검증 상태: 로그에서 확인된 unresolved reference 원인을 바로잡았다. 새 커밋의 Android 컴파일 및 테스트 결과는 후속 Actions 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 관계 프로필 표기 한국어화
+- 페이지: 관계별 NBTI 경험 화면
+- 대형 기능 모듈: 관계 프로필 및 단계 안내
+- 세부 모듈: 상단 프로필 라벨, 단계 번호 라벨, 단계 안내 캡션
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2RelationshipExperience.kt`
+- 변경 내용: 장식용 영문 표기 `RELATIONSHIP PROFILE`, `01 / DISCOVER`, `THREE DEPTHS TO KNOW YOURSELF`를 각각 `관계 프로필`, `01 / 발견하기`, `나를 알아가는 세 가지 깊이`로 한국어화. 기존 카드 구성, 색상, 간격, 관계 단계 및 기능 동작은 유지.
+- 기준 브랜치: `theme2-current`
+- 기준 소스 커밋: `2e973cfe3a76f6a17ffbaa9bddc79979700b54ed`
+- 검증: 문자열 세 곳의 정확히 1회 치환 확인. Android 컴파일·테스트는 별도 CI 실행 대기.
