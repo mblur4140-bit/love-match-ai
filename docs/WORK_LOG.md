@@ -2210,3 +2210,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 문서 커밋: `5f47dfc36b31b56af87ef501879c1518f201152e`.
 - 검증: 설계 초안의 측정 대상과 응답 척도 유형을 정성 검토했다. 응답자 파일럿, 통계 검증, Android 빌드·자동 테스트·실기기 검증은 수행하지 않았다.
 - 다음 작업: 각 문항의 세 맥락별 문구 적합성, 선택지 간 구별성, 태그의 직접 근거성, 점수/하위 척도 구조를 검토한 후 P0 문항 명세를 확정한다.
+
+
+### 2026-12-24 KST — CORE DNA P0 8개 문항 맥락·선택지 2차 검토
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사)
+- 대형 기능 모듈: CORE DNA 질문 은행 및 점수 척도 검증
+- 작은 세부 모듈: social 3·6, stress 1·7, future 2, intimacy 2, repair 5, play 1의 3개 맥락 적합성, 선택지 단일차원성, 척도 유형, 상위 점수·NBTI 편입 게이트
+- 변경 파일: `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 변경 내용: 실제 질문 은행의 3개 맥락 접두 안내와 8개 재설계안을 대조했다. 관계 폭·깊이·확장 속도의 혼합, social 6 중간 선택지의 시간 배분 혼합, stress 1의 정서조절 능력 암시, stress 7 시간 구간의 비등간성, future 2의 변수 대비 혼입, intimacy 2의 상호성 및 업무 맥락 비동일성, repair 5의 명목형 전략, play 1의 빈도·상황조절·분위기 주도 혼합을 확인하고 문항별 수정 기준을 기록했다.
+- 주요 판정: social 6과 future 2는 수정 후 유지 가능. social 3, stress 1, stress 7, intimacy 2, repair 5, play 1은 재작성 필요. intimacy 2와 play 1은 3개 맥락 점수 합산을 보류한다. repair 5는 명목형이므로 현재 수치형 점수 엔진에 연결하지 말아야 한다. social 3·6은 social 상위 점수 편입을 보류한다.
+- 보존 사항: 앱 소스, 질문·선택지·evidenceTags, 점수 엔진, NBTI 매핑, 리포트 코드 및 사용자 응답 데이터는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 질문 은행 SHA: `341e21ffb7dabae0d5bedd1cf5f0d7df745ce6a2`; 맥락 회전 파일 SHA: `cd13aeb167bbcc141bb91aff306a0ef0b11f2452`.
+- 결과 문서 커밋: `c99b5fa658025e7f8f81b56d600e1b56cd241b20`.
+- 검증: 문항 문구와 앱의 실제 맥락 접두 적용 방식을 재조회했다. 응답자 인지면접, 파일럿, 통계 검증, Android 빌드·자동 테스트·실기기 검증은 수행하지 않았다.
+- 다음 작업: P0 문항 명세를 선택지 태그·점수 표현·NBTI 연결·기존 응답 버전 정책과 함께 확정하고, 명목형 응답 저장 경로를 설계한다. 실제 앱 코드 수정은 별도 승인 전까지 진행하지 않는다.
