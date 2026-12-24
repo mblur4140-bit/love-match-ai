@@ -1521,14 +1521,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                             modifier=Modifier.fillMaxSize().padding(2.dp),fontSize=42.sp
                                                         )
                                                     }
-                                                    Text("나",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                                    Text("나",color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                                 }
                                                 Text("♥",color=Theme2Design.palette.primary,fontSize=23.sp)
                                                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                                     Box(Modifier.size(66.dp).background(Color(0xFFEDE3FF),RoundedCornerShape(33.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(33.dp)),contentAlignment=Alignment.Center) {
                                                         Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=42.sp)
                                                     }
-                                                    Text(character.name,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                                    Text(character.name,color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                                 }
                                             }
                                             Text("✧",Modifier.align(Alignment.TopEnd).padding(9.dp),color=Theme2Design.palette.primary,fontSize=20.sp)
