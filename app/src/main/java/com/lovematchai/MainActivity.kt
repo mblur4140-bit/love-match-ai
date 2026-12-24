@@ -4235,26 +4235,26 @@ private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFF1ECFF)), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("🧭 두 사람의 관계 개선 코치"), color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
-            Text(appText("이번 대화의 핵심: ${plan.focusTitle}"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+            Text(appText("이번 대화의 핵심: ${plan.focusTitle}"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = if (Theme2Design.active) Theme2Design.textPrimary else Ink)
             Text(appText("먼저 이해할 마음"), fontWeight = FontWeight.Bold)
-            Text(plan.sharedUnderstanding, color = Ink, lineHeight = 22.sp)
+            Text(plan.sharedUnderstanding, color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, lineHeight = 22.sp)
             Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFDCD2EF))
             Text(appText("첫 번째 사람에게 도움이 될 표현"), fontWeight = FontWeight.Bold)
-            Text(plan.firstRequest, color = Ink, lineHeight = 21.sp)
+            Text(plan.firstRequest, color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, lineHeight = 21.sp)
             Text(appText("두 번째 사람에게 도움이 될 표현"), fontWeight = FontWeight.Bold)
-            Text(plan.secondRequest, color = Ink, lineHeight = 21.sp)
+            Text(plan.secondRequest, color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, lineHeight = 21.sp)
             Text(appText("다음 대화에서 이렇게 시작해 보세요"), fontWeight = FontWeight.Bold)
             Text(plan.nextConversation, color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF6F579D), fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
             Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFDCD2EF))
             Text(appText("💗 이번 주 관계 실험"), fontWeight = FontWeight.Bold)
             plan.weeklyPractice.forEachIndexed { index, action ->
-                Text(appText("${index + 1}. $action"), color = Ink, lineHeight = 21.sp)
+                Text(appText("${index + 1}. $action"), color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, lineHeight = 21.sp)
             }
             Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFDCD2EF))
             Text(appText("💌 첫 번째 사람에게 보내는 편지"), fontWeight = FontWeight.Bold)
-            Text(plan.firstLetter, color = Ink, lineHeight = 22.sp)
+            Text(plan.firstLetter, color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, lineHeight = 22.sp)
             Text(appText("💌 두 번째 사람에게 보내는 편지"), fontWeight = FontWeight.Bold)
-            Text(plan.secondLetter, color = Ink, lineHeight = 22.sp)
+            Text(plan.secondLetter, color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, lineHeight = 22.sp)
             Text(appText("이 코칭은 두 사람의 자기보고 응답을 바탕으로 만든 대화 참고 자료입니다. 심리 진단이나 전문 상담을 대신하지 않으며, 실제 상황과 안전을 우선해 조정해 주세요."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
         }
     }
@@ -6144,7 +6144,7 @@ private fun MatchSafetySettingsCard(
             }
             Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEFE5EB))
             Text(appText("회원 차단 및 신고"), fontWeight = FontWeight.Bold)
-            Text(appText("차단은 쪽지함에서 해당 회원과의 대화를 열고 차단을 누르면 서버에 즉시 적용됩니다. 차단한 회원은 서로의 프로필 탐색과 쪽지 이용이 제한됩니다. 신고도 같은 대화 화면에서 접수할 수 있습니다."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 22.sp)
+            Text(appText("차단은 쪽지함에서 해당 회원과의 대화를 열고 차단을 누르면 서버에 즉시 적용됩니다. 차단한 회원은 서로의 프로필 탐색과 쪽지 이용이 제한됩니다. 신고도 같은 대화 화면에서 접수할 수 있습니다."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 22.sp)
         }
     }
 }
