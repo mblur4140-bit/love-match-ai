@@ -823,39 +823,71 @@ private fun theme2MenuArtwork(label: String, description: String = ""): Int {
 }
 
 @Composable
+private fun Theme2MenuSeal(index: Int, modifier: Modifier = Modifier) {
+    val palettes = listOf(
+        listOf(Color(0xFFDCCCF6),Color(0xFFFFE4EF),Color(0xFFB99BD9)),
+        listOf(Color(0xFFFFE8C8),Color(0xFFF5D5E7),Color(0xFFC69A70)),
+        listOf(Color(0xFFD7E8F0),Color(0xFFE9DDF8),Color(0xFF8EAFC5)),
+        listOf(Color(0xFFEADBF5),Color(0xFFFFE8D8),Color(0xFFB79ACD))
+    )
+    val colors=palettes[index%palettes.size]
+    Canvas(modifier) {
+        val c=center
+        val r=size.minDimension*0.34f
+        drawCircle(colors[0],radius=r*1.45f)
+        drawCircle(colors[2],radius=r*1.13f,style=Stroke(1.5.dp.toPx()))
+        drawCircle(colors[1],radius=r*0.82f)
+        drawCircle(colors[2],radius=r*0.48f,style=Stroke(2.dp.toPx()))
+        val angle=index*0.62f
+        val p=Offset(c.x+cos(angle)*r*0.9f,c.y+sin(angle)*r*0.9f)
+        drawCircle(Color.White,radius=r*0.16f,center=p)
+        drawCircle(colors[2],radius=r*0.12f,center=Offset(c.x-r*0.72f,c.y-r*0.78f))
+        drawCircle(Color.White,radius=r*0.08f,center=Offset(c.x+r*0.76f,c.y+r*0.65f))
+    }
+}
+
+@Composable
 internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(horizontal=16.dp,vertical=14.dp),
+        verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Theme2Panel {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Theme2VectorBadge(R.drawable.theme2_scene_archive, 76.dp)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("전체 메뉴", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("앱의 주요 기능을 한곳에서 확인하고 이동하세요.", color = Color(0xFF665777),
-                        fontSize = 11.sp, lineHeight = 16.sp)
-                    Text("QUICK MENU", color = Color(0xFF7953AF), fontSize = 9.sp, fontWeight = FontWeight.Black)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                Theme2MenuSeal(0,Modifier.size(84.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text("YOUR SPACE · MENU",color=Theme2Design.palette.secondaryInk,
+                        fontSize=10.sp,fontWeight=FontWeight.Black)
+                    Text("전체 메뉴",color=Theme2Design.textPrimary,
+                        fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("필요한 기능을 찾아 나만의 공간을 관리해 보세요.",
+                        color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
                 }
             }
         }
-        items.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { item ->
-                    Card(onClick = item.action, modifier = Modifier.weight(1f).heightIn(min = 154.dp),
-                        shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Theme2Design.palette.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally) {
-                            Theme2VectorBadge(theme2MenuArtwork(item.label, item.description), 68.dp)
-                            Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
-                                textAlign = TextAlign.Center)
-                            Text(item.description, color = Color(0xFF665777), fontSize = 11.sp, lineHeight = 15.sp,
-                                textAlign = TextAlign.Center)
-                        }
+        items.forEachIndexed { index,item ->
+            Card(onClick=item.action,modifier=Modifier.fillMaxWidth(),
+                shape=RoundedCornerShape(22.dp),
+                colors=CardDefaults.cardColors(containerColor=Color.White),
+                border=BorderStroke(1.dp,Theme2Design.cardOutline),
+                elevation=CardDefaults.cardElevation(defaultElevation=1.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=13.dp),
+                    verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                    Theme2MenuSeal(index+1,Modifier.size(66.dp))
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(item.label,color=Theme2Design.textPrimary,fontSize=15.sp,
+                            fontWeight=FontWeight.ExtraBold)
+                        Text(item.description,color=Theme2Design.textSecondary,
+                            fontSize=11.sp,lineHeight=16.sp)
+                    }
+                    Box(Modifier.size(30.dp).clip(CircleShape)
+                        .background(Theme2Design.palette.primarySoft),
+                        contentAlignment=Alignment.Center) {
+                        Text("›",color=Theme2Design.palette.primary,fontSize=22.sp,
+                            fontWeight=FontWeight.Medium)
                     }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
