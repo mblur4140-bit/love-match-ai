@@ -141,3 +141,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 검사 기록 | 검사 결과·성향 기록 모아보기 | `Theme2RecordsLanding`, `Theme2Routes.RECORDS` 화면 연결 | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 홈 → 검사 기록 → 나의 리포트(기존 11번 결과 목록) | 기록 화면을 검사 결과 중심으로 단순화. 칭호·꾸미기 진입은 기존 기능을 보존한 채 더보기로 이동. |
+
+
+## 심리·성향 선별검사 기준 문서 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| N/A — 검사 콘텐츠·분석 기준 문서 | 성인 ADHD 및 사이코패시 선별도구의 근거·권리·채점·결과 해석 기준 | ASRS-v1.1 6Q, 한국판 E-LSRP 27문항, 공통 리포트와 출시 검증 게이트 | `docs/PSYCHOLOGICAL_SCREENING_SPEC.md` | 홈 검사 허브의 ADHD·사이코패스 준비 중 카드 | 근거와 적용 조건 문서화. 실제 문항·채점 엔진은 미구현. |
