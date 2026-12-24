@@ -1366,3 +1366,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `2b910113afc5528f3425c073b68bfecf8f94d613`.
 - 검증: 탭 배열의 순서 변경 및 기존 목적지 ID 보존을 정적으로 확인. Android 컴파일/CI 및 실기기 UI 검증은 미수행.
 
+
+
+### 2026-12-24 KST — Theme 2 디자인 이질감 및 정보 위계 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: Theme 2 홈, 나를 알기, 사랑과 인연 > 인연 탐색
+- 대형 기능 모듈: 주요 메뉴 탐색, 자기이해 메뉴 진입, 회원 발견 및 연결
+- 작은 세부 모듈: `Theme2HomeScreen` 메뉴 타일의 높이·설명 가독성, `Theme2SelfScreen`의 핵심 본질 카드 강조 및 관계 카드 비율, `MemberDiscoveryCard`의 카드 표면·테두리·텍스트·프로필 상태·단계 표현
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MemberDiscovery.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 홈의 메뉴 설명이 작아 읽기 어려웠고, 나를 알기 화면에서 핵심 메뉴의 시각적 우선순위가 약했다. 인연 탐색은 베이지·갈색 프로필 카드와 별도 보라/분홍 색상, Material 기본 색상, LEVEL 용어가 Theme 2 기준 시안과 혼재했다.
+- 변경 내용: 홈 메뉴 타일 높이를 소폭 늘리고 설명 글자를 9sp에서 11sp로 키웠다. 나를 알기에서는 '나의 본질'을 대표 카드로 강조하고 관계별 메뉴의 세로 비율과 설명 줄바꿈을 조정했다. 인연 탐색의 탐색 카드 및 회원 프로필을 Theme2Design의 표면·테두리·본문·보조·강조 토큰으로 정리하고, 자기이해 진행 표현을 한국어 단계로 바꿨다.
+- 보존 사항: 메뉴 이동, 회원 공개 조건, 필터 값과 정렬, 회원 조회 API, 프로필 이미지 로딩, 친구 요청·연결 상태, 쪽지 발송, 초대 카드 공유, 다른 테마의 기존 색상 분기와 기능 동작은 유지했다. 새 이미지 생성이나 리소스 추가는 하지 않았다.
+- 결과 소스 커밋: `421f9542c2343494a5398b466011688521bddc2b`, `4b04484d42603a37f148584d06019597bdf8c9b7`, `a7f289ba3334d228fc09361bbd1af04188bc2c48`, `9c002e73567d9ae8dce50ff96d880035407b8bc3`.
+- 검증: 변경 파일의 대상 composable, 기존 라우팅 및 기능 호출부를 정적으로 확인. Android 컴파일/CI 및 실기기 UI 검증은 미수행.
