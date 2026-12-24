@@ -470,7 +470,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
             }
         }
         Text("추천 아이템",color=Theme2Design.palette.ink,fontWeight=FontWeight.ExtraBold,fontSize=18.sp)
-        if(loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
         val unusedCoreResetItems = inventory.filter { it.optString("product_key") == "core_dna_reset" && it.isNull("consumed_at") }
         products.forEach { product ->
             Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),
