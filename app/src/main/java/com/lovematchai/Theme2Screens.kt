@@ -182,9 +182,8 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }).padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Theme2VectorBadge(artwork, 36.dp)
-                    Text(label, color = if (selected) Color(0xFF7653A8) else Color(0xFF766780), fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold, maxLines = 1,
-                        style = TextStyle(shadow = if (selected) Shadow(Color(0xFFF4B151), Offset.Zero, 7f) else null))
+                    Text(label, color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted, fontSize = 11.sp,
+                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
