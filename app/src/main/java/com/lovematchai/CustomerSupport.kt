@@ -120,7 +120,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
     ) {
         item {
             Theme2Art(R.drawable.theme2_scene_friends, Modifier.fillMaxWidth().height(118.dp))
-            LoveScreenHeading("WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
+            LoveScreenHeading(if (Theme2Design.active) "문의 안내" else "WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
             if (unreadTotal > 0) {
                 Surface(
                     color = if (Theme2Design.active) Color(0xFFEDE2F4) else MaterialTheme.colorScheme.primaryContainer,
@@ -224,7 +224,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     border = androidx.compose.foundation.BorderStroke(if (Theme2Design.active) 1.dp else 0.dp, if (Theme2Design.active) Color(0xFFE6D9EE) else Color.Transparent)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(if (isAdmin) "LOVE MATCH AI 고객센터" else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                        Text(if (isAdmin) { if (Theme2Design.active) "고객센터" else "LOVE MATCH AI 고객센터" } else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         Text(msg.optString("body"), color = ink)
                         Text(msg.optString("created_at").replace("T"," ").take(16), color = ink.copy(alpha=.5f), style = MaterialTheme.typography.labelMedium)
                     }
