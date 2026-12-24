@@ -2766,3 +2766,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 동화책 기본 디자인 유지 문구를 현재 승인된 밝은 라벤더·핑크 입체 벡터 시안 유지 및 화면 목적별 구성 원칙으로 정정. 공식 소스/브랜치/로그/이미지 생성 허가/기능 보존/빌드/검증 규칙은 변경하지 않는다.
 - 기준 브랜치: `theme2-current`; 시작 HEAD `3dc367652d44552f25f85615c11201d2c8d598cb`; 결과 문서 커밋 `9ceecc4ce1872527fe1a75c13e05cee12658d663`.
 - 검증: 수정된 해당 문구와 저장 내용 일치 확인. 앱 소스 및 기능 변경 없음.
+
+
+### 2026-12-25 04:34:01 KST — NBTI 러브매치AI 브랜드·앱 아이콘·공유 카드 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: 로그인·회원가입, 홈, Android 런처(N/A — 앱 공통), 검사 결과/CORE DNA 공유 카드, 프로필/친구·초대, 인연 탐색·상대 성향, 공지·고객센터·관리자, 쪽지·프리미엄 등 기존 브랜드 노출 영역
+- 대형 기능 모듈: 앱 공통 브랜드 정체성, 화면 로고, 공유·초대 표기, 현지화
+- 작은 세부 모듈: `Theme2Design.BRAND_NAME`, `Theme2BrandLockup`, `AuthGate`, `Theme2HomeScreen`, Android manifest `label/icon/roundIcon`, 신규 `ic_nbti_lovematch.xml` 벡터, `drawBrandHeader` 및 기존 브랜드 문구, 페이지·모듈 지도
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`, `app/src/main/java/com/lovematchai/AuthScreen.kt`, `app/src/main/java/com/lovematchai/CustomerSupport.kt`, `app/src/main/java/com/lovematchai/FriendPresence.kt`, `app/src/main/java/com/lovematchai/GuessOtherNbti.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `app/src/main/java/com/lovematchai/Localization.kt`, `app/src/main/java/com/lovematchai/LoveMatchFirebaseMessagingService.kt`, `app/src/main/java/com/lovematchai/MatchQueue.kt`, `app/src/main/java/com/lovematchai/NoteInbox.kt`, `app/src/main/java/com/lovematchai/ReferralCard.kt`, `app/src/main/java/com/lovematchai/PremiumServices.kt`, `app/src/main/java/com/lovematchai/MemberDiscovery.kt`, `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/theme2/Theme2MenuPage.kt`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/drawable/ic_nbti_lovematch.xml`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 로고를 NBTI 러브매치AI로 변경하기로 명시하고 앱 이름·로그인·홈·공유 카드 브랜드를 통일하라는 제안에 동의함.
+- 변경 내용: 라벤더 배경·보라색 입체 하트·골드 궤도 네이티브 Android 벡터 아이콘을 생성하고 런처 아이콘에 지정. 공통 워드마크와 아이콘을 로그인 및 홈에 적용, CORE DNA·관계 결과 공유 카드 헤더에도 동일 아이콘/이름 적용. 기존 영문 브랜드 표기(LOVE MATCH AI/WORLD 및 줄임말)를 앱 소스의 사용자 노출 문자열과 대응 번역에서 NBTI 러브매치AI로 통일. 페이지 지도에 로그인 및 공통 브랜드 연결 기록.
+- 보존 사항: applicationId `com.lovematchai`·패키지, 테마 ID·라우팅, 계정/인증·서버 API, 검사 엔진·데이터, 포인트·광고·관리자 권한, 기존 기능과 설정·원본 APK는 변경하지 않음. 원본 이미지를 편집하지 않고 벡터 리소스를 새로 작성함.
+- 기준 브랜치: `theme2-current`; 시작 HEAD `172a08e4bc8b1abe25cb534bc5b2cb6f3c78271d`; 결과 소스 및 지도 커밋 `102c402469758d0e31b20c8bce49d89132936ea3`.
+- 검증: 변경 전 77개 Kotlin 파일 스캔, 18개 기존 브랜드 표기 파일 확인 및 사용자 표시 문구 대조. XML 문법 검사 통과, Kotlin 변경 파일 괄호 균형 및 패키지 선언 비교, GitHub 공식 브랜치 HEAD와 신규 트리의 변경 파일 21개 blob SHA 확인. 이전 APK #3318(커밋 172a08e4bc8b1abe25cb534bc5b2cb6f3c78271d, run 51652849658, artifact 17795737376)은 성공했으나 신규 브랜드는 아직 반영되지 않은 이전 빌드임. 신규 Android CI, APK 및 실기기 화면은 후속 확인 필요. 이전 검증 run 51652849729 실패는 별도 상태로 유지.
