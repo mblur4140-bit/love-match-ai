@@ -3230,3 +3230,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `7042d7f85478875763a66f81e2410d15336c6d9b`.
 - 결과 커밋: 생성 후 SHA 보충.
 - 검증: 정적 문자열 확인. Android CI 컴파일 결과 대기.
+
+
+## 2026-12-25 08:12:43 KST — 단일검사 화면 컴파일 호환성 보완 커밋 SHA 보충
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 직전 UI 보완 작업의 추적 정보 보충
+- 대형 기능 모듈: 작업 이력 추적
+- 작은 세부 모듈: 2026-12-25 08:12:29 KST Compose API 호환성 보완 항목의 결과 커밋 필드
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: 직전 소스 보완 변경의 결과 커밋 SHA를 append-only로 기록.
+- 변경 내용: Compose API 호환성 보완 커밋은 `bded9d91148fd737adaa6dbc0c4ea2308be6e885`.
+- 기준 커밋: `bded9d91148fd737adaa6dbc0c4ea2308be6e885`.
+- 검증: 공식 브랜치에서 수정된 진행 표시기 인자와 시작 화면 레이아웃을 재조회 확인. Android CI 검증은 최신 커밋에서 다시 확인.
