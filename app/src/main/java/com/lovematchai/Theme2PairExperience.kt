@@ -104,7 +104,7 @@ internal fun Theme2PairExperience(
                 }
                 "friends" -> {
                     item { Theme2FeatureHeader("친구 선택", "연결된 실제 친구만 선택할 수 있어요.", R.drawable.theme2_scene_friends) }
-                    if (loading) item { Theme2Panel { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("친구를 불러오는 중이에요.") } }
+                    if (loading) item { Theme2Panel { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft); Text("친구를 불러오는 중이에요.") } }
                     if (error.isNotBlank()) item { Theme2Panel { Text(error, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = onReload, colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 불러오기") } } }
                     if (!loading && friends.isEmpty()) item {
                         Theme2Panel {
@@ -140,7 +140,7 @@ internal fun Theme2PairExperience(
                 "result" -> {
                     if (loading || error.isNotBlank()) item {
                         Theme2Panel {
-                            if (loading) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("공유 권한을 다시 확인하고 있어요.") }
+                            if (loading) { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft); Text("공유 권한을 다시 확인하고 있어요.") }
                             else { Text(error, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = onReload, colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 확인하기") } }
                         }
                     } else if (!friendAvailable || !hasSharedReport || result == null) item {
@@ -165,7 +165,7 @@ internal fun Theme2PairExperience(
                                 fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                             Text(result.score?.let { "${it} / 100" } ?: "점수 산출 보류", Modifier.fillMaxWidth(),
                                 color = Theme2Design.palette.primary, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                            if (result.score != null) LinearProgressIndicator(progress = { (result.score / 100f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp))
+                            if (result.score != null) LinearProgressIndicator(progress = { (result.score / 100f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                             Text(result.summary, color = Theme2Design.palette.ink, fontSize = 14.sp, lineHeight = 21.sp)
                             Text("실제 응답 확인 범위 ${result.coverage}% · ${result.confidence}", color = Theme2Design.palette.muted, fontSize = 12.sp)
                             Text(result.note, color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
