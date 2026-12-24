@@ -5773,11 +5773,11 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
             if (AppFeatureFlags.romanticDiscoveryAvailable) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.pinkSoft else Color(0xFFFFF4F7)), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(appText("연인 찾기"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(appText("연인 찾기"), color = if (Theme2Design.active) Theme2Design.palette.ink else Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Text(
                             if (seekingRomantic) "연애 상대 추천과 회원 탐색을 이용할 수 있어요. 프로필 카드 노출은 아래 별도 동의가 필요합니다."
                             else "연애 상대 추천과 회원 탐색을 이용하지 않아요. 관계 분석 기능은 계속 이용할 수 있어요.",
-                            color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp
+                            color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp
                         )
                     }
                     Switch(
@@ -5824,12 +5824,12 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             "인연찾기 노출 허용과 연인 찾기를 모두 켜면 카드가 표시될 수 있어요. 친구 연결과 연인 매칭은 별도이며, 연인 매칭은 양쪽이 각각 동의해야 확정됩니다."
                         else
                             "현재 인연찾기에서 비노출 상태입니다. 켜거나 끄는 설정은 서버에 저장해야 적용됩니다.",
-                        fontSize = 11.sp, color = LoveUi.MutedSoft
+                        fontSize = 11.sp, color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedSoft
                     )
                 }
             }
             Text(appText("일반 프로필 열람 범위"), fontWeight = FontWeight.Bold)
-            Text(appText("이 설정은 인연찾기 노출 동의와 별개로, 다른 프로필 화면의 열람 범위를 정합니다. 인연찾기는 위 체크박스로 따로 허용하거나 중단할 수 있습니다."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
+            Text(appText("이 설정은 인연찾기 노출 동의와 별개로, 다른 프로필 화면의 열람 범위를 정합니다. 인연찾기는 위 체크박스로 따로 허용하거나 중단할 수 있습니다."), color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(
                     listOf("전체 공개", "매칭 회원만"),
@@ -5847,10 +5847,10 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     }
                 }
             }
-            Text(appText("현재 선택: $profileVisibility"), color = Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(appText("현재 선택: $profileVisibility"), color = if (Theme2Design.active) Theme2Design.palette.primary else Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             if (profileVisibility == "높은 궁합 회원만") {
-                Text(appText("프로필 노출 기준: 궁합 유사도 $minimumMatch% 이상"), color = LoveUi.LavenderAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(appText("매칭 기준을 변경하면 프로필을 볼 수 있는 회원 범위도 함께 달라집니다. 실제 적용 시 서버에서 양쪽의 공개 설정과 차단 여부를 모두 확인해야 합니다."), color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
+                Text(appText("프로필 노출 기준: 궁합 유사도 $minimumMatch% 이상"), color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.LavenderAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(appText("매칭 기준을 변경하면 프로필을 볼 수 있는 회원 범위도 함께 달라집니다. 실제 적용 시 서버에서 양쪽의 공개 설정과 차단 여부를 모두 확인해야 합니다."), color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
             }
             }
             OutlinedTextField(
@@ -5866,9 +5866,9 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text(appText("남성 캐릭터")) })
                 FilterChip(selected = photoUri != null, onClick = { photoPicker.launch(arrayOf("image/*")) }, label = { Text(appText("실제 사진")) })
             }
-            Text(appText("얼굴 식별을 고려한 최적화 · 최대 720px · 최대 300KB · JPG / PNG / WEBP"), color = LoveUi.MutedSoft, fontSize = 11.sp)
+            Text(appText("얼굴 식별을 고려한 최적화 · 최대 720px · 최대 300KB · JPG / PNG / WEBP"), color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedSoft, fontSize = 11.sp)
             if (photoValidationMessage.isNotBlank()) {
-                Text(photoValidationMessage, color = Rose, fontSize = 12.sp)
+                Text(photoValidationMessage, color = if (Theme2Design.active) Theme2Design.palette.primary else Rose, fontSize = 12.sp)
             }
             if (photoUri != null) {
                 SharedCharacterAvatar(
@@ -5885,7 +5885,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     modifier = Modifier.size(116.dp).align(Alignment.CenterHorizontally),
                     fontSize = 54.sp
                 )
-                TextButton(onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null }) { Text(appText("사진 제거하고 캐릭터 사용"), color = Rose) }
+                TextButton(onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null }) { Text(appText("사진 제거하고 캐릭터 사용"), color = if (Theme2Design.active) Theme2Design.palette.primary else Rose) }
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -5912,12 +5912,12 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             fontSize = 54.sp
                         )
                         Text(avatarOptions.getOrNull(avatarStyle)?.second ?: avatarOptions.first().second,
-                            color = Ink, fontWeight = FontWeight.Bold)
+                            color = if (Theme2Design.active) Theme2Design.palette.ink else Ink, fontWeight = FontWeight.Bold)
                         Text(appText("선택한 캐릭터가 나의 기본 프로필로 표시됩니다."),
-                            color = LoveUi.MutedSoft, fontSize = 11.sp)
+                            color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedSoft, fontSize = 11.sp)
                     }
                 }
-                Text(appText("마음에 드는 캐릭터를 골라보세요"), fontWeight = FontWeight.Bold, color = Ink)
+                Text(appText("마음에 드는 캐릭터를 골라보세요"), fontWeight = FontWeight.Bold, color = if (Theme2Design.active) Theme2Design.palette.ink else Ink)
                 avatarOptions.chunked(4).forEachIndexed { rowIndex, options ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         options.forEachIndexed { columnIndex, option ->
@@ -5940,7 +5940,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 }
                 Text(appText("${avatarOptions.size} character styles available"),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
-                    color = LoveUi.MutedStrong, fontSize = 13.sp)
+                    color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 13.sp)
             }
             val profileBadgeTier = when (profileMemoryBadgeName) {
                 "첫 설렘" -> 1
