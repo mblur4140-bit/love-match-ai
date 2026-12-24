@@ -1,6 +1,6 @@
 package com.lovematchai
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.datastore.preferences.core.edit
 import androidx.compose.foundation.clickable
@@ -20,7 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset\nimport androidx.compose.ui.graphics.drawscope.Stroke\nimport androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -33,6 +33,64 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import android.util.Base64
 import java.security.MessageDigest
+
+@Composable
+private fun Theme2TrainingModeArtwork(mode: String, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val lavender = Color(0xFFB18ACD)
+        val pink = Color(0xFFD9A5C2)
+        val gold = Color(0xFFD5B98D)
+        drawCircle(Color(0xFFEDE2F7), radius = size.minDimension * .48f, center = center)
+        drawCircle(Color(0xFFDCC9EB), radius = size.minDimension * .38f, center = center,
+            style = Stroke(1.2.dp.toPx()))
+        when (mode) {
+            "talk" -> {
+                drawCircle(lavender, radius = size.minDimension * .22f, center = center, style = Stroke(2.5.dp.toPx()))
+                drawCircle(gold, radius = size.minDimension * .08f, center = center)
+                drawCircle(pink, radius = size.minDimension * .055f,
+                    center = Offset(center.x - size.width * .25f, center.y + size.height * .19f))
+                drawCircle(lavender, radius = size.minDimension * .055f,
+                    center = Offset(center.x + size.width * .25f, center.y - size.height * .19f))
+            }
+            "chat" -> {
+                drawRoundRect(lavender, topLeft = Offset(size.width * .19f, size.height * .25f),
+                    size = androidx.compose.ui.geometry.Size(size.width * .56f, size.height * .34f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()))
+                drawRoundRect(Color(0xFFFFF9FD), topLeft = Offset(size.width * .29f, size.height * .43f),
+                    size = androidx.compose.ui.geometry.Size(size.width * .54f, size.height * .32f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()),
+                    style = Stroke(2.dp.toPx()))
+                repeat(3) { index ->
+                    drawCircle(if (index == 1) gold else pink, radius = 2.2.dp.toPx(),
+                        center = Offset(size.width * (.42f + index * .1f), size.height * .37f))
+                }
+            }
+            "story" -> {
+                val path = Path().apply {
+                    moveTo(center.x, size.height * .2f)
+                    cubicTo(size.width * .12f, size.height * .48f, size.width * .27f, size.height * .77f, center.x, size.height * .82f)
+                    cubicTo(size.width * .73f, size.height * .77f, size.width * .88f, size.height * .48f, center.x, size.height * .2f)
+                }
+                drawPath(path, Color(0xFFF4E3F0), style = Stroke(2.5.dp.toPx()))
+                drawCircle(pink, radius = 5.dp.toPx(), center = Offset(center.x, center.y - 3.dp.toPx()))
+                drawLine(gold, Offset(center.x - 13.dp.toPx(), center.y + 13.dp.toPx()),
+                    Offset(center.x + 13.dp.toPx(), center.y + 13.dp.toPx()), 2.dp.toPx())
+            }
+            else -> {
+                val heights = listOf(.28f, .48f, .68f, .86f)
+                heights.forEachIndexed { index, height ->
+                    drawRoundRect(if (index == 3) gold else lavender,
+                        topLeft = Offset(size.width * (.2f + index * .17f), size.height * (1f - height) * .72f),
+                        size = androidx.compose.ui.geometry.Size(size.width * .1f, size.height * height * .72f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
+                }
+                drawLine(pink, Offset(size.width * .18f, size.height * .82f),
+                    Offset(size.width * .84f, size.height * .82f), 1.5.dp.toPx())
+            }
+        }
+    }
+}
 
 private data class LoveTrainingMode(
     val id:String,
@@ -1008,24 +1066,34 @@ internal fun LoveTrainingTowerExperienceScreen(
                     Text("✦ LOVE TRAINING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
             }
-            Theme2Panel {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                    val trainingArt=when(selectedMode) {
-                        "chat" -> R.drawable.theme2_scene_chat
-                        "story" -> R.drawable.theme2_scene_story
-                        "growth" -> R.drawable.theme2_scene_growth
-                        else -> R.drawable.theme2_scene_talk
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFF7F0FC), Color(0xFFFFF1F6), Color(0xFFFFFAF1))))
+                .border(1.dp, Color(0xFFE9DCEF), RoundedCornerShape(23.dp)).padding(17.dp)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement=Arrangement.spacedBy(13.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        Text("LOVE TRAINING  ·  ${when(selectedMode) { "talk" -> "PERSONALITY TALK"; "chat" -> "MESSAGE STUDIO"; "story" -> "STORY JOURNEY"; else -> "GROWTH ATELIER" }}",
+                            color=Color(0xFF9674BB), fontSize=9.sp, fontWeight=FontWeight.ExtraBold, letterSpacing=1.15.sp)
+                        Spacer(Modifier.weight(1f))
+                        Box(Modifier.background(Color(0xFFEFE5F6), RoundedCornerShape(30.dp)).padding(horizontal=9.dp, vertical=5.dp)) {
+                            Text("연습 모드", color=Color(0xFF8060A7), fontSize=9.sp, fontWeight=FontWeight.Bold)
+                        }
                     }
-                    Box(Modifier.size(92.dp).background(Brush.linearGradient(listOf(Color(0xFFEADFFF),Color(0xFFFFE8F2))),RoundedCornerShape(46.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(46.dp)),contentAlignment=Alignment.Center) {
-                        Text(mode.symbol,fontSize=42.sp)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                        Theme2TrainingModeArtwork(selectedMode, Modifier.size(88.dp))
+                        Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                            Text(mode.title, color=Color(0xFF30284F), fontSize=18.sp, fontWeight=FontWeight.ExtraBold)
+                            Text(mode.subtitle, color=Color(0xFF635A76), fontSize=11.sp, lineHeight=16.sp)
+                        }
                     }
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text(mode.title,color=Color(0xFF30284F),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(mode.subtitle,color=Color(0xFF635A76),fontSize=11.sp,lineHeight=15.sp,maxLines=2)
-                        Text("TRAINING MODE · 연습용 시뮬레이션",color=Theme2Design.palette.primary,fontSize=9.sp,fontWeight=FontWeight.Black)
+                    Row(Modifier.fillMaxWidth().background(Color(0xAAFFFFFF), RoundedCornerShape(13.dp))
+                        .padding(horizontal=11.dp, vertical=9.dp), verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.size(7.dp).background(Color(0xFFB18ACD), RoundedCornerShape(4.dp)))
+                        Text("실제 메시지를 전송하지 않는 안전한 연습 공간이에요.",
+                            color=Color(0xFF756982), fontSize=10.sp, lineHeight=15.sp)
                     }
                 }
-                Text("실제 메시지 전송 없이 안전하게 연습해요.",color=Color(0xFF635A76),fontSize=10.sp,lineHeight=14.sp)
             }
             if(loveTrainingShowsCompanionPanels(selectedMode) && selectedMode!="chat" && showCompanionPanels && !(selectedMode=="story" && !storyStarted)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
