@@ -165,6 +165,48 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(5, "사람들과 나누는 시간과 혼자 돌아보는 시간이 적절히 어우러질 때", 0, setOf("balanced_recovery", "social_internal_balance"))
             ),
             reportRationale = "새로운 경험의 만족을 타인과의 공유에서 얻는지, 혼자 되짚고 내면화하는 과정에서 얻는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_022", stage = 2, dimensionId = "decision",
+            facetName = "결정에 필요한 정보의 구체성", primaryAxis = "SN",
+            measurementFocus = "관계의 선택을 내릴 때 확인 가능한 현재 정보와 장기적 가능성 중 우선하는 근거",
+            prompt = "두 사람의 관계에 영향을 줄 선택을 해야 할 때, 무엇을 먼저 확인하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "현재 상황과 실제로 확인된 조건을 빠짐없이 살핀다.", 2, setOf("current_facts", "verifiable_conditions")),
+                CoreDnaNbtiDraftOption(2, "지금까지의 경험과 현실적인 여건을 비교해 판단한다.", 1, setOf("past_experience", "practical_comparison")),
+                CoreDnaNbtiDraftOption(3, "이 선택이 앞으로 관계에 만들 변화와 흐름을 생각한다.", -1, setOf("future_implications", "relationship_trajectory")),
+                CoreDnaNbtiDraftOption(4, "아직 드러나지 않은 가능성과 여러 선택이 열어둘 방향을 상상한다.", -2, setOf("latent_possibilities", "alternative_futures")),
+                CoreDnaNbtiDraftOption(5, "확인된 조건을 바탕으로 장기적인 가능성까지 함께 비교한다.", 0, setOf("evidence_and_projection", "integrated_decision"))
+            ),
+            reportRationale = "구체적이고 검증 가능한 현재 정보를 중심으로 결정하는지, 미래의 흐름과 가능성까지 확장해 판단하는지 분석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_023", stage = 2, dimensionId = "decision",
+            facetName = "선택의 우선 판단 기준", primaryAxis = "TF",
+            measurementFocus = "상충하는 선택지 사이에서 일관된 원칙·효율과 관계 당사자의 정서적 필요 중 우선하는 기준",
+            prompt = "서로에게 중요한 두 선택지 중 하나를 골라야 할 때, 무엇을 가장 우선하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "기준을 일관되게 적용했을 때 더 합리적이고 타당한 선택", 2, setOf("consistent_criteria", "rational_validity")),
+                CoreDnaNbtiDraftOption(2, "장기적으로 문제를 줄이고 현실적인 결과를 만드는 선택", 1, setOf("long_term_outcome", "problem_reduction")),
+                CoreDnaNbtiDraftOption(3, "서로의 입장과 감정적 부담을 균형 있게 고려한 선택", -1, setOf("mutual_impact", "emotional_balance")),
+                CoreDnaNbtiDraftOption(4, "당장 불리하더라도 상대에게 중요한 가치와 마음을 지켜주는 선택", -2, setOf("personal_values", "empathic_priority")),
+                CoreDnaNbtiDraftOption(5, "결과의 타당성과 각자가 감당할 정서적 영향을 함께 비교한 선택", 0, setOf("integrated_criteria", "balanced_consequence"))
+            ),
+            reportRationale = "원칙의 일관성과 결과의 합리성을 우선하는지, 개인의 가치와 정서적 영향을 우선하는지 살핀다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_024", stage = 2, dimensionId = "decision",
+            facetName = "결정 이후의 확정과 재검토", primaryAxis = "JP",
+            measurementFocus = "결정 후 실행 계획을 확정하는 경향과 새 정보에 따라 선택을 열어두는 경향",
+            prompt = "두 사람이 중요한 결정을 내린 뒤, 새로운 정보나 변수가 생기면 어떻게 하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "결정한 기준과 실행 일정을 유지하고 필요한 부분만 수정한다.", 2, setOf("decision_commitment", "controlled_revision")),
+                CoreDnaNbtiDraftOption(2, "핵심 결정은 유지하되 바뀐 조건에 맞춰 세부 계획을 조정한다.", 1, setOf("core_commitment", "planned_adaptation")),
+                CoreDnaNbtiDraftOption(3, "새로운 정보가 충분히 모일 때까지 선택을 유연하게 열어둔다.", -1, setOf("open_decision", "information_gathering")),
+                CoreDnaNbtiDraftOption(4, "상황이 달라졌다면 기존 결정도 다시 검토해 더 나은 방향을 찾는다.", -2, setOf("revisable_choice", "emergent_adjustment")),
+                CoreDnaNbtiDraftOption(5, "결정의 중요도와 새 정보의 영향에 따라 유지하거나 다시 논의한다.", 0, setOf("conditional_revision", "contextual_commitment"))
+            ),
+            reportRationale = "결정을 확정하고 실행을 안정화하는지, 변화하는 정보에 맞춰 선택지를 계속 재검토하는지 해석한다."
         )
     )
 
