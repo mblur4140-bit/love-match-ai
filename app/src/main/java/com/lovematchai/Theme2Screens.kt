@@ -286,19 +286,40 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
             entries.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                     row.forEach { entry ->
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
-                            .clickable(role = Role.Button, onClick = entry.action).padding(vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Theme2Art(entry.art, Modifier.size(picture))
-                            Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
-                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize(), alpha = 1f)
-                                Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(entry.title, color = titleGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
-                                        textAlign = TextAlign.Center, maxLines = 2)
-                                    Text(entry.description, color = Color.White, fontSize = 11.sp,
-                                        textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 2)
+                        Card(
+                            onClick = entry.action,
+                            modifier = Modifier.weight(1f).heightIn(min = 150.dp),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
+                                Box(
+                                    Modifier.size(54.dp).clip(CircleShape)
+                                        .background(Brush.linearGradient(listOf(Color(0xFFE8DDFB), Color(0xFFFFE6F0)))),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        when {
+                                            entry.title.contains("궁합") || entry.title.contains("연인") -> "♡"
+                                            entry.title.contains("친구") || entry.title.contains("우정") -> "✧"
+                                            entry.title.contains("기록") || entry.title.contains("리포트") -> "▤"
+                                            entry.title.contains("대화") -> "⌁"
+                                            entry.title.contains("칭호") -> "✦"
+                                            else -> "◇"
+                                        },
+                                        color = Color(0xFF805EAD), fontSize = 27.sp, fontWeight = FontWeight.Bold
+                                    )
                                 }
+                                Text(entry.title, color = Color(0xFF493568), fontSize = 15.sp,
+                                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
+                                Text(entry.description, color = Color(0xFF746580), fontSize = 11.sp,
+                                    textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 3)
                             }
                         }
                     }
