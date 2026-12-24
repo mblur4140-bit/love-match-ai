@@ -2713,3 +2713,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 보존 사항: 질문 원문·맥락·선택지, 진행률 계산, 응답선택·저장 콜백, 이전·다음 상태 및 검사 엔진은 수정하지 않았다. 신규 이미지 생성 없음.
 - 기준 브랜치: `theme2-current`; 시작 HEAD `e43aeac02a8cfd6ddc9cf3379e3d79adbf0b074e`; 결과 소스 커밋 `fc58a0241936ffc8febe924ec7da178cb3240ad1`.
 - 검증: 저장된 코드 일치 확인, 진행·답변·이전·다음 콜백 그대로인지 정적 대조. 실제 기기와 CI 검증은 미완료.
+
+
+### 2026-12-25 04:26:20 KST — Theme 2 관계별 성향 단계 선택 벡터 디자인 개선
+
+- 작업자: ChatGPT
+- 앱 페이지: 관계별 성향 검사 단계 선택(연인·친구·직장·가족)
+- 대형 기능 모듈: 검사 단계 선택·잠금 및 검사 진입
+- 작은 세부 모듈: `Theme2RelationshipLevels`, `Theme2RelationshipEmblem`, `Theme2RelationshipDepthIcon`
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2RelationshipExperience.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 승인 시안 10번에서 확인된 중앙 관계 벡터와 보석·별·왕관 단계 표시를 실제 검사 선택 화면에 적용한다.
+- 변경 내용: 관계별 하트·친구·서류가방·가족 벡터 그래픽을 표시하고 상단 중복 배너·장식 번호·캡션을 간결한 중앙 제목/설명으로 대체. 단계 번호 박스를 직접 그린 보석·별·왕관 벡터로 교체하고 단계명, 문항 수, 선택·잠금 상태의 글자 크기를 확대.
+- 보존 사항: 기본/관계 패턴/심층 3단계, 기존 문항 수 산출, 잠금·선택·로딩·재시도 및 시작 콜백 그대로 유지. 새로운 이미지 생성 또는 점수·기능 변경 없음.
+- 기준 브랜치: `theme2-current`; 시작 HEAD `54234be8a99d7b2a8f7517c50656f3e76c5ada2d`; 결과 소스 커밋 `b947156a72398203e5b58bd43b1eb9054395618e`.
+- 검증: 저장 내용 일치, 잠금 조건과 단계 선택/시작 콜백 정적 대조. 실제 UI·CI 미검증.
