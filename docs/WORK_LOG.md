@@ -1215,3 +1215,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 커밋 SHA: `5cbb1fae21ca12f7737a066f426a7d3dd9ca08bb`, `a4b0680323a505e0c206b9808d6c231b29cfc83d`
 - 추가 점검: `Theme2MenuPage.kt`는 MainActivity의 Theme 2 진입 경로에서 참조되지 않는 것을 확인해 수정하지 않았다. 나의 성향 기록(section 11)은 별도 검토 대상으로 남겼다.
 - 검증: 소스 패턴 및 Theme 2 전용 컴포넌트 범위 정적 확인. 새 커밋의 CI/컴파일 결과 및 APK 빌드는 아직 확인 전이며, 실기기 UI 검증도 미수행.
+
+
+### 2026-12-24 KST — Theme 2 나의 성향 기록 화면 디자인 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 성향 기록 및 검사 이력
+- 대형 기능 모듈: 최신 통합 성향 결과, 성향 지표, 유사 유형 요약, 과거 검사 이력
+- 작은 세부 모듈: ReportInventoryScreen(section 11)의 Theme 2 전용 헤더, 대표 성향 요약 카드, 지표/유형/이력 표시 및 선택 상태
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 변경 이유: Theme 2의 나의 성향 기록에 전용 헤더가 없고, 카드·상태 배지·텍스트·이력 행에 별도 분홍/녹색 팔레트가 남아 있었다.
+- 변경 내용: Theme 2에서만 성향 기록 헤더를 추가하고 카드 표면·테두리·본문·보조·강조·이력 선택 상태를 Theme2Design 공통 토큰에 연결했다. 비-Theme 2에서는 기존 색상과 레이아웃을 유지했다. 최신 통합 결과, 네 가지 성향 지표, TOP 3, 과거 이력 선택/복원 및 데이터 계산은 변경하지 않았다.
+- 소스 커밋 SHA: `8748a2d1df9dff089359a27a41cb2f78d7bb4988`
+- 검증: Theme 2/비-Theme 2 조건부 색상 분기 및 변경 블록 정적 확인. CI/컴파일 실행 결과 확인 필요, 실기기 UI 검증 미수행.
