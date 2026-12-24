@@ -2737,18 +2737,55 @@ object CoreDnaNbtiQuestionDesign {
         )
     )
 
+    val allDrafts: List<CoreDnaNbtiDraftQuestion>
+        get() = baseDrafts + relationshipDrafts + deepDrafts
+
     init {
-        require((relationshipDrafts + deepDrafts).map { it.id }.distinct().size == relationshipDrafts.size + deepDrafts.size) {
-            "Draft question IDs must be unique."
+        val dimensions = setOf(
+            "emotion", "conflict", "affection", "independence",
+            "communication", "trust", "romance", "decision",
+            "future", "social", "care", "stress",
+            "intimacy", "values", "repair", "play"
+        )
+        require(allDrafts.size == TOTAL_TARGET) {
+            "The draft bank must contain exactly 192 questions."
         }
-        require(relationshipDrafts.all { it.stage == 2 && it.options.size == 5 } && deepDrafts.all { it.stage == 3 && it.options.size == 5 }) {
-            "Every relationship draft must be stage 2 and have exactly five options."
+        require(allDrafts.map { it.id }.distinct().size == allDrafts.size) {
+            "Draft question IDs must be unique across all stages."
         }
-        require((relationshipDrafts + deepDrafts).all { it.primaryAxis in setOf("EI", "SN", "TF", "JP") }) {
+        require(baseDrafts.all { it.stage == 1 && it.options.size == 5 } &&
+            relationshipDrafts.all { it.stage == 2 && it.options.size == 5 } &&
+            deepDrafts.all { it.stage == 3 && it.options.size == 5 }) {
+            "Every draft question must belong to its correct stage and have exactly five options."
+        }
+        require(allDrafts.all { it.primaryAxis in setOf("EI", "SN", "TF", "JP") }) {
             "Unknown NBTI axis in draft question."
         }
-        require((relationshipDrafts + deepDrafts).all { q -> q.options.map { it.value }.toSet() == setOf(1, 2, 3, 4, 5) }) {
-            "Every question must have answer values 1 through 5."
+        require(allDrafts.all { question ->
+            question.options.map { it.value }.toSet() == setOf(1, 2, 3, 4, 5) &&
+                question.options.all { it.evidenceTags.isNotEmpty() } &&
+                question.prompt.isNotBlank() &&
+                question.facetName.isNotBlank() &&
+                question.measurementFocus.isNotBlank() &&
+                question.reportRationale.isNotBlank()
+        }) {
+            "Every question must have five ordered answer values and complete evidence metadata."
+        }
+        require(baseDrafts.groupingBy { it.primaryAxis }.eachCount() ==
+            mapOf("EI" to 4, "SN" to 4, "TF" to 4, "JP" to 4)) {
+            "Base questions must be balanced across the four NBTI axes."
+        }
+        require(relationshipDrafts.groupingBy { it.primaryAxis }.eachCount() ==
+            mapOf("EI" to 12, "SN" to 12, "TF" to 12, "JP" to 12)) {
+            "Relationship questions must be balanced across the four NBTI axes."
+        }
+        require(deepDrafts.groupingBy { it.primaryAxis }.eachCount() ==
+            mapOf("EI" to 32, "SN" to 32, "TF" to 32, "JP" to 32)) {
+            "Deep questions must be balanced across the four NBTI axes."
+        }
+        require(deepDrafts.groupingBy { it.dimensionId }.eachCount() ==
+            dimensions.associateWith { 8 }) {
+            "Deep questions must cover all 16 CORE DNA dimensions with eight questions each."
         }
     }
 }
