@@ -1639,7 +1639,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text("상대의 NBTI와 이야기 주제를 고르면 장면별 선택으로 스토리가 이어져요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
                                 }
                             }
-                            Divider(color=Color(0xFFDCC7B8))
+                            Divider(color=Theme2Design.cardOutline)
                             Text("STEP 1 · 이야기 속 상대 NBTI",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
                             Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                 nbtiTypes.chunked(4).forEach { rowTypes ->
@@ -1686,7 +1686,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 }
                             }
                             Button(onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;storyBranchMemory="";storyAnswers.clear();storyCompletedQuestIds.clear();storyStarted=true},
-                                modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB66F91),contentColor=Color.White),
+                                modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Theme2Design.palette.primary,contentColor=Color.White),
                                 shape=RoundedCornerShape(15.dp)) { Text("이 설정으로 연애상황극 시작하기",fontWeight=FontWeight.ExtraBold) }
                             Text("기존 훈련 기록과 XP·호감도 보상은 그대로 유지돼요.",color=Theme2Design.palette.muted,fontSize=9.sp)
                         }
@@ -1704,12 +1704,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                                 Box(Modifier.size(82.dp).background(Brush.linearGradient(listOf(Color(0xFFE8D9FF),Color(0xFFFFE4F0))),RoundedCornerShape(41.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(41.dp)),contentAlignment=Alignment.Center) { Text("☏",color=Theme2Design.palette.primary,fontSize=34.sp) }
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                    Text("우리의 대화 장면 만들기",color=Color(0xFF49354C),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
-                                    Text("상대의 성향과 오늘의 상황을 고르면 카카오톡 스타일의 대화가 시작돼요.",color=Color(0xFF705D6A),fontSize=10.sp,lineHeight=15.sp)
+                                    Text("우리의 대화 장면 만들기",color=Theme2Design.palette.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text("상대의 성향과 오늘의 상황을 고르면 대화 연습이 시작돼요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
                                 }
                             }
                             Divider(color=Color(0xFFDCC7B8))
-                            Text("STEP 1 · 상대 NBTI 선택",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text("STEP 1 · 상대 NBTI 선택",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
                             Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                 nbtiTypes.chunked(4).forEach { rowTypes ->
                                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -1729,7 +1729,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                                     Box(Modifier.size(48.dp).background(Color(0xFFF0E8F8),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) { Text("♡",color=Theme2Design.palette.primary,fontSize=24.sp) }
                                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                        Text("선택한 상대",color=Color(0xFF96718C),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                        Text("선택한 상대",color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold)
                                         Text(character.name+" · "+selectedType,color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                                         Text(character.title,color=Theme2Design.palette.muted,fontSize=10.sp)
                                     }
@@ -1737,25 +1737,25 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 }
                             }
                             Divider(color=Color(0xFFDCC7B8))
-                            Text("STEP 2 · 대화 상황 선택",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text("STEP 2 · 대화 상황 선택",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
                             Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
                                 loveTalkScenarios.forEach { scenario ->
                                     val chosen=selectedChatScenario==scenario.title
                                     Surface(
                                         Modifier.fillMaxWidth().clickable { selectedChatScenario=scenario.title },
-                                        color=if(chosen) Color(0xFFF4DCE7) else Color(0xFFFFFBF5),
+                                        color=if(chosen) Theme2Design.palette.primarySoft else Theme2Design.cardSurface,
                                         shape=RoundedCornerShape(13.dp),
-                                        border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Color(0xFFB9799B) else Color(0xFFE4D4C8))
+                                        border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Theme2Design.palette.primary else Theme2Design.cardOutline)
                                     ) {
                                         Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                            Text((if(chosen)"✦ " else "")+scenario.title,color=Color(0xFF50394D),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                                            Text(scenario.description,color=Color(0xFF786A75),fontSize=10.sp,lineHeight=14.sp)
+                                            Text((if(chosen)"✦ " else "")+scenario.title,color=Theme2Design.palette.ink,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                                            Text(scenario.description,color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
                                         }
                                     }
                                 }
                             }
                             Divider(color=Color(0xFFDCC7B8))
-                            Text("STEP 3 · 연습 난이도",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Text("STEP 3 · 연습 난이도",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                                 listOf("쉬움","보통","도전").forEach { level ->
                                     FilterChip(
@@ -1766,22 +1766,22 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     )
                                 }
                             }
-                            Text("선택한 상황: "+loveTalkScenarios.firstOrNull { it.title==selectedChatScenario }?.description.orEmpty(),color=Color(0xFF6D5867),fontSize=10.sp,lineHeight=15.sp)
+                            Text("선택한 상황: "+loveTalkScenarios.firstOrNull { it.title==selectedChatScenario }?.description.orEmpty(),color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
                             Button(
                                 onClick={questionIndex=0;selectedAnswer=-1;showFeedback=false;rewardMessage=null;completedCount=0;loveTalkMessages=emptyList();chatStarted=true},
                                 modifier=Modifier.fillMaxWidth(),
                                 colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB66F91),contentColor=Color.White),
                                 shape=RoundedCornerShape(15.dp)
                             ) { Text("이 설정으로 LOVE TALK 시작하기",fontWeight=FontWeight.ExtraBold) }
-                            Text("기존 훈련 기록과 보상은 유지돼요. 실제 메시지는 전송되지 않아요.",color=Color(0xFF8B7883),fontSize=9.sp)
+                            Text("기존 훈련 기록과 보상은 유지돼요. 실제 메시지는 전송되지 않아요.",color=Theme2Design.palette.muted,fontSize=9.sp)
                         }
                     }
                 }
             } else if(missingQuestIds.isNotEmpty() || questPool.isEmpty()) {
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),border=BorderStroke(1.dp,Color(0xFFFFC98B)),shape=RoundedCornerShape(18.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),border=BorderStroke(1.dp,Theme2Design.cardOutline),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Text("훈련 장면을 불러오지 못했어요",color=Color(0xFFFFE6B8),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                        Text("문제 데이터가 모두 연결되지 않아 훈련을 잠시 멈췄어요. 완료된 훈련 기록과 보상은 그대로 보존돼요.",color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                        Text("훈련 장면을 불러오지 못했어요",color=Theme2Design.palette.primary,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("문제 데이터가 모두 연결되지 않아 훈련을 잠시 멈췄어요. 완료된 훈련 기록과 보상은 그대로 보존돼요.",color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                         Button(onClick=onBack,modifier=Modifier.fillMaxWidth()) { Text("훈련 메뉴로 돌아가기") }
                     }
                 }
