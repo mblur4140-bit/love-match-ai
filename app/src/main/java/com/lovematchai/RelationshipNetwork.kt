@@ -843,16 +843,16 @@ private fun FriendInboxSection(
 ) {
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+        colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))
     ) {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Text(title, color = Color(0xFFFFE7AE), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text(title, color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE7AE), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             if (emptyMessage != null) {
-                Text(emptyMessage, color = Color(0xFFF1E8D7), fontSize = 13.sp, lineHeight = 19.sp)
+                Text(emptyMessage, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFF1E8D7), fontSize = 13.sp, lineHeight = 19.sp)
             }
             content()
         }
