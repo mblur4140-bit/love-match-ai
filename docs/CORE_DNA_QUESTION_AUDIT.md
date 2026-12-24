@@ -2679,3 +2679,125 @@ Golden fixture는 저장소의 테스트 리소스에 불변 JSON 파일로 보�
 - Kotlin 모델을 sealed interface로 둘 수 있는 프로젝트 Kotlin 버전인지 확인하고, 미지원이면 sealed class로 조정한다.
 
 이 섹션은 구현 상세·테스트 설계이며 실제 앱 코드·질문 은행·사용자 응답·저장 데이터·점수·NBTI·리포트는 변경하지 않았다.
+
+---
+
+## 26. questionSetVersion·questionVersion·resultEngineVersion 발급 및 호환성 매트릭스
+
+### 26-1. 현재 식별자 구조와 고정 대상
+
+- 현재 질문 은행은 `corev2_{dimensionId}_{facetIndex}_{contextIndex}` 규칙으로 384개 ID를 생성한다. `LoveQuestion`에는 `questionVersion`과 `questionSetVersion` 필드가 없다.
+- 현행 `corev2_` ID와 기존 1..5 의미·점수 매핑은 과거 데이터 재현을 위한 legacy 고정본으로 취급한다. 기존 ID의 의미를 새 문항 의미로 재사용하지 않는다.
+- 신규 질문 정의는 ID, 문항 버전, 질문 세트 버전, 점수 매핑 버전, 리포트 엔진 버전을 분리해 관리한다.
+- `schemaVersion`은 JSON 구조 버전, `questionSetVersion`은 배포된 질문 정의 묶음, `questionVersion`은 개별 질문의 의미·척도 버전, `scoreMappingVersion`은 점수 변환 규칙, `resultEngineVersion`은 결과 산출 알고리즘 버전이다.
+
+### 26-2. 버전 필드의 발급 규칙
+
+| 필드 | 발급 단위 | 증가 조건 | 변경하지 않는 경우 |
+|---|---|---|---|
+| `schemaVersion` | 저장 JSON 계약 | 필드 구조·타입·인코딩·필수 검증 규칙 변경 | 질문 문구나 점수 로직만 변경 |
+| `questionSetVersion` | 질문 은행 release | 질문 추가·제거·교체, 문항 버전 변경, 맥락 구성 변경을 포함한 배포 가능한 세트 변경 | 결과 엔진만 변경 |
+| `questionVersion` | `questionId`별 정수 버전 | 질문이 측정하는 행동·구성개념, 질문 범위/회상 기간, 응답 유형, 선택지 의미·경계, 맥락 의미 변경 | 오탈자·표시 형식만 수정하고 의미 불변이 검토된 경우 |
+| `scoreMappingVersion` | 점수 척도/매핑 세트 | 점수 방향, 역채점, 가중치, 축 연결, 적격성 또는 범주→점수 규칙 변경 | 점수와 무관한 표시 문구 수정 |
+| `resultEngineVersion` | 산출 엔진 release | 평균·집계·추정·근거 게이트·유형별 리포트 문장 생성 규칙 변경 | 질문 데이터만 추가하고 엔진 동작 불변 |
+
+- 버전은 문자열 비교나 배포 날짜 추정으로 판정하지 않는다. 각 값은 명시적인 불변 식별자이며, 이전 정의 파일을 수정하지 않는다.
+- `questionVersion`은 문항별로 독립 증가한다. 한 문항의 의미 변경 때문에 관련 없는 모든 문항 버전을 일괄 증가시키지 않는다.
+- `questionSetVersion`은 release manifest의 고정 ID다. 한 세트가 배포된 뒤 그 manifest의 구성원·참조 버전을 수정하지 않는다.
+- 초기 버전 번호는 구현 시점에 실제 legacy 기준선과 신규 P0 문항 정의를 대조해 확정한다. 문서 초안에서 특정 숫자를 현재 적용 버전이라고 선언하지 않는다.
+
+### 26-3. questionId 유지와 신규 발급 기준
+
+| 변경 사례 | questionId | questionVersion | 처리 |
+|---|---|---|---|
+| 띄어쓰기·맞춤법·레이아웃만 수정, 의미 불변 검토 완료 | 유지 | 유지 | 표시 스냅샷만 신규 문구로 저장. 과거 응답 의미 동일 |
+| 어휘 교체로 질문 범위·강도·시간 기준이 달라짐 | 유지 가능 여부 검토 | 증가 | 동일 구성개념의 표현 변경인지 전문가 검토 후 결정 |
+| 회상 기간 변경(예: 평소 → 최근 한 달) | 유지 | 증가 | 측정 조건이 바뀌므로 버전 호환성 기본 차단 |
+| 선택지 경계·범주 구간 변경 | 유지 | 증가 | 과거 optionId를 새 경계 의미로 재사용하지 말고 새 optionId 발급 |
+| 1~5 리커트에서 명목형·복수선택·시간/인원 범주로 변경 | 원칙적으로 새 ID | 신규 시작 | 응답 의미와 데이터 유형이 달라 자동 변환 금지 |
+| 같은 행동의 맥락 문구만 구체화하고 역할·노출 조건이 달라짐 | 유지 여부 검토 | 증가 | contextKey와 exposureContext 영향 평가 |
+| 서로 다른 행동/구성개념을 측정하는 질문으로 교체 | 새 ID | 1부터 시작하는 신규 계열 | 과거 응답 연결·대체 금지 |
+| 하나의 혼합 질문을 두 개 이상으로 분리 | 각 질문 새 ID | 각 1부터 | 원 응답을 분리된 문항에 복제·추정하지 않음 |
+| 두 질문을 하나로 합침 | 새 ID | 1부터 | 과거 두 응답을 합산하거나 평균내어 새 응답으로 만들지 않음 |
+
+특히 P0 8개 문항은 기존 리커트 응답과 측정 유형이 다르므로 기존 ID/점수 의미를 그대로 재사용하지 않는다. 신규 ID와 새 optionId를 발급하고, legacy 문항과의 관계는 감사 추적용 `supersedesQuestionId` 같은 메타데이터로만 남긴다. 이 메타데이터는 점수 호환성을 뜻하지 않는다.
+
+### 26-4. optionId 및 evidenceTag 버전 규칙
+
+- `optionId`는 질문 버전 범위에서 안정적이어야 한다. 선택지 문구의 표시 수정만으로 ID를 바꾸지 않되, 범주 의미·경계·포함 조건이 바뀌면 새 ID를 발급한다.
+- `displayOrder` 변경은 화면 순서만 바꾸며 점수나 의미를 바꾸지 않는다. 다만 순서 자체가 응답 판단에 영향을 줄 수 있는 척도는 순서 변경을 내용 변경으로 간주하고 questionVersion을 올린다.
+- `categoryCode`는 명목형 분류 코드로, `ordinalRank`는 검증된 순서 정보로만 사용한다. 둘 다 수치 연산이나 자동 점수 변환에 사용하지 않는다.
+- `evidenceTags`는 태그 사전 버전과 함께 관리한다. 태그 명칭 정규화·동의어 통합은 근거 의미를 바꾸지 않는 경우에만 사전 alias로 처리한다. 관찰 행동에서 심리 원인으로 의미를 강화하거나 태그 범위를 바꾸면 새 tag ID/버전을 부여하고 과거 기록에 소급 적용하지 않는다.
+- 응답 당시의 optionId, questionVersion, contextKey, evidenceTag ID/버전은 snapshot에 보존한다. 최신 질문 은행의 문구를 이용해 과거 응답을 재해석하지 않는다.
+
+### 26-5. 호환성 매트릭스
+
+| 이전 응답 → 새 처리 대상 | 자동 호환 | 점수 누적 | 허용 조건/정책 |
+|---|---|---|---|
+| legacy `corev2_` 1..5 → legacy 재현 엔진 | 예 | 기존 규칙 내 가능 | 기존 질문·선택지·매핑·엔진 baseline을 고정해 과거 결과 재현 |
+| legacy `corev2_` 1..5 → 신규 P0 문항 | 아니오 | 금지 | supersedes 관계는 표시용 감사 정보일 뿐 변환 규칙이 아님 |
+| 같은 questionId + 같은 questionVersion + 같은 contextKey + 같은 responseType | 조건부 예 | score eligibility 검증 후 가능 | questionSetVersion 차이는 구성 정의와 매핑이 동일하다는 명시적 호환 manifest가 있어야 함 |
+| 같은 questionId + 다른 questionVersion | 기본 아니오 | 금지 | 전문가 검토·인지면접·파일럿 근거 및 명시적 migration/compatibility rule 승인 필요 |
+| 다른 questionId, 동일 구성개념 주장 | 기본 아니오 | 금지 | 동일 척도임을 별도 검증한 crosswalk가 승인된 경우에만 분석 목적의 연결 가능. 원본 응답은 합치지 않음 |
+| 같은 질문·버전, 다른 contextKey | 자동 합산 금지 | 맥락별 분리 | 맥락 간 측정 동등성 검증 전에는 별도 분포로 보고 |
+| 같은 질문·버전, 다른 responseType | 아니오 | 금지 | 유형 변경은 새 문항 계열로 발급 |
+| NOMINAL ↔ MULTI_SELECT | 아니오 | 금지 | 단일·복수 선택의 응답 공간이 달라 직접 변환 불가 |
+| ORDINAL ↔ DURATION_BAND/COUNT_BAND/PROPORTION_BAND | 아니오 | 금지 | 범주 코드의 숫자화·구간 대표값 추정 금지 |
+| Missing ↔ 유효 선택 응답 | 아니오 | 금지 | 결측을 중립·최저·최고값으로 채우지 않음 |
+| CORE DNA 적격 응답 ↔ NBTI 적격 응답 | 별도 판정 | 별도 누적 | 각 체계의 독립된 eligibility와 mapping version이 모두 있어야 함 |
+| 점수 매핑 버전 변경 | 기본 아니오 | 금지 | 과거 점수와 새 점수는 별도 계산 결과로 보존. 승인된 재산출은 새 result record 생성 |
+| resultEngineVersion 변경 | 원본 응답 호환 가능 | 과거 결과와 분리 | 동일 입력의 새 산출물은 새 엔진 버전으로 생성하고 과거 산출물을 덮어쓰지 않음 |
+
+### 26-6. 명시적 호환 manifest
+
+자동 호환이 필요한 경우 코드의 암묵적 조건문 대신 검토 가능한 manifest를 둔다. manifest 항목은 최소한 다음을 가진다.
+
+- `fromQuestionId`, `fromQuestionVersion`, `fromContextKey`, `fromResponseType`
+- `toQuestionId`, `toQuestionVersion`, `toContextKey`, `toResponseType`
+- `compatibilityKind` (exact / display_only / analytically_linked / not_compatible)
+- `scoreScaleId`, `scoreMappingVersion`, `coreDnaScoreEligible`, `nbtiScoreEligible`
+- `evidenceRationale`, `reviewStatus`, `approvedAt`, `approvedByRole`
+
+`exact`만 동일 정의로 직접 재현할 수 있다. `display_only`는 표시 문구 변경을 의미하며 응답·점수 의미가 동일하다는 검토 기록이 필요하다. `analytically_linked`는 통계 분석에서만 연결 가능한 상태로, 앱의 개인 점수 누적에 자동 사용하지 않는다. `not_compatible`는 명시적으로 연결을 차단한다. 승인 정보가 없거나 검토 상태가 pending이면 기본 차단한다.
+
+### 26-7. questionSetVersion 구성 manifest
+
+각 배포 세트는 다음 내용을 고정한다.
+
+- `questionSetVersion`과 생성 시각
+- 포함된 모든 questionId와 questionVersion
+- 각 질문의 contextKey, responseType, optionId 목록 및 척도 정의 참조
+- evidenceTag dictionary version
+- CORE DNA/NBTI score mapping version 및 eligibility manifest 참조
+- 세트의 상태: draft / reviewed / pilot / released / retired
+
+released manifest는 수정하지 않는다. 수정이 필요하면 새 questionSetVersion을 발급한다. `retired`는 신규 검사에서 선택하지 않는다는 뜻이며 기존 응답·리포트 조회를 막거나 삭제한다는 뜻이 아니다.
+
+### 26-8. 결과 산출 버전 및 재현 규칙
+
+- 완료 snapshot은 응답 당시 `schemaVersion`, `questionSetVersion`, 각 응답의 `questionVersion`, `scoreMappingVersion`, `resultEngineVersion`을 함께 기록한다.
+- 과거 결과를 화면에 재표시할 때는 snapshot에 저장된 표시 텍스트와 산출 결과를 우선 사용한다. 최신 엔진으로 자동 재계산하지 않는다.
+- 사용자가 새 엔진 분석을 명시적으로 요청하거나 제품의 재산출 정책이 승인된 경우에도 기존 결과를 덮어쓰지 않고 새 산출물로 저장한다.
+- 동일 응답을 새 엔진으로 재계산한 결과는 새 `resultEngineVersion`과 생성 시각을 가진다. 두 결과의 차이는 버전 변경에 따른 것으로 구분한다.
+- 문항 세트만 바뀐 경우 기존 완료 검사를 새 문항 세트로 이어서 진행하지 않는다. 진행 중인 검사는 시작 당시 세트 manifest를 고정하고, retired 문항도 그 검사의 완료/복원에는 접근 가능해야 한다.
+
+### 26-9. 승인 및 검증 게이트
+
+1. 각 변경 PR은 questionId/questionVersion 변경 이유와 영향받는 contextKey·optionId·evidenceTag를 명시한다.
+2. questionSet manifest의 이전·신규 diff를 생성해 추가·삭제·의미 변경·표시 변경을 구분한다.
+3. compatibility manifest가 없는 버전 조합은 테스트에서 기본 거부되는지 확인한다.
+4. P0 8개 신규 문항은 legacy 리커트 점수와 연결되지 않고 CORE DNA/NBTI eligibility가 false인지 검증한다.
+5. scoreMappingVersion 변경 시 과거 Golden 결과는 유지하고 신규 엔진 결과는 별도 baseline으로 만든다.
+6. retired questionSetVersion으로 진행 중인 응답을 복원하고 완료할 수 있는지 회귀 테스트한다.
+7. 문항 의미 검토, 인지면접, 파일럿, 통계 검증 결과가 없는 문항은 `released`로 승격하지 않는다.
+
+### 26-10. 미확정 사항
+
+- 버전 manifest를 Kotlin 상수, JSON 리소스, 원격 구성 중 어디에 저장할지.
+- `questionId`에 context를 계속 포함할지, 문항 ID와 contextKey를 분리할지. 현재 legacy ID는 contextIndex를 ID에 포함하므로 신규 체계에서 별도 검토한다.
+- evidenceTag 사전의 실제 ID 체계와 변경 승인 담당 역할.
+- 동일 구성개념으로 주장되는 버전 간 분석적 호환성을 판단할 전문가·통계 기준.
+- 결과 산출물의 저장 위치와 과거 결과 조회 UI.
+- release 상태(reviewed/pilot/released/retired)의 운영 승인 주체 및 배포 절차.
+
+이 섹션은 버전·호환성 정책 설계다. 실제 질문 ID·질문 문구·선택지·태그·응답 데이터·점수 매핑·엔진은 변경하지 않았다.
