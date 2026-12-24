@@ -31,14 +31,14 @@ App page: N/A — shared CORE DNA/NBTI facet audit register, not a UI page.
 
 | 영역 ID | Facet 번호 | Facet | 현행 잠정축 | 일상 / 일·학습 / 친구·모임 질문 ID | 심사 상태 |
 |---|---:|---|---|---|---|
-| emotion | 0 | 감정 인식 | EI | corev2_emotion_0_0 · corev2_emotion_0_1 · corev2_emotion_0_2 | 미심사 |
-| emotion | 1 | 감정 언어화 | EI | corev2_emotion_1_0 · corev2_emotion_1_1 · corev2_emotion_1_2 | 미심사 |
-| emotion | 2 | 표현의 직접성 | EI | corev2_emotion_2_0 · corev2_emotion_2_1 · corev2_emotion_2_2 | 미심사 |
-| emotion | 3 | 감정 공유 | EI | corev2_emotion_3_0 · corev2_emotion_3_1 · corev2_emotion_3_2 | 미심사 |
-| emotion | 4 | 긍정 감정 표현 | EI | corev2_emotion_4_0 · corev2_emotion_4_1 · corev2_emotion_4_2 | 미심사 |
-| emotion | 5 | 불편감 표현 | EI | corev2_emotion_5_0 · corev2_emotion_5_1 · corev2_emotion_5_2 | 미심사 |
-| emotion | 6 | 정서 개방성 | EI | corev2_emotion_6_0 · corev2_emotion_6_1 · corev2_emotion_6_2 | 미심사 |
-| emotion | 7 | 표현 조절 | EI | corev2_emotion_7_0 · corev2_emotion_7_1 · corev2_emotion_7_2 | 미심사 |
+| emotion | 0 | 감정 인식 | EI | corev2_emotion_0_0 · corev2_emotion_0_1 · corev2_emotion_0_2 | REVISE — 1차 검토 |
+| emotion | 1 | 감정 언어화 | EI | corev2_emotion_1_0 · corev2_emotion_1_1 · corev2_emotion_1_2 | REVISE — 1차 검토 |
+| emotion | 2 | 표현의 직접성 | EI | corev2_emotion_2_0 · corev2_emotion_2_1 · corev2_emotion_2_2 | REVISE — 1차 검토 |
+| emotion | 3 | 감정 공유 | EI | corev2_emotion_3_0 · corev2_emotion_3_1 · corev2_emotion_3_2 | REVISE — 1차 검토 |
+| emotion | 4 | 긍정 감정 표현 | EI | corev2_emotion_4_0 · corev2_emotion_4_1 · corev2_emotion_4_2 | REVISE — 1차 검토 |
+| emotion | 5 | 불편감 표현 | EI | corev2_emotion_5_0 · corev2_emotion_5_1 · corev2_emotion_5_2 | REVISE — 1차 검토 |
+| emotion | 6 | 정서 개방성 | EI | corev2_emotion_6_0 · corev2_emotion_6_1 · corev2_emotion_6_2 | REVISE — 1차 검토 |
+| emotion | 7 | 표현 조절 | EI | corev2_emotion_7_0 · corev2_emotion_7_1 · corev2_emotion_7_2 | REVISE — 1차 검토 |
 | conflict | 0 | 문제 직면 | TF | corev2_conflict_0_0 · corev2_conflict_0_1 · corev2_conflict_0_2 | 미심사 |
 | conflict | 1 | 진정 시간 | TF | corev2_conflict_1_0 · corev2_conflict_1_1 · corev2_conflict_1_2 | 미심사 |
 | conflict | 2 | 논점 유지 | TF | corev2_conflict_2_0 · corev2_conflict_2_1 · corev2_conflict_2_2 | 미심사 |
