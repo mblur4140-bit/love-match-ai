@@ -57,4 +57,15 @@ class CoreDnaNbtiQuestionDesignTest {
             assertTrue(question.reportRationale.isNotBlank())
         }
     }
+    @Test
+    fun integratedChoicesDoNotForceAnExtremeNbtiPole() {
+        val integratedTag = Regex("integrated|balanced|dual|combined|mixed|both", RegexOption.IGNORE_CASE)
+        val integratedOptions = CoreDnaNbtiQuestionDesign.allDrafts
+            .flatMap { it.options }
+            .filter { option -> option.evidenceTags.any(integratedTag::containsMatchIn) }
+
+        assertTrue(integratedOptions.isNotEmpty())
+        assertTrue(integratedOptions.all { it.nbtiSignal == 0 })
+    }
+
 }
