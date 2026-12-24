@@ -3,6 +3,9 @@ package com.lovematchai
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -136,6 +139,31 @@ internal object NoteInboxApi {
 }
 
 @Composable
+private fun Theme2LetterSeal(modifier: Modifier = Modifier, emphasized: Boolean = false) {
+    Canvas(modifier) {
+        val c = center
+        val r = size.minDimension * .31f
+        val lavender = Color(0xFF9A7DBB)
+        val rose = Color(0xFFD9A4BE)
+        val gold = Color(0xFFD6B978)
+        drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFFF1E7F8), Color(0xFFFFF0F5)), c, r*2.2f), r*1.65f, c)
+        drawCircle(lavender.copy(alpha=.55f), r*1.25f, c, style=Stroke(1.1.dp.toPx()))
+        drawCircle(rose.copy(alpha=.48f), r*.92f, c, style=Stroke(1.dp.toPx()))
+        val w=r*.78f
+        val h=r*.54f
+        val left=c.x-w
+        val top=c.y-h*.55f
+        drawRoundRect(Color.White.copy(alpha=.94f), Offset(left,top), androidx.compose.ui.geometry.Size(w*2,h*1.55f), androidx.compose.ui.geometry.CornerRadius(r*.12f))
+        drawLine(lavender,Offset(left,top),c,1.7.dp.toPx())
+        drawLine(rose,Offset(left+w*2,top),c,1.7.dp.toPx())
+        drawLine(lavender.copy(alpha=.7f),Offset(left,top+h*1.55f),c,1.2.dp.toPx())
+        drawLine(rose.copy(alpha=.7f),Offset(left+w*2,top+h*1.55f),c,1.2.dp.toPx())
+        drawCircle(gold, r*.12f, Offset(c.x+r*.98f,c.y-r*.92f))
+        if (emphasized) drawCircle(rose, r*.09f, Offset(c.x-r*1.12f,c.y+r*.92f))
+    }
+}
+
+@Composable
 fun NoteInboxCard(connection: SupabaseConnection) {
     val scope = rememberCoroutineScope()
     var threads by remember { mutableStateOf<List<NoteThreadSummary>>(emptyList()) }
@@ -240,7 +268,7 @@ fun NoteInboxCard(connection: SupabaseConnection) {
             if (threads.isEmpty() && loaded && !loading) {
                 Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(appText("✉️"), style = MaterialTheme.typography.headlineMedium)
+                        Theme2LetterSeal(Modifier.size(76.dp), emphasized = true)
                         Text(appText("아직 도착한 편지가 없어요"), fontWeight = FontWeight.Bold)
                         Text(appText("마음이 통하는 사람에게 먼저 인사를 건네보세요."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
@@ -596,16 +624,16 @@ fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifie
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Theme2Art(R.drawable.theme2_scene_chat, Modifier.fillMaxWidth().height(124.dp))
+            Theme2LetterSeal(Modifier.fillMaxWidth().height(112.dp), emphasized = true)
             Text(
                 appText("마음이 도착하는 곳"),
-                color = Color(0xFFFFF1D4),
+                color = Color(0xFF493568),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold
             )
             Text(
                 appText("친구와 주고받은 편지와 답장을 확인해 보세요."),
-                color = Color(0xFFE9DCC8),
+                color = Color(0xFF81748D),
                 style = MaterialTheme.typography.bodyMedium
             )
             NoteInboxCard(connection)
