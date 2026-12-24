@@ -1188,3 +1188,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Theme 2에서 친구 연결 헤더·ID 영역·검색 입력·버튼·검색 결과·연결/관계 추적/검사 공유/성장 기록 카드를 공통 Theme2Design 색상과 표면 토큰으로 분기했다. 사용자에게 보이는 모험단/동료 표현을 중립적인 친구 연결 표현으로 바꾸었다. 다른 테마의 기존 색상과 문구, 관계 연결·공유 동의·비공개 기록·저장 기능은 유지했다.
 - 소스 커밋 SHA: fd21d868d307322cbd9a31d75e326f7ee5240c42
 - 검증: 정적 코드 확인 완료. Android CI 결과 확인 필요.
+
+
+### 2026-12-24 15:35 KST — Theme 2 친구 초대 다이얼로그 대비 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구 연결
+- 대형 기능 모듈: 친구 초대 및 공유
+- 작은 세부 모듈: FriendRequestsInboxScreen의 초대 카드 확인 다이얼로그 배경·제목·설명·회원 ID 텍스트
+- 변경 파일: app/src/main/java/com/lovematchai/RelationshipNetwork.kt
+- 변경 이유: Theme 2에서 다이얼로그 배경은 크림색 고정인데 제목은 카드 표면색(매우 밝은 색)으로 지정되어 대비가 부족했다.
+- 변경 내용: Theme 2 다이얼로그를 공통 카드 표면으로 변경하고 제목/강조/설명 텍스트를 각각 본문·강조·보조 색상 토큰에 연결했다. 다른 테마의 기존 표현은 보존했다.
+- 소스 커밋 SHA: cc3cb65764a5848bb05d215f268ddaab632fbae8
+- 검증: 정적 색상 대비 확인. Android CI 결과 대기 중.
