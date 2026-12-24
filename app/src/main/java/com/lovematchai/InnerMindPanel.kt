@@ -1,5 +1,6 @@
 package com.lovematchai
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +74,22 @@ private fun Map<String, String>.toInnerMindAnswers(dynamicDomains: Map<String, I
 }
 
 private const val MAX_INNER_MIND_ROUNDS = 3
+
+@Composable
+private fun InnerMindOrnament(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val center = this.center
+        val radius = size.minDimension * 0.31f
+        drawCircle(Color(0xFFFFF9FF), radius = radius * 1.55f)
+        drawCircle(Color(0xFFD9C5ED), radius = radius, style = Stroke(2.dp.toPx()))
+        drawCircle(Color(0xFFE9BBD2).copy(alpha = 0.55f), radius = radius * 0.68f, style = Stroke(1.5.dp.toPx()))
+        drawCircle(Color(0xFF9B79C8).copy(alpha = 0.16f), radius = radius * 0.38f)
+        drawCircle(Color(0xFFD5B16F), radius = radius * 0.09f)
+        drawLine(Color(0xFFD5B16F).copy(alpha = 0.7f),
+            androidx.compose.ui.geometry.Offset(center.x - radius * 1.2f, center.y),
+            androidx.compose.ui.geometry.Offset(center.x + radius * 1.2f, center.y), 1.dp.toPx())
+    }
+}
 
 /** Six-domain reflective questions, presented with the existing follow-up card style. */
 @Composable
@@ -241,13 +259,22 @@ fun InnerMindPanel(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint)
+        shape = RoundedCornerShape(26.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline),
+        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("INNER MIND · 내면 심리 탐색", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                InnerMindOrnament(Modifier.size(76.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("INNER MIND · SELF EXPLORATION", color = Theme2Design.palette.secondaryInk, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                    Text("내면 심리 탐색", color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                    Text("여섯 영역에서 나의 마음을 발견해요", color = Theme2Design.palette.muted, fontSize = 12.sp)
+                }
+            }
             Text(
                 "여섯 영역을 질문별 선택지로 살펴봅니다. 각 질문에서 현재 나와 가장 가까운 항목 하나를 선택하세요. 정답은 없으며 건너뛰어도 됩니다.",
                 color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 19.sp
@@ -257,12 +284,17 @@ fun InnerMindPanel(
                     InnerMindQuestionEngine.questionById(id)?.domain == domain && answers[id].orEmpty().isNotBlank()
                 }
                 val progressLabel = if (count > 0) "탐색 중" else "대기"
-                Text(
-                    "${domain.title} · $progressLabel",
-                    color = if (count > 0) LoveUi.RoseAccent else LoveUi.MutedStrong,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().background(
+                        if (count > 0) Theme2Design.palette.primarySoft else Color(0xFFF8F4FA),
+                        RoundedCornerShape(12.dp)
+                    ).padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Text(domain.title, color = Theme2Design.palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                    Text(progressLabel, color = if (count > 0) Theme2Design.palette.primary else Theme2Design.palette.muted, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
             }
             val exploredDomains = InnerMindAnalysisEngine.analyze(answers.toInnerMindAnswers(dynamicDomains)).sufficientlyExploredDomainCount
             val displayedLevel = when {
@@ -273,7 +305,7 @@ fun InnerMindPanel(
             }
             Text(
                 "나를 아는 레벨 · 심층분석 LEVEL $displayedLevel/3  ·  충분히 살펴본 영역 $exploredDomains/6",
-                color = LoveUi.RoseAccent,
+                color = Theme2Design.palette.primary,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp
             )
@@ -341,22 +373,22 @@ fun InnerMindPanel(
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxWidth().height(112.dp)
-                                    .background(Color(0xFFFFE8F0), RoundedCornerShape(18.dp)),
+                                    .background(Theme2Design.palette.surfaceSoft, RoundedCornerShape(18.dp)),
                                 contentAlignment = androidx.compose.ui.Alignment.Center
                             ) {
-                                Text("🌷          ✦          💗", fontSize = 27.sp)
+                                InnerMindOrnament(Modifier.size(104.dp))
                             }
                             Text(
                                 if (isAdaptiveQuestion) "NBTI 기반 추가 탐색" else activeDomain.title,
-                                color = LoveUi.RoseAccent,
+                                color = Theme2Design.palette.secondaryInk,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
                             Text(
                                 activePrompt,
-                                color = Ink,
+                                color = Theme2Design.palette.ink,
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 18.sp,
+                                fontSize = 19.sp,
                                 lineHeight = 27.sp
                             )
                             Text(
@@ -370,7 +402,7 @@ fun InnerMindPanel(
                                 Row(
                                     modifier = Modifier.fillMaxWidth()
                                         .background(
-                                            if (selectedAnswer == option) LoveUi.RoseTint else Color(0xFFF8F5FA),
+                                            if (selectedAnswer == option) Theme2Design.palette.primarySoft else Color(0xFFFBF8FC),
                                             RoundedCornerShape(14.dp)
                                         )
                                         .clickable { answers[activeId] = option }
@@ -379,7 +411,8 @@ fun InnerMindPanel(
                                 ) {
                                     RadioButton(
                                         selected = selectedAnswer == option,
-                                        onClick = { answers[activeId] = option }
+                                        onClick = { answers[activeId] = option },
+                                        colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = Theme2Design.palette.primary)
                                     )
                                     Text(option, color = Ink, fontSize = 13.sp, lineHeight = 19.sp)
                                 }
