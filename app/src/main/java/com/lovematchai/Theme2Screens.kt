@@ -758,7 +758,7 @@ internal fun ThemeScopedCard(
         shape = shape, colors = colors, elevation = elevation, border = border, content = content)
     else Card(onClick = onClick, modifier = modifier, enabled = enabled,
         shape = RoundedCornerShape(20.dp), colors = colors, elevation = elevation,
-        border = border ?: BorderStroke(1.dp, Theme2Design.gold)) { Theme2CardBody(colors, content) }
+        border = border ?: BorderStroke(1.dp, Theme2Design.palette.outline)) { Theme2CardBody(colors, content) }
 }
 
 @Composable
