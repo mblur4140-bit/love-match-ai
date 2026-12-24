@@ -672,7 +672,7 @@ fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifie
                                 border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
                             ) {
                                 Text(
-                                    "PRIVATE LETTERS",
+                                    "마음 편지함",
                                     modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
                                     color = Color(0xFFFFE7F1),
                                     style = MaterialTheme.typography.labelSmall,
@@ -680,7 +680,7 @@ fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifie
                                 )
                             }
                             Spacer(Modifier.weight(1f))
-                            Text("01  /  INBOX", color = Color(0xFFFFE7F1), style = MaterialTheme.typography.labelSmall)
+                            Text("01  /  편지함", color = Color(0xFFFFE7F1), style = MaterialTheme.typography.labelSmall)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -704,7 +704,7 @@ fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifie
                             }
                         }
                         Text(
-                            "A LITTLE NOTE, A WARM CONNECTION",
+                            "작은 편지로 이어지는 따뜻한 마음",
                             color = Color(0xFFFFDCA9),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold
@@ -731,7 +731,7 @@ fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifie
                 }
                 Surface(shape = RoundedCornerShape(50), color = palette.primarySoft) {
                     Text(
-                        "YOUR SPACE",
+                        "나의 공간",
                         modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
                         color = palette.primary,
                         style = MaterialTheme.typography.labelSmall,
