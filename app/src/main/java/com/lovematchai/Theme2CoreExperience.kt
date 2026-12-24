@@ -532,6 +532,70 @@ private fun Theme2CompletionOrnament() {
     }
 }
 
+private fun Theme2CoreDimensionGraph(
+    title: String,
+    subtitle: String,
+    values: List<Triple<String, Int, Int>>
+) {
+    Theme2Panel {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text(title, color = Theme2Design.palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            Text(subtitle, color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
+            values.forEach { (label, percent, answered) ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(label, modifier = Modifier.weight(1f), color = Theme2Design.palette.ink, fontSize = 11.sp)
+                        Text("${percent}%", color = Color(0xFF8060A7), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(7.dp))
+                        Text("${answered}문항", color = Theme2Design.palette.muted, fontSize = 9.sp)
+                    }
+                    LinearProgressIndicator(
+                        progress = { percent.coerceIn(0, 100) / 100f },
+                        modifier = Modifier.fillMaxWidth().height(6.dp),
+                        color = Color(0xFF9B7ABD),
+                        trackColor = Color(0xFFF0E7F8)
+                    )
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("왼쪽 성향", color = Theme2Design.palette.muted, fontSize = 9.sp)
+                Text("50% · 균형", color = Theme2Design.palette.muted, fontSize = 9.sp)
+                Text("오른쪽 성향", color = Theme2Design.palette.muted, fontSize = 9.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Theme2CoreStageEvolutionGraph(stages: List<CoreDnaNbtiStageResult>) {
+    if (stages.isEmpty()) return
+    Theme2Panel {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("검사 단계별 성향 변화", color = Theme2Design.palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            Text("각 단계에서 실제로 응답한 문항만 반영한 NBTI 네 축의 방향과 비율입니다.", color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
+            listOf("EI", "SN", "TF", "JP").forEach { code ->
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(code, color = Color(0xFF8060A7), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                    stages.sortedBy { it.stage }.forEach { stage ->
+                        val axis = stage.axes.firstOrNull { it.axis == code }
+                        if (axis != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("${stage.stage}단계", modifier = Modifier.width(43.dp), color = Theme2Design.palette.muted, fontSize = 9.sp)
+                                Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFF0E7F8))) {
+                                    Box(Modifier.fillMaxWidth(axis.rightPercent.coerceIn(0, 100) / 100f)
+                                        .fillMaxHeight().background(Color(0xFFB18ACD), RoundedCornerShape(10.dp)))
+                                }
+                                Text("${axis.preference} · ${axis.rightPercent}%", modifier = Modifier.width(68.dp),
+                                    textAlign = TextAlign.End, color = Theme2Design.palette.ink, fontSize = 9.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
     onShareGeneral: () -> Unit, onShareProfessional: () -> Unit, shareBusy: Boolean, shareStatus: String, professionalContent: @Composable () -> Unit) {
@@ -744,6 +808,15 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                 ) {
                                 Theme2ReportCover("CORE DNA  ·  GENERAL REPORT", "일반 리포트", "${report.answeredCount}개 응답으로 살펴본 나의 관계 성향과 일상 속 의미")
                                 Theme2NbtiSection(report.nbtiResult, professional = false)
+                                Theme2CoreDimensionGraph(
+                                    "나의 16개 성향 영역",
+                                    "현재까지 완료한 검사 단계의 응답을 통합한 성향 분포입니다. 50%는 양쪽 선호가 균형에 가까움을 뜻합니다.",
+                                    report.dimensions.map { result ->
+                                        Triple(result.dimension.title, result.rightPercent,
+                                            report.responses.count { it.dimensionId == result.dimension.id })
+                                    }
+                                )
+                                Theme2CoreStageEvolutionGraph(report.nbtiStageResults)
                                 Theme2GeneralNarrative(report)
                                 }
                             }
@@ -780,6 +853,16 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Theme2ReportCover("CORE DNA  ·  PROFESSIONAL", "전문 리포트", "단계별 변화와 심층 해석을 통해 관계 패턴을 더 깊이 살펴봅니다.")
                                     Theme2NbtiSection(report.nbtiResult, professional = true, stageResults = report.nbtiStageResults)
+                                    report.nbtiStageResults.sortedBy { it.stage }.forEach { stage ->
+                                        Theme2CoreDimensionGraph(
+                                            "${stage.stage}단계 · ${stage.label}",
+                                            "${stage.answeredCount}개 응답으로 산출한 16개 성향 영역입니다. 응답하지 않은 영역은 그래프에 포함하지 않습니다.",
+                                            stage.dimensions.filter { it.answeredCount > 0 }.map { dimension ->
+                                                Triple(dimension.title, dimension.rightPercent, dimension.answeredCount)
+                                            }
+                                        )
+                                    }
+                                    Theme2CoreStageEvolutionGraph(report.nbtiStageResults)
                                     Theme2ProfessionalSectionHeading("심층 해석", "응답에서 발견한 관계 패턴과 확장 분석")
                                     professionalContent()
                                 }
