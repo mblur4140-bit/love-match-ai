@@ -147,14 +147,14 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         Row(horizontalArrangement=Arrangement.spacedBy(2.dp)){
                             repeat(3){index->Text(if(index<progress.hp)"♥" else "♡",color=if(index<progress.hp)Color(0xFFFF6B78)else Color(0xFF82909A),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)}
                         }
-                        Text("${progress.hp}/3",color=Color(0xFFFFE4B0),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text("${progress.hp}/3",color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFFFE4B0),fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
-                    if(progress.hp<3) { val mins=(progress.hpRecoveryRemainingMs/60000L).toInt(); val secs=((progress.hpRecoveryRemainingMs%60000L)/1000L).toInt(); Text("다음 HP 회복까지 %02d:%02d".format(mins,secs),color=Color(0xFFFFC0C6),fontSize=11.sp,fontWeight=FontWeight.Medium) } else Text("생명력 충만",color=Color(0xFFBFE3C0),fontSize=11.sp)
+                    if(progress.hp<3) { val mins=(progress.hpRecoveryRemainingMs/60000L).toInt(); val secs=((progress.hpRecoveryRemainingMs%60000L)/1000L).toInt(); Text("다음 HP 회복까지 %02d:%02d".format(mins,secs),color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFFFC0C6),fontSize=11.sp,fontWeight=FontWeight.Medium) } else Text("생명력 충만",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFBFE3C0),fontSize=11.sp)
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
                         Text("XP",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Black)
                         Box(Modifier.weight(1f).height(6.dp).padding(end=2.dp)){
-                            Surface(Modifier.fillMaxSize(),color=Color(0xFF526575),shape=RoundedCornerShape(8.dp)){}
-                            Surface(Modifier.fillMaxWidth((progress.totalXp%300)/300f).fillMaxHeight(),color=Color(0xFFFFD16D),shape=RoundedCornerShape(8.dp)){}
+                            Surface(Modifier.fillMaxSize(),color=if (theme2Romance) Color(0xFFE8DDED) else Color(0xFF526575),shape=RoundedCornerShape(8.dp)){} 
+                            Surface(Modifier.fillMaxWidth((progress.totalXp%300)/300f).fillMaxHeight(),color=if (theme2Romance) Color(0xFFD4B5DC) else Color(0xFFFFD16D),shape=RoundedCornerShape(8.dp)){} 
                         }
                         Text("${progress.totalXp%300}/300",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp)
                     }
