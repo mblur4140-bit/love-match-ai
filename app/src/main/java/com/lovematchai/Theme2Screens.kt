@@ -684,7 +684,7 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 Card(
                     onClick = onFriends,
-                    modifier = Modifier.weight(1f).heightIn(min = 154.dp),
+                    modifier = Modifier.weight(if (onExplore != null) 1f else 2f).heightIn(min = 154.dp),
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFAFD)),
                     border = BorderStroke(1.dp, Color(0xFFE8D8E9)),
@@ -729,8 +729,6 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                                 fontSize = 10.sp, textAlign = TextAlign.Center)
                         }
                     }
-                } else {
-                    Spacer(Modifier.weight(1f))
                 }
             }
         }
