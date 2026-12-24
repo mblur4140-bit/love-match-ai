@@ -305,17 +305,17 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (tab == 0) Theme2RoundAction(if (sound) "♪" else "×", "효과음", onSound)
-            else Theme2RoundAction("‹", "뒤로", onBack)
+            if (tab == 0) Theme2RoundAction("효과음", onSound)
+            else Theme2RoundAction("뒤로", onBack)
             if (tab == 0) Spacer(Modifier.weight(1f))
             else Text(Theme2Routes.title(tab), modifier = Modifier.weight(1f),
                 color = Color(0xFF493568), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center, maxLines = 1)
-            if (isAdmin) Theme2RoundAction("♔", "관리자", onAdmin)
+            if (isAdmin) Theme2RoundAction("관리자", onAdmin)
             if (tab == 0) {
                 Theme2RoundAction("", "프로필", onProfile, R.drawable.theme2_nav_profile)
                 Theme2RoundAction("", "설정", onSettings, R.drawable.theme2_nav_settings)
-                Theme2RoundAction("⋯", "메뉴", onMore, badge = notificationCount)
+                Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             } else {
                 Theme2RoundAction("", "홈", onHome, R.drawable.theme2_nav_home)
                 Theme2RoundAction("⋯", "메뉴", onMore, badge = notificationCount)
@@ -409,7 +409,7 @@ private fun Theme2ActionGlyph(label: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit, artwork: Int? = null, badge: Int = 0) {
+private fun Theme2RoundAction(label: String, action: () -> Unit, artwork: Int? = null, badge: Int = 0) {
     Column(Modifier.width(48.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
         .clickable(role = Role.Button, onClick = action).padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
@@ -485,7 +485,7 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.weight(1f))
-        Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f), textColor = Color.White)
+        Theme2GoldButton("지금 시작하기", onStart, Modifier.fillMaxWidth(.86f), textColor = Color.White)
         Spacer(Modifier.height(14.dp))
     }
 }
@@ -605,8 +605,10 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
                             fontWeight = FontWeight.ExtraBold)
                         Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 11.sp,
                             lineHeight = 16.sp)
-                        Text("자세히 알아보기  ›", color = Color(0xFF8059B5), fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("자세히 알아보기", color = Color(0xFF8059B5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Theme2ForwardArrow(Modifier.size(11.dp), Color(0xFF8059B5))
+                        }
                     }
                 }
             } else {
@@ -932,8 +934,10 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                             fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         Text("친구와 나의 성향을 나란히 살펴보고\n서로의 닮은 점과 다른 점을 발견해요.",
                             color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 16.sp)
-                        Text("마음 비교하기  →", color = Theme2Design.palette.primary,
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("마음 비교하기", color = Theme2Design.palette.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Theme2ForwardArrow(Modifier.size(10.dp), Theme2Design.palette.primary)
+                        }
                     }
                 }
             }
@@ -1036,7 +1040,7 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                         Text("관계에 따라 달라지는 나의 모습을 발견해요.",
                             color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp)
                     }
-                    Text("›", color = Theme2Design.palette.primary, fontSize = 24.sp)
+                    Theme2Chevron(Modifier.size(18.dp), Theme2Design.palette.primary)
                 }
             }
         }
@@ -1136,8 +1140,10 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                             fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         Text("저장된 검사 결과와\n나를 이해한 기록을 다시 살펴보세요.",
                             color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
-                        Text("기록 열어보기  →", color = Theme2Design.palette.primary,
-                            fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("기록 열어보기", color = Theme2Design.palette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Theme2ForwardArrow(Modifier.size(11.dp), Theme2Design.palette.primary)
+                        }
                     }
                 }
             }
