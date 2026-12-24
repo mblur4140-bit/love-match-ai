@@ -322,6 +322,70 @@ private fun FriendConnectionVectorArt(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun FriendPortraitVectorArt(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val unit = minOf(size.width, size.height)
+        val center = androidx.compose.ui.geometry.Offset(size.width * .5f, size.height * .5f)
+        drawCircle(Color(0xFFF0E7FA), unit * .48f, center)
+        drawCircle(Color(0xFFD8C5EA), unit * .42f, center, style = androidx.compose.ui.graphics.drawscope.Stroke(unit * .018f))
+        drawCircle(Color(0xFFD99ABF), unit * .15f, androidx.compose.ui.geometry.Offset(size.width * .5f, size.height * .39f))
+        val shoulders = androidx.compose.ui.graphics.Path().apply {
+            moveTo(size.width * .19f, size.height * .83f)
+            cubicTo(size.width * .20f, size.height * .59f, size.width * .37f, size.height * .55f, size.width * .5f, size.height * .61f)
+            cubicTo(size.width * .63f, size.height * .55f, size.width * .80f, size.height * .59f, size.width * .81f, size.height * .83f)
+            close()
+        }
+        drawPath(shoulders, Color(0xFF7650A5))
+        drawCircle(Color.White.copy(alpha = .85f), unit * .025f, androidx.compose.ui.geometry.Offset(size.width * .23f, size.height * .25f))
+        drawCircle(Color(0xFFD9C5ED), unit * .02f, androidx.compose.ui.geometry.Offset(size.width * .78f, size.height * .72f))
+    }
+}
+
+@Composable
+private fun FriendMessageVectorArt(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val unit = minOf(w, h)
+        drawCircle(Color(0xFFF0E7FA), unit * .48f, androidx.compose.ui.geometry.Offset(w * .5f, h * .5f))
+        drawCircle(Color(0xFFD8C5EA), unit * .42f, androidx.compose.ui.geometry.Offset(w * .5f, h * .5f), style = androidx.compose.ui.graphics.drawscope.Stroke(unit * .018f))
+        val left = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * .16f, h * .30f)
+            quadraticTo(w * .16f, h * .22f, w * .26f, h * .22f)
+            lineTo(w * .67f, h * .22f)
+            quadraticTo(w * .77f, h * .22f, w * .77f, h * .32f)
+            lineTo(w * .77f, h * .55f)
+            quadraticTo(w * .77f, h * .65f, w * .67f, h * .65f)
+            lineTo(w * .39f, h * .65f)
+            lineTo(w * .25f, h * .77f)
+            lineTo(w * .28f, h * .65f)
+            quadraticTo(w * .16f, h * .65f, w * .16f, h * .55f)
+            close()
+        }
+        drawPath(left, Color(0xFF7650A5))
+        val right = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * .39f, h * .43f)
+            quadraticTo(w * .39f, h * .37f, w * .47f, h * .37f)
+            lineTo(w * .79f, h * .37f)
+            quadraticTo(w * .87f, h * .37f, w * .87f, h * .45f)
+            lineTo(w * .87f, h * .63f)
+            quadraticTo(w * .87f, h * .71f, w * .79f, h * .71f)
+            lineTo(w * .57f, h * .71f)
+            lineTo(w * .47f, h * .80f)
+            lineTo(w * .49f, h * .71f)
+            quadraticTo(w * .39f, h * .71f, w * .39f, h * .63f)
+            close()
+        }
+        drawPath(right, Color(0xFFD99ABF))
+        val dotY = h * .51f
+        listOf(w * .52f, w * .63f, w * .74f).forEach { x ->
+            drawCircle(Color.White, unit * .018f, androidx.compose.ui.geometry.Offset(x, dotY))
+        }
+        drawCircle(Color(0xFFD9C5ED), unit * .022f, androidx.compose.ui.geometry.Offset(w * .20f, h * .78f))
+    }
+}
+
+@Composable
 internal fun RelationshipNetworkPanel(
     connection: SupabaseConnection,
     selfReport: LoveDnaReport?,
@@ -1113,7 +1177,7 @@ internal fun FriendRequestsInboxScreen(
                 ) { Text(if (memberSearchBusy) "찾는 중…" else "친구 찾기", fontWeight = FontWeight.ExtraBold) }
                 memberSearchResult?.let { member ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Theme2Art(R.drawable.theme2_friend, Modifier.size(44.dp))
+                        FriendPortraitVectorArt( Modifier.size(44.dp))
                         Column(Modifier.weight(1f)) {
                             Text(member.nickname.ifBlank { if (Theme2Design.active) "새로운 회원" else "새로운 모험가" }, color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.Bold)
                             Text(member.publicId, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3), fontSize = 11.sp)
@@ -1152,7 +1216,7 @@ internal fun FriendRequestsInboxScreen(
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Theme2Art(R.drawable.theme2_friend, Modifier.size(48.dp))
+                        FriendPortraitVectorArt( Modifier.size(48.dp))
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(item.nickname.ifBlank { if (Theme2Design.active) "새로운 회원" else "새로운 모험가" }, color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.Bold)
                             Text("친구가 되고 싶다는 요청을 보냈어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3), fontSize = 12.sp)
@@ -1199,7 +1263,7 @@ internal fun FriendRequestsInboxScreen(
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Theme2Art(R.drawable.theme2_scene_chat, Modifier.size(42.dp))
+                        FriendMessageVectorArt( Modifier.size(42.dp))
                         Text(item.nickname.ifBlank { if (Theme2Design.active) "회원" else "모험가" }, Modifier.weight(1f).padding(start = 10.dp),
                             color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.SemiBold)
                         TextButton(enabled = !busy, onClick = {
