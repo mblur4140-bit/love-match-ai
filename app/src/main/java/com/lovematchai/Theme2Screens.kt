@@ -1029,51 +1029,122 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp)
     ) {
         Theme2Panel {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(88.dp).background(
-                    Brush.radialGradient(listOf(Color(0xFFFFF9FF),Color(0xFFE9DDF8),Color(0xFFF8E3EF))),CircleShape),
-                    contentAlignment=Alignment.Center) {
-                    Theme2TrainingRealmArtwork(0,Modifier.size(78.dp))
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.linearGradient(listOf(Color(0xFFF1E8FB), Color(0xFFFFF8FC), Color(0xFFFCECF3))),
+                        RoundedCornerShape(20.dp)
+                    )
+                    .border(1.dp, Color(0x66D8C5E9), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 13.dp, vertical = 15.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Box(
+                        Modifier.size(98.dp)
+                            .background(
+                                Brush.radialGradient(listOf(Color.White, Color(0xFFE9DDF8), Color(0xFFF8E3EF))),
+                                CircleShape
+                            )
+                            .border(1.dp, Color(0x88D8C5E9), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Theme2TrainingRealmArtwork(0, Modifier.size(88.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("LOVE TRAINING  ·  04 PATHS", color = Theme2Design.palette.secondaryInk,
+                            fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                        Text("마음을 잇는 대화 연습", color = Theme2Design.textPrimary,
+                            fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 25.sp)
+                        Text("상대의 마음을 이해하고 내 생각을 건강하게 전하는 연습을 시작해요.",
+                            color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
+                    }
                 }
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                    Text("LOVE TRAINING",color=Theme2Design.palette.secondaryInk,fontSize=10.sp,fontWeight=FontWeight.Black)
-                    Text("마음을 잇는 대화 연습",color=Theme2Design.textPrimary,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
-                    Text("상대의 마음을 이해하고 내 생각을 건강하게 전하는 연습을 시작해요.",
-                        color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
-                }
+                Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(5.dp)
+                    .background(Theme2Design.orbitGold, CircleShape))
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(
-                Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold,Theme2Design.palette.outline,Color.Transparent))))
+            Row(
+                Modifier.fillMaxWidth().padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(Modifier.weight(1f).height(1.dp).background(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Theme2Design.orbitGold))))
+                Text("RELATIONSHIP PRACTICE", color = Theme2Design.palette.secondaryInk,
+                    fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.15.sp)
+                Box(Modifier.weight(1f).height(1.dp).background(
+                    Brush.horizontalGradient(listOf(Theme2Design.orbitGold, Color.Transparent)))
+                )
+            }
             Text("관계마다 필요한 대화의 방식은 조금씩 달라요. 지금 연습하고 싶은 관계를 선택해 보세요.",
-                color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=19.sp)
+                color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 19.sp)
         }
-        Theme2Title("어떤 관계를 연습할까요?", "네 가지 관계에 맞춘 대화 훈련")
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("FOUR WAYS TO CONNECT", color = Theme2Design.palette.secondaryInk,
+                fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+            Text("어떤 관계를 연습할까요?", color = Theme2Design.textPrimary,
+                fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            Text("네 가지 관계에 맞춘 대화 훈련", color = Theme2Design.textSecondary,
+                fontSize = 12.sp)
+        }
         entries.forEachIndexed { index, entry ->
-            Card(onClick={onOpen(entry.third)},modifier=Modifier.fillMaxWidth(),
-                shape=RoundedCornerShape(24.dp),
-                colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),
-                border=BorderStroke(1.dp,Theme2Design.cardOutline),
-                elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=12.dp),
-                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.size(104.dp).clip(RoundedCornerShape(20.dp)).background(
-                        Brush.radialGradient(listOf(Color.White,Theme2Design.violetSoft,Theme2Design.pinkSoft))),
-                        contentAlignment=Alignment.Center) {
-                        Theme2TrainingRealmArtwork(index,Modifier.size(94.dp))
+            Card(
+                onClick = { onOpen(entry.third) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFFFFFCFF), if (index % 2 == 0) Color(0xFFF2EAFF) else Color(0xFFFFF0F6))
+                        )
+                    )
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(13.dp)
+                    ) {
+                        Box(
+                            Modifier.size(104.dp).clip(RoundedCornerShape(21.dp))
+                                .background(Brush.radialGradient(listOf(Color.White, Theme2Design.violetSoft, Theme2Design.pinkSoft)))
+                                .border(1.dp, Color(0x77D8C5E9), RoundedCornerShape(21.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Theme2TrainingRealmArtwork(index, Modifier.size(94.dp))
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("0${index + 1}  ·  RELATIONSHIP PATH",
+                                color = Theme2Design.palette.secondaryInk, fontSize = 9.sp,
+                                fontWeight = FontWeight.Black, letterSpacing = .8.sp)
+                            Text(entry.first, color = Theme2Design.textPrimary,
+                                fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(entry.second, color = Theme2Design.textSecondary,
+                                fontSize = 11.sp, lineHeight = 16.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("훈련 시작", color = Theme2Design.palette.primary,
+                                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("→", color = Theme2Design.orbitGold,
+                                    fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
                     }
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                        Text("0${index + 1}  ·  RELATIONSHIP",color=Theme2Design.palette.secondaryInk,fontSize=9.sp,fontWeight=FontWeight.Black)
-                        Text(entry.first,color=Theme2Design.textPrimary,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(entry.second,color=Theme2Design.textSecondary,fontSize=11.sp,lineHeight=16.sp)
-                        Text("훈련 시작  →",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                    }
+                    Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(5.dp)
+                        .background(Theme2Design.orbitGold, CircleShape))
                 }
             }
         }
         Text("작은 연습이 더 따뜻하고 단단한 관계를 만들어 줍니다.",
-            modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),color=Theme2Design.textSecondary,
-            fontSize=11.sp,textAlign=TextAlign.Center,fontWeight=FontWeight.Medium)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+            color = Theme2Design.textSecondary, fontSize = 11.sp,
+            textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
     }
 }
 
