@@ -29,7 +29,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 ## 페이지 인벤토리 상태
 
-**조사 진행 전**
+**일부 주요 페이지의 라우트·구현 연결 확인 완료; 전체 페이지 인벤토리는 계속 조사 중**
 
 주요 내비게이션 및 화면 구현 파일은 다음과 같다.
 
@@ -44,8 +44,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
-| 조사 후 기입 | 조사 후 기입 | 실제 변경 단위까지 기입 | 전체 경로 | 라우트/호출 근거 | 미확인 |
 | 나의 본질 (CORE DNA 결과) | CORE DNA 결과 요약 및 전문 리포트 표시 | `Theme2CoreResults`의 전문 리포트 진입, 전문 화면 내 전체 일반 리포트 반복 출력, 그 아래 전문 리포트 카드 표시, `ProfessionalReportOverviewCard`의 전문 본문 및 `professionalReportAvailable` 잠금 판정 | `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`; `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `MainActivity`의 `Theme2CoreExperience` 호출, `Theme2CoreResults`의 전문 리포트 버튼·콘텐츠 슬롯, `professional` 페이지의 일반→전문 순차 LazyColumn 항목 | 소스 연결 수정
+| 친구 | 친구 연결·요청·초대 관리 | `FriendRequestsInboxScreen`, `FriendInboxSection`, 친구 아이디 검색, 요청 전송·수락·거절·취소, 친구 목록 및 초대 카드 공유 | `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `MainActivity`의 `14` 화면 분기에서 `FriendRequestsInboxScreen` 호출; Theme 2 `themeScreenKey(14)`가 `friends`로 연결 | 라우트·Composable 호출 확인; Theme 2 색상 적용 |
+| 나의 칭호 | 칭호 수집·획득·장착 및 프로필 표시 | `ReportInventoryScreen(section = Theme2Routes.TITLES)`, `CharacterTitleRewards`, `CharacterLevelTitleRewards`, `CharacterAttributeTitleRewards`, `pendingTitle`, `celebrationTitle`, `characterTitleStorageKeys` | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | `Theme2Routes.TITLES = 112`; Theme 2 메뉴 선택 시 `ReportInventoryScreen(section = selectedTab)`; 프로필의 칭호 선택기가 `profileDataStore`에 장착 상태 저장 | 라우트·저장/표시 연결 확인; Theme 2 스타일 적용 |
+| 나의 꾸미기 | 외형 아이템 수집·장착·슬롯별 관리 | `ReportInventoryScreen(section = Theme2Routes.APPEARANCE)`, `CharacterAppearanceRewards`, `appearanceSlot`, `appearanceSlotKey`, `pendingAppearance`, `equippedSlots`, `EquippedAppearanceKey` | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/CharacterAppearance.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | `Theme2Routes.APPEARANCE = 113`; Theme 2 메뉴 선택 시 `ReportInventoryScreen(section = selectedTab)`; 프로필 꾸미기 선택기가 슬롯별 장착 상태를 `profileDataStore`에 저장 | 라우트·저장/표시 연결 확인; Theme 2 스타일 적용 |
+| 내 프로필 | 프로필 요약·자기이해 기록·칭호/꾸미기·계정 및 공개 설정 | `PersonalProfileScreen`, `CharacterProfileOverviewCard`, `CharacterGrowthStatsPanel`, `MemberProfileEditor`, `MatchSafetySettingsCard`, `NoteInboxCard`, 칭호/꾸미기 선택기 | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Screens.kt` | `MainActivity`의 `3` 화면 분기에서 `PersonalProfileScreen` 호출; `Theme2Routes.MORE` 전체 메뉴의 프로필 진입 항목으로 연결 | 라우트·Composable 호출 확인; Theme 2 배경·헤더·카드 토큰 적용 |
 
 ## 작업 로그 필수 기록 형식
 
