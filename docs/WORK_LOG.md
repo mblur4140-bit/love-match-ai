@@ -864,3 +864,108 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 결과 커밋 SHA: `9d270ef1ee39c3280d7a8f2055553c5385bd8343`
 - APK 출처: validation run `51510318084`, source SHA `50e8a1c015e2c59fe1328f986a53ffde9b513cda`, artifact ID `17736908814` (`love-match-theme2-debug-50e8a1c015e2c59fe1328f986a53ffde9b513cda`). APK 크기 33,223,853 bytes, SHA-256 `07b35b7a183efa3160845103a60b8334688f6ba26b6c47decc3e4711d56a083b`.
 - 검증: validation run `51510318084`에서 canonical source 확인, debug variant 컴파일·테스트, APK 업로드가 성공했다. 별도 APK 전용 workflow run `51510318087`은 취소 상태다. 다운로드한 artifact ZIP에서 APK가 정상적으로 추출되고 크기·해시가 확인됐다. 다만 해당 APK는 현재 브랜치 HEAD `9d270ef1ee39c3280d7a8f2055553c5385bd8343`가 아닌 이전 source SHA `50e8a1c015e2c59fe1328f986a53ffde9b513cda`에서 생성되었으므로 최신 HEAD 빌드로 간주하지 않는다. 실제 기기 설치·실행 및 화면 UI 검증은 아직 수행하지 않았다.
+
+
+### 2026-12-24 13:55:18 KST — Theme 2 친구 페이지의 기준 팔레트 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구
+- 대형 기능 모듈: 친구 연결·요청·초대 관리
+- 작은 세부 모듈: `FriendRequestsInboxScreen`의 배경, 요청/초대/아이디 검색 카드, 입력 필드, 버튼 및 텍스트 색상
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`
+- 사용자 요청/이유: 미적용된 친구 페이지를 승인된 Theme 2 기준 시안 8개의 시각 체계와 통일한다.
+- 변경 내용: Theme 2에서 친구 화면의 어두운 바탕을 투명 처리하고 카드 표면·테두리·강조색·본문색을 Theme 2 공통 라벤더 팔레트로 연결했다. 기존 친구 검색, 요청, 수락/거절, 초대 공유 기능과 다른 테마의 색상은 보존했다.
+- 기준 커밋 SHA: `f1c25cf681a2cbbe254f291d81e7050d9eabe015`
+- 결과 커밋 SHA: `96e366856539368ac0f572fd48605170b808070e`
+- 검증: GitHub 커밋 diff 확인. Kotlin 컴파일·APK 빌드·실기기 UI 확인은 미수행.
+
+### 2026-12-24 13:55:39 KST — Theme 2 칭호·꾸미기 페이지의 공통 시각 체계 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 칭호, 나의 꾸미기
+- 대형 기능 모듈: 칭호/외형 아이템 보상·수집·장착
+- 작은 세부 모듈: `ReportInventoryScreen`의 `TITLES`·`APPEARANCE` 분기, 보상 카드, 해금 항목, 진행 안내, Theme 2 페이지 헤더, 테마별 다이얼로그
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: 친구·칭호·꾸미기·프로필 중 미적용 페이지를 기준 시안 8개의 시각 체계로 통일한다.
+- 변경 내용: 칭호 및 꾸미기 화면에 Theme 2 헤더와 공통 표면·테두리·본문·강조 색상을 적용했다. Theme 2에서만 다이얼로그 표현을 테마 인식형으로 전환했으며 보상 조건, 획득/장착, 저장 로직은 변경하지 않았다.
+- 기준 커밋 SHA: `96e366856539368ac0f572fd48605170b808070e`
+- 결과 커밋 SHA: `78af437398816dca8fdc9f754a6b927f1c24d3e9`
+- 검증: GitHub 커밋 diff 확인. Kotlin 컴파일·APK 빌드·실기기 UI 확인은 미수행.
+
+### 2026-12-24 13:56:00 KST — Theme 2 내 프로필의 배경 및 상단 구성 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 프로필 요약 및 계정/관계 설정 화면 구성
+- 작은 세부 모듈: `PersonalProfileScreen`의 Theme 2 배경 분기, `Theme2FeatureHeader` 호출, 콘텐츠 여백
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: 미적용된 내 프로필 페이지를 승인된 Theme 2 기준 시안 8개의 공통 시각 체계에 맞춘다.
+- 변경 내용: Theme 2에서는 구형 어두운 배경 오버레이를 사용하지 않고 기존 Theme 2 배경 및 기능 헤더를 사용하도록 분기했다. 프로필 화면의 좌우 콘텐츠 여백도 Theme 2 기준에 맞췄다. 비-Theme 2 분기는 보존했다.
+- 기준 커밋 SHA: `78af437398816dca8fdc9f754a6b927f1c24d3e9`
+- 결과 커밋 SHA: `81b661afb2b8ad81a8659096a9bd482e4db045fa`
+- 검증: GitHub 커밋 diff 확인. Kotlin 컴파일·APK 빌드·실기기 UI 확인은 미수행.
+
+### 2026-12-24 13:56:04 KST — Theme 2 관계 화면의 누락된 Compose border import 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (Theme 2 관계 화면 공통 UI 소스의 컴파일 의존성 보완)
+- 대형 기능 모듈: Theme 2 관계 화면 공통 장식/테두리 표현
+- 작은 세부 모듈: `Theme2RelationshipExperience.kt`의 `Modifier.border` 확장 함수 import
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2RelationshipExperience.kt`
+- 사용자 요청/이유: 후속 Theme 2 화면 검증을 진행하기 전 기존 빌드 오류 원인으로 확인된 Compose `border` 참조 누락을 바로잡는다.
+- 변경 내용: `androidx.compose.foundation.border` import 한 줄을 추가했다. 화면 로직 및 다른 테마는 변경하지 않았다.
+- 기준 커밋 SHA: `81b661afb2b8ad81a8659096a9bd482e4db045fa`
+- 결과 커밋 SHA: `f7fe096f640bf2e267fe1d9fce01247ae93f0538`
+- 검증: 파일 import 영역과 커밋 diff 확인. Kotlin 컴파일·APK 빌드 재검증은 미수행.
+
+### 2026-12-24 13:56:17 KST — 친구 페이지 Theme 2 색상 조건 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구
+- 대형 기능 모듈: 친구 연결·요청·초대 관리
+- 작은 세부 모듈: `FriendRequestsInboxScreen` 카드/입력 필드/버튼의 중복 Theme 2 조건식
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`
+- 사용자 요청/이유: 친구 페이지 스타일 적용 후 중복된 조건식을 정리해 테마별 색상 분기를 명확히 한다.
+- 변경 내용: 동일한 Theme 2 조건이 중복된 카드 표면·입력 필드·버튼 색상식을 단일 조건으로 정리했다. 렌더링 의도와 동작은 유지했다.
+- 기준 커밋 SHA: `f7fe096f640bf2e267fe1d9fce01247ae93f0538`
+- 결과 커밋 SHA: `302ccb56913c6fd377a46a6b4290d3e8203df7d0`
+- 검증: 커밋 diff 확인. Kotlin 컴파일·APK 빌드·실기기 UI 확인은 미수행.
+
+### 2026-12-24 13:56:25 KST — 친구 요청 하위 섹션의 Theme 2 카드 스타일 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구
+- 대형 기능 모듈: 받은 요청·보낸 요청·친구 목록
+- 작은 세부 모듈: `FriendInboxSection`의 카드 표면·테두리·제목·빈 상태 안내 색상
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`
+- 사용자 요청/이유: 친구 페이지의 주요 카드뿐 아니라 요청/친구 목록 하위 섹션도 같은 Theme 2 기준 시안 체계로 정리한다.
+- 변경 내용: 하위 섹션 카드와 제목·빈 상태 텍스트를 Theme 2 공통 색상 토큰으로 연결했다. 다른 테마 표현과 친구 데이터 처리는 보존했다.
+- 기준 커밋 SHA: `302ccb56913c6fd377a46a6b4290d3e8203df7d0`
+- 결과 커밋 SHA: `ca49c23594805b078b633b4a1ef38f9ffad674d8`
+- 검증: 커밋 diff 확인. Kotlin 컴파일·APK 빌드·실기기 UI 확인은 미수행.
+
+### 2026-12-24 13:58:12 KST — Theme 2 프로필 문구 및 표면 토큰 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 자기이해 진행 표시, 칭호/꾸미기 선택, 검사 완료 기록
+- 작은 세부 모듈: `PersonalProfileScreen`의 자기이해 안내 문구, 칭호·꾸미기 카드, 선택 다이얼로그, 발견 기록 카드
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: 내 프로필에 남은 게임형 용어와 기준 시안의 공통 팔레트에서 벗어난 표현을 정리한다.
+- 변경 내용: Theme 2에서 '모험가/캐릭터 장비/옷장/가방/레벨 보상/탐험' 등 게임형 문구를 프로필·꾸미기·발견 기록 중심의 표현으로 바꿨다. 다이얼로그 표면과 텍스트, 발견 기록 카드에 Theme 2 공통 색상 및 테두리를 적용했다. 기존 프로필 저장, 아이템 슬롯, 칭호 장착, 검사 진행 데이터와 다른 테마 문구는 유지했다.
+- 기준 커밋 SHA: `ca49c23594805b078b633b4a1ef38f9ffad674d8`
+- 결과 커밋 SHA: `65c612f3fdd660c438bb111f738a32708c2c63e6`
+- 검증: GitHub diff 확인. Kotlin 컴파일·APK 빌드·실기기 UI 확인은 미수행.
+
+### 2026-12-24 13:58:33 KST — 네 페이지의 페이지·모듈 추적 지도 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구, 나의 칭호, 나의 꾸미기, 내 프로필
+- 대형 기능 모듈: 친구 관계 관리, 칭호/꾸미기 보상, 프로필·계정 관리
+- 작은 세부 모듈: `FriendRequestsInboxScreen`, `FriendInboxSection`, `ReportInventoryScreen(TITLES/APPEARANCE)`, `PersonalProfileScreen`, `CharacterProfileOverviewCard`, `CharacterGrowthStatsPanel`, 프로필 선택기 및 설정 카드
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`
+- 사용자 요청/이유: 네 페이지의 실제 구현과 Theme 2 진입 경로를 추적하고 작업 범위를 페이지→대형 기능 모듈→작은 세부 모듈로 식별한다.
+- 변경 내용: 네 페이지의 라우트/Composable 연결과 관련 파일·세부 모듈을 표에 추가했다. 전체 페이지 조사는 계속 진행 중임을 명시하고 조사 전 상태 및 빈 표 행을 제거했다.
+- 기준 커밋 SHA: `65c612f3fdd660c438bb111f738a32708c2c63e6`
+- 결과 커밋 SHA: `a9645170af6f1bad1c8780296938d37e217545ff`
+- 검증: 실제 라우트와 호출부를 확인하고 문서 변경 diff를 검토했다. 전체 앱 페이지 인벤토리는 미완료.
