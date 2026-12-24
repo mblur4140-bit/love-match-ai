@@ -1287,21 +1287,50 @@ internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boo
         .padding(horizontal=16.dp,vertical=14.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Theme2Panel {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(13.dp)) {
-                Theme2PointsEmblem(Modifier.size(92.dp))
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text("MY POINTS · REWARDS",color=Theme2Design.palette.secondaryInk,
-                        fontSize=10.sp,fontWeight=FontWeight.Black)
-                    Text("나의 포인트",color=Theme2Design.textPrimary,
-                        fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
-                    Text("활동으로 쌓은 포인트와 혜택을 확인해 보세요.",
-                        color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFFF1E8FA), Color(0xFFFFFAFC), Color(0xFFFFF0F5))
+                        ),
+                        RoundedCornerShape(22.dp)
+                    )
+                    .border(1.dp, Color(0x77DCC9EA), RoundedCornerShape(22.dp))
+                    .padding(horizontal = 12.dp, vertical = 13.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(13.dp)) {
+                    Box(
+                        Modifier.size(96.dp)
+                            .background(
+                                Brush.radialGradient(listOf(Color.White, Color(0xFFECE0F8), Color(0xFFFFEAF2))),
+                                CircleShape
+                            )
+                            .border(1.dp, Color(0x88D8C5E9), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) { Theme2PointsEmblem(Modifier.size(88.dp)) }
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Text("MY POINTS  ·  REWARDS",color=Theme2Design.palette.secondaryInk,
+                            fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
+                        Text("나의 포인트",color=Theme2Design.textPrimary,
+                            fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("활동으로 쌓은 포인트와 혜택을 확인해 보세요.",
+                            color=Theme2Design.textSecondary,fontSize=11.sp,lineHeight=17.sp)
+                    }
+                    Box(Modifier.align(Alignment.Top).size(5.dp)
+                        .background(Theme2Design.orbitGold, CircleShape))
                 }
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(
-                Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold,
-                    Theme2Design.palette.outline,Color.Transparent))))
+            Row(Modifier.fillMaxWidth().padding(top = 2.dp),
+                verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(1f).height(1.dp).background(
+                    Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold))))
+                Text("YOUR REWARD COLLECTION",color=Theme2Design.palette.secondaryInk,
+                    fontSize=8.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                Box(Modifier.weight(1f).height(1.dp).background(
+                    Brush.horizontalGradient(listOf(Theme2Design.orbitGold,Color.Transparent))))
+            }
             Text("POINT WALLET",color=Theme2Design.palette.secondaryInk,
                 fontSize=10.sp,fontWeight=FontWeight.Black)
             PointWalletCard(connection)
