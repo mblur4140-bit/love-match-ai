@@ -288,13 +288,49 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         verticalArrangement = Arrangement.spacedBy(15.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text("SELF DISCOVERY", color = Color(0xFF9A7BC0), fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold, letterSpacing = 2.4.sp)
-            Text("나를 알아가는 여섯 가지 시선", color = Theme2Design.textPrimary,
-                fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
-            Text("나의 본질에서 관계 속 모습까지,\n서로 다른 시선으로 나를 발견해 보세요.",
-                color = Theme2Design.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
+        Box(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF403052), Color(0xFF765D91), Color(0xFFB58AA8))
+                    ),
+                    RoundedCornerShape(26.dp)
+                )
+                .border(1.dp, Color(0x55F2DDBD), RoundedCornerShape(26.dp))
+                .padding(horizontal = 17.dp, vertical = 17.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                Box(
+                    Modifier.size(82.dp)
+                        .background(Color.White.copy(alpha = .12f), RoundedCornerShape(24.dp))
+                        .border(1.dp, Color(0x66F2DDBD), RoundedCornerShape(24.dp)),
+                    contentAlignment = Alignment.Center
+                ) { Theme2MenuSeal(3, Modifier.size(70.dp)) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("SELF DISCOVERY  ·  SIX PERSPECTIVES", color = Color(0xFFFFE7C6),
+                        fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .9.sp)
+                    Text("나를 알아가는\n여섯 가지 시선", color = Color.White,
+                        fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("나의 본질에서 관계 속 모습까지,\n서로 다른 시선으로 나를 발견해 보세요.",
+                        color = Color(0xFFF3EAF7), fontSize = 10.sp, lineHeight = 16.sp)
+                }
+            }
+            Row(
+                Modifier.align(Alignment.BottomStart).padding(start = 95.dp, bottom = 1.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                repeat(6) { index ->
+                    Box(Modifier.size(if (index == 0) 12.dp else 5.dp, 3.dp)
+                        .clip(CircleShape)
+                        .background(if (index == 0) Color(0xFFFFE5BD) else Color.White.copy(alpha = .45f)))
+                }
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(2.dp).size(5.dp)
+                .background(Color(0xFFFFE5BD), CircleShape))
         }
         Theme2DiscoveryCard(core, featured = true)
         relations.chunked(2).forEach { pair ->
