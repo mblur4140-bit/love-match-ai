@@ -2378,3 +2378,195 @@ ProfessionalAssessmentReportEngine.createCore
 - P0 8개 후보는 현재 저장·점수·리포트 구조에 바로 넣을 수 없다. 먼저 유형화 응답 모델과 버전 호환 계약을 설계해야 한다.
 - 이 감사에서 실제 앱 코드, 질문 은행, 선택지, evidenceTags, 저장 데이터, 점수·NBTI·리포트 동작은 변경하지 않았다.
 - 저장소 소스 검토만 수행했다. Android 빌드·자동 테스트·기기 테스트, 기존 사용자 저장 데이터 마이그레이션 테스트, 응답자 인지면접·파일럿·통계 검증은 수행하지 않았다.
+
+---
+
+## 24. 유형화 응답 데이터 모델 및 버전 호환 정책 설계
+
+### 24-1. 설계 목표와 비목표
+
+목표:
+- 기존 1~5 응답과 저장 기록을 손실 없이 유지하면서 신규 응답 유형을 병행 지원한다.
+- 선택지의 표시 순서, 범주 식별자, 측정 점수의 의미를 서로 분리한다.
+- 진행 저장·복원, 완료 스냅샷, 단계 누적, CORE DNA, NBTI, 전문 리포트가 동일한 응답 계약을 사용하도록 한다.
+- 점수로 검증되지 않은 응답은 어떤 fallback 경로에서도 점수화되지 않도록 한다.
+- 문항 문구·선택지 의미가 바뀌어도 과거 응답의 해석을 바꾸지 않는다.
+
+비목표:
+- 이 설계만으로 8개 P0 문항을 최종 확정하거나 측정 타당성을 주장하지 않는다.
+- 모든 응답을 하나의 숫자 축으로 통합하지 않는다.
+- 기존 응답을 새 문항 의미에 맞춰 추정·변환하지 않는다.
+
+### 24-2. 권장 응답 모델
+
+질문 정의와 실제 응답을 별도 모델로 둔다. 질문 정의는 응답 가능한 형태와 선택지 메타데이터를 소유하고, 응답은 사용자가 실제로 선택한 식별자만 보존한다.
+
+```kotlin
+enum class ResponseType {
+    LEGACY_LIKERT_5, ORDINAL, NOMINAL, MULTI_SELECT,
+    DURATION_BAND, COUNT_BAND, PROPORTION_BAND
+}
+
+data class QuestionDefinition(
+    val questionId: String,
+    val questionVersion: Int,
+    val contextKey: String,
+    val responseType: ResponseType,
+    val options: List<ResponseOption>,
+    val allowMultiple: Boolean = false,
+    val coreDnaScoreEligible: Boolean = false,
+    val nbtiScoreEligible: Boolean = false
+)
+
+data class ResponseOption(
+    val optionId: String,
+    val displayOrder: Int,
+    val text: String,
+    val categoryCode: String? = null,
+    val ordinalRank: Int? = null,
+    val evidenceTags: Set<String> = emptySet()
+)
+
+sealed interface AssessmentResponseValue {
+    data class Single(val optionId: String) : AssessmentResponseValue
+    data class Multiple(val optionIds: Set<String>) : AssessmentResponseValue
+    data class LegacyNumeric(val value: Int) : AssessmentResponseValue
+    data class Missing(val reason: MissingReason) : AssessmentResponseValue
+}
+
+enum class MissingReason {
+    NOT_APPLICABLE, NO_OPPORTUNITY, NOT_EXPERIENCED, UNSURE, DECLINED
+}
+
+data class AssessmentResponse(
+    val questionId: String,
+    val questionVersion: Int,
+    val contextKey: String,
+    val responseType: ResponseType,
+    val value: AssessmentResponseValue,
+    val exposureContext: Map<String, String> = emptyMap()
+)
+```
+
+위 코드는 구현 예시가 아닌 계약 초안이다. 실제 적용 시 프로젝트의 Kotlin/Android 직렬화 방식과 최소 SDK에 맞춰 타입·직렬화 라이브러리를 확정한다.
+
+### 24-3. 필드 의미와 불변 규칙
+
+| 필드 | 의미·규칙 |
+|---|---|
+| `questionId` | 논리 문항 식별자. 다른 구성개념으로 바뀌면 새 ID 사용을 우선한다. |
+| `questionVersion` | 질문·선택지 의미·응답 척도 중 하나라도 바뀌면 증가. 과거 버전 정의는 불변 보존한다. |
+| `contextKey` | daily / work_learning / friends_group 등 실제 맥락. 문항의 맥락 변형을 명시한다. |
+| `responseType` | 응답 구조와 해석 유형. 화면 표시 순서나 정수 값으로부터 추론하지 않는다. |
+| `optionId` | 사람이 읽는 문구나 배열 인덱스와 독립된 안정적 ID. 문구 번역·수정으로 바꾸지 않는다. |
+| `displayOrder` | 화면 표시 순서 전용. 점수·범주 순위로 사용 금지. |
+| `categoryCode` | 명목 범주 의미를 나타내는 코드. 숫자처럼 보이더라도 산술 연산 금지. |
+| `ordinalRank` | 순서가 이론적으로 정의된 응답의 순서 정보. 구간 간 동일 간격을 뜻하지 않는다. |
+| `coreDnaScoreEligible` | 검증된 CORE DNA 척도에만 true. 기본 false. |
+| `nbtiScoreEligible` | 검증된 NBTI 축 매핑에만 true. CORE DNA 적격성과 독립. 기본 false. |
+| `evidenceTags` | 응답에서 직접 관찰 가능한 행동·선택을 기술. 심리 원인 태그는 교차 근거 없이는 부여하지 않는다. |
+| `missingReason` | 응답하지 못한 사유. 낮은 점수·중립 점수·선택지로 변환하지 않는다. |
+| `exposureContext` | 과제 규모, 기회 여부, 역할·상황 등 응답 해석에 필요한 제한적 맥락. 민감정보를 불필요하게 수집하지 않는다. |
+
+### 24-4. 응답 유형별 처리 계약
+
+| 유형 | 저장값 | 점수 처리 | 리포트 표현 |
+|---|---|---|---|
+| LEGACY_LIKERT_5 | 기존 1..5 숫자 | 기존 버전 정의에 한해 기존 로직 유지 | 기존 점수 근거 표기 |
+| ORDINAL | optionId + ordinalRank | 별도 검증 척도와 간격 가정이 승인되기 전 평균 금지 | 순서 범주·분포 |
+| NOMINAL | optionId/categoryCode | 평균·순위·극단값 계산 금지 | 선택 범주 및 응답 비율 |
+| MULTI_SELECT | optionId 집합 | 선택 개수 자체를 성향 점수로 간주 금지 | 선택 조합·빈도 |
+| DURATION_BAND | 시간 구간 optionId | 구간 코드 평균 금지. 필요하면 구간 자료 분석을 별도 설계 | 시간 구간 분포 |
+| COUNT_BAND | 인원 구간 optionId | 구간 코드 평균 금지 | 인원 구간 분포 |
+| PROPORTION_BAND | 비율 구간 optionId | 구간 코드 평균 금지 | 비율 구간 분포 |
+| Missing | MissingReason | 점수 계산에서 제외하고 결측 사유 보존 | 미응답/기회 없음 등을 명시 |
+
+### 24-5. 저장 JSON 계약 초안
+
+신규 진행 저장 및 완료 스냅샷의 응답 레코드는 동일한 공통 envelope를 사용한다. 실제 값은 응답 유형별로 구분한다.
+
+```json
+{
+  "schemaVersion": 3,
+  "responses": [
+    {
+      "questionId": "stress1",
+      "questionVersion": 2,
+      "contextKey": "daily",
+      "responseType": "NOMINAL",
+      "value": { "kind": "single", "optionId": "pause_and_reflect" },
+      "exposureContext": {}
+    },
+    {
+      "questionId": "play1",
+      "questionVersion": 2,
+      "contextKey": "work_learning",
+      "responseType": "PROPORTION_BAND",
+      "value": { "kind": "missing", "reason": "NO_OPPORTUNITY" },
+      "exposureContext": { "opportunity": "none" }
+    }
+  ]
+}
+```
+
+위 JSON은 신규 저장 형식의 예시이며 현재 앱에서 이미 사용 중인 포맷이 아니다. 기존 `answers: {questionId: Int}`는 `schemaVersion`이 없는 구형 payload로 식별하고 그대로 읽는다.
+
+### 24-6. 버전 호환·마이그레이션 정책
+
+1. 구형 진행 저장은 `schemaVersion=1/2`에 준하는 legacy reader로 읽고 `LegacyNumeric(value)`로 메모리상 감싼다. 원본 JSON을 즉시 다시 쓰거나 값을 새 선택지 ID로 치환하지 않는다.
+2. 기존 완료 스냅샷은 원본 payload와 생성 당시 텍스트를 유지한다. 구형 기록에 questionVersion이 없으면 `legacy-unversioned`로 간주하고 새 질문 정의에 연결하지 않는다.
+3. 신규 저장은 별도 `responses` 배열을 사용한다. 초기 전환 기간에는 구형 화면·엔진과의 호환을 위해 legacy 응답과 신규 응답을 한 payload 안에 혼재시키지 말고 schemaVersion별 reader/writer를 분리한다.
+4. 질문 문구·선택지 문구의 단순 교정도 해석에 영향이 있으면 questionVersion을 올린다. 번역·맞춤법만 바꾸고 의미가 동일하다고 판정한 경우에도 표시 스냅샷을 완료 기록에 보존한다.
+5. 응답 척도, optionId 의미, 구성개념, 맥락 또는 선택지 의미가 바뀌면 새 questionVersion을 발급한다. 구성개념이 바뀌면 새 questionId를 사용하고 과거 응답을 이전하지 않는다.
+6. 기존 questionId를 공유하는 서로 다른 버전의 응답은 누적 점수 계산에서 자동 합산하지 않는다. 동일 척도임이 명시적으로 검증된 버전만 별도 호환 테이블을 통해 연결한다.
+7. 기존 1..5 점수와 NBTI 결과는 과거 버전 산출물로 보존한다. 새 엔진으로 과거 응답을 재계산할 경우 원래 결과와 분리된 새 계산 버전으로 기록한다.
+8. 신규 저장이 안정화되고 구형 reader/writer 호환 테스트가 완료되기 전에는 구형 데이터 삭제·강제 일괄 마이그레이션을 하지 않는다.
+
+### 24-7. 점수 엔진·NBTI·리포트 경계
+
+- 점수 엔진에는 유형화 응답 전체가 아니라 검증된 `ScoredObservation`만 전달한다. 이 객체는 원본 응답 참조, 점수 척도 ID/버전, 유효 점수, 맥락을 함께 가진다.
+- `scoreEligibility`는 질문 정의에서 기본 false이며, CORE DNA와 NBTI는 별도 적격성·매핑 버전을 사용한다.
+- `scoreValue` 또는 raw Int fallback을 신규 응답 경로에서 제거한다. 선택지 매핑 누락은 중립값 3으로 보정하지 말고 데이터 품질 오류로 분리한다.
+- NBTI 변환은 `nbtiScoreEligible=true`이고 해당 questionVersion의 축·방향 매핑이 존재할 때만 수행한다. CORE DNA 적격성만으로 NBTI 입력을 만들지 않는다.
+- `LoveDnaEngine`의 미응답 facet 평균 복사는 신규 유형형 응답에 적용하지 않는다. 추정값은 관측값과 분리하고, 비점수 응답을 근거로 추정하지 않는다.
+- `ProfessionalAssessmentReportEngine`은 `ScoredObservation`만 `/5`, 중앙값 대비 편차, 점수 범위, 극단값 분석에 포함한다. NOMINAL/MULTI_SELECT는 범주별 빈도와 실제 선택 문구만 사용한다.
+- 명목형 선택으로부터 욕구·동기·성격 원인을 추론하지 않는다. 행동의 의미를 넘어서는 문장은 여러 독립 문항의 수렴 근거와 추론 강도 검사를 통과해야 한다.
+
+### 24-8. P0 8개 문항 적용 매핑 초안
+
+| 문항 | 제안 responseType | 기본 점수 적격성 | 구현 시 추가 조건 |
+|---|---|---|---|
+| social3 | COUNT_BAND | CORE false / NBTI false | 실제 유지 희망 인원과 실제 연락 인원 혼동 여부 확인 |
+| social6 | DURATION_BAND | CORE false / NBTI false | 휴식 필요량과 실제 휴식 확보량 분리 |
+| stress1 | NOMINAL 또는 MULTI_SELECT | CORE false / NBTI false | ‘주로’와 ‘가장 먼저’ 구분 후 인지면접에서 단일/복수 결정 |
+| stress7 | DURATION_BAND | CORE false / NBTI false | 스트레스 사건 강도·지속·일상 기능 기준 명확화 |
+| future2 | ORDINAL | CORE false / NBTI false | 계획 요소의 단계 순서는 보존하되 간격·실행 능력 추론 금지 |
+| intimacy2 | ORDINAL | CORE false / NBTI false | 공개 깊이만 측정하고 도움 요청 행동은 분리 |
+| repair5 | NOMINAL 또는 MULTI_SELECT | CORE false / NBTI false | 병행 전략·회고 없음·경험 없음 구분 |
+| play1 | PROPORTION_BAND | CORE false / NBTI false | 분모 회상 가능성, 기회 없음, 업무 규범 영향 검증 |
+
+이 표의 false는 현재 문항의 측정 타당성이 확보되지 않았다는 보수적 초기 설정이다. 향후 전문가 검토·인지면접·파일럿·통계 검증 후에도 각 척도별로 별도 승인해야 한다.
+
+### 24-9. 구현 순서 및 승인 게이트
+
+1. **모델·직렬화 단위 테스트**: 유형별 응답 encode/decode, 잘못된 optionId, 빈 복수선택, 결측 사유, 버전 미존재를 검증한다.
+2. **저장소 병행 경로**: `CoreDnaProgressStore`와 `AssessmentSnapshotStore`에 신규 schema reader/writer를 추가하되 legacy 경로를 유지한다.
+3. **UI 상태 변환**: `AssessmentScreen`의 `MutableMap<String, Int>`와 `rememberSaveable` 경로를 유형화 상태로 전환한다. 화면별 선택 동작과 진행 상태 복원 회귀 테스트를 통과시킨다.
+4. **누적 재구성**: `CoreDnaNbtiCumulativeReportBuilder`가 schema·questionVersion을 검사하고 유형에 맞게 응답을 재구성하도록 한다.
+5. **점수 적격 관문**: CORE DNA와 NBTI의 입력을 각각 적격성 검사로 분리하고 모든 raw Int fallback을 신규 경로에서 차단한다.
+6. **리포트 분기**: 점수 기반 분석과 범주 기반 기술을 분리하고, 근거가 부족한 추론 문장을 출력하지 않도록 한다.
+7. **골든·회귀 검증**: 기존 1~5 데이터의 결과 불변성, 신규 유형의 점수 제외, 단계 누적·구버전 복원·문항 버전 격리를 확인한다.
+
+각 단계는 별도 작업 단위로 검토하고 테스트 결과를 확인한 뒤 다음 단계로 진행한다. 이 설계 문서 작성 자체는 구현 승인으로 간주하지 않는다.
+
+### 24-10. 미확정 사항
+
+- 실제 Android 직렬화 구현 방식(현재 JSON 수동 처리 유지 또는 serializer 도입)과 schemaVersion 발급 위치.
+- 문항 정의를 코드 상수로 둘지 버전이 있는 리소스/데이터 파일로 분리할지.
+- `questionId`를 유지할 수 있는 문구 변경과 새 ID가 필요한 구성개념 변경의 최종 판정 기준.
+- 단계별 누적에서 동일 문항의 맥락별 응답을 어떤 분석 단위로 유지할지.
+- 명목형 전략의 단일/복수 응답 방식, 순서형 범주를 통계 분석에 활용할 방법.
+- 실제 저장 데이터 표본에 대한 마이그레이션 테스트 및 기기별 SharedPreferences 크기·성능 영향.
+- 인지면접, 전문가 내용타당도 검토, 파일럿 표본, 신뢰도·구성타당도 분석 결과.
+
+현재 단계는 데이터 계약 설계 초안이며 실제 코드·저장 데이터·질문 콘텐츠·점수·NBTI·리포트는 변경하지 않았다.
