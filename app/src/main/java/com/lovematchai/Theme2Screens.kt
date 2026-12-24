@@ -99,9 +99,9 @@ internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
 internal fun Theme2Title(text: String, subtitle: String = "") {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (text.isNotBlank()) Text(text, color = Color(0xFF493568), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold,
+        if (text.isNotBlank()) Text(text, color = Theme2Design.textPrimary, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center, style = TextStyle(shadow = titleShadow))
-        if (subtitle.isNotBlank()) Text(subtitle, color = Color(0xFF746580), textAlign = TextAlign.Center,
+        if (subtitle.isNotBlank()) Text(subtitle, color = Theme2Design.textSecondary, textAlign = TextAlign.Center,
             fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
     }
 }
@@ -112,9 +112,9 @@ internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modif
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 54.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF8060B8),
+            containerColor = Theme2Design.palette.primary,
             contentColor = Color.White,
             disabledContainerColor = Color(0xFFD8CDE6),
             disabledContentColor = Color(0xFF81758F)
@@ -311,8 +311,8 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
 @Composable
 internal fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = ink),
-        border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
+        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface, contentColor = Theme2Design.textPrimary),
+        border = BorderStroke(1.dp, Theme2Design.cardOutline),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
@@ -442,13 +442,18 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                             Modifier.fillMaxWidth().padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Image(
-                                painter = painterResource(entry.art),
-                                contentDescription = entry.title,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth().height(112.dp)
+                            Box(
+                                Modifier.fillMaxWidth().height(112.dp)
                                     .clip(RoundedCornerShape(16.dp))
-                            )
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(Theme2Design.violetSoft, Theme2Design.pinkSoft)
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Theme2VectorBadge(entry.art, 78.dp)
+                            }
                             Text(entry.title, color = Color(0xFF493568), fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold, maxLines = 1)
                             Text(entry.description, color = Color(0xFF746580), fontSize = 11.sp,
