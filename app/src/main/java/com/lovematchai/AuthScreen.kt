@@ -850,4 +850,3 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         }
     }
 }
-}
