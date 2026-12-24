@@ -969,3 +969,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `65c612f3fdd660c438bb111f738a32708c2c63e6`
 - 결과 커밋 SHA: `a9645170af6f1bad1c8780296938d37e217545ff`
 - 검증: 실제 라우트와 호출부를 확인하고 문서 변경 diff를 검토했다. 전체 앱 페이지 인벤토리는 미완료.
+
+
+### 2026-12-24 13:59:32 KST — Theme 2 프로필의 관계 이해 기록 화면 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 검사·관계 학습 진행 기록 및 자기이해 정보 표시
+- 작은 세부 모듈: `CharacterProfileOverviewCard`의 Theme 2 보상 문구, `CharacterGrowthStatsPanel`의 Theme 2 전용 기록 UI 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: 내 프로필을 승인된 Theme 2 기준 시안 8개와 통일하고, Theme 2에서 남아 있던 게임형 성장/레벨 표현을 비게임형 기록 중심으로 정리한다.
+- 변경 내용: 프로필 요약의 다음 꾸미기/칭호 안내에서 레벨 표기를 제거하고, Theme 2의 성장 통계를 검사·학습 기반의 관계 이해 기록과 능력별 누적 연습 기록으로 표시하도록 분기했다. 다른 테마의 기존 성장 UI와 데이터 계산은 유지했다.
+- 기준 커밋 SHA: `aa3dcab379e8805062322639a2959f4c85f119a2`
+- 결과 커밋 SHA: `b96d3c9d851301d7b7357c6f6d29029f1cf4aa26`
+- 검증: GitHub 소스 변경 커밋 확인. Kotlin 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 후속 Actions 결과 확인 전.
