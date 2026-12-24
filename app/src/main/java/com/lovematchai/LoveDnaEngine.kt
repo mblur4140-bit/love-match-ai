@@ -445,7 +445,7 @@ internal object CoreDnaGeneralNarrativeBuilder {
         }
 
         val paragraphs = mutableListOf<String>()
-        val emotion = preference("emotion", "감정을 차분히 정리하는 편", "감정을 적극적으로 표현하는 편", "상황에 따라 감정 표현을 조절하는 편")
+        val emotion = preference("emotion", "차분히 정리하는 편", "적극적으로 표현하는 편", "상황에 따라 표현을 조절하는 편")
         val conflict = preference("conflict", "충분히 숙고한 뒤 대응하는 편", "문제를 바로 다루는 편", "상황에 따라 숙고와 즉각적인 대응을 조절하는 편")
         val decision = preference("decision", "정보를 충분히 살핀 뒤 판단하는 편", "빠르게 판단하고 실행하는 편", "숙고와 실행의 속도를 상황에 맞게 조절하는 편")
         listOfNotNull(
@@ -469,7 +469,7 @@ internal object CoreDnaGeneralNarrativeBuilder {
             care?.let { "타인을 도울 때는 $it" },
             intimacy?.let { "친밀해질 때는 $it" }
         ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += "응답에서는 " + clauses.joinToString(", ") +
+            paragraphs += clauses.joinToString(", ") +
                 "라는 선택이 함께 나타납니다. 관계의 깊이와 신뢰를 어떤 방식으로 만들어 가는지가 당신에게 중요한 단서가 될 수 있습니다."
         }
 
@@ -481,7 +481,7 @@ internal object CoreDnaGeneralNarrativeBuilder {
             independence?.let { "관계의 책임을 나눌 때는 $it" },
             values?.let { "중요한 판단에서는 $it" }
         ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += "응답에서는 " + clauses.joinToString(", ") +
+            paragraphs += clauses.joinToString(", ") +
                 "라는 선택이 나타납니다. 함께하는 관계를 중요하게 여기면서도 무엇을 존중받아야 편안한지에 대한 자신만의 기준이 함께 작용할 수 있습니다."
         }
 
@@ -497,7 +497,7 @@ internal object CoreDnaGeneralNarrativeBuilder {
             repair?.let { "어려움을 회복할 때는 $it" },
             play?.let { "여가에서는 $it" }
         ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += "생활과 회복에 관한 응답에서는 " + clauses.joinToString(", ") +
+            paragraphs += clauses.joinToString(", ") +
                 "라는 선택이 나타납니다. 안정과 변화, 회복과 즐거움을 어떤 비율로 조율하는지가 일상의 편안함에 영향을 줄 수 있습니다."
         }
 
