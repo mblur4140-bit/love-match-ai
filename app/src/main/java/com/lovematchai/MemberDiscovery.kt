@@ -231,10 +231,10 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(if (Theme2Design.active) 26.dp else 20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (Theme2Design.active) Color(0xFFFFFCFF) else Color(0xFFFFF4DD)
+            containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF4DD)
         ),
         border = androidx.compose.foundation.BorderStroke(
-            1.dp, if (Theme2Design.active) Color(0xFFE4D7EC) else Color(0xFFD9B879)
+            1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 4.dp else 3.dp)
     ) {
@@ -244,31 +244,31 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         ) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Surface(
-                    color = if (Theme2Design.active) Color(0xFF76608E) else Color(0xFF51436D),
+                    color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF51436D),
                     contentColor = Color(0xFFFFD6A5),
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(appText("♡"), Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                        color = Color(0xFFFFD6A5),
+                        color = Color.White,
                         style = MaterialTheme.typography.headlineSmall)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText("나와 맞는 인연 찾기"), style = MaterialTheme.typography.titleLarge, color = if (Theme2Design.active) Color(0xFF59466D) else Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
-                    Text(appText("DISCOVER  ·  새로운 만남"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
+                    Text(appText("나와 맞는 인연 찾기"), style = MaterialTheme.typography.titleLarge, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                    Text(appText("DISCOVER  ·  새로운 만남"), style = MaterialTheme.typography.bodySmall, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF6E7968))
                 }
             }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = if (Theme2Design.active) Color(0xFFF8F0FA) else Color(0xFFFFEAF1),
+                color = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFFFFEAF1),
                 shape = RoundedCornerShape(18.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFE7D8EF) else Color(0xFFEBC7D8))
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEBC7D8))
             ) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("친구 초대 카드", color = if (Theme2Design.active) Color(0xFF735A87) else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold,
+                    Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold,
                         style = MaterialTheme.typography.titleMedium)
                     Text("친구에게 LOVE MATCH AI를 소개하고 함께 인연을 찾아보세요. 문자나 카카오톡, 다른 소셜 앱으로 보낼 수 있어요.",
-                        color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
+                        color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
                     Button(
                         onClick = { showInviteCard = true },
                         modifier = Modifier.fillMaxWidth(),
@@ -279,7 +279,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     }
                 }
             }
-            Text(appText("01  궁합 기준"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(appText("궁합 기준"), style = MaterialTheme.typography.titleSmall, color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold)
             Text(appText("선택한 점수 이상으로 분석된 회원을 우선해서 보여드려요."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -291,7 +291,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 }
             }
             Divider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text(appText("02  자기이해 기준"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(appText("자기이해 기준"), style = MaterialTheme.typography.titleSmall, color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold)
             Text(appText("CORE·LOVE·FRIEND·WORK·FAMILY DNA와 심층분석의 완료 단계를 합산한 레벨입니다. 선택한 단계 이상인 회원을 탐색합니다. 사람의 우열이 아닌 자기탐색의 누적 깊이를 뜻합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             (1..18).toList().chunked(6).forEach { levels ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -305,20 +305,20 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     }
                 }
             }
-            Text(appText("탐색 기준 LEVEL 1~18 · 프로필의 전체 자기이해 진행도는 최대 18레벨"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(appText("자기이해 누적 단계 1~18 · 프로필의 전체 진행도를 기준으로 살펴봅니다."), style = MaterialTheme.typography.labelSmall, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.secondary)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFFFEAF1),
+                color = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFFFFEAF1),
                 shape = RoundedCornerShape(18.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEBC7D8))
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEBC7D8))
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("인연을 살펴보는 순서", color = if (Theme2Design.active) Color(0xFF735A87) else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
-                    Text("궁합과 자기이해 기준을 정한 뒤 추천 프로필을 살펴보세요. 마음이 가는 사람에게는 부담 없이 인사를 건넬 수 있어요.", color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
+                    Text("인연을 살펴보는 순서", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
+                    Text("궁합과 자기이해 기준을 정한 뒤 추천 프로필을 살펴보세요. 마음이 가는 사람에게는 부담 없이 인사를 건넬 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         listOf("① 기준 설정", "② 회원 발견", "③ 마음 전하기").forEach { label ->
                             Surface(color = Color.White.copy(alpha = 0.8f), shape = RoundedCornerShape(10.dp)) {
-                                Text(label, Modifier.padding(horizontal = 7.dp, vertical = 6.dp), color = Color(0xFF80566E), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                Text(label, Modifier.padding(horizontal = 7.dp, vertical = 6.dp), color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else Color(0xFF80566E), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -376,9 +376,9 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             visibleMembers.forEach { member ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9EF)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7D8BC)),
+                    shape = RoundedCornerShape(if (Theme2Design.active) 22.dp else 16.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF9EF)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFE7D8BC)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),
@@ -392,12 +392,12 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium)
                                 Surface(color = Color(0xFFECE4F8), shape = RoundedCornerShape(50.dp)) {
-                                    Text(appText("✦ SELF LEVEL ${member.selfKnowledgeLevel}/18"),
+                                    Text(appText("✦ 자기이해 ${member.selfKnowledgeLevel}/18단계"),
                                         Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        style = MaterialTheme.typography.labelSmall, color = Color(0xFF594477),
+                                        style = MaterialTheme.typography.labelSmall, color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else Color(0xFF594477),
                                         fontWeight = FontWeight.Bold)
                                 }
-                                if (member.assessmentLevel > 0) Text(appText("연인 성향 LEVEL ${member.assessmentLevel} 완료"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (member.assessmentLevel > 0) Text(appText("연인 성향 ${member.assessmentLevel}단계 완료"), style = MaterialTheme.typography.labelSmall, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(if (member.photoPath != null) "사진 프로필" else "나만의 캐릭터 프로필", style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
