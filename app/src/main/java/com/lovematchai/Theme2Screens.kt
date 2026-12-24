@@ -631,7 +631,7 @@ internal fun Theme2HomeScreen(
                                 Text(category.description, color = Theme2Design.textSecondary, fontSize = 10.sp,
                                     lineHeight = 14.sp, maxLines = 2)
                             }
-                            Text("\${category.tests.size}개  \${if (expanded) "⌃" else "⌄"}",
+                            Text("${category.tests.size}개  ${if (expanded) "⌃" else "⌄"}",
                                 color = Theme2Design.violetDeep, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                         if (expanded) {

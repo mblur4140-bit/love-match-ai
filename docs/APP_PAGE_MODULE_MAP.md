@@ -277,3 +277,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 고객센터 | 설정 하위 화면 내비게이션 | `Theme2Routes.parent(4)` | `app/src/main/java/com/lovematchai/Theme2Design.kt`; `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt` | 설정 → 고객센터 → 뒤로가기 | 고객센터의 부모 화면을 설정(16)으로 지정하고 회귀 테스트 추가. |
+
+
+## 검사 허브 카테고리 제목 Kotlin 문자열 컴파일 오류 수정 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 홈·검사 허브 | 검사 분야별 카테고리 카드 | 카테고리 검사 수·펼침 상태 텍스트 보간 | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 홈 검사 허브의 접힘/펼침 카테고리 카드 | Kotlin 문자열에서 보간 기호가 이스케이프되어 내부 따옴표가 구문 오류를 일으키던 부분을 정상 문자열 보간으로 수정. |
