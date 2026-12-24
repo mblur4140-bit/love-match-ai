@@ -2091,10 +2091,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                         if(selectedMode=="chat") {
                             Surface(color=Color(0xFFF8F2FB),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE9DCEF))) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                                    Text("‹",color=Theme2Design.palette.primary,fontSize=25.sp,fontWeight=FontWeight.Bold)
-                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                        Text(character.name+" ("+selectedType+")",color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
-                                        Text("LOVE TALK · 대화 중",color=Theme2Design.palette.muted,fontSize=9.sp)
+                                    Theme2StoryCrest(Modifier.size(42.dp))
+                                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                        Text(character.name+" · "+selectedType,color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                            Canvas(Modifier.size(6.dp)) { drawCircle(Color(0xFF8DBA9B),size.minDimension/2) }
+                                            Text("LOVE TALK · 대화 중",color=Theme2Design.palette.muted,fontSize=9.sp)
+                                        }
                                     }
                                     Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                         repeat(3) { Box(Modifier.size(4.dp).background(Color(0xFFB18ACD),RoundedCornerShape(3.dp))) }
@@ -2107,15 +2110,15 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     .verticalScroll(loveTalkScrollState).padding(11.dp),
                                 verticalArrangement=Arrangement.spacedBy(9.dp)
                             ) {
-                                Text("오늘",Modifier.align(Alignment.CenterHorizontally),color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                Surface(color=Color(0xFFEDE5F4),shape=RoundedCornerShape(20.dp)) {
+                                    Text("오늘의 대화",Modifier.padding(horizontal=12.dp,vertical=5.dp).align(Alignment.CenterHorizontally),color=Color(0xFF8B7599),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                }
                                 loveTalkMessages.filterNot { it.startsWith("#") }.forEach { message ->
                                     val isMe=message.startsWith("M|")
                                     val body=message.substringAfter("|")
                                     Row(Modifier.fillMaxWidth(),horizontalArrangement=if(isMe) Arrangement.End else Arrangement.Start,verticalAlignment=Alignment.Top) {
                                         if(!isMe) {
-                                            Surface(color=Color(0xFFEDE3FF),shape=RoundedCornerShape(18.dp)) {
-                                                Box(Modifier.size(30.dp),contentAlignment=Alignment.Center) { Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=17.sp) }
-                                            }
+                                            Theme2StoryCrest(Modifier.size(30.dp))
                                             Spacer(Modifier.width(5.dp))
                                         }
                                         Column(Modifier.widthIn(max=270.dp),verticalArrangement=Arrangement.spacedBy(2.dp),horizontalAlignment=if(isMe) Alignment.End else Alignment.Start) {
@@ -2131,7 +2134,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 if(showFeedback) Text("읽음  ·  방금",Modifier.align(Alignment.End),color=Theme2Design.palette.muted,fontSize=8.sp)
                             }
                             Text(quest.title,color=Theme2Design.palette.ink,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                            Text("답장 3개 중 하나를 선택하세요.",color=Theme2Design.palette.muted,fontSize=10.sp)
+                            Surface(color=Color(0xFFF8F2FB),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    Canvas(Modifier.size(17.dp)) {
+                                        drawCircle(Color(0xFFD9C6E9),size.minDimension*.46f,center,style=Stroke(1.5.dp.toPx()))
+                                        drawLine(Color(0xFF9878B8),Offset(size.width*.5f,size.height*.24f),Offset(size.width*.5f,size.height*.55f),2.dp.toPx())
+                                        drawCircle(Color(0xFF9878B8),1.2.dp.toPx(),Offset(size.width*.5f,size.height*.73f))
+                                    }
+                                    Text("상대의 메시지를 읽고, 가장 전하고 싶은 답장을 골라보세요.",color=Theme2Design.palette.muted,fontSize=9.sp,lineHeight=14.sp)
+                                }
+                            }
                         } else {
                             Row(Modifier.fillMaxWidth().background(Color(0xFFF8F2FB),RoundedCornerShape(14.dp))
                                 .padding(horizontal=12.dp,vertical=10.dp),
