@@ -413,8 +413,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(17.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("✦  LOVE MATCH · ADMIN", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { Text("CONTROL CENTER", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold); Text("운영 센터", color = Color(0xFF342B4A), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold); Text("회원과 서비스의 흐름을 한곳에서 관리하세요.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall) }
+                        Text("✦  LOVE MATCH · 관리자", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { Text("운영 관리", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold); Text("운영 센터", color = Color(0xFF342B4A), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold); Text("회원과 서비스의 흐름을 한곳에서 관리하세요.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall) }
                         Surface(color = LoveUi.SuccessSoft.copy(alpha = .96f), shape = RoundedCornerShape(50.dp)) {
                             Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
@@ -478,7 +478,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 ) {
                     Theme2Art(sectionArt, Modifier.size(68.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("ADMIN · MANAGEMENT", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text("관리자 운영", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         Text(page, color = Color(0xFF342B4A), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                         Text("운영 항목을 확인하고 필요한 설정을 관리합니다.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall)
                     }
@@ -1118,7 +1118,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             Theme2Art(R.drawable.theme2_scene_chat, Modifier.size(82.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("LOVE LETTER · ADMIN", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                Text("공지 관리", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 Text("공지 편집실", color = Color(0xFF342B4A), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                                 Text("회원에게 전할 소식을 정리하고 게시하세요.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall)
                             }
