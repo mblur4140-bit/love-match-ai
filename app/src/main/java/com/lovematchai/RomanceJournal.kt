@@ -103,10 +103,24 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=if (Theme2Design.active) Color(0xFFFFFCFF) else Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,if (Theme2Design.active) Color(0xFFE5D8EF) else Theme2Design.palette.outline),shape=RoundedCornerShape(24.dp),elevation=CardDefaults.cardElevation(defaultElevation=if (Theme2Design.active) 3.dp else 0.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
-                        if (Theme2Design.active) Theme2JournalEmblem(Modifier.size(92.dp)) else Text("📖",fontSize=40.sp)
-                        Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=24.sp,fontWeight=FontWeight.Black)
-                        Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
-                        Text("저장된 기록  " + entries.size + "개",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        if (Theme2Design.active) {
+                            Surface(color=Color(0xFFF5EDF9),shape=RoundedCornerShape(50)) {
+                                Text("A PRIVATE COLLECTION",Modifier.padding(horizontal=12.dp,vertical=6.dp),color=Color(0xFF8E72A8),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.1.sp)
+                            }
+                            Theme2JournalEmblem(Modifier.size(104.dp))
+                            Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=25.sp,fontWeight=FontWeight.Black)
+                            Text("마음에 남은 순간을 모아\n나만의 사랑 이야기를 완성해 보세요.",color=Theme2Design.palette.muted,fontSize=12.sp,lineHeight=18.sp)
+                            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                Box(Modifier.width(24.dp).height(1.dp).background(Color(0xFFD6BC91)))
+                                Text("ARCHIVE  ·  " + entries.size + " RECORDS",color=Color(0xFF987DAD),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.7.sp)
+                                Box(Modifier.width(24.dp).height(1.dp).background(Color(0xFFD6BC91)))
+                            }
+                        } else {
+                            Theme2JournalEmblem(Modifier.size(92.dp))
+                            Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=24.sp,fontWeight=FontWeight.Black)
+                            Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
+                            Text("저장된 기록  " + entries.size + "개",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -156,15 +170,23 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
             }
             items(entries,key={it.id}) { e ->
                 Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline),shape=RoundedCornerShape(17.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                        Row {
-                            Text(e.mood,color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                            Spacer(Modifier.weight(1f));Text(e.date,color=Theme2Design.palette.muted,fontSize=11.sp)
+                    Row(Modifier.fillMaxWidth().padding(14.dp),horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                        if (Theme2Design.active) {
+                            Box(Modifier.width(3.dp).height(78.dp).background(Brush.verticalGradient(listOf(Color(0xFFD9B9E8),Color(0xFFEBC9D8))),RoundedCornerShape(4.dp)))
                         }
-                        Text(e.title,color=Theme2Design.palette.ink,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(e.body,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=18.sp)
-                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
-                            TextButton(onClick={deletingId=e.id}) { Text("기록 삭제",color=Theme2Design.palette.secondaryInk,fontSize=11.sp) }
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                                Surface(color=Theme2Design.palette.primarySoft,shape=RoundedCornerShape(50)) {
+                                    Text(e.mood,Modifier.padding(horizontal=9.dp,vertical=4.dp),color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold,fontSize=10.sp)
+                                }
+                                Spacer(Modifier.weight(1f))
+                                Text(e.date,color=Theme2Design.palette.muted,fontSize=10.sp)
+                            }
+                            Text(e.title,color=Theme2Design.palette.ink,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(e.body,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=18.sp)
+                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
+                                TextButton(onClick={deletingId=e.id}) { Text("기록 삭제",color=Theme2Design.palette.secondaryInk,fontSize=11.sp) }
+                            }
                         }
                     }
                 }
