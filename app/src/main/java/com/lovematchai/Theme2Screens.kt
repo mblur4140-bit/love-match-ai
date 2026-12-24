@@ -550,7 +550,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
 }
 
 @Composable
-private fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
+internal fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
     val symbol = when (art) {
         R.drawable.theme2_scene_chat -> "⌁"
         R.drawable.theme2_scene_friends -> "✧"
@@ -559,7 +559,12 @@ private fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
         R.drawable.theme2_scene_couple -> "♡"
         R.drawable.theme2_scene_talk -> "◌"
         R.drawable.theme2_scene_story -> "◇"
-        R.drawable.theme2_inner -> "◎"
+        R.drawable.theme2_inner, R.drawable.theme2_core -> "◎"
+        R.drawable.theme2_love -> "♡"
+        R.drawable.theme2_friend -> "✧"
+        R.drawable.theme2_work -> "⌁"
+        R.drawable.theme2_family -> "⌂"
+        R.drawable.theme2_nav_profile -> "◉"
         else -> "✦"
     }
     Box(
