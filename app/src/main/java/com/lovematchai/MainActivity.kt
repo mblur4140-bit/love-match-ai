@@ -3392,7 +3392,7 @@ private fun CompatibilityScreen(
             Theme2QuestionPage(
                 question = Theme2QuestionUi(index + 1, selectedNbtiQuestions.size, answers.size,
                     question.prompt, "", question.leftLabel, question.rightLabel, selected),
-                artwork = theme2RelationshipArt(relationshipContext),
+                artwork = R.drawable.theme2_core,
                 onAnswer = { value ->
                     val previous = answers[question.id]
                     val first = responseTiming[question.id]
