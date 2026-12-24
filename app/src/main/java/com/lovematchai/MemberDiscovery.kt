@@ -292,7 +292,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             }
             Divider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(appText("자기이해 기준"), style = MaterialTheme.typography.titleSmall, color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold)
-            Text(appText("CORE·LOVE·FRIEND·WORK·FAMILY DNA와 심층분석의 완료 단계를 합산한 레벨입니다. 선택한 단계 이상인 회원을 탐색합니다. 사람의 우열이 아닌 자기탐색의 누적 깊이를 뜻합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(appText("CORE와 관계별 성향 분석, 심층분석의 완료 단계를 합산한 자기이해 진행도입니다. 선택한 단계 이상인 회원을 살펴봅니다. 사람의 우열이 아닌 자기탐색의 누적 깊이를 뜻합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             (1..18).toList().chunked(6).forEach { levels ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     levels.forEach { level ->
@@ -391,7 +391,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             MemberAvatar(connection, member, faces[member.avatarStyle])
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium, color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface)
-                                Surface(color = Color(0xFFECE4F8), shape = RoundedCornerShape(50.dp)) {
+                                Surface(color = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFFECE4F8), shape = RoundedCornerShape(50.dp)) {
                                     Text(appText("✦ 자기이해 ${member.selfKnowledgeLevel}/18단계"),
                                         Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                         style = MaterialTheme.typography.labelSmall, color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else Color(0xFF594477),
