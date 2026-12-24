@@ -211,9 +211,9 @@ internal fun RomanceStoryScreen(
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
                         Theme2Art(R.drawable.theme2_scene_story, Modifier.size(92.dp))
-                        Text("연인 시나리오", color = Color(0xFFFFF0F6), fontSize = 23.sp, fontWeight = FontWeight.Black)
-                        Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = Color(0xFFFFDCEB), fontSize = 11.sp, lineHeight = 17.sp)
-                        Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("연인 시나리오", color = if (theme2) romanceInk else Color(0xFFFFF0F6), fontSize = 23.sp, fontWeight = FontWeight.Black)
+                        Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = if (theme2) romanceMuted else Color(0xFFFFDCEB), fontSize = 11.sp, lineHeight = 17.sp)
+                        Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
