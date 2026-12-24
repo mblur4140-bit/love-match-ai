@@ -60,12 +60,12 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                     }
                 }
                 if (loading) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                     Text("이전 답변과 새 질문을 확인하고 있어요.", color = Theme2Design.palette.muted, fontSize = 12.sp)
                 }
                 if (error.isNotBlank()) {
                     Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                    OutlinedButton(onClick = onRetry, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text("다시 불러오기") }
+                    OutlinedButton(onClick = onRetry, enabled = !loading, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 불러오기") }
                 }
                 Theme2GoldButton(if (answered > 0) "검사 이어서 하기" else "검사 시작하기",
                     onStart, Modifier.fillMaxWidth(), enabled = ready && !loading)
@@ -99,7 +99,7 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     row.forEach { (id, label) ->
                         OutlinedButton(onClick = { onSection(id) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            contentPadding = PaddingValues(6.dp)) { Text(label, fontSize = 13.sp) }
+                            contentPadding = PaddingValues(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text(label, fontSize = 13.sp) }
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
