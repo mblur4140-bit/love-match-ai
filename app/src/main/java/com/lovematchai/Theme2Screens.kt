@@ -346,13 +346,87 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
 
 @Composable
 internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
-    Theme2SectionGrid("다양한 관계에서 마음을 전하는 대화를 연습해 보세요.",
-        listOf(
-            Theme2FeatureTile("우정 대화", "친구와 마음을 나누고 이해하는 연습", R.drawable.theme2_friend) { onOpen(Theme2Routes.TALK) },
-            Theme2FeatureTile("연인 대화", "사랑과 감정을 다정하게 표현하는 연습", R.drawable.theme2_love) { onOpen(Theme2Routes.QUESTION) },
-            Theme2FeatureTile("직장 대화", "동료와 배려하며 협력하는 연습", R.drawable.theme2_work) { onOpen(Theme2Routes.STORY) },
-            Theme2FeatureTile("가족 대화", "가족의 마음을 이해하고 소통하는 연습", R.drawable.theme2_family) { onOpen(Theme2Routes.GROWTH) }
-        ))
+    val entries = listOf(
+        Theme2FeatureTile("우정 대화", "친구와 마음을 나누고 서로를 이해하는 연습", R.drawable.theme2_friend) { onOpen(Theme2Routes.TALK) },
+        Theme2FeatureTile("연인 대화", "사랑과 감정을 따뜻하고 솔직하게 표현하는 연습", R.drawable.theme2_love) { onOpen(Theme2Routes.QUESTION) },
+        Theme2FeatureTile("직장 대화", "동료와 존중하며 함께 해결하는 대화 연습", R.drawable.theme2_work) { onOpen(Theme2Routes.STORY) },
+        Theme2FeatureTile("가족 대화", "가족의 마음을 살피고 편안하게 소통하는 연습", R.drawable.theme2_family) { onOpen(Theme2Routes.GROWTH) }
+    )
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 15.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp)
+    ) {
+        Theme2Panel {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                Theme2VectorBadge(R.drawable.theme2_scene_talk, 66.dp)
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Text("마음을 잇는 대화 연습", color = Color(0xFF493568),
+                        fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("상대와 나의 마음을 이해하고, 상황에 맞는 표현을 익혀 보세요.",
+                        color = Color(0xFF746580), fontSize = 12.sp, lineHeight = 18.sp)
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFFFFF3F8)).padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("♡", color = Color(0xFFB66B9A), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("  관계마다 다른 대화의 방법을 천천히 연습해요.",
+                    color = Color(0xFF765D78), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Theme2Title("어떤 관계의 대화를 연습할까요?", "원하는 관계를 선택하면 해당 훈련으로 이어집니다.")
+        entries.chunked(2).forEach { row ->
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                row.forEach { entry ->
+                    Card(
+                        onClick = entry.action,
+                        modifier = Modifier.weight(1f).heightIn(min = 202.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(entry.art),
+                                contentDescription = entry.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxWidth().height(112.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                            )
+                            Text(entry.title, color = Color(0xFF493568), fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                            Text(entry.description, color = Color(0xFF746580), fontSize = 11.sp,
+                                lineHeight = 15.sp, minLines = 2)
+                        }
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        Text(
+            "작은 연습이 더 따뜻한 관계를 만들어 줍니다.",
+            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+            color = Color(0xFF927FA5), fontSize = 11.sp,
+            textAlign = TextAlign.Center, fontWeight = FontWeight.Medium
+        )
+    }
 }
 
 @Composable
