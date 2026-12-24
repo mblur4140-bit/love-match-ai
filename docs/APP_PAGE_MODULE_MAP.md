@@ -199,3 +199,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현/설계 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 홈·검사 허브 | NBTI·ADHD·사이코패스 독립 단일검사 | NBTI 80개(축별 20), ADHD 18개(6개 영역별 3), 사이코패스 성향 관련 27개(7/7/7/6), 각 문항별 5개 선택지 | `docs/ONE_STAGE_TEST_QUESTION_BANK.md` | 홈 검사 허브의 각 독립 검사 카드 | 질문은행 초안 v0.1. 임시 신호값 포함. 전문가 검토·인지면접·파일럿 전이며 앱 검사·채점 미연결. |
+
+
+## 신규 단일검사 화면 연결 초안 (2026-12-25 08:11:19 KST)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 홈·검사 허브 | 독립 단일검사 진입 | `Theme2HomeScreen`의 NBTI·ADHD·사이코패스 카드 액션 | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 홈 검사 카드 | 세 카드가 각각 독립 검사 라우트로 연결됨. |
+| NBTI 성향 검사 | 단일 단계 질문·결과·일반/전문 리포트 | `OneStageAssessmentScreen(NBTI)`, NBTI 80문항 데이터·임시 채점 | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 홈 NBTI 카드 → NBTI_TEST | 화면 초안 구현. 기록 저장·공유 미연결, 통계 검증 전. |
+| ADHD 성향 체크 | 단일 단계 질문·결과·일반/전문 리포트 | `OneStageAssessmentScreen(ADHD)`, 18문항 데이터·임시 신호 | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 홈 ADHD 카드 → ADHD_TEST | 화면 초안 구현. 진단 기능 아님. 기록 저장·공유 미연결. |
+| 사이코패스 성향 체크 | 단일 단계 질문·결과·일반/전문 리포트 | `OneStageAssessmentScreen(PSYCHOPATHY)`, 27문항 데이터·임시 신호 | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 홈 사이코패스 카드 → PSYCHOPATHY_TEST | 화면 초안 구현. 진단·위험 예측 아님. 기록 저장·공유 미연결. |

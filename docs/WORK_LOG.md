@@ -3189,3 +3189,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 질문은행 초안 및 페이지 지도 반영 결과 커밋은 `fb772ca2d2e25bbf7d9c269a3dac0a95303ac2d8`.
 - 기준 커밋: `fb772ca2d2e25bbf7d9c269a3dac0a95303ac2d8`.
 - 검증: 공식 브랜치에서 신규 질문은행 문서·페이지 지도·작업 로그를 재조회. 문항 헤더 125개, 선택지 625개, 신규 Markdown 정책 헤더 확인.
+
+
+## 2026-12-25 08:11:19 KST — 세 독립검사 단일 단계 화면 및 홈 진입 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브, NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크
+- 대형 기능 모듈: 검사별 독립 질문 진행·결과·일반/전문 리포트 화면
+- 작은 세부 모듈: `Theme2HomeScreen` 카드 액션, `Theme2Routes` 신규 라우트 114~116, `OneStageQuestionBank`, `OneStageScoring`, `OneStageAssessmentScreen`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 승인된 세 검사를 각각 독립된 단일 완결형으로 제작.
+- 변경 내용: 문서 질문은행의 125문항과 625개 선택지를 Kotlin 데이터로 변환. 홈 세 검사 카드를 각각 독립 라우트로 연결하고 공통 인트로→문항→결과 흐름, 문항 선택 진행, 일반/전문 리포트 탭을 추가. 신규 라우트는 114~116. 기존 CORE DNA 라우트는 유지.
+- 기준 브랜치/커밋: `theme2-current` / `cd0c48ac79bac4a9d561ec6f02e1098b2e2bad55`.
+- 결과 커밋: 생성 후 SHA 보충.
+- 검증: 문서 파싱 시 125문항 모두 5개 선택지를 보유함을 확인. Kotlin 데이터 생성 및 라우트 연결 정적 검사. Android 컴파일·단위 테스트·실기기 UI는 아직 실행 전. 문항 전문가 검토·통계적 신뢰도 검증 미완료. 결과 기록 저장·공유는 미연결.

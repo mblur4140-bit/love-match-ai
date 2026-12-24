@@ -509,17 +509,17 @@ internal fun Theme2BrandLockup(modifier: Modifier = Modifier, compact: Boolean =
 
 @Composable
 internal fun Theme2HomeScreen(
-    onSelf: () -> Unit, onRomance: () -> Unit, onRecords: () -> Unit,
-    onTraining: () -> Unit, onSettings: () -> Unit
+    onNbti: () -> Unit, onAdhd: () -> Unit, onPsychopathy: () -> Unit,
+    onRomance: () -> Unit, onRecords: () -> Unit, onTraining: () -> Unit, onSettings: () -> Unit
 ) {
     data class TestEntry(
         val title: String, val subtitle: String, val art: String,
-        val action: (() -> Unit)?, val available: Boolean
+        val action: () -> Unit, val available: Boolean
     )
     val tests = listOf(
-        TestEntry("NBTI 성향 검사", "CORE DNA로 나의 성격과 관계 패턴을 깊이 읽어요.", "flower", onSelf, true),
-        TestEntry("ADHD 성향 체크", "주의력과 집중, 실행 습관을 살펴보는 검사", "star", null, false),
-        TestEntry("사이코패스 성향 체크", "공감과 충동, 대인 행동 특성을 살펴보는 검사", "heart", null, false)
+        TestEntry("NBTI 성향 검사", "일상 속 선택으로 네 가지 성향을 살펴봐요.", "flower", onNbti, true),
+        TestEntry("ADHD 성향 체크", "주의력과 실행 습관을 돌아보는 검사", "star", onAdhd, true),
+        TestEntry("사이코패스 성향 체크", "대인관계와 감정 반응의 경향을 살펴봐요.", "heart", onPsychopathy, true)
     )
     data class FeatureEntry(val title: String, val subtitle: String, val art: String, val action: () -> Unit)
     val features = listOf(
@@ -551,7 +551,7 @@ internal fun Theme2HomeScreen(
         Theme2ShowcaseArt("heart", Modifier.fillMaxWidth().height(112.dp), orbit = true)
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             tests.forEach { entry ->
-                Card(onClick = { entry.action?.invoke() }, modifier = Modifier.fillMaxWidth().heightIn(min = 91.dp),
+                Card(onClick = entry.action, modifier = Modifier.fillMaxWidth().heightIn(min = 91.dp),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
                     border = BorderStroke(1.dp, Theme2Design.cardOutline),

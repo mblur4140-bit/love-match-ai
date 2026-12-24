@@ -67,9 +67,12 @@ internal object Theme2Routes {
     const val GROWTH = 111
     const val TITLES = 112
     const val APPEARANCE = 113
+    const val NBTI_TEST = 114
+    const val ADHD_TEST = 115
+    const val PSYCHOPATHY_TEST = 116
 
     val primary = listOf(0, SELF, ROMANCE, RECORDS, TRAINING)
-    val presentationOnly = (100..113).toSet()
+    val presentationOnly = (100..116).toSet()
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.
@@ -116,6 +119,9 @@ internal object Theme2Routes {
         GROWTH -> "가족 대화"
         TITLES -> "나의 칭호"
         APPEARANCE -> "나의 꾸미기"
+        NBTI_TEST -> "NBTI 성향 검사"
+        ADHD_TEST -> "ADHD 성향 체크"
+        PSYCHOPATHY_TEST -> "사이코패스 성향 체크"
         1 -> "CORE DNA"
         2 -> "관계별 분석"
         3 -> "내 프로필"
@@ -190,5 +196,8 @@ internal fun themeScreenKey(tab: Int): String = when (tab) {
     Theme2Routes.GROWTH -> "training_growth"
     Theme2Routes.TITLES -> "record_titles"
     Theme2Routes.APPEARANCE -> "record_appearance"
+    Theme2Routes.NBTI_TEST -> "nbti_single_test"
+    Theme2Routes.ADHD_TEST -> "adhd_self_check"
+    Theme2Routes.PSYCHOPATHY_TEST -> "psychopathy_self_check"
     else -> "home"
 }
