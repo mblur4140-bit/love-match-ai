@@ -29,8 +29,8 @@ internal object Theme2Design {
     val pinkSoft = Color(0xFFFFEAF3)
     val textPrimary = Color(0xFF29204F)
     val textSecondary = Color(0xFF716482)
-    val cardSurface = Color(0xFFFFFCFF)
-    val cardOutline = Color(0xFFE8D8F3)
+    val cardSurface = Color(0xFFFFFAFF)
+    val cardOutline = Color(0xFFE2D0F1)
     val orbitLavender = Color(0x66BDA0F4)
     val orbitGold = Color(0x66F4D69A)
 
