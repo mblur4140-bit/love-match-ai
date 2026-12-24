@@ -112,7 +112,7 @@ internal fun Theme2PairExperience(
                             Text("두 사람의 마음은 어떻게 이어질까요?",Modifier.fillMaxWidth(),
                                 color=Theme2Design.palette.ink,fontSize=20.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
                             Text("서로의 실제 응답을 바탕으로 닮은 점과 대화할 지점을 발견해요.",Modifier.fillMaxWidth(),
-                                color=Color(0xFF81748D),fontSize=12.sp,lineHeight=18.sp,textAlign=TextAlign.Center)
+                                color=Theme2Design.palette.muted,fontSize=12.sp,lineHeight=18.sp,textAlign=TextAlign.Center)
                         }
                     }
                     Theme2Panel {
