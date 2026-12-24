@@ -830,7 +830,7 @@ private fun Theme2ReportCover(eyebrow: String, title: String, subtitle: String) 
 }
 
 @Composable
-private fun Theme2ReportDimension(result: CoreDnaDimensionResult, index: Int) {
+private fun Theme2ReportDimension(result: DimensionResult, index: Int) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
         .background(Color(0xFFFCF9FD)).border(1.dp, Color(0xFFECE2F2), RoundedCornerShape(17.dp))
         .padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
