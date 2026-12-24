@@ -162,3 +162,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | N/A — 검사 질문은행 설계·검증 코드 | 고정 192문항 CORE DNA/NBTI 통합 질문은행 | CoreDnaNbtiQuestionDesign의 16/48/128 단계 데이터, CoreDnaNbtiDraftQuestion.nbtiScoreValue, CoreDnaNbtiQuestionDesignTest의 축 극성 테스트 | app/src/main/java/com/lovematchai/CoreDnaNbtiQuestionDesign.kt; app/src/test/java/com/lovematchai/CoreDnaNbtiQuestionDesignTest.kt; docs/CORE_DNA_NBTI_INTEGRATED_QUESTION_SPEC.md | 신규 질문은행 초안의 기존 NBTI 판정 엔진 호환성 검토 | 192문항 수량과 단계별 16개 영역 커버리지 확인. EI/SN/TF/JP 축 극성 변환 테스트 추가. 라이브 검사에는 아직 연결하지 않음. |
+
+
+## 검사 허브 단일 1단계 구조 결정 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 홈·검사 허브 | NBTI·ADHD·사이코패스 성향 독립 검사 | 검사별 문항은행, 선택지, 독립 채점기, 일반·전문 서술 리포트 | 추후 구현 파일 확정 시 추가 | 홈 검사 허브에서 각 검사 진입; 모든 검사는 각각 단일 1단계로 완료 | 설계 기준 확정. 기존 CORE DNA 3단계 및 192문항 초안과 분리. ADHD·사이코패스 자체 문항은 표준화·진단 도구로 표시하지 않음. 실제 코드 연결 전 문항·채점·리포트 검증 필요. |
+
