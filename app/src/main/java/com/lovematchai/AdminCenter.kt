@@ -497,7 +497,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     val key=product.optString("product_key")
                     var enabled by remember(key,product.optBoolean("enabled")) { mutableStateOf(product.optBoolean("enabled")) }
                     var price by remember(key,product.optInt("price_points")) { mutableStateOf(product.optInt("price_points").toString()) }
-                    Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp),
+                    Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),shape=RoundedCornerShape(18.dp),
                         border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -546,7 +546,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface), shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -666,7 +666,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             "광고 설정" -> {
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
                         shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)
                     ) {
@@ -758,7 +758,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 items(countryRows, key = { it.code }) { country ->
                     var draft by remember(country) { mutableStateOf(country) }
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface), shape = RoundedCornerShape(18.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -824,7 +824,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Text("한국 출시에서는 OFF로 유지합니다. 다시 공개하려면 성인 연령 확인, 커뮤니티 안전 기준, 신고·모더레이션, 아동 안전 담당자, Play 미성년자 접근 제한, 법무 검토가 모두 완료되어야 하며 서버가 미완료 상태의 ON 전환을 거부합니다.", color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface), shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -860,7 +860,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     }
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface), shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("소셜 로그인 공개 설정", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
@@ -932,7 +932,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 items(monetizationRows, key = { it.key }) { service ->
                     var priceText by remember(service.key, service.priceKrw) { mutableStateOf(service.priceKrw) }
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface), shape = RoundedCornerShape(18.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
