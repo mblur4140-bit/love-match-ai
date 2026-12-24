@@ -499,10 +499,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                 }
             }
         }
-        Button(onClick = onSignOut, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7657B0)), shape = RoundedCornerShape(50)) {
-            Text("로그아웃", fontWeight = FontWeight.Bold)
-        }
+        Theme2GoldButton("로그아웃", onSignOut, Modifier.fillMaxWidth())
     }
 }
 
@@ -511,8 +508,8 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
     avatar: @Composable () -> Unit) {
     Theme2Panel {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(126.dp).background(Theme2Design.cream, CircleShape)
-                .border(3.dp, Theme2Design.gold, CircleShape).padding(4.dp).clip(CircleShape)) { avatar() }
+            Box(Modifier.size(126.dp).background(Theme2Design.palette.primarySoft, CircleShape)
+                .border(2.dp, Theme2Design.palette.outline, CircleShape).padding(4.dp).clip(CircleShape)) { avatar() }
         }
         Text(nickname, modifier = Modifier.fillMaxWidth(), color = ink, fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
