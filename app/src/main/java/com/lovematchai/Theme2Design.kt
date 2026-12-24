@@ -146,9 +146,9 @@ internal object Theme2Routes {
         4, 5, 7, 10, 16, 3, POINTS -> MORE
         else -> 0
     }
-    // Keep the bottom navigation on the home hub only. Every menu destination hides it;
-    // the existing route history restores it naturally when Back returns to tab 0.
-    fun hideBottom(tab: Int): Boolean = tab != 0
+    // Keep navigation available on the five primary hubs; hide it on focused
+    // assessment, question, report, profile and detail destinations.
+    fun hideBottom(tab: Int): Boolean = tab !in primary
 }
 
 internal val LocalThemeScreenKey = staticCompositionLocalOf { "home" }
