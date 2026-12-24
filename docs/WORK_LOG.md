@@ -2988,3 +2988,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `2a434b28bbd0e7cce00ad4f528344a7a1734fde1`.
 - 결과 커밋: 생성 후 별도 로그 항목으로 SHA 보충.
 - 검증: 공식 연구·배포 페이지 확인 및 문서 내 권리/검증 상태 구분. 앱 코드·문항·채점 엔진은 변경하지 않음. Kotlin 컴파일·Android 빌드·실기기 테스트는 미실행.
+
+
+## 2026-12-25 07:46:45 KST — 심리 선별검사 기준 문서 결과 커밋 SHA 보충
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 직전 검사 콘텐츠 기준 문서의 결과 커밋 식별정보 보충
+- 대형 기능 모듈: 작업 이력 추적
+- 작은 세부 모듈: 2026-12-25 07:46:31 KST 항목의 결과 커밋 필드
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: 문서 생성 커밋이 완료된 후 실제 결과 SHA를 로그에 append-only로 보충.
+- 변경 내용: 심리 선별검사 기준 문서 및 페이지 매핑 커밋은 `c74c2427715e16683f17a4dcdfadf40435df0741`.
+- 기준 커밋: `c74c2427715e16683f17a4dcdfadf40435df0741`.
+- 변경 diff: 본 항목 append-only 추가.
+- 검증: 공식 브랜치 HEAD에서 결과 커밋 포함 여부 확인 예정.
