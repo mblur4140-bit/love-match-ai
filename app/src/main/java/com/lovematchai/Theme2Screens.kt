@@ -2117,31 +2117,64 @@ internal fun Theme2QuestionPracticeScreen(
             }
         } else if (questions.isNotEmpty()) {
             val item = questions[questionIndex]
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text("RELATIONSHIP DISCOVERY",color=Color(0xFFA184BC),fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.1.sp)
-                    Text("질문 ${questionIndex+1} / ${questions.size}",color=titleGold,fontWeight=FontWeight.ExtraBold,fontSize=14.sp)
+            Surface(
+                modifier=Modifier.fillMaxWidth(),
+                color=Color(0xFFFFFCFF),
+                shape=RoundedCornerShape(20.dp),
+                border=BorderStroke(1.dp,Theme2Design.cardOutline),
+                shadowElevation=1.dp
+            ) {
+                Column(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=13.dp),
+                    verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,
+                        verticalAlignment=Alignment.CenterVertically) {
+                        Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                            Text("RELATIONSHIP DISCOVERY",color=Color(0xFFA184BC),
+                                fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.1.sp)
+                            Text("질문 ${questionIndex+1} / ${questions.size}",color=titleGold,
+                                fontWeight=FontWeight.ExtraBold,fontSize=14.sp)
+                        }
+                        Box(
+                            Modifier.background(Theme2Design.palette.primarySoft,RoundedCornerShape(30.dp))
+                                .border(1.dp,Theme2Design.palette.outline,RoundedCornerShape(30.dp))
+                                .padding(horizontal=11.dp,vertical=6.dp)
+                        ) {
+                            Text("${((questionIndex+1)*100/questions.size)}%",
+                                color=Theme2Design.palette.primary,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                        }
+                    }
+                    LinearProgressIndicator(
+                        progress = { (questionIndex + 1).toFloat() / questions.size },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(20.dp)),
+                        color = Theme2Design.palette.primary,
+                        trackColor = Theme2Design.palette.primarySoft
+                    )
                 }
-                Text("${((questionIndex+1)*100/questions.size)}%",color=Color(0xFF8B6BAF),fontSize=12.sp,fontWeight=FontWeight.Bold)
             }
-            LinearProgressIndicator(
-                progress = { (questionIndex + 1).toFloat() / questions.size },
-                modifier = Modifier.fillMaxWidth(),
-                color = Theme2Design.palette.primary,
-                trackColor = Theme2Design.palette.primarySoft
-            )
-            Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(25.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
-                Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                Text("PERSONALITY PATTERN  ·  ${item.mbtiType}",color=Color(0xFF8A6AC1),fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
-                Text(when (item.focus) {
-                    "signature_strength" -> "대표 성향과 강점"
-                    "overextended_strength" -> "강점의 과잉 발휘"
-                    "misunderstood_weakness" -> "약점과 오해받기 쉬운 행동"
-                    else -> "성격 발견"
-                }, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(item.scenario, color = ink, fontSize = 14.sp, lineHeight = 21.sp)
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
-                Text(item.question,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold,lineHeight=28.sp)
+            Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(25.dp),
+                border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
+                Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.SpaceBetween) {
+                        Text("PERSONALITY PATTERN",color=Color(0xFF8A6AC1),fontSize=9.sp,
+                            fontWeight=FontWeight.ExtraBold,letterSpacing=1.05.sp)
+                        Box(Modifier.background(Color(0xFFF3ECF8),RoundedCornerShape(30.dp))
+                            .padding(horizontal=10.dp,vertical=5.dp)) {
+                            Text(item.mbtiType,color=Theme2Design.palette.primary,fontSize=10.sp,
+                                fontWeight=FontWeight.ExtraBold,letterSpacing=.7.sp)
+                        }
+                    }
+                    Text(when (item.focus) {
+                        "signature_strength" -> "대표 성향과 강점"
+                        "overextended_strength" -> "강점의 과잉 발휘"
+                        "misunderstood_weakness" -> "약점과 오해받기 쉬운 행동"
+                        else -> "성격 발견"
+                    }, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(item.scenario, color = ink, fontSize = 13.sp, lineHeight = 20.sp)
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(
+                        Brush.horizontalGradient(listOf(Color.Transparent,Color(0xFFE3D5EF),Color(0xFFF0DCE6),Color.Transparent))
+                    ))
+                    Text(item.question,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold,lineHeight=28.sp)
                 }
             }
             item.options.forEachIndexed { index, option ->
