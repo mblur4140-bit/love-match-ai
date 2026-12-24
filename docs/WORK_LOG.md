@@ -808,3 +808,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋 SHA: `c9dcebd7cdc7341e14db223574bc59acc85c4213`, `b114b0c9679e11b03dda49eebaafae757c7f8668`, `fad7e32c0e9629daecd1d325afba6d1348dad231`
 - 로그 반영 커밋 SHA: 작업 로그 저장 후 기록
 - 검증: 세 파일을 GitHub에서 다시 읽었다. 변경한 세 파일 내 HP/체력/회복/healthDamage/healthRiskOptions 잔여 참조가 없는 것을 문자열 검사로 확인했다. Kotlin 컴파일, 단위 테스트, APK 빌드 및 실기기 UI 검증은 아직 수행하지 않았다.
+
+
+### 2026-12-24 13:33:50 KST — Theme 2 상단 내비게이션 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: Theme 2 공통 상단 내비게이션을 사용하는 홈 및 하위 화면
+- 대형 기능 모듈: Theme 2 상단 내비게이션 액션
+- 작은 세부 모듈: `Theme2TopBar`의 프로필·설정·홈 `Theme2RoundAction` 호출 인자 순서
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+- 사용자 요청/이유: 기준 시안 8개를 바탕으로 Theme 2 화면의 이질적인 부분을 계속 정리하기 전에, 직전 공식 HEAD의 Android 빌드 및 Theme 2 검증에서 확인된 Kotlin 컴파일 오류를 먼저 바로잡는다.
+- 변경 내용: `Theme2RoundAction(label, action, artwork)` 시그니처와 맞지 않던 프로필·설정·홈 액션 호출의 인자 순서를 수정했다. 아이콘 리소스와 액션 연결, 표시 텍스트 및 다른 테마의 코드는 변경하지 않았다.
+- 기준 커밋 SHA: `ee1c0a951e7a12d95a912d710a11c12a9178b5ae`
+- 소스 수정 결과 커밋 SHA: `dfe0a96af7656d9c2d9fc83b4892039cb00dd33a`
+- 검증: CI run `51509713129` 및 `51509713133` 로그에서 `Theme2Screens.kt:316-320`의 세 호출부 인자 타입 오류를 확인하고 수정했다. 수정 커밋에 대한 Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다. 실제 기기 UI 검증은 수행하지 않았다.
