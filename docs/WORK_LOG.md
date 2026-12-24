@@ -2835,3 +2835,23 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 보존 사항: 공식 테마 ID, 그 외 테마 렌더 분기, 기존 라우트·기능 및 데이터, 상대방 추측 문항·알 수 없음·8개/4축 판정·공유 동의·저장, 인연 탐색 서버 조건·18단계/궁합 필터·정렬·페이지 분량·친구 요청 및 쪽지/초대, 기존 쪽지 포인트 정책·차단/신고/숨김·읽음, 공지 읽음/상세와 고객 문의/답변/접수 검증 조건·관리 권한 유지. 디자인 전용 변경.
 - 기준 브랜치: `theme2-current`; 시작 HEAD `63c154b1592a0aad19f250b4cdc2aef0d9199ac6`; 결과 소스 및 지도 커밋 `a41cb87f9a8404a186a4f8677c2ba4a05168c196`.
 - 검증: 변경 Kotlin 6개 파일의 괄호 균형/기존 함수 이름 및 대상 서버/엔진 호출 횟수 비교 통과, 실제 MainActivity 진입 라우트 확인. 이전 공식 APK #3326(run 51657753334, artifact 17797511806; HEAD 63c154b1592a0aad19f250b4cdc2aef0d9199ac6) 성공, ZIP SHA/Manifest/내장 SHA·branch 확인, 별도 검증 run 51657753366 실패/로그 전달 오류로 원인 미확인. 이번 변경은 신규 CI/산출물/실기기 확인 대기.
+
+
+## 2026-12-25 05:18:48 KST — Theme 2 검사·심층분석·포인트·출석·전문 리포트 시안 통일
+- 작업자: AI (ChatGPT)
+- 앱 페이지: CORE DNA 단계 선택 및 결과/상세 리포트, 심층분석, 나의 포인트, 출석 보상, CORE/관계/궁합 전문 리포트.
+- 대형 기능 모듈: 성향 검사와 분석 결과, 내면 질문, 지갑/출석, 선택형 전문 리포트.
+- 작은 세부 모듈: Theme2CoreLevels, Theme2CoreIntroArtwork, Theme2CoreResults, Theme2ReportCover, Theme2NbtiSection, Theme2SpectrumBalance, Theme2CoreDimensionGraph, Theme2ProfessionalSectionHeading, Theme2InnerScreen, InnerMindPanel, Theme2PointsScreen, PointWalletCard, AttendanceEventScreen, ProfessionalReportOverviewCard.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/PointWallet.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/InnerMindPanel.kt`
+  - `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`
+  - `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+- 요청 및 이유: 사용자의 디자인 계속 진행 요청에 따라 승인된 밝은 보라·분홍 입체 벡터 시안과 어긋나는 어두운 배너, 중첩 카드 및 과잉 장식을 정리.
+- 변경 내용: CORE 단계 선택/결과/리포트 제목과 그래프 정리, 응답 수가 있는 실제 0%도 표시하고 그래프 끝 점 클리핑 완화. 심층분석 관계 카드 및 내면 질문 배너/진행 표시 단순화. 포인트 단일 지갑 및 미확인 잔액 표시, 출석의 서버 기록과 연결되지 않은 장식용 7일 격자 제거(일일 보상 동작 유지). 전문 리포트 전용 밝은 표면·구획·잠금 표시. 기존 검사 단계, 응답/저장, 서버 연동, 광고/잠금/권한/공유 콜백 유지. 신규 이미지 미생성, 기존 Theme 2 Canvas 사용. 페이지 매핑 갱신.
+- 기준 SHA: `c7f118de69bc98bfdf4074b72eb3b9e82b13a436` (이전 APK #3328, 이전 별도 검증 #1176 실패·로그 조회 불가).
+- 결과 소스 SHA: `9d4fde717b6e731e75262c81fe4d38cd3c0d7bf1`.
+- 검증: 6개 Kotlin 파일 괄호/문자열 구조 정적 검사 통과, 주요 엔진/API/핸들러 호출 수 동일 확인. 테마2 전용 분기/파일 확인. Kotlin 컴파일·APK 빌드·워크플로 검증 대기, 실기기 화면/서버/광고 동작 미검증. 이 로그는 append-only로 기록.
