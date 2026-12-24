@@ -42,27 +42,55 @@ private val ink = Color(0xFF30284F)
 
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
-    // Shared pastel vector-friendly canvas: page identity comes from layout, not full-screen artwork.
+    // Shared canvas from the supplied showcase: lavender/pink atmosphere,
+    // delicate orbital curves and soft glows. Decorative geometry only;
+    // no legacy illustration assets are reused.
     Box(
         modifier = modifier.fillMaxSize().background(
-            Brush.linearGradient(
-                listOf(Color(0xFFFFF8FC), Color(0xFFF0EAFE), Color(0xFFFFF3F6))
+            Brush.verticalGradient(
+                listOf(
+                    Theme2Design.canvasTop,
+                    Theme2Design.canvasMiddle,
+                    Theme2Design.canvasBottom
+                )
             )
         )
     ) {
         Box(
-            Modifier.align(Alignment.TopEnd).size(230.dp)
+            Modifier.align(Alignment.TopCenter).offset(y = 58.dp)
+                .size(310.dp)
+                .border(1.dp, Theme2Design.orbitLavender, CircleShape)
+        )
+        Box(
+            Modifier.align(Alignment.TopCenter).offset(y = 82.dp)
+                .size(250.dp)
+                .border(1.dp, Color(0x33D8B9F1), CircleShape)
+        )
+        Box(
+            Modifier.align(Alignment.TopEnd).offset(x = 74.dp, y = 190.dp).size(220.dp)
                 .background(
-                    Brush.radialGradient(listOf(Color(0x33C6A8F4), Color.Transparent)),
+                    Brush.radialGradient(listOf(Color(0x44C5A3F0), Color.Transparent)),
                     CircleShape
                 )
         )
         Box(
-            Modifier.align(Alignment.BottomStart).size(190.dp)
+            Modifier.align(Alignment.BottomStart).offset(x = (-74).dp, y = 58.dp).size(230.dp)
                 .background(
-                    Brush.radialGradient(listOf(Color(0x22F2B7D0), Color.Transparent)),
+                    Brush.radialGradient(listOf(Color(0x33F0BBD3), Color.Transparent)),
                     CircleShape
                 )
+        )
+        Box(
+            Modifier.align(Alignment.BottomEnd).offset(x = 22.dp, y = 24.dp)
+                .size(150.dp).border(1.dp, Theme2Design.orbitGold, CircleShape)
+        )
+        Box(
+            Modifier.align(Alignment.CenterStart).offset(x = 18.dp, y = (-76).dp)
+                .size(5.dp).background(Color(0x99FFFFFF), CircleShape)
+        )
+        Box(
+            Modifier.align(Alignment.CenterEnd).offset(x = (-28).dp, y = 116.dp)
+                .size(4.dp).background(Color(0x88B99BE8), CircleShape)
         )
     }
 }
