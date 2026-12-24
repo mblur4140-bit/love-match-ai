@@ -1094,7 +1094,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
             Modifier.fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF34264F), Color(0xFF66517F), Color(0xFFAA829F))
+                        listOf(Theme2Design.canvasTop, Theme2Design.cardSurface, Theme2Design.pinkSoft)
                     ),
                     RoundedCornerShape(28.dp)
                 )
@@ -1107,14 +1107,14 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
             ) {
                 Box(
                     Modifier.size(94.dp)
-                        .background(Color.White.copy(alpha = .10f), RoundedCornerShape(26.dp))
-                        .border(1.dp, Color(0x66F2DDBD), RoundedCornerShape(26.dp)),
+                        .background(Theme2Design.violetSoft, RoundedCornerShape(26.dp))
+                        .border(1.dp, Theme2Design.cardOutline, RoundedCornerShape(26.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Theme2VectorBadge(R.drawable.theme2_scene_archive, 82.dp)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("YOUR PERSONAL ARCHIVE", color = Color(0xFFFFE5BD),
+                    Text("나의 기록과 성장", color = Theme2Design.palette.primary,
                         fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.25.sp)
                     Text("기억의 보물창고", color = Color.White,
                         fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
@@ -1129,7 +1129,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("A COLLECTION OF YOU", color = Theme2Design.palette.secondaryInk,
+            Text("나의 이야기", color = Theme2Design.palette.secondaryInk,
                 fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
             Text("당신의 이야기가 쌓이는 곳", color = Theme2Design.textPrimary,
                 fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
@@ -1170,7 +1170,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                         Theme2VectorBadge(R.drawable.theme2_scene_archive, 98.dp)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("01  ·  DISCOVERED", color = Color(0xFF9A7DB6),
+                        Text("검사와 발견", color = Theme2Design.palette.secondaryInk,
                             fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                         Text("나의 리포트", color = Theme2Design.textPrimary,
                             fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
@@ -1202,7 +1202,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Text("02  ·  GROWTH", color = Color(0xFF9A7DB6),
+                    Text("성장", color = Theme2Design.palette.secondaryInk,
                         fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .7.sp)
                     Box(
                         Modifier.size(86.dp)
@@ -1233,7 +1233,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Text("03  ·  PERSONALIZE", color = Color(0xFF9A7DB6),
+                    Text("꾸미기", color = Theme2Design.palette.secondaryInk,
                         fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .45.sp)
                     Box(
                         Modifier.size(86.dp)
@@ -1258,7 +1258,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
             horizontalArrangement = Arrangement.Center
         ) {
             Box(Modifier.width(26.dp).height(1.dp).background(Color(0xFFD8C4E8)))
-            Text("  EVERY MOMENT BECOMES YOUR STORY  ",
+            Text("  모든 순간이 나의 이야기가 됩니다  ",
                 color = Color(0xFF9A83B0), fontSize = 8.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = .65.sp)
             Box(Modifier.width(26.dp).height(1.dp).background(Color(0xFFD8C4E8)))
@@ -1358,7 +1358,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                         Theme2TrainingRealmArtwork(0, Modifier.size(88.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("LOVE TRAINING  ·  04 PATHS", color = Theme2Design.palette.secondaryInk,
+                        Text("관계에 맞춘 대화 연습", color = Theme2Design.palette.secondaryInk,
                             fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
                         Text("마음을 잇는 대화 연습", color = Theme2Design.textPrimary,
                             fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 25.sp)
@@ -1376,7 +1376,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
             ) {
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Color.Transparent, Theme2Design.orbitGold))))
-                Text("RELATIONSHIP PRACTICE", color = Theme2Design.palette.secondaryInk,
+                Text("관계별 연습", color = Theme2Design.palette.secondaryInk,
                     fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.15.sp)
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Theme2Design.orbitGold, Color.Transparent)))
@@ -1386,7 +1386,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                 color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 19.sp)
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("FOUR WAYS TO CONNECT", color = Theme2Design.palette.secondaryInk,
+            Text("네 가지 관계", color = Theme2Design.palette.secondaryInk,
                 fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
             Text("어떤 관계를 연습할까요?", color = Theme2Design.textPrimary,
                 fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
@@ -1423,7 +1423,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                             Theme2TrainingRealmArtwork(index, Modifier.size(94.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("0${index + 1}  ·  RELATIONSHIP PATH",
+                            Text("${entry.first}",
                                 color = Theme2Design.palette.secondaryInk, fontSize = 9.sp,
                                 fontWeight = FontWeight.Black, letterSpacing = .8.sp)
                             Text(entry.first, color = Theme2Design.textPrimary,
@@ -2055,7 +2055,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
         ) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("MY PERSONAL SPACE", color = Color(0xFF795E9B), fontSize = 9.sp,
+                Text("나의 프로필", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
                 Box(Modifier.fillMaxWidth().height(156.dp), contentAlignment = Alignment.Center) {
                     Theme2ProfileHalo(Modifier.size(154.dp))
@@ -2787,7 +2787,7 @@ internal fun Theme2QuestionPracticeScreen(
             Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFFF4EAFB),Color(0xFFFFFCFF),Color(0xFFFFEFF4)))).padding(horizontal=18.dp,vertical=21.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(15.dp)) {
                 Theme2RelationshipSeal(when(menuId) { "romance" -> 1; "workplace" -> 2; "family" -> 0; else -> 1 },Modifier.size(86.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text("RELATIONSHIP DNA",color=Color(0xFF9A79B8),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.35.sp)
+                    Text("관계 속 나의 성향",color=Theme2Design.palette.secondaryInk,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.35.sp)
                     Text(screenTitle,color=Color(0xFF493568),fontSize=20.sp,fontWeight=FontWeight.ExtraBold)
                     Text("관계 속에서 드러나는 나의 성향을 발견해요.",color=Color(0xFF766985),fontSize=11.sp,lineHeight=17.sp)
                 }
@@ -2827,7 +2827,7 @@ internal fun Theme2QuestionPracticeScreen(
                             Theme2RelationshipSeal(index,Modifier.size(60.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("0${index+1}  ·  RELATIONSHIP TOPIC",color=Color(0xFFA184BC),fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.sp)
+                            Text("주제 ${index+1}",color=Color(0xFFA184BC),fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.sp)
                             Text(level.first,color=ink,fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
                             Text(
                                 if (unlocked) level.third else "이전 단계 완료 후 열립니다",
@@ -2848,7 +2848,7 @@ internal fun Theme2QuestionPracticeScreen(
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
                         Theme2RelationshipSeal(selectedLevel,Modifier.size(76.dp))
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("RELATIONSHIP TOPIC  0${selectedLevel+1}",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                            Text("선택한 주제 ${selectedLevel+1}",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
                             Text(level.first,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
                             Text(level.third,color=Color(0xFF8A6AC1),fontWeight=FontWeight.Bold,fontSize=12.sp)
                         }
@@ -2885,7 +2885,7 @@ internal fun Theme2QuestionPracticeScreen(
                         }
                         Theme2RelationshipSeal(0,Modifier.size(102.dp))
                     }
-                    Text("YOUR DISCOVERY IS COMPLETE",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
+                    Text("질문 탐색 완료",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
                     Text("성격 발견 완료",color=ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
                     Text("총 ${questions.size}개 질문을 모두 살펴봤어요.",color=Color(0xFF7653A8),fontSize=13.sp,fontWeight=FontWeight.Bold)
                     Text("질문에 표시된 유형은 성격을 확정하는 판정이 아니라, 관계에서 나타날 수 있는 성향을 이해하기 위한 참고입니다.",color=ink,fontSize=12.sp,lineHeight=19.sp,textAlign=TextAlign.Center)
@@ -2911,7 +2911,7 @@ internal fun Theme2QuestionPracticeScreen(
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,
                         verticalAlignment=Alignment.CenterVertically) {
                         Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                            Text("RELATIONSHIP DISCOVERY",color=Color(0xFFA184BC),
+                            Text("진행 상황",color=Color(0xFFA184BC),
                                 fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.1.sp)
                             Text("질문 ${questionIndex+1} / ${questions.size}",color=titleGold,
                                 fontWeight=FontWeight.ExtraBold,fontSize=14.sp)
@@ -2938,7 +2938,7 @@ internal fun Theme2QuestionPracticeScreen(
                 Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.SpaceBetween) {
-                        Text("PERSONALITY PATTERN",color=Color(0xFF8A6AC1),fontSize=9.sp,
+                        Text("살펴볼 성향",color=Color(0xFF8A6AC1),fontSize=9.sp,
                             fontWeight=FontWeight.ExtraBold,letterSpacing=1.05.sp)
                         Box(Modifier.background(Color(0xFFF3ECF8),RoundedCornerShape(30.dp))
                             .padding(horizontal=10.dp,vertical=5.dp)) {
@@ -2990,7 +2990,7 @@ internal fun Theme2QuestionPracticeScreen(
                 val chosen = item.options[selectedOption]
                 Surface(color=Color(0xFFFFFAFD),shape=RoundedCornerShape(24.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Text("YOUR REFLECTION",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
+                    Text("나의 선택 돌아보기",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
                     Text("이 선택에서 드러날 수 있는 성향",color=Color(0xFF7653A8),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
                     Text(chosen.feedback, color = Theme2Design.palette.ink, fontSize = 13.sp, lineHeight = 20.sp)
                     Divider(color = Theme2Design.palette.outline)
@@ -3003,7 +3003,7 @@ internal fun Theme2QuestionPracticeScreen(
                     ).forEachIndexed { detailIndex, (label, value) ->
                         if (value.isNotBlank()) {
                             if(detailIndex>0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
-                            Text(label.uppercase(),color=Color(0xFF9A79B8),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.8.sp)
+                            Text(label,color=Theme2Design.palette.secondaryInk,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.8.sp)
                             Text(value,color=ink,fontSize=12.sp,lineHeight=19.sp)
                         }
                     }
