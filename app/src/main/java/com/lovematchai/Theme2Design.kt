@@ -11,16 +11,16 @@ internal object Theme2Design {
     // This is the persisted slot ID returned by get_world_theme_render_id; do not alias it.
     const val ID = "theme2"
     val active: Boolean get() = WorldThemeState.selectedId == ID
-    val midnight = Color(0xFF18285F)
-    val cream = Color(0xFFFFF3DB)
-    val gold = Color(0xFFF8D36F)
+    val midnight = Color(0xFFF6F0FA)
+    val cream = Color(0xFFFFFFFF)
+    val gold = Color(0xFFD9C5ED)
     val palette = WorldPalette(
-        primary = Color(0xFF6754B5), primaryDark = Color(0xFF322D70),
-        primarySoft = Color(0xFFE8DFFF), secondary = Color(0xFFE8B855),
-        secondaryInk = Color(0xFF62411C), background = Color(0xFFFFF5E9),
-        surface = Color(0xFFFFFBF3), surfaceSoft = Color(0xFFF5E7F5),
-        ink = Color(0xFF30284F), muted = Color(0xFF635A76),
-        outline = Color(0xFFE5C593)
+        primary = Color(0xFF8060B8), primaryDark = Color(0xFF5C438B),
+        primarySoft = Color(0xFFECE4F7), secondary = Color(0xFFE8B8CE),
+        secondaryInk = Color(0xFF70465E), background = Color(0xFFFFF8FC),
+        surface = Color(0xFFFFFFFF), surfaceSoft = Color(0xFFF5EFFA),
+        ink = Color(0xFF493B5B), muted = Color(0xFF786C83),
+        outline = Color(0xFFE5D9EE)
     )
 }
 
