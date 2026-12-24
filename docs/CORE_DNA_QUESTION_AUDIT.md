@@ -2247,3 +2247,134 @@
 - 8개 모두 현행 CORE DNA 1~5 평균 점수 경로에 직접 연결하는 것을 차단하도록 권고한다. 명목형 2개(stress 1·repair 5)는 특히 숫자 순서 해석이 금지된다.
 - 응답 데이터 계약, 저장·복원, UI, 누적 검사, 점수·NBTI·리포트 변경은 아직 설계·구현되지 않았다.
 - 실제 앱 코드·질문 은행·선택지·태그·기존 사용자 응답은 변경하지 않았다. 인지면접·파일럿·통계 검증·빌드·테스트도 수행하지 않았다.
+
+---
+
+## 23. P0 응답 데이터 경로 — 저장·복원·누적·점수·NBTI·전문 리포트 구현 감사
+
+### 23-1. 조사 범위와 기준
+
+`theme2-current` 브랜치의 실제 구현을 기준으로 다음 경로를 확인했다.
+
+- `CoreDnaProgressStore.kt`: 진행 중 검사 응답의 로컬 저장·복원
+- `AssessmentSnapshotStore.kt`: 완료 검사 스냅샷의 추가·조회
+- `MainActivity.kt`의 `AssessmentScreen`: 검사 UI, 응답 상태, 진행 저장, 완료 스냅샷 생성
+- `LoveDnaEngine.kt`: CORE DNA 점수, facet 추정, 응답 근거, 맥락 프로필, NBTI 입력 구성
+- `CoreDnaNbtiCumulativeReportBuilder.kt`: 단계별 스냅샷 재구성 및 누적 NBTI 가중
+- `CoreDnaNbtiIntegration.kt`, `RomanticMbtiEngine.kt`: NBTI 축 매핑과 점수 계산
+- `ProfessionalRelationshipReportEngine.kt`의 `ProfessionalAssessmentReportEngine.createCore`: 전문 리포트 생성
+
+### 23-2. 현재 데이터 흐름
+
+```text
+질문 은행 LoveQuestion
+  └─ answerOptions: value(Int), text, evidenceTags, scoreValue(Int), nbtiScoreValue(Int)
+       ↓
+AssessmentScreen UI
+  └─ answers: MutableMap<String, Int> (questionId → 1..5)
+       ├─ CoreDnaProgressStore: SharedPreferences JSON 진행 저장·복원
+       └─ 완료 시 AssessmentSnapshotStore: questionIds + answers + 결과 요약 JSON
+              ↓
+CoreDnaNbtiCumulativeReportBuilder
+  └─ 단계별 최신 스냅샷 → questionId별 Int 응답 재구성
+       ↓
+LoveDnaEngine.buildReport
+  ├─ scoreValue → CORE DNA 영역 평균 및 facet 값
+  ├─ answerOptions.evidenceTags → LoveResponseEvidence
+  ├─ contextKey → 맥락별 영역 평균
+  └─ nbtiScoreValue → MbtiQuestion → RomanticMbtiEngine.score
+       ↓
+ProfessionalAssessmentReportEngine.createCore
+  └─ scoredValue, 1~5 범위·평균·극단값·응답 수를 이용한 서술 생성
+```
+
+### 23-3. 저장·복원 계층의 실제 제약
+
+**진행 저장 — `CoreDnaProgressStore.kt`**
+
+- `Progress.answers`는 `Map<String, Int>`이며 JSON `answers` 객체에도 숫자만 저장한다.
+- 저장·복원 시 응답값을 1..5로 제한한다. 문항 유형, 선택지 ID, 복수선택, 미응답 사유, 응답 맥락, 문항 버전 필드는 없다.
+- 저장 키는 계정 subject 해시를 사용하며 현재 키 접미사는 `core_dna_progress_v2_`이다.
+- `MainActivity.AssessmentScreen`은 `rememberSaveable` 상태도 `MutableMap<String, Int>`로 유지한다. 재진입 복원 시 질문 ID가 현재 질문 풀에 존재하는지만 검사하고, 질문 버전·응답 스키마는 비교하지 않는다.
+- 따라서 새 문항이 기존 ID를 유지한 채 의미나 선택지 코드를 바꾸면, 이전 임시 응답이 새 의미로 복원될 위험이 있다.
+
+**완료 스냅샷 — `AssessmentSnapshotStore.kt` 및 `MainActivity.kt`**
+
+- 완료 이벤트마다 append-only 스냅샷을 만들고 최근 최대 100개를 유지한다. 기존 기록을 덮어쓰지 않는 점은 보존 장점이다.
+- CORE DNA payload는 `questionIds`, `answers`(questionId→Int), `scenarioMode`, NBTI 결과 요약, 영역 결과 요약, 질문·답변 텍스트를 저장한다.
+- 질문별 원문 prompt·선택 문구는 `questionAnswers`에 텍스트로 남지만, 개별 응답의 `responseType`, 안정적인 `optionId`, `evidenceTags`, `scoreValue` 버전, 문항 버전은 저장하지 않는다.
+- 스냅샷에 schemaVersion/questionVersion이 없어 향후 같은 ID의 문항 의미가 달라졌을 때 과거 응답을 안전하게 재해석할 계약이 없다.
+- 완료 스냅샷과 진행 저장은 별도 저장소다. 두 경로가 동일한 버전·범주 규칙을 공유하도록 설계해야 한다.
+
+### 23-4. 점수·누적 계산 계층의 위험
+
+**`LoveDnaEngine.buildReport`**
+
+- 영역 응답값은 `answerOptions.value`로 선택지를 찾은 뒤 `scoreValue`를 1..5로 강제한다. 선택지 매핑이 없으면 raw Int 자체를 1..5 점수로 사용한다.
+- facet별 직접 응답이 없으면 상위 영역 평균값을 facet에 복사하고 `isEstimated=true`로 표시한다. 이 추정은 현재 구조에 남아 있으므로, 명목형·범주형 응답을 섞기 전에 점수 포함 대상과 추정 금지 규칙을 함께 정해야 한다.
+- 응답 근거 `LoveResponseEvidence`는 `answerValue:Int`, `scoredValue:Int`로 구성되어 범주 ID와 측정 점수를 구분할 수 없다.
+- 맥락 프로필도 같은 `scoreValue` 평균으로 계산한다. `contextKey`별 분리는 있으나 새 응답 유형의 비등간·명목형을 처리하지 못한다.
+- NBTI 입력은 같은 응답값을 `nbtiScoreValue`로 별도 변환하지만, 최종 `RomanticMbtiEngine.score` 역시 응답값 또는 option score를 1..5로 평균한다. CORE DNA 점수에서 제외한다고 NBTI 점수에서도 자동 제외되는 구조가 아니다.
+
+**`CoreDnaNbtiCumulativeReportBuilder`**
+
+- 스냅샷에서 `questionIds`와 숫자 `answers`를 읽고 1..5인 값만 복원한다.
+- 단계별 가장 최근 완료 세션을 선택하며, 질문 ID가 단계 사이에서 재사용되면 가장 최근 세션의 응답이 해당 ID의 소유자가 된다.
+- 누적 CORE DNA 리포트는 재구성된 모든 선택 질문을 `LoveDnaEngine.buildReport`에 전달한다. 새 범주형 문항이 이 경로에 들어오면 기존 점수 평균으로 흘러갈 수 있다.
+- NBTI는 단계별 결과를 20%·30%·50% 가중치로 합산한다. 새로운 응답 유형을 CORE DNA 점수에서 제외해도 `nbtiScoreValue` fallback 또는 raw 값 경로를 별도로 차단하지 않으면 NBTI 축에 잘못 반영될 수 있다.
+
+### 23-5. 전문 리포트의 숫자 의존 구간
+
+`ProfessionalAssessmentReportEngine.createCore`는 다음 구간에서 응답을 1~5 점수로 전제한다.
+
+- 질문별 근거 문장을 만들 때 `scoredValue/5`를 표시한다.
+- 질문별 강조 응답은 `abs(scoredValue - 3)`으로 정렬한다.
+- 같은 영역의 응답 범위는 `max(scoredValue) - min(scoredValue)`로 계산하고, 범위가 3 이상이면 상반 응답 패턴으로 해석한다.
+- 유사 응답 패턴도 점수 범위가 1 이하인지로 판단한다.
+- 교차 영역 비교, 대조 쌍, 일관성 서술은 영역 `rightPercent` 및 직접 응답 수에 의존한다.
+- `possibleNeed`와 `conversationTip`을 영역 점수 극단값으로부터 가져와 전문 리포트 실천 가이드에 포함한다.
+
+따라서 응답 모델만 범주형으로 확장하고 리포트 엔진을 그대로 두면, 명목형 전략 ID가 강도 점수로 표시되거나 범주 코드 차이가 심리적 양극성·일관성으로 오해될 수 있다. 리포트는 점수 기반 섹션과 범주 분포·응답 근거 기반 섹션을 분리해야 한다.
+
+### 23-6. 구현 전 필수 데이터 계약과 모듈 변경 범위
+
+| 계층 | 필요한 변경 계약 | 금지할 동작 |
+|---|---|---|
+| 질문 은행 | `questionVersion`, `responseType`, 안정적인 `optionId`, 표시 순서, 순서형 메타데이터, `scoreEligibility`, CORE/NBTI 별도 적격성 | 표시 순번을 점수·범주 ID로 재사용 |
+| UI 상태 | `AssessmentResponse` 등 유형화된 응답 모델, 단일/복수 선택, 미응답 사유, 맥락·노출 정보 | 모든 응답을 `Int` 하나로 축약 |
+| 진행 저장·복원 | schemaVersion, questionVersion, responseType, 선택 optionId 배열, missingReason, contextKey | ID만 일치하면 의미가 바뀐 응답을 자동 복원 |
+| 완료 스냅샷 | 동일한 버전·응답 payload와 원문 표시 스냅샷 | 숫자 답변만 보존하거나 기존 스냅샷을 새 의미로 재해석 |
+| 누적 검사 | 응답 유형별 재구성, 버전 호환성, 단계별 유형 검사 | `value in 1..5`만으로 모든 응답을 유효 판정 |
+| CORE DNA 점수 | scoreEligibility=true인 검증된 순서형 점수만 점수 엔진에 전달 | ordinal categoryCode·nominal optionId를 평균 |
+| NBTI | 별도 `nbtiScoreEligibility`와 축별 타당화된 매핑 | CORE 제외 문항의 raw 값을 NBTI로 fallback |
+| 맥락 프로필 | 맥락별 측정값과 노출·기회·결측 상태를 유형별로 보존 | 맥락 차이를 자동으로 개인 특성 차이로 단정 |
+| 전문 리포트 | `scoredValue`가 있는 응답만 점수 기반 패턴에 포함, 명목형은 빈도·분포·직접 선택 근거로 서술 | 범주 코드의 크기·순서로 강도·일관성 추론 |
+
+### 23-7. 단계별 마이그레이션 원칙
+
+1. 기존 `LoveAnswer(questionId, value:Int)` 및 과거 스냅샷을 삭제·변환하지 않는다. 구형 응답은 기존 questionVersion의 1..5 척도로 해석한다.
+2. 새 응답 모델을 병행 도입하고, 구형 응답을 새 유형에 자동 매핑하지 않는다. 의미가 달라진 문항은 새 questionVersion 또는 새 questionId를 사용한다.
+3. `scoreEligibility=false`를 기본값으로 두고, CORE DNA와 NBTI의 점수 적격성을 독립적으로 관리한다.
+4. 명목형·복수선택·시간/인원/비율 범주는 별도 저장·표시·리포트 경로를 사용한다. 검증된 별도 척도가 생기기 전까지 16개 상위 영역 평균에 합산하지 않는다.
+5. 기존/신규 응답을 섞는 누적 리포트는 각 응답의 버전·척도 적격성을 확인하고, 호환되지 않는 조합은 점수 산출에서 제외하되 원문 응답과 응답 수는 보존한다.
+6. 기존 NBTI 단계 가중치(20/30/50)는 이 문항들의 타당성이나 점수 적격성을 보장하지 않는다. NBTI 매핑은 독립적으로 재검토한다.
+
+### 23-8. 회귀 테스트 필수 시나리오
+
+- 기존 앱 버전에서 저장한 진행 응답을 신규 버전에서 복원해 원래 질문·선택 의미가 보존되는지 확인.
+- 새 questionVersion의 문항은 구버전 응답을 자동 재사용하지 않는지 확인.
+- 명목형 단일 선택과 복수선택이 진행 저장·복원·완료 스냅샷·누적 재구성에서 정확히 왕복되는지 확인.
+- 시간·인원·비율 구간 코드는 CORE DNA 평균과 NBTI 축 평균에서 제외되는지 확인.
+- scoreEligibility=false인 응답이 `scoreValue` fallback, raw Int fallback, `nbtiScoreValue` fallback 어느 경로로도 점수화되지 않는지 확인.
+- `no_opportunity`, `not_experienced`, `not_applicable`, `unsure`, `declined`가 낮은 성향 점수로 변환되지 않는지 확인.
+- 단계별 최신 세션 교체 및 questionId 재사용 처리에서 구버전·신버전 응답이 섞이지 않는지 확인.
+- 전문 리포트의 `/5`, 중앙값 3 대비 극단값, 점수 범위, 교차 영역 패턴 계산에 비점수 응답이 포함되지 않는지 확인.
+- 기존 1~5 응답의 점수·NBTI·리포트 결과가 신규 데이터 모델 도입 전후 동일한지 골든 테스트로 확인.
+
+### 23-9. 조사 결론과 현재 상태
+
+- 실제 구현 경로에서 진행 저장, 완료 스냅샷, 누적 복원, CORE DNA 평균, NBTI 평균, 전문 리포트가 모두 숫자형 1..5 응답을 전제로 연결되어 있음을 확인했다.
+- 완료 스냅샷은 append-only이나 응답 스키마 버전과 안정적인 선택지 ID가 없어 의미 변경 문항의 과거 응답 호환성을 보장하지 못한다.
+- P0 8개 후보는 현재 저장·점수·리포트 구조에 바로 넣을 수 없다. 먼저 유형화 응답 모델과 버전 호환 계약을 설계해야 한다.
+- 이 감사에서 실제 앱 코드, 질문 은행, 선택지, evidenceTags, 저장 데이터, 점수·NBTI·리포트 동작은 변경하지 않았다.
+- 저장소 소스 검토만 수행했다. Android 빌드·자동 테스트·기기 테스트, 기존 사용자 저장 데이터 마이그레이션 테스트, 응답자 인지면접·파일럿·통계 검증은 수행하지 않았다.
