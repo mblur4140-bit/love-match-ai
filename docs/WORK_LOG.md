@@ -1499,3 +1499,22 @@ App page: For every app UI change, identify the actual app page affected; for sh
 5. 변경 파일: `app/src/main/java/com/lovematchai/MemberDiscovery.kt`.
 6. 기준 파일 SHA: `e00e90d5c144c8da6b1a0c4b33761247677bd52a`.
 7. 검증 상태: 미리보기와 공유 이미지 생성 코드에서 기존 `theme2_scene_friends` 리소스 및 BitmapFactory 디코딩을 제거했음을 정적 확인했다. Android 컴파일·테스트·APK·실기기 검증은 아직 수행하지 않았다.
+
+
+### 2026-12-24 16:20 KST — 관리자 센터 아카이브 배경 벡터화
+
+1. 대상: `AdminCenter.kt`의 관리자 센터 상단 히어로 배경.
+2. 문제: 기존 `Theme2Texture(R.drawable.theme2_scene_archive)` 호출이 PNG 일러스트 리소스를 직접 렌더링하고 있었다.
+3. 변경: 별빛 그라데이션, 아카이브 선반, 책등, 금색 장식과 별빛을 Compose Canvas로 새로 그리는 `AdminArchiveVectorBackdrop`을 구현하고 기존 이미지 배경을 교체했다.
+4. 보존: 관리자 헤더 문구, 권한 표시, 통계 로딩 및 관리자 기능은 변경하지 않았다.
+5. 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`.
+6. 기준 파일 SHA: `0a1cd72e8d623e7ac567fa39346c079b69b91997`.
+7. 검증 상태: 기존 `theme2_scene_archive` 이미지 배경 호출을 벡터 Canvas로 교체했다. Android 컴파일·자동 테스트·APK·실기기 UI 검증은 아직 수행하지 않았다.
+
+### 벡터 일러스트 사용 점검 메모
+
+- `Theme2ArtworkCanvas`, `RelationshipQuestScreen`, `Theme2PairExperience`, `Theme2RelationshipExperience`, `InnerMindPanel`은 Compose Canvas 도형을 사용한다.
+- `RomanceStoryScreen`은 이야기책·친구·커플 전용 Canvas 벡터로 교체 완료.
+- `MemberDiscovery`의 친구 초대 카드 미리보기와 공유용 그림은 벡터 도형으로 생성한다. 공유 호환을 위해 완성 결과를 PNG로 내보내지만 원본 일러스트는 이미지 파일이 아니다.
+- `AsyncImage`/캐릭터 사진은 사용자가 선택한 프로필 사진 표시이므로 일러스트 자산과 구분한다.
+- `Theme2Texture`의 패널/내비게이션 텍스처는 장식용 표면 배경이며 인물·장면 일러스트와 구분해 이번 범위에서는 유지했다.
