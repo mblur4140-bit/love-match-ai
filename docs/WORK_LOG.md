@@ -1586,3 +1586,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`
 - 기준 소스 커밋: `2e973cfe3a76f6a17ffbaa9bddc79979700b54ed`
 - 검증: 문자열 세 곳의 정확히 1회 치환 확인. Android 컴파일·테스트는 별도 CI 실행 대기.
+
+
+## 2026-12-24 — Theme 2 관계 결과 메뉴 표기 한국어화
+- 페이지: 관계별 NBTI 결과 메뉴
+- 대형 기능 모듈: 결과 요약 및 상세 분석 진입 메뉴
+- 세부 모듈: 안내 캡션, 분석 카드 순번 라벨
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2RelationshipExperience.kt`
+- 변경 내용: `YOUR RELATIONSHIP GUIDE`를 `관계 이해 안내`, `INSIGHT 01~05`를 `살펴보기 01~05`로 한국어화. 결과 유형, 분석 섹션, 색상 구분, 카드 레이아웃 및 클릭 동작은 유지.
+- 기준 브랜치: `theme2-current`
+- 기준 소스 커밋: `8667e3a4a4651eab48c0aab9bc98c3e5f63fdc19`
+- 검증: 변경 대상 문자열의 정확한 1회 치환 확인. 최신 Android 빌드 및 검증 CI 진행 중.
