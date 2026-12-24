@@ -1222,14 +1222,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
     var relationship by remember { mutableStateOf(RelationshipContext.ROMANTIC) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        Box(
-            Modifier.fillMaxWidth()
-                .background(
-                    Brush.linearGradient(listOf(Color(0xFF4D3B6C), Color(0xFF80649C), Color(0xFFB88DAF))),
-                    RoundedCornerShape(25.dp)
-                )
-                .padding(horizontal = 18.dp, vertical = 19.dp)
-        ) {
+        Theme2Panel {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1237,18 +1230,25 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
             ) {
                 Box(
                     Modifier.size(88.dp)
-                        .background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(25.dp)),
+                        .background(
+                            Brush.radialGradient(listOf(Color.White, Color(0xFFE9DDF8), Color(0xFFF8E3EF))),
+                            RoundedCornerShape(25.dp)
+                        )
+                        .border(1.dp, Theme2Design.cardOutline, RoundedCornerShape(25.dp)),
                     contentAlignment = Alignment.Center
                 ) { Theme2VectorBadge(R.drawable.theme2_inner, 76.dp) }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("INNER DISCOVERY", color = Color(0xFFFFE8C5),
+                    Text("INNER DISCOVERY", color = Theme2Design.palette.secondaryInk,
                         fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
-                    Text("마음 깊은 곳의 나", color = Color.White,
+                    Text("마음 깊은 곳의 나", color = Theme2Design.textPrimary,
                         fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
                     Text("관계 속 감정과 숨은 마음의 패턴을 살펴봐요.",
-                        color = Color(0xFFF4EAF8), fontSize = 11.sp, lineHeight = 17.sp)
+                        color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
                 }
             }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(
+                Brush.horizontalGradient(listOf(Color.Transparent, Theme2Design.orbitGold,
+                    Theme2Design.palette.outline, Color.Transparent))))
         }
         Theme2Panel {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
