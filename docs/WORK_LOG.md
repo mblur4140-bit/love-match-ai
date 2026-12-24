@@ -2353,3 +2353,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 감사 문서 시작 SHA: `67a49f159134d3b2efcf8341b50fe780ec569a3b`; 작업 로그 시작 SHA: `f4a5ffa966e76eecec0de78fa6e84192236cdf94`.
 - 검증: 문서 저장 후 동일 브랜치 재조회로 섹션 24와 작업 로그 항목을 확인한다. Android 빌드·자동/기기 테스트, 마이그레이션 실험, 인지면접·파일럿·통계 검증은 수행하지 않았다.
 - 다음 단계: 별도 승인 후 응답 모델·직렬화 계약의 기술 상세와 기존 데이터 golden test를 설계한다. 이 문서 작성은 코드 구현 승인이 아니다.
+
+### 2026-12-24 KST — JSON 직렬화 상세 계약 및 기존 응답 Golden Test 설계
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사)
+- 대형 기능 모듈: CORE DNA 응답 직렬화·호환성
+- 작은 세부 모듈: org.json codec, schemaVersion, 진행 저장 키 분리, 완료 스냅샷 payload, legacy adapter, golden fixture 및 회귀 테스트
+- 변경 파일: `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 조사 기반: `CoreDnaProgressStore.kt`, `AssessmentSnapshotStore.kt`, `MainActivity.kt`, `app/build.gradle.kts`. 현재 수동 org.json 처리, v2 진행 저장 키, 숫자형 answers, append snapshot, minSdk 24를 확인했다.
+- 변경 내용: 감사 문서 섹션 25에 파일 책임 분리, JSON 유효성 규칙, v3 진행 저장 키 병행 전략, 과거 snapshot 불변 보존, 17개 golden/회귀 시나리오, 기존 결과 baseline 확정 절차, 완료 판정 조건과 미확정 기술 결정을 기록했다.
+- 보존 사항: 앱 코드·질문 은행·선택지·태그·저장 데이터·점수·NBTI·리포트 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 감사 문서 시작 SHA: `a7a98432b727aa5f956d62588be16f7538a9fa20`; 작업 로그 시작 SHA: `b49e523ee747e230178bbf3c04b3a21ac97163b7`.
+- 검증: 저장 후 동일 브랜치에서 섹션 25, JSON codec, v2/v3 정책, golden 테스트 및 작업 로그를 재조회한다. fixture 생성·테스트 실행·Android 빌드·기기 검증은 수행하지 않았다.
+- 다음 작업: 별도 승인 전까지 코드 변경은 하지 않는다. 다음 설계 단계에서는 questionSetVersion/resultEngineVersion 발급 규칙과 문항 버전 간 호환성 매트릭스를 구체화한다.
