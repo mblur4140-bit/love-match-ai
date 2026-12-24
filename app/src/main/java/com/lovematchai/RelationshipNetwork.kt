@@ -1056,7 +1056,7 @@ internal fun FriendRequestsInboxScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Theme2Art(R.drawable.theme2_friend, Modifier.size(44.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(member.nickname.ifBlank { "새로운 모험가" }, color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.Bold)
+                            Text(member.nickname.ifBlank { if (Theme2Design.active) "새로운 회원" else "새로운 모험가" }, color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.Bold)
                             Text(member.publicId, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3), fontSize = 11.sp)
                         }
                         Button(
@@ -1095,7 +1095,7 @@ internal fun FriendRequestsInboxScreen(
                     Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Theme2Art(R.drawable.theme2_friend, Modifier.size(48.dp))
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(item.nickname.ifBlank { "새로운 모험가" }, color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.Bold)
+                            Text(item.nickname.ifBlank { if (Theme2Design.active) "새로운 회원" else "새로운 모험가" }, color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.Bold)
                             Text("친구가 되고 싶다는 요청을 보냈어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3), fontSize = 12.sp)
                         }
                         Column(horizontalAlignment = Alignment.End) {
@@ -1141,7 +1141,7 @@ internal fun FriendRequestsInboxScreen(
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                         Theme2Art(R.drawable.theme2_scene_chat, Modifier.size(42.dp))
-                        Text(item.nickname.ifBlank { "모험가" }, Modifier.weight(1f).padding(start = 10.dp),
+                        Text(item.nickname.ifBlank { if (Theme2Design.active) "회원" else "모험가" }, Modifier.weight(1f).padding(start = 10.dp),
                             color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontWeight = FontWeight.SemiBold)
                         TextButton(enabled = !busy, onClick = {
                             scope.launch {
