@@ -4733,10 +4733,10 @@ private fun ReportInventoryScreen(
                     ) {
                         Text(if (isClaimed) "🏅" else if (isUnlocked) "📜" else "🔒", fontSize = 17.sp)
                         Spacer(Modifier.width(8.dp))
-                        Text(title, color = if (isUnlocked && !isClaimed) if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF40503D) else Color(0xFFE1E9DC),
+                        Text(title, color = if (isUnlocked && !isClaimed) if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF40503D) else if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE1E9DC),
                             modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Text(if (isClaimed) "도감 등록" else if (isUnlocked) "획득 ›" else if (Theme2Design.active) "기록 $growth/$requiredGrowth" else "성장 $growth/$requiredGrowth",
-                            color = if (isUnlocked && !isClaimed) if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF526B45) else Color(0xFFBCCDB8), fontSize = 9.sp)
+                            color = if (isUnlocked && !isClaimed) if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF526B45) else if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFFBCCDB8), fontSize = 9.sp)
                     }
                 }
             }
