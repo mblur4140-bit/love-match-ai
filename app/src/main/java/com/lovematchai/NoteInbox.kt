@@ -610,23 +610,110 @@ private fun NoteThreadDialog(
 
 @Composable
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFFFFBFF), Color(0xFFF4ECFA), Color(0xFFFFF3F7))))) {
+    val palette = Theme2Design.palette
+    Box(
+        modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                listOf(palette.background, palette.surfaceSoft, Color(0xFFFFF8FC))
+            )
+        )
+    ) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Theme2LetterSeal(Modifier.fillMaxWidth().height(112.dp), emphasized = true)
-            Text(
-                appText("마음이 도착하는 곳"),
-                color = Color(0xFF493568),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold
-            )
-            Text(
-                appText("친구와 주고받은 편지와 답장을 확인해 보세요."),
-                color = Color(0xFF81748D),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8D8F0)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFF59466D), Color(0xFF806181), Color(0xFFB47D9A))
+                        )
+                    )
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = Color.White.copy(alpha = 0.14f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
+                            ) {
+                                Text(
+                                    "PRIVATE LETTERS",
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                    color = Color(0xFFFFE7F1),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Text("01  /  INBOX", color = Color(0xFFFFE7F1), style = MaterialTheme.typography.labelSmall)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Theme2LetterSeal(Modifier.size(82.dp), emphasized = true)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(
+                                    appText("마음이 도착하는 곳"),
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    appText("친구와 주고받은 편지와 답장을 확인해 보세요."),
+                                    color = Color(0xFFFFEAF2),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    lineHeight = 18.sp
+                                )
+                            }
+                        }
+                        Text(
+                            "A LITTLE NOTE, A WARM CONNECTION",
+                            color = Color(0xFFFFDCA9),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 3.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        appText("나의 편지 보관함"),
+                        color = palette.ink,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        appText("소중한 대화를 다시 꺼내 읽어보세요."),
+                        color = palette.muted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Surface(shape = RoundedCornerShape(50), color = palette.primarySoft) {
+                    Text(
+                        "YOUR SPACE",
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                        color = palette.primary,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
             NoteInboxCard(connection)
         }
     }
