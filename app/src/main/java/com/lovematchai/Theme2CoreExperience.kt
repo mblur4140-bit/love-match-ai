@@ -220,7 +220,7 @@ private fun Theme2CoreIntroArtwork() {
     Theme2Panel {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("CORE DNA  ·  SELF EXPLORATION", color = Color(0xFF9B7ABD),
+            Text("CORE DNA  ·  SELF EXPLORATION", color = Color(0xFF765A99),
                 fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.7.sp)
             Theme2CoreLevelArtwork(0, 132.dp, true, hero = true)
             Text("나의 본질", color = Theme2Design.palette.ink,
@@ -231,7 +231,7 @@ private fun Theme2CoreIntroArtwork() {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD9C3E8)))
-                Text("KNOW YOURSELF", color = Color(0xFFA18AB3),
+                Text("KNOW YOURSELF", color = Color(0xFF765F91),
                     fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD9C3E8)))
             }
