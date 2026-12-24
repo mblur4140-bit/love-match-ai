@@ -1488,3 +1488,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 5. 보존 사항: 공유 결과 조회/동의 필터, 주인공 생성, 이야기 저장·복원, 호감도·신뢰·편안함 계산, 대화 선택 및 진행 로직은 변경하지 않았다.
 6. 기준 파일 SHA: `4a2d3d413bfa0c6b2f5bafcb7f87a10375e90f8e`. 로그 기준 파일 SHA: `217b398da6dca6b7a8c2433078be4fb58262161e`.
 7. 검증 상태: 소스 수준에서 세 호출 위치 교체와 벡터 Canvas 구현을 확인한다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
+
+
+### 2026-12-24 16:12 KST — 친구 초대 카드의 래스터 배경 제거 및 벡터화
+
+1. 대상: `MemberDiscovery.kt`의 친구 초대 카드 미리보기 및 공유용 이미지 생성.
+2. 문제: 초대 카드 미리보기와 공유 이미지가 `theme2_scene_friends` PNG 리소스를 직접 불러와 배경으로 사용하고 있었다.
+3. 변경: Compose Canvas 기반 `FriendInviteVectorPreview`와 Android Canvas 기반 `drawFriendInviteVector`를 신규 구현해 미리보기와 내보내기에서 동일한 벡터 조형을 사용하도록 변경했다.
+4. 보존: 초대 문구, 이미지 파일 생성·공유 인텐트, 파일 URI 권한, 친구 검색·요청·쪽지 기능은 유지했다. 공유용 PNG는 플랫폼 호환을 위한 최종 출력 포맷일 뿐, 일러스트 원본은 벡터 도형으로 직접 그린다.
+5. 변경 파일: `app/src/main/java/com/lovematchai/MemberDiscovery.kt`.
+6. 기준 파일 SHA: `e00e90d5c144c8da6b1a0c4b33761247677bd52a`.
+7. 검증 상태: 미리보기와 공유 이미지 생성 코드에서 기존 `theme2_scene_friends` 리소스 및 BitmapFactory 디코딩을 제거했음을 정적 확인했다. Android 컴파일·테스트·APK·실기기 검증은 아직 수행하지 않았다.
