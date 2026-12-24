@@ -275,8 +275,22 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
         } else {
             val completed = result
             if (completed == null && questions.isNotEmpty()) {
-                LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
-                Text(appText("질문 ${current + 1} / ${questions.size} · 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                if (Theme2Design.active) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCFF)), shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8DCEF))) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("OBSERVATION JOURNEY", color = Color(0xFF9879AE), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                Spacer(Modifier.weight(1f))
+                                Text("${current + 1} / ${questions.size}", color = Color(0xFF725B83), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                            LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Color(0xFF9A7DBB), trackColor = Color(0xFFF0E8F4))
+                            Text("응답 ${answers.size}개 · 관찰한 만큼 천천히 답해 주세요", color = Color(0xFF887B90), fontSize = 10.sp)
+                        }
+                    }
+                } else {
+                    LinearProgressIndicator(progress = { answers.size / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth())
+                    Text(appText("질문 ${current + 1} / ${questions.size} · 답변 ${answers.size}개"), color = Color(0xFF9A7188), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
                 val question = questions[current]
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -353,9 +367,9 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 }
                 Text(appText("‘잘 모르겠어요’와 미응답은 점수에서 제외돼요. 결과를 보려면 이를 제외한 8개 이상과 네 가지 축별 응답이 필요해요."), color = Color(0xFF756A7A), fontSize = 12.sp, lineHeight = 18.sp)
             } else if (completed != null) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
+                Card(colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color(0xFFF8F1FB) else Color(0xFFFFF4DD)), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFDCCAE8) else Color(0xFFD9B879))) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(appText("가장 가까운 관찰 추측"), color = Color(0xFF9B7188), fontWeight = FontWeight.Bold)
+                        Text(appText("가장 가까운 관찰 추측"), color = if (Theme2Design.active) Color(0xFF8F70A8) else Color(0xFF9B7188), fontWeight = FontWeight.Bold)
                         Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
                         Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
                         Text(completed.coverage, color = Color(0xFF8A6A7D), fontSize = 12.sp)
