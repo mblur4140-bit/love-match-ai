@@ -194,15 +194,13 @@ fun NoteInboxCard(connection: SupabaseConnection) {
 
     Card(
         shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7D9EF)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(color = Theme2Design.palette.primarySoft, shape = RoundedCornerShape(14.dp)) {
-                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Theme2Design.palette.primary, style = MaterialTheme.typography.titleLarge)
-                }
+                Theme2LetterSeal(Modifier.size(48.dp), emphasized = threads.any { it.unread > 0 })
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.ink)
                     Text(appText("마음이 오간 대화를 한곳에서"), color = Theme2Design.palette.muted, style = MaterialTheme.typography.bodySmall)
@@ -612,14 +610,7 @@ private fun NoteThreadDialog(
 
 @Composable
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF355C49), Color(0xFF17362D), Color(0xFF211B38))))) {
-        Image(
-            painter = painterResource(R.drawable.theme2_scene_chat),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-            alpha = 0.30f
-        )
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFFFFBFF), Color(0xFFF4ECFA), Color(0xFFFFF3F7))))) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
