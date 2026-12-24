@@ -2608,3 +2608,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 대장 커밋: `6aa21e92fbe296ec7da9de5f574547630a4b5992`.
 - 검증: 원본 `LoveDnaEngine.dimensions` 정의에서 128개 facet 행을 추출해 문서 생성 성공. 앱 질문 객체의 실제 384개 ID 전수 대조 테스트는 아직 실행하지 않았다.
 - 미완료: 문항별 NBTI 축 재판정, 질문·선택지 재작성, 선택지별 이중 점수 지정, 출제 시뮬레이션은 수행하지 않았다.
+
+
+### 2026-12-24 23:52:41 KST — emotion 8개 facet 통합 질문 1차 심사 및 정합성 오류 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — CORE DNA/NBTI 공통 측정 문항
+- 대형 기능 모듈: CORE DNA emotion 영역 통합 질문 설계
+- 작은 세부 모듈: emotion 8개 facet, 질문 본문·선택지 초안, NBTI 축 후보, 3개 맥락 변형
+- 변경 파일: `docs/CORE_DNA_NBTI_REVIEW_BATCH_01.md`, `docs/CORE_DNA_NBTI_FACET_REGISTER.md`, `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 변경 이유: 모든 CORE DNA 질문을 NBTI와 함께 검증하도록 재설계하기 위한 첫 영역 심사.
+- 발견: 차원 정의의 emotion facet 순서와 기존 질문 프롬프트의 의미가 일부 불일치한다. 기존 질문 인덱스가 facet 이름과 자동으로 일치한다고 가정하면 구성개념 오염이 생긴다.
+- 변경 내용: emotion 8개 facet의 정의를 기준으로 기존 질문의 문제를 기록하고 질문·5개 선택지의 재설계 초안과 NBTI 후보 축/위험을 작성했다. facet 대장 8행을 REVISE로 변경했다. 감사 문서 섹션 38에 정합성 발견과 조치 범위를 기록했다.
+- 설계상 주의: EI/SN/TF/JP 후보는 미확정이다. 감정 공유·개방·표현량을 외향성으로, 언어 능력을 SN으로, 직접성을 TF로, 사회적 기술을 JP로 단정하지 않도록 후보 근거와 혼입 위험을 함께 기록했다.
+- 기준 브랜치: `theme2-current`; 직전 등록 대장 커밋 `18e65ed65ee514ab773ce5f49e9b7d0e6f133515`.
+- 1차 묶음 문서 커밋: `2b1da92284afc1fe98b99b5d907886c86332cfec`.
+- 감사 문서 상태: `df8f938df3673b0cd5408d5334037f43a4559a4c`.
+- 검증: 원본 Kotlin 차원 정의와 질문 은행을 대조하고 8개 facet 초안 작성. 앱 코드 테스트·빌드·실제 questionId runtime 검증·전문가 검토·인지면접·파일럿·통계 타당화는 수행하지 않았다.
+- 미완료: 나머지 120개 facet의 질문-정의 정합성 조사와 재설계, 384개 맥락 문항 반영, 선택지별 이중 점수 설계, 단계별 제약 출제 검증.
