@@ -1284,8 +1284,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                         } else {
                             Surface(color=Color(0xFFF0E8F8),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                                 Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                    Text("나의 답장",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                    Text(selectedEventReplyText.orEmpty(),color=Color.White,fontSize=10.sp,lineHeight=16.sp)
+                                    Text("나의 답장",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(selectedEventReplyText.orEmpty(),color=Theme2Design.palette.ink,fontSize=10.sp,lineHeight=16.sp)
                                     Text(selectedEventReply.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
                                 }
                             }
@@ -1788,8 +1788,8 @@ internal fun LoveTrainingTowerExperienceScreen(
             } else if(quest==null) {
                 Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Text("훈련 완료!",color=Color(0xFFFFE6B8),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                        Text("다른 훈련도 이어서 경험해 보세요.",color=Color.White,fontSize=10.sp)
+                        Text("훈련 완료!",color=Theme2Design.palette.primary,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("다른 훈련도 이어서 경험해 보세요.",color=Theme2Design.palette.ink,fontSize=10.sp)
                         Button(onClick={switchMode("talk")},modifier=Modifier.fillMaxWidth()) { Text("대화 훈련으로 돌아가기") }
                     }
                 }
@@ -1816,7 +1816,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         ) {
                             Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                                    Text("EPISODE ${index+1}",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                    Text("EPISODE ${index+1}",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
                                     if(completed) Text("완료 ✓",color=Color(0xFF80639C),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                                 Text(storyQuest.title,color=Theme2Design.palette.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
@@ -1829,7 +1829,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         Text(storyQuest.scene,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=19.sp)
                                     }
                                 }
-                                Text("어떤 선택을 할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                Text("어떤 선택을 할까요?",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
                                 storyOptions.forEachIndexed { optionIndex,option ->
                                     val chosen=answer==optionIndex
                                     Surface(
@@ -1849,7 +1849,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     val thoughtful=storyQuest.thoughtfulOption>=0 && chosenIndex==storyQuest.thoughtfulOption
                                     Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
                                         Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                            Text(if(thoughtful)"상대의 마음을 잘 살폈어요" else "선택한 장면을 기록했어요",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                            Text(if(thoughtful)"상대의 마음을 잘 살폈어요" else "선택한 장면을 기록했어요",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
                                             Text(storyQuest.wisdom,color=Theme2Design.palette.ink,fontSize=10.sp,lineHeight=16.sp)
                                         }
                                     }
