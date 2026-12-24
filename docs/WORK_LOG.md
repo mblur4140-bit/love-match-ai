@@ -2794,3 +2794,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 보존 사항: 기존 공식 테마 ID, 앱 이름/로고, 계정 및 서버 API, 진행도/답변/스냅샷 저장, 검사 엔진·광고/공개 조건, 친구·공유 권한·검사·리포트 접근·관리자 기능은 유지. 관계 선택을 내부 화면으로 분리하고 완료 화면에서 기존 결과 저장 콜백을 호출하도록 시각 흐름 조정. 새로운 앱 기능/엔진 점수는 추가하지 않음.
 - 기준 브랜치: `theme2-current`; 시작 HEAD `b13d6ff3e52dc52c9892db35d95c09dd2f53a077`; 결과 소스 및 지도 커밋 `f80e8780b0058419682951ca060f41b493593908`.
 - 검증: Kotlin 변경 9개 파일의 주석/문자열 제외 괄호 균형 검사, 기존 함수 명칭 및 결과 저장/친구 권한/광고 접근 콜백 정적 비교, 최신 공식 HEAD 및 변경 10개 blob SHA 일치 확인. 이전 빌드 #3320 run 51653779753 artifact 17795966030 성공(이전 커밋), 별도 validation #1168 실패. 신규 Android CI·APK·실기기 시각 비교는 아직 완료되지 않았으며 실제 시안 일치 여부는 렌더 검증 필요.
+
+
+### 2026-12-25 04:52:51 KST — 시안 재설계 검증 중 관계 질문 선택지 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 관계별 분석의 질문 단계
+- 대형 기능 모듈: Theme 2 관계별 NBTI 검사
+- 작은 세부 모듈: `CompatibilityScreen` → `Theme2QuestionUi.answerOptions`
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 시안 재설계 빌드의 validation run 51656160119 / job 159673934373 로그에서 `List<QuestionAnswerOption>`을 `List<String>`에 전달하는 컴파일 오류 1건 확인.
+- 변경 내용: 기존 CORE DNA의 동일 처리 방식에 맞춰 옵션을 value 순으로 정렬하고 text만 추출하여 표시. 점수값, 응답 저장과 기존 콜백 변경 없음.
+- 기준 브랜치: `theme2-current`; 시작 HEAD `11eff57fdc2dc1c670f050afa9266067c173d8d7`; 결과 소스 커밋 `367e018aa9014ceb9c6380e59cc17bf2403bbd8a`.
+- 검증: 실제 컴파일 로그의 위치와 타입 대조, 변경 후 소스 바이트/내용 일치 확인. 신규 Android CI와 실기기 렌더 확인 대기.
