@@ -2076,3 +2076,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`.
 - 결과 소스 커밋: 일반 리포트 `50dc43d28e989724df31bbf68829dfad2fccdded`, 전문 리포트 `a7e5b3d2f013f982d630c69ccd0ef2bd4a92205c`.
 - 검증: 변경된 두 생성 로직을 정적 검토했다. Android 컴파일·자동 테스트·CI APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
+
+
+### 2026-12-24 KST — CORE DNA 질문·답변 해석 가능성 1차 감사
+
+1. 사용자 요청에 따라 전문 리포트 문장 개선에 앞서 질문·선택지가 실제 심리·행동 단서를 제공하는지 조사하기 시작했다.
+2. `CoreDnaQuestionBank.kt`에서 16개 영역, 128개 기본 질문 유형, 3개 맥락별 변형으로 구성된 총 384개 문항 ID와 다섯 선택지·evidenceTags 구조를 확인했다. 각 영역은 8개 세부 요소를 가지며, 현재 각 선택지의 CORE DNA 점수는 기본값 1~5를 사용한다.
+3. `AssessmentQuestionRotation.kt`와 `MainActivity.kt`에서 단계별 영역당 1·3·8문항 선택 및 문항 ID 단위 회전을 확인했다. 동일 facet의 다른 맥락 문항이 후속 단계에서 다시 선택될 수 있어 단계별 고유 facet 커버리지가 보장되지 않는 구조를 발견했다.
+4. `LoveDnaEngine.kt`, `CoreDnaNbtiIntegration.kt`, `CoreDnaNbtiCumulativeReportBuilder.kt`, `ProfessionalRelationshipReportEngine.kt`를 조사했다. 사회적 에너지 일부 문항의 점수 방향 불일치, 여러 상위 영역의 이질적 구성개념 혼합, 응답 수가 적어도 상위 점수만으로 강한 선호를 집계하는 문제, 응답 단서와 무관한 일반형 possibleNeed/conversationTip 생성 가능성을 확인했다.
+5. 예비 조사 결과와 수정 우선순위를 `docs/CORE_DNA_QUESTION_AUDIT.md`에 기록했다.
+6. 이번 작업은 조사 문서와 작업 로그만 추가·갱신했다. 질문·선택지·점수 산출·NBTI 매핑·리포트 로직·사용자 응답 데이터는 수정하지 않았다. Android 빌드와 실기기 테스트도 수행하지 않았다.
+7. 다음 작업은 128개 세부 문항의 측정 구성개념·선택지 방향·역방향 여부·evidenceTags 정합성을 전수 감사하고, 영역별 합산 가능 여부를 분류하는 것이다.
