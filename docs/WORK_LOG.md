@@ -1767,3 +1767,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: Theme2Screens `70ddc1f35dd19bc9d6dfa448380885aee3ef4df2`.
 - 결과 소스 커밋: Theme2Screens `ae417edb4d258f8e1b4ef91ad7fe8a115261a2b9`.
 - 검증: 훈련 진입·성격 발견의 모든 주요/보조 버튼 색상 코드를 확인하고, 비활성 주요 버튼의 대비를 5.30:1로 개선했다. Android 컴파일·실기기 화면 검증은 아직 수행하지 않았다.
+
+## 2026-12-24 17:23:24 KST — Theme 2 내 프로필 화면 정보 위계 및 중복 구성 개선
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 프로필 요약·자기이해 기록·칭호/꾸미기·관계 성장·계정 및 공개 설정
+- 작은 세부 모듈: `PersonalProfileScreen` 상단 소개 헤더 분기, 칭호/꾸미기 카드 행 구성, 중복 검사 완료 15단계 카드 표시 조건, `CharacterProfileOverviewCard` 및 `CharacterGrowthStatsPanel` 연결
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Theme 2 프로필 화면에서 상단 페이지 헤더와 프로필 히어로가 연속 노출되고, 15단계 검사 완료 수치·진행도가 프로필 요약과 별도 성장 카드에 중복 표시되며, 칭호와 꾸미기 진입이 서로 다른 카드로 분리되어 있었다.
+- 변경 내용: Theme 2에서는 프로필 히어로가 화면의 첫 소개 역할을 맡도록 별도 페이지 소개 헤더를 숨겼다. 칭호와 꾸미기 진입을 하나의 테마 카드 안에 구분선이 있는 두 개의 독립 클릭 행으로 통합했다. 15단계 검사 완료 요약은 이미 프로필 히어로에 표시되므로 Theme 2에서 중복 카드만 숨겼다. 비 Theme 2 테마의 기존 소개 헤더·성장 카드 동작은 유지했다.
+- 보존 사항: 6개 DNA 영역의 18단계 학습 진행도, 검사 완료 15단계 지표, 관계별 연습 및 능력 성장 기록, 아바타·칭호·꾸미기 저장/선택, LOVE DNA 결과, 코칭·쪽지함·회원 프로필 편집·공개 설정 및 모든 기존 기능 동작은 유지했다. 학습 레벨은 게임 요소로 취급하거나 제거하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 blob SHA: MainActivity `2cbc73033f5fd4554c92d6da62a3d4c2ba85332a`.
+- 결과 소스 커밋: `09ca641dd27d0051a6163962cc9183d74cf830ae`.
+- 검증: 세 개의 코드 블록을 각각 정확히 한 번 치환했고, Theme 2 페이지 소개 헤더와 중복 15단계 카드가 더 이상 Theme 2 경로에 노출되지 않는 정적 문자열 검사를 수행했다. GitHub 소스 업데이트 성공을 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
