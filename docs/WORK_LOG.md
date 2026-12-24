@@ -849,3 +849,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `66a90883cb51c4382f494fa23f6800c407e4b9bb`
 - 결과 커밋 SHA: `50e8a1c015e2c59fe1328f986a53ffde9b513cda`
 - 검증: 최종 diff를 확인했다. 후속 CI 컴파일·테스트·APK 빌드 및 실제 기기 UI 검증은 미확인.
+
+
+### 2026-12-24 13:40:00 KST — Theme 2 관계 레벨 배너 정리 및 APK 산출물 확인 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: 관계 레벨/성장 화면, APK 검증은 앱 전반의 빌드 산출물 확인
+- 대형 기능 모듈: 관계 학습 성장 단계 시각 표현, Android 빌드·산출물 검증
+- 작은 세부 모듈: `Theme2RelationshipExperience.kt`의 관계 레벨 Hero 배너 그라데이션·테두리·텍스트 대비·엠블럼 배경 / Theme 2 debug APK artifact 파일 구조·크기·SHA-256 확인
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2RelationshipExperience.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: Theme 2 디자인 작업을 잠시 멈추고 현재까지의 진행 상황과 APK 확인 결과를 작업 로그에 남긴다.
+- 변경 내용: 관계 레벨 Hero 배너를 어두운 보라색·흰색 중심 표현에서 기준 시안의 밝은 라벤더·크림·핑크 계열, 은은한 테두리, 진한 본문 텍스트, 부드러운 엠블럼 배경으로 조정했다. APK 검토를 위해 validation workflow artifact를 내려받아 ZIP 내부의 `app-debug.apk`를 추출하고 파일 크기와 SHA-256을 확인했다.
+- 기준 커밋 SHA: `c33684f2ea01133f737bce31974f77f2d02c5679`
+- 소스 변경 결과 커밋 SHA: `9d270ef1ee39c3280d7a8f2055553c5385bd8343`
+- APK 출처: validation run `51510318084`, source SHA `50e8a1c015e2c59fe1328f986a53ffde9b513cda`, artifact ID `17736908814` (`love-match-theme2-debug-50e8a1c015e2c59fe1328f986a53ffde9b513cda`). APK 크기 33,223,853 bytes, SHA-256 `07b35b7a183efa3160845103a60b8334688f6ba26b6c47decc3e4711d56a083b`.
+- 검증: validation run `51510318084`에서 canonical source 확인, debug variant 컴파일·테스트, APK 업로드가 성공했다. 별도 APK 전용 workflow run `51510318087`은 취소 상태다. 다운로드한 artifact ZIP에서 APK가 정상적으로 추출되고 크기·해시가 확인됐다. 다만 해당 APK는 현재 브랜치 HEAD `9d270ef1ee39c3280d7a8f2055553c5385bd8343`가 아닌 이전 source SHA `50e8a1c015e2c59fe1328f986a53ffde9b513cda`에서 생성되었으므로 최신 HEAD 빌드로 간주하지 않는다. 실제 기기 설치·실행 및 화면 UI 검증은 아직 수행하지 않았다.
