@@ -1190,15 +1190,15 @@ internal fun FriendRequestsInboxScreen(
     if (showInviteCard) {
         AlertDialog(
             onDismissRequest = { showInviteCard = false },
-            containerColor = Color(0xFFFFF3DF),
-            title = { Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747), fontWeight = FontWeight.ExtraBold) },
+            containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF3DF),
+            title = { Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF302747), fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Theme2Art(R.drawable.theme2_scene_friends, Modifier.fillMaxWidth().height(138.dp))
-                    Text("나를 알아가는 새로운 방법", color = Color(0xFF70445F), fontWeight = FontWeight.Bold)
+                    Text("나를 알아가는 새로운 방법", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF70445F), fontWeight = FontWeight.Bold)
                     Text("성향을 알아보고 다양한 상황에서 대화도 연습할 수 있는 LOVE MATCH AI를 소개합니다. 부담 없이 둘러보세요.")
-                    Text("내 친구 아이디: ${myMemberId.ifBlank { "불러오는 중" }}", color = Color(0xFF70445F), fontWeight = FontWeight.Bold)
-                    Text("공유 메뉴에서 카카오톡, 문자, 원하는 소셜 앱을 선택할 수 있어요.", fontSize = 12.sp)
+                    Text("내 친구 아이디: ${myMemberId.ifBlank { "불러오는 중" }}", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF70445F), fontWeight = FontWeight.Bold)
+                    Text("공유 메뉴에서 카카오톡, 문자, 원하는 소셜 앱을 선택할 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
             },
             confirmButton = {
