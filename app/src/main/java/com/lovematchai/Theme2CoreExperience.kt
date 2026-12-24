@@ -542,7 +542,7 @@ private fun Theme2CoreDimensionGraph(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(title, color = Theme2Design.palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
             Text(subtitle, color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
-            values.forEach { (label, percent, answered) ->
+            values.filter { it.second > 0 }.forEach { (label, percent, answered) ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(label, modifier = Modifier.weight(1f), color = Theme2Design.palette.ink, fontSize = 11.sp)
@@ -579,7 +579,7 @@ private fun Theme2CoreStageEvolutionGraph(stages: List<CoreDnaNbtiStageResult>) 
                     Text(code, color = Color(0xFF8060A7), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                     stages.sortedBy { it.stage }.forEach { stage ->
                         val axis = stage.axes.firstOrNull { it.axis == code }
-                        if (axis != null) {
+                        if (axis != null && axis.rightPercent > 0) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("${stage.stage}단계", modifier = Modifier.width(43.dp), color = Theme2Design.palette.muted, fontSize = 9.sp)
                                 Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFF0E7F8))) {
