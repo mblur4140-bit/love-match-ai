@@ -894,39 +894,87 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
 }
 
 @Composable
+private fun Theme2SettingsOrnament(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c=center
+        val r=size.minDimension*0.30f
+        drawCircle(Color(0xFFEDE3FA),radius=r*1.55f)
+        drawCircle(Color(0xFFC9B2E3),radius=r*1.25f,style=Stroke(1.5.dp.toPx()))
+        drawCircle(Color(0xFFFFE7D0),radius=r*0.94f)
+        drawCircle(Color(0xFFD7B98A),radius=r*0.94f,style=Stroke(1.5.dp.toPx()))
+        drawCircle(Color(0xFF9B80C6),radius=r*0.53f,style=Stroke(3.dp.toPx()))
+        drawCircle(Color(0xFFFFF9FF),radius=r*0.27f)
+        for(i in 0..3) {
+            val angle=i*Math.PI/2.0
+            val p=Offset(c.x+cos(angle).toFloat()*r*1.25f,c.y+sin(angle).toFloat()*r*1.25f)
+            drawCircle(Color(0xFFFFF9FF),radius=r*0.09f,center=p)
+        }
+    }
+}
+
+@Composable
 internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
     onProfile: () -> Unit, onNotice: () -> Unit, onSupport: () -> Unit,
     onPremium: (() -> Unit)?, onSignOut: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Theme2Title("", "편안한 마음으로 이용할 수 있도록")
+    val rows = buildList {
+        add(Theme2MenuItem("","내 프로필","계정과 공개 설정을 관리합니다.",onProfile))
+        add(Theme2MenuItem("","공지사항","새로운 소식과 업데이트를 확인합니다.",onNotice))
+        add(Theme2MenuItem("","고객센터","문의 및 개인정보 관련 안내를 확인합니다.",onSupport))
+        if(onPremium!=null) add(Theme2MenuItem("","프리미엄","프리미엄 서비스와 이용 혜택을 확인합니다.",onPremium))
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(horizontal=16.dp,vertical=14.dp),
+        verticalArrangement=Arrangement.spacedBy(13.dp)) {
         Theme2Panel {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Theme2VectorBadge(R.drawable.theme2_nav_settings, 54.dp)
-                Text("효과음", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-                    fontWeight = FontWeight.Bold, color = ink)
-                Switch(checked = sound, onCheckedChange = onSound)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Theme2SettingsOrnament(Modifier.size(82.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text("PERSONAL SPACE · SETTINGS",color=Theme2Design.palette.secondaryInk,
+                        fontSize=10.sp,fontWeight=FontWeight.Black)
+                    Text("환경 설정",color=Theme2Design.textPrimary,fontSize=22.sp,
+                        fontWeight=FontWeight.ExtraBold)
+                    Text("나에게 편안한 이용 환경을 만들어 보세요.",
+                        color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
+                }
             }
-            val rows = buildList {
-                add(Theme2MenuItem("♙", "내 프로필", "계정·공개 설정", onProfile))
-                add(Theme2MenuItem("✦", "공지사항", "새로운 소식", onNotice))
-                add(Theme2MenuItem("?", "고객센터", "문의·개인정보", onSupport))
-                if (onPremium != null) add(Theme2MenuItem("★", "프리미엄", "이용 가능한 서비스", onPremium))
+            HorizontalDivider(color=Theme2Design.cardOutline)
+            Row(Modifier.fillMaxWidth().padding(vertical=5.dp),
+                verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Text("효과음",color=Theme2Design.textPrimary,fontSize=15.sp,
+                        fontWeight=FontWeight.Bold)
+                    Text("앱의 효과음 재생 여부를 설정합니다.",
+                        color=Theme2Design.textSecondary,fontSize=11.sp)
+                }
+                Switch(checked=sound,onCheckedChange=onSound)
             }
-            rows.forEach { item ->
-                HorizontalDivider(color = Theme2Design.palette.outline)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = item.action)
-                    .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Theme2VectorBadge(theme2MenuArtwork(item.label, item.description), 44.dp)
-                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                        Text(item.label, color = ink, fontWeight = FontWeight.Bold)
-                        Text(item.description, color = Color(0xFF665777), fontSize = 11.sp)
+        }
+        Theme2Panel {
+            Text("계정 및 안내",color=Theme2Design.textPrimary,fontSize=17.sp,
+                fontWeight=FontWeight.ExtraBold)
+            rows.forEachIndexed { index,item ->
+                if(index>0) HorizontalDivider(color=Theme2Design.cardOutline)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick=item.action).padding(vertical=12.dp),
+                    verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Theme2MenuSeal(index+2,Modifier.size(48.dp))
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                        Text(item.label,color=Theme2Design.textPrimary,fontSize=14.sp,
+                            fontWeight=FontWeight.Bold)
+                        Text(item.description,color=Theme2Design.textSecondary,
+                            fontSize=11.sp,lineHeight=15.sp)
                     }
-                    Text("›", color = Color(0xFF7953AF), fontSize = 24.sp)
+                    Text("›",color=Theme2Design.palette.primary,fontSize=24.sp)
                 }
             }
         }
-        Theme2GoldButton("로그아웃", onSignOut, Modifier.fillMaxWidth())
+        Theme2Panel {
+            Text("계정 종료",color=Theme2Design.textSecondary,fontSize=11.sp,
+                fontWeight=FontWeight.Bold)
+            Theme2GoldButton("로그아웃",onSignOut,Modifier.fillMaxWidth())
+        }
     }
 }
 
