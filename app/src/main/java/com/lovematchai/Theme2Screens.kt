@@ -263,21 +263,21 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         Triple("마음 깊은 곳", "심층분석", R.drawable.theme2_inner) to onInner
     )
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Theme2Design.pageHorizontalPadding.dp, vertical = Theme2Design.pageVerticalPadding.dp),
+        verticalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Theme2Title("나를 알아가는 여섯 가지 시선", "다양한 관계 속에서 조금씩 달라지는 진짜 나를 만나보세요.")
         tiles.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp)) {
                 row.forEach { (tile, action) ->
                     Card(
                         onClick = action,
-                        modifier = Modifier.weight(1f).heightIn(min = 174.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        modifier = Modifier.weight(1f).heightIn(min = 184.dp),
+                        shape = RoundedCornerShape(Theme2Design.cardCornerRadius.dp),
+                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                        border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Column(
                             Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 14.dp),
@@ -286,16 +286,16 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                         ) {
                             Box(
                                 Modifier.size(86.dp).background(
-                                    Brush.linearGradient(listOf(Color(0xFFF0E7FC), Color(0xFFFFEAF1))),
+                                    Brush.linearGradient(listOf(Theme2Design.violetSoft, Theme2Design.pinkSoft)),
                                     CircleShape
-                                ).border(1.dp, Color(0xFFE1D1F0), CircleShape),
+                                ).border(1.dp, Theme2Design.cardOutline, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Theme2VectorBadge(tile.third, 68.dp)
                             }
-                            Text(tile.first, color = Color(0xFF493568), fontSize = 15.sp,
+                            Text(tile.first, color = Theme2Design.textPrimary, fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
-                            Text(tile.second, color = Color(0xFF927FA5), fontSize = 10.sp,
+                            Text(tile.second, color = Theme2Design.textSecondary, fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                         }
                     }
@@ -393,8 +393,8 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
     )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 15.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp)
+            .padding(horizontal = Theme2Design.pageHorizontalPadding.dp, vertical = Theme2Design.pageVerticalPadding.dp),
+        verticalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp)
     ) {
         Theme2Panel {
             Row(
@@ -407,10 +407,10 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                     Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Text("마음을 잇는 대화 연습", color = Color(0xFF493568),
+                    Text("마음을 잇는 대화 연습", color = Theme2Design.textPrimary,
                         fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                     Text("상대와 나의 마음을 이해하고, 상황에 맞는 표현을 익혀 보세요.",
-                        color = Color(0xFF746580), fontSize = 12.sp, lineHeight = 18.sp)
+                        color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 18.sp)
                 }
             }
             Row(
@@ -427,15 +427,15 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
         entries.chunked(2).forEach { row ->
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(11.dp)
+                horizontalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp)
             ) {
                 row.forEach { entry ->
                     Card(
                         onClick = entry.action,
-                        modifier = Modifier.weight(1f).heightIn(min = 202.dp),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
+                        modifier = Modifier.weight(1f).heightIn(min = 210.dp),
+                        shape = RoundedCornerShape(Theme2Design.cardCornerRadius.dp),
+                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                        border = BorderStroke(1.dp, Theme2Design.cardOutline),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Column(
@@ -467,7 +467,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
         Text(
             "작은 연습이 더 따뜻한 관계를 만들어 줍니다.",
             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-            color = Color(0xFF927FA5), fontSize = 11.sp,
+            color = Theme2Design.textSecondary, fontSize = 11.sp,
             textAlign = TextAlign.Center, fontWeight = FontWeight.Medium
         )
     }
