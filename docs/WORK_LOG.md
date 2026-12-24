@@ -2925,3 +2925,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `c82b19eb5161125ca5012ae294a3e45a83d227fd`.
 - 결과 커밋: 이번 GitHub 기록 이후 확인해 기재.
 - 검증: 소스 치환 대상과 콜백의 기존 내용 일치 확인, 변경 파일 및 페이지 매핑 정적 확인. Kotlin 컴파일·단위 테스트·Android CI/APK 빌드·실기기 UI는 아직 실행 전이며 미검증.
+
+
+## 2026-12-25 07:41:20 KST — 홈 재편 작업 결과 커밋 SHA 보충
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 직전 홈 재편 로그의 커밋 식별정보 보충
+- 대형 기능 모듈: 작업 이력 추적
+- 작은 세부 모듈: 2026-12-25 07:40:16 KST 홈 재편 항목의 결과 커밋 필드
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: 직전 로그 항목 작성 시 결과 커밋이 아직 생성되지 않아 후속 확인으로 실제 SHA를 보충한다.
+- 변경 내용: 07:40:16 KST 홈 재편 항목의 결과 커밋은 `5d8f068f3bf2f3ce5cbe978950eb90e4d29e4ede`임을 추가 확인해 기록.
+- 기준 커밋: `5d8f068f3bf2f3ce5cbe978950eb90e4d29e4ede`.
+- 변경 diff: 본 항목 12줄 append-only 추가. 기존 기록은 수정·삭제하지 않음.
+- 검증: 대상 로그 파일의 현재 blob SHA 확인 후 끝에만 추가.
