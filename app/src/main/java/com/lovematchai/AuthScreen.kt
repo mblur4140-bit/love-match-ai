@@ -530,78 +530,288 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         }
     } else {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(13.dp)
+            Modifier.fillMaxSize()
+                .background(Theme2Design.palette.canvas)
+                .statusBarsPadding().navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
+            Theme2VectorBadge(R.drawable.theme2_love, 62.dp)
+            Text(
+                "LOVE MATCH AI",
+                color = Theme2Design.palette.primary,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                fontWeight = FontWeight.Bold,
+                fontSize = 25.sp,
+                letterSpacing = 1.sp
+            )
+            Text(
+                appText("마음을 이해하고, 관계를 가꾸는 시작"),
+                color = Theme2Design.palette.muted,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF5EFFB)),
-                border = BorderStroke(1.dp, Color(0xFFE3D5F1))
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Theme2Design.palette.surface),
+                border = BorderStroke(1.dp, Theme2Design.palette.outline)
             ) {
-                Box(
-                    Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color(0xFFE9DFF8), Color(0xFFFFEAF1))))
-                        .padding(horizontal = 22.dp, vertical = 22.dp)
+                Column(
+                    Modifier.fillMaxWidth().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(13.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    Text(
+                        appText(when (mode) {
+                            "login" -> "다시 만나서 반가워요"
+                            "signup" -> "새 계정 만들기"
+                            else -> "비밀번호 찾기"
+                        }),
+                        color = Theme2Design.palette.textPrimary,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        appText(when (mode) {
+                            "login" -> "이메일로 간편하게 로그인해 주세요."
+                            "signup" -> "필요한 정보만 입력해 주세요."
+                            else -> "가입한 이메일로 재설정 안내를 보내드려요."
+                        }),
+                        color = Theme2Design.palette.muted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(Theme2Design.palette.surfaceAlt, RoundedCornerShape(14.dp))
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Box(
-                            Modifier.size(94.dp)
-                                .background(Color.White.copy(alpha = .72f), RoundedCornerShape(30.dp))
-                                .border(1.dp, Color(0xFFDCC9ED), RoundedCornerShape(30.dp)),
-                            contentAlignment = Alignment.Center
+                        listOf("login" to "로그인", "signup" to "회원가입", "reset" to "비밀번호 찾기").forEach { (key, label) ->
+                            val selected = mode == key
+                            Box(
+                                Modifier.weight(1f)
+                                    .background(
+                                        if (selected) Theme2Design.palette.primarySoft else Color.Transparent,
+                                        RoundedCornerShape(11.dp)
+                                    )
+                                    .then(Modifier)
+                                    .padding(vertical = 10.dp)
+                                    .clickable {
+                                        mode = key
+                                        message = ""
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    appText(label),
+                                    color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
+                    if (mode == "signup") {
+                        OutlinedTextField(
+                            value = nickname,
+                            onValueChange = { nickname = it.take(20) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text(appText("닉네임")) }
+                        )
+                        OutlinedButton(
+                            onClick = { birthDatePickerOpen = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = Theme2Design.palette.surface,
+                                contentColor = Theme2Design.palette.primary
+                            )
                         ) {
-                            Theme2VectorBadge(R.drawable.theme2_love, 76.dp)
+                            Text(birthDateMillis?.let { birthDateIso(it) } ?: appText("생년월일 선택"))
                         }
                         Text(
-                            "LOVE MATCH",
-                            color = Color(0xFF60477F),
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 27.sp,
-                            letterSpacing = 1.1.sp
+                            appText("생년월일은 공개되지 않으며, 만 18세 미만은 연인 찾기 기능이 제한됩니다."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Theme2Design.palette.muted
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(.64f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFBBA6D3)))
-                            Text("  A I  ", color = Color(0xFF8060A5), fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold, letterSpacing = 2.5.sp)
-                            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFBBA6D3)))
+                        if (countryAvailabilityLoaded && availableSignupCountryCodes.any { it != "KR" }) {
+                            Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge)
+                            Box {
+                                OutlinedButton(
+                                    onClick = { countryMenuExpanded = true },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(countryDisplayName(countryCode)) }
+                                DropdownMenu(
+                                    expanded = countryMenuExpanded,
+                                    onDismissRequest = { countryMenuExpanded = false }
+                                ) {
+                                    supportedCountryOptions.filter { it.first in availableSignupCountryCodes }.forEach { (code, _) ->
+                                        DropdownMenuItem(
+                                            text = { Text(countryDisplayName(code)) },
+                                            onClick = {
+                                                countryCode = code
+                                                AppLanguage.setCountry(code)
+                                                countryMenuExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
                         }
-                        Text(appText("당신의 마음을\\n다정하게 이해하는 곳"),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF59466F))
-                        Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF6F607D))
-                        Text(appText("마음을 잇는 작은 편지 ✉"),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF9872A8))
+                        OutlinedTextField(
+                            value = referralCode,
+                            onValueChange = { referralCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(16) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text(appText("초대 코드 (선택)")) },
+                            supportingText = {
+                                Text(if (referralCode.isBlank()) appText("초대 링크로 설치했다면 자동 입력됩니다.") else appText("가입 정보에 함께 등록됩니다."))
+                            }
+                        )
                     }
-                }
-            }
-            Card(shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, Theme2Design.palette.outline),
-                colors = CardDefaults.cardColors(containerColor = Theme2Design.palette.surface)) {
-                Row(Modifier.fillMaxWidth().padding(15.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Theme2VectorBadge(R.drawable.theme2_scene_growth, 26.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
-                            color = Theme2Design.palette.primary)
-                        Text(appText("가입 부담 없이 게스트로 시작하거나, 이메일 계정을 만들어 이용할 수 있어요."),
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(appText("이메일")) }
+                    )
+                    if (mode != "reset") {
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            label = { Text(appText("비밀번호 (8자 이상)")) }
+                        )
+                    }
+                    if (birthDatePickerOpen) {
+                        DatePickerDialog(
+                            onDismissRequest = { birthDatePickerOpen = false },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    birthDateMillis = birthDatePickerState.selectedDateMillis
+                                    birthDatePickerOpen = false
+                                }) { Text(appText("확인")) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { birthDatePickerOpen = false }) { Text(appText("취소")) }
+                            }
+                        ) { DatePicker(state = birthDatePickerState, showModeToggle = false) }
+                    }
+                    Button(
+                        onClick = {
+                            if (!email.contains("@")) {
+                                message = "올바른 이메일 주소를 입력해 주세요."
+                            } else if (mode != "reset" && password.length < 8) {
+                                message = "비밀번호는 8자 이상 입력해 주세요."
+                            } else if (mode == "signup" && birthDateMillis == null) {
+                                message = appText("회원가입을 위해 생년월일을 선택해 주세요.")
+                            } else if (mode == "signup" && nickname.isBlank()) {
+                                message = "사용할 닉네임을 입력해 주세요."
+                            } else {
+                                busy = true
+                                message = ""
+                                scope.launch {
+                                    try {
+                                        when (mode) {
+                                            "login" -> storeSession(SupabaseAuth.signIn(baseUrl, anonKey, email, password))
+                                            "signup" -> {
+                                                val countryStatus = SupabaseAuth.countryServiceStatus(baseUrl, anonKey, countryCode)
+                                                if (!countryStatus.optBoolean("enabled", false) ||
+                                                    !countryStatus.optBoolean("signup_enabled", false) ||
+                                                    countryStatus.optBoolean("maintenance_mode", false)) {
+                                                    throw IllegalStateException(appText("선택한 국가에서는 아직 회원가입을 시작할 수 없습니다."))
+                                                }
+                                                val selectedLocale = countryStatus.optString("locale_tag").ifBlank { localeTagForCountry(countryCode) }
+                                                val result = SupabaseAuth.signUp(
+                                                    baseUrl, anonKey, email, password, nickname, referralCode,
+                                                    countryCode, selectedLocale, birthDateIso(birthDateMillis!!)
+                                                )
+                                                ReferralInstallTracker.clearPendingCode(context)
+                                                val token = result.optString("access_token")
+                                                if (token.isNotBlank()) {
+                                                    storeSession(AuthSession(token, result.optString("refresh_token"), email))
+                                                } else {
+                                                    message = appText("가입 요청이 접수됐습니다. 이메일 인증을 완료한 뒤 로그인해 주세요.")
+                                                    mode = "login"
+                                                }
+                                            }
+                                            else -> {
+                                                SupabaseAuth.resetPassword(baseUrl, anonKey, email)
+                                                message = appText("비밀번호 재설정 안내 메일을 요청했습니다. 받은편지함을 확인해 주세요.")
+                                            }
+                                        }
+                                    } catch (error: Exception) {
+                                        val detail = error.message ?: "요청 중 오류가 발생했습니다."
+                                        message = if (mode == "login" &&
+                                            (detail.contains("Email not confirmed", ignoreCase = true) ||
+                                             detail.contains("email_not_confirmed", ignoreCase = true))) {
+                                            appText("이메일 인증이 필요합니다. 인증 메일을 확인하거나 다시 보내 주세요.")
+                                        } else appText(detail)
+                                    } finally {
+                                        busy = false
+                                    }
+                                }
+                            }
+                        },
+                        enabled = !busy && (mode != "signup" ||
+                            (countryAvailabilityLoaded && availableSignupCountryCodes.isNotEmpty() &&
+                             countryCode in availableSignupCountryCodes)),
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(15.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Theme2Design.palette.primary,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        else Text(
+                            appText(when (mode) {
+                                "login" -> "로그인"
+                                "signup" -> "회원가입"
+                                else -> "재설정 메일 보내기"
+                            }),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    if (mode == "login" && email.contains("@")) {
+                        TextButton(
+                            enabled = !busy,
+                            onClick = {
+                                busy = true
+                                message = ""
+                                scope.launch {
+                                    try {
+                                        SupabaseAuth.resendSignupConfirmation(baseUrl, anonKey, email)
+                                        message = appText("인증 메일을 다시 요청했습니다. 받은편지함과 스팸함을 확인해 주세요.")
+                                    } catch (error: Exception) {
+                                        message = appText(error.message ?: "인증 메일을 다시 보내지 못했습니다.")
+                                    } finally {
+                                        busy = false
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(appText("인증 메일 다시 보내기")) }
+                    }
+                    if (message.isNotBlank()) {
+                        Text(
+                            appText(message),
+                            color = Theme2Design.palette.primary,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    if (mode == "login") {
+                        Text(
+                            appText("처음 방문하셨나요? 게스트로 먼저 둘러볼 수 있어요."),
                             color = Theme2Design.palette.muted,
-                            style = MaterialTheme.typography.bodySmall)
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
@@ -620,155 +830,23 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     }
                 },
                 enabled = !busy && countryAvailabilityLoaded && "KR" in availableSignupCountryCodes,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Theme2Design.palette.primary,
-                    contentColor = Color.White
-                )
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = Theme2Design.palette.primary
+                ),
+                border = BorderStroke(1.dp, Theme2Design.palette.outline)
             ) {
-                Text(if (busy) appText("시작하는 중…") else appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
+                Text(appText(if (busy) "시작하는 중…" else "게스트로 시작하기"), fontWeight = FontWeight.SemiBold)
             }
             Text(
-                appText("생년월일 입력 없이 바로 이용할 수 있습니다. 연령 확인이 필요한 연인 찾기 기능은 생년월일 등록 후 이용할 수 있습니다. 게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다."),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall
+                appText("게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다."),
+                color = Theme2Design.palette.muted,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text(appText("로그인")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
-                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text(appText("회원가입")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
-                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
-            }
-            if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
-            if (mode == "signup") {
-                OutlinedButton(onClick = { birthDatePickerOpen = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
-                    Text(birthDateMillis?.let { birthDateIso(it) } ?: appText("생년월일 선택"))
-                }
-                Text(appText("생년월일은 공개되지 않습니다. 만 18세 미만 회원은 연인 찾기 기능을 이용할 수 없으며, 다른 관계·자기이해 기능은 이용할 수 있습니다."),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (mode == "signup" && countryAvailabilityLoaded && availableSignupCountryCodes.any { it != "KR" }) {
-                Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                Box {
-                    OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
-                        Text(countryDisplayName(countryCode))
-                    }
-                    DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
-                        supportedCountryOptions.filter { it.first in availableSignupCountryCodes }.forEach { (code, _) ->
-                            DropdownMenuItem(
-                                text = { Text(countryDisplayName(code)) },
-                                onClick = { countryCode = code; AppLanguage.setCountry(code); countryMenuExpanded = false }
-                            )
-                        }
-                    }
-                }
-            }
-            if (mode == "signup") {
-                OutlinedTextField(
-                    value = referralCode,
-                    onValueChange = { referralCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(16) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text(appText("초대 코드 (선택)")) },
-                    supportingText = { Text(if (referralCode.isBlank()) "초대 링크로 설치했다면 자동으로 입력됩니다." else "초대 코드가 가입 정보에 함께 등록됩니다.") }
-                )
-            }
-            OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("이메일")) })
-            if (mode != "reset") OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(), label = { Text(appText("비밀번호 (8자 이상)")) })
-            if (birthDatePickerOpen) {
-                DatePickerDialog(
-                    onDismissRequest = { birthDatePickerOpen = false },
-                    confirmButton = { TextButton(onClick = { birthDateMillis = birthDatePickerState.selectedDateMillis; birthDatePickerOpen = false }) { Text(appText("확인")) } },
-                    dismissButton = { TextButton(onClick = { birthDatePickerOpen = false }) { Text(appText("취소")) } }
-                ) { DatePicker(state = birthDatePickerState, showModeToggle = false) }
-            }
-            Button(
-                onClick = {
-                    if (!email.contains("@")) {
-                        message = "올바른 이메일 주소를 입력해 주세요."
-                    } else if (mode != "reset" && password.length < 8) {
-                        message = "비밀번호는 8자 이상 입력해 주세요."
-                    } else if (mode == "signup" && birthDateMillis == null) {
-                        message = appText("회원가입을 위해 생년월일을 선택해 주세요.")
-                    } else if (mode == "signup" && nickname.isBlank()) {
-                        message = "사용할 닉네임을 입력해 주세요."
-                    } else {
-                        busy = true
-                        message = ""
-                        scope.launch {
-                            try {
-                                when (mode) {
-                                    "login" -> storeSession(SupabaseAuth.signIn(baseUrl, anonKey, email, password))
-                                    "signup" -> {
-                                        val countryStatus = SupabaseAuth.countryServiceStatus(baseUrl, anonKey, countryCode)
-                                        if (!countryStatus.optBoolean("enabled", false) ||
-                                            !countryStatus.optBoolean("signup_enabled", false) ||
-                                            countryStatus.optBoolean("maintenance_mode", false)) {
-                                            throw IllegalStateException(appText("선택한 국가에서는 아직 회원가입을 시작할 수 없습니다. 서비스 준비가 끝나면 국가별로 공개할 예정입니다."))
-                                        }
-                                        val selectedLocale = countryStatus.optString("locale_tag").ifBlank { localeTagForCountry(countryCode) }
-                                        val result = SupabaseAuth.signUp(baseUrl, anonKey, email, password, nickname,
-                                            referralCode, countryCode, selectedLocale, birthDateIso(birthDateMillis!!))
-                                        ReferralInstallTracker.clearPendingCode(context)
-                                        val token = result.optString("access_token")
-                                        if (token.isNotBlank()) {
-                                            storeSession(AuthSession(token, result.optString("refresh_token"), email))
-                                        } else {
-                                            message = appText("가입 요청이 접수됐습니다. 이메일 받은편지함과 스팸함에서 인증 메일을 확인해 주세요. 메일이 없다면 아래에서 인증 메일을 다시 보낼 수 있습니다.")
-                                            mode = "login"
-                                        }
-                                    }
-                                    else -> {
-                                        SupabaseAuth.resetPassword(baseUrl, anonKey, email)
-                                        message = appText("비밀번호 재설정 안내 메일을 요청했습니다. 받은편지함을 확인해 주세요.")
-                                    }
-                                }
-                            } catch (error: Exception) {
-                                val detail = error.message ?: "요청 중 오류가 발생했습니다."
-                                if (mode == "login" && (detail.contains("Email not confirmed", ignoreCase = true) ||
-                                    detail.contains("email_not_confirmed", ignoreCase = true))) {
-                                    message = appText("이메일 인증이 아직 완료되지 않았습니다. 인증 메일을 확인하거나 아래에서 다시 보내 주세요.")
-                                } else {
-                                    message = appText(detail)
-                                }
-                            } finally {
-                                busy = false
-                            }
-                        }
-                    }
-                },
-                enabled = !busy && (mode != "signup" || (countryAvailabilityLoaded && availableSignupCountryCodes.isNotEmpty() && countryCode in availableSignupCountryCodes)),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                else Text(appText(when (mode) { "login" -> "로그인"; "signup" -> "회원가입"; else -> "재설정 메일 보내기" }))
-            }
-            if (mode == "login" && email.contains("@")) {
-                TextButton(
-                    enabled = !busy,
-                    onClick = {
-                        busy = true
-                        message = ""
-                        scope.launch {
-                            try {
-                                SupabaseAuth.resendSignupConfirmation(baseUrl, anonKey, email)
-                                message = appText("인증 메일을 다시 요청했습니다. 받은편지함과 스팸함을 확인해 주세요.")
-                            } catch (error: Exception) {
-                                message = appText(error.message ?: "인증 메일을 다시 보내지 못했습니다. 잠시 후 다시 시도해 주세요.")
-                            } finally {
-                                busy = false
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(appText("인증 메일 다시 보내기")) }
-            }
-            if (message.isNotBlank()) Text(appText(message), color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.bodySmall)
-            Text(appText("인증 메일이 보이지 않으면 스팸함도 확인해 주세요. 인증이 완료된 뒤 로그인할 수 있습니다."),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall)
         }
     }
+}
 }
