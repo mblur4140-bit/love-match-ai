@@ -1294,7 +1294,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                         Text("♥  "+relationshipStage,color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                        Text("호감도 $sessionAffinity / 10",color=Color(0xFFEADFF0),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("호감도 $sessionAffinity / 10",color=Theme2Design.palette.secondaryInk,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                     LinearProgressIndicator(
                         progress={(sessionAffinity.coerceIn(0,10)/10f)},
