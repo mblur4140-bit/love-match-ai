@@ -172,15 +172,15 @@ fun NoteInboxCard(connection: SupabaseConnection) {
     ) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(color = Color(0xFF51436D), shape = RoundedCornerShape(14.dp)) {
-                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.titleLarge)
+                Surface(color = Theme2Design.palette.primarySoft, shape = RoundedCornerShape(14.dp)) {
+                    Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Theme2Design.palette.primary, style = MaterialTheme.typography.titleLarge)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color(0xFF29483C))
-                    Text(appText("마음이 오간 대화를 한곳에서"), color = Color(0xFF6E7968), style = MaterialTheme.typography.bodySmall)
+                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.ink)
+                    Text(appText("마음이 오간 대화를 한곳에서"), color = Theme2Design.palette.muted, style = MaterialTheme.typography.bodySmall)
                 }
-                Surface(shape = RoundedCornerShape(50), color = Color(0xFF51436D)) {
-                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Color(0xFFFFD6A5), style = MaterialTheme.typography.labelLarge)
+                Surface(shape = RoundedCornerShape(50), color = Theme2Design.palette.primarySoft) {
+                    Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Theme2Design.palette.primary, style = MaterialTheme.typography.labelLarge)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -198,7 +198,8 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                             } finally { loading = false }
                         }
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)
                 ) { Text(if (loading) "확인 중..." else "새로고침") }
                 OutlinedButton(
                     onClick = {
@@ -212,7 +213,8 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                             }
                         }
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)
                 ) { Text(if (showBlockedMembers) "차단 목록 닫기" else "차단 회원 관리") }
             }
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -398,7 +400,7 @@ private fun NoteThreadDialog(
                 }
                 if (loading) {
                     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                        CircularProgressIndicator()
+                        CircularProgressIndicator(color = Theme2Design.palette.primary)
                     }
                 } else if (messages.isEmpty()) {
                     Box(Modifier.fillMaxWidth().weight(1f).padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -453,7 +455,7 @@ private fun NoteThreadDialog(
                 ) {
                     if (insufficient) {
                         Text(appText("답장 내용은 보존되어 있습니다. 포인트를 충전한 뒤 다시 보내세요."), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                        OutlinedButton(onClick = { showWallet = !showWallet }, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { showWallet = !showWallet }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
                             Text(if (showWallet) "포인트 충전 접기" else "광고 보고 포인트 충전하기")
                         }
                         if (showWallet) PointWalletCard(connection)
@@ -465,7 +467,8 @@ private fun NoteThreadDialog(
                         minLines = 2,
                         maxLines = 5,
                         label = { Text(appText("마음을 담아 답장하기")) },
-                        supportingText = { Text(appText("${reply.length}/1000자")) }
+                        supportingText = { Text(appText("${reply.length}/1000자")) },
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Theme2Design.palette.primary, focusedLabelColor = Theme2Design.palette.primary, cursorColor = Theme2Design.palette.primary)
                     )
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -495,6 +498,7 @@ private fun NoteThreadDialog(
                                     } finally { sending = false }
                                 }
                             }
+                            colors = ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary)
                         ) { Text(if (sending) "전송 중..." else "보내기") }
                     }
                 }

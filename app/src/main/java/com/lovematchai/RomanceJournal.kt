@@ -62,40 +62,40 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     var message by rememberSaveable { mutableStateOf("") }
     val moods=listOf("설렘","행복","고마움","고민","서운함","배움")
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF283B45),Color(0xFF59405B),Color(0xFF263A42))))) {
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Theme2Design.palette.background, Theme2Design.palette.surfaceSoft, Theme2Design.palette.background)))) {
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item {
                 Row(Modifier.fillMaxWidth()) {
-                    TextButton(onClick=onBack) { Text("‹ 로맨스 가든",color=Color(0xFFFFE5C2),fontWeight=FontWeight.Bold) }
+                    TextButton(onClick=onBack) { Text("‹ 로맨스 가든",color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
-                    Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Color(0xFFFFD7E7),fontSize=11.sp,fontWeight=FontWeight.Black)
+                    Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Theme2Design.palette.secondaryInk,fontSize=11.sp,fontWeight=FontWeight.Black)
                 }
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xE84B304F)),shape=RoundedCornerShape(24.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline),shape=RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
                         Text("📖",fontSize=40.sp)
-                        Text("사랑의 기록장",color=Color(0xFFFFF0F6),fontSize=24.sp,fontWeight=FontWeight.Black)
-                        Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Color(0xFFFFDCEB),fontSize=11.sp)
-                        Text("저장된 기록  " + entries.size + "개",color=Color(0xFFFFE6B7),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=24.sp,fontWeight=FontWeight.Black)
+                        Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
+                        Text("저장된 기록  " + entries.size + "개",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
             item {
-                OutlinedButton(onClick=onOpenReports,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
-                    Text("📚 검사 · 궁합 결과 보관함 열기",color=Color(0xFFFFE8F0),fontWeight=FontWeight.Bold)
+                OutlinedButton(onClick=onOpenReports,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary)) {
+                    Text("📚 검사 · 궁합 결과 보관함 열기",color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold)
                 }
             }
             item {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xF8FFF9FC)),shape=RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                        Text("✦ 오늘의 마음 기록하기",color=Color(0xFF563D57),fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-                        OutlinedTextField(value=title,onValueChange={title=it.take(50)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("기록 제목")},placeholder={Text("오늘 마음에 남은 순간")})
-                        Text("오늘의 감정",color=Color(0xFF624D63),fontWeight=FontWeight.Bold,fontSize=12.sp)
+                        Text("✦ 오늘의 마음 기록하기",color=Theme2Design.palette.primary,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                        OutlinedTextField(value=title,onValueChange={title=it.take(50)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("기록 제목")},placeholder={Text("오늘 마음에 남은 순간")},colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Theme2Design.palette.primary,focusedLabelColor=Theme2Design.palette.primary,cursorColor=Theme2Design.palette.primary))
+                        Text("오늘의 감정",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold,fontSize=12.sp)
                         moods.chunked(3).forEach { group ->
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                                group.forEach { v -> FilterChip(selected=mood==v,onClick={mood=v},label={Text(v,fontSize=11.sp)},modifier=Modifier.weight(1f)) }
+                                group.forEach { v -> FilterChip(selected=mood==v,onClick={mood=v},label={Text(v,fontSize=11.sp)},modifier=Modifier.weight(1f),colors=FilterChipDefaults.filterChipColors(containerColor=Theme2Design.palette.surface,labelColor=Theme2Design.palette.primary,selectedContainerColor=Theme2Design.palette.primarySoft,selectedLabelColor=Theme2Design.palette.primary)) }
                             }
                         }
-                        OutlinedTextField(value=body,onValueChange={body=it.take(2000)},modifier=Modifier.fillMaxWidth(),minLines=4,maxLines=7,label={Text("나의 이야기")},placeholder={Text("무슨 일이 있었나요? 어떤 감정을 느꼈고, 무엇을 알게 되었나요?")})
+                        OutlinedTextField(value=body,onValueChange={body=it.take(2000)},modifier=Modifier.fillMaxWidth(),minLines=4,maxLines=7,label={Text("나의 이야기")},placeholder={Text("무슨 일이 있었나요? 어떤 감정을 느꼈고, 무엇을 알게 되었나요?")},colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Theme2Design.palette.primary,focusedLabelColor=Theme2Design.palette.primary,cursorColor=Theme2Design.palette.primary))
                         if(message.isNotBlank()) Text(message,color=Color(0xFF9B5475),fontSize=11.sp)
                         Button(onClick={
                             if(body.isBlank()) message="마음에 남은 이야기를 한 줄이라도 적어 주세요."
@@ -107,37 +107,37 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                                 RomanceJournalStore.save(context,accessToken,entries)
                                 title="";body="";mood="설렘";message="소중한 기록을 이 기기에 저장했어요."
                             }
-                        },modifier=Modifier.fillMaxWidth().height(48.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF9C6287))) {
+                        },modifier=Modifier.fillMaxWidth().height(48.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Theme2Design.palette.primary)) {
                             Text("✧ 기록장에 보관하기",fontWeight=FontWeight.Bold)
                         }
                     }
                 }
             }
-            item { Text("🌷  나의 이야기 모음",color=Color(0xFFFFF0D2),fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
+            item { Text("🌷  나의 이야기 모음",color=Theme2Design.palette.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
             if(entries.isEmpty()) item {
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xDDFBF4F8)),shape=RoundedCornerShape(18.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
-                        Text("🌱",fontSize=28.sp);Text("아직 기록이 없어요",color=Color(0xFF624D63),fontWeight=FontWeight.Bold);Text("첫 번째 마음 기록을 남겨 보세요.",color=Color(0xFF806C7D),fontSize=11.sp)
+                        Text("🌱",fontSize=28.sp);Text("아직 기록이 없어요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold);Text("첫 번째 마음 기록을 남겨 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
                     }
                 }
             }
             items(entries,key={it.id}) { e ->
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xF8FFF9FC)),shape=RoundedCornerShape(17.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline),shape=RoundedCornerShape(17.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row {
-                            Text(e.mood,color=Color(0xFF895A79),fontWeight=FontWeight.Bold,fontSize=11.sp)
-                            Spacer(Modifier.weight(1f));Text(e.date,color=Color(0xFF9A8798),fontSize=11.sp)
+                            Text(e.mood,color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                            Spacer(Modifier.weight(1f));Text(e.date,color=Theme2Design.palette.muted,fontSize=11.sp)
                         }
-                        Text(e.title,color=Color(0xFF493649),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(e.body,color=Color(0xFF655565),fontSize=12.sp,lineHeight=18.sp)
+                        Text(e.title,color=Theme2Design.palette.ink,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(e.body,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=18.sp)
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
-                            TextButton(onClick={deletingId=e.id}) { Text("기록 삭제",color=Color(0xFFAD718A),fontSize=11.sp) }
+                            TextButton(onClick={deletingId=e.id}) { Text("기록 삭제",color=Theme2Design.palette.secondaryInk,fontSize=11.sp) }
                         }
                     }
                 }
             }
             item {
-                Text("개인 기록은 현재 이 기기에만 저장됩니다. 앱을 삭제하거나 기기를 변경하면 기록이 사라질 수 있으니 중요한 내용은 별도로 보관해 주세요.",color=Color(0xFFFFE8F0),fontSize=11.sp,lineHeight=15.sp)
+                Text("개인 기록은 현재 이 기기에만 저장됩니다. 앱을 삭제하거나 기기를 변경하면 기록이 사라질 수 있으니 중요한 내용은 별도로 보관해 주세요.",color=Theme2Design.palette.muted,fontSize=11.sp,lineHeight=15.sp)
             }
         }
     }
