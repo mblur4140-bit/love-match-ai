@@ -1795,9 +1795,9 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 Text("${totalCompleted}회 훈련 완료",color=Theme2Design.palette.muted,fontSize=9.sp)
                             }
                         }
-                        LinearProgressIndicator(progress={characterLevel.progress},modifier=Modifier.fillMaxWidth().height(8.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
-                        Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/${characterLevel.xpIntoLevel+characterLevel.xpToNextLevel} XP",color=Color(0xFFEADFF0),fontSize=10.sp)
-                        Text("레벨이 오를수록 다음 단계에 필요한 경험치가 조금씩 늘어나요. 레벨 상한은 없어요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=14.sp)
+                        LinearProgressIndicator(progress={characterLevel.progress},modifier=Modifier.fillMaxWidth().height(8.dp),color=Color(0xFFB58BD2),trackColor=Color(0xFFECE3F3))
+                        Text("다음 레벨까지 ${characterLevel.xpToNextLevel} XP · ${characterLevel.xpIntoLevel}/${characterLevel.xpIntoLevel+characterLevel.xpToNextLevel} XP",color=Theme2Design.palette.muted,fontSize=10.sp)
+                        Text("레벨이 오를수록 다음 단계에 필요한 경험치가 조금씩 늘어나요. 레벨 상한은 없어요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
                     }
                 }
                 Surface(color=Color(0xFFFFF8FD),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
