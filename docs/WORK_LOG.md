@@ -2061,3 +2061,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 Theme2CoreExperience blob SHA: `b5f1d35ed5887e845246f57ee051d6dc51d6a2b2`.
 - 결과 소스 커밋: `c9e8a5c740e8609c49bc44ea443b488fe4c0b518`.
 - 검증: 두 공통 차트의 0% 필터 조건을 적용하고 소스 재조회로 반영 여부를 확인했다. Android 컴파일·자동 테스트·CI APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-24 — CORE DNA 일반·전문 리포트 실제 응답 기반 통합 서술형 개선
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 일반·전문 결과)
+- 대형 기능 모듈: CORE DNA 일반 리포트 생성·전문 리포트 심층 분석
+- 작은 세부 모듈: `CoreDnaGeneralNarrativeBuilder.build`의 응답 근거 연결, `ProfessionalAssessmentReportEngine.createCore`의 통합 서술 섹션
+- 변경 파일: `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`, `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 일반과 전문 리포트 모두 실제 응답을 근거로 자연스럽게 연결되는 서술형으로 제공하고, 전문 리포트는 더 깊은 맥락 분석을 포함하도록 한다.
+- 변경 내용: 일반 리포트는 실제 질문·선택지를 성향 주제별 문단으로 연결하고, 같은 영역 안에서 응답 방향이 달라지는 경우 그 차이도 함께 서술한다. 전문 리포트에는 실제 질문·선택지를 영역 간 흐름으로 통합한 종합 서술 섹션을 추가하고, 이후 기존 심층 분석·상황별 차이·실천 가이드를 이어서 제공한다. 직접 응답이 없는 영역은 서술 근거에서 제외한다.
+- 보존 사항: 점수 산출·NBTI 유형 판정·응답 저장 및 데이터 구조·단계별 가중치·그래프·잠금/결제 흐름·일반/전문 화면 분리는 변경하지 않았다. 일반과 전문은 같은 문장을 그대로 반복하지 않도록 전문 쪽에 추가 맥락과 심층 분석을 별도로 구성했다.
+- 기준 브랜치: `theme2-current`.
+- 결과 소스 커밋: 일반 리포트 `50dc43d28e989724df31bbf68829dfad2fccdded`, 전문 리포트 `a7e5b3d2f013f982d630c69ccd0ef2bd4a92205c`.
+- 검증: 변경된 두 생성 로직을 정적 검토했다. Android 컴파일·자동 테스트·CI APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
