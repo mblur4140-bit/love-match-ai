@@ -169,8 +169,8 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Text("마음의 온도",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE5B5),fontSize=11.sp,fontWeight=FontWeight.Bold)
                         Spacer(Modifier.width(8.dp))
-                        LinearProgressIndicator(progress={progress.romanceAffinity.coerceIn(0,100)/100f},modifier=Modifier.weight(1f).height(6.dp),color=Color(0xFFFF91AD),trackColor=Color(0xFF596174))
-                        Text(" ${progress.romanceAffinity}/100",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        LinearProgressIndicator(progress={progress.romanceAffinity.coerceIn(0,100)/100f},modifier=Modifier.weight(1f).height(6.dp),color=if (theme2Romance) Color(0xFFD68BAE) else Color(0xFFFF91AD),trackColor=if (theme2Romance) Color(0xFFE8DDED) else Color(0xFF596174))
+                        Text(" ${progress.romanceAffinity}/100",color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                     Text("오늘의 데이트 장소를 골라보세요",color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
@@ -183,7 +183,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         "장미 정원" -> "꽃길을 함께 걸으며 서로 좋아하는 풍경을 이야기해요."
                         "바닷가 산책" -> "파도 소리를 들으며 서두르지 않고 마음을 나눠요."
                         else -> "책장을 함께 둘러보며 취향과 관심사를 발견해요."
-                    },color=Color(0xFFD5E0E8),fontSize=11.sp,lineHeight=16.sp)
+                    },color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp,lineHeight=16.sp)
                 }
             }
         }
