@@ -318,7 +318,7 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
                 Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             } else {
                 Theme2RoundAction("", "홈", onHome, R.drawable.theme2_nav_home)
-                Theme2RoundAction("⋯", "메뉴", onMore, badge = notificationCount)
+                Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             }
         }
     }
