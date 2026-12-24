@@ -67,6 +67,29 @@ internal object AssessmentQuestionHistory {
         return merged
     }
 
+    /**
+     * Returns the active rotation key and questions already issued in that cycle.
+     * Legacy history is treated as cycle zero; later cycles use isolated keys.
+     */
+    suspend fun loadCurrentCycle(
+        context: Context, connection: SupabaseConnection, assessmentKey: String, allQuestionIds: Set<String>
+    ): Pair<String, Set<String>> {
+        val legacy = loadSeen(context, connection, assessmentKey)
+        val prefix = "__rotation_cycle__:"
+        val cycle = legacy.asSequence().filter { it.startsWith(prefix) }
+            .mapNotNull { it.removePrefix(prefix).toIntOrNull() }.maxOrNull() ?: 0
+        val legacyQuestions = legacy.filter { it in allQuestionIds }
+        val activeKey = if (cycle == 0) assessmentKey else "${assessmentKey}_cycle_${cycle}"
+        var seen = if (cycle == 0) legacyQuestions else loadSeen(context, connection, activeKey).intersect(allQuestionIds)
+        if (seen.containsAll(allQuestionIds)) {
+            val nextCycle = cycle + 1
+            recordSeen(context, connection, assessmentKey, setOf("$prefix$nextCycle"))
+            val nextKey = "${assessmentKey}_cycle_${nextCycle}"
+            seen = loadSeen(context, connection, nextKey).intersect(allQuestionIds)
+            return nextKey to seen
+        }
+        return activeKey to seen
+    }
     suspend fun recordSeen(
         context: Context,
         connection: SupabaseConnection,
