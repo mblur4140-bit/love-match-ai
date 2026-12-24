@@ -108,7 +108,7 @@ internal fun Theme2PairExperience(
                     Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)) {
                             Theme2PairOrbit(Modifier.fillMaxWidth().height(142.dp))
-                            Text("TWO HEARTS · ONE CONNECTION",color=Theme2Design.palette.primary,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.25.sp)
+                            Text("✦ 두 마음이 이어지는 순간 ✦",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                             Text("두 사람의 마음은 어떻게 이어질까요?",Modifier.fillMaxWidth(),
                                 color=Theme2Design.palette.ink,fontSize=20.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
                             Text("서로의 실제 응답을 바탕으로 닮은 점과 대화할 지점을 발견해요.",Modifier.fillMaxWidth(),
@@ -208,11 +208,11 @@ internal fun Theme2PairExperience(
                         Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                             Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                                 Theme2PairOrbit(Modifier.fillMaxWidth().height(118.dp))
-                                Text("RELATIONSHIP ALIGNMENT",Modifier.fillMaxWidth(),color=Theme2Design.palette.primary,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp,textAlign=TextAlign.Center)
+                                Text("✦ 서로의 성향이 만나는 지점 ✦",Modifier.fillMaxWidth(),color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
                                 Text("${selectedName.orEmpty()}와의 궁합 결과",Modifier.fillMaxWidth(),color=Theme2Design.palette.ink,fontSize=20.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
                                 Text(result.score?.let { "${it}" } ?: "산출 보류",Modifier.fillMaxWidth(),color=Theme2Design.palette.primary,fontSize=38.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
                                 if(result.score!=null) {
-                                    Text("ALIGNMENT INDEX  /  100",Modifier.fillMaxWidth(),color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
+                                    Text("두 사람의 응답 조화 지수 · 100점 기준",Modifier.fillMaxWidth(),color=Theme2Design.palette.muted,fontSize=10.sp,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center)
                                     LinearProgressIndicator(progress={(result.score/100f).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth().height(9.dp),color=Theme2Design.palette.primary,trackColor=Theme2Design.palette.primarySoft)
                                 }
                                 Box(Modifier.fillMaxWidth().height(1.dp).background(Theme2Design.cardOutline))
