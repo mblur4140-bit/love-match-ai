@@ -3424,3 +3424,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `9f27233ea1695336c9b0da9fab661cc73cbac327`.
 - 소스 및 페이지 지도 커밋: `74b4df210ece31ed43e4d6d5cd5e8a966570a403`.
 - 검증: GitHub 공식 브랜치에 소스·테스트·페이지 지도 커밋 반영. Kotlin 컴파일, 단위 테스트 실행, APK 빌드, 실제 기기 UI 검증은 아직 미실행.
+
+
+## 2026-12-25 08:40:43 KST — 설정 탭의 하단 내비게이션 선택 상태 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 기록·공지사항·설정·고객센터
+- 대형 기능 모듈: 필수 메뉴 하단 내비게이션
+- 작은 세부 모듈: `Theme2BottomBar.active`
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 고객센터를 설정 안에서 제공하고, 필수 메뉴만 남긴 구조에서 현재 위치가 정확히 표시되도록 보완.
+- 변경 내용: 고객센터(4)와 설정(16) 화면에서 하단 설정 메뉴가 선택 상태로 표시되도록 수정. 앞선 메뉴 재편 커밋 `74b4df210ece31ed43e4d6d5cd5e8a966570a403`의 후속 보완.
+- 기준 브랜치/커밋: `theme2-current` / `912ad8d982a7517e1a36f680757ff424ee5ab017`.
+- 결과 커밋: `8f468c679279946715cc541e9840f1d375c6abb1`.
+- 검증: GitHub 소스·페이지 지도 반영 확인. 컴파일·단위 테스트·APK 빌드·실기기 검증은 아직 미실행.
