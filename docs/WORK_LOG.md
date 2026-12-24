@@ -1950,3 +1950,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `5b78d48101c9109bf59763668b268688013b9a74`.
 - 결과 소스 커밋: `c73876159e8ba8788502be2a7f7bd71a783175fe`.
 - 검증: 대상 Surface 선언과 테두리 속성 추가 diff를 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-24T17:43:25 KST — 관리자 카드 표면색 공통 토큰 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 포인트 상점·광고·국가 운영·로그인 제공자·유료서비스 설정
+- 작은 세부 모듈: 포인트 상품 카드, 포인트 상점 공개 카드, 광고 설정 카드, 국가별 설정 카드, 연인 찾기 운영 카드, 소셜 로그인 설정 카드, 유료서비스 카드
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 관리자 카드의 외곽선은 Theme 2 공통 라벤더 토큰으로 정리됐으나 일부 카드 표면만 순백색 리터럴로 남아 있어 공통 카드 표면 토큰과 일치시키는 후속 점검이 필요했다.
+- 변경 내용: 관리자 카드의 `Color.White` 표면 7곳을 `Theme2Design.cardSurface`로 교체했다.
+- 보존 사항: 카드 구조·크기·내용·버튼·스위치·저장 및 서버 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `f504c7c0f7d4150f30d32179ff174d6b70793695`.
+- 결과 소스 커밋: `a9ac1028e7547c786cd1711ba3053fcc4685a5d0`.
+- 검증: 대상 카드 표면 7곳의 정확한 토큰 치환을 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
