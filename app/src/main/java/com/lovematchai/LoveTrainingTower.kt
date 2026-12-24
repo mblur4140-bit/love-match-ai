@@ -1455,7 +1455,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 updatedMemories.forEach { album.put(it) }
                                 affinityPrefs.edit().putString(memoryKey,album.toString()).putBoolean(episodeMemoryKey,true).apply()
                             }
-                        },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Theme2Design.palette.ink,fontSize=10.sp) }
+                        },modifier=Modifier.fillMaxWidth(),
+                            border=BorderStroke(if (episodeChoice==choice) 1.7.dp else 1.dp,
+                                if (episodeChoice==choice) Theme2Design.palette.primary else Theme2Design.palette.outline),
+                            colors=ButtonDefaults.outlinedButtonColors(
+                                containerColor=if (episodeChoice==choice) Theme2Design.palette.primarySoft else Theme2Design.palette.surface,
+                                contentColor=Theme2Design.palette.ink
+                            )) {
+                            Text(choice,color=Theme2Design.palette.ink,fontSize=10.sp,
+                                fontWeight=if (episodeChoice==choice) FontWeight.Bold else FontWeight.Medium)
+                        }
                     }
                     if(episodeReply!=null) {
                         Surface(color=Color(0xFFF0E8F8),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
@@ -1480,8 +1489,15 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     }
                                     selectedEventReplyText=reply
                                     selectedEventReply=loveTrainingLetterReply(selectedType,choice,character.name)
-                                },modifier=Modifier.fillMaxWidth()) {
-                                    Text(reply,color=Theme2Design.palette.ink,fontSize=10.sp)
+                                },modifier=Modifier.fillMaxWidth(),
+                                    border=BorderStroke(if (selectedEventReplyText==reply) 1.7.dp else 1.dp,
+                                        if (selectedEventReplyText==reply) Theme2Design.palette.primary else Theme2Design.palette.outline),
+                                    colors=ButtonDefaults.outlinedButtonColors(
+                                        containerColor=if (selectedEventReplyText==reply) Theme2Design.palette.primarySoft else Theme2Design.palette.surface,
+                                        contentColor=Theme2Design.palette.ink
+                                    )) {
+                                    Text(reply,color=Theme2Design.palette.ink,fontSize=10.sp,
+                                        fontWeight=if (selectedEventReplyText==reply) FontWeight.Bold else FontWeight.Medium)
                                 }
                             }
                         } else {
