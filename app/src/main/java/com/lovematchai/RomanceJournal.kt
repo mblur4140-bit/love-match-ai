@@ -101,7 +101,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                     Spacer(Modifier.weight(1f))
                     Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Theme2Design.palette.secondaryInk,fontSize=11.sp,fontWeight=FontWeight.Black)
                 }
-                Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline),shape=RoundedCornerShape(24.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=if (Theme2Design.active) Color(0xFFFFFCFF) else Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,if (Theme2Design.active) Color(0xFFE5D8EF) else Theme2Design.palette.outline),shape=RoundedCornerShape(24.dp),elevation=CardDefaults.cardElevation(defaultElevation=if (Theme2Design.active) 3.dp else 0.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
                         if (Theme2Design.active) Theme2JournalEmblem(Modifier.size(92.dp)) else Text("📖",fontSize=40.sp)
                         Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=24.sp,fontWeight=FontWeight.Black)
@@ -116,7 +116,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 }
             }
             item {
-                Card(colors=CardDefaults.cardColors(containerColor=Color(0xF8FFF9FC)),shape=RoundedCornerShape(20.dp)) {
+                Card(colors=CardDefaults.cardColors(containerColor=if (Theme2Design.active) Color(0xFFFFFCFF) else Color(0xF8FFF9FC)),border=if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFE5D8EF)) else null,shape=RoundedCornerShape(if (Theme2Design.active) 24.dp else 20.dp),elevation=CardDefaults.cardElevation(defaultElevation=if (Theme2Design.active) 2.dp else 0.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Text(if (Theme2Design.active) "오늘의 마음 기록하기" else "✦ 오늘의 마음 기록하기",color=Theme2Design.palette.primary,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         OutlinedTextField(value=title,onValueChange={title=it.take(50)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("기록 제목")},placeholder={Text("오늘 마음에 남은 순간")},colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Theme2Design.palette.primary,focusedLabelColor=Theme2Design.palette.primary,cursorColor=Theme2Design.palette.primary))
