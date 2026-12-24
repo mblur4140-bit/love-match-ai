@@ -201,7 +201,7 @@ internal fun RomanceStoryScreen(
                     Text("OFFLINE ROMANCE ENGINE", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFFFFD9A8), fontSize = 9.sp, fontWeight = FontWeight.Black)
                 }
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFF59466D) else Color(0xE84B304F)),
+                    colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFFCFF) else Color(0xE84B304F)),
                     border = BorderStroke(1.dp, if (theme2) Color(0xFFE8D5F1) else Color(0xFFFFD4E6)),
                     shape = RoundedCornerShape(23.dp)
                 ) {
@@ -289,20 +289,20 @@ internal fun RomanceStoryScreen(
                                 Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(52.dp))
                                 Spacer(Modifier.width(9.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(character!!.displayName, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("가상 주인공 · ${story.stage.name}", color = Color(0xFFFFDCEB), fontSize = 10.sp)
+                                    Text(character!!.displayName, color = if (theme2) romanceInk else Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("가상 주인공 · ${story.stage.name}", color = if (theme2) romanceMuted else Color(0xFFFFDCEB), fontSize = 10.sp)
                                 }
                                 TextButton(onClick = { character = null; story = RomanceStoryState(); latestReply = "다른 친구의 공유 결과를 선택해 주세요." }) {
-                                    Text("캐릭터 변경", color = Color(0xFFFFDCEB), fontSize = 10.sp)
+                                    Text("캐릭터 변경", color = if (theme2) Theme2Design.palette.primary else Color(0xFFFFDCEB), fontSize = 10.sp)
                                 }
                             }
-                            Text("호감도 ${story.affection}/100", color = Color(0xFFFFE5B5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            LinearProgressIndicator({ story.affection / 100f }, Modifier.fillMaxWidth(), color = Color(0xFFFF91AD), trackColor = Color(0xFF68566B))
-                            Text("신뢰 ${story.trust}/100   ·   편안함 ${story.comfort}/100   ·   ${story.turnCount}회 대화", color = Color(0xFFFFE5B5), fontSize = 10.sp)
-                            Text("현재 감정: ${story.mood.name}", color = Color(0xFFFFDCEB), fontSize = 10.sp)
+                            Text("호감도 ${story.affection}/100", color = if (theme2) romanceInk else Color(0xFFFFE5B5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            LinearProgressIndicator({ story.affection / 100f }, Modifier.fillMaxWidth(), color = Color(0xFFD68BAE), trackColor = if (theme2) Color(0xFFECE2F0) else Color(0xFF68566B))
+                            Text("신뢰 ${story.trust}/100   ·   편안함 ${story.comfort}/100   ·   ${story.turnCount}회 대화", color = if (theme2) romanceMuted else Color(0xFFFFE5B5), fontSize = 10.sp)
+                            Text("현재 감정: ${story.mood.name}", color = if (theme2) romanceMuted else Color(0xFFFFDCEB), fontSize = 10.sp)
                             val evidenceTraits = character!!.traits.values
                             val groundedCount = evidenceTraits.count { it.evidence == RomanceEvidence.SHARED_RESULT || it.evidence == RomanceEvidence.ESTIMATED_RESULT }
-                            Text("검사 반영 성향 $groundedCount/${evidenceTraits.size}", color = Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("검사 반영 성향 $groundedCount/${evidenceTraits.size}", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             evidenceTraits.forEach { trait ->
                                 val traitLabel = when (trait.key) {
                                     "warmth" -> "따뜻함·배려"
@@ -319,7 +319,7 @@ internal fun RomanceStoryScreen(
                                     RomanceEvidence.ESTIMATED_RESULT -> "검사 기반 추정"
                                     RomanceEvidence.CREATIVE_DEFAULT -> "게임 기본값"
                                 }
-                                Text("$traitLabel  ${trait.value}/100 · $sourceLabel", color = Color(0xFFFFDCEB), fontSize = 9.sp)
+                                Text("$traitLabel  ${trait.value}/100 · $sourceLabel", color = if (theme2) romanceMuted else Color(0xFFFFDCEB), fontSize = 9.sp)
                             }
                         }
                     }
