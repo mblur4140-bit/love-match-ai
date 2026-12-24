@@ -192,22 +192,24 @@ fun PointWalletCard(connection: SupabaseConnection) {
         }
     }
 
-    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Theme2Design.palette.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.palette.outline)) {
         Column(
             Modifier.fillMaxWidth().padding(17.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(appText("💎 LOVE 포인트 지갑"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(appText("💎 LOVE 포인트 지갑"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.ink)
             Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
-                Text(appText("${wallet?.balance ?: 0}"), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                Text(appText("${wallet?.balance ?: 0}"), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.primary)
                 Spacer(Modifier.width(5.dp))
-                Text(appText("P"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(appText("P"), fontWeight = FontWeight.Bold, color = Theme2Design.palette.ink)
                 Spacer(Modifier.weight(1f))
-                Text(appText("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회"), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                Text(appText("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회"), color = Theme2Design.palette.muted, style = MaterialTheme.typography.labelMedium)
             }
             LinearProgressIndicator(
                 progress = { ((wallet?.adsWatchedToday ?: 0) / AppFeatureFlags.maxRewardedAdsPerDay.toFloat()).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
+                trackColor = Theme2Design.palette.primarySoft
             )
             Button(
                 onClick = {
@@ -281,7 +283,8 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 },
                 enabled = AppFeatureFlags.pointsAdsEnabled && AppFeatureFlags.rewardedAdsEnabled && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(15.dp)
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary)
             ) {
                 Text(
                     when {
@@ -306,16 +309,17 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         loading = false
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Theme2Design.palette.primary)
             ) { Text(appText("포인트 잔액 새로고침")) }
             if (rewardPending) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(appText("보상은 광고 시청 완료만으로 즉시 확정되지 않을 수 있습니다. 구글 서버 검증이 끝나면 잔액에 반영됩니다."),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    color = Theme2Design.palette.muted, style = MaterialTheme.typography.labelSmall)
             }
             if (!AppFeatureFlags.countryAdsEnabled) Text(appText("현재 국가에서는 광고가 제공되지 않습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             else if (!AppFeatureFlags.pointsAdsEnabled) Text(appText("관리자 테스트 모드에서만 광고가 숨겨져 있습니다. 광고 설정을 켜면 다시 표시됩니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            Text(appText(message), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(appText(message), color = Theme2Design.palette.ink, style = MaterialTheme.typography.bodySmall)
             TextButton(
                 onClick = { showAdHelp = true },
                 modifier = Modifier.fillMaxWidth()
