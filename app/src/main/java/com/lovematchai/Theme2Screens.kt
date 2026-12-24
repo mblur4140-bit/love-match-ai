@@ -1336,43 +1336,59 @@ internal fun Theme2QuestionPracticeScreen(
             }
         } else if (!started) {
             val level = levels[selectedLevel]
-            Theme2Panel {
-                Text(level.first, color = ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text(level.second, color = ink, fontSize = 14.sp, lineHeight = 22.sp)
-                Text(level.third, color = Color(0xFF8A6AC1), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                if (selectedLevel == 0) {
-                    Text("MBTI를 먼저 선택할 필요 없이, 이 관계의 16개 유형 전체 질문 중 무작위로 출제합니다.",
-                        color = ink, fontSize = 13.sp, lineHeight = 20.sp)
-                    Theme2GoldButton("무작위 질문 시작하기", {
-                        questionIndex = 0
-                        selectedOption = -1
-                        started = true
-                    }, Modifier.fillMaxWidth(), enabled = questions.isNotEmpty(), textColor = titleGold)
+            Surface(color=Color.White,shape=RoundedCornerShape(26.dp),border=BorderStroke(1.dp,Color(0xFFE8DCEF))) {
+                Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(13.dp)) {
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
+                        Theme2RelationshipSeal(selectedLevel,Modifier.size(76.dp))
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                            Text("DISCOVERY STAGE  0${selectedLevel+1}",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                            Text(level.first,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(level.third,color=Color(0xFF8A6AC1),fontWeight=FontWeight.Bold,fontSize=12.sp)
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
+                    Text(level.second,color=ink,fontSize=14.sp,lineHeight=22.sp)
+                    if(selectedLevel==0) {
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xFFF8F2FB)).padding(13.dp),verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                            Text("i",color=Color(0xFF8A6AC1),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
+                            Text("MBTI를 먼저 선택할 필요 없이, 이 관계의 16개 유형 전체 질문 중 무작위로 출제합니다.",color=Color(0xFF655875),fontSize=12.sp,lineHeight=18.sp)
+                        }
+                        Theme2GoldButton("무작위 질문 시작하기",{
+                            questionIndex=0
+                            selectedOption=-1
+                            started=true
+                        },Modifier.fillMaxWidth(),enabled=questions.isNotEmpty(),textColor=titleGold)
+                    }
                 }
             }
             OutlinedButton(onClick = { selectedLevel = -1 },
                 modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("레벨 선택으로 돌아가기") }
         } else if (completed) {
-            Theme2Panel {
-                Box(
-                    Modifier.size(82.dp).clip(RoundedCornerShape(25.dp))
-                        .background(Brush.linearGradient(
-                            listOf(Color(0xFFE9E0FA), Color(0xFFFFE8F0))
-                        )).border(1.dp, Color(0xFFDCCBEF), RoundedCornerShape(25.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("✓", color = Color(0xFF805EAD), fontSize = 42.sp,
-                        fontWeight = FontWeight.Bold)
+            Surface(color=Color.White,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Color(0xFFE6D8EF))) {
+                Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(Color(0xFFF1E8FB),Color(0xFFFFEEF3)))),contentAlignment=Alignment.Center) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val c=center
+                            listOf(.34f,.49f,.65f).forEachIndexed { i, scale ->
+                                drawCircle(Color(0x668F6CB2),size.minDimension*scale,c,style=Stroke(width=(1.2f-i*.2f).dp.toPx()))
+                            }
+                            drawCircle(Color(0xFFD7B978),5.dp.toPx(),Offset(c.x,c.y-size.minDimension*.31f))
+                            drawCircle(Color(0xFFB99BDB),3.dp.toPx(),Offset(c.x-size.minDimension*.29f,c.y+size.minDimension*.13f))
+                            drawCircle(Color(0xFFE5B5CE),3.dp.toPx(),Offset(c.x+size.minDimension*.29f,c.y+size.minDimension*.13f))
+                        }
+                        Theme2RelationshipSeal(0,Modifier.size(102.dp))
+                    }
+                    Text("YOUR DISCOVERY IS COMPLETE",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
+                    Text("성격 발견 완료",color=ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("총 ${questions.size}개 질문을 모두 살펴봤어요.",color=Color(0xFF7653A8),fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    Text("질문에 표시된 유형은 성격을 확정하는 판정이 아니라, 관계에서 나타날 수 있는 성향을 이해하기 위한 참고입니다.",color=ink,fontSize=12.sp,lineHeight=19.sp,textAlign=TextAlign.Center)
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
+                    Theme2GoldButton("질문 순서 다시 섞기",{
+                        shuffleSeed+=1
+                        questionIndex=0
+                        selectedOption=-1
+                    },Modifier.fillMaxWidth())
                 }
-                Text("성격 발견 완료", color = ink,
-                    fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text("총 48개 질문을 모두 살펴봤어요. 질문에 표시된 유형은 성격을 확정하는 판정이 아니라, 관계에서 나타날 수 있는 성향을 이해하기 위한 참고입니다.",
-                    color = ink, fontSize = 13.sp, lineHeight = 20.sp)
-                Theme2GoldButton("질문 순서 다시 섞기", {
-                    shuffleSeed += 1
-                    questionIndex = 0
-                    selectedOption = -1
-                }, Modifier.fillMaxWidth())
             }
         } else if (questions.isNotEmpty()) {
             val item = questions[questionIndex]
