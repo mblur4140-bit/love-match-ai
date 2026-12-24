@@ -1727,3 +1727,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: MainActivity `fb8124c2119b1242c0ebdbc2bf025c63f9c39964`.
 - 결과 소스 커밋: MainActivity `3e08f1357bbdc8f56a81c7b046440c21198233bd`.
 - 검증: 6개 표시 표현만 수정했다. Android 테스트·컴파일·APK 빌드는 최신 커밋 CI 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 사랑의 기록장 영문 장식 라벨 한국어화
+- 앱 페이지: 사랑의 기록장
+- 대형 기능 모듈: 개인 관계·감정 기록 보관
+- 작은 세부 모듈: 상단 캡션, 기록장 소개 배지, 기록 수량 라벨
+- 변경 파일: `app/src/main/java/com/lovematchai/RomanceJournal.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Theme 2 기록장 헤더에 MY LOVE STORY, A PRIVATE COLLECTION, ARCHIVE · RECORDS 영문 장식 라벨이 남아 한국어 화면 체계와 어긋났다.
+- 변경 내용: 각각 '나의 사랑 이야기', '소중한 기록 모음', '기록 보관함 · n개'로 변경하고 공통 팔레트 색상을 적용했다.
+- 보존 사항: 기록 작성·편집·삭제·보관, 기분 분류, 저장 데이터, 결과 보관함 이동 및 기록 수량 계산은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: RomanceJournal `c95c0e1cef884077a90c73342014b308213abdbf`.
+- 결과 소스 커밋: RomanceJournal `4cfa278fa5ee44af301e0b611b12c1aed6a45d75`.
+- 검증: 세 장식 라벨만 수정했다. Android 테스트·컴파일·APK 빌드는 최신 커밋 CI 확인이 필요하다.
