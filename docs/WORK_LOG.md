@@ -1052,3 +1052,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `66985fe4561019a02aa6d7e8eeb4adfe344b8240`
 - 결과 커밋 SHA: `fc68bbfad443f29d92d1e2ff04bd8a37f1fbf531`
 - 검증: GitHub 소스 변경 성공. Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다.
+
+
+### 2026-12-24 14:03:32 KST — Theme 2 프로필 핑크 표면 토큰 참조 정합성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 회원 프로필 편집 화면의 연인 찾기 안내 카드
+- 작은 세부 모듈: `MemberProfileEditor`의 연인 찾기 카드 배경 토큰
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: 프로필 편집 카드에 Theme 2 전용 핑크 표면을 적용한 뒤 실제 디자인 토큰 정의와 참조 경로를 일치시킨다.
+- 변경 내용: 존재하지 않는 `Theme2Design.palette.pinkSoft` 참조를 정의된 `Theme2Design.pinkSoft`로 수정했다. 색상 값과 다른 테마는 변경하지 않았다.
+- 기준 커밋 SHA: `fc68bbfad443f29d92d1e2ff04bd8a37f1fbf531`
+- 결과 커밋 SHA: `f144a16ea3951d65e22767629f26cb7e600b812c`
+- 검증: `Theme2Design` 선언에서 `pinkSoft`가 객체 직접 속성임을 확인하고 참조를 수정했다. Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다.
