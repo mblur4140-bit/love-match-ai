@@ -1094,3 +1094,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `fb78e84019e8b455a93ed057389578a54fd45fc5`
 - 결과 커밋 SHA: `8edd50a808d8130275fccc33efff7512b76c436f`
 - 검증: GitHub 소스 변경 성공. Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다.
+
+
+### 2026-12-24 14:05:45 KST — 내 프로필 세부 모듈 추적 지도 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 프로필 정보/동기화, 관계 코칭, 안전 설정
+- 작은 세부 모듈: `Theme2ProfileHeader`, `CloudProfileSyncCard`, `RelationshipCoachCard`, `MemberProfileEditor`, `MatchSafetySettingsCard`, `CharacterGrowthStatsPanel`
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`
+- 사용자 요청/이유: 프로필 화면에서 실제로 스타일을 수정한 세부 Composable과 구현 파일을 페이지→대형 기능 모듈→작은 세부 모듈 구조에 맞춰 추적한다.
+- 변경 내용: 내 프로필 연결표에 Theme 2 프로필 헤더, 클라우드 동기화 카드, 관계 코칭 카드를 추가하고 `CloudProfileSync.kt` 구현 파일 경로를 보완했다.
+- 기준 커밋 SHA: `8edd50a808d8130275fccc33efff7512b76c436f`
+- 결과 커밋 SHA: `fa91601d9e620c58b52ab2c1ce99da16bbfd4481`
+- 검증: 변경 파일과 해당 Composable 구현 위치를 확인했다. 전체 앱 페이지 인벤토리는 계속 조사 중.
