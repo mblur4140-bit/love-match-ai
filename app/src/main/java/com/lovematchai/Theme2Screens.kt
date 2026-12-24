@@ -979,23 +979,76 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
 }
 
 @Composable
+private fun Theme2ProfileHalo(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c=center
+        val r=size.minDimension*0.39f
+        drawCircle(Color(0xFFE9DDF8),radius=r*1.38f)
+        drawCircle(Color(0xFFBDA4DC),radius=r*1.18f,style=Stroke(1.5.dp.toPx()))
+        drawCircle(Color(0xFFFFE8D8),radius=r*0.98f,style=Stroke(2.dp.toPx()))
+        drawCircle(Color(0xFFD8C4EC),radius=r*0.78f,style=Stroke(1.dp.toPx()))
+        for(i in 0..7) {
+            val angle=i*Math.PI/4.0
+            val p=Offset(c.x+cos(angle).toFloat()*r*1.18f,
+                c.y+sin(angle).toFloat()*r*1.18f)
+            drawCircle(if(i%2==0) Color(0xFFFFF8E9) else Color(0xFFD4B77F),
+                radius=if(i%2==0) r*0.055f else r*0.04f,center=p)
+        }
+    }
+}
+
+@Composable
 internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge: Int?, completedQuestions: Int,
     avatar: @Composable () -> Unit) {
     Theme2Panel {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(126.dp).background(Theme2Design.palette.primarySoft, CircleShape)
-                .border(2.dp, Theme2Design.palette.outline, CircleShape).padding(4.dp).clip(CircleShape)) { avatar() }
+        Box(Modifier.fillMaxWidth().height(174.dp),contentAlignment=Alignment.Center) {
+            Theme2ProfileHalo(Modifier.size(166.dp))
+            Box(Modifier.size(112.dp).background(Color.White,CircleShape)
+                .border(2.dp,Theme2Design.palette.outline,CircleShape).padding(4.dp)
+                .clip(CircleShape)) { avatar() }
         }
-        Text(nickname, modifier = Modifier.fillMaxWidth(), color = ink, fontSize = 24.sp,
-            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        if (title.isNotBlank()) Text(title, modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFF7953AF), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        if (selfKnowledge != null) {
-            Text("나를 아는 레벨  $selfKnowledge / 18", color = ink, fontWeight = FontWeight.Bold)
-            LinearProgressIndicator(progress = { (selfKnowledge / 18f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFF875DC2), trackColor = Color(0xFFE7D7F4))
-        } else Text("검사 레벨을 확인하지 못했어요. 연결 상태를 확인해 주세요.", color = ink, fontSize = 12.sp)
-        Text("현재 CORE DNA 응답  $completedQuestions 문항", fontSize = 12.sp, color = ink)
+        Text(nickname,modifier=Modifier.fillMaxWidth(),color=Theme2Design.textPrimary,
+            fontSize=24.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+        if(title.isNotBlank()) {
+            Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
+                Box(Modifier.clip(RoundedCornerShape(50)).background(Theme2Design.palette.primarySoft)
+                    .padding(horizontal=14.dp,vertical=6.dp)) {
+                    Text(title,color=Theme2Design.palette.primary,fontSize=12.sp,
+                        fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
+                }
+            }
+        }
+        Theme2Panel {
+            Text("MY DISCOVERY",color=Theme2Design.palette.secondaryInk,fontSize=10.sp,
+                fontWeight=FontWeight.Black)
+            if(selfKnowledge!=null) {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Text("나를 아는 레벨",color=Theme2Design.textPrimary,
+                        fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text("$selfKnowledge",color=Theme2Design.palette.primary,
+                        fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
+                    Text(" / 18",color=Theme2Design.textSecondary,fontSize=12.sp)
+                }
+                Box(Modifier.fillMaxWidth().height(9.dp).clip(CircleShape)
+                    .background(Theme2Design.palette.primarySoft)) {
+                    Box(Modifier.fillMaxWidth((selfKnowledge/18f).coerceIn(0f,1f))
+                        .fillMaxSize().clip(CircleShape)
+                        .background(Brush.horizontalGradient(listOf(
+                            Color(0xFFB69BD9),Color(0xFF8D70BD),Color(0xFFE2BD91))))
+                }
+            } else {
+                Text("검사 레벨을 확인하지 못했어요. 연결 상태를 확인해 주세요.",
+                    color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
+            }
+            HorizontalDivider(color=Theme2Design.cardOutline)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Text("CORE DNA 응답",color=Theme2Design.textSecondary,fontSize=12.sp)
+                Spacer(Modifier.weight(1f))
+                Text("$completedQuestions 문항",color=Theme2Design.textPrimary,
+                    fontSize=13.sp,fontWeight=FontWeight.Bold)
+            }
+        }
     }
 }
 
