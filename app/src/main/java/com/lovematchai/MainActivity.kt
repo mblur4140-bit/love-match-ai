@@ -835,30 +835,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
             }
             AppFeatureFlags.beginSession()
             pointsShopEnabled = runCatching { PointsShopSettingsApi.enabled(connection) }.getOrDefault(false)
-            selectedWorldTheme = runCatching {
-                CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
-            }.getOrDefault("theme2")
-            WorldThemeState.update(selectedWorldTheme)
+            selectedWorldTheme = "theme2"
+            WorldThemeState.update("theme2")
             runCatching { AdRuntimeConfigApi.refresh(connection) }
             isAdmin = runCatching { CloudAdminApi.myAdminRole(connection).isNotBlank() }.getOrDefault(false)
             AppFeatureFlags.setAdminSession(isAdmin)
             if (!isAdmin && selectedTab == 7) selectedTab = 0
         }
 
-        // Refresh the global world theme whenever the app returns to the foreground.
-        // Admin theme changes are stored server-side, so other signed-in members must
-        // synchronize without having to sign out and sign back in.
-        LaunchedEffect(connection.accessToken, appForeground) {
-            if (appForeground && connection.accessToken.isNotBlank()) {
-                val latestTheme = runCatching {
-                    CloudAdminApi.worldThemeRenderId(connection, CloudAdminApi.worldTheme(connection))
-                }.getOrNull()
-                if (!latestTheme.isNullOrBlank() && latestTheme != selectedWorldTheme) {
-                    selectedWorldTheme = latestTheme
-                    WorldThemeState.update(latestTheme)
-                }
-            }
-        }
         LaunchedEffect(connection.accessToken, selectedTab) {
             if (connection.accessToken.isNotBlank()) {
                 if (selectedTab == 10) unreadNoteCount = runCatching { NoteInboxApi.unreadCount(connection) }.getOrDefault(0)
@@ -1101,7 +1085,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
                             6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
-                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onThemeChanged = { selectedWorldTheme = it; WorldThemeState.update(it) }, onPointsShopVisibilityChanged = { visible -> pointsShopEnabled = visible; if (!visible && selectedTab == 20) selectedTab = 0 }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onPointsShopVisibilityChanged = { visible -> pointsShopEnabled = visible; if (!visible && selectedTab == 20) selectedTab = 0 }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             20 -> if (pointsShopEnabled) PointsShopScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onCoreDnaResetApplied = { coreDnaResetVersion += 1; latestLoveReport = null }) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
