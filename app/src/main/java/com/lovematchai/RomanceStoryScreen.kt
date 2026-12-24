@@ -141,6 +141,11 @@ internal fun RomanceStoryScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val theme2 = Theme2Design.active
+    val romanceInk = if (theme2) Theme2Design.palette.ink else Color(0xFF493244)
+    val romanceMuted = if (theme2) Theme2Design.palette.muted else Color(0xFF796675)
+    val romanceCard = if (theme2) Color(0xFFFFFCFF) else Color(0xEAFBF4F8)
+    val romanceOutline = if (theme2) Theme2Design.palette.outline else Color(0xFFFFD7E6)
     var sharedResults by remember { mutableStateOf<List<NetworkShare>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf("") }
@@ -178,7 +183,10 @@ internal fun RomanceStoryScreen(
 
     Box(
         modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF172A3A), Color(0xFF45344E), Color(0xFF263B43)))
+            Brush.verticalGradient(
+                if (theme2) listOf(Theme2Design.palette.background, Theme2Design.palette.surfaceSoft, Theme2Design.palette.background)
+                else listOf(Color(0xFF172A3A), Color(0xFF45344E), Color(0xFF263B43))
+            )
         )
     ) {
         LazyColumn(
@@ -188,13 +196,13 @@ internal fun RomanceStoryScreen(
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onBack) { Text("‹ 로맨스 가든", color = Color(0xFFFFE5C2)) }
+                    TextButton(onClick = onBack) { Text("‹ 로맨스 가든", color = if (theme2) Theme2Design.palette.primary else Color(0xFFFFE5C2)) }
                     Spacer(Modifier.weight(1f))
-                    Text("OFFLINE ROMANCE ENGINE", color = Color(0xFFFFD9A8), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                    Text("OFFLINE ROMANCE ENGINE", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFFFFD9A8), fontSize = 9.sp, fontWeight = FontWeight.Black)
                 }
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xE84B304F)),
-                    border = BorderStroke(1.dp, Color(0xFFFFD4E6)),
+                    colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFF59466D) else Color(0xE84B304F)),
+                    border = BorderStroke(1.dp, if (theme2) Color(0xFFE8D5F1) else Color(0xFFFFD4E6)),
                     shape = RoundedCornerShape(23.dp)
                 ) {
                     Column(
@@ -212,8 +220,8 @@ internal fun RomanceStoryScreen(
 
             if (character == null) {
                 item {
-                    Text("① 주인공이 될 친구 선택", color = Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("친구가 검사결과를 직접 공유하고 수락한 경우에만 목록에 표시돼요.", color = Color(0xFFD5E0E8), fontSize = 11.sp)
+                    Text("① 주인공이 될 친구 선택", color = if (theme2) Theme2Design.palette.ink else Color(0xFFFFF0D2), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("친구가 검사결과를 직접 공유하고 수락한 경우에만 목록에 표시돼요.", color = if (theme2) Theme2Design.palette.muted else Color(0xFFD5E0E8), fontSize = 11.sp)
                 }
                 if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 if (loadError.isNotBlank()) item {
@@ -275,7 +283,7 @@ internal fun RomanceStoryScreen(
                 }
             } else {
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xE84B304F)), shape = RoundedCornerShape(20.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFF59466D) else Color(0xE84B304F)), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, if (theme2) Color(0xFFE8D5F1) else Color.Transparent)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(52.dp))
@@ -318,7 +326,7 @@ internal fun RomanceStoryScreen(
                 }
                 item {
                     val episode = RomanceStoryEngine.episode(story)
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xE8F4E5D7)), shape = RoundedCornerShape(17.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFF7F0) else Color(0xE8F4E5D7)), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, if (theme2) Color(0xFFEAD9C9) else Color.Transparent)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("EPISODE · ${episode.title}", color = Color(0xFF754E55), fontSize = 10.sp, fontWeight = FontWeight.Black)
                             Text(episode.scene, color = Color(0xFF493244), fontSize = 13.sp, lineHeight = 19.sp)
@@ -327,7 +335,7 @@ internal fun RomanceStoryScreen(
                     }
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFDF7FA)), shape = RoundedCornerShape(18.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFFCFF) else Color(0xFFFDF7FA)), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (theme2) Theme2Design.palette.outline else Color.Transparent)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(character!!.displayName, color = Color(0xFF493244), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Text(latestReply, color = Color(0xFF493244), fontSize = 15.sp, lineHeight = 23.sp)
@@ -335,7 +343,7 @@ internal fun RomanceStoryScreen(
                         }
                     }
                 }
-                item { Text("③ 상황에 맞는 대화 선택", color = Color(0xFFFFF0D2), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
+                item { Text("③ 상황에 맞는 대화 선택", color = if (theme2) Theme2Design.palette.ink else Color(0xFFFFF0D2), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold) }
                 items(actions) { option ->
                     Surface(
                         Modifier.fillMaxWidth().clickable(enabled = !showEnding) {
@@ -345,13 +353,13 @@ internal fun RomanceStoryScreen(
                             latestReply = turn.reply
                             evidenceNote = turn.explanation
                         },
-                        color = Color(0xEAFBF4F8),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color(0xFFFFD7E6))
+                        color = romanceCard,
+                        shape = RoundedCornerShape(17.dp),
+                        border = BorderStroke(1.dp, romanceOutline)
                     ) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("▶  ${option.label}", color = Color(0xFF493244), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(option.description, color = Color(0xFF796675), fontSize = 10.sp)
+                            Text("${option.label}", color = romanceInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(option.description, color = romanceMuted, fontSize = 10.sp)
                         }
                     }
                 }
@@ -362,7 +370,7 @@ internal fun RomanceStoryScreen(
                         enabled = story.turnCount >= 3
                     ) { Text("현재 관계의 결말 확인하기") }
                     if (showEnding) {
-                        Text(RomanceStoryEngine.ending(story), color = Color(0xFFFFE5B5), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(RomanceStoryEngine.ending(story), color = if (theme2) Theme2Design.palette.primary else Color(0xFFFFE5B5), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         TextButton(onClick = { showEnding = false; character = null; story = RomanceStoryState() }) {
                             Text("다른 이야기 시작하기", color = Color(0xFFFFDCEB))
                         }
