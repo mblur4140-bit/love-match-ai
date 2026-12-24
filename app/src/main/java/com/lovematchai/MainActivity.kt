@@ -6272,10 +6272,10 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Theme2Title("오늘의 출석", "매일 나를 이해하는 작은 습관")
+            Theme2Title("오늘의 출석", "하루 한 번 출석하고 포인트를 받아보세요.")
             Theme2Panel {
-                Box(Modifier.fillMaxWidth().height(166.dp), contentAlignment = Alignment.Center) {
-                    ComposeCanvas(Modifier.size(158.dp)) {
+                Box(Modifier.fillMaxWidth().height(124.dp), contentAlignment = Alignment.Center) {
+                    ComposeCanvas(Modifier.size(118.dp)) {
                         val w = size.width
                         val h = size.height
                         drawCircle(
@@ -6322,29 +6322,6 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                     if (busy) "출석 확인 중…" else if (claimed) "오늘의 보상 획득 완료" else "출석하고 포인트 받기",
                     onClaim, Modifier.fillMaxWidth(), enabled = !busy && !claimed
                 )
-            }
-            Theme2Panel {
-                Text("출석 보상", color = Theme2Design.textPrimary, fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    (1..7).forEach { day ->
-                        Column(
-                            Modifier.weight(1f)
-                                .background(if (day == 1) Theme2Design.violetSoft else Theme2Design.cardSurface,
-                                    RoundedCornerShape(12.dp))
-                                .border(1.dp, Theme2Design.cardOutline, RoundedCornerShape(12.dp))
-                                .padding(vertical = 10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Text("${day}일", color = Theme2Design.textSecondary, fontSize = 11.sp)
-                            Text(if (day == 1 && claimed) "✓" else if (day == 1) "P" else "·",
-                                color = Theme2Design.violetDeep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-                Text("내일도 다시 찾아와 주세요.", color = Theme2Design.textSecondary,
-                    fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }
         }
         return

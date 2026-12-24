@@ -99,6 +99,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 - 공통 시각 모듈: `app/src/main/java/com/lovematchai/Theme2Showcase.kt`의 `Theme2ServiceHeader`는 각 서비스의 의미에 맞춘 기존 입체 벡터와 간결한 제목/필요한 안내만 표시. 신규 이미지 생성·편집 없음. 실기기 미검증.
 
+## 승인 시안 후속: 검사·리포트·포인트 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 파일 전체 경로 | 진입 경로/검증 근거 | 상태 |
+|---|---|---|---|---|---|
+| CORE DNA 단계 선택·결과 | 단계 선택, 실제 응답 성향과 일반/전문 리포트 | `Theme2CoreLevels`, `Theme2CoreIntroArtwork`, `Theme2CoreResults`, `Theme2ReportCover`, `Theme2NbtiSection`, `Theme2SpectrumBalance`, `Theme2CoreDimensionGraph`, `Theme2ProfessionalSectionHeading` | `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt` | 기존 CORE DNA 진입 및 내부 결과/스펙트럼/전문 상태 | 입체 벡터·단계 카드·리포트 및 실제 0% 응답 그래프 표시 개선 |
+| 심층분석 | 관계 선택, 6개 내면 영역, 답변·저장 | `Theme2InnerScreen`, `InnerMindPanel` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/InnerMindPanel.kt` | 기존 관계 선택 후 `key(relationship)` 질문 화면 | 어두운 배너 및 중첩 장식 제거, 질문 공간 확대 |
+| 나의 포인트 | 잔액·광고 적립·새로고침·출석·프리미엄 | `Theme2PointsScreen`, `PointWalletCard` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/PointWallet.kt` | 기존 포인트 지갑 및 출석/프리미엄 콜백 | 잔액 확인 전 미확인 상태 표시, 카드 단순화 |
+| 출석 보상 | 일일 출석·포인트 지급 | `AttendanceEventScreen` | `app/src/main/java/com/lovematchai/MainActivity.kt` | 기존 9번, `CloudAdminApi.markAttendance` | 실제 오늘 서버 응답 표시, 연동 없는 장식용 7일 격자 제거 |
+| CORE·관계·궁합 전문 리포트 | 일반 내용·잠금 해제·분석 근거 | `ProfessionalReportOverviewCard` | `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt` | 기존 전문 리포트 콘텐츠, `professionalReportAvailable`·광고 조건 유지 | Theme 2 전용 제목·색상·구획·잠금 아이콘 정리 |
+
+- 기존 데이터·분석·저장·광고 API와 콜백 유지. 다른 테마 분기 보존. 실기기 미검증.
+
 ## 작업 로그 필수 기록 형식
 
 - 작업 일시: KST, 초 단위

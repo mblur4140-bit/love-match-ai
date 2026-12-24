@@ -270,29 +270,37 @@ fun InnerMindPanel(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier.fillMaxWidth()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFF4F3B70), Color(0xFF80649E), Color(0xFFB98BAF))
-                        ),
-                        RoundedCornerShape(24.dp)
-                    )
-                    .padding(horizontal = 16.dp, vertical = 17.dp)
-            ) {
-                Row(
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(13.dp)
+            if(Theme2Design.active) {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Theme2ShowcaseArt("flower",Modifier.size(54.dp))
+                    Text("내면 심리 탐색",color=Theme2Design.palette.ink,fontWeight=FontWeight.ExtraBold,fontSize=20.sp)
+                }
+            } else {
+                Box(
+                    modifier = Modifier.fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF4F3B70), Color(0xFF80649E), Color(0xFFB98BAF))
+                            ),
+                            RoundedCornerShape(24.dp)
+                        )
+                        .padding(horizontal = 16.dp, vertical = 17.dp)
                 ) {
-                    Box(
-                        modifier = Modifier.size(82.dp)
-                            .background(Color.White.copy(alpha = 0.13f), RoundedCornerShape(22.dp)),
-                        contentAlignment = androidx.compose.ui.Alignment.Center
-                    ) { InnerMindOrnament(Modifier.size(76.dp)) }
-                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("INNER MIND  /  SELF EXPLORATION", color = Color(0xFFFFE8C5), fontWeight = FontWeight.Bold, fontSize = 9.sp)
-                        Text("내면 심리 탐색", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
-                        Text("여섯 갈래 마음의 지도를 따라가요", color = Color(0xFFF4EAF8), fontSize = 12.sp)
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(13.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.size(82.dp)
+                                .background(Color.White.copy(alpha = 0.13f), RoundedCornerShape(22.dp)),
+                            contentAlignment = androidx.compose.ui.Alignment.Center
+                        ) { InnerMindOrnament(Modifier.size(76.dp)) }
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("INNER MIND  /  SELF EXPLORATION", color = Color(0xFFFFE8C5), fontWeight = FontWeight.Bold, fontSize = 9.sp)
+                            Text("내면 심리 탐색", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                            Text("여섯 갈래 마음의 지도를 따라가요", color = Color(0xFFF4EAF8), fontSize = 12.sp)
+                        }
                     }
                 }
             }
@@ -398,35 +406,12 @@ fun InnerMindPanel(
                             color = LoveUi.MutedStrong, fontSize = 12.sp
                         )
                     }
-                    if (Theme2Design.active) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE9DDF0)),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCFF))
-                        ) {
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                    Text("INNER JOURNEY", color = Color(0xFF9679AC), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                                    Text("${((questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() * 100).toInt()}%", color = Color(0xFF806391), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                                }
-                                LinearProgressIndicator(
-                                    progress = { (questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() },
-                                    modifier = Modifier.fillMaxWidth().height(6.dp),
-                                    color = Color(0xFF9B7BB8),
-                                    trackColor = Color(0xFFF0E8F4)
-                                )
-                            }
-                        }
-                    } else {
-                        LinearProgressIndicator(
-                            progress = { (questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() },
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Theme2Design.palette.primary,
-                            trackColor = Theme2Design.palette.primarySoft
-                        )
-                    }
+                    LinearProgressIndicator(
+                        progress = { (questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() },
+                        modifier = if (Theme2Design.active) Modifier.fillMaxWidth().height(7.dp) else Modifier.fillMaxWidth(),
+                        color = Theme2Design.palette.primary,
+                        trackColor = Theme2Design.palette.primarySoft
+                    )
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(23.dp),
@@ -438,17 +423,19 @@ fun InnerMindPanel(
                             modifier = Modifier.fillMaxWidth().padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(13.dp)
                         ) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().height(112.dp)
-                                    .background(
-                                        Brush.radialGradient(
-                                            listOf(Color(0xFFFFFBFF), Color(0xFFF0E7F6), Color(0xFFE9DDEC))
+                            if (!Theme2Design.active) {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().height(112.dp)
+                                        .background(
+                                            Brush.radialGradient(
+                                                listOf(Color(0xFFFFFBFF), Color(0xFFF0E7F6), Color(0xFFE9DDEC))
+                                            ),
+                                            RoundedCornerShape(18.dp)
                                         ),
-                                        RoundedCornerShape(18.dp)
-                                    ),
-                                contentAlignment = androidx.compose.ui.Alignment.Center
-                            ) {
-                                InnerMindOrnament(Modifier.size(104.dp))
+                                    contentAlignment = androidx.compose.ui.Alignment.Center
+                                ) {
+                                    InnerMindOrnament(Modifier.size(104.dp))
+                                }
                             }
                             Text(
                                 if (isAdaptiveQuestion) "NBTI 기반 추가 탐색" else activeDomain.title,
@@ -499,7 +486,7 @@ fun InnerMindPanel(
                             onClick = { currentQuestionIndex = (questionIndex - 1).coerceAtLeast(0) },
                             enabled = questionIndex > 0,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(15.dp),
+                            shape = RoundedCornerShape(if(Theme2Design.active) 28.dp else 15.dp),
                             colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
                                 containerColor = Theme2Design.palette.surface,
                                 contentColor = Theme2Design.palette.primary
@@ -509,7 +496,7 @@ fun InnerMindPanel(
                             Button(
                                 onClick = { currentQuestionIndex = questionIndex + 1 },
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(15.dp),
+                                shape = RoundedCornerShape(if(Theme2Design.active) 28.dp else 15.dp),
                                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary)
                             ) { Text("다음 문항") }
                         } else {
@@ -517,7 +504,7 @@ fun InnerMindPanel(
                                 onClick = { saveAndContinue() },
                                 enabled = !saving,
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(15.dp),
+                                shape = RoundedCornerShape(if(Theme2Design.active) 28.dp else 15.dp),
                                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary)
                             ) { Text(if (saving) "저장 중..." else "답변 저장 및 다음 질문") }
                         }

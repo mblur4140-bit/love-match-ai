@@ -142,9 +142,9 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Theme2CoreLevelArtwork(level, 82.dp, available)
+                    Theme2ShowcaseArt(if (!available) "shield" else listOf("flower", "friends", "star")[level], Modifier.size(58.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("나를 이해하는 단계 ${level + 1}", color = Theme2Design.palette.primary,
+                        Text("LEVEL ${level + 1}", color = Theme2Design.palette.primary,
                             fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                         Text(entry.first, color = Theme2Design.palette.ink,
                             fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
@@ -157,7 +157,7 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                         Text(
                             when {
                                 completed -> "완료"
-                                !available -> "대기 중"
+                                !available -> "잠김"
                                 selected -> "선택됨"
                                 else -> "선택"
                             },
@@ -188,20 +188,11 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                         }
                         Theme2CoreProgressMark(completedDepth)
                     }
-                    Button(
-                        onClick = { onStart(selectedDepth, false) },
-                        modifier = Modifier.fillMaxWidth().height(53.dp),
-                        enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1,
-                        shape = RoundedCornerShape(17.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Theme2Design.palette.primary,
-                            contentColor = Color.White,
-                            disabledContainerColor = Theme2Design.palette.primarySoft
-                        )
-                    ) {
-                        Text(if (preparing) "질문을 준비하고 있어요…" else "검사 시작하기",
-                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    }
+                    Theme2GoldButton(
+                        if (preparing) "질문을 준비하고 있어요…" else "검사 시작하기",
+                        { onStart(selectedDepth, false) }, Modifier.fillMaxWidth(),
+                        enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1
+                    )
                     if (preparing) LinearProgressIndicator(
                         Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
                         trackColor = Theme2Design.palette.primarySoft
@@ -217,26 +208,7 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
 
 @Composable
 private fun Theme2CoreIntroArtwork() {
-    Theme2Panel {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("✦ 나의 본질을 발견하는 여정 ✦", color = Color(0xFF765A99),
-                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .4.sp)
-            Theme2CoreLevelArtwork(0, 132.dp, true, hero = true)
-            Text("나의 본질", color = Theme2Design.palette.ink,
-                fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-            Text("타고난 성향과 내면의 흐름을 따라\n나를 이루는 고유한 결을 발견하는 시간",
-                color = Theme2Design.palette.muted, fontSize = 12.sp,
-                lineHeight = 19.sp, textAlign = TextAlign.Center)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD9C3E8)))
-                Text("나를 알아가는 시간", color = Color(0xFF765F91),
-                    fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .4.sp)
-                Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD9C3E8)))
-            }
-        }
-    }
+    Theme2ServiceHeader("나의 CORE DNA", "검사 단계를 선택하고 나의 성향을 알아보세요.", "flower")
 }
 
 @Composable
@@ -382,12 +354,13 @@ private fun Theme2SpectrumBalance(percent: Int) {
         drawRoundRect(Color(0xFFECE3F4), topLeft = Offset(0f, centerY - radius),
             size = androidx.compose.ui.geometry.Size(size.width, barHeight),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius))
-        drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFFB18ACD), Color(0xFFD6A9CB))),
+        if(value > 0f) drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFFB18ACD), Color(0xFFD6A9CB))),
             topLeft = Offset(0f, centerY - radius),
             size = androidx.compose.ui.geometry.Size(size.width * value, barHeight),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius))
-        val x = size.width * value
-        drawCircle(Color.White, radius = 6.dp.toPx(), center = Offset(x, centerY))
+        val markerRadius = 6.dp.toPx().coerceAtMost(size.width / 2f)
+        val x = (size.width * value).coerceIn(markerRadius, size.width - markerRadius)
+        drawCircle(Color.White, radius = markerRadius, center = Offset(x, centerY))
         drawCircle(Color(0xFF9674BB), radius = 4.dp.toPx(), center = Offset(x, centerY),
             style = Stroke(1.5.dp.toPx()))
     }
@@ -450,7 +423,7 @@ private fun Theme2CoreDimensionGraph(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(title, color = Theme2Design.palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
             Text(subtitle, color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
-            values.filter { it.second > 0 }.forEach { (label, percent, answered) ->
+            values.filter { it.third > 0 }.forEach { (label, percent, answered) ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(label, modifier = Modifier.weight(1f), color = Theme2Design.palette.ink, fontSize = 11.sp)
@@ -523,9 +496,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                         Theme2Panel {
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                                Theme2CompletionOrnament()
-                                Text("✦ 나의 고유한 성향 ✦", color = Color(0xFF9B7ABD), fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold)
+                                Theme2ShowcaseArt("heart", Modifier.fillMaxWidth().height(100.dp), orbit=true, rose=true)
                                 Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                                     color = Theme2Design.palette.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(standout?.tendency ?: "나를 이해하는 새로운 발견", Modifier.fillMaxWidth(),
@@ -551,8 +522,6 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     Brush.linearGradient(listOf(Color(0xFFF8F1FC), Color(0xFFFFF5F8))),
                                     RoundedCornerShape(17.dp)
                                 ).padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Text("✦ 오늘 발견한 나의 모습 ✦", color = Color(0xFF9B7ABD),
-                                        fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     Text("가장 두드러진 영역 · ${standout.dimension.title}",
                                         color = Theme2Design.palette.ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                                     Text(appText(standout.insight), color = Theme2Design.palette.ink,
@@ -571,8 +540,6 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3).forEachIndexed { index, r ->
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("0${index + 1}", color = Color(0xFFB08CCB),
-                                            fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                                         Text(appText(r.dimension.title), color = Theme2Design.palette.ink,
                                             fontSize = 12.sp, modifier = Modifier.weight(1f))
                                         Text("${r.rightPercent}%", color = Theme2Design.palette.primary,
@@ -789,20 +756,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
 
 @Composable
 private fun Theme2ReportCover(eyebrow: String, title: String, subtitle: String) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-        .background(Brush.linearGradient(listOf(Color(0xFFF4EAF9), Color(0xFFFFF5F7), Color(0xFFFFFBF5))))
-        .padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Canvas(Modifier.size(22.dp)) {
-                drawCircle(Color(0xFFB18ACD), style = Stroke(1.7.dp.toPx()))
-                drawCircle(Color(0xFFD5B98D), radius = 3.dp.toPx())
-            }
-            Text(eyebrow, color = Color(0xFF9674BB), fontSize = 9.sp,
-                fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
-        }
-        Text(title, color = Theme2Design.palette.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-        Text(subtitle, color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 19.sp)
-    }
+    Theme2ServiceHeader(title, subtitle, "book")
 }
 
 @Composable
@@ -821,11 +775,9 @@ private fun Theme2GeneralNarrative(report: LoveDnaReport) {
 
 @Composable
 private fun Theme2ProfessionalSectionHeading(eyebrow: String, title: String) {
-    Column(Modifier.fillMaxWidth().padding(top = 5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(eyebrow, color = Color(0xFF9674BB), fontSize = 9.sp,
-            fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
-        Text(title, color = Theme2Design.palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-        Divider(color = Color(0xFFE8DCEF))
+    Column(Modifier.fillMaxWidth().padding(top=5.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        Text(title,color=Theme2Design.palette.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+        Divider(color=Theme2Design.cardOutline)
     }
 }
 
@@ -841,17 +793,9 @@ private fun Theme2NbtiSection(
         .background(Color(0xFFFFFCFF)).border(1.dp, Color(0xFFECE2F2), RoundedCornerShape(19.dp))
         .padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Canvas(Modifier.size(28.dp)) {
-                drawCircle(Color(0xFFF0E7F8), radius = size.minDimension / 2f)
-                drawCircle(Color(0xFFB18ACD), radius = size.minDimension * .29f, style = Stroke(1.5.dp.toPx()))
-                drawCircle(Color(0xFFD5B98D), radius = 2.5.dp.toPx())
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("✦ 통합 성향 프로필 ✦", color = Color(0xFF9674BB), fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold, letterSpacing = 1.25.sp)
-                Text("나의 통합 성향", color = Theme2Design.palette.ink, fontSize = 16.sp,
-                    fontWeight = FontWeight.ExtraBold)
-            }
+            Theme2ShowcaseArt("flower",Modifier.size(38.dp))
+            Text("나의 통합 성향",Modifier.weight(1f),color=Theme2Design.palette.ink,
+                fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
             Box(Modifier.background(Color(0xFFF2EAF8), RoundedCornerShape(10.dp)).padding(horizontal = 11.dp, vertical = 7.dp)) {
                 Text(result.type, color = Color(0xFF7653A8), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             }

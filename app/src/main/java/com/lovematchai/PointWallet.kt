@@ -202,19 +202,37 @@ fun PointWalletCard(connection: SupabaseConnection) {
             Modifier.fillMaxWidth().padding(17.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(appText("💎 LOVE 포인트 지갑"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.ink)
-            Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
-                Text(appText("${wallet?.balance ?: 0}"), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.primary)
-                Spacer(Modifier.width(5.dp))
-                Text(appText("P"), fontWeight = FontWeight.Bold, color = Theme2Design.palette.ink)
-                Spacer(Modifier.weight(1f))
-                Text(appText("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회"), color = Theme2Design.palette.muted, style = MaterialTheme.typography.labelMedium)
+            if (Theme2Design.active) {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Theme2ShowcaseArt("coin",Modifier.size(58.dp))
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text("보유 포인트",color=Theme2Design.palette.muted,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                        Text(wallet?.balance?.let { "$it P" } ?: "—",color=Theme2Design.palette.primary,
+                            fontSize=32.sp,fontWeight=FontWeight.ExtraBold)
+                    }
+                }
+                Text(appText("오늘 광고 ${wallet?.adsWatchedToday?.toString() ?: "—"}/${AppFeatureFlags.maxRewardedAdsPerDay}회"),
+                    color=Theme2Design.palette.muted,fontSize=12.sp)
+                if(wallet != null && AppFeatureFlags.maxRewardedAdsPerDay > 0) LinearProgressIndicator(
+                    progress={ ((wallet?.adsWatchedToday ?: 0) / AppFeatureFlags.maxRewardedAdsPerDay.toFloat()).coerceIn(0f,1f) },
+                    modifier=Modifier.fillMaxWidth().height(7.dp),color=Theme2Design.palette.primary,
+                    trackColor=Theme2Design.palette.primarySoft)
+            } else {
+                Text(appText("💎 LOVE 포인트 지갑"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.ink)
+                Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
+                    Text(appText("${wallet?.balance ?: 0}"), fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.primary)
+                    Spacer(Modifier.width(5.dp))
+                    Text(appText("P"), fontWeight = FontWeight.Bold, color = Theme2Design.palette.ink)
+                    Spacer(Modifier.weight(1f))
+                    Text(appText("오늘 광고 ${wallet?.adsWatchedToday ?: 0}/${AppFeatureFlags.maxRewardedAdsPerDay}회"), color = Theme2Design.palette.muted, style = MaterialTheme.typography.labelMedium)
+                }
+                LinearProgressIndicator(
+                    progress = { ((wallet?.adsWatchedToday ?: 0) / AppFeatureFlags.maxRewardedAdsPerDay.toFloat()).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
+                    trackColor = Theme2Design.palette.primarySoft
+                )
             }
-            LinearProgressIndicator(
-                progress = { ((wallet?.adsWatchedToday ?: 0) / AppFeatureFlags.maxRewardedAdsPerDay.toFloat()).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
-                trackColor = Theme2Design.palette.primarySoft
-            )
             Button(
                 onClick = {
                     val ad = rewardedAd
@@ -287,7 +305,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                 },
                 enabled = AppFeatureFlags.pointsAdsEnabled && AppFeatureFlags.rewardedAdsEnabled && (BuildConfig.DEBUG || BuildConfig.ADMOB_REWARDED_AD_UNIT_ID.isNotBlank()) && !loading && !adLoading && !rewardPending && (wallet?.adsRemainingToday ?: 0) > 0,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(15.dp),
+                shape = RoundedCornerShape(if (Theme2Design.active) 28.dp else 15.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary)
             ) {
                 Text(
@@ -297,6 +315,7 @@ fun PointWalletCard(connection: SupabaseConnection) {
                         loading -> "포인트 확인 중..."
                         rewardPending -> "보상 확인 중..."
                         adLoading -> "광고 준비 중..."
+                        Theme2Design.active && wallet == null -> "포인트 확인 필요"
                         (wallet?.adsRemainingToday ?: 0) <= 0 -> "오늘 광고 적립 완료"
                         rewardedAd == null -> "광고 준비하기"
                         else -> "광고 보고 ${AppFeatureFlags.pointsPerRewardedAd}P 적립하기"

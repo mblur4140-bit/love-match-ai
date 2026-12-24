@@ -1146,183 +1146,45 @@ private fun Theme2PointsEmblem(modifier: Modifier = Modifier) {
 @Composable
 internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boolean, onAttendance: () -> Unit, onPremium: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-        .padding(horizontal=16.dp,vertical=14.dp),
-        verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        Theme2Panel {
-            Box(
-                Modifier.fillMaxWidth()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFFF1E8FA), Color(0xFFFFFAFC), Color(0xFFFFF0F5))
-                        ),
-                        RoundedCornerShape(22.dp)
-                    )
-                    .border(1.dp, Color(0x77DCC9EA), RoundedCornerShape(22.dp))
-                    .padding(horizontal = 12.dp, vertical = 13.dp)
-            ) {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
-                    horizontalArrangement=Arrangement.spacedBy(13.dp)) {
-                    Box(
-                        Modifier.size(96.dp)
-                            .background(
-                                Brush.radialGradient(listOf(Color.White, Color(0xFFECE0F8), Color(0xFFFFEAF2))),
-                                CircleShape
-                            )
-                            .border(1.dp, Color(0x88D8C5E9), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) { Theme2PointsEmblem(Modifier.size(88.dp)) }
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text("나의 포인트와 보상",color=Theme2Design.palette.secondaryInk,
-                            fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
-                        Text("나의 포인트",color=Theme2Design.textPrimary,
-                            fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
-                        Text("활동으로 쌓은 포인트와 혜택을 확인해 보세요.",
-                            color=Theme2Design.textSecondary,fontSize=11.sp,lineHeight=17.sp)
-                    }
-                    Box(Modifier.align(Alignment.Top).size(5.dp)
-                        .background(Theme2Design.orbitGold, CircleShape))
-                }
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 2.dp),
-                verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f).height(1.dp).background(
-                    Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold))))
-                Text("모은 보상",color=Theme2Design.palette.secondaryInk,
-                    fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.7.sp)
-                Box(Modifier.weight(1f).height(1.dp).background(
-                    Brush.horizontalGradient(listOf(Theme2Design.orbitGold,Color.Transparent))))
-            }
-            Text("나의 포인트 보관함",color=Theme2Design.palette.secondaryInk,
-                fontSize=10.sp,fontWeight=FontWeight.Black)
-            PointWalletCard(connection)
-        }
-        Theme2Panel {
-            Text("포인트 혜택",color=Theme2Design.textPrimary,fontSize=18.sp,
-                fontWeight=FontWeight.ExtraBold)
-            Text("매일의 참여와 활동을 포인트로 이어 보세요.",
-                color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
-            Theme2GoldButton("오늘 출석 보상",onAttendance,Modifier.fillMaxWidth())
-            if(showPremium) OutlinedButton(onClick=onPremium,modifier=Modifier.fillMaxWidth(),
-                colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,
-                    contentColor=Theme2Design.palette.primary),
-                border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
-                Text("프리미엄 서비스")
-            }
-            Text("보유 포인트는 기존 앱의 포인트 지갑과 연동됩니다.",
-                color=Theme2Design.textSecondary,fontSize=11.sp,lineHeight=17.sp)
-        }
+        .padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Theme2Title("나의 포인트", "보유 포인트와 적립 방법을 확인하세요.")
+        PointWalletCard(connection)
+        Theme2SimpleMenuRow("오늘 출석 보상", "출석하고 포인트 받기", "star", onAttendance)
+        if (showPremium) Theme2SimpleMenuRow("프리미엄 서비스", "추가 이용 혜택", "diamond", onPremium)
     }
 }
 
 @Composable
 internal fun Theme2InnerScreen(connection: SupabaseConnection) {
     var relationship by remember { mutableStateOf(RelationshipContext.ROMANTIC) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        Theme2Panel {
-            Box(
-                Modifier.fillMaxWidth()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFFF0E7FA), Color(0xFFFFF9FC), Color(0xFFFCEEF4))
-                        ),
-                        RoundedCornerShape(21.dp)
-                    )
-                    .border(1.dp, Color(0x77D8C5E9), RoundedCornerShape(21.dp))
-                    .padding(horizontal = 13.dp, vertical = 14.dp)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(13.dp)
-                ) {
-                    Box(
-                        Modifier.size(96.dp)
-                            .background(
-                                Brush.radialGradient(
-                                    listOf(Color.White, Color(0xFFE9DDF8), Color(0xFFF8E3EF))
-                                ),
-                                RoundedCornerShape(27.dp)
-                            )
-                            .border(1.dp, Color(0x99D8C5E9), RoundedCornerShape(27.dp)),
-                        contentAlignment = Alignment.Center
-                    ) { Theme2VectorBadge(R.drawable.theme2_inner, 84.dp) }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("마음 깊이 살펴보기", color = Theme2Design.palette.secondaryInk,
-                            fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                        Text("마음 깊은 곳의 나", color = Theme2Design.textPrimary,
-                            fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
-                        Text("관계 속 감정과 숨은 마음의 패턴을 살펴봐요.",
-                            color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),
+        verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Theme2ServiceHeader("심층분석", "관계 속 감정과 마음의 패턴을 살펴보세요.", "flower")
+        Text("어떤 관계를 살펴볼까요?",color=Theme2Design.palette.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+        RelationshipContext.values().toList().chunked(2).forEach { group ->
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                group.forEach { item ->
+                    val selected = relationship == item
+                    val art = when(item) {
+                        RelationshipContext.ROMANTIC -> "heart"
+                        RelationshipContext.FRIENDSHIP -> "friends"
+                        RelationshipContext.WORKPLACE -> "work"
+                        RelationshipContext.FAMILY -> "home"
                     }
-                }
-                Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(5.dp)
-                    .background(Theme2Design.orbitGold, CircleShape))
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(top = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(Modifier.weight(1f).height(1.dp).background(
-                    Brush.horizontalGradient(listOf(Color.Transparent, Theme2Design.orbitGold))))
-                Text("내면을 이해하는 시간", color = Theme2Design.palette.secondaryInk,
-                    fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                Box(Modifier.weight(1f).height(1.dp).background(
-                    Brush.horizontalGradient(listOf(Theme2Design.orbitGold, Color.Transparent))))
-            }
-        }
-        Theme2Panel {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("어떤 관계 속의 나를 살펴볼까요?", color = Theme2Design.palette.ink,
-                    fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                Text("선택한 관계의 경험을 기준으로 내면 탐색 질문과 보조지표를 구성합니다.",
-                    color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
-            }
-            RelationshipContext.values().toList().chunked(2).forEachIndexed { rowIndex, group ->
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    group.forEach { item ->
-                        val selected = relationship == item
-                        Card(
-                            modifier = Modifier.weight(1f).clickable { relationship = item },
-                            shape = RoundedCornerShape(19.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (selected) Color(0xFFF0E6F8) else Color(0xFFFFFCFF)
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(
-                                if (selected) 1.7.dp else 1.dp,
-                                if (selected) Theme2Design.palette.primary else Color(0xFFE9DFEF)
-                            ),
-                            elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 3.dp else 0.dp)
-                        ) {
-                            Column(
-                                Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 11.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Box {
-                                    Theme2RelationshipSeal(item.ordinal, Modifier.size(44.dp))
-                                    if (selected) {
-                                        Box(
-                                            Modifier.align(Alignment.BottomEnd).size(15.dp)
-                                                .background(Theme2Design.palette.primary, CircleShape),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Theme2CheckMark(Modifier.size(12.dp))
-                                        }
-                                    }
-                                }
-                                Text(item.label, color = Theme2Design.palette.ink,
-                                    fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                                Text(if (selected) "현재 탐색 중" else "관계 선택",
-                                    color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted,
-                                    fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                            }
+                    Card(onClick={ relationship=item },modifier=Modifier.weight(1f),shape=RoundedCornerShape(20.dp),
+                        colors=CardDefaults.cardColors(containerColor=if(selected) Theme2Design.palette.primarySoft else Theme2Design.cardSurface),
+                        border=BorderStroke(if(selected) 2.dp else 1.dp,if(selected) Theme2Design.palette.primary else Theme2Design.cardOutline),
+                        elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically,
+                            horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                            Theme2ShowcaseArt(art,Modifier.size(44.dp),rose=item==RelationshipContext.ROMANTIC)
+                            Text(item.label,Modifier.weight(1f),color=Theme2Design.palette.ink,fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
+                            if(selected) Box(Modifier.size(16.dp).background(Theme2Design.palette.primary,CircleShape),
+                                contentAlignment=Alignment.Center) { Theme2CheckMark(Modifier.size(12.dp)) }
                         }
                     }
-                    if (group.size == 1) Spacer(Modifier.weight(1f))
                 }
+                if(group.size==1) Spacer(Modifier.weight(1f))
             }
         }
         key(relationship) {

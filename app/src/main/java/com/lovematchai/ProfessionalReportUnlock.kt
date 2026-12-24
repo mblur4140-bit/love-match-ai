@@ -277,11 +277,16 @@ fun ProfessionalReportOverviewCard(
 
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF8FB)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFF0DDE7))
+        colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else androidx.compose.ui.graphics.Color(0xFFFFF8FB)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else androidx.compose.ui.graphics.Color(0xFFF0DDE7))
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Text(appText("✦ 심층 전문 리포트 ✦"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, letterSpacing = .35.sp)
+            if (Theme2Design.active) {
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Theme2ShowcaseArt("book",Modifier.size(44.dp))
+                    Text(appText("심층 전문 리포트"),color=Theme2Design.palette.ink,fontWeight=FontWeight.ExtraBold,fontSize=18.sp)
+                }
+            } else Text(appText("✦ 심층 전문 리포트 ✦"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, letterSpacing = .35.sp)
             Text(appText(report.headline), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
             Text(appText("분석 범위 · ${report.confidence}"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
             if (showGeneralOverview) {
@@ -296,51 +301,52 @@ fun ProfessionalReportOverviewCard(
                     report.adjustmentPoints.forEach { Text(appText(it), color = Ink, fontSize = 13.sp, lineHeight = 22.sp) }
                 }
             }
-            Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
+            Divider(color = if(Theme2Design.active) Theme2Design.cardOutline else androidx.compose.ui.graphics.Color(0xFFF0DDE7))
             Text(appText(if (professionalReportAvailable) "심층 리포트 · 해제 완료" else if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"),
                     color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             if (professionalReportAvailable) {
                 if (report.isPairReport) {
-                    Divider(color = androidx.compose.ui.graphics.Color(0xFFF0DDE7))
-                    Text(appText("나의 강점으로 활용할 수 있는 성향"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    Divider(color = if(Theme2Design.active) Theme2Design.cardOutline else androidx.compose.ui.graphics.Color(0xFFF0DDE7))
+                    Text(appText("나의 강점으로 활용할 수 있는 성향"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.ExtraBold)
                     if (report.firstPersonStrengths.isEmpty()) {
                         Text(appText("직접 측정된 세부 응답이 아직 충분하지 않아 강점 후보를 단정하지 않았습니다. 검사를 더 완료하면 근거가 보강됩니다."),
                             color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     } else report.firstPersonStrengths.forEach {
                         Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     }
-                    Text(appText("나의 관계 보완 과제"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("나의 관계 보완 과제"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.ExtraBold)
                     if (report.firstPersonGrowthAreas.isEmpty()) {
                         Text(appText("현재 직접 측정된 응답에서는 뚜렷한 조율 과제를 특정하지 않았습니다. 이는 모든 상황에서 차이가 없다는 뜻은 아닙니다."),
                             color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     } else report.firstPersonGrowthAreas.forEach {
                         Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     }
-                    Text(appText("상대방의 강점으로 활용할 수 있는 성향"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("상대방의 강점으로 활용할 수 있는 성향"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.ExtraBold)
                     if (report.secondPersonStrengths.isEmpty()) {
                         Text(appText("상대방의 직접 측정 세부 응답이 충분하지 않아 강점 후보를 단정하지 않았습니다."),
                             color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     } else report.secondPersonStrengths.forEach {
                         Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     }
-                    Text(appText("상대방의 관계 보완 과제"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("상대방의 관계 보완 과제"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.ExtraBold)
                     if (report.secondPersonGrowthAreas.isEmpty()) {
                         Text(appText("현재 직접 측정된 응답에서는 상대방의 조율 과제를 특정하지 않았습니다."),
                             color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     } else report.secondPersonGrowthAreas.forEach {
                         Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     }
-                    Text(appText("두 사람의 상호작용 패턴"), color = Rose, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("두 사람의 상호작용 패턴"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.ExtraBold)
                     report.mutualDynamics.forEach {
                         Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
                     }
                 }
                 report.sections.forEach { section ->
+                    if(Theme2Design.active) Divider(color=Theme2Design.cardOutline)
                     Text(appText(section.title), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(appText(section.finding), color = Ink, fontSize = 14.sp, lineHeight = 24.sp)
-                    Text(appText("응답 근거"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(appText("응답 근거"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text(appText(section.evidence), color = Ink, fontSize = 12.sp, lineHeight = 19.sp)
-                    Text(appText("실천 제안"), color = Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(appText("실천 제안"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text(appText(section.practicalGuidance), color = Ink, fontSize = 13.sp, lineHeight = 22.sp)
                 }
                 Text(appText("대화 제안"), color = Ink, fontWeight = FontWeight.Bold)
@@ -351,7 +357,8 @@ fun ProfessionalReportOverviewCard(
             } else if (AppFeatureFlags.reportAdsEnabled) {
                 report.sections.forEach { section ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(appText("🔒"), fontSize = 12.sp)
+                        if(Theme2Design.active) Theme2ShowcaseArt("shield",Modifier.size(25.dp))
+                        else Text(appText("🔒"), fontSize = 12.sp)
                         Text(appText(section.title), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -363,7 +370,7 @@ fun ProfessionalReportOverviewCard(
                         enabled = AppFeatureFlags.reportAdsEnabled && !loading && !rewardPending &&
                             (!accessChecked || (!adLoading && memberId != null && adUnitId.isNotBlank())),
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(15.dp)
+                        shape = RoundedCornerShape(if(Theme2Design.active) 28.dp else 15.dp)
                     ) {
                         Text(appText(when {
                             !AppFeatureFlags.countryAdsEnabled -> "현재 국가에서는 광고 미제공"
