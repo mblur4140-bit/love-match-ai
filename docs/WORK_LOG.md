@@ -3033,3 +3033,22 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `ecb4327b9f96ed181cfa088339dfd2268dc2c4ab`.
 - 변경 diff: 본 항목 append-only 추가.
 - 검증: 공식 브랜치 HEAD에서 결과 커밋 포함 여부 확인 예정.
+
+
+## 2026-12-25 07:49:58 KST — 신규 192문항 NBTI 축 극성 변환 오류 수정 및 검증 강화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 질문은행 설계·채점 호환성 테스트이며 UI 페이지 변경 아님
+- 대형 기능 모듈: CORE DNA/NBTI 통합 질문은행 설계
+- 작은 세부 모듈: CoreDnaNbtiDraftQuestion.nbtiScoreValue 및 CoreDnaNbtiQuestionDesignTest.draftSignalsRespectTheExistingAxisLeftAndRightPoles
+- 변경 파일:
+  - app/src/main/java/com/lovematchai/CoreDnaNbtiQuestionDesign.kt
+  - app/src/test/java/com/lovematchai/CoreDnaNbtiQuestionDesignTest.kt
+  - docs/CORE_DNA_NBTI_INTEGRATED_QUESTION_SPEC.md
+  - docs/APP_PAGE_MODULE_MAP.md
+  - docs/WORK_LOG.md
+- 사용자 요청/이유: 고정 192문항을 기존 CORE DNA/NBTI 결과 체계와 연결하기 전, 응답 신호가 실제 NBTI 축의 좌우 극성과 일치하는지 확인해 결과 유형의 반전 산출을 방지.
+- 변경 내용: 초안은 양수 신호를 E/S/T/J 첫 극으로 정의하지만 기존 판정 엔진은 EI: I→E, SN: S→N, TF: T→F, JP: J→P의 오른쪽 극 점수를 계산함을 확인. EI는 부호 유지, SN·TF·JP는 부호 반전하도록 문항 단위 변환 함수를 추가. 네 축의 극성 방향을 고정하는 회귀 테스트 추가. 192문항(16/48/128)과 16개 영역별 단계 커버리지 계약을 구형 384문항 명세 상단에 명시해 이전 기준과 혼동하지 않도록 함. 실제 문항 텍스트·라이브 검사 엔진·기존 데이터는 변경하지 않음.
+- 기준 브랜치/커밋: theme2-current / f8cfdbeaa6782bdd5e7f3a816a171f707d7bbd11.
+- 결과 커밋: 생성 후 별도 로그 항목으로 SHA 보충.
+- 검증: 정적 데이터 검사에서 총 192개, 단계별 16/48/128개, 각 단계에서 16개 영역을 각각 1/3/8개씩 포함하는 것을 확인. 네 축 모두 양·음 신호를 포함함. 신규 단위 테스트는 추가했으나 아직 CI 실행 전.

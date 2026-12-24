@@ -18,9 +18,6 @@ data class CoreDnaNbtiDraftOption(
     val nbtiSignal: Int,
     val evidenceTags: Set<String>
 ) {
-    /** Converts the independent -2..2 NBTI signal to the existing 1..5 scorer scale. */
-    val nbtiScoreValue: Int
-        get() = (nbtiSignal + 3).coerceIn(1, 5)
 }
 
 data class CoreDnaNbtiDraftQuestion(
@@ -33,7 +30,20 @@ data class CoreDnaNbtiDraftQuestion(
     val prompt: String,
     val options: List<CoreDnaNbtiDraftOption>,
     val reportRationale: String
-)
+) {
+    /**
+     * Positive draft signals represent the first pole E/S/T/J.
+     * The current scorer uses right-pole percentages I→E, S→N, T→F, J→P.
+     */
+    fun nbtiScoreValue(option: CoreDnaNbtiDraftOption): Int {
+        val rightPoleSignal = when (primaryAxis) {
+            "EI" -> option.nbtiSignal
+            "SN", "TF", "JP" -> -option.nbtiSignal
+            else -> 0
+        }
+        return (rightPoleSignal + 3).coerceIn(1, 5)
+    }
+}
 
 object CoreDnaNbtiQuestionDesign {
     const val TOTAL_TARGET = 192

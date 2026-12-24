@@ -155,3 +155,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | N/A — 검사 콘텐츠 조사 | 우울·불안 선별도구 후보 검토 | PHQ-9, GAD-7, K-ANX의 한국어 타당화·응답 기간·안전 대응·권리 확인 | `docs/PSYCHOLOGICAL_SCREENING_SPEC.md` | 향후 검사 허브의 추가 검사 카테고리 후보 | 조사 문서만 갱신. 문항·점수·UI는 미구현. |
+
+
+## CORE DNA + NBTI 신규 192문항 초안 및 극성 검증 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| N/A — 검사 질문은행 설계·검증 코드 | 고정 192문항 CORE DNA/NBTI 통합 질문은행 | CoreDnaNbtiQuestionDesign의 16/48/128 단계 데이터, CoreDnaNbtiDraftQuestion.nbtiScoreValue, CoreDnaNbtiQuestionDesignTest의 축 극성 테스트 | app/src/main/java/com/lovematchai/CoreDnaNbtiQuestionDesign.kt; app/src/test/java/com/lovematchai/CoreDnaNbtiQuestionDesignTest.kt; docs/CORE_DNA_NBTI_INTEGRATED_QUESTION_SPEC.md | 신규 질문은행 초안의 기존 NBTI 판정 엔진 호환성 검토 | 192문항 수량과 단계별 16개 영역 커버리지 확인. EI/SN/TF/JP 축 극성 변환 테스트 추가. 라이브 검사에는 아직 연결하지 않음. |
