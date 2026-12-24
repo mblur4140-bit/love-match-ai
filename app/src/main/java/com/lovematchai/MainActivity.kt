@@ -1063,7 +1063,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             else -> selectedTab
                         }) {
                             0 -> if (Theme2Design.active) Theme2HomeScreen(
-                                onStart = { playGameSound(); openTheme2(Theme2Routes.SELF) }
+                                onSelf = { playGameSound(); openTheme2(Theme2Routes.SELF) },
+                                onRomance = { playGameSound(); openTheme2(Theme2Routes.ROMANCE) },
+                                onRecords = { playGameSound(); openTheme2(Theme2Routes.RECORDS) },
+                                onTraining = { playGameSound(); openTheme2(Theme2Routes.TRAINING) },
+                                onSettings = { playGameSound(); openTheme2(16) }
                             ) else HomeScreen(
                                 Modifier.fillMaxSize(), connection,
                                 onStart = { playGameSound(); selectedTab = 1 },
