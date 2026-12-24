@@ -4,8 +4,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
- * Native visual identity for Theme 2 only. Its art, navigation and UI never
- * substitute for Theme 1. The administrator still selects a published theme.
+ * Native visual identity for the sole supported product theme, Theme 2.
+ * Its art, navigation and UI are the canonical app presentation.
  */
 internal object Theme2Design {
     // This is the persisted slot ID returned by get_world_theme_render_id; do not alias it.
