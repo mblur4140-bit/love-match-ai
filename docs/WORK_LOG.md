@@ -1518,3 +1518,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - `MemberDiscovery`의 친구 초대 카드 미리보기와 공유용 그림은 벡터 도형으로 생성한다. 공유 호환을 위해 완성 결과를 PNG로 내보내지만 원본 일러스트는 이미지 파일이 아니다.
 - `AsyncImage`/캐릭터 사진은 사용자가 선택한 프로필 사진 표시이므로 일러스트 자산과 구분한다.
 - `Theme2Texture`의 패널/내비게이션 텍스처는 장식용 표면 배경이며 인물·장면 일러스트와 구분해 이번 범위에서는 유지했다.
+
+
+### 2026-12-24 — APK 컴파일 실패 수정
+
+- 대상: `AuthScreen.kt`, `MemberDiscovery.kt`.
+- 원인: `AuthScreen.kt` 파일 끝에 불필요한 최상위 닫는 중괄호가 하나 더 있었고, `MemberDiscovery.kt`에서 프로필 이미지의 `ContentScale` 및 초대 카드 공유 캔버스의 `RectF` import가 누락되어 Kotlin 컴파일이 실패했다.
+- 수정: 불필요한 닫는 중괄호를 제거하고 두 타입의 AndroidX/Android graphics import를 복구했다.
+- 보존: 인증 흐름, 프로필 이미지 표시, 친구 초대 카드 미리보기·공유 동작은 변경하지 않았다.
+- 변경 파일: `app/src/main/java/com/lovematchai/AuthScreen.kt`, `app/src/main/java/com/lovematchai/MemberDiscovery.kt`, `docs/WORK_LOG.md`.
+- 검증: GitHub Actions 컴파일 로그의 세 오류를 기준으로 수정했다. 수정 후 Android 컴파일과 APK 재검증은 새 CI 실행 결과 확인이 필요하다.
