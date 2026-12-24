@@ -56,27 +56,37 @@ internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
             )
         )
     ) {
+        // Layered lavender glows make the approved palette perceptible on every page
+        // while preserving a quiet, high-contrast reading area behind the cards.
         Box(
-            Modifier.align(Alignment.TopCenter).offset(y = 58.dp)
-                .size(310.dp)
-                .border(1.dp, Theme2Design.orbitLavender, CircleShape)
-        )
-        Box(
-            Modifier.align(Alignment.TopCenter).offset(y = 82.dp)
-                .size(250.dp)
-                .border(1.dp, Color(0x33D8B9F1), CircleShape)
-        )
-        Box(
-            Modifier.align(Alignment.TopEnd).offset(x = 74.dp, y = 190.dp).size(220.dp)
+            Modifier.align(Alignment.TopCenter).offset(y = 42.dp)
+                .size(340.dp)
                 .background(
-                    Brush.radialGradient(listOf(Color(0x44C5A3F0), Color.Transparent)),
+                    Brush.radialGradient(listOf(Color(0x55B99BEF), Color(0x18D7C2F5), Color.Transparent)),
                     CircleShape
                 )
         )
         Box(
-            Modifier.align(Alignment.BottomStart).offset(x = (-74).dp, y = 58.dp).size(230.dp)
+            Modifier.align(Alignment.TopCenter).offset(y = 58.dp)
+                .size(310.dp)
+                .border(1.dp, Color(0x77B99BE8), CircleShape)
+        )
+        Box(
+            Modifier.align(Alignment.TopCenter).offset(y = 82.dp)
+                .size(250.dp)
+                .border(1.dp, Color(0x44D8B9F1), CircleShape)
+        )
+        Box(
+            Modifier.align(Alignment.TopEnd).offset(x = 74.dp, y = 190.dp).size(240.dp)
                 .background(
-                    Brush.radialGradient(listOf(Color(0x33F0BBD3), Color.Transparent)),
+                    Brush.radialGradient(listOf(Color(0x55C5A3F0), Color(0x18D8C5F4), Color.Transparent)),
+                    CircleShape
+                )
+        )
+        Box(
+            Modifier.align(Alignment.BottomStart).offset(x = (-74).dp, y = 58.dp).size(250.dp)
+                .background(
+                    Brush.radialGradient(listOf(Color(0x44EAB8D5), Color(0x16F5D6E7), Color.Transparent)),
                     CircleShape
                 )
         )
