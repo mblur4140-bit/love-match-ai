@@ -2069,8 +2069,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Theme2Design.palette.primary else Theme2Design.cardOutline)
                                     ) {
                                         Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                                            Text(if(chosen) "✓" else "${optionIndex+1}",color=if(chosen)Color(0xFF493A36) else Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Black)
-                                            Text(option,Modifier.weight(1f),color=Theme2Design.palette.primary,fontSize=11.sp,lineHeight=16.sp)
+                                            Text(if(chosen) "✓" else "${optionIndex+1}",color=if(chosen) Theme2Design.palette.primary else Theme2Design.palette.muted,fontSize=11.sp,fontWeight=FontWeight.Black)
+                                            Text(option,Modifier.weight(1f),color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=16.sp)
                                         }
                                     }
                                 }
