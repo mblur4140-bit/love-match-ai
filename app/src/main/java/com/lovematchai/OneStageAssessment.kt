@@ -999,7 +999,7 @@ private object OneStageScoring {
                 OneStageTestId.PSYCHOPATHY -> "대인관계와 정서·행동 선택에 관한 네 영역의 응답을 정리했습니다. 영역명은 성격을 낙인찍는 진단명이 아니라 살펴볼 행동 주제입니다.\n\n"
             })
             domains.forEach { d ->
-                append("**${d.domain}**\n")
+                append("${d.domain}\n")
                 when (test) {
                     OneStageTestId.NBTI -> {
                         append("${axisName(d.domain)}에서 ${axisDirection(d.domain, d.meanSignal)}이 비교적 두드러졌습니다. ")

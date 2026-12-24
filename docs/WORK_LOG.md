@@ -3297,3 +3297,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 신규 검사 라우트 단위 테스트 기대값 변경 커밋은 `34b3e74f57120c82f7939f9d67bb1c0ea7ab83a7`.
 - 기준 커밋: `34b3e74f57120c82f7939f9d67bb1c0ea7ab83a7`.
 - 검증: 공식 브랜치에서 100..116 기대값을 재조회 확인. 최신 커밋 CI 결과는 대기 중.
+
+
+## 2026-12-25 08:18:17 KST — 전문 리포트 텍스트 렌더링 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크
+- 대형 기능 모듈: 전문 리포트 본문 렌더링
+- 작은 세부 모듈: `OneStageScoring.analyze` 영역 제목 문자열
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 전문 리포트가 Compose Text에서 일반 텍스트로 읽히도록 표현 정리.
+- 변경 내용: Compose Text가 해석하지 않는 Markdown 굵게 표시 기호를 영역 제목 문자열에서 제거.
+- 기준 브랜치/커밋: `theme2-current` / `5549ef3376895d033a7b8e132c1254be423d7986`.
+- 결과 커밋: 생성 후 SHA 보충.
+- 검증: 변경 전후 문자열 정적 확인. 최신 CI 실행에 반영 예정.
