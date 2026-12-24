@@ -4232,30 +4232,30 @@ private fun CompatibilityScreen(
 
 @Composable
 private fun RelationshipCoachCard(plan: RelationshipCoachPlan) {
-    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF1ECFF))) {
+    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFF1ECFF)), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Text(appText("🧭 두 사람의 관계 개선 코치"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+            Text(appText("🧭 두 사람의 관계 개선 코치"), color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
             Text(appText("이번 대화의 핵심: ${plan.focusTitle}"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
             Text(appText("먼저 이해할 마음"), fontWeight = FontWeight.Bold)
             Text(plan.sharedUnderstanding, color = Ink, lineHeight = 22.sp)
-            Divider(color = Color(0xFFDCD2EF))
+            Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFDCD2EF))
             Text(appText("첫 번째 사람에게 도움이 될 표현"), fontWeight = FontWeight.Bold)
             Text(plan.firstRequest, color = Ink, lineHeight = 21.sp)
             Text(appText("두 번째 사람에게 도움이 될 표현"), fontWeight = FontWeight.Bold)
             Text(plan.secondRequest, color = Ink, lineHeight = 21.sp)
             Text(appText("다음 대화에서 이렇게 시작해 보세요"), fontWeight = FontWeight.Bold)
-            Text(plan.nextConversation, color = Color(0xFF6F579D), fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
-            Divider(color = Color(0xFFDCD2EF))
+            Text(plan.nextConversation, color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF6F579D), fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
+            Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFDCD2EF))
             Text(appText("💗 이번 주 관계 실험"), fontWeight = FontWeight.Bold)
             plan.weeklyPractice.forEachIndexed { index, action ->
                 Text(appText("${index + 1}. $action"), color = Ink, lineHeight = 21.sp)
             }
-            Divider(color = Color(0xFFDCD2EF))
+            Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFDCD2EF))
             Text(appText("💌 첫 번째 사람에게 보내는 편지"), fontWeight = FontWeight.Bold)
             Text(plan.firstLetter, color = Ink, lineHeight = 22.sp)
             Text(appText("💌 두 번째 사람에게 보내는 편지"), fontWeight = FontWeight.Bold)
             Text(plan.secondLetter, color = Ink, lineHeight = 22.sp)
-            Text(appText("이 코칭은 두 사람의 자기보고 응답을 바탕으로 만든 대화 참고 자료입니다. 심리 진단이나 전문 상담을 대신하지 않으며, 실제 상황과 안전을 우선해 조정해 주세요."), color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
+            Text(appText("이 코칭은 두 사람의 자기보고 응답을 바탕으로 만든 대화 참고 자료입니다. 심리 진단이나 전문 상담을 대신하지 않으며, 실제 상황과 안전을 우선해 조정해 주세요."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
         }
     }
 }
@@ -5720,10 +5720,10 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
         "👨🏻" to "부드러운 미소", "👨🏼" to "차분한 분위기", "👨🏽" to "따뜻한 미소", "👨🏻‍🦱" to "자유로운 매력",
         "👨🏻‍🦰" to "활기찬 느낌", "👨🏼‍🦰" to "밝은 에너지", "👨🏾" to "든든한 분위기", "👨🏿" to "세련된 매력"
     )
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color.White), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Text(appText("나의 회원 프로필"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            Text(appText("사진이나 캐릭터로 나를 표현하고, 나의 이야기를 소개해 보세요."), color = LoveUi.MutedSoft, fontSize = 13.sp)
+            Text(appText("나의 회원 프로필"), color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text(appText("사진이나 캐릭터로 나를 표현하고, 나의 이야기를 소개해 보세요."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedSoft, fontSize = 13.sp)
             CloudProfileSyncCard(
                 connection = connection,
                 nickname = displayName,
@@ -5767,14 +5767,14 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     onCheckedChange = { showGrowthBadgePublic = it }
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("성장 배지와 장착 칭호 공개", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(if (Theme2Design.active) "관계 기록 배지와 칭호 공개" else "성장 배지와 장착 칭호 공개", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "선택하면 내 프로필을 볼 수 있는 회원에게만 표시돼요. 기본은 비공개이며, 서버에 저장하기를 눌러야 적용됩니다.",
                         fontSize = 10.sp, color = LoveUi.MutedSoft
                     )
                 }
             }
-            if (AppFeatureFlags.romanticDiscoveryAvailable) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4F7))) {
+            if (AppFeatureFlags.romanticDiscoveryAvailable) Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.pinkSoft else Color(0xFFFFF4F7)), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(appText("연인 찾기"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -5894,7 +5894,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Lavender)
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Lavender), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null
                 ) {
                     Column(
                         Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 12.dp),
@@ -5965,8 +5965,8 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FC)),
-                border = BorderStroke(1.dp, profileBadgeColor.copy(alpha = 0.9f))
+                colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF8FC)),
+                border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else BorderStroke(1.dp, profileBadgeColor.copy(alpha = 0.9f))
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(14.dp),
@@ -5982,14 +5982,14 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                         Text(profileMemoryBadgeIcon.ifBlank { "🌱" }, fontSize = 25.sp)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("나의 모험 성장 기록", color = Color(0xFF76536D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(if (Theme2Design.active) "나의 관계 기록" else "나의 모험 성장 기록", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF76536D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         Text(
                             profileMemoryBadgeName.ifBlank { "첫 추억을 기다리는 중" },
-                            color = Color(0xFF443449), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold
+                            color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF443449), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold
                         )
                         Text(
                             if (profileEquippedTitle.isNotBlank()) "장착 칭호 · $profileEquippedTitle" else "칭호 도감에서 마음에 드는 칭호를 장착해 보세요.",
-                            color = Color(0xFF806D83), fontSize = 10.sp, maxLines = 2
+                            color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF806D83), fontSize = 10.sp, maxLines = 2
                         )
                     }
                     Text(if (profileBadgeTier > 0) "T$profileBadgeTier" else "NEW", color = Color(0xFF76536D), fontSize = 11.sp, fontWeight = FontWeight.Black)
@@ -6022,7 +6022,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
             }
             Text(appText("선택한 관심사: ${selectedInterests.joinToString().ifBlank { "없음" }}"), color = LoveUi.MutedStrong, fontSize = 13.sp)
 
-            Divider(color = Color(0xFFF0E7ED))
+            Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFF0E7ED))
             Text(appText("계정 및 개인정보"), fontWeight = FontWeight.Bold, color = Ink)
             Text(appText("회원 탈퇴 시 프로필·검사·매칭·회원 간 쪽지 등 일반 데이터는 삭제됩니다. 고객센터 문의·답변은 마지막 갱신일부터 3년간 계정 식별정보와 분리 보관 후 자동 삭제되며, 관리자 감사기록은 식별 참조를 제거해 최대 3년 보관 후 삭제됩니다."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 21.sp)
             OutlinedButton(
@@ -6121,28 +6121,28 @@ private fun MatchSafetySettingsCard(
     receiveMessages: Boolean,
     onReceiveMessagesChange: (Boolean) -> Unit
 ) {
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color.White), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Text(appText("🛡️ 매칭 및 쪽지 안전 설정"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            Text(appText("내가 원하는 관계의 기준과 연락받을 범위를 직접 정할 수 있어요."), color = LoveUi.MutedSoft, fontSize = 13.sp)
-            Divider(color = Color(0xFFEFE5EB))
+            Text(appText("내가 원하는 관계의 기준과 연락받을 범위를 직접 정할 수 있어요."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedSoft, fontSize = 13.sp)
+            Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEFE5EB))
             Text(appText("최소 매칭 유사도"), fontWeight = FontWeight.Bold)
-            Text(appText("선택한 기준보다 낮은 회원은 추천 및 쪽지 대상에서 제외하는 정책입니다. 변경 후에는 위 프로필의 서버에 저장하기를 눌러 실제 서비스에 반영해 주세요."), color = LoveUi.MutedStrong, fontSize = 13.sp)
+            Text(appText("선택한 기준보다 낮은 회원은 추천 및 쪽지 대상에서 제외하는 정책입니다. 변경 후에는 위 프로필의 서버에 저장하기를 눌러 실제 서비스에 반영해 주세요."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 13.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(60, 70, 80, 90, 100).forEach { value ->
                     FilterChip(selected = minimumMatch == value, onClick = { onMinimumMatchChange(value) }, label = { Text(appText("$value%"), fontSize = 11.sp) })
                 }
             }
-            Text(appText("현재 기준: $minimumMatch% 이상"), color = Rose, fontWeight = FontWeight.Bold)
-            Divider(color = Color(0xFFEFE5EB))
+            Text(appText("현재 기준: $minimumMatch% 이상"), color = if (Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.Bold)
+            Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEFE5EB))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(appText("쪽지 수신 허용"), fontWeight = FontWeight.Bold)
-                    Text(if (receiveMessages) "매칭 기준을 충족하는 회원의 쪽지를 허용합니다." else "새 쪽지를 받지 않습니다.", color = LoveUi.MutedStrong, fontSize = 13.sp)
+                    Text(if (receiveMessages) "매칭 기준을 충족하는 회원의 쪽지를 허용합니다." else "새 쪽지를 받지 않습니다.", color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 13.sp)
                 }
                 Switch(checked = receiveMessages, onCheckedChange = onReceiveMessagesChange)
             }
-            Divider(color = Color(0xFFEFE5EB))
+            Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEFE5EB))
             Text(appText("회원 차단 및 신고"), fontWeight = FontWeight.Bold)
             Text(appText("차단은 쪽지함에서 해당 회원과의 대화를 열고 차단을 누르면 서버에 즉시 적용됩니다. 차단한 회원은 서로의 프로필 탐색과 쪽지 이용이 제한됩니다. 신고도 같은 대화 화면에서 접수할 수 있습니다."), color = LoveUi.MutedStrong, fontSize = 14.sp, lineHeight = 22.sp)
         }
