@@ -99,20 +99,20 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 Row(Modifier.fillMaxWidth()) {
                     TextButton(onClick=onBack) { Text("‹ 로맨스 가든",color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
-                    Text("MY LOVE STORY",Modifier.padding(top=14.dp),color=Theme2Design.palette.secondaryInk,fontSize=11.sp,fontWeight=FontWeight.Black)
+                    Text("나의 사랑 이야기",Modifier.padding(top=14.dp),color=Theme2Design.palette.secondaryInk,fontSize=11.sp,fontWeight=FontWeight.Black)
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=if (Theme2Design.active) Color(0xFFFFFCFF) else Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,if (Theme2Design.active) Color(0xFFE5D8EF) else Theme2Design.palette.outline),shape=RoundedCornerShape(24.dp),elevation=CardDefaults.cardElevation(defaultElevation=if (Theme2Design.active) 3.dp else 0.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
                         if (Theme2Design.active) {
                             Surface(color=Color(0xFFF5EDF9),shape=RoundedCornerShape(50)) {
-                                Text("A PRIVATE COLLECTION",Modifier.padding(horizontal=12.dp,vertical=6.dp),color=Color(0xFF8E72A8),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.1.sp)
+                                Text("소중한 기록 모음",Modifier.padding(horizontal=12.dp,vertical=6.dp),color=Theme2Design.palette.secondaryInk,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.1.sp)
                             }
                             Theme2JournalEmblem(Modifier.size(104.dp))
                             Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=25.sp,fontWeight=FontWeight.Black)
                             Text("마음에 남은 순간을 모아\n나만의 사랑 이야기를 완성해 보세요.",color=Theme2Design.palette.muted,fontSize=12.sp,lineHeight=18.sp)
                             Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                                 Box(Modifier.width(24.dp).height(1.dp).background(Color(0xFFD6BC91)))
-                                Text("ARCHIVE  ·  " + entries.size + " RECORDS",color=Color(0xFF987DAD),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.7.sp)
+                                Text("기록 보관함  ·  " + entries.size + "개",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.7.sp)
                                 Box(Modifier.width(24.dp).height(1.dp).background(Color(0xFFD6BC91)))
                             }
                         } else {
