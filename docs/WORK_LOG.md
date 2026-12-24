@@ -2855,3 +2855,24 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 SHA: `c7f118de69bc98bfdf4074b72eb3b9e82b13a436` (이전 APK #3328, 이전 별도 검증 #1176 실패·로그 조회 불가).
 - 결과 소스 SHA: `9d4fde717b6e731e75262c81fe4d38cd3c0d7bf1`.
 - 검증: 6개 Kotlin 파일 괄호/문자열 구조 정적 검사 통과, 주요 엔진/API/핸들러 호출 수 동일 확인. 테마2 전용 분기/파일 확인. Kotlin 컴파일·APK 빌드·워크플로 검증 대기, 실기기 화면/서버/광고 동작 미검증. 이 로그는 append-only로 기록.
+
+
+## 2026-12-25 06:12:19 KST — CORE DNA 일반·전문 리포트를 완전 서술형으로 통합
+
+- 작업자: AI (ChatGPT)
+- 앱 페이지: 나의 본질 (CORE DNA 결과)
+- 대형 기능 모듈: CORE DNA 응답 기반 성향 분석 및 일반·전문 리포트 생성/표시/공유
+- 작은 세부 모듈: `CoreDnaGeneralNarrativeBuilder`, `ProfessionalAssessmentReportEngine.createCore`, `ProfessionalReportOverviewCard`, `createCoreReportShareCard`, CORE 전문 리포트 회귀 테스트
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`
+  - `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`
+  - `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 기존 차트는 그대로 보존하고 CORE DNA 일반 리포트와 전문 리포트 모두 전문가가 한 사람의 응답을 종합해 서술하는 완전 서술형으로 변경.
+- 변경 내용: 일반 리포트는 실제 응답이 있는 영역만 사용해 4개 관계 맥락을 자연스러운 문단으로 연결하고, 선택 근거·세부 응답 태그·상황별 응답 차이를 반영하도록 재구성. 전문 리포트는 기존 16개 영역별 독립 해설 목록을 CORE DNA에 한해 단일 통합 서사로 묶고, 교차 영역 대비·반복/변화 응답·맥락별 차이·직접 측정된 세부 단서·NBTI 참고 유형·해석 한계와 실제 경험 확인 방향을 하나의 글에 통합. CORE 전용 출력은 제목/근거/실천 목록을 반복하지 않고 하나의 서술 본문으로 표시하며, 다른 관계·궁합 전문 리포트 출력은 기존 방식 유지. 전문 공유 카드에서 일반 서술을 앞에 중복 노출하지 않도록 분리. 차트/그래프 Composable 및 계산, 검사 질문·응답·NBTI 산출·저장·잠금·공유 콜백은 변경하지 않음.
+- 기준 브랜치/커밋: `theme2-current` / `13f4dff8e08b6f12bd4d848d34d0de77a0a8bfe0`.
+- 소스 변경 커밋: `622479d05ee0ff1a273a0cb7b46397163c2b640b`.
+- 검증: 변경 소스의 diff 및 대상 함수·분기·테스트 기대값을 정적 확인. Kotlin 컴파일, 단위 테스트 실행, Android CI/APK 빌드 및 실기기 렌더링은 아직 실행하지 않음. 따라서 실행 검증은 미완료.
