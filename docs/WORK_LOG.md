@@ -1597,3 +1597,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`
 - 기준 소스 커밋: `8667e3a4a4651eab48c0aab9bc98c3e5f63fdc19`
 - 검증: 변경 대상 문자열의 정확한 1회 치환 확인. 최신 Android 빌드 및 검증 CI 진행 중.
+
+
+## 2026-12-24 — Theme 2 쪽지함·편지 작성 화면 장식 라벨 한국어화
+- 앱 페이지: 쪽지함, 편지 작성 다이얼로그
+- 대형 기능 모듈: 대화 보관함 및 회원 간 편지 전송
+- 작은 세부 모듈: 쪽지함 히어로 캡션·보관함 배지, 편지 작성 상단 배지
+- 변경 파일: `app/src/main/java/com/lovematchai/NoteInbox.kt`, `app/src/main/java/com/lovematchai/NoteComposer.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 본문과 주요 메뉴는 한국어인데 장식용 영문 캡션만 남아 화면 내 언어 체계가 끊겼다.
+- 변경 내용: `PRIVATE LETTERS`, `01 / INBOX`, `A LITTLE NOTE, A WARM CONNECTION`, `YOUR SPACE`, `A PERSONAL LETTER`를 각각 의미가 자연스러운 한국어 라벨로 바꾸었다. 캡슐 배지, 상단 순번, 강조 색상과 기존 장식 위계는 유지했다.
+- 보존 사항: 쪽지함 조회·읽음 처리·차단·신고·숨김, 답장 작성·전송·포인트 처리, 편지 종류 선택, 저장 데이터와 화면 흐름은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: NoteInbox `7d5253ec17f947291f3160d93a96a3fa5daedd64`, NoteComposer `fdf3f38a3b986e7e2914f3fab453c7ee3ce34a2f`.
+- 결과 소스 커밋: NoteInbox `701293c8de438671099956cfc61e4e41528d4bad`, NoteComposer `d866860dfdf9dbc50a38d0d97dea962c5f854a15`.
+- 검증: 변경 문자열의 정확한 1회 치환을 확인했다. Android 컴파일·자동 테스트·APK 빌드는 새 커밋 기준 CI 확인이 필요하다.
