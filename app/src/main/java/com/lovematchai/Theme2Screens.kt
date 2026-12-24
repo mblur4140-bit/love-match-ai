@@ -1793,7 +1793,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
         ) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("MY PERSONAL SPACE", color = Color(0xFF9B80B8), fontSize = 9.sp,
+                Text("MY PERSONAL SPACE", color = Color(0xFF795E9B), fontSize = 9.sp,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
                 Box(Modifier.fillMaxWidth().height(156.dp), contentAlignment = Alignment.Center) {
                     Theme2ProfileHalo(Modifier.size(154.dp))
