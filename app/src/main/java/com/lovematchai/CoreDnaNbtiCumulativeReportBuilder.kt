@@ -144,7 +144,22 @@ internal object CoreDnaNbtiCumulativeReportBuilder {
                     else -> "심층 분석"
                 },
                 type = stageNbti.type,
-                answeredCount = stageNbti.answeredCount
+                answeredCount = stageNbti.answeredCount,
+                dimensions = stageReport.dimensions.map { result ->
+                    CoreDnaNbtiStageDimensionResult(
+                        dimensionId = result.dimension.id,
+                        title = result.dimension.title,
+                        rightPercent = result.rightPercent,
+                        answeredCount = stageReport.responses.count { it.dimensionId == result.dimension.id }
+                    )
+                },
+                axes = stageNbti.axes.map { axis ->
+                    CoreDnaNbtiStageAxisResult(
+                        axis = axis.axis,
+                        preference = axis.preference,
+                        rightPercent = axis.rightPercent
+                    )
+                }
             )
         }
         return base.copy(nbtiResult = weightedNbti, nbtiStageResults = stageResults)
