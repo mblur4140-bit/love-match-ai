@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -83,89 +84,55 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
     answered: Int, loading: Boolean, error: String, ready: Boolean,
     onSelect: (Int) -> Unit, onStart: () -> Unit, onRetry: () -> Unit,
     modifier: Modifier = Modifier) {
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 15.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(13.dp)) {
+    LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(horizontal=19.dp,vertical=12.dp),
+        verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Theme2RelationshipEmblem(context, 118.dp)
-                Theme2Title("${context.label} 속의 나", "이 관계에서 드러나는 나의 성향을 발견해 보세요.")
+            Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                if(context==RelationshipContext.ROMANTIC)Theme2ShowcaseArt("heart",Modifier.fillMaxWidth().height(132.dp),orbit=true)
+                else Theme2RelationshipEmblem(context,112.dp)
+                Theme2Title("${context.label} 속의 나를 알아보세요","이 관계에서 드러나는 나의 성향을 분석합니다.")
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("나를 알아가는 세 단계", color = Theme2Design.palette.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("검사를 완료하면 다음 단계가 열려요.", color = Theme2Design.palette.muted, fontSize = 13.sp)
-                    }
-                    Text("${completed.coerceIn(0, 3)} / 3", color = Theme2Design.palette.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-                val stages = listOf("기본 성향", "관계 패턴", "심층 분석")
-                stages.forEachIndexed { index, title ->
-                    val available = index == 0 || index <= completed
-                    val selected = index == level
-                    Card(
-                        onClick = { onSelect(index) },
-                        enabled = available && !loading,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(19.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (selected) Color(0xFFF1E8FA) else Color(0xFFFFFCFF),
-                            disabledContainerColor = Color(0xFFF7F3F8)
-                        ),
-                        border = BorderStroke(
-                            if (selected) 1.8.dp else 1.dp,
-                            if (selected) Theme2Design.palette.primary else Theme2Design.cardOutline
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 2.dp else 0.dp)
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 13.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                Modifier.size(43.dp).background(
-                                    if (index < completed) Color(0xFFE8DDF1) else if (selected) Color(0xFFE4D5F0) else Color(0xFFF4EEF6),
-                                    RoundedCornerShape(14.dp)
-                                ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Theme2RelationshipDepthIcon(index, Modifier.size(34.dp))
+            val stages=listOf("기본 성향","관계 패턴","심층 분석")
+            val copy=listOf("간단한 분석으로 확인해요","관계 속 나의 패턴을 살펴봐요","더 깊은 나의 성향을 알아봐요")
+            Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                stages.forEachIndexed { index,title ->
+                    val available=index==0||index<=completed
+                    val selected=index==level
+                    Card(onClick={onSelect(index)},enabled=available&&!loading,modifier=Modifier.fillMaxWidth(),
+                        shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(
+                            containerColor=if(selected)Color(0xFFF3E9FF) else Color(0xFFFFFBFF),
+                            disabledContainerColor=Color(0xFFF8F2FA)),
+                        border=BorderStroke(if(selected)2.dp else 1.dp,if(selected)Color(0xFF9454EB) else Color(0xBFFFFFFF)),
+                        elevation=CardDefaults.cardElevation(defaultElevation=3.dp)) {
+                        Row(Modifier.fillMaxWidth().heightIn(min=77.dp).padding(horizontal=12.dp,vertical=9.dp),
+                            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                            Theme2RelationshipDepthIcon(index,Modifier.size(45.dp))
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                Text(title,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,color=Theme2Design.textPrimary)
+                                Text(copy[index],fontSize=12.sp,color=Theme2Design.textSecondary)
+                                Text("(${RelationshipNbtiQuestionBank.questionsForLevel(index)}문항)",fontSize=12.sp,color=Theme2Design.textPrimary)
                             }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(title, color = Theme2Design.palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("${RelationshipNbtiQuestionBank.questionsForLevel(index)}문항 · ${listOf("나의 기본 모습", "반복되는 관계 방식", "더 깊은 내면 탐색")[index]}",
-                                    color = Theme2Design.palette.muted, fontSize = 13.sp)
-                            }
-                            Text(
-                                when { index < completed -> "완료"; !available -> "잠김"; selected -> "선택됨"; else -> "선택" },
-                                color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted,
-                                fontSize = 12.sp, fontWeight = FontWeight.Bold
-                            )
+                            if(selected) Box(Modifier.size(24.dp).background(Color(0xFF8A45DF),CircleShape),contentAlignment=Alignment.Center) {
+                                Text("✓",color=Color.White,fontWeight=FontWeight.Bold,fontSize=15.sp)
+                            } else if(!available)Text("잠김",fontSize=11.sp,color=Theme2Design.textSecondary)
+                            else if(index<completed)Text("완료",fontSize=11.sp,color=Theme2Design.violet)
+                            else Box(Modifier.size(21.dp).border(1.5.dp,Color(0xFFC0A8E3),CircleShape))
                         }
                     }
                 }
             }
         }
         item {
-            Theme2Panel {
-                if (loading) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
-                    Text("이전 답변과 새 질문을 확인하고 있어요.", color = Theme2Design.palette.muted, fontSize = 12.sp)
+            Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                if(loading)LinearProgressIndicator(Modifier.fillMaxWidth(),color=Theme2Design.violet,trackColor=Theme2Design.violetSoft)
+                if(error.isNotBlank()) {
+                    Text(error,color=MaterialTheme.colorScheme.error,fontSize=12.sp)
+                    Theme2OutlineButton("다시 불러오기",onRetry,Modifier.fillMaxWidth(),enabled=!loading)
                 }
-                if (error.isNotBlank()) {
-                    Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                    OutlinedButton(onClick = onRetry, enabled = !loading, modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
-                        Text("다시 불러오기")
-                    }
-                }
-                Theme2GoldButton(if (answered > 0) "검사 이어서 하기" else "검사 시작하기",
-                    onStart, Modifier.fillMaxWidth(), enabled = ready && !loading)
-                Text("결과는 나를 이해하기 위한 참고이며 공식 성격 판정이 아니에요.",
-                    color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                Theme2GoldButton(if(answered>0)"검사 이어서 하기  ›" else "검사 시작하기  ›",onStart,Modifier.fillMaxWidth(),enabled=ready&&!loading)
+                Text("결과는 자기이해를 위한 참고입니다.",fontSize=11.sp,color=Theme2Design.textSecondary)
             }
         }
     }

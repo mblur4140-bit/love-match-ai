@@ -38,7 +38,9 @@ class Theme2RouteTest {
 
     @Test fun bottomNavigationStaysOnPrimaryHubsAndHidesOnFocusedPages() {
         Theme2Routes.primary.forEach { assertFalse("primary destination $it should show bottom navigation", Theme2Routes.hideBottom(it)) }
-        listOf(1, 2, 3, 10, 11, 14, 15).forEach {
+        assertEquals(listOf(0, Theme2Routes.RECORDS, 5, Theme2Routes.MORE), Theme2Routes.bottomDestinations)
+        listOf(5, 14, Theme2Routes.MORE).forEach { assertFalse(Theme2Routes.hideBottom(it)) }
+        listOf(1, 2, 3, 10, 11, 15).forEach {
             assertTrue("focused destination $it should hide bottom navigation", Theme2Routes.hideBottom(it))
         }
     }

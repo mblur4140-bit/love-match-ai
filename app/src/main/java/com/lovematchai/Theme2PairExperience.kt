@@ -105,49 +105,43 @@ internal fun Theme2PairExperience(
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when(page) {
                 "selection" -> item {
-                    Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                            Theme2PairOrbit(Modifier.fillMaxWidth().height(142.dp))
-                            Text("✦ 두 마음이 이어지는 순간 ✦",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                            Text("두 사람의 마음은 어떻게 이어질까요?",Modifier.fillMaxWidth(),
-                                color=Theme2Design.palette.ink,fontSize=20.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-                            Text("서로의 실제 응답을 바탕으로 닮은 점과 대화할 지점을 발견해요.",Modifier.fillMaxWidth(),
-                                color=Theme2Design.palette.muted,fontSize=12.sp,lineHeight=18.sp,textAlign=TextAlign.Center)
-                        }
-                    }
-                    Theme2Panel {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            OutlinedCard(modifier = Modifier.weight(1f), shape = RoundedCornerShape(17.dp),
-                                border = BorderStroke(1.dp, Theme2Design.cardOutline), colors = CardDefaults.outlinedCardColors(containerColor = Theme2Design.cardSurface)) {
-                                Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Theme2VectorBadge(R.drawable.theme2_core, 65.dp)
-                                    Text("나", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
-                                    Text(myCompletion?.let { "검사 ${it}%" } ?: "검사 필요", color = Theme2Design.palette.muted, fontSize = 12.sp)
+                    Column(Modifier.fillMaxWidth().padding(horizontal=4.dp),horizontalAlignment=Alignment.CenterHorizontally,
+                        verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Text("두 사람의 마음은\n어떻게 이어질까요?",Modifier.fillMaxWidth(),
+                            color=Theme2Design.violetDeep,fontSize=24.sp,lineHeight=31.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+                        Text("두 사람의 성향을 비교하여\n궁합을 분석해 드려요.",Modifier.fillMaxWidth(),
+                            color=Theme2Design.textPrimary,fontSize=15.sp,lineHeight=21.sp,textAlign=TextAlign.Center)
+                        Row(Modifier.fillMaxWidth().padding(vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Card(modifier=Modifier.weight(1f).heightIn(min=140.dp),shape=RoundedCornerShape(20.dp),
+                                colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFBFF)),elevation=CardDefaults.cardElevation(defaultElevation=4.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                    Theme2ShowcaseArt("person",Modifier.size(82.dp))
+                                    Text("나",color=Theme2Design.textPrimary,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
+                                    Text(myCompletion?.let { "검사 ${it}%" } ?: "검사 필요",color=Theme2Design.textSecondary,fontSize=12.sp)
                                 }
                             }
-                            OutlinedCard(onClick = { page = "friends" }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(17.dp),
-                                border = BorderStroke(1.dp, if (selectedName != null) Theme2Design.palette.primary else Theme2Design.cardOutline),
-                                colors = CardDefaults.outlinedCardColors(containerColor = if (selectedName != null)
-                                    Theme2Design.palette.primarySoft else Theme2Design.cardSurface)) {
-                                Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Theme2FriendBondMark(Modifier.size(65.dp), selected = selectedName != null)
-                                    Text(selectedName ?: "친구 선택 ＋", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, maxLines = 2)
-                                    Text(if (selectedName == null) "눌러서 선택" else if (hasSharedReport) "공유 결과 있음" else "공유 결과 필요",
-                                        color = Theme2Design.palette.muted, fontSize = 12.sp)
+                            Theme2ShowcaseArt("heart",Modifier.size(32.dp),rose=true)
+                            Card(onClick={page="friends"},modifier=Modifier.weight(1f).heightIn(min=140.dp),shape=RoundedCornerShape(20.dp),
+                                colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF7FC)),elevation=CardDefaults.cardElevation(defaultElevation=4.dp),
+                                border=if(selectedName!=null)BorderStroke(1.5.dp,Theme2Design.violet) else null) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                    Theme2ShowcaseArt("person",Modifier.size(82.dp),rose=true)
+                                    Text(selectedName?:"친구 선택 ＋",color=Theme2Design.textPrimary,fontWeight=FontWeight.ExtraBold,fontSize=15.sp,maxLines=2,textAlign=TextAlign.Center)
+                                    Text(if(selectedName==null)"눌러서 선택" else if(hasSharedReport)"공유 결과 있음" else "공유 결과 필요",
+                                        color=Theme2Design.textSecondary,fontSize=11.sp,textAlign=TextAlign.Center)
                                 }
                             }
                         }
-                        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
-                        if (error.isNotBlank()) {
-                            Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                            OutlinedButton(onClick = onReload, enabled = !loading, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 불러오기") }
+                        if(loading)LinearProgressIndicator(Modifier.fillMaxWidth(),color=Theme2Design.violet,trackColor=Theme2Design.violetSoft)
+                        if(error.isNotBlank()) {
+                            Text(error,color=MaterialTheme.colorScheme.error,fontSize=12.sp)
+                            Theme2OutlineButton("다시 불러오기",onReload,Modifier.fillMaxWidth(),enabled=!loading)
                         }
-                        Theme2GoldButton("궁합 분석", { page = "choices" }, Modifier.fillMaxWidth(),
-                            enabled = myCompletion != null && friendAvailable && !loading && error.isBlank())
-                        if (myCompletion == null) OutlinedButton(onClick = onSelfTest, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("나의 DNA 검사하기") }
-                        OutlinedButton(onClick = { page = "network" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("검사 결과 공유·관계 관리") }
+                        Theme2GoldButton("친구와 궁합 분석  ›",{page="choices"},Modifier.fillMaxWidth(),
+                            enabled=myCompletion!=null&&friendAvailable&&!loading&&error.isBlank())
+                        Theme2OutlineButton("친구 연결 및 요청 확인",onFriends,Modifier.fillMaxWidth())
+                        if(myCompletion==null)Theme2OutlineButton("나의 검사부터 시작하기",onSelfTest,Modifier.fillMaxWidth())
+                        Theme2OutlineButton("검사 결과 공유·관계 관리",{page="network"},Modifier.fillMaxWidth())
                     }
                 }
                 "friends" -> {

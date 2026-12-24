@@ -1160,7 +1160,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             Theme2Routes.SELF -> Theme2SelfScreen(
                                 onCore = { playGameSound(); openTheme2(1) },
                                 onRelation = theme2OpenRelation,
-                                onInner = { playGameSound(); openTheme2(Theme2Routes.INNER) }
+                                onInner = { playGameSound(); openTheme2(Theme2Routes.INNER) },
+                                initialRelationshipSelection = theme2History.lastOrNull() == Theme2Routes.ROMANCE || theme2History.lastOrNull() == 13
                             )
                             Theme2Routes.POINTS -> Theme2PointsScreen(connection, premiumAvailable,
                                 onAttendance = { openTheme2(9) }, onPremium = { openTheme2(6) })
@@ -3139,6 +3140,7 @@ private fun CompatibilityScreen(
     var nbtiCompletedLevel by remember { mutableIntStateOf(0) }
     var theme2QuestionPage by rememberSaveable(relationshipContext.name, nbtiLevel) { mutableIntStateOf(0) }
     var theme2RelationInQuestion by rememberSaveable(relationshipContext.name) { mutableStateOf(false) }
+    var theme2RelationCompletion by rememberSaveable(relationshipContext.name, nbtiLevel) { mutableStateOf(false) }
     var theme2RelationRetry by remember { mutableIntStateOf(0) }
     var theme2PairLoading by remember { mutableStateOf(true) }
     var theme2PairRetry by remember { mutableIntStateOf(0) }
@@ -3146,6 +3148,7 @@ private fun CompatibilityScreen(
     var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
     var showTheme2RelationReview by remember(relationshipContext, nbtiLevel, showResult) { mutableStateOf(false) }
+    var showTheme2ResultDetails by remember(relationshipContext, nbtiLevel, showResult) { mutableStateOf(false) }
     var integratedPersonalityReport by remember { mutableStateOf<IntegratedPersonalityReport?>(null) }
     var innerMindRevision by remember { mutableIntStateOf(0) }
     var progressLoadedFor by remember { mutableStateOf("") }
@@ -3386,15 +3389,44 @@ private fun CompatibilityScreen(
         val question = selectedNbtiQuestions.getOrNull(theme2QuestionPage.coerceIn(0, (selectedNbtiQuestions.size - 1).coerceAtLeast(0)))
         val ready = !nbtiPreparing && progressLoadedFor == progressIdentity && selectedNbtiQuestions.isNotEmpty()
         val inQuestion = theme2RelationInQuestion && ready && question != null
-        Theme2InterceptBack(inQuestion) { theme2RelationInQuestion = false }
-        if (inQuestion && question != null) {
+        Theme2InterceptBack(inQuestion) {
+            if (theme2RelationCompletion) { theme2RelationCompletion = false; theme2QuestionPage = (selectedNbtiQuestions.size - 1).coerceAtLeast(0) }
+            else theme2RelationInQuestion = false
+        }
+        if (inQuestion && complete && theme2RelationCompletion) {
+            Theme2CompletionPage(answers.size,
+                onReview = { theme2RelationCompletion = false; theme2QuestionPage = 0 },
+                onFinish = {
+                nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1)
+                RelationshipNbtiProgressStore.saveCompletedLevel(context, accessToken, relationshipContext, nbtiCompletedLevel)
+                nbtiScope.launch { runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) } }
+                showResult = true
+                AssessmentSnapshotStore.add(
+                    context, accessToken, "RELATIONSHIP_${relationshipContext.name}", nbtiLevel + 1,
+                    "${relationshipContext.label} NBTI · LEVEL ${nbtiLevel + 1}",
+                    "완료 당시의 관계별 NBTI 응답과 단계 기록",
+                    JSONObject().put("relationship", relationshipContext.name)
+                        .put("level", nbtiLevel + 1)
+                        .put("questionIds", JSONArray(selectedNbtiQuestions.map { it.id }))
+                        .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
+                        .put("questionAnswers", JSONArray().apply {
+                            selectedNbtiQuestions.forEach { question ->
+                                put(JSONObject().put("question", question.prompt).put("answer", answers[question.id]))
+                            }
+                        })
+                )
+                theme2RelationInQuestion = false
+                theme2RelationCompletion = false
+
+                }, modifier = modifier)
+        } else if (inQuestion && question != null) {
             val index = theme2QuestionPage.coerceIn(0, selectedNbtiQuestions.lastIndex)
             val selected = answers[question.id] ?: 0
             val questionShownAt = remember(question.id) { SystemClock.elapsedRealtime() }
             SideEffect { if (!responseStartTimes.containsKey(question.id)) responseStartTimes[question.id] = questionShownAt }
             Theme2QuestionPage(
                 question = Theme2QuestionUi(index + 1, selectedNbtiQuestions.size, answers.size,
-                    question.prompt, "", question.leftLabel, question.rightLabel, selected),
+                    question.prompt, "", question.leftLabel, question.rightLabel, selected, question.answerOptions),
                 artwork = R.drawable.theme2_core,
                 onAnswer = { value ->
                     val previous = answers[question.id]
@@ -3407,41 +3439,23 @@ private fun CompatibilityScreen(
                 },
                 onPrevious = { theme2QuestionPage = (index - 1).coerceAtLeast(0) },
                 onNext = {
-                    if (complete) {
-                        nbtiCompletedLevel = maxOf(nbtiCompletedLevel, nbtiLevel + 1)
-                        RelationshipNbtiProgressStore.saveCompletedLevel(context, accessToken, relationshipContext, nbtiCompletedLevel)
-                        nbtiScope.launch { runCatching { CloudProfileApi.updateRelationshipAssessmentLevel(connection, relationshipContext, nbtiCompletedLevel) } }
-                        showResult = true
-                        AssessmentSnapshotStore.add(
-                            context, accessToken, "RELATIONSHIP_${relationshipContext.name}", nbtiLevel + 1,
-                            "${relationshipContext.label} NBTI · LEVEL ${nbtiLevel + 1}",
-                            "완료 당시의 관계별 NBTI 응답과 단계 기록",
-                            JSONObject().put("relationship", relationshipContext.name)
-                                .put("level", nbtiLevel + 1)
-                                .put("questionIds", JSONArray(selectedNbtiQuestions.map { it.id }))
-                                .put("answers", JSONObject().apply { answers.forEach { (id, value) -> put(id, value) } })
-                                .put("questionAnswers", JSONArray().apply {
-                                    selectedNbtiQuestions.forEach { question ->
-                                        put(JSONObject().put("question", question.prompt).put("answer", answers[question.id]))
-                                    }
-                                })
-                        )
-                        theme2RelationInQuestion = false
+                    if (complete && index == selectedNbtiQuestions.lastIndex) {
+                        theme2RelationCompletion = true
                     } else if (selected > 0) {
                         theme2QuestionPage = if (index < selectedNbtiQuestions.lastIndex) index + 1
                             else selectedNbtiQuestions.indexOfFirst { answers[it.id] == null }.coerceAtLeast(0)
                     }
                 },
                 nextAllowed = complete || selected > 0,
-                nextLabel = if (complete) "결과 확인" else if (index == selectedNbtiQuestions.lastIndex) "미응답 확인" else "다음 문항",
+                nextLabel = if (complete && index == selectedNbtiQuestions.lastIndex) "완료  ›" else if (index == selectedNbtiQuestions.lastIndex) "미응답 확인" else "다음 문항  ›",
                 modifier = modifier
             )
         } else {
             Theme2RelationshipLevels(
                 relationshipContext, nbtiLevel, nbtiCompletedLevel, answers.size,
                 nbtiPreparing || progressLoadedFor != progressIdentity, nbtiQuestionError, ready,
-                onSelect = { level -> nbtiLevel = level; showResult = false; theme2QuestionPage = 0 },
-                onStart = { theme2QuestionPage = selectedNbtiQuestions.indexOfFirst { answers[it.id] == null }.coerceAtLeast(0); theme2RelationInQuestion = true },
+                onSelect = { level -> nbtiLevel = level; showResult = false; theme2QuestionPage = 0; theme2RelationCompletion = false },
+                onStart = { theme2QuestionPage = selectedNbtiQuestions.indexOfFirst { answers[it.id] == null }.coerceAtLeast(0); theme2RelationInQuestion = true; theme2RelationCompletion = complete },
                 onRetry = { theme2RelationRetry += 1 }, modifier = modifier
             )
         }
@@ -3460,28 +3474,11 @@ private fun CompatibilityScreen(
     ) {
         if (Theme2Design.active && showResult) {
             item {
-                Theme2Panel {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Theme2Art(
-                            when (relationshipContext) {
-                                RelationshipContext.ROMANTIC -> R.drawable.theme2_love
-                                RelationshipContext.FRIENDSHIP -> R.drawable.theme2_friend
-                                RelationshipContext.WORKPLACE -> R.drawable.theme2_work
-                                RelationshipContext.FAMILY -> R.drawable.theme2_family
-                            },
-                            Modifier.size(105.dp)
-                        )
-                    }
-                    Theme2Title("${relationshipContext.label} 속의 나", "${answers.size}개 응답으로 알아본 나의 관계 성향")
-                    Text(contextInsight.overview, color = Theme2Design.textPrimary,
-                        fontSize = 15.sp, lineHeight = 23.sp)
-                    OutlinedButton(
-                        onClick = { showTheme2RelationReview = !showTheme2RelationReview },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp),
-                        border = BorderStroke(1.dp, Theme2Design.cardOutline)
-                    ) { Text(if (showTheme2RelationReview) "검사 답변 및 관계 도구 접기" else "검사 답변 및 관계 도구 펼치기") }
-                }
+                Theme2RelationshipSummary(nuance, contextInsight,
+                    detailsVisible = showTheme2ResultDetails, onDetails = { showTheme2ResultDetails = !showTheme2ResultDetails })
+                Spacer(Modifier.height(9.dp))
+                Theme2OutlineButton(if (showTheme2RelationReview) "검사 답변 및 관계 도구 접기" else "검사 답변 및 관계 도구 보기",
+                    { showTheme2RelationReview = !showTheme2RelationReview }, Modifier.fillMaxWidth())
             }
         }
         if (!Theme2Design.active || showTheme2RelationReview) {
@@ -3887,7 +3884,7 @@ private fun CompatibilityScreen(
             }
         }
         }
-        if (showResult) {
+        if (showResult && (!Theme2Design.active || showTheme2ResultDetails)) {
             item {
                 val responseReport = remember(responseTiming.values.toList()) {
                     ResponsePatternAnalyzer.analyze(responseTiming.values.toList())

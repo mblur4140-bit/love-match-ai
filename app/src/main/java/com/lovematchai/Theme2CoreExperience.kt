@@ -322,61 +322,33 @@ private fun Theme2CoreProgressMark(completedDepth: Int) {
 internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnswer: (Int) -> Unit,
     onPrevious: () -> Unit, onNext: () -> Unit, nextAllowed: Boolean, nextLabel: String,
     modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(11.dp)) {
-        Theme2Panel {
-            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("검사 진행", modifier = Modifier.weight(1f), color = Theme2Design.palette.ink,
-                        fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("${question.number.toString().padStart(2, '0')}  /  ${question.total}",
-                        color = Color(0xFF8060A7), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                }
-                Box(Modifier.fillMaxWidth().height(7.dp).background(Color(0xFFECE3F4), RoundedCornerShape(20.dp))) {
-                    Box(Modifier.fillMaxWidth(
-                        if (question.total > 0) (question.answered.toFloat() / question.total).coerceIn(0f, 1f) else 0f
-                    ).fillMaxHeight().background(
-                        Brush.horizontalGradient(listOf(Color(0xFF9C7BC6), Color(0xFFD6A9CB))), RoundedCornerShape(20.dp)
-                    ))
-                }
+    Column(modifier.fillMaxSize().padding(horizontal=18.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f).height(8.dp).background(Color(0xFFE8DBF6),RoundedCornerShape(12.dp))) {
+                Box(Modifier.fillMaxWidth(if(question.total>0)(question.answered.toFloat()/question.total).coerceIn(0f,1f) else 0f)
+                    .fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFFB48AFF),Color(0xFF8243E2))),RoundedCornerShape(12.dp)))
             }
+            Text("${question.number} / ${question.total}",color=Theme2Design.textPrimary,fontWeight=FontWeight.ExtraBold,fontSize=15.sp)
+            Box(Modifier.weight(1f).height(8.dp).background(Color(0xAAFFFFFF),RoundedCornerShape(12.dp)))
         }
-        key(question.number, question.prompt) {
-            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        key(question.number,question.prompt) {
+            LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(top=6.dp,bottom=6.dp),
+                verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 item {
-                    Theme2Panel {
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(appText(question.prompt), Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
-                                fontSize = 20.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold,
-                                textAlign = TextAlign.Center)
-                            if (question.context.isNotBlank()) {
-                                Box(Modifier.fillMaxWidth().background(Color(0xFFF8F2FC), RoundedCornerShape(15.dp))
-                                    .padding(horizontal = 14.dp, vertical = 11.dp)) {
-                                    Text(appText(question.context), color = Theme2Design.palette.muted,
-                                        fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
-                                }
-                            }
-                        }
+                    Column(Modifier.fillMaxWidth().padding(horizontal=5.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text(appText(question.prompt),Modifier.fillMaxWidth(),color=Theme2Design.textPrimary,
+                            fontSize=20.sp,lineHeight=28.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+                        if(question.context.isNotBlank())Text(appText(question.context),Modifier.fillMaxWidth(),color=Theme2Design.textSecondary,
+                            fontSize=13.sp,lineHeight=19.sp,textAlign=TextAlign.Center)
                     }
                 }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("나와 가장 가까운 답을 선택해 주세요", Modifier.fillMaxWidth().padding(start = 5.dp),
-                            color = Theme2Design.textSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Theme2AnswerScale(question.selected, question.left, question.right, onAnswer, question.answerOptions)
-                    }
-                }
+                item { Theme2AnswerScale(question.selected,question.left,question.right,onAnswer,question.answerOptions) }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = onPrevious, enabled = question.number > 1,
-                modifier = Modifier.weight(1f).height(54.dp), shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp),
-                border = BorderStroke(1.dp, Color(0xFFDCCCEB)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFFFBFF),
-                    contentColor = Color(0xFF8060A7))) { Text("이전", fontWeight = FontWeight.Bold) }
-            Theme2GoldButton(nextLabel, onNext, Modifier.weight(1.65f), enabled = nextAllowed)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            Theme2OutlineButton("이전",onPrevious,Modifier.weight(1f),enabled=question.number>1)
+            Theme2GoldButton(nextLabel,onNext,Modifier.weight(1f),enabled=nextAllowed)
         }
     }
 }
@@ -445,63 +417,7 @@ private fun Theme2InsightPanel(eyebrow: String, heading: String, body: String, i
 
 @Composable
 private fun Theme2CoreReview(answered: Int, onReview: () -> Unit, onFinish: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item {
-            Theme2Panel {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                    Theme2CompletionOrnament()
-                    Text("✦ 나만의 마음 패턴 ✦", color = Color(0xFF9B7ABD), fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold)
-                    Text("모든 답변을 마쳤어요", color = Theme2Design.palette.ink,
-                        textAlign = TextAlign.Center, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("한 문항 한 문항의 선택이 모여\n나만의 관계 패턴을 보여줄 준비가 되었어요.",
-                        color = Theme2Design.palette.muted, textAlign = TextAlign.Center,
-                        fontSize = 13.sp, lineHeight = 21.sp)
-                    Row(Modifier.fillMaxWidth().background(Color(0xFFF7F0FB), RoundedCornerShape(18.dp))
-                        .padding(vertical = 15.dp), horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(answered.toString(), color = Color(0xFF8060A7), fontSize = 27.sp,
-                            fontWeight = FontWeight.ExtraBold)
-                        Spacer(Modifier.width(8.dp))
-                        Text("개의 응답이 분석에 반영됩니다", color = Theme2Design.palette.muted,
-                            fontSize = 12.sp)
-                    }
-                }
-            }
-        }
-        item {
-            Theme2Panel {
-                Text("결과에서 만나게 될 것", color = Theme2Design.palette.ink,
-                    fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                listOf(
-                    "나의 핵심 성향과 대표적인 관계 패턴",
-                    "여러 성향 영역에서 나타나는 나만의 균형",
-                    "일상과 관계에서 활용할 수 있는 자기이해의 단서"
-                ).forEachIndexed { index, line ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                        horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(27.dp).background(Color(0xFFF0E7F8), CircleShape),
-                            contentAlignment = Alignment.Center) {
-                            Text("${index + 1}", color = Color(0xFF8969AC), fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold)
-                        }
-                        Text(line, color = Theme2Design.palette.ink, fontSize = 12.sp, lineHeight = 18.sp)
-                    }
-                }
-            }
-        }
-        item {
-            Theme2GoldButton("나의 결과 확인하기", onFinish, Modifier.fillMaxWidth())
-            OutlinedButton(onClick = onReview, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFFFCFF),
-                    contentColor = Theme2Design.palette.primary)) {
-                Text("답변 다시 살펴보기", fontWeight = FontWeight.Bold)
-            }
-        }
-    }
+    Theme2CompletionPage(answered,onReview,onFinish)
 }
 
 @Composable

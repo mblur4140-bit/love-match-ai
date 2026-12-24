@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -49,66 +51,47 @@ private val ink = Color(0xFF30284F)
 
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
-    // Shared pastel base; focused reading and question pages keep ornament quieter.
-    val hub = tab in Theme2Routes.primary
-    val top = if (tab == Theme2Routes.ROMANCE) Color(0xFFF3E1F7) else Theme2Design.canvasTop
-    val bottom = if (tab == Theme2Routes.RECORDS) Color(0xFFF2E7FC) else Theme2Design.canvasBottom
-    Box(
-        modifier = modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                colorStops = arrayOf(
-                    0.0f to top,
-                    0.28f to Theme2Design.canvasMiddle,
-                    0.58f to Color(0xFFFFFAFC),
-                    0.82f to bottom,
-                    1.0f to Color(0xFFE3D1FA)
-                )
-            )
-        )
-    ) {
+    val floral = tab == Theme2Routes.ROMANCE || tab == Theme2Routes.PAIR || tab == 14 ||
+        tab == 2 || tab == Theme2Routes.SELF || tab == 0
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(
+        listOf(Color(0xFFF0E2FF),Color(0xFFFFF3F9),Color(0xFFFFFAF5),Color(0xFFF4E6FF))
+    ))) {
         Canvas(Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            drawCircle(Brush.radialGradient(listOf(Color(0x66F7E4F0), Color(0x22E7CBE8), Color.Transparent), Offset(w * .18f, h * .43f), w * .62f), w * .62f, Offset(w * .18f, h * .43f))
-            drawCircle(Brush.radialGradient(listOf(Color(0x55BDA9D8), Color(0x1DBDA9D8), Color.Transparent), Offset(w * .88f, h * .57f), w * .48f), w * .48f, Offset(w * .88f, h * .57f))
-            drawCircle(Brush.radialGradient(listOf(Color(0x44FFF0F2), Color.Transparent), Offset(w * .52f, h * .78f), w * .52f), w * .52f, Offset(w * .52f, h * .78f))
-
-            // Muted organic shapes add interest without competing with page content.
-            drawOval(Brush.linearGradient(listOf(Color(0x20A995CE), Color(0x08F1D7E7))), Offset(w * .72f, h * .35f), androidx.compose.ui.geometry.Size(w * .42f, h * .105f))
-            drawOval(Brush.linearGradient(listOf(Color(0x19F0BFD5), Color(0x06F8EAF0))), Offset(-w * .12f, h * .58f), androidx.compose.ui.geometry.Size(w * .43f, h * .12f))
-            val orbit = Path().apply { moveTo(w * .76f, h * .47f); cubicTo(w * .88f, h * .42f, w * .99f, h * .48f, w * 1.05f, h * .56f) }
-            drawPath(orbit, Color(0x25A18CC4), style = Stroke(width = 1.1.dp.toPx()))
-            val lowerOrbit = Path().apply { moveTo(-w * .04f, h * .69f); cubicTo(w * .12f, h * .63f, w * .23f, h * .65f, w * .34f, h * .72f) }
-            drawPath(lowerOrbit, Color(0x20C18EAF), style = Stroke(width = 1.dp.toPx()))
-
-            // Three overlapping curved mountain layers create a quiet landscape base.
-            val far = Path().apply {
-                moveTo(0f, h * .865f); cubicTo(w * .17f, h * .78f, w * .29f, h * .82f, w * .43f, h * .875f)
-                cubicTo(w * .59f, h * .92f, w * .73f, h * .79f, w, h * .84f); lineTo(w, h); lineTo(0f, h); close()
+            val w=size.width; val h=size.height
+            drawCircle(Brush.radialGradient(listOf(Color(0xAAFFFFFF),Color(0x55FFF5DD),Color.Transparent),Offset(w*.48f,h*.31f),w*.70f),w*.70f,Offset(w*.48f,h*.31f))
+            drawCircle(Brush.radialGradient(listOf(Color(0x66C8A4FA),Color.Transparent),Offset(w*.94f,h*.49f),w*.83f),w*.83f,Offset(w*.94f,h*.49f))
+            drawCircle(Brush.radialGradient(listOf(Color(0x88FFCFE8),Color.Transparent),Offset(w*.05f,h*.65f),w*.70f),w*.70f,Offset(w*.05f,h*.65f))
+            val far=Path().apply {
+                moveTo(0f,h*.87f);cubicTo(w*.17f,h*.79f,w*.27f,h*.83f,w*.46f,h*.89f)
+                cubicTo(w*.68f,h*.95f,w*.81f,h*.81f,w,h*.78f);lineTo(w,h);lineTo(0f,h);close()
             }
-            drawPath(far, Color(0xFFBEA0F2).copy(alpha = if (hub) .32f else .16f))
-            val mid = Path().apply {
-                moveTo(0f, h * .91f); cubicTo(w * .18f, h * .84f, w * .34f, h * .88f, w * .49f, h * .925f)
-                cubicTo(w * .68f, h * .97f, w * .82f, h * .85f, w, h * .895f); lineTo(w, h); lineTo(0f, h); close()
+            drawPath(far,Brush.verticalGradient(listOf(Color(0xFFDCC4FF),Color(0xFFBE9CF5)),h*.78f,h))
+            val mid=Path().apply {
+                moveTo(0f,h*.915f);cubicTo(w*.23f,h*.83f,w*.34f,h*.92f,w*.53f,h*.96f)
+                cubicTo(w*.73f,h*.99f,w*.80f,h*.86f,w,h*.85f);lineTo(w,h);lineTo(0f,h);close()
             }
-            drawPath(mid, Color(0xFFB28DE9).copy(alpha = if (hub) .44f else .22f))
-            val front = Path().apply {
-                moveTo(0f, h * .955f); cubicTo(w * .2f, h * .91f, w * .37f, h * .94f, w * .56f, h * .975f)
-                cubicTo(w * .75f, h * 1.01f, w * .88f, h * .92f, w, h * .95f); lineTo(w, h); lineTo(0f, h); close()
+            drawPath(mid,Brush.verticalGradient(listOf(Color(0xFFCFACFA),Color(0xFFAF82EB)),h*.83f,h))
+            val front=Path().apply {
+                moveTo(0f,h*.96f);cubicTo(w*.21f,h*.93f,w*.31f,h*.97f,w*.52f,h*.965f)
+                cubicTo(w*.70f,h*.95f,w*.82f,h*.92f,w,h*.96f);lineTo(w,h);lineTo(0f,h);close()
             }
-            drawPath(front, Color(0xFF9C75D9).copy(alpha = if (hub) .46f else .23f))
-            val ridge = Path().apply {
-                moveTo(0f, h * .865f); cubicTo(w * .17f, h * .78f, w * .29f, h * .82f, w * .43f, h * .875f)
-                cubicTo(w * .59f, h * .92f, w * .73f, h * .79f, w, h * .84f)
+            drawPath(front,Brush.horizontalGradient(listOf(Color(0xFFB48AF0),Color(0xFFCBA7FA),Color(0xFFD3B6FA))))
+            drawPath(Path().apply {moveTo(w*.11f,h);cubicTo(w*.31f,h*.92f,w*.64f,h*.95f,w*.85f,h*.91f)},Color(0x88FFFFFF),style=Stroke(1.3.dp.toPx()))
+            if (floral) {
+                fun flower(cx:Float,cy:Float,scale:Float) {
+                    val r=w*scale
+                    drawLine(Color(0xFF9B82C3),Offset(cx,cy),Offset(cx-r*.4f,h),r*.095f,cap=StrokeCap.Round)
+                    drawOval(Brush.linearGradient(listOf(Color(0xFFC69DF8),Color(0xFF9168D9))),Offset(cx-r*1.05f,cy+r*1.0f),androidx.compose.ui.geometry.Size(r*1.02f,r*.5f))
+                    drawOval(Brush.linearGradient(listOf(Color(0xFFD4B1FA),Color(0xFF986CDB))),Offset(cx-r*.10f,cy+r*1.7f),androidx.compose.ui.geometry.Size(r*.95f,r*.50f))
+                    repeat(5){ i ->
+                        val a=-Math.PI/2+i*2*Math.PI/5
+                        val p=Offset(cx+kotlin.math.cos(a).toFloat()*r*.48f,cy+kotlin.math.sin(a).toFloat()*r*.48f)
+                        drawCircle(Brush.radialGradient(listOf(Color(0xFFE1BEFF),Color(0xFFA376DD)),p,r*.65f),r*.46f,p)
+                    }
+                    drawCircle(Color(0xFFFFD38E),r*.27f,Offset(cx,cy))
+                }
+                flower(w*.07f,h*.923f,.034f);flower(w*.94f,h*.905f,.043f)
             }
-            drawPath(ridge, Color(0x42FFFFFF), style = Stroke(width = 1.15.dp.toPx()))
-            drawCircle(Color(0x66FFFFFF), 1.7.dp.toPx(), Offset(w * .16f, h * .33f))
-            drawCircle(Color(0x55FFFFFF), 1.3.dp.toPx(), Offset(w * .84f, h * .26f))
-            drawCircle(Color(0x55A995CE), 1.5.dp.toPx(), Offset(w * .91f, h * .66f))
-        }
-        if (hub) {
-            Box(Modifier.align(Alignment.TopCenter).offset(y = 46.dp).size(300.dp).border(1.dp, Color(0x24A995CE), CircleShape))
-            Box(Modifier.align(Alignment.TopCenter).offset(y = 66.dp).size(238.dp).border(1.dp, Color(0x24D5B6D9), CircleShape))
         }
     }
 }
@@ -126,25 +109,16 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 
 @Composable
 internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Color.White) {
-    val shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp)
-    val fill = if (enabled)
-        Brush.verticalGradient(listOf(Color(0xFF8952CE), Color(0xFF7139B7), Color(0xFF5C279F)))
-    else Brush.verticalGradient(listOf(Color(0xFFE2D9EE), Color(0xFFD8CDE6)))
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.heightIn(min = 54.dp).clip(shape).background(fill, shape),
-        shape = shape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            contentColor = Color.White,
-            disabledContainerColor = Color.Transparent,
-            disabledContentColor = Color(0xFF5B486F)
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp)
-    ) {
-        Text(text, color = if (enabled) textColor else Color(0xFF5B486F),
-            fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
+    val shape=RoundedCornerShape(28.dp)
+    val fill=if(enabled) Brush.verticalGradient(colorStops=arrayOf(
+        0f to Color(0xFFB987FF),.26f to Color(0xFF965BF1),.60f to Color(0xFF793FDA),1f to Color(0xFF5F2CB9)))
+        else Brush.verticalGradient(listOf(Color(0xFFE6D9F1),Color(0xFFD5C8E6)))
+    Button(onClick=onClick,enabled=enabled,modifier=modifier.heightIn(min=50.dp).background(fill,shape)
+        .border(1.dp,Color(0x55FFFFFF),shape),shape=shape,
+        colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=Color.White,
+            disabledContainerColor=Color.Transparent,disabledContentColor=Color(0xFF5B486F)),
+        elevation=ButtonDefaults.buttonElevation(defaultElevation=4.dp,pressedElevation=1.dp)) {
+        Text(text,color=if(enabled)textColor else Color(0xFF5B486F),fontWeight=FontWeight.Bold,fontSize=15.sp,textAlign=TextAlign.Center)
     }
 }
 
@@ -155,7 +129,21 @@ internal fun Theme2Texture(resource: Int, modifier: Modifier = Modifier, alpha: 
 
 @Composable
 internal fun Theme2Art(resource: Int, modifier: Modifier = Modifier, contentDescription: String? = null) {
-    Theme2ArtworkCanvas(resource, modifier.clip(CircleShape).border(2.dp, Theme2Design.gold, CircleShape), circular = true)
+    val kind=when(resource) {
+        R.drawable.theme2_love,R.drawable.theme2_scene_couple,R.drawable.theme2_nav_garden -> "heart"
+        R.drawable.theme2_friend,R.drawable.theme2_scene_friends -> "friends"
+        R.drawable.theme2_work -> "work"
+        R.drawable.theme2_family,R.drawable.theme2_nav_home -> "home"
+        R.drawable.theme2_scene_archive,R.drawable.theme2_nav_book,R.drawable.theme2_scene_diary,R.drawable.theme2_scene_story -> "book"
+        R.drawable.theme2_core,R.drawable.theme2_inner,R.drawable.theme2_nav_dna -> "flower"
+        R.drawable.theme2_scene_growth,R.drawable.theme2_nav_train -> "star"
+        R.drawable.theme2_scene_chat,R.drawable.theme2_scene_talk -> "chat"
+        R.drawable.theme2_nav_point -> "coin"
+        R.drawable.theme2_nav_profile -> "person"
+        else -> null
+    }
+    if(kind!=null) Theme2ShowcaseArt(kind,modifier)
+    else Theme2ArtworkCanvas(resource,modifier,circular=false)
 }
 
 /** Theme 2 feature art is drawn from original Compose geometry, never raster illustration assets. */
@@ -349,7 +337,7 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
             else Theme2RoundAction("뒤로", onBack)
             if (tab == 0) Spacer(Modifier.weight(1f))
             else Text(Theme2Routes.title(tab), modifier = Modifier.weight(1f),
-                color = Color(0xFF493568), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
+                color = Theme2Design.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center, maxLines = 1)
             if (isAdmin) Theme2RoundAction("관리자", onAdmin)
             if (tab == 0) {
@@ -358,7 +346,7 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
                 Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             } else {
                 Theme2RoundAction("홈", onHome, R.drawable.theme2_nav_home)
-                Theme2RoundAction("메뉴", onMore, badge = notificationCount)
+                if (notificationCount > 0) Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             }
         }
     }
@@ -407,13 +395,12 @@ private fun Theme2ActionGlyph(label: String, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val c = center
         val u = size.minDimension
-        val color = Color(0xFF7653A8)
+        val color = Theme2Design.textPrimary
         val stroke = (u * 0.095f).coerceAtLeast(1.5f)
         when (label) {
             "뒤로" -> {
                 drawLine(color, Offset(c.x + u * .22f, c.y - u * .34f), Offset(c.x - u * .16f, c.y), stroke, cap = StrokeCap.Round)
                 drawLine(color, Offset(c.x - u * .16f, c.y), Offset(c.x + u * .22f, c.y + u * .34f), stroke, cap = StrokeCap.Round)
-                drawLine(color, Offset(c.x - u * .13f, c.y), Offset(c.x + u * .31f, c.y), stroke, cap = StrokeCap.Round)
             }
             "효과음" -> {
                 val speaker = Path().apply {
@@ -450,55 +437,52 @@ private fun Theme2ActionGlyph(label: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun Theme2RoundAction(label: String, action: () -> Unit, artwork: Int? = null, badge: Int = 0) {
-    Column(Modifier.width(48.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
-        .clickable(role = Role.Button, onClick = action).padding(vertical = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(31.dp).background(Brush.linearGradient(listOf(Color(0xFFE9DDF8), Color(0xFFFFE5EF))), CircleShape)
-            .border(1.dp, Color(0xFFD8C4EA), CircleShape), contentAlignment = Alignment.Center) {
-            if (artwork != null) Theme2VectorBadge(artwork, 31.dp)
-            else Theme2ActionGlyph(label, Modifier.size(22.dp))
-            if (badge > 0) Text(if (badge > 99) "99+" else badge.toString(),
-                modifier = Modifier.align(Alignment.TopEnd).background(Color(0xFFAD436E), RoundedCornerShape(8.dp)).padding(horizontal = 3.dp),
-                color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        }
-        Text(label, color = Color(0xFF766780), fontSize = 10.sp, maxLines = 1)
+    Box(Modifier.size(46.dp).clip(RoundedCornerShape(12.dp))
+        .clickable(role=Role.Button,onClick=action)
+        .semantics { contentDescription=label },contentAlignment=Alignment.Center) {
+        if(artwork!=null)Theme2Art(artwork,Modifier.size(24.dp))
+        else Theme2ActionGlyph(label,Modifier.size(22.dp))
+        if(badge>0)Text(if(badge>99)"99+" else badge.toString(),
+            modifier=Modifier.align(Alignment.TopEnd).background(Color(0xFFCE478E),CircleShape).padding(horizontal=4.dp,vertical=1.dp),
+            color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
     }
 }
 
 @Composable
 internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.bottomSelected(selectedTab), onSelect: (Int) -> Unit) {
-    val tabs = listOf(
-        Triple(0, R.drawable.theme2_nav_home, "홈"),
-        Triple(Theme2Routes.SELF, R.drawable.theme2_nav_dna, "DNA"),
-        Triple(Theme2Routes.ROMANCE, R.drawable.theme2_nav_garden, "가든"),
-        Triple(Theme2Routes.TRAINING, R.drawable.theme2_nav_train, "훈련"),
-        Triple(Theme2Routes.RECORDS, R.drawable.theme2_nav_book, "기록")
-    )
-    Box(
-        Modifier.fillMaxWidth().background(
-            Brush.horizontalGradient(listOf(Color(0xFFF4EAFB), Color.White, Color(0xFFFCEBF2)))
-        )
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-            tabs.forEach { (tab, artwork, label) ->
-                val selected = selectedRoot == tab
-                Column(Modifier.weight(1f).heightIn(min = 61.dp).clip(RoundedCornerShape(15.dp))
-                    .background(if (selected) Brush.radialGradient(listOf(Color(0x66D7BDF1), Color(0x22F2C5D8), Color.Transparent))
-                        else Brush.radialGradient(listOf(Color.Transparent, Color.Transparent)))
-                    .then(if (selected) Modifier.border(1.dp, Color(0xFFD7C2EB), RoundedCornerShape(15.dp)) else Modifier)
-                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }).padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Theme2VectorBadge(artwork, 36.dp)
-                    Text(label, color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted, fontSize = 11.sp,
-                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1)
+    val tabs=Theme2Routes.bottomDestinations.map { tab ->
+        when(tab) {
+            Theme2Routes.RECORDS -> Triple(tab,"book","기록")
+            5 -> Triple(tab,"notice","공지")
+            Theme2Routes.MORE -> Triple(tab,"person","더보기")
+            else -> Triple(tab,"home","홈")
+        }
+    }
+    val active=when {
+        selectedTab==5 -> 5
+        selectedTab==14 || selectedTab==Theme2Routes.MORE -> Theme2Routes.MORE
+        selectedRoot==Theme2Routes.RECORDS -> Theme2Routes.RECORDS
+        else -> 0
+    }
+    Surface(color=Color(0xFFFFFBFF),shape=RoundedCornerShape(topStart=21.dp,topEnd=21.dp),
+        shadowElevation=5.dp) {
+        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=5.dp),
+            horizontalArrangement=Arrangement.SpaceEvenly) {
+            tabs.forEach { (tab,art,label) ->
+                val selected=active==tab
+                Column(Modifier.weight(1f).heightIn(min=56.dp).clip(RoundedCornerShape(15.dp))
+                    .selectable(selected=selected,role=Role.Tab,onClick={onSelect(tab)}).padding(vertical=4.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                    Box(Modifier.size(31.dp).then(if(selected) Modifier.background(Color(0xFFEAD9FF),CircleShape) else Modifier),
+                        contentAlignment=Alignment.Center) { Theme2ShowcaseArt(art,Modifier.size(24.dp)) }
+                    Text(label,color=if(selected)Color(0xFF763AD3) else Theme2Design.textPrimary,fontSize=11.sp,
+                        fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium)
                 }
             }
         }
     }
 }
 
-/** The same native vector mark and wordmark are used on both entry screens. */
 @Composable
 internal fun Theme2BrandLockup(modifier: Modifier = Modifier, compact: Boolean = false) {
     if (compact) {
@@ -556,15 +540,7 @@ internal fun Theme2HomeScreen(
             Text("더 깊은 나, 더 행복한 관계", color = Theme2Design.textSecondary, fontSize = 13.sp,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
         }
-        Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(150.dp).background(
-                Brush.radialGradient(listOf(Color(0x99E4D3FF), Color(0x44F4DDF0), Color.Transparent)), CircleShape
-            ).border(1.dp, Theme2Design.orbitLavender, CircleShape))
-            Box(Modifier.size(128.dp).border(1.dp, Theme2Design.orbitGold, CircleShape))
-            Theme2Art(R.drawable.theme2_love, Modifier.size(108.dp))
-            Box(Modifier.offset(x = 60.dp, y = (-45).dp).size(7.dp).background(Color(0xFFE9C98F), CircleShape))
-            Box(Modifier.offset(x = (-63).dp, y = 36.dp).size(5.dp).background(Color(0xFFB99AE8), CircleShape))
-        }
+        Theme2ShowcaseArt("heart",Modifier.fillMaxWidth().height(140.dp),orbit=true)
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             entries.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
@@ -577,11 +553,7 @@ internal fun Theme2HomeScreen(
                             Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center) {
-                                Box(Modifier.size(56.dp).background(
-                                    Brush.linearGradient(listOf(Theme2Design.violetSoft, Theme2Design.pinkSoft)), CircleShape
-                                ).border(1.dp, Theme2Design.cardOutline, CircleShape), contentAlignment = Alignment.Center) {
-                                    Theme2Art(entry.art, Modifier.size(43.dp))
-                                }
+                                Theme2Art(entry.art, Modifier.size(50.dp))
                                 Spacer(Modifier.height(6.dp))
                                 Text(entry.title, color = Theme2Design.textPrimary, fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
@@ -605,81 +577,83 @@ private data class DiscoveryEntry(
 )
 
 @Composable
-internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipContext) -> Unit, onInner: () -> Unit) {
-    val core = DiscoveryEntry("나의 본질", "CORE DNA  ·  타고난 성향과 나만의 중심", 0, onCore)
-    val relations = listOf(
-        DiscoveryEntry("사랑 속의 나", "LOVE DNA", 1) { onRelation(RelationshipContext.ROMANTIC) },
-        DiscoveryEntry("우정 속의 나", "FRIEND DNA", 2) { onRelation(RelationshipContext.FRIENDSHIP) },
-        DiscoveryEntry("일하는 나", "WORK DNA", 3) { onRelation(RelationshipContext.WORKPLACE) },
-        DiscoveryEntry("가족 속의 나", "FAMILY DNA", 4) { onRelation(RelationshipContext.FAMILY) }
-    )
-    val inner = DiscoveryEntry("마음 깊은 곳", "내면의 감정과 숨은 패턴", 5, onInner)
+internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipContext) -> Unit, onInner: () -> Unit,
+    initialRelationshipSelection: Boolean = false) {
+    var relationshipSelection by rememberSaveable(initialRelationshipSelection) { mutableStateOf(initialRelationshipSelection) }
+    Theme2InterceptBack(relationshipSelection && !initialRelationshipSelection) { relationshipSelection=false }
+    if(relationshipSelection) {
+        Theme2RelationshipSelection(onRelation)
+        return
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=16.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        Theme2Title("나를 알아가기","내 본질과 관계 속 모습을 알아보세요.")
+        Theme2ShowcaseArt("heart",Modifier.fillMaxWidth().height(134.dp),orbit=true)
+        val items=listOf(
+            Triple("나의 본질 · CORE DNA","타고난 성향과 나만의 중심",onCore),
+            Triple("관계별 성향 분석","사랑 · 우정 · 직장 · 가족",{ relationshipSelection=true }),
+            Triple("마음 깊은 곳","심층 분석",onInner)
+        )
+        items.forEachIndexed { i,entry ->
+            Card(onClick=entry.third,modifier=Modifier.fillMaxWidth().heightIn(min=92.dp),
+                shape=RoundedCornerShape(19.dp),colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),
+                border=BorderStroke(1.dp,Theme2Design.cardOutline),elevation=CardDefaults.cardElevation(defaultElevation=3.dp)) {
+                Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Theme2ShowcaseArt(listOf("star","friends","flower")[i],Modifier.size(52.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(entry.first,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,color=Theme2Design.textPrimary)
+                        Text(entry.second,fontSize=13.sp,color=Theme2Design.textSecondary)
+                    }
+                    Theme2Chevron(Modifier.size(20.dp))
+                }
+            }
+        }
+    }
+}
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = Theme2Design.pageHorizontalPadding.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            Modifier.fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFFEDE3FA), Color(0xFFFFFBFF), Color(0xFFFCEAF2))
-                    ),
-                    RoundedCornerShape(26.dp)
-                )
-                .border(1.dp, Color(0xFFDCC9EB), RoundedCornerShape(26.dp))
-                .padding(horizontal = 17.dp, vertical = 17.dp)
-        ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(13.dp)
-            ) {
-                Box(
-                    Modifier.size(82.dp)
-                        .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE8DDF7), Color(0xFFF8E6F0))), RoundedCornerShape(24.dp))
-                        .border(1.dp, Color(0xFFDCC9EB), RoundedCornerShape(24.dp)),
-                    contentAlignment = Alignment.Center
-                ) { Theme2MenuSeal(3, Modifier.size(70.dp)) }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("✦ 나를 발견하는 여섯 가지 시선 ✦", color = Color(0xFF9277B1),
-                        fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
-                    Text("나를 알아가는\n여섯 가지 시선", color = Theme2Design.textPrimary,
-                        fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("나의 본질에서 관계 속 모습까지,\n서로 다른 시선으로 나를 발견해 보세요.",
-                        color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 16.sp)
-                }
+@Composable
+private fun Theme2RelationshipSelection(onRelation: (RelationshipContext) -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=14.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)) {
+        Theme2Title("관계별 성향 분석","관계에 따라 달라지는\n나의 모습을 알아보세요.")
+        Box(Modifier.fillMaxWidth().height(292.dp),contentAlignment=Alignment.Center) {
+            Canvas(Modifier.matchParentSize()) {
+                val w=size.width;val h=size.height
+                drawCircle(Brush.radialGradient(listOf(Color(0x77D2ABFF),Color.Transparent),center,w*.48f),w*.48f)
+                drawOval(Color(0xBAFFD693),Offset(w*.03f,h*.27f),androidx.compose.ui.geometry.Size(w*.94f,h*.43f),style=Stroke(2.dp.toPx()))
+                drawOval(Color(0x88FFFFFF),Offset(w*.10f,h*.33f),androidx.compose.ui.geometry.Size(w*.80f,h*.35f),style=Stroke(1.dp.toPx()))
             }
-            Row(
-                Modifier.align(Alignment.BottomStart).padding(start = 95.dp, bottom = 1.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                repeat(6) { index ->
-                    Box(Modifier.size(if (index == 0) 12.dp else 5.dp, 3.dp)
-                        .clip(CircleShape)
-                        .background(if (index == 0) Color(0xFFFFE5BD) else Color.White.copy(alpha = .45f)))
-                }
-            }
-            Box(Modifier.align(Alignment.TopEnd).padding(2.dp).size(5.dp)
-                .background(Color(0xFFFFE5BD), CircleShape))
-        }
-        Theme2DiscoveryCard(core, featured = true)
-        relations.chunked(2).forEach { pair ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { entry ->
-                    Box(Modifier.weight(1f)) { Theme2DiscoveryCard(entry, featured = false) }
+            Theme2ShowcaseArt("heart",Modifier.size(110.dp),orbit=true)
+            val entries=listOf(
+                Triple(RelationshipContext.ROMANTIC,"사랑","heart"),
+                Triple(RelationshipContext.FRIENDSHIP,"우정","friends"),
+                Triple(RelationshipContext.WORKPLACE,"직장","work"),
+                Triple(RelationshipContext.FAMILY,"가족","home")
+            )
+            Column(Modifier.fillMaxSize().padding(horizontal=14.dp,vertical=9.dp),verticalArrangement=Arrangement.SpaceBetween) {
+                entries.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                        pair.forEach { entry ->
+                            Card(onClick={onRelation(entry.first)},modifier=Modifier.size(105.dp),
+                                shape=CircleShape,colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFBFF)),
+                                border=BorderStroke(1.dp,Color(0xBBFFFFFF)),elevation=CardDefaults.cardElevation(defaultElevation=5.dp)) {
+                                Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,
+                                    verticalArrangement=Arrangement.Center) {
+                                    Theme2ShowcaseArt(entry.third,Modifier.size(43.dp))
+                                    Text(entry.second,fontSize=16.sp,fontWeight=FontWeight.ExtraBold,color=Theme2Design.textPrimary)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
-        Theme2DiscoveryCard(inner, featured = false, quiet = true)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center) {
-            Box(Modifier.width(28.dp).height(1.dp).background(Color(0xFFD8C4E8)))
-            Text("  ✦ 나를 이해하는 시간 ✦  ", color = Color(0xFF9A83B0),
-                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .4.sp)
-            Box(Modifier.width(28.dp).height(1.dp).background(Color(0xFFD8C4E8)))
+        Theme2Panel {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Theme2ShowcaseArt("star",Modifier.size(32.dp))
+                Text("다양한 관계 속에서\n나의 성향을 분석해 보세요.",fontSize=14.sp,lineHeight=21.sp,color=Theme2Design.textPrimary)
+            }
         }
     }
 }
@@ -829,8 +803,8 @@ internal fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable Col
     Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface, contentColor = Theme2Design.textPrimary),
         border = BorderStroke(1.dp, Theme2Design.cardOutline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
 }
@@ -964,42 +938,39 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
 @Composable
 internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?,
     onGuess: () -> Unit, onRelation: () -> Unit) {
-    val items = buildList<Triple<String, Int, () -> Unit>> {
-        add(Triple("궁합의 별자리", R.drawable.theme2_scene_couple, onPair))
-        add(Triple("친구", R.drawable.theme2_friend, onFriends))
-        if (onExplore != null) add(Triple("인연 탐색", R.drawable.theme2_love, onExplore))
-        add(Triple("상대 성향", R.drawable.theme2_inner, onGuess))
-        add(Triple("관계별 성향", R.drawable.theme2_core, onRelation))
+    val items=buildList<Triple<String,String,()->Unit>> {
+        add(Triple("궁합의 별자리","star",onPair))
+        add(Triple("친구","friends",onFriends))
+        if(onExplore!=null)add(Triple("인연 탐색","heart",onExplore))
+        add(Triple("상대 성향","search",onGuess))
     }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Theme2Title("로맨스 가든", "소중한 관계의 마음을 알아보세요.")
-        Box(Modifier.fillMaxWidth().height(132.dp), contentAlignment = Alignment.Center) {
-            Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(126.dp))
-        }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=16.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Spacer(Modifier.height(6.dp))
+        Text("로맨스 가든",fontSize=28.sp,fontWeight=FontWeight.ExtraBold,color=Theme2Design.violetDeep,textAlign=TextAlign.Center)
+        Text("사랑이 더 특별해지는 공간\n다양한 콘텐츠를 만나보세요.",fontSize=15.sp,lineHeight=22.sp,color=Theme2Design.textPrimary,textAlign=TextAlign.Center)
+        Spacer(Modifier.height(5.dp))
         items.chunked(2).forEach { pair ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 pair.forEach { entry ->
-                    Card(onClick = entry.third, modifier = Modifier.weight(1f).height(118.dp),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
-                        border = BorderStroke(1.dp, Theme2Design.cardOutline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-                        Column(Modifier.fillMaxSize().padding(10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center) {
-                            Theme2Art(entry.second, Modifier.size(58.dp))
-                            Spacer(Modifier.height(7.dp))
-                            Text(entry.first, color = Theme2Design.textPrimary, fontSize = 15.sp,
-                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
-                        }
-                    }
+                    Theme2ShowcaseTile(entry.first,entry.second,entry.third,Modifier.weight(1f))
                 }
             }
+        }
+        Theme2ShowcaseTile("관계별 성향","flower",onRelation,Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun Theme2ShowcaseTile(label:String,art:String,onClick:()->Unit,modifier:Modifier=Modifier) {
+    Card(onClick=onClick,modifier=modifier.height(99.dp),shape=RoundedCornerShape(19.dp),
+        colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFBFF)),
+        border=BorderStroke(1.dp,Color(0xBBFFFFFF)),elevation=CardDefaults.cardElevation(defaultElevation=4.dp)) {
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFFFFCFF),Color(0xFFFFF2F8)))).padding(8.dp),
+            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+            Theme2ShowcaseArt(art,Modifier.size(44.dp))
+            Spacer(Modifier.height(5.dp))
+            Text(label,color=Theme2Design.textPrimary,fontSize=15.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
         }
     }
 }
@@ -1247,57 +1218,31 @@ private fun Theme2PairLandingArtwork(modifier: Modifier = Modifier) {
 
 @Composable
 internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?, checking: Boolean = false) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp,vertical=16.dp),
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)) {
-        Theme2Panel {
-            Text("✦ 두 마음이 이어지는 순간 ✦",modifier=Modifier.fillMaxWidth(),
-                color=Theme2Design.palette.secondaryInk,fontSize=11.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
-            Theme2PairLandingArtwork(Modifier.fillMaxWidth().height(174.dp))
-            Text("두 사람의 마음은\n어떻게 이어질까요?",modifier=Modifier.fillMaxWidth(),
-                color=Theme2Design.textPrimary,fontSize=24.sp,fontWeight=FontWeight.ExtraBold,
-                textAlign=TextAlign.Center,lineHeight=32.sp)
-            Text("서로의 성향을 이해하고, 닮은 점과 다른 점 속에서\n더 편안한 관계의 방법을 발견해 보세요.",
-                modifier=Modifier.fillMaxWidth(),color=Theme2Design.textSecondary,
-                fontSize=12.sp,lineHeight=19.sp,textAlign=TextAlign.Center)
-            Box(Modifier.fillMaxWidth().height(1.dp).background(
-                Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold,Theme2Design.palette.outline,Color.Transparent))))
-            Text("함께 알아보기",modifier=Modifier.fillMaxWidth(),color=Theme2Design.textPrimary,
-                fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-            Theme2GoldButton(if(checking) "친구 확인 중…" else "친구와 궁합 분석",onPair,
-                Modifier.fillMaxWidth(),enabled=!checking)
-            Text("두 사람의 실제 검사 결과를 바탕으로 분석합니다.",
-                modifier=Modifier.fillMaxWidth(),color=Theme2Design.textSecondary,fontSize=11.sp,
-                textAlign=TextAlign.Center)
-        }
-        Theme2Title("관계를 이어가는 다른 방법", "필요한 기능을 선택해 보세요.")
-        Card(onClick=onFriends,modifier=Modifier.fillMaxWidth(),
-            shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),
-            border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
-            Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(13.dp)) {
-                Box(Modifier.size(48.dp).background(Color(0xFFF0E8FB),CircleShape),contentAlignment=Alignment.Center) {
-                    Canvas(Modifier.size(34.dp)) {
-                        val c=center
-                        drawCircle(Color(0xFF9B83D8),radius=size.minDimension*0.22f,center=Offset(c.x-size.width*0.2f,c.y-size.height*0.12f),style=Stroke(2.dp.toPx()))
-                        drawCircle(Color(0xFFD98EBD),radius=size.minDimension*0.22f,center=Offset(c.x+size.width*0.2f,c.y-size.height*0.12f),style=Stroke(2.dp.toPx()))
-                        drawLine(Color(0xFFD0B6E8),Offset(c.x-size.width*0.3f,c.y+size.height*0.28f),Offset(c.x+size.width*0.3f,c.y+size.height*0.28f),2.dp.toPx(),cap=StrokeCap.Round)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=16.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)) {
+        Text("두 사람의 마음은\n어떻게 이어질까요?",color=Theme2Design.violetDeep,fontSize=24.sp,lineHeight=31.sp,
+            fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+        Text("두 사람의 성향을 비교하여\n궁합을 분석해 드려요.",fontSize=15.sp,lineHeight=21.sp,color=Theme2Design.textPrimary,textAlign=TextAlign.Center)
+        Row(Modifier.fillMaxWidth().padding(top=8.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            listOf("나" to false,"친구" to true).forEachIndexed { i,(label,pink) ->
+                if(i==1) Theme2ShowcaseArt("heart",Modifier.size(34.dp),rose=true)
+                Card(modifier=Modifier.weight(1f).height(140.dp),shape=RoundedCornerShape(20.dp),
+                    colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFBFF)),
+                    border=BorderStroke(1.dp,Color(0xBBFFFFFF)),elevation=CardDefaults.cardElevation(defaultElevation=4.dp)) {
+                    Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                        Box(Modifier.size(84.dp).background(Brush.radialGradient(
+                            if(pink)listOf(Color(0xFFFFE2F0),Color(0xFFF6AED3)) else listOf(Color(0xFFEDE0FF),Color(0xFFBE9BFA))),CircleShape),
+                            contentAlignment=Alignment.Center) { Theme2ShowcaseArt("person",Modifier.size(69.dp),rose=pink) }
+                        Text(label,fontSize=18.sp,fontWeight=FontWeight.ExtraBold,color=Theme2Design.textPrimary)
                     }
                 }
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text("친구 연결 및 요청 확인",color=Theme2Design.textPrimary,fontWeight=FontWeight.Bold,fontSize=14.sp)
-                    Text("함께 분석할 친구를 연결해 보세요.",color=Theme2Design.textSecondary,fontSize=11.sp)
-                }
-                Theme2Chevron(Modifier.size(21.dp))
             }
         }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick=onSelf,modifier=Modifier.weight(1f).heightIn(min=52.dp),
-                colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary),
-                border=BorderStroke(1.dp,Theme2Design.cardOutline)) { Text("나의 검사 시작") }
-            if(onExplore!=null) OutlinedButton(onClick=onExplore,modifier=Modifier.weight(1f).heightIn(min=52.dp),
-                colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary),
-                border=BorderStroke(1.dp,Theme2Design.cardOutline)) { Text("인연 탐색") }
-        }
+        Theme2GoldButton(if(checking)"친구 확인 중…" else "친구와 궁합 분석  ›",onPair,Modifier.fillMaxWidth(),enabled=!checking)
+        Theme2OutlineButton("친구 연결 및 요청 확인",onFriends,Modifier.fillMaxWidth())
+        Theme2OutlineButton("나의 검사부터 시작하기",onSelf,Modifier.fillMaxWidth())
+        if(onExplore!=null)TextButton(onClick=onExplore){Text("인연 탐색")}
     }
 }
 
@@ -1895,14 +1840,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
 }
 @Composable
 internal fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
-    Box(
-        Modifier.size(size).clip(RoundedCornerShape(size * 0.30f))
-            .background(Brush.linearGradient(listOf(Color(0xFFE8DDFB), Color(0xFFFFE6F0))))
-            .border(1.dp, Color(0xFFDCCBEF), RoundedCornerShape(size * 0.30f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Theme2ArtworkCanvas(art, Modifier.fillMaxSize().padding(size * .055f))
-    }
+    Theme2Art(art,Modifier.size(size))
 }
 
 @Composable
@@ -1918,67 +1856,23 @@ internal fun Theme2ResultHeader(title: String, subtitle: String, count: String) 
 
 /** A vertical five-choice control preserves the original scoring scale exactly. */
 @Composable
-internal fun Theme2AnswerScale(
-    selected: Int,
-    left: String,
-    right: String,
-    onSelect: (Int) -> Unit,
-    answerOptions: List<String> = emptyList()
-) {
-    val choices = answerOptions.takeIf { it.size == 5 }
-        ?: listOf(left, "왼쪽에 조금 더 가까워요", "두 가지 모두 비슷해요", "오른쪽에 조금 더 가까워요", right)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        choices.forEachIndexed { i, answer ->
-            val chosen = selected == i + 1
-            Card(
-                onClick = { onSelect(i + 1) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(19.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (chosen) Color(0xFFF0E7FB) else Color(0xFFFFFCFF)
-                ),
-                border = BorderStroke(
-                    if (chosen) 1.7.dp else 1.dp,
-                    if (chosen) Color(0xFFA987CE) else Color(0xFFE8DDED)
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = if (chosen) 2.dp else 0.dp)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 58.dp)
-                        .padding(horizontal = 13.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(11.dp)
-                ) {
-                    Box(
-                        Modifier.size(31.dp)
-                            .background(
-                                if (chosen) Brush.linearGradient(listOf(Color(0xFF9671C0), Color(0xFFC18ABF)))
-                                else Brush.linearGradient(listOf(Color(0xFFF2EAF8), Color(0xFFFFF1F6))),
-                                CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("0${i + 1}", color = if (chosen) Color.White else Color(0xFF9276AA),
-                            fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+internal fun Theme2AnswerScale(selected:Int,left:String,right:String,onSelect:(Int)->Unit,answerOptions:List<String> = emptyList()) {
+    val choices=answerOptions.takeIf{it.size==5} ?: listOf(left,"왼쪽에 조금 더 가까워요","두 가지 모두 비슷해요","오른쪽에 조금 더 가까워요",right)
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        choices.forEachIndexed { i,answer ->
+            val chosen=selected==i+1
+            Card(onClick={onSelect(i+1)},modifier=Modifier.fillMaxWidth(),
+                shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=if(chosen)Color(0xFFF1E4FF) else Color(0xFFFFFBFF)),
+                border=BorderStroke(if(chosen)1.8.dp else 1.dp,if(chosen)Color(0xFF9254EC) else Color(0xBBFFFFFF)),
+                elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min=49.dp).padding(horizontal=14.dp,vertical=9.dp),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                    Canvas(Modifier.size(22.dp)) {
+                        drawCircle(Color(0xFFAD80F1),style=Stroke(2.dp.toPx()))
+                        if(chosen)drawCircle(Brush.radialGradient(listOf(Color(0xFFBD90FF),Color(0xFF783DDB))),radius=size.minDimension*.30f)
                     }
-                    Text(
-                        appText(answer),
-                        color = if (chosen) Color(0xFF624783) else Theme2Design.palette.ink,
-                        modifier = Modifier.weight(1f),
-                        fontSize = 13.sp,
-                        lineHeight = 19.sp,
-                        fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium
-                    )
-                    if (chosen) {
-                        Canvas(Modifier.size(17.dp)) {
-                            drawCircle(Color(0xFF9671C0), style = androidx.compose.ui.graphics.drawscope.Stroke(1.8.dp.toPx()))
-                            drawCircle(Color(0xFF9671C0), radius = size.minDimension * .25f)
-                        }
-                    } else {
-                        Canvas(Modifier.size(17.dp)) {
-                            drawCircle(Color(0xFFD9C9E5), style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
-                        }
-                    }
+                    Text(appText(answer),modifier=Modifier.weight(1f),fontSize=15.sp,lineHeight=20.sp,
+                        color=Theme2Design.textPrimary,fontWeight=if(chosen)FontWeight.Bold else FontWeight.Medium)
                 }
             }
         }

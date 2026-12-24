@@ -65,6 +65,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 - 앱 공통 브랜드(독립 페이지 아님): `app/src/main/AndroidManifest.xml`의 앱 이름·런처 아이콘, `app/src/main/res/drawable/ic_nbti_lovematch.xml`의 네이티브 벡터, `Theme2Design.BRAND_NAME`·`Theme2BrandLockup`(로그인/홈) 및 `MainActivity` 공유 카드의 `drawBrandHeader`. 기능·계정·패키지 ID는 유지한다.
 
+## 승인 시안 9–16 재설계 추적 (2026-12-25)
+
+- 공통 화면: `Theme2Backdrop`, `Theme2GoldButton`, `Theme2OutlineButton`, `Theme2Art`, `Theme2VectorBadge`, `Theme2TopBar`, `Theme2BottomBar` 및 신규 `Theme2Showcase.kt`의 입체 벡터. 홈·기록·공지·더보기 4개 하단 탭, 기존 4개 핵심 기능은 홈에서 계속 진입. 친구/공지/더보기 하단 탭 표시, 검사·결과 집중 화면 숨김.
+- 관계별 성향 선택(시안 9): `Theme2SelfScreen` 내부 `Theme2RelationshipSelection`, 사랑/우정/직장/가족 기존 콜백. 로맨스 가든의 관계별 성향에서 관계 선택 화면으로 직접 진입. CORE DNA·심층분석 유지.
+- 관계별 검사(시안 10–13): `Theme2RelationshipLevels`, `Theme2QuestionPage`, `Theme2AnswerScale`, `CompatibilityScreen`의 완료/검토 단계 및 `Theme2CompletionPage`, `Theme2RelationshipSummary`. 실제 응답 방향 비율 및 기존 상세 리포트·공유·복습·관계 도구를 보존. 질문/완료/결과는 검사 내부 상태.
+- 로맨스 가든(시안 14): `Theme2RomanceLanding`, `Theme2ShowcaseTile`; 인연 탐색 기존 공개 조건 유지.
+- 궁합 분석(시안 15): `Theme2PairScreen`, `Theme2PairExperience`의 기존 실제 친구 선택, 검사 상태·공유 권한·오류 및 광고 정책 유지.
+- 친구(시안 16): `FriendRequestsInboxScreen`의 3개 탭, 빈 상태 및 실제 친구 추가/요청 관리.
+- 관련 전체 경로: `app/src/main/java/com/lovematchai/Theme2Showcase.kt`, `Theme2Screens.kt`, `Theme2Design.kt`, `Theme2CoreExperience.kt`, `Theme2RelationshipExperience.kt`, `MainActivity.kt`, `Theme2PairExperience.kt`, `RelationshipNetwork.kt` (모두 동일 Kotlin 패키지 경로). 실기기 렌더링은 별도 검증 대상.
+
 ## 작업 로그 필수 기록 형식
 
 - 작업 일시: KST, 초 단위

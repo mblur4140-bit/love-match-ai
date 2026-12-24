@@ -24,14 +24,14 @@ internal object Theme2Design {
     val canvasTop = Color(0xFFEDE2FF)
     val canvasMiddle = Color(0xFFF8F2FF)
     val canvasBottom = Color(0xFFFFF0F7)
-    val violet = Color(0xFF7650B8)
-    val violetDeep = Color(0xFF392078)
+    val violet = Color(0xFF8848DA)
+    val violetDeep = Color(0xFF351577)
     val violetSoft = Color(0xFFEDE3FF)
     val pinkSoft = Color(0xFFFFEAF3)
-    val textPrimary = Color(0xFF29204F)
+    val textPrimary = Color(0xFF27204C)
     val textSecondary = Color(0xFF716482)
     val cardSurface = Color(0xFFFFFAFF)
-    val cardOutline = Color(0xFFE2D0F1)
+    val cardOutline = Color(0xFFE6D8F4)
     val orbitLavender = Color(0x66BDA0F4)
     val orbitGold = Color(0x66F4D69A)
 
@@ -147,9 +147,10 @@ internal object Theme2Routes {
         4, 5, 7, 10, 16, 3, POINTS -> MORE
         else -> 0
     }
-    // Keep navigation available on the five primary hubs; hide it on focused
-    // assessment, question, report, profile and detail destinations.
-    fun hideBottom(tab: Int): Boolean = tab !in primary
+    // Four visible showcase tabs; all four feature hubs stay accessible from Home.
+    // Friends, notices and More retain navigation; tests and reports remain focused.
+    val bottomDestinations = listOf(0, RECORDS, 5, MORE)
+    fun hideBottom(tab: Int): Boolean = tab !in primary && tab !in setOf(5, 14, MORE)
 }
 
 internal val LocalThemeScreenKey = staticCompositionLocalOf { "home" }
