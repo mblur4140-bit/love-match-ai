@@ -313,11 +313,11 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
                 textAlign = TextAlign.Center, maxLines = 1)
             if (isAdmin) Theme2RoundAction("관리자", onAdmin)
             if (tab == 0) {
-                Theme2RoundAction("", "프로필", onProfile, R.drawable.theme2_nav_profile)
-                Theme2RoundAction("", "설정", onSettings, R.drawable.theme2_nav_settings)
+                Theme2RoundAction("프로필", onProfile, R.drawable.theme2_nav_profile)
+                Theme2RoundAction("설정", onSettings, R.drawable.theme2_nav_settings)
                 Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             } else {
-                Theme2RoundAction("", "홈", onHome, R.drawable.theme2_nav_home)
+                Theme2RoundAction("홈", onHome, R.drawable.theme2_nav_home)
                 Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             }
         }
