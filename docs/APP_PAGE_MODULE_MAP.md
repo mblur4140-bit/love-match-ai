@@ -129,6 +129,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 모든 신규 파일은 파일 형식의 유효한 기본 헤더/주석 문법으로 `App page` 항목만 기록한다. 주석을 허용하지 않는 엄격한 형식(예: JSON)은 파일 문법을 훼손하지 말고 가장 가까운 manifest/metadata 또는 이 문서와 `docs/WORK_LOG.md`에서 페이지 연결을 기록한다. 이미지·APK 등 바이너리 및 생성 산출물도 바이너리 내용을 변형하지 않고 소유 manifest/매핑 문서와 WORK_LOG로 추적한다. 대형 기능 모듈·작은 세부 모듈 항목은 헤더에 넣지 않는다.
 
 
+## 검사 중심 홈 화면 1차 재편 (2026-12-25 · 이전 구성 이력)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 홈·검사 허브 | 검사 진입 및 보조 기능 분리 | `Theme2HomeScreen`, `TestEntry`, `FeatureEntry` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 앱 하단 홈 탭 → NBTI·ADHD·사이코패스 카드 | 분야별 카테고리로 확장하기 전의 초기 구성 이력. 당시 ADHD·사이코패스는 준비 중 표시를 전제로 문서화했으며, 현재 화면 구성은 아래 분야별 탐색 항목을 기준으로 함. |
+
 ## 검사 허브 분야별 탐색 재배치 (2026-12-25)
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 변경 파일 | 연결·표시 기준 | 상태 |
