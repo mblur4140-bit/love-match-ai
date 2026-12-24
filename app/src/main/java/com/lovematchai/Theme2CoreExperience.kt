@@ -739,21 +739,10 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
                                     verticalArrangement = Arrangement.spacedBy(13.dp)
                                 ) {
-                                Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
-                                    fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("${report.answeredCount}개 응답을 바탕으로 각 성향 영역의 특징과 실제 생활에서의 의미를 정리했어요.",
-                                    color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
+                                Theme2ReportCover("CORE DNA  ·  GENERAL REPORT", "일반 리포트", "${report.answeredCount}개 응답으로 살펴본 나의 관계 성향과 일상 속 의미")
                                 Theme2NbtiSection(report.nbtiResult, professional = false)
-                                report.dimensions.forEach { result ->
-                                    Divider(color = Theme2Design.cardOutline)
-                                    Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
-                                        fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text(appText(result.tendency), color = Theme2Design.palette.ink,
-                                        fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                    Theme2CoreParagraph("이 성향은", result.dimension.description)
-                                    Theme2CoreParagraph("나를 발견하다", result.insight)
-                                    Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
-                                    Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
+                                report.dimensions.forEachIndexed { index, result ->
+                                    Theme2ReportDimension(result, index)
                                 }
                                 }
                             }
@@ -777,21 +766,10 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
                                     verticalArrangement = Arrangement.spacedBy(13.dp)
                                 ) {
-                                    Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
-                                        fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("${report.answeredCount}개 응답을 바탕으로 정리한 전체 성향 분석이에요.",
-                                        color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
+                                    Theme2ReportCover("CORE DNA  ·  GENERAL REPORT", "일반 리포트", "${report.answeredCount}개 응답으로 살펴본 전체 관계 성향")
                                     Theme2NbtiSection(report.nbtiResult, professional = false)
-                                    report.dimensions.forEach { result ->
-                                        Divider(color = Theme2Design.cardOutline)
-                                        Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
-                                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text(appText(result.tendency), color = Theme2Design.palette.ink,
-                                            fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                        Theme2CoreParagraph("이 성향은", result.dimension.description)
-                                        Theme2CoreParagraph("나를 발견하다", result.insight)
-                                        Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
-                                        Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
+                                    report.dimensions.forEachIndexed { index, result ->
+                                        Theme2ReportDimension(result, index)
                                     }
                                 }
                             }
@@ -801,9 +779,9 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                         Theme2Panel {
                             SelectionContainer {
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text("전문 리포트 · 심층 분석", color = Theme2Design.palette.ink,
-                                        fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                    Theme2ReportCover("CORE DNA  ·  PROFESSIONAL", "전문 리포트", "단계별 변화와 심층 해석을 통해 관계 패턴을 더 깊이 살펴봅니다.")
                                     Theme2NbtiSection(report.nbtiResult, professional = true, stageResults = report.nbtiStageResults)
+                                    Theme2ProfessionalSectionHeading("심층 해석", "응답에서 발견한 관계 패턴과 확장 분석")
                                     professionalContent()
                                 }
                             }
@@ -829,6 +807,59 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun Theme2ReportCover(eyebrow: String, title: String, subtitle: String) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFFF4EAF9), Color(0xFFFFF5F7), Color(0xFFFFFBF5))))
+        .padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Canvas(Modifier.size(22.dp)) {
+                drawCircle(Color(0xFFB18ACD), style = Stroke(1.7.dp.toPx()))
+                drawCircle(Color(0xFFD5B98D), radius = 3.dp.toPx())
+            }
+            Text(eyebrow, color = Color(0xFF9674BB), fontSize = 9.sp,
+                fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+        }
+        Text(title, color = Theme2Design.palette.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+        Text(subtitle, color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 19.sp)
+    }
+}
+
+@Composable
+private fun Theme2ReportDimension(result: CoreDnaDimensionResult, index: Int) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
+        .background(Color(0xFFFCF9FD)).border(1.dp, Color(0xFFECE2F2), RoundedCornerShape(17.dp))
+        .padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.size(30.dp).background(Color(0xFFF0E7F8), CircleShape), contentAlignment = Alignment.Center) {
+                Text("${(index + 1).toString().padStart(2, '0')}", color = Color(0xFF8969AC),
+                    fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(appText(result.dimension.title), color = Theme2Design.palette.ink,
+                    fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Text(appText(result.tendency), color = Color(0xFF8060A7), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Divider(color = Color(0xFFECE2F2))
+        Theme2CoreParagraph("이 성향은", result.dimension.description)
+        Theme2CoreParagraph("나를 발견하다", result.insight)
+        Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
+        Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
+    }
+}
+
+@Composable
+private fun Theme2ProfessionalSectionHeading(eyebrow: String, title: String) {
+    Column(Modifier.fillMaxWidth().padding(top = 5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(eyebrow, color = Color(0xFF9674BB), fontSize = 9.sp,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+        Text(title, color = Theme2Design.palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Divider(color = Color(0xFFE8DCEF))
     }
 }
 
