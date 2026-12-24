@@ -1610,3 +1610,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: NoteInbox `7d5253ec17f947291f3160d93a96a3fa5daedd64`, NoteComposer `fdf3f38a3b986e7e2914f3fab453c7ee3ce34a2f`.
 - 결과 소스 커밋: NoteInbox `701293c8de438671099956cfc61e4e41528d4bad`, NoteComposer `d866860dfdf9dbc50a38d0d97dea962c5f854a15`.
 - 검증: 변경 문자열의 정확한 1회 치환을 확인했다. Android 컴파일·자동 테스트·APK 빌드는 새 커밋 기준 CI 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 주요 메뉴 하단 내비게이션 표시 규칙 복구
+- 앱 페이지: 홈, 나를 알기, 인연과 궁합, 기억의 보물창고, 러브트레이닝 및 집중형 하위 화면
+- 대형 기능 모듈: Theme 2 공통 내비게이션
+- 작은 세부 모듈: `Theme2Routes.hideBottom`의 목적지별 표시 정책
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/test/java/com/lovematchai/theme2/Theme2RoutesTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 정책이 홈(0)에서만 하단 메뉴를 표시하고 주요 메뉴 허브에서도 숨겨, 홈과 주요 메뉴에서 표시하고 콘텐츠 집중 화면에서 숨긴다는 사용자 기준과 달랐다.
+- 변경 내용: 홈·나를 알기·인연과 궁합·기억의 보물창고·러브트레이닝으로 구성된 `Theme2Routes.primary`에서만 하단 메뉴를 표시하도록 복구했다. 검사·질문·리포트·프로필·친구·쪽지 등 집중형/상세 목적지는 계속 숨긴다.
+- 보존 사항: 목적지 ID, 상단 뒤로가기 및 홈 이동, 화면 기록, 라우팅과 각 기능 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: Theme2Design `5ffdcb028ec08014168f47c540a338af6c6c4119`, Theme2RoutesTest `f8ece16833da58d074845c8e7b15279461b87415`.
+- 결과 소스 커밋: Theme2Design `9e702bd3d1be726f116dfe0a4b9d017c58a51db4`, Theme2RoutesTest `56ab5149ae42d55876db8e418c773c5df15a9204`.
+- 검증: 주요 허브 5개와 집중형 목적지 7개에 대한 정책 단위 테스트를 추가했다. Android 테스트·컴파일·APK 빌드는 최신 커밋 기준 CI 확인이 필요하다.
