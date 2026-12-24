@@ -268,9 +268,9 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             }
         }
         if(q!=null)item {
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF354C5C)),border=BorderStroke(1.dp,Color(0xFFFFD99C)),shape=RoundedCornerShape(20.dp)){Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${q.label} · ${q.title}",color=Color(0xFFFFE5B5),fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Text("CHAPTER ${q.chapterOrder} · ${q.chapter}   ${"★".repeat(q.difficulty)}",color=Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Bold);Text(q.scene,color=Color.White,fontSize=14.sp)
+            Card(colors=CardDefaults.cardColors(containerColor=if (theme2Romance) Color(0xFFFFFCFF) else Color(0xFF354C5C)),border=BorderStroke(1.dp,if (theme2Romance) Theme2Design.palette.outline else Color(0xFFFFD99C)),shape=RoundedCornerShape(if (theme2Romance) 25.dp else 20.dp),elevation=CardDefaults.cardElevation(defaultElevation=if (theme2Romance) 3.dp else 0.dp)){Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${q.label} · ${q.title}",color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFFFE5B5),fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Text("CHAPTER ${q.chapterOrder} · ${q.chapter}   ${"★".repeat(q.difficulty)}",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Bold);Text(q.scene,color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=14.sp)
                 val alreadyDone=q.id in progress.completedQuestIds
-                q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone){answer=i;followUpAnswer=-1}},color=if(answer==i)Color(0xFF84684C)else Color(0xFF263A49),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF7891A1))){Text(opt,Modifier.padding(12.dp),color=Color.White,fontSize=12.sp)}}
+                q.options.forEachIndexed{i,opt->Surface(Modifier.fillMaxWidth().clickable{if(!alreadyDone){answer=i;followUpAnswer=-1}},color=if (theme2Romance) { if(answer==i) Color(0xFFF0E5F7) else Color(0xFFFFFEFF) } else if(answer==i)Color(0xFF84684C)else Color(0xFF263A49),shape=RoundedCornerShape(if (theme2Romance) 16.dp else 12.dp),border=BorderStroke(1.dp,if (theme2Romance && answer==i) Theme2Design.palette.primary else if (theme2Romance) Theme2Design.palette.outline else Color(0xFF7891A1))){Text(opt,Modifier.padding(12.dp),color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=12.sp)}}
                 if(alreadyDone){Divider();Text("이미 완료한 이야기예요 · ${q.attributeLabel} 기록 반영 완료",color=Color(0xFFBFE3C0),fontWeight=FontWeight.Bold,fontSize=11.sp);if(answer>=0){q.choiceReflections.getOrNull(answer)?.let{Text("선택 해설",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=Color(0xFFE0E9DE),fontSize=12.sp)};q.practicalSteps.getOrNull(answer)?.let{Text("생활 속 실천",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=12.sp);Text(it,color=Color(0xFFE0E9DE),fontSize=12.sp)}};Text(q.wisdom,color=Color(0xFFE0E9DE),fontSize=12.sp)}
                 else if(answer>=0){Divider();Text(if(answer==q.unsureOption)"모르는 상황은 성향 점수에서 제외돼요." else "첫 선택에 따라 다음 장면이 달라집니다.",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold,fontSize=11.sp)
                     val branchTitle = when(answer) {
@@ -296,8 +296,8 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Text("다음 장면에서 어떻게 이어갈까요?",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
                     val followUps = listOf("상대의 이야기를 먼저 듣는다","내 마음과 바라는 점을 차분히 전한다","잠시 생각할 시간을 갖고 다시 이야기한다")
                     followUps.forEachIndexed { index, label ->
-                        Surface(Modifier.fillMaxWidth().clickable { followUpAnswer=index },color=if(followUpAnswer==index)Color(0xFF84684C)else Color(0xFF263A49),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,if(followUpAnswer==index)Color(0xFFFFD99C)else Color(0xFF7891A1))) {
-                            Text(label,Modifier.padding(11.dp),color=Color.White,fontSize=11.sp)
+                        Surface(Modifier.fillMaxWidth().clickable { followUpAnswer=index },color=if (theme2Romance) { if(followUpAnswer==index) Color(0xFFF0E5F7) else Color(0xFFFFFEFF) } else if(followUpAnswer==index)Color(0xFF84684C)else Color(0xFF263A49),shape=RoundedCornerShape(if (theme2Romance) 15.dp else 11.dp),border=BorderStroke(1.dp,if (theme2Romance && followUpAnswer==index) Theme2Design.palette.primary else if (theme2Romance) Theme2Design.palette.outline else if(followUpAnswer==index)Color(0xFFFFD99C)else Color(0xFF7891A1))) {
+                            Text(label,Modifier.padding(11.dp),color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=11.sp)
                         }
                     }
                     if(followUpAnswer>=0) Text(
@@ -339,20 +339,21 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
             }}
         } else items(allQuests.filter{quest -> (realm=="all"||quest.realm==realm) && (initialRealm!="romantic" || realm!="romantic" || selectedEpisode<0 || quest.id in romanceEpisodes[selectedEpisode].third)}){quest->
             val done=quest.id in progress.completedQuestIds
-            Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=progress.selectedAnswers[quest.id] ?: -1},color=Color(0xFF2B3F51),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,if(done)Color(0xFF8BBF8D)else Color(0xFFB99B70))){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("${quest.label} · ${quest.title}",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("${quest.chapter} · 난이도 ${quest.difficulty}/3 · ${quest.attributeLabel}",color=Color(0xFFD4E2D7),fontSize=11.sp);Text("${if (done) "완료" else "새 이야기"} · CHAPTER ${quest.chapterOrder}",color=Color(0xFFFFD99C),fontSize=11.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=Color(0xFFFFD99C),fontSize=11.sp)}}
+            Surface(Modifier.fillMaxWidth().clickable{activeId=quest.id;answer=progress.selectedAnswers[quest.id] ?: -1},color=if (theme2Romance) Color(0xFFFFFCFF) else Color(0xFF2B3F51),shape=RoundedCornerShape(if (theme2Romance) 19.dp else 16.dp),border=BorderStroke(1.dp,if (theme2Romance) Theme2Design.palette.outline else if(done)Color(0xFF8BBF8D)else Color(0xFFB99B70))){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){if (theme2Romance) RelationshipQuestThemeMark(quest.chapterOrder, true, done, Modifier.size(38.dp)) else Text(if (done) "📜" else "✨",fontSize=23.sp);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("${quest.label} · ${quest.title}",color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold);Text("${quest.chapter} · 난이도 ${quest.difficulty}/3 · ${quest.attributeLabel}",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD4E2D7),fontSize=11.sp);Text("${if (done) "완료" else "새 이야기"} · CHAPTER ${quest.chapterOrder}",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C),fontSize=11.sp)};Text(if (done) "완료 ✓" else "탐험 ›",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C),fontSize=11.sp)}}
         }
         item{
             Card(
                 modifier=Modifier.fillMaxWidth(),
-                colors=CardDefaults.cardColors(containerColor=Color(0xFF344C5C)),
-                border=BorderStroke(1.dp,Color(0xFFFFD99C)),
-                shape=RoundedCornerShape(18.dp)
+                colors=CardDefaults.cardColors(containerColor=if (theme2Romance) Color(0xFFFFFCFF) else Color(0xFF344C5C)),
+                border=BorderStroke(1.dp,if (theme2Romance) Theme2Design.palette.outline else Color(0xFFFFD99C)),
+                shape=RoundedCornerShape(if (theme2Romance) 22.dp else 18.dp),
+                elevation=CardDefaults.cardElevation(defaultElevation=if (theme2Romance) 2.dp else 0.dp)
             ) {
                 Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Text("🔭 관계 탐험가의 관찰 노트",color=Color(0xFFFFE5B5),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                    Text("상대에 대해 확신이 없을 땐 추측을 멈춰도 괜찮아요. ‘잘 모르겠어요’는 성향 판단에서 제외됩니다.",color=Color(0xFFD5E0E8),fontSize=11.sp,lineHeight=16.sp)
-                    OutlinedButton(onClick=onGuessOther,modifier=Modifier.fillMaxWidth(),border=BorderStroke(1.dp,Color(0xFFFFD99C))) {
-                        Text("다른 사람의 NBTI 추측 검사",color=Color(0xFFFFE4B0))
+                    Text(if (theme2Romance) "REFLECTION NOTE · 관계 탐험가의 관찰 노트" else "🔭 관계 탐험가의 관찰 노트",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE5B5),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("상대에 대해 확신이 없을 땐 추측을 멈춰도 괜찮아요. ‘잘 모르겠어요’는 성향 판단에서 제외됩니다.",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp,lineHeight=16.sp)
+                    OutlinedButton(onClick=onGuessOther,modifier=Modifier.fillMaxWidth(),border=BorderStroke(1.dp,if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C))) {
+                        Text("다른 사람의 NBTI 추측 검사",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE4B0))
                     }
                 }
             }
