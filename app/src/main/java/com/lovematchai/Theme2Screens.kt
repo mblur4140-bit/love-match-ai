@@ -1022,7 +1022,7 @@ internal fun Theme2QuestionPracticeScreen(
                 }
             }
             OutlinedButton(onClick = { selectedLevel = -1 },
-                modifier = Modifier.fillMaxWidth()) { Text("레벨 선택으로 돌아가기") }
+                modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("레벨 선택으로 돌아가기") }
         } else if (completed) {
             Theme2Panel {
                 Box(
@@ -1131,7 +1131,7 @@ internal fun Theme2QuestionPracticeScreen(
                 started = false
                 questionIndex = 0
                 selectedOption = -1
-            }, modifier = Modifier.fillMaxWidth()) { Text("레벨 설명으로 돌아가기") }
+            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("레벨 설명으로 돌아가기") }
         } else {
             Theme2Panel {
                 Text("질문 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
@@ -1154,7 +1154,7 @@ internal fun Theme2QuestionPracticeScreen(
             } else {
                 onBack()
             }
-        }, modifier = Modifier.fillMaxWidth()) {
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
             Text(if (selectedLevel < 0) "관계 메뉴로 돌아가기" else "뒤로")
         }
     }
