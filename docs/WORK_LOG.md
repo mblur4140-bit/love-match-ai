@@ -1136,3 +1136,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Theme 2에서는 설명문을 Theme2Design.textSecondary, 완료율 강조를 Theme2Design.palette.primary로 표시하도록 분기했다. 다른 테마의 기존 색상은 유지했으며 검사 데이터·진행 계산은 변경하지 않았다.
 - 소스 커밋 SHA: 999b2aeb91c185213ce0bd5f1ce6124aa51a8866
 - 검증: 정적 코드 확인 완료. 새 커밋의 Android CI 결과 대기 중.
+
+
+### 2026-12-24 14:30 KST — Theme 2 관계 코칭·안전 설정 텍스트 대비 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 관계 개선 코칭, 매칭 및 쪽지 안전 설정
+- 작은 세부 모듈: RelationshipCoachCard의 핵심 문장·요청·실천·편지 본문, MatchSafetySettingsCard의 차단/신고 안내문
+- 변경 파일: app/src/main/java/com/lovematchai/MainActivity.kt
+- 변경 이유: 후속 점검에서 Theme 2 분기에서도 Ink 및 LoveUi.MutedStrong 고정 색상을 직접 사용해 기준 디자인의 텍스트 색상 체계와 어긋날 수 있는 부분을 추가 확인했다.
+- 변경 내용: Theme 2에서는 본문을 Theme2Design.textPrimary, 보조 안내를 Theme2Design.textSecondary로 표시하도록 정리했다. 다른 테마의 기존 색상은 그대로 유지했으며 코칭 콘텐츠와 안전 설정 동작은 변경하지 않았다.
+- 소스 커밋 SHA: 536c3c81891e34a4036c345dc340e20d38e523b6
+- 검증: 정적 코드 확인 완료. 새 커밋의 Android CI 결과 대기 중.
