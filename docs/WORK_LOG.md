@@ -2889,3 +2889,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 본문에 실제 경험과의 대조를 명시하고, 근거 설명에 모든 해석이 자기보고 선택에 한정됨을 추가.
 - 기준 커밋: `df9e15ce354418566edbc954a093b0dc2f96ab49`; 소스 변경 커밋: `d7c6578cf102848274a13d378fca6d683c27122f`.
 - 검증: 변경 문자열 및 파일 반영 확인. 컴파일·테스트·APK 빌드는 아직 미실행.
+
+
+## 2026-12-25 06:20:43 KST — CORE DNA 일반 서술 회귀 테스트 실패 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과)
+- 대형 기능 모듈: CORE DNA 일반 리포트 서술 생성 및 검증
+- 작은 세부 모듈: `CoreDnaGeneralNarrativeBuilder.build`, `CoreDnaGeneralNarrativeBuilderTest`
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`
+  - `app/src/test/java/com/lovematchai/CoreDnaNbtiCumulativeReportBuilderTest.kt`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 앞선 통합 서술 변경 이후 공식 검증에서 일반 리포트 회귀 테스트 2건이 실패해 원인을 확인하고 수정.
+- 실패 원인: Kotlin 컴파일 및 `assembleDebug`는 성공했으나, 기존 테스트가 이전 서술 문구(감정을 다룰 때는/소통에서는 등)와 1,200자 이하의 과거 요약형 출력에 고정되어 새 맥락별 완전 서술과 맞지 않았음. 응답이 적은 경우의 한계 문구도 기존 테스트가 기대한 표현과 달랐음.
+- 변경 내용: 일반 서술 마지막 문단에 실제 고유 응답 문항 수와 응답이 연결된 영역 수를 명시하고, 직접 응답이 적거나 비어 있는 영역은 성향으로 단정하지 않는 문구를 명확히 추가. 회귀 테스트를 새 네 가지 서술 맥락과 실제 응답 근거, 저응답 시 미측정 맥락 제외 동작에 맞게 갱신. 질문·응답·점수 산출, NBTI 계산, 그래프 및 전문 리포트 로직은 변경하지 않음.
+- 기준 브랜치/커밋: `theme2-current` / `2ad2880f26e9a0c3761007ecb35aff8255e20394`.
+- 소스/테스트 변경 커밋: `49c8cea69a20f7f7003d042be8cea0dd8c52ce93`.
+- 검증: 수정 전 공식 run 51667993590에서 194개 테스트 중 2개 실패, 나머지 192개 통과. 실패 2건은 위 일반 서술 테스트. 이번 수정 후 새 Kotlin 테스트/CI 실행은 아직 대기 중이며 성공을 주장하지 않음. 이전 별도 APK workflow run 51667993620은 동일 이전 HEAD `2ad2880f26e9a0c3761007ecb35aff8255e20394`에서 assembleDebug 성공 및 APK artifact 17801777936 생성했으나, 새 소스 커밋을 포함하지 않으므로 최신 APK로 간주하지 않음.
