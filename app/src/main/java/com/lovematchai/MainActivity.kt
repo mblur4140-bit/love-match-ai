@@ -3860,19 +3860,20 @@ private fun CompatibilityScreen(
                     ResponsePatternAnalyzer.analyze(responseTiming.values.toList())
                 }
                 Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F2FC))
+                    shape = RoundedCornerShape(if (Theme2Design.active) 24.dp else 18.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color(0xFFFFFCFF) else Color(0xFFF7F2FC)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 2.dp else 0.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("RESPONSE DNA · 응답 패턴", color = LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                        Text(if (Theme2Design.active) "RESPONSE DNA · 나의 응답 리듬" else "RESPONSE DNA · 응답 패턴", color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                         Text(
                             responseReport.interpretation,
-                            color = LoveUi.MutedStrong,
+                            color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else LoveUi.MutedStrong,
                             fontSize = 12.sp,
                             lineHeight = 18.sp
                         )
                         if (responseReport.personalMedianMillis != null) {
-                            Text("나의 평소 응답 중앙값 · ${responseReport.personalMedianMillis / 1000.0}초", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("나의 평소 응답 중앙값 · ${responseReport.personalMedianMillis / 1000.0}초", color = if (Theme2Design.active) Theme2Design.palette.ink else Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             responseReport.categories.forEach { insight ->
                                 val label = when (insight.tempo) {
                                     ResponseTempoPattern.FASTER_THAN_PERSONAL_BASELINE -> "평소보다 빠른 응답"
@@ -3885,7 +3886,7 @@ private fun CompatibilityScreen(
                         } else {
                             Text("응답 시간 표본이 부족해 이번 검사에서는 해석하지 않아요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
                         }
-                        Text("이 결과는 보조 참고자료이며 NBTI 성향 점수에는 반영되지 않습니다.", color = LoveUi.MutedStrong, fontSize = 11.sp)
+                        Text("이 결과는 보조 참고자료이며 NBTI 성향 점수에는 반영되지 않습니다.", color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 11.sp)
                     }
                 }
             }
@@ -3976,29 +3977,29 @@ private fun CompatibilityScreen(
                 }
             }
             item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(shape = RoundedCornerShape(if (Theme2Design.active) 25.dp else 22.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color(0xFFFFFCFF) else Color.White), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null, elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 3.dp else 0.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                        Text(contextInsight.overview, color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
+                        Text(contextInsight.contextTitle + "에 맞춘 관계 해석", color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.LavenderAccent, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        Text(contextInsight.overview, color = if (Theme2Design.active) Theme2Design.palette.ink else Ink, fontSize = 14.sp, lineHeight = 23.sp)
                         contextInsight.axisInsights.forEach { insight ->
-                            Surface(color = Color(0xFFF8F5FC), shape = RoundedCornerShape(15.dp)) {
+                            Surface(color = if (Theme2Design.active) Color(0xFFF8F2FB) else Color(0xFFF8F5FC), shape = RoundedCornerShape(if (Theme2Design.active) 18.dp else 15.dp), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(appText(insight.axisLabel), modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        Text(appText(insight.pattern), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text(appText(insight.axisLabel), modifier = Modifier.weight(1f), color = if (Theme2Design.active) Theme2Design.palette.ink else Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(appText(insight.pattern), color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Text(appText(insight.tendency), color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
-                                    Text(appText("관계에서 도움이 되는 점"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    Text(appText("관계에서 도움이 되는 점"), color = if (Theme2Design.active) Color(0xFFB77F9E) else LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                                     Text(appText(insight.helpfulSide), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                    Text(appText("살펴볼 점"), color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    Text(appText("살펴볼 점"), color = if (Theme2Design.active) Color(0xFFB77F9E) else LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                                     Text(appText(insight.watchPoint), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                                    Text(appText(insight.conversationPrompt), color = Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                    Text(appText(insight.conversationPrompt), color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF8E4F69), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                 }
                             }
                         }
-                        Text(appText("이번 주 관계 연습"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        Text(appText("이번 주 관계 연습"), color = if (Theme2Design.active) Theme2Design.palette.ink else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                         contextInsight.weeklyPractice.forEachIndexed { index, practice ->
-                            Text((index + 1).toString() + ". " + practice, color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                            Text((index + 1).toString() + ". " + practice, color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                         }
                     }
                 }
