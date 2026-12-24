@@ -18,9 +18,11 @@ internal object Theme2Design {
     // Shared page-design system, derived from the supplied eight-screen showcase.
     // Every Theme 2 page uses these same visual tokens; page archetypes may vary
     // only in content structure, never in the visual language.
-    val canvasTop = Color(0xFFF7F0FF)
-    val canvasMiddle = Color(0xFFFFF9FD)
-    val canvasBottom = Color(0xFFFCEEF6)
+    // A visible but gentle lavender atmosphere is shared by every Theme 2 page.
+    // The center stays bright enough for white cards and long-form reading.
+    val canvasTop = Color(0xFFEDE2FF)
+    val canvasMiddle = Color(0xFFF8F2FF)
+    val canvasBottom = Color(0xFFFFF0F7)
     val violet = Color(0xFF7650B8)
     val violetDeep = Color(0xFF392078)
     val violetSoft = Color(0xFFEDE3FF)
