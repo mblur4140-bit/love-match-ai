@@ -132,7 +132,16 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
             "network" -> "관계와 공유"
             else -> "관계별 결과"
         }
-        Theme2FeatureHeader(title, context.label, R.drawable.theme2_love)
+        Theme2Panel {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Theme2RelationshipEmblem(context, 76.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(context.label.uppercase(), color = Theme2Design.palette.secondaryInk, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(title, color = Theme2Design.palette.ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("나의 응답에서 발견한 관계의 특징", color = Theme2Design.palette.muted, fontSize = 12.sp)
+                }
+            }
+        }
         OutlinedButton(onClick = { onSection("overview") }, modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
             Text("결과 요약으로")
