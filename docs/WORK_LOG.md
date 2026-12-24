@@ -2007,3 +2007,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 HEAD: `1f02c848a76f22cdeb8d243ec8fad8c462df5656`.
 - 결과 소스 커밋: `b3d470c5191f378e162ab726d46d9a967b71510d`.
 - 검증: 변경 커밋을 정식 브랜치에 반영했다. 단위 테스트·Android 컴파일·CI APK 빌드·실기기 UI 검증은 후속 확인이 필요하다.
+
+### 2026-12-24 — CORE DNA 3단계 응답 기반 그래프 구성
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과)
+- 대형 기능 모듈: CORE DNA 일반 리포트·전문 리포트의 단계별 분석 시각화
+- 작은 세부 모듈: 단계별 16개 성향 영역 점수 보존, NBTI 4축 단계 추이, 일반 리포트 통합 그래프, 전문 리포트 단계별 그래프
+- 변경 파일: `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`, `app/src/main/java/com/lovematchai/CoreDnaNbtiCumulativeReportBuilder.kt`, `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CORE DNA는 1단계 16문항, 2단계 48문항, 3단계 128문항을 각각 독립적으로 검사하고 완료 단계별 최신 응답을 통합한다. 단순히 단계별 숫자만 표시하면 각 단계에서 확인한 16개 성향 영역의 실제 응답 근거와 변화가 드러나지 않는다.
+- 변경 내용: 각 단계의 실제 응답으로 산출한 16개 성향 영역 점수와 응답 수, NBTI 네 축의 선호 방향·점수를 단계 결과 모델에 보존한다. 일반 리포트에는 누적 통합 16개 영역 그래프와 검사 단계별 NBTI 네 축 추이 그래프를 추가한다. 전문 리포트에는 완료된 각 단계별 16개 영역 그래프와 단계 추이 그래프를 추가한다. 단계별 응답이 없는 영역은 그래프에서 제외해 추정값을 직접 응답값처럼 표시하지 않는다.
+- 보존 사항: 문항 선택·단계 잠금·응답 저장·단계별 최신 시도 선택·가중치(1단계 20%, 2단계 30%, 3단계 50%)·성향 점수 및 NBTI 산출 로직은 변경하지 않는다. 그래프는 기존 산출 결과를 표시하는 역할만 한다.
+- 검증: 정적 코드 변경 및 데이터 연결을 확인했다. Android 컴파일·단위 테스트·CI 빌드·실기기 UI 검증은 후속 실행이 필요하다.
+
