@@ -188,7 +188,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                 Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Text(if (theme2Romance) "OUR STORY · 함께 걷는 두 사람" else "💞 OUR STORY · 함께 걷는 두 사람",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE5B5),fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(1.dp,Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) {
+                        Surface(shape=RoundedCornerShape(50),color=if (theme2Romance) Color(0xFFF0E7F8) else Color(0xFF806A8C),border=BorderStroke(1.dp,if (theme2Romance) Color(0xFFD8C3E8) else Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) {
                             SharedCharacterAvatar(
                                 avatarGender=sharedAppearance.avatarGender,
                                 avatarStyle=sharedAppearance.avatarStyle,
@@ -201,7 +201,7 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                             )
                         }
                         Text("♥",color=Color(0xFFFF8EA5),fontSize=18.sp)
-                        Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(1.dp,Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) { Box(contentAlignment=Alignment.Center){Text("👩‍🚀",fontSize=29.sp)} }
+                        Surface(shape=RoundedCornerShape(50),color=if (theme2Romance) Color(0xFFF0E7F8) else Color(0xFF806A8C),border=BorderStroke(1.dp,if (theme2Romance) Color(0xFFD8C3E8) else Color(0xFFFFD99C)),modifier=Modifier.size(54.dp)) { Box(contentAlignment=Alignment.Center){Text("👩‍🚀",fontSize=29.sp)} }
                         Column(Modifier.weight(1f)) {
                             Text("우리의 관계 여정",color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
                             Text("서로를 알아가며 함께 성장해요",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp)
