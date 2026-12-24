@@ -1966,19 +1966,21 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
                         if(selectedMode=="chat") {
-                            Surface(color=Color(0xFFF0E8FA),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
+                            Surface(color=Color(0xFFF8F2FB),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE9DCEF)) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                                     Text("‹",color=Theme2Design.palette.primary,fontSize=25.sp,fontWeight=FontWeight.Bold)
                                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                         Text(character.name+" ("+selectedType+")",color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                                         Text("LOVE TALK · 대화 중",color=Theme2Design.palette.muted,fontSize=9.sp)
                                     }
-                                    Text("☰",color=Theme2Design.palette.primary,fontSize=18.sp)
+                                    Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                        repeat(3) { Box(Modifier.size(4.dp).background(Color(0xFFB18ACD),RoundedCornerShape(3.dp))) }
+                                    }
                                 }
                             }
                             Column(
                                 Modifier.fillMaxWidth().heightIn(min=250.dp,max=370.dp)
-                                    .background(Color(0xFFF0EAF8),RoundedCornerShape(13.dp))
+                                    .background(Color(0xFFF7F2FA),RoundedCornerShape(15.dp))
                                     .verticalScroll(loveTalkScrollState).padding(11.dp),
                                 verticalArrangement=Arrangement.spacedBy(9.dp)
                             ) {
@@ -1995,7 +1997,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         }
                                         Column(Modifier.widthIn(max=270.dp),verticalArrangement=Arrangement.spacedBy(2.dp),horizontalAlignment=if(isMe) Alignment.End else Alignment.Start) {
                                             if(!isMe) Text(character.name+" ("+selectedType+")",color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold)
-                                            Surface(color=if(isMe) Color(0xFFE9DDFB) else Color.White,shape=RoundedCornerShape(
+                                            Surface(color=if(isMe) Color(0xFFECE1F6) else Color(0xFFFFFCFF),shape=RoundedCornerShape(
                                                 topStart=if(isMe) 13.dp else 4.dp,topEnd=13.dp,bottomEnd=13.dp,bottomStart=13.dp
                                             )) {
                                                 Text(body,Modifier.padding(horizontal=11.dp,vertical=9.dp),color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
