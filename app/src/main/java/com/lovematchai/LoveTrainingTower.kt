@@ -1035,7 +1035,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 )
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                     Text(if(selectedMode=="talk") "연습할 상대 NBTI 선택" else "모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
-                    Text(if(selectedMode=="talk") "16가지 유형 중 선택하세요. 선택한 유형의 말투와 반응으로 대화가 진행돼요." else "상대 유형 선택 · 참고용 성향 정보예요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=14.sp)
+                    Text(if(selectedMode=="talk") "16가지 유형 중 선택하세요. 선택한 유형의 말투와 반응으로 대화가 진행돼요." else "상대 유형 선택 · 참고용 성향 정보예요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
                 }
                 Text("16 TYPES",color=Color(0xFFD9BDE9),fontSize=10.sp,fontWeight=FontWeight.Black)
             }
@@ -1076,9 +1076,9 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         }
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("오늘의 훈련 상대 · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Text("오늘의 훈련 상대 · "+selectedType,color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                             Text(character.name+" · "+character.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                            Text(character.voice,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                            Text(character.voice,color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
                             Text(character.pace,color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
                         }
                         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
@@ -1090,7 +1090,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                     }
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                        Text("♥  "+relationshipStage,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("♥  "+relationshipStage,color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                         Text("호감도 $sessionAffinity / 10",color=Color(0xFFEADFF0),fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                     LinearProgressIndicator(
@@ -1106,7 +1106,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             sessionAffinity>=2 -> "마음이 조금씩 가까워지고 있어요. 대화를 이어 다음 에피소드를 열어보세요."
                             else -> "첫 대화를 시작해 보세요. 작은 배려가 관계의 첫 장면을 열어요."
                         },
-                        color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=14.sp
+                        color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp
                     )
                 }
             }
@@ -1139,9 +1139,9 @@ internal fun LoveTrainingTowerExperienceScreen(
                     if(nextIndex>=0) {
                         val nextThreshold=episodeThresholds[nextIndex]
                         Text("다음 에피소드 · ${episodeNames[nextIndex]}  (+${(nextThreshold-sessionAffinity).coerceAtLeast(0)})",color=Color(0xFFE4D5EA),fontSize=10.sp)
-                        LinearProgressIndicator(progress={sessionAffinity.toFloat()/nextThreshold.toFloat()},modifier=Modifier.fillMaxWidth().height(6.dp),color=Color(0xFFFFD995),trackColor=Color(0xFF5A5064))
+                        LinearProgressIndicator(progress={sessionAffinity.toFloat()/nextThreshold.toFloat()},modifier=Modifier.fillMaxWidth().height(6.dp),color=Theme2Design.palette.primary,trackColor=Color(0xFFEDE4F5))
                     } else {
-                        Text("모든 에피소드를 열었어요! 두 사람의 이야기가 완성됐어요.",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("모든 에피소드를 열었어요! 두 사람의 이야기가 완성됐어요.",color=Color(0xFF80639C),fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
@@ -1556,23 +1556,25 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             if(selectedMode=="growth") {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Theme2Art(R.drawable.theme2_scene_growth,Modifier.size(82.dp))
+                    Box(Modifier.size(72.dp).background(Brush.linearGradient(listOf(Color(0xFFE8D9FF),Color(0xFFFFE4F0))),RoundedCornerShape(36.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(36.dp)),contentAlignment=Alignment.Center) {
+                        Text("✧",color=Theme2Design.palette.primary,fontSize=39.sp,fontWeight=FontWeight.Light)
+                    }
                     Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         Text("관계 능력 성장",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         Text("6가지 역량의 성장 기록이에요.",color=Color(0xFFEBDDF0),fontSize=10.sp)
                     }
                 }
-                Surface(color=Color(0xE6333A50),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
+                Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                             Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("세 가지 훈련으로 함께 성장해요",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 Text("LEVEL ${characterLevel.level}",color=Color.White,fontSize=27.sp,fontWeight=FontWeight.Black)
-                                Text("NBTI 대화 · 연애 상황극 · LOVE TALK",color=Color(0xFFEAD8F0),fontSize=9.sp)
+                                Text("NBTI 대화 · 연애 상황극 · LOVE TALK",color=Theme2Design.palette.muted,fontSize=9.sp)
                             }
                             Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                Text("$totalCharacterXp XP",color=Color(0xFFFFD995),fontSize=20.sp,fontWeight=FontWeight.Black)
-                                Text("연애 성장 경험치",color=Color(0xFFEAD8F0),fontSize=10.sp)
+                                Text("$totalCharacterXp XP",color=Theme2Design.palette.primary,fontSize=20.sp,fontWeight=FontWeight.Black)
+                                Text("연애 성장 경험치",color=Theme2Design.palette.muted,fontSize=10.sp)
                                 Text("${totalCompleted}회 훈련 완료",color=Color(0xFFEAD8F0),fontSize=9.sp)
                             }
                         }
@@ -1584,12 +1586,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Surface(color=Color(0xCC3C4A4A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
                     Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                         Text((if(totalGrowthPoints==0) "첫 성장 목표 · " else "다음 성장 목표 · ")+weakestGrowth.second,color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(loveTrainingGrowthTip(weakestGrowth.first),color=Color.White,fontSize=10.sp,lineHeight=14.sp)
+                        Text(loveTrainingGrowthTip(weakestGrowth.first),color=Theme2Design.palette.ink,fontSize=10.sp,lineHeight=14.sp)
                         Text("현재 가장 높은 역량 · ${strongestGrowth.second}",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                        Text("6가지 역량 점수는 세 가지 훈련의 선택 결과로만 누적돼요.",color=Color(0xFFEADFF0),fontSize=9.sp)
+                        Text("6가지 역량 점수는 세 가지 훈련의 선택 결과로만 누적돼요.",color=Theme2Design.palette.muted,fontSize=9.sp)
                     }
                 }
-                Text("관계 능력 도감",color=Color(0xFFFFE7C1),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Text("관계 능력 도감",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
                 growthValues.forEach { (key,label,value) ->
                     val skill=loveTrainingGrowthSnapshot(value)
                     val skillIcon=when(key) {
@@ -1601,12 +1603,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                         else -> "⚖"
                     }
                     Surface(
-                        color=Color(0xAA343A55),
+                        color=Color(0xFFFFFAFF),
                         shape=RoundedCornerShape(15.dp),
-                        border=BorderStroke(1.dp,Color(0x558F91B4))
+                        border=BorderStroke(1.dp,Theme2Design.cardOutline)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                            Surface(color=Color(0x554F496E),shape=RoundedCornerShape(12.dp)) {
+                            Surface(color=Color(0xFFF0E8F8),shape=RoundedCornerShape(12.dp)) {
                                 Box(Modifier.size(39.dp),contentAlignment=Alignment.Center) {
                                     Text(skillIcon,fontSize=19.sp)
                                 }
@@ -1616,14 +1618,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text(label,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
                                     Text("LV.${skill.level}  ·  $value 점",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
-                                LinearProgressIndicator(progress={skill.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFE6B5F5),trackColor=Color(0xFF5A5064))
-                                Text("다음 레벨까지 ${skill.pointsToNextLevel}점",color=Color(0xFFD9CDE2),fontSize=10.sp)
+                                LinearProgressIndicator(progress={skill.progress},modifier=Modifier.fillMaxWidth().height(7.dp),color=Theme2Design.palette.primary,trackColor=Color(0xFFEDE4F5))
+                                Text("다음 레벨까지 ${skill.pointsToNextLevel}점",color=Theme2Design.palette.muted,fontSize=10.sp)
                             }
                         }
                     }
                 }
                 Text("역량 점수는 첫 완료 때 반영돼요. '잘 모르겠어요'는 제외돼요.",color=Color(0xFFEBDDF0),fontSize=10.sp,lineHeight=14.sp)
-                Text("성격 판정이 아닌 훈련 기록이에요.",color=Color(0xFFD8C9DF),fontSize=10.sp)
+                Text("성격 판정이 아닌 훈련 기록이에요.",color=Theme2Design.palette.muted,fontSize=10.sp)
 
             } else if(selectedMode=="story" && !storyStarted) {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFFDF4E8)),border=BorderStroke(1.dp,Color(0xFFE5C18C)),shape=RoundedCornerShape(24.dp)) {
