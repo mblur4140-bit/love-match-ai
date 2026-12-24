@@ -2398,3 +2398,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 저장: 감사 문서 커밋 `0d67dd3b9830e233c21612893d9ab87d257308a0`.
 - 검증: 감사 문서 저장 성공. 작업 로그 저장 후 두 파일을 동일 브랜치에서 재조회해 섹션 27 및 본 작업 항목을 확인한다. 인지면접·전문가 검토·파일럿·통계 검증·테스트 fixture 실행·Android 빌드·실기기 검증은 수행하지 않았다.
 - 다음 작업: P0 8개 문항의 맥락별 최종 문구와 응답 방식(특히 stress01·repair05의 단일/복수 선택)을 인지면접용 검토표에 연결하고, 문항 정의 manifest의 필수 필드·유효성 규칙을 검토한다. 구현은 별도 승인 전까지 진행하지 않는다.
+
+
+### 2026-12-24 KST — CORE DNA P0 맥락별 문구 및 manifest 유효성 규칙 설계
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사)
+- 대형 기능 모듈: CORE DNA 질문 세트 정의 및 인지면접 준비
+- 작은 세부 모듈: 8개 P0 문항의 contextKey별 문구, 맥락별 ID 구조, manifest 필수 필드, 응답·선택지·결측 유효성, 인지면접 기록 양식
+- 변경 파일: `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 조사 기반: 감사 문서 섹션 27의 신규 8개 문항 정의 초안, 섹션 19의 인지면접 검토 기준, 섹션 26의 questionId/questionVersion/questionSetVersion 정책, legacy `CoreDnaQuestionBank.kt`의 세 가지 맥락 구성을 대조했다.
+- 변경 내용: 감사 문서 섹션 28에 8개 문항의 적용 맥락별 질문 문구 후보, intimacy02/play01 업무 맥락 발급 보류, questionFamilyId와 context별 questionId 분리, manifest 필수 필드, 12개 release 차단 유효성 규칙, 인지면접 기록 템플릿 및 완료/미실시 항목을 추가했다.
+- 핵심 보호 원칙: 맥락별 질문은 단순 문구 치환으로 동일 척도라고 가정하지 않는다. 맥락별 응답은 독립 보존하고 검증 전 합산하지 않는다. 신규 P0 문항의 CORE DNA/NBTI 점수 적격성은 false로 유지한다.
+- 보존 사항: 앱 소스·질문 은행·기존 문항 ID·선택지·evidenceTags·UI·응답 저장 데이터·CORE DNA 점수·NBTI·전문 리포트 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 감사 문서 시작 blob SHA: `cdc349b37e902a005c26356f8f55269c60d91b61`; 작업 로그 시작 blob SHA: `cfbf48dfb6eedad967d978705dad7daff8cf4832`.
+- 저장: 감사 문서 커밋 `d4825441a6fcaea78a3ada9bea991c9a57ae0af8`.
+- 검증: 감사 문서 저장 성공. 작업 로그 저장 후 두 파일을 동일 브랜치에서 재조회해 섹션 28과 본 작업 항목을 확인한다. 인지면접·전문가 검토·파일럿·통계 분석·validator 구현·테스트·Android 빌드·실기기 검증은 수행하지 않았다.
+- 다음 작업: P0 문항별 evidenceTag 후보를 선택지의 직접 관찰 행동에만 연결하고, 응답 선택만으로 심리적 동기·욕구·능력을 단정하지 않는 리포트 표현 규칙을 정리한다. 구현은 별도 승인 전까지 진행하지 않는다.
