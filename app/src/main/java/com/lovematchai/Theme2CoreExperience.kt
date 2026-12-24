@@ -79,7 +79,7 @@ internal fun Theme2CoreExperience(
             Theme2CorePhase.LOADING -> Box(Modifier.fillMaxSize().padding(18.dp), contentAlignment = Alignment.Center) {
                 Theme2Panel {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp)
+                        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp, color = Theme2Design.palette.primary)
                         Text("이전 검사 기록을 확인하고 있어요.", color = Theme2Design.palette.ink)
                     }
                 }
