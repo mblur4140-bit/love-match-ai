@@ -2996,3 +2996,118 @@ released manifest는 수정하지 않는다. 수정이 필요하면 새 question
 - stress01·repair05 단일/복수 선택, 범주 경계의 이해도, 노출 정보의 최소 수집 범위는 미결정으로 유지한다.
 - 실제 인지면접, 전문가 검토, 파일럿, 통계 분석, manifest validator 구현, 테스트, Android 빌드 및 실기기 검증은 수행하지 않았다.
 - 이 섹션은 문서 설계만 수행했으며 앱 코드·질문 은행·응답 데이터·점수·NBTI·리포트는 변경하지 않았다。
+
+
+## 29. P0 선택지별 직접 관찰 evidenceTag 및 리포트 추론 제한
+
+### 29-1. evidenceTag 부여 원칙
+
+- evidenceTag는 응답자가 선택한 행동·빈도·시간·범주를 식별하는 기술적 근거다. 성격, 욕구, 동기, 능력, 원인, 임상 상태를 뜻하지 않는다.
+- 태그는 `questionFamilyId + questionVersion + contextKey + optionId`에 연결한다. 선택지 문구가 바뀌거나 측정 의미가 달라지면 버전 규칙을 따른다.
+- 태그 이름은 관찰 가능한 표현으로 작성한다. 예: `uses_written_reflection`, `reports_15_to_60_min_rest_need`. `avoidant`, `introverted`, `emotionally_resilient`처럼 원인·성향·평가를 포함하는 이름은 금지한다.
+- 하나의 선택지에는 해당 선택지에서 직접 확인되는 핵심 태그만 부여한다. 선택지 문구에 없는 행동을 추가 추정하지 않는다.
+- 범주형 응답은 범주 자체를 보존하는 태그로 연결한다. 숫자 접미사나 태그 순서가 점수·우열·등간 간격을 뜻하지 않는다.
+- `Missing(reason)`에는 선택지 evidenceTag를 부여하지 않는다. 결측 사유는 별도 메타데이터로 보존한다.
+- 태그는 원자료의 선택을 압축해 표시할 뿐, 응답의 정확성·일관성·대표성을 보증하지 않는다.
+
+### 29-2. 선택지별 태그 후보
+
+아래 태그 ID는 사전 초안이다. 실제 태그 사전 등록·코드 연결은 하지 않았다.
+
+| 문항 계열 / optionId | 선택지에서 직접 확인되는 내용 | evidenceTag 후보 |
+|---|---|---|
+| social03 / c01 | 유지 희망 관계 1~3명 | `desired_contact_count_1_3` |
+| social03 / c02 | 유지 희망 관계 4~7명 | `desired_contact_count_4_7` |
+| social03 / c03 | 유지 희망 관계 8~15명 | `desired_contact_count_8_15` |
+| social03 / c04 | 유지 희망 관계 16~30명 | `desired_contact_count_16_30` |
+| social03 / c05 | 유지 희망 관계 31명 이상 | `desired_contact_count_31_plus` |
+| social06 / d01 | 교류 뒤 혼자 쉬는 시간 거의 필요 없음 | `reports_no_or_minimal_solo_rest_need` |
+| social06 / d02 | 교류 뒤 혼자 쉬는 시간 0분 초과~15분 | `reports_solo_rest_need_0_15_min` |
+| social06 / d03 | 교류 뒤 혼자 쉬는 시간 15분 초과~1시간 | `reports_solo_rest_need_15_60_min` |
+| social06 / d04 | 교류 뒤 혼자 쉬는 시간 1시간 초과~3시간 | `reports_solo_rest_need_1_3_hours` |
+| social06 / d05 | 교류 뒤 혼자 쉬는 시간 3시간 초과 | `reports_solo_rest_need_over_3_hours` |
+| stress01 / s01 | 잠시 멈춰 혼자 생각함 | `stress_response_pause_and_think_alone` |
+| stress01 / s02 | 메모나 글로 정리함 | `stress_response_written_reflection` |
+| stress01 / s03 | 한 사람과 상의함 | `stress_response_consult_one_person` |
+| stress01 / s04 | 해결을 위한 첫 행동을 실행함 | `stress_response_take_initial_action` |
+| stress01 / s05 | 여러 사람과 논의함 | `stress_response_discuss_with_group` |
+| stress07 / t01 | 일상 집중 상태로 돌아오는 데 6시간 이내 | `reports_return_to_routine_within_6_hours` |
+| stress07 / t02 | 6시간 초과~24시간 | `reports_return_to_routine_6_24_hours` |
+| stress07 / t03 | 24시간 초과~3일 | `reports_return_to_routine_1_3_days` |
+| stress07 / t04 | 3일 초과~7일 | `reports_return_to_routine_3_7_days` |
+| stress07 / t05 | 7일 초과 | `reports_return_to_routine_over_7_days` |
+| future02 / p01 | 사전 계획을 거의 세우지 않음 | `reports_little_or_no_preplanning` |
+| future02 / p02 | 목표나 방향만 정함 | `reports_setting_goal_or_direction_only` |
+| future02 / p03 | 주요 단계와 순서를 정함 | `reports_planning_main_steps_and_order` |
+| future02 / p04 | 단계별 할 일과 대략 일정 정함 | `reports_planning_tasks_and_approximate_schedule` |
+| future02 / p05 | 단계별 할 일·일정·중간 점검 시점 정함 | `reports_planning_tasks_schedule_and_checkpoints` |
+| intimacy02 / i01 | 개인적 어려움을 거의 이야기하지 않음 | `reports_minimal_sharing_of_personal_difficulty` |
+| intimacy02 / i02 | 어려움이 있다는 사실만 간단히 말함 | `reports_sharing_difficulty_exists_only` |
+| intimacy02 / i03 | 구체적인 상황을 설명함 | `reports_sharing_specific_situation` |
+| intimacy02 / i04 | 상황과 감정·영향을 함께 설명함 | `reports_sharing_situation_emotion_and_impact` |
+| intimacy02 / i05 | 감정·영향과 취약하게 느끼는 부분까지 설명함 | `reports_sharing_vulnerability_context` |
+| repair05 / r01 | 별도 회고 없이 일상으로 돌아감 | `repair_strategy_return_without_deliberate_review` |
+| repair05 / r02 | 혼자 생각하며 되짚음 | `repair_strategy_private_reflection` |
+| repair05 / r03 | 글이나 메모로 정리함 | `repair_strategy_written_review` |
+| repair05 / r04 | 관련자 또는 믿는 사람과 대화함 | `repair_strategy_discussion_with_person` |
+| repair05 / r05 | 사건과 이후 선택을 나누어 살펴봄 | `repair_strategy_separate_event_and_response_review` |
+| play01 / u01 | 유머 사용 가능 대화 10번 중 1번 미만 | `humor_used_in_0_to_1_of_10_opportunities` |
+| play01 / u02 | 10번 중 1~3번 | `humor_used_in_1_to_3_of_10_opportunities` |
+| play01 / u03 | 10번 중 4~5번 | `humor_used_in_4_to_5_of_10_opportunities` |
+| play01 / u04 | 10번 중 6~8번 | `humor_used_in_6_to_8_of_10_opportunities` |
+| play01 / u05 | 10번 중 9~10번 | `humor_used_in_9_to_10_of_10_opportunities` |
+
+### 29-3. 태그 의미의 제한과 해석 금지
+
+| 문항 | 태그가 말할 수 있는 것 | 단일 응답으로 말할 수 없는 것 |
+|---|---|---|
+| social03 | 특정 맥락에서 유지하고 싶은 관계 인원 범주 | 사교성, 외향성, 관계 능력, 친밀감의 질, 실제 친구 수 |
+| social06 | 교류 후 혼자 쉬는 시간이 필요하다고 보고한 범주 | 내향성, 사회적 피로의 원인, 회복 능력, 대인관계 회피 |
+| stress01 | 해당 맥락에서 먼저 선택한다고 보고한 대처 행동 | 스트레스 대처 능력, 성숙도, 문제 해결 효율, 정서 조절 능력 |
+| stress07 | 사건이 일단락된 뒤 일상 집중 상태로 돌아오는 데 보고한 시간 | 회복탄력성, 정신건강 상태, 사건의 객관적 심각도, 회복 원인 |
+| future02 | 과제 시작 전 계획에 포함한다고 보고한 요소 | 계획 실행력, 성취도, 시간관리 능력, 유연성, 책임감 |
+| intimacy02 | 개인적 어려움을 이야기할 때 공유한다고 보고한 내용의 범위 | 신뢰 능력, 친밀감 수준, 애착 유형, 정서적 개방성의 원인 |
+| repair05 | 어려운 경험을 돌아볼 때 선택한다고 보고한 정리 방식 | 반성 능력, 책임감, 회피 성향, 성장 수준, 회복의 성공 여부 |
+| play01 | 유머를 사용할 기회가 있었던 대화 중 보고한 사용 비율 범주 | 유머 감각, 창의성, 긍정성, 사회성, 대화 능력 |
+
+### 29-4. 전문 리포트 근거 등급과 문장 규칙
+
+리포트 문장은 근거 수준에 따라 다음을 구분한다.
+
+1. **직접 관찰/자기보고 사실**: 응답 문항·맥락·선택 범주를 그대로 기술한다. 예: “친구 모임 뒤 혼자 쉬는 시간이 15분 초과~1시간 정도 필요하다고 응답했습니다.”
+2. **복수 응답의 기술적 패턴**: 서로 다른 문항에서 직접 관찰된 응답이 반복될 때, 해당 행동이 여러 상황에서 보고되었다고만 표현한다. 표본 수·맥락 수·문항 간 독립성·시간 범위를 함께 표시한다.
+3. **심리적 해석 가설**: 욕구·동기·원인·성향은 여러 독립 구성개념의 수렴 근거와 대안 설명 검토가 있을 때만 가설로 제시한다. 사실이나 진단처럼 단정하지 않고 근거 문항과 불확실성을 표시한다.
+4. **능력·결과 판단**: 실제 수행·결과 자료가 없는 자기보고 선택만으로 능숙함, 성공률, 회복력, 관계 역량을 평가하지 않는다.
+5. **임상·진단 표현**: 이 문항 세트만으로 정신건강 진단, 애착 장애, 성격 장애, 트라우마 또는 병리적 상태를 추론·표현하지 않는다.
+
+### 29-5. 리포트 생성 차단 규칙
+
+- P0 8개 문항은 `scoreEligible=false`인 동안 점수, 평균, 표준점수, 극단값, 순위, 유형 판정, NBTI 축, CORE DNA facet 추정에 사용하지 않는다.
+- ordinalRank, displayOrder, 범주 ID, 구간의 대표값을 등간 점수처럼 처리하지 않는다. 구간 중간값으로 원자료를 대체하지 않는다.
+- NOMINAL/MULTI_SELECT 결과에 “높다/낮다”, “강하다/약하다”, “부족하다/우수하다” 등의 서열형 표현을 붙이지 않는다.
+- 한 문항의 선택만으로 심리적 원인·욕구·동기·성격 특성을 추론하지 않는다. 서로 다른 문항의 수렴 근거가 있어도 검증되지 않은 인과 표현은 금지한다.
+- Missing 응답을 중립, 평균, 최저·최고 선택지로 대체하지 않는다. `NO_OPPORTUNITY`, `NOT_EXPERIENCED`, `UNSURE`는 서로 다른 사유로 표시한다.
+- 응답자의 자기보고와 실제 관찰·측정 결과를 혼동하지 않는다. “~하는 편입니다” 대신 “~라고 응답했습니다”를 기본 표현으로 한다.
+- 맥락별 결과를 합산하거나 하나의 성향으로 일반화하지 않는다. 맥락 간 일치·차이는 충분한 문항 수와 측정 동등성 검증 전까지 기술적 차이로만 표시한다.
+- evidenceTag는 문장 생성의 근거 링크이며, 태그 이름 자체를 리포트에 심리 진단처럼 노출하지 않는다.
+
+### 29-6. 문장 예시: 허용·금지
+
+| 응답 근거 | 허용 표현 | 금지 표현 |
+|---|---|---|
+| social03 / c05 | “일상에서 관계를 유지하고 싶은 사람의 범위를 31명 이상으로 응답했습니다.” | “폭넓은 인간관계를 잘 관리하는 외향형입니다.” |
+| social06 / d04 | “친구 모임 뒤 혼자 쉬는 시간이 1~3시간 필요하다고 응답했습니다.” | “사람에게 쉽게 지치는 내향형입니다.” |
+| stress01 / s03 | “스트레스 상황에서 먼저 한 사람과 상의한다고 응답했습니다.” | “혼자 문제를 해결하지 못하고 타인에게 의존합니다.” |
+| stress07 / t05 | “해당 상황이 일단락된 뒤 일상 집중 상태로 돌아오기까지 7일 초과가 걸린다고 응답했습니다.” | “회복탄력성이 낮습니다.” |
+| future02 / p05 | “중요한 과제를 시작하기 전에 할 일·일정·중간 점검 시점을 정한다고 응답했습니다.” | “계획 능력이 뛰어나고 실행력이 높습니다.” |
+| intimacy02 / i01 | “개인적 어려움을 가까운 사람에게 거의 이야기하지 않는다고 응답했습니다.” | “친밀감을 두려워하고 타인을 신뢰하지 못합니다.” |
+| repair05 / r01 | “어려운 경험 뒤 별도 회고 없이 일상으로 돌아가는 방식을 선택했습니다.” | “문제를 회피하고 자기성찰이 부족합니다.” |
+| play01 / u05 | “유머를 자연스럽게 사용할 수 있었던 대화 대부분에서 유머 표현을 사용했다고 응답했습니다.” | “유머 감각과 사회성이 뛰어납니다.” |
+
+### 29-7. 다음 검증 및 현재 상태
+
+- 8개 문항의 40개 선택지에 직접 관찰 수준의 evidenceTag 후보를 연결했다.
+- 태그 후보는 정식 사전 등록 전이며 questionVersion/evidenceTagVersion과 함께 승인되어야 한다.
+- stress01·repair05의 단일/복수 응답 방식이 확정되면 선택지 태그를 단일 전략 또는 복수 전략 기록에 맞게 재검토한다.
+- stress07의 회상 기준, social03의 희망 관계 수와 실제 관계 수 구분, play01의 분모 회상 가능성은 인지면접·파일럿 전까지 미확정이다.
+- 실제 evidenceTag 코드, 리포트 엔진, 문항 은행, 응답 저장, 점수, NBTI 및 UI는 변경하지 않았다. 인지면접·전문가 검토·파일럿·통계 검증·테스트·Android 빌드도 수행하지 않았다。
