@@ -443,7 +443,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             }
         }
         item {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(color = if (busy) LoveUi.WarningSoft else LoveUi.SuccessSoft, shape = RoundedCornerShape(50.dp)) {
                         Text(if (busy) "처리 중" else "정상", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (busy) LoveUi.Warning else LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
@@ -498,7 +498,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     var enabled by remember(key,product.optBoolean("enabled")) { mutableStateOf(product.optBoolean("enabled")) }
                     var price by remember(key,product.optInt("price_points")) { mutableStateOf(product.optInt("price_points").toString()) }
                     Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp),
-                        border=androidx.compose.foundation.BorderStroke(1.dp,LoveUi.Outline)) {
+                        border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Text(product.optString("icon"),fontSize=25.sp)
@@ -547,7 +547,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -668,7 +668,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     Card(
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         shape = RoundedCornerShape(20.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("광고 운영 설정", color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
@@ -681,7 +681,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             }
                             adSwitch("전체 광고 허용", adGlobalEnabled) { adGlobalEnabled = it }
                             adSwitch("테스트 광고 모드", adTestMode) { adTestMode = it }
-                            Divider(color = LoveUi.Outline)
+                            Divider(color = Theme2Design.cardOutline)
                             adSwitch("포인트 적립 광고", pointsAdsEnabled) { pointsAdsEnabled = it }
                             adSwitch("전문 리포트 해제 광고", reportAdsEnabled) { reportAdsEnabled = it }
                             OutlinedTextField(
@@ -759,7 +759,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 items(countryRows, key = { it.code }) { country ->
                     var draft by remember(country) { mutableStateOf(country) }
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
@@ -774,7 +774,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                         style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
                             }
-                            Divider(color = LoveUi.Outline)
+                            Divider(color = Theme2Design.cardOutline)
                             @Composable fun settingRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                     Text(label, color = Ink, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -825,7 +825,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -853,7 +853,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     }
                                 })
                             }
-                            Divider(color = LoveUi.Outline)
+                            Divider(color = Theme2Design.cardOutline)
                             Text("관리자 OFF는 회원 개인의 동의 기록을 삭제하지 않습니다. 다시 ON으로 바꾸면 이전에 직접 동의한 회원에게만 기능이 다시 표시되며, 동의하지 않은 회원은 계속 검색되지 않습니다.",
                                 color = Ink.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                         }
@@ -861,7 +861,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 }
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("소셜 로그인 공개 설정", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                             Text("각 로그인 제공자를 회원가입 화면에서 독립적으로 켜고 끌 수 있습니다. OFF로 바꾸면 앱에서 해당 로그인 진입을 숨기고, 다시 켜기 전까지 사용하지 않습니다.",
@@ -892,7 +892,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                 Text("소셜 로그인 설정을 불러오지 못했습니다. 새로고침을 눌러 주세요.",
                                     color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall)
                             }
-                            Divider(color = LoveUi.Outline)
+                            Divider(color = Theme2Design.cardOutline)
                             Text("참고: 이 스위치는 LOVE MATCH AI 앱 내부의 로그인 노출 제어입니다. 실제 Google·카카오·네이버 인증 제공자 연결과 서버 측 OAuth 비활성화는 별도 설정이 필요합니다.",
                                 color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
                         }
@@ -933,7 +933,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 items(monetizationRows, key = { it.key }) { service ->
                     var priceText by remember(service.key, service.priceKrw) { mutableStateOf(service.priceKrw) }
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline)) {
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
