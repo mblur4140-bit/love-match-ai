@@ -1202,6 +1202,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 add(Theme2MenuItem("✦", "공지사항", if (unreadAnnouncementCount > 0) "새 공지" else "앱 소식") { openTheme2(5) })
                                 add(Theme2MenuItem("?", "고객센터", if (unreadSupportCount > 0) "새 답변" else "문의 및 도움말") { openTheme2(4) })
                                 if (premiumAvailable) add(Theme2MenuItem("★", "프리미엄", "추가 서비스") { openTheme2(6) })
+                                add(Theme2MenuItem("✿", "로맨스 가든", "궁합과 인연 관련 기능") { openTheme2(Theme2Routes.ROMANCE) })
+                                add(Theme2MenuItem("♡", "대화 연습", "우정·연인·직장·가족 대화 연습") { openTheme2(Theme2Routes.TRAINING) })
                                 add(Theme2MenuItem("⚙", "설정", "계정 및 효과음") { openTheme2(16) })
                                 if (isAdmin) add(Theme2MenuItem("♔", "관리자", "운영 설정") { openTheme2(7) })
                             })
