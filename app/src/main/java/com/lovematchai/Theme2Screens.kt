@@ -260,10 +260,10 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                                 Modifier.size(86.dp).background(
                                     Brush.linearGradient(listOf(Color(0xFFF0E7FC), Color(0xFFFFEAF1))),
                                     CircleShape
-                                ).border(1.dp, Color(0xFFE1D1F0), CircleShape).padding(5.dp),
+                                ).border(1.dp, Color(0xFFE1D1F0), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Theme2Art(tile.third, Modifier.fillMaxSize(), tile.first)
+                                Theme2VectorBadge(tile.third, 68.dp)
                             }
                             Text(tile.first, color = Color(0xFF493568), fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
