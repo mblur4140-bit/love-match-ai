@@ -3066,3 +3066,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 9dab5d05633d77dd4b60816ec3c72c6fd43d1523.
 - 변경 diff: 본 항목 append-only 추가.
 - 검증: 공식 브랜치 HEAD에서 결과 커밋 포함 여부 확인 예정.
+
+
+## 2026-12-25 08:00:00 KST — 로맨스 가든·대화 연습 전체 보기 메뉴로 이동
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브 / 전체 보기(더보기)
+- 대형 기능 모듈: 홈 기능 노출 구성 및 보조 기능 내비게이션
+- 작은 세부 모듈: `Theme2HomeScreen.features`, `Theme2Routes.MORE` 메뉴 항목
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 로맨스 가든과 훈련은 당분간 사용하지 않고 전체 보기 메뉴 안에 두도록 요청.
+- 변경 내용: 홈의 함께 이용할 기능 영역에서 로맨스 가든·대화 연습 진입 카드를 제거하고, 전체 보기(더보기)에 두 메뉴 진입 항목을 추가. 기존 화면, 라우트, 세부 기능 및 데이터는 삭제하지 않음.
+- 기준 브랜치/커밋: `theme2-current` / 현재 브랜치 HEAD 확인값은 별도 검증 필요.
+- 결과 커밋: 생성 후 별도 로그 항목으로 SHA 보충.
+- 검증: 소스 변경 및 메뉴 연결 확인. 빌드·실기기 UI 검증은 미실행.
