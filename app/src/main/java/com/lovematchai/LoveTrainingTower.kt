@@ -1790,7 +1790,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Text("$totalCharacterXp 성장 포인트", color=Theme2Design.palette.primary,fontSize=20.sp,fontWeight=FontWeight.Black)
-                                Text("연애 성장 경험치",color=Theme2Design.palette.muted,fontSize=10.sp)
+                                Text("연애 성장 포인트",color=Theme2Design.palette.muted,fontSize=10.sp)
                                 Text("${totalCompleted}회 훈련 완료",color=Theme2Design.palette.muted,fontSize=9.sp)
                             }
                         }
@@ -2340,7 +2340,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                 Surface(Modifier.weight(1f),color=Color(0xFFEAE0F6),shape=RoundedCornerShape(9.dp)) {
                                                     Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                                         Text("+$rewardXp 성장 포인트", color=Theme2Design.palette.ink,fontSize=15.sp,fontWeight=FontWeight.Black)
-                                                        Text("이번 훈련 경험치",color=Theme2Design.palette.muted,fontSize=10.sp)
+                                                        Text("이번 훈련 성장 포인트",color=Theme2Design.palette.muted,fontSize=10.sp)
                                                     }
                                                 }
                                                 Surface(Modifier.weight(1f),color=Color(0xFFF0E8F7),shape=RoundedCornerShape(9.dp)) {
