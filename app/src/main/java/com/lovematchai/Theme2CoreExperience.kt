@@ -220,8 +220,8 @@ private fun Theme2CoreIntroArtwork() {
     Theme2Panel {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("CORE DNA  ·  SELF EXPLORATION", color = Color(0xFF765A99),
-                fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.7.sp)
+            Text("✦ 나의 본질을 발견하는 여정 ✦", color = Color(0xFF765A99),
+                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .4.sp)
             Theme2CoreLevelArtwork(0, 132.dp, true, hero = true)
             Text("나의 본질", color = Theme2Design.palette.ink,
                 fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
@@ -231,8 +231,8 @@ private fun Theme2CoreIntroArtwork() {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD9C3E8)))
-                Text("KNOW YOURSELF", color = Color(0xFF765F91),
-                    fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("나를 알아가는 시간", color = Color(0xFF765F91),
+                    fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .4.sp)
                 Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD9C3E8)))
             }
         }
@@ -328,8 +328,8 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("CORE DNA  ·  SELF DISCOVERY", color = Color(0xFF9B7ABD),
-                            fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+                        Text("✦ 나의 성향을 알아가는 중 ✦", color = Color(0xFF9B7ABD),
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
                         Text("나를 알아가는 중", color = Theme2Design.palette.ink,
                             fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     }
@@ -352,7 +352,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                     Theme2Panel {
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2QuestionOrnament() }
-                            Text("QUESTION  ${question.number.toString().padStart(2, '0')}",
+                            Text("질문 ${question.number.toString().padStart(2, '0')}", 
                                 Modifier.fillMaxWidth(), color = Color(0xFF9B7ABD), fontSize = 9.sp,
                                 fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp, textAlign = TextAlign.Center)
                             Text(appText(question.prompt), Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
@@ -460,8 +460,8 @@ private fun Theme2CoreReview(answered: Int, onReview: () -> Unit, onFinish: () -
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Theme2CompletionOrnament()
-                    Text("YOUR INNER PATTERN", color = Color(0xFF9B7ABD), fontSize = 9.sp,
-                        fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                    Text("✦ 나만의 마음 패턴 ✦", color = Color(0xFF9B7ABD), fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold)
                     Text("모든 답변을 마쳤어요", color = Theme2Design.palette.ink,
                         textAlign = TextAlign.Center, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                     Text("한 문항 한 문항의 선택이 모여\n나만의 관계 패턴을 보여줄 준비가 되었어요.",
@@ -551,8 +551,8 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(11.dp)) {
                                 Theme2CompletionOrnament()
-                                Text("YOUR CORE DNA", color = Color(0xFF9B7ABD), fontSize = 9.sp,
-                                    fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                                Text("✦ 나의 고유한 성향 ✦", color = Color(0xFF9B7ABD), fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold)
                                 Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                                     color = Theme2Design.palette.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(standout?.tendency ?: "나를 이해하는 새로운 발견", Modifier.fillMaxWidth(),
@@ -578,8 +578,8 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     Brush.linearGradient(listOf(Color(0xFFF8F1FC), Color(0xFFFFF5F8))),
                                     RoundedCornerShape(17.dp)
                                 ).padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Text("TODAY'S DISCOVERY", color = Color(0xFF9B7ABD),
-                                        fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+                                    Text("✦ 오늘 발견한 나의 모습 ✦", color = Color(0xFF9B7ABD),
+                                        fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     Text("가장 두드러진 영역 · ${standout.dimension.title}",
                                         color = Theme2Design.palette.ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                                     Text(appText(standout.insight), color = Theme2Design.palette.ink,
@@ -631,8 +631,8 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                     item {
                         Theme2Panel {
                             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("RELATIONSHIP SPECTRUM", color = Color(0xFF9B7ABD),
-                                    fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.7.sp)
+                                Text("✦ 관계 속 나의 성향 흐름 ✦", color = Color(0xFF9B7ABD),
+                                    fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 Text("나의 관계 스펙트럼", color = Theme2Design.palette.ink,
                                     fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("각 영역의 수치는 더 좋고 나쁨이 아닌, 서로 다른 두 성향 사이의 나만의 균형을 보여줘요.",
