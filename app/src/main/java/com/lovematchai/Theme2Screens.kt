@@ -1053,8 +1053,8 @@ internal fun Theme2QuestionPracticeScreen(
             LinearProgressIndicator(
                 progress = { (questionIndex + 1).toFloat() / questions.size },
                 modifier = Modifier.fillMaxWidth(),
-                color = Theme2Design.gold,
-                trackColor = Color(0x665C5A91)
+                color = Theme2Design.palette.primary,
+                trackColor = Theme2Design.palette.primarySoft
             )
             Theme2Panel {
                 Text("${item.mbtiType} 유형", color = Color(0xFF8A6AC1),
@@ -1076,18 +1076,18 @@ internal fun Theme2QuestionPracticeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (chosen) Color(0xFFE8DFFF) else Theme2Design.cream
+                        containerColor = if (chosen) Theme2Design.palette.primarySoft else Theme2Design.palette.surface
                     ),
                     border = BorderStroke(
                         if (chosen) 2.dp else 1.dp,
-                        if (chosen) Color(0xFF8A6AC1) else Theme2Design.gold
+                        if (chosen) Theme2Design.palette.primary else Theme2Design.palette.outline
                     )
                 ) {
                     Row(Modifier.fillMaxWidth().padding(15.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(if (chosen) "●" else "○", color = Color(0xFF7953AF), fontSize = 17.sp)
-                        Text(option.text, color = ink, fontSize = 14.sp,
+                        Text(if (chosen) "●" else "○", color = Theme2Design.palette.primary, fontSize = 17.sp)
+                        Text(option.text, color = Theme2Design.palette.ink, fontSize = 14.sp,
                             fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
                             lineHeight = 20.sp)
                     }
@@ -1098,8 +1098,8 @@ internal fun Theme2QuestionPracticeScreen(
                 Theme2Panel {
                     Text("이 선택에서 드러날 수 있는 성향", color = Color(0xFF8A6AC1),
                         fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                    Text(chosen.feedback, color = ink, fontSize = 13.sp, lineHeight = 20.sp)
-                    Divider(color = Theme2Design.gold.copy(alpha = .65f))
+                    Text(chosen.feedback, color = Theme2Design.palette.ink, fontSize = 13.sp, lineHeight = 20.sp)
+                    Divider(color = Theme2Design.palette.outline)
                     Text("전문가 해설", color = ink, fontWeight = FontWeight.ExtraBold)
                     listOf(
                         "강점" to item.strength,
