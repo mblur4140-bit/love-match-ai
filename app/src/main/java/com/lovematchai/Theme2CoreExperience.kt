@@ -145,7 +145,7 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                     Theme2CoreLevelArtwork(level, 82.dp, available)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("나를 이해하는 단계 ${level + 1}", color = Theme2Design.palette.primary,
-                            fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                            fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
                         Text(entry.first, color = Theme2Design.palette.ink,
                             fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                         Text(entry.second, color = Theme2Design.palette.muted,
