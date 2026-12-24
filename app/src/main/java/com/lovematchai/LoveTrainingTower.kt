@@ -1158,6 +1158,7 @@ internal fun LoveTrainingTowerExperienceScreen(
         }
         if(!wasCompleted) completedCount+=1
         storyCompletedQuestIds.add(questId)
+        questionIndex=(questionIndex+1).coerceAtMost(questPool.size)
         rewardMessage=if(wasCompleted) "이미 훈련한 장면이에요. 다시 선택을 살펴봤어요."
             else if(unsure) "모르는 것을 인정한 것도 좋은 선택이에요. 경험을 쌓았어요."
             else if(thoughtful) "상대의 마음과 선택권을 함께 고려했어요!"
@@ -2009,7 +2010,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         }
                     }
-                    questPool.forEachIndexed { index, storyQuest ->
+                    questPool.drop(questionIndex.coerceIn(0,questPool.size)).take(1).forEachIndexed { offset, storyQuest ->
+                        val index=questionIndex+offset
                         val answer=storyAnswers[storyQuest.id] ?: -1
                         val completed="tower_story_"+storyQuest.id in storyCompletedQuestIds
                         val storyOptions=storyQuest.options
