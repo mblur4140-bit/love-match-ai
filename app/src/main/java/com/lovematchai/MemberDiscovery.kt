@@ -697,11 +697,34 @@ internal fun MemberDiscoveryScreen(
     onBack: () -> Unit
 ) {
     val theme2 = Theme2Design.active
-    val pageBackground = if (theme2) Color(0xFFE9E0EF) else Color(0xFF202B38)
-    val titleColor = if (theme2) Color(0xFF59466D) else Color(0xFFFFE8C5)
-    val secondaryColor = if (theme2) Color(0xFF806D8C) else Color(0xFFD8CFE3)
+    val pageBackground = if (theme2) {
+        androidx.compose.ui.graphics.Brush.verticalGradient(
+            listOf(Color(0xFFF4EDF8), Theme2Design.palette.background, Color(0xFFF9EFF4))
+        )
+    } else androidx.compose.ui.graphics.Brush.verticalGradient(
+        listOf(Color(0xFF202B38), Color(0xFF29364A))
+    )
+    val titleColor = if (theme2) Theme2Design.palette.ink else Color(0xFFFFE8C5)
+    val secondaryColor = if (theme2) Theme2Design.palette.muted else Color(0xFFD8CFE3)
 
     Box(modifier.fillMaxSize().background(pageBackground)) {
+        if (theme2) {
+            ComposeCanvas(Modifier.fillMaxSize()) {
+                val gold = Color(0xFFD0B477).copy(alpha = .28f)
+                val rose = Color(0xFFD7A4C1).copy(alpha = .22f)
+                val points = listOf(
+                    androidx.compose.ui.geometry.Offset(size.width * .12f, size.height * .13f),
+                    androidx.compose.ui.geometry.Offset(size.width * .86f, size.height * .21f),
+                    androidx.compose.ui.geometry.Offset(size.width * .76f, size.height * .66f),
+                    androidx.compose.ui.geometry.Offset(size.width * .19f, size.height * .82f)
+                )
+                points.forEachIndexed { index, point ->
+                    drawCircle(if (index % 2 == 0) gold else rose, size.minDimension * .018f, point)
+                    drawCircle(if (index % 2 == 0) rose else gold, size.minDimension * .008f,
+                        androidx.compose.ui.geometry.Offset(point.x + size.width * .025f, point.y + size.height * .018f))
+                }
+            }
+        }
         Column(
             Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())
@@ -719,22 +742,42 @@ internal fun MemberDiscoveryScreen(
                 Text("인연 탐색", color = titleColor, fontWeight = FontWeight.ExtraBold)
             }
 
-            Column(
-                Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 2.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(25.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (theme2) Color(0xFFFDF9FF) else Color(0xFF29364A)
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, if (theme2) Color(0xFFDCCCEB) else Color(0xFF526176)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
             ) {
-                Text(
-                    "새로운 인연을 천천히 만나보세요",
-                    color = titleColor,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Text(
-                    "나와 잘 맞는 사람을 살펴보고, 서로의 속도에 맞춰 마음을 전해 보세요.",
-                    color = secondaryColor,
-                    style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
-                )
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 17.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text("✦", color = if (theme2) Color(0xFFD0B477) else Color(0xFFFFD9A8),
+                            style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.width(8.dp))
+                        Text("새로운 인연을 천천히 만나보세요",
+                            color = titleColor, style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold)
+                    }
+                    Text(
+                        "나와 잘 맞는 사람을 살펴보고, 서로의 속도에 맞춰 마음을 전해 보세요.",
+                        color = secondaryColor,
+                        style = MaterialTheme.typography.bodyMedium,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        repeat(3) { index ->
+                            Text("✧", color = if (theme2) Color(0xFFC9A9D9) else Color(0xFFFFD9A8),
+                                style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
             }
 
             MemberDiscoveryCard(connection)
