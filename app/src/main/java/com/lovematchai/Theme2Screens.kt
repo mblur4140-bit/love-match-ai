@@ -346,8 +346,8 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                             onClick = entry.action,
                             modifier = Modifier.weight(1f).heightIn(min = 150.dp),
                             shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
-                            border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
+                            colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                            border = BorderStroke(1.dp, Theme2Design.cardOutline),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
                             Column(
