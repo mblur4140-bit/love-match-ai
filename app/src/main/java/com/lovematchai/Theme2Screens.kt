@@ -49,16 +49,19 @@ private val ink = Color(0xFF30284F)
 
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
-    // Rich lavender dusk with subtle mid-field forms and layered distant hills.
+    // Shared pastel base; focused reading and question pages keep ornament quieter.
+    val hub = tab in Theme2Routes.primary
+    val top = if (tab == Theme2Routes.ROMANCE) Color(0xFFF3E1F7) else Theme2Design.canvasTop
+    val bottom = if (tab == Theme2Routes.RECORDS) Color(0xFFF2E7FC) else Theme2Design.canvasBottom
     Box(
         modifier = modifier.fillMaxSize().background(
             Brush.verticalGradient(
                 colorStops = arrayOf(
-                    0.0f to Color(0xFFE1D8EF),
-                    0.28f to Color(0xFFE8D9EA),
-                    0.58f to Color(0xFFE8DCEB),
-                    0.82f to Color(0xFFD9D1E5),
-                    1.0f to Color(0xFFC8C1DC)
+                    0.0f to top,
+                    0.28f to Theme2Design.canvasMiddle,
+                    0.58f to Color(0xFFFFFAFC),
+                    0.82f to bottom,
+                    1.0f to Color(0xFFE3D1FA)
                 )
             )
         )
@@ -83,17 +86,17 @@ internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
                 moveTo(0f, h * .865f); cubicTo(w * .17f, h * .78f, w * .29f, h * .82f, w * .43f, h * .875f)
                 cubicTo(w * .59f, h * .92f, w * .73f, h * .79f, w, h * .84f); lineTo(w, h); lineTo(0f, h); close()
             }
-            drawPath(far, Color(0x42AFA1C9))
+            drawPath(far, Color(0xFFBEA0F2).copy(alpha = if (hub) .32f else .16f))
             val mid = Path().apply {
                 moveTo(0f, h * .91f); cubicTo(w * .18f, h * .84f, w * .34f, h * .88f, w * .49f, h * .925f)
                 cubicTo(w * .68f, h * .97f, w * .82f, h * .85f, w, h * .895f); lineTo(w, h); lineTo(0f, h); close()
             }
-            drawPath(mid, Color(0x55BFAACF))
+            drawPath(mid, Color(0xFFB28DE9).copy(alpha = if (hub) .44f else .22f))
             val front = Path().apply {
                 moveTo(0f, h * .955f); cubicTo(w * .2f, h * .91f, w * .37f, h * .94f, w * .56f, h * .975f)
                 cubicTo(w * .75f, h * 1.01f, w * .88f, h * .92f, w, h * .95f); lineTo(w, h); lineTo(0f, h); close()
             }
-            drawPath(front, Color(0x66CBB8D8))
+            drawPath(front, Color(0xFF9C75D9).copy(alpha = if (hub) .46f else .23f))
             val ridge = Path().apply {
                 moveTo(0f, h * .865f); cubicTo(w * .17f, h * .78f, w * .29f, h * .82f, w * .43f, h * .875f)
                 cubicTo(w * .59f, h * .92f, w * .73f, h * .79f, w, h * .84f)
@@ -103,8 +106,10 @@ internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
             drawCircle(Color(0x55FFFFFF), 1.3.dp.toPx(), Offset(w * .84f, h * .26f))
             drawCircle(Color(0x55A995CE), 1.5.dp.toPx(), Offset(w * .91f, h * .66f))
         }
-        Box(Modifier.align(Alignment.TopCenter).offset(y = 46.dp).size(300.dp).border(1.dp, Color(0x38A995CE), CircleShape))
-        Box(Modifier.align(Alignment.TopCenter).offset(y = 66.dp).size(238.dp).border(1.dp, Color(0x24D5B6D9), CircleShape))
+        if (hub) {
+            Box(Modifier.align(Alignment.TopCenter).offset(y = 46.dp).size(300.dp).border(1.dp, Color(0x24A995CE), CircleShape))
+            Box(Modifier.align(Alignment.TopCenter).offset(y = 66.dp).size(238.dp).border(1.dp, Color(0x24D5B6D9), CircleShape))
+        }
     }
 }
 
@@ -121,15 +126,19 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 
 @Composable
 internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Color.White) {
+    val shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp)
+    val fill = if (enabled)
+        Brush.verticalGradient(listOf(Color(0xFF8952CE), Color(0xFF7139B7), Color(0xFF5C279F)))
+    else Brush.verticalGradient(listOf(Color(0xFFE2D9EE), Color(0xFFD8CDE6)))
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 54.dp),
-        shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp),
+        modifier = modifier.heightIn(min = 54.dp).clip(shape).background(fill, shape),
+        shape = shape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Theme2Design.palette.primary,
+            containerColor = Color.Transparent,
             contentColor = Color.White,
-            disabledContainerColor = Color(0xFFD8CDE6),
+            disabledContainerColor = Color.Transparent,
             disabledContentColor = Color(0xFF5B486F)
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp)
@@ -160,8 +169,9 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
     val isBook = resource == R.drawable.theme2_scene_archive || resource == R.drawable.theme2_nav_book
     val isStory = resource == R.drawable.theme2_scene_story
     val isDiary = resource == R.drawable.theme2_scene_diary
-    val isGrowth = resource == R.drawable.theme2_scene_growth || resource == R.drawable.theme2_nav_train ||
-        resource == R.drawable.theme2_work || resource == R.drawable.theme2_nav_point
+    val isGrowth = resource == R.drawable.theme2_scene_growth || resource == R.drawable.theme2_nav_train
+    val isWork = resource == R.drawable.theme2_work
+    val isPoint = resource == R.drawable.theme2_nav_point
     val isChat = resource == R.drawable.theme2_scene_chat || resource == R.drawable.theme2_scene_talk
     val isHome = resource == R.drawable.theme2_nav_home || resource == R.drawable.theme2_family
     val isProfile = resource == R.drawable.theme2_nav_profile
@@ -176,9 +186,12 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
         val rose = Color(0xFFD99ABF)
         val gold = Color(0xFFD4B47D)
         val pale = Color(0xFFF4EAFB)
-        drawCircle(pale.copy(alpha = if (circular) .82f else .96f), unit * .48f, c)
-        drawCircle(gold.copy(alpha = .7f), unit * .405f, c, style = Stroke(unit * .012f))
-        drawCircle(rose.copy(alpha = .48f), unit * .34f, c, style = Stroke(unit * .009f))
+        drawCircle(Brush.radialGradient(
+            listOf(Color.White, pale, Color(0xFFDCC8F5).copy(alpha = if (circular) .82f else .96f)),
+            center = Offset(c.x - unit * .13f, c.y - unit * .16f), radius = unit * .65f
+        ), unit * .48f, c)
+        drawCircle(gold.copy(alpha = .60f), unit * .405f, c, style = Stroke(unit * .010f))
+        drawCircle(rose.copy(alpha = .30f), unit * .34f, c, style = Stroke(unit * .008f))
         val sw = (unit * .035f).coerceAtLeast(1.2f)
         if (isCore) {
             drawCircle(plum, unit * .19f, c, style = Stroke(sw * 1.35f))
@@ -199,8 +212,15 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
                 cubicTo(c.x + unit * .25f, c.y + unit * .04f, c.x + unit * .09f, c.y + unit * .18f, c.x, c.y + unit * .23f)
                 close()
             }
-            drawPath(p, rose.copy(alpha = .22f))
-            drawPath(p, deep, style = Stroke(sw * 1.15f))
+            drawPath(p, Brush.verticalGradient(
+                colors = listOf(Color(0xFFE3C6FF), Color(0xFFB37BF0), Color(0xFF8F56CC), Color(0xFFE8A3C8), Color(0xFFFFD9B9)),
+                startY = c.y - unit * .24f, endY = c.y + unit * .24f
+            ))
+            drawPath(p, Color(0xFFF6E0FF), style = Stroke(unit * .013f))
+            drawOval(Color.White.copy(alpha = .45f), topLeft = Offset(c.x - unit * .175f, c.y - unit * .17f),
+                size = androidx.compose.ui.geometry.Size(unit * .12f, unit * .055f))
+            drawOval(Color(0x80F4D49A), topLeft = Offset(c.x - unit * .43f, c.y - unit * .115f),
+                size = androidx.compose.ui.geometry.Size(unit * .86f, unit * .27f), style = Stroke(unit * .012f))
             drawCircle(gold, unit * .025f, Offset(c.x + unit * .25f, c.y - unit * .22f))
         } else if (isPeople) {
             drawCircle(rose, unit * .105f, Offset(c.x - unit * .105f, c.y - unit * .105f))
@@ -241,6 +261,34 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
                 Offset(c.x + unit * .11f, c.y - unit * .025f + i * unit * .075f), sw * .5f)
             drawCircle(gold, unit * .07f, Offset(c.x + unit * .20f, c.y + unit * .19f))
             drawCircle(rose, unit * .035f, Offset(c.x + unit * .20f, c.y + unit * .19f))
+        } else if (isWork) {
+            val briefcase = androidx.compose.ui.geometry.Size(unit * .51f, unit * .33f)
+            val topLeft = Offset(c.x - unit * .255f, c.y - unit * .08f)
+            val corner = androidx.compose.ui.geometry.CornerRadius(unit * .055f)
+            drawRoundRect(plum, Offset(c.x - unit * .12f, c.y - unit * .19f),
+                androidx.compose.ui.geometry.Size(unit * .24f, unit * .15f), corner, style = Stroke(sw))
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFC4A0F1), Color(0xFF8755C7))),
+                topLeft, briefcase, corner)
+            drawLine(Color(0xFFF6D9FF), Offset(topLeft.x, c.y + unit * .035f),
+                Offset(topLeft.x + briefcase.width, c.y + unit * .035f), sw * .55f)
+            drawRoundRect(Color(0xFFFFDF9D), Offset(c.x - unit * .04f, c.y + unit * .005f),
+                androidx.compose.ui.geometry.Size(unit * .08f, unit * .08f), androidx.compose.ui.geometry.CornerRadius(unit * .013f))
+        } else if (isPoint) {
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF1C2), Color(0xFFE7BE73), Color(0xFFC99550)),
+                center = Offset(c.x - unit * .08f, c.y - unit * .08f), radius = unit * .31f), unit * .25f, c)
+            drawCircle(Color(0xFFFFE2A2), unit * .19f, c, style = Stroke(sw * .6f))
+            val sparkle = Path().apply {
+                moveTo(c.x, c.y - unit * .13f)
+                lineTo(c.x + unit * .055f, c.y - unit * .045f)
+                lineTo(c.x + unit * .13f, c.y)
+                lineTo(c.x + unit * .055f, c.y + unit * .045f)
+                lineTo(c.x, c.y + unit * .13f)
+                lineTo(c.x - unit * .055f, c.y + unit * .045f)
+                lineTo(c.x - unit * .13f, c.y)
+                lineTo(c.x - unit * .055f, c.y - unit * .045f)
+                close()
+            }
+            drawPath(sparkle, Color(0xFFFFF6DB))
         } else if (isGrowth) {
             val path = Path().apply {
                 moveTo(c.x - unit * .22f, c.y + unit * .19f)
@@ -465,13 +513,13 @@ internal fun Theme2HomeScreen(
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(13.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text("LOVE MATCH", color = Theme2Design.textPrimary, fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = 1.1.sp)
-                Text("마음과 관계를 잇다", color = Theme2Design.violet, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text("마음과 관계를 잇다", color = Theme2Design.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
             }
             IconButton(onClick = onSettings, modifier = Modifier.size(42.dp)
                 .background(Theme2Design.cardSurface, CircleShape).border(1.dp, Theme2Design.cardOutline, CircleShape)) {
@@ -485,7 +533,7 @@ internal fun Theme2HomeScreen(
             Text("더 깊은 나, 더 행복한 관계", color = Theme2Design.textSecondary, fontSize = 13.sp,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
         }
-        Box(Modifier.fillMaxWidth().height(158.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(150.dp).background(
                 Brush.radialGradient(listOf(Color(0x99E4D3FF), Color(0x44F4DDF0), Color.Transparent)), CircleShape
             ).border(1.dp, Theme2Design.orbitLavender, CircleShape))
@@ -498,7 +546,7 @@ internal fun Theme2HomeScreen(
             entries.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                     pair.forEach { entry ->
-                        Card(onClick = entry.action, modifier = Modifier.weight(1f).height(138.dp),
+                        Card(onClick = entry.action, modifier = Modifier.weight(1f).height(132.dp),
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
                             border = BorderStroke(1.dp, Theme2Design.cardOutline),
@@ -512,10 +560,10 @@ internal fun Theme2HomeScreen(
                                     Theme2Art(entry.art, Modifier.size(43.dp))
                                 }
                                 Spacer(Modifier.height(6.dp))
-                                Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
-                                Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 11.sp,
-                                    textAlign = TextAlign.Center, maxLines = 1)
+                                Text(entry.title, color = Theme2Design.textPrimary, fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
+                                Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 16.sp,
+                                    textAlign = TextAlign.Center, maxLines = 2)
                             }
                         }
                     }
