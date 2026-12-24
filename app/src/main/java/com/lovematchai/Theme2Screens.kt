@@ -230,12 +230,12 @@ private data class DiscoveryTile(val title: String, val subtitle: String, val ar
 @Composable
 internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipContext) -> Unit, onInner: () -> Unit) {
     val tiles = listOf(
-        Triple("나의 본질", "CORE DNA", "◎") to onCore,
-        Triple("사랑 속의 나", "LOVE DNA", "♡") to { onRelation(RelationshipContext.ROMANTIC) },
-        Triple("우정 속의 나", "FRIEND DNA", "✧") to { onRelation(RelationshipContext.FRIENDSHIP) },
-        Triple("일하는 나", "WORK DNA", "⌁") to { onRelation(RelationshipContext.WORKPLACE) },
-        Triple("가족 속의 나", "FAMILY DNA", "⌂") to { onRelation(RelationshipContext.FAMILY) },
-        Triple("마음 깊은 곳", "심층분석", "◇") to onInner
+        Triple("나의 본질", "CORE DNA", R.drawable.theme2_core) to onCore,
+        Triple("사랑 속의 나", "LOVE DNA", R.drawable.theme2_love) to { onRelation(RelationshipContext.ROMANTIC) },
+        Triple("우정 속의 나", "FRIEND DNA", R.drawable.theme2_friend) to { onRelation(RelationshipContext.FRIENDSHIP) },
+        Triple("일하는 나", "WORK DNA", R.drawable.theme2_work) to { onRelation(RelationshipContext.WORKPLACE) },
+        Triple("가족 속의 나", "FAMILY DNA", R.drawable.theme2_family) to { onRelation(RelationshipContext.FAMILY) },
+        Triple("마음 깊은 곳", "심층분석", R.drawable.theme2_inner) to onInner
     )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 16.dp),
@@ -259,13 +259,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(
-                                Modifier.size(58.dp).clip(CircleShape)
-                                    .background(Brush.linearGradient(listOf(Color(0xFFE8DDFB), Color(0xFFFFE6F0)))),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(tile.third, color = Color(0xFF805EAD), fontSize = 29.sp, fontWeight = FontWeight.Bold)
-                            }
+                            Theme2VectorBadge(tile.third, 58.dp)
                             Text(tile.first, color = Color(0xFF493568), fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
                             Text(tile.second, color = Color(0xFF927FA5), fontSize = 10.sp,
@@ -315,23 +309,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
-                                Box(
-                                    Modifier.size(54.dp).clip(CircleShape)
-                                        .background(Brush.linearGradient(listOf(Color(0xFFE8DDFB), Color(0xFFFFE6F0)))),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        when {
-                                            entry.title.contains("궁합") || entry.title.contains("연인") -> "♡"
-                                            entry.title.contains("친구") || entry.title.contains("우정") -> "✧"
-                                            entry.title.contains("기록") || entry.title.contains("리포트") -> "▤"
-                                            entry.title.contains("대화") -> "⌁"
-                                            entry.title.contains("칭호") -> "✦"
-                                            else -> "◇"
-                                        },
-                                        color = Color(0xFF805EAD), fontSize = 27.sp, fontWeight = FontWeight.Bold
-                                    )
-                                }
+                                Theme2VectorBadge(entry.art, 54.dp)
                                 Text(entry.title, color = Color(0xFF493568), fontSize = 15.sp,
                                     fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
                                 Text(entry.description, color = Color(0xFF746580), fontSize = 11.sp,
