@@ -272,7 +272,9 @@ internal fun RomanceStoryScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onBack) { Text("‹ 로맨스 가든", color = if (theme2) Theme2Design.palette.primary else Color(0xFFFFE5C2)) }
                     Spacer(Modifier.weight(1f))
-                    Text("OFFLINE ROMANCE ENGINE", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFFFFD9A8), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                    Text(if (theme2) "대화 시나리오" else "OFFLINE ROMANCE ENGINE",
+                        color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFFFFD9A8),
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Card(
                     colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFFCFF) else Color(0xE84B304F)),
@@ -287,7 +289,9 @@ internal fun RomanceStoryScreen(
                         RomanceStoryArtwork(RomanceArtworkKind.STORY, Modifier.size(92.dp))
                         Text("연인 시나리오", color = if (theme2) romanceInk else Color(0xFFFFF0F6), fontSize = 23.sp, fontWeight = FontWeight.Black)
                         Text("친구가 공유한 검사 특성으로 가상 주인공을 만들고, 상황별 대화 선택으로 둘만의 이야기를 이어가요.", color = if (theme2) romanceMuted else Color(0xFFFFDCEB), fontSize = 11.sp, lineHeight = 17.sp)
-                        Text("외부 AI API 미사용 · 앱 내부 규칙형 엔진", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFFFFE5B5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("친구가 공유한 검사 특성을 바탕으로 구성되는 이야기",
+                        color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFFFFE5B5),
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -316,10 +320,16 @@ internal fun RomanceStoryScreen(
                     }) { Text("다시 불러오기") }
                 }
                 if (!loading && loadError.isBlank() && sharedResults.isEmpty()) item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)), shape = RoundedCornerShape(18.dp)) {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFDF9FF) else Color(0xEAFBF4F8)),
+                        border = if (theme2) BorderStroke(1.dp, Theme2Design.palette.outline) else null,
+                        shape = RoundedCornerShape(20.dp)
+                    ) {
                         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text("아직 사용할 수 있는 공유 결과가 없어요.", color = Color(0xFF493244), fontWeight = FontWeight.Bold)
-                            Text("인연 탐색에서 친구 연결을 완료한 뒤, 친구가 관계망에서 CORE DNA 또는 LOVE DNA 결과를 직접 공유하고 수락해야 해요. 친구의 비공개 검사결과를 임의로 가져오지는 않아요.", color = Color(0xFF796675), fontSize = 11.sp, lineHeight = 17.sp)
+                            Text("아직 사용할 수 있는 공유 결과가 없어요.",
+                                color = if (theme2) romanceInk else Color(0xFF493244), fontWeight = FontWeight.Bold)
+                            Text("인연 탐색에서 친구 연결을 완료한 뒤, 친구가 관계망에서 CORE DNA 또는 LOVE DNA 결과를 직접 공유하고 수락해야 해요. 친구의 비공개 검사결과를 임의로 가져오지는 않아요.",
+                                color = if (theme2) romanceMuted else Color(0xFF796675), fontSize = 11.sp, lineHeight = 17.sp)
                         }
                     }
                 }
@@ -340,24 +350,24 @@ internal fun RomanceStoryScreen(
                                 evidenceNote = created.profileNotice
                             }
                         },
-                        colors = CardDefaults.cardColors(containerColor = Color(0xEAFBF4F8)),
-                        border = BorderStroke(1.dp, Color(0xFFFFD7E6)),
-                        shape = RoundedCornerShape(17.dp)
+                        colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFFCFF) else Color(0xEAFBF4F8)),
+                        border = BorderStroke(1.dp, if (theme2) Theme2Design.palette.outline else Color(0xFFFFD7E6)),
+                        shape = RoundedCornerShape(19.dp)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             RomanceStoryArtwork(RomanceArtworkKind.FRIEND, Modifier.size(52.dp))
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(share.nickname, color = Color(0xFF493244), fontWeight = FontWeight.ExtraBold)
-                                Text("$kinds · ${shares.size}개 공유 검사이력 반영", color = Color(0xFF796675), fontSize = 10.sp)
+                                Text(share.nickname, color = if (theme2) romanceInk else Color(0xFF493244), fontWeight = FontWeight.ExtraBold)
+                                Text("$kinds · ${shares.size}개 공유 검사이력 반영", color = if (theme2) romanceMuted else Color(0xFF796675), fontSize = 10.sp)
                             }
-                            Text("주인공 만들기  ›", color = Color(0xFF9C6287), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("주인공 만들기  ›", color = if (theme2) Theme2Design.palette.primary else Color(0xFF9C6287), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             } else {
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFF59466D) else Color(0xE84B304F)), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, if (theme2) Color(0xFFE8D5F1) else Color.Transparent)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFF4EDF8) else Color(0xE84B304F)), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, if (theme2) Theme2Design.palette.outline else Color.Transparent)) {
                         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RomanceStoryArtwork(RomanceArtworkKind.COUPLE, Modifier.size(52.dp))
@@ -391,7 +401,7 @@ internal fun RomanceStoryScreen(
                                 val sourceLabel = when (trait.evidence) {
                                     RomanceEvidence.SHARED_RESULT -> "공유 검사"
                                     RomanceEvidence.ESTIMATED_RESULT -> "검사 기반 추정"
-                                    RomanceEvidence.CREATIVE_DEFAULT -> "게임 기본값"
+                                    RomanceEvidence.CREATIVE_DEFAULT -> "기본 설정값"
                                 }
                                 Text("$traitLabel  ${trait.value}/100 · $sourceLabel", color = if (theme2) romanceMuted else Color(0xFFFFDCEB), fontSize = 9.sp)
                             }
@@ -400,16 +410,16 @@ internal fun RomanceStoryScreen(
                 }
                 item {
                     val episode = RomanceStoryEngine.episode(story)
-                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFF7F0) else Color(0xE8F4E5D7)), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, if (theme2) Color(0xFFEAD9C9) else Color.Transparent)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFFCFF) else Color(0xE8F4E5D7)), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, if (theme2) Theme2Design.palette.outline else Color.Transparent)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("EPISODE · ${episode.title}", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFF754E55), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                            Text("이야기 장면 · ${episode.title}", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFF754E55), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Text(episode.scene, color = if (theme2) romanceInk else Color(0xFF493244), fontSize = 13.sp, lineHeight = 19.sp)
                             Text(episode.prompt, color = if (theme2) Theme2Design.palette.primary else Color(0xFF8D6475), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFFCFF) else Color(0xFFFDF7FA)), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (theme2) Theme2Design.palette.outline else Color.Transparent)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFF8F2FA) else Color(0xFFFDF7FA)), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, if (theme2) Theme2Design.palette.outline else Color.Transparent)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(character!!.displayName, color = if (theme2) romanceMuted else Color(0xFF493244), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Text(latestReply, color = if (theme2) romanceInk else Color(0xFF493244), fontSize = 15.sp, lineHeight = 23.sp)
