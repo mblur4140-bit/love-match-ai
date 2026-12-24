@@ -119,7 +119,7 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                     OutlinedCard(onClick = { onDepth(level) }, enabled = available && !preparing,
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(if (selected) 2.dp else 1.dp,
-                            if (selected) Theme2Design.gold else Theme2Design.palette.outline),
+                            if (selected) Theme2Design.palette.primary else Theme2Design.palette.outline),
                         colors = CardDefaults.outlinedCardColors(containerColor = if (selected)
                             Theme2Design.palette.primarySoft else Theme2Design.palette.surface)) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 9.dp),
@@ -186,7 +186,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onPrevious, enabled = question.number > 1,
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.cream)) { Text("이전") }
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("이전") }
             Theme2GoldButton(nextLabel, onNext, Modifier.weight(1.5f), enabled = nextAllowed)
         }
     }
@@ -405,7 +405,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
             }
             if (page != "summary") item {
                 OutlinedButton(onClick = { back() }, modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.cream)) {
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
                     Text(if (page == "axis") "전체 성향 분석" else "결과 요약으로")
                 }
             }
