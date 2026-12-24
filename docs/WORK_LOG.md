@@ -2821,3 +2821,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 보존 사항: 공식 테마 ID와 다른 테마, 기존 페이지·라우팅·기능/콜백, 광고 및 관리자/프리미엄 조건, 계정/공개 범위·서버 API, 검사 문항·점수·잠금·피드백·상태/저장 데이터, 칭호/꾸미기 장착 정책 변경 없음. 비테마2 분기 유지. 사용자 시안에 없는 주제 제공 여부 변경 없음.
 - 기준 브랜치: `theme2-current`; 시작 HEAD `7df738c03f701ad0fad0b9af30106653e565e36c`; 결과 소스 및 지도 커밋 `628f219eea9dc9e105252d2c5bf5fa7c5a4600cb`.
 - 검증: 수정 Kotlin 3개 파일의 주석/문자열 제외 괄호 균형 및 기존 함수 이름 보존 검사 통과. MainActivity 실제 라우트·프로필·기록 및 기존 콜백 대조. 기록/관리자 조건 보존. 이전 APK #3324(run 51656502829, artifact 17796313687)은 이전 HEAD의 성공 빌드이며 이번 변경 빌드가 아님. 새 Android CI·APK 및 실기기 화면 검증 대기.
+
+
+### 2026-12-25 05:10:03 KST — 승인 시안 후속: 상대 성향 추측·인연 탐색·쪽지·공지·고객센터 시각 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: 상대 성향 알아보기(관계 선택/관찰 질문/결과 내부 상태), 인연 탐색, 쪽지함(상세 대화 다이얼로그), 공지사항(목록/상세), 고객센터(문의 등록/목록/답변 상세 및 비관리자 연결), 공통 서비스 페이지 헤더.
+- 대형 기능 모듈: Theme 2 관계 탐색/관찰 분석, 회원 공개 프로필, 회원 소통 및 안전 관리, 공지·고객 지원, 시각 시스템.
+- 작은 세부 모듈: `GuessOtherNbtiScreen`, `MemberDiscoveryScreen`, `MemberDiscoveryCard`, `NoteInboxScreen`, `NoteInboxCard`, `Theme2LetterSeal`, `NoteThreadDialog`, `AnnouncementScreen`, `CustomerSupportScreen`, `Theme2ServiceHeader`.
+- 변경 파일: `app/src/main/java/com/lovematchai/GuessOtherNbti.kt`, `app/src/main/java/com/lovematchai/MemberDiscovery.kt`, `app/src/main/java/com/lovematchai/NoteInbox.kt`, `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`, `app/src/main/java/com/lovematchai/CustomerSupport.kt`, `app/src/main/java/com/lovematchai/Theme2Showcase.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 디자인 작업 계속. 앞선 작업에서 확인한 월드맵/영문 퀘스트 문구 및 오래된 어두운 편지함 배너, 과밀한 인연 탐색 필터와 공지의 반복 장식 정리.
+- 변경 내용: 기존 코드 벡터를 재사용하는 각 서비스의 간결한 제목/아이콘. 관찰 관계별 벡터 선택, 질문 라디오·진행도·결과·공유 코드 비교 카드 밝게 표시. 인연 탐색 배경·중복 헤더와 과잉 순서 안내 제거, 필터/회원 카드 간격·궁합 표시 정리. 쪽지함 밝은 헤더·목록과 편지 벡터, 목록 스크롤 영역 및 상세 메시지 표면 정돈(장착된 골드 스타일 우선 유지). 공지 카테고리별 아이콘·읽지 않음·중요 안내 및 목록/상세 제목 정리. 고객센터 신규 문의 아이콘 및 그라데이션 접수 버튼·미확인 답변·문의 목록의 빈 상태 개선. 이미지 생성/편집 없음.
+- 보존 사항: 공식 테마 ID, 그 외 테마 렌더 분기, 기존 라우트·기능 및 데이터, 상대방 추측 문항·알 수 없음·8개/4축 판정·공유 동의·저장, 인연 탐색 서버 조건·18단계/궁합 필터·정렬·페이지 분량·친구 요청 및 쪽지/초대, 기존 쪽지 포인트 정책·차단/신고/숨김·읽음, 공지 읽음/상세와 고객 문의/답변/접수 검증 조건·관리 권한 유지. 디자인 전용 변경.
+- 기준 브랜치: `theme2-current`; 시작 HEAD `63c154b1592a0aad19f250b4cdc2aef0d9199ac6`; 결과 소스 및 지도 커밋 `a41cb87f9a8404a186a4f8677c2ba4a05168c196`.
+- 검증: 변경 Kotlin 6개 파일의 괄호 균형/기존 함수 이름 및 대상 서버/엔진 호출 횟수 비교 통과, 실제 MainActivity 진입 라우트 확인. 이전 공식 APK #3326(run 51657753334, artifact 17797511806; HEAD 63c154b1592a0aad19f250b4cdc2aef0d9199ac6) 성공, ZIP SHA/Manifest/내장 SHA·branch 확인, 별도 검증 run 51657753366 실패/로그 전달 오류로 원인 미확인. 이번 변경은 신규 CI/산출물/실기기 확인 대기.
