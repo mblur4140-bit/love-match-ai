@@ -3438,3 +3438,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `912ad8d982a7517e1a36f680757ff424ee5ab017`.
 - 결과 커밋: `8f468c679279946715cc541e9840f1d375c6abb1`.
 - 검증: GitHub 소스·페이지 지도 반영 확인. 컴파일·단위 테스트·APK 빌드·실기기 검증은 아직 미실행.
+
+
+## 2026-12-25 08:42:09 KST — 고객센터를 설정 하위 화면으로 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 고객센터
+- 대형 기능 모듈: 설정 하위 화면 내비게이션
+- 작은 세부 모듈: `Theme2Routes.parent(4)`
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 내용: 고객센터에서 뒤로가기를 실행하면 홈이 아니라 설정 화면으로 돌아가도록 부모 경로를 16으로 지정하고 회귀 테스트를 추가.
+- 기준 커밋: `44289a1b9ee7be53285a127280b94d117e1eef2b`.
+- 결과 커밋: `f467de7242ca0b4aef7ae0180f09df99fa14076f`.
+- 검증: 소스·테스트·페이지 지도 반영. 컴파일·단위 테스트·APK 빌드 결과는 별도 CI에서 확인 중.
