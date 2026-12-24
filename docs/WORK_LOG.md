@@ -1310,3 +1310,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 보존 사항: 상단 메뉴의 목적지 라우팅과 알림 수치 전달, 각 화면 콘텐츠 및 다른 테마는 변경하지 않았다.
 - 결과 소스 커밋: `581e6723c04b7a5f7f3505a76b7bed138c966f03`.
 - 검증: 변경 블록 정적 확인. Android 컴파일/CI 및 실기기 투명도 확인은 미수행.
+
+
+### 2026-12-24 KST — Theme 2 메뉴 진입 시 하단 내비게이션 자동 숨김 및 뒤로가기 복귀
+
+- 작업자: ChatGPT
+- 앱 페이지: Theme 2 홈 및 전체 메뉴 목적지
+- 대형 기능 모듈: 하단 내비게이션 표시 상태와 메뉴 간 뒤로가기 탐색
+- 작은 세부 모듈: `Theme2Routes.hideBottom`, `Theme2Routes.historyAfterOpen`, `LoveMatchApp.backTheme2` 연동 표시 조건
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`
+- 사용자 요청/이유: 홈에서 메뉴를 선택하면 하단 메뉴가 내려가 숨겨지고, 뒤로가기로 메뉴 화면을 빠져나와 홈으로 복귀하면 다시 나타나야 한다. 하위 메뉴가 여러 단계면 단계별로 뒤로가기를 수행한다.
+- 변경 내용: 하단 메뉴 표시 조건을 홈(tab 0)에서만 표시하도록 변경했다. 홈에서 1차 메뉴로 진입하면 숨겨지고, 기존 `theme2History` 및 `backTheme2()` 경로를 통해 하위 화면에서 뒤로가기를 누르면 직전 화면으로 한 단계씩 복귀한다. 홈(tab 0)에 도달했을 때 하단 메뉴가 다시 표시된다.
+- 보존 사항: 메뉴 아이콘/선택 동작, 각 목적지 라우팅, 화면 내부 BackRegistry 우선 처리, 서비스 및 저장 로직, 다른 테마의 하단 메뉴는 변경하지 않았다.
+- 결과 소스 커밋: `8228bbcc19e590908d6106094cf7bb7ac8e519c8`.
+- 검증: 표시 조건과 기존 뒤로가기 스택 연동 정적 확인. Android 컴파일/CI 및 실기기 애니메이션 검증은 미수행.
