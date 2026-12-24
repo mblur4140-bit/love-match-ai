@@ -405,10 +405,10 @@ internal fun RomanceStoryScreen(
                     if (showEnding) {
                         Text(RomanceStoryEngine.ending(story), color = if (theme2) Theme2Design.palette.primary else Color(0xFFFFE5B5), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         TextButton(onClick = { showEnding = false; character = null; story = RomanceStoryState() }) {
-                            Text("다른 이야기 시작하기", color = Color(0xFFFFDCEB))
+                            Text("다른 이야기 시작하기", color = if (theme2) Theme2Design.palette.primary else Color(0xFFFFDCEB))
                         }
                     }
-                    Text("진행도와 대화 기억은 이 기기에 자동 저장됩니다. 같은 친구를 다시 선택하면 이전 이야기에서 이어집니다.", color = Color(0xFFD5E0E8), fontSize = 10.sp, lineHeight = 15.sp)
+                    Text("진행도와 대화 기억은 이 기기에 자동 저장됩니다. 같은 친구를 다시 선택하면 이전 이야기에서 이어집니다.", color = if (theme2) romanceMuted else Color(0xFFD5E0E8), fontSize = 10.sp, lineHeight = 15.sp)
                 }
             }
         }
