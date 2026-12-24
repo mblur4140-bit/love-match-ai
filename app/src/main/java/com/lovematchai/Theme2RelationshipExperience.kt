@@ -21,24 +21,60 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 private fun Theme2RelationshipEmblem(context: RelationshipContext, size: androidx.compose.ui.unit.Dp) {
-    val accent = when (context) {
-        RelationshipContext.ROMANTIC -> Color(0xFFD98EBD)
-        RelationshipContext.FRIENDSHIP -> Color(0xFF9A83D8)
-        RelationshipContext.WORKPLACE -> Color(0xFFB99A69)
-        RelationshipContext.FAMILY -> Color(0xFF8C9CCB)
-    }
-    Canvas(Modifier.size(size)) {
-        val c = this.center
-        val radius = this.size.minDimension * 0.37f
-        drawCircle(Color(0xFFFFF9FF), radius = radius * 1.28f)
-        drawCircle(accent.copy(alpha = 0.22f), radius = radius, style = Stroke(width = 2.dp.toPx()))
-        drawCircle(Color(0xFFD9C5ED), radius = radius * 0.72f, style = Stroke(width = 1.dp.toPx()))
-        drawCircle(accent.copy(alpha = 0.18f), radius = radius * 0.42f)
-        drawLine(accent, androidx.compose.ui.geometry.Offset(c.x - radius * 0.58f, c.y),
-            androidx.compose.ui.geometry.Offset(c.x + radius * 0.58f, c.y), strokeWidth = 2.dp.toPx())
-        drawLine(Color(0xFFD9C5ED), androidx.compose.ui.geometry.Offset(c.x, c.y - radius * 0.58f),
-            androidx.compose.ui.geometry.Offset(c.x, c.y + radius * 0.58f), strokeWidth = 2.dp.toPx())
-        drawCircle(accent, radius = radius * 0.12f)
+    Theme2Art(when (context) {
+        RelationshipContext.ROMANTIC -> R.drawable.theme2_love
+        RelationshipContext.FRIENDSHIP -> R.drawable.theme2_friend
+        RelationshipContext.WORKPLACE -> R.drawable.theme2_work
+        RelationshipContext.FAMILY -> R.drawable.theme2_family
+    }, Modifier.size(size))
+}
+
+@Composable
+private fun Theme2RelationshipDepthIcon(index: Int, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val shape = androidx.compose.ui.graphics.Path().apply {
+            when (index) {
+                0 -> {
+                    moveTo(w * .50f, h * .88f)
+                    lineTo(w * .08f, h * .39f)
+                    lineTo(w * .28f, h * .15f)
+                    lineTo(w * .72f, h * .15f)
+                    lineTo(w * .92f, h * .39f)
+                }
+                1 -> {
+                    repeat(10) { i ->
+                        val angle = -Math.PI / 2 + i * Math.PI / 5
+                        val r = if (i % 2 == 0) .45f else .22f
+                        val x = w * .5f + w * r * kotlin.math.cos(angle).toFloat()
+                        val y = h * .5f + h * r * kotlin.math.sin(angle).toFloat()
+                        if (i == 0) moveTo(x, y) else lineTo(x, y)
+                    }
+                }
+                else -> {
+                    moveTo(w * .16f, h * .77f)
+                    lineTo(w * .07f, h * .24f)
+                    lineTo(w * .32f, h * .45f)
+                    lineTo(w * .50f, h * .12f)
+                    lineTo(w * .68f, h * .45f)
+                    lineTo(w * .93f, h * .24f)
+                    lineTo(w * .84f, h * .77f)
+                }
+            }
+            close()
+        }
+        val colors = if (index == 0) listOf(Color(0xFFC8A2F7), Color(0xFF8250C8))
+            else listOf(Color(0xFFFFE5A1), Color(0xFFE5A94B))
+        drawPath(shape, Brush.verticalGradient(colors))
+        drawPath(shape, Color.White.copy(alpha = .6f), style = Stroke(1.dp.toPx()))
+        if (index == 0) {
+            val p = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * .08f, h * .39f); lineTo(w * .92f, h * .39f)
+                moveTo(w * .28f, h * .15f); lineTo(w * .50f, h * .88f); lineTo(w * .72f, h * .15f)
+            }
+            drawPath(p, Color.White.copy(alpha = .40f), style = Stroke(1.dp.toPx()))
+        }
     }
 }
 
@@ -50,45 +86,10 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 15.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(27.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                border = BorderStroke(1.dp, Color(0xFFE5D5F0)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-            ) {
-                Box(Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(Color(0xFFEDE3FA), Color(0xFFFFFBFF), Color(0xFFFCEAF2))),
-                    RoundedCornerShape(26.dp)
-                ).border(1.dp, Color(0xFFDCC9EB), RoundedCornerShape(26.dp))) {
-                    Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(shape = RoundedCornerShape(50), color = Color(0xFFE9DDF7),
-                                border = BorderStroke(1.dp, Color(0xFFD8C5E9))) {
-                                Text("관계 프로필", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    color = Theme2Design.palette.primary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                            }
-                            Spacer(Modifier.weight(1f))
-                            Text("01  /  발견하기", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                            Box(Modifier.size(100.dp)
-                                .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE8DDF7), Color(0xFFF8E6F0))), RoundedCornerShape(25.dp))
-                                .border(1.dp, Color(0xFFDCC9EB), RoundedCornerShape(25.dp)),
-                                contentAlignment = Alignment.Center) {
-                                Theme2RelationshipEmblem(context, 88.dp)
-                            }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("${context.label} 속의 나", color = Theme2Design.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("이 관계에서 드러나는 나의 모습과 관계 패턴을 발견해 보세요.",
-                                    color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 18.sp)
-                            }
-                        }
-                        Text("나를 알아가는 세 가지 깊이", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Box(Modifier.align(Alignment.TopEnd).padding(13.dp).size(5.dp)
-                        .background(Theme2Design.orbitGold, RoundedCornerShape(50)))
-                }
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Theme2RelationshipEmblem(context, 118.dp)
+                Theme2Title("${context.label} 속의 나", "이 관계에서 드러나는 나의 성향을 발견해 보세요.")
             }
         }
         item {
@@ -96,7 +97,7 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("나를 알아가는 세 단계", color = Theme2Design.palette.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("완료한 단계를 바탕으로 다음 깊이를 열 수 있어요.", color = Theme2Design.palette.muted, fontSize = 11.sp)
+                        Text("검사를 완료하면 다음 단계가 열려요.", color = Theme2Design.palette.muted, fontSize = 13.sp)
                     }
                     Text("${completed.coerceIn(0, 3)} / 3", color = Theme2Design.palette.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
@@ -131,17 +132,17 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                                 ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("0${index + 1}", color = Theme2Design.palette.primary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Theme2RelationshipDepthIcon(index, Modifier.size(34.dp))
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(title, color = Theme2Design.palette.ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(title, color = Theme2Design.palette.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("${RelationshipNbtiQuestionBank.questionsForLevel(index)}문항 · ${listOf("나의 기본 모습", "반복되는 관계 방식", "더 깊은 내면 탐색")[index]}",
-                                    color = Theme2Design.palette.muted, fontSize = 11.sp)
+                                    color = Theme2Design.palette.muted, fontSize = 13.sp)
                             }
                             Text(
                                 when { index < completed -> "완료"; !available -> "잠김"; selected -> "선택됨"; else -> "선택" },
                                 color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted,
-                                fontSize = 10.sp, fontWeight = FontWeight.Bold
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold
                             )
                         }
                     }
