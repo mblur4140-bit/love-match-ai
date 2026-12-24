@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -531,7 +532,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     } else {
         Column(
             Modifier.fillMaxSize()
-                .background(Theme2Design.palette.canvas)
+                .background(Theme2Design.palette.background)
                 .statusBarsPadding().navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 20.dp),
@@ -570,7 +571,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             "signup" -> "새 계정 만들기"
                             else -> "비밀번호 찾기"
                         }),
-                        color = Theme2Design.palette.textPrimary,
+                        color = Theme2Design.textPrimary,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -585,7 +586,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth()
-                            .background(Theme2Design.palette.surfaceAlt, RoundedCornerShape(14.dp))
+                            .background(Theme2Design.palette.surfaceSoft, RoundedCornerShape(14.dp))
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
