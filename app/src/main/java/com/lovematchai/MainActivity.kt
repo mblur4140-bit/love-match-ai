@@ -4557,7 +4557,7 @@ private fun ReportInventoryScreen(
                         }
                     }
                     if (displayedNbti != null) {
-                        Divider(color = Color(0xFFEEDCE5))
+                        Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEEDCE5))
                         Text("네 가지 성향 지표", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                         displayedNbti.axes.forEach { axis ->
                             val strength = if (axis.rightPercent >= 50) axis.rightPercent else 100 - axis.rightPercent
@@ -4565,11 +4565,11 @@ private fun ReportInventoryScreen(
                                 Text(axis.axis + " · " + axis.preference, Modifier.weight(1f), color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF795D70), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                 Text(strength.toString() + "%", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF8E657C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
-                            Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFEDE1E8))) {
+                            Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(20.dp)).background(if (Theme2Design.active) Theme2Design.palette.primarySoft else Color(0xFFEDE1E8))) {
                                 Box(
                                     Modifier.fillMaxWidth((strength / 100f).coerceIn(0f, 1f)).height(7.dp)
                                         .clip(RoundedCornerShape(20.dp))
-                                        .background(Brush.horizontalGradient(listOf(Color(0xFFD49AB6), Color(0xFFAA7DB8))))
+                                        .background(Brush.horizontalGradient(listOf(if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFD49AB6), if (Theme2Design.active) Theme2Design.palette.secondary else Color(0xFFAA7DB8))))
                                 )
                             }
                         }
@@ -4587,7 +4587,7 @@ private fun ReportInventoryScreen(
                             }
                         }
                     }
-                    Divider(color = Color(0xFFEEDCE5))
+                    Divider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEEDCE5))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("나의 검사 이력", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF493548), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.weight(1f))
