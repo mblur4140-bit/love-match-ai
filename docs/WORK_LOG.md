@@ -1688,3 +1688,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: MainActivity `a58686d96ea5f80ea5a566cc486bb4429e08e06e`.
 - 결과 소스 커밋: MainActivity `0fb4335612ed31fe6b65cca48619e0e6e4fe6b5c`.
 - 검증: 비활성 분기 수정분의 원복을 확인했다.
+
+
+## 2026-12-24 — Theme 2 친구 관계망의 상태·로딩 색상 통일
+- 앱 페이지: 친구·관계망
+- 대형 기능 모듈: 친구 연결 및 관계 관리
+- 작은 세부 모듈: 친구 목록 상태 라벨, 목록 갱신 진행 표시
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Theme 2 친구 목록의 상태 라벨에 다른 테마의 연두색이 남아 있었고, 로딩 진행 바의 트랙도 어두운 보라색으로 고정되어 밝은 화면과 대비가 어색했다.
+- 변경 내용: Theme 2에서는 상태 라벨을 공통 보조 글자색으로, 진행 바 트랙을 공통 연보라 표면색으로 표시한다. 다른 테마의 색상은 유지한다.
+- 보존 사항: 친구 목록·관계 상태·요청 처리·새로고침과 진행 상태 계산은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: RelationshipNetwork `ffeb729d8eb792c82c6fa9346d03be096e62236a`.
+- 결과 소스 커밋: RelationshipNetwork `7035fdfa60a6b9b332e4f3bb9e38c8084ad7c0e6`.
+- 검증: 두 색상 분기의 정확한 변경을 확인했다. 최신 Android 테스트·컴파일·APK 빌드는 CI 확인이 필요하다.
