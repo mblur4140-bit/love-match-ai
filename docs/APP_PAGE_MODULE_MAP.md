@@ -50,6 +50,8 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 나의 꾸미기 | 외형 아이템 수집·장착·슬롯별 관리 | `ReportInventoryScreen(section = Theme2Routes.APPEARANCE)`, `CharacterAppearanceRewards`, `appearanceSlot`, `appearanceSlotKey`, `pendingAppearance`, `equippedSlots`, `EquippedAppearanceKey` | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/CharacterAppearance.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | `Theme2Routes.APPEARANCE = 113`; Theme 2 메뉴 선택 시 `ReportInventoryScreen(section = selectedTab)`; 프로필 꾸미기 선택기가 슬롯별 장착 상태를 `profileDataStore`에 저장 | 라우트·저장/표시 연결 확인; Theme 2 스타일 적용 |
 | 내 프로필 | 프로필 요약·자기이해 기록·칭호/꾸미기·계정 및 공개 설정 | `PersonalProfileScreen`, `Theme2ProfileHeader`, `CharacterProfileOverviewCard`, `CharacterGrowthStatsPanel`, `MemberProfileEditor`, `CloudProfileSyncCard`, `RelationshipCoachCard`, `MatchSafetySettingsCard`, `NoteInboxCard`, 칭호/꾸미기 선택기 | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/CloudProfileSync.kt` | `MainActivity`의 `3` 화면 분기에서 `PersonalProfileScreen` 호출; `Theme2Routes.MORE` 전체 메뉴의 프로필 진입 항목으로 연결 | 라우트·Composable 호출 확인; Theme 2 배경·헤더·카드 토큰 적용 |
 
+| 나의 성향 기록 및 검사 이력 | 최신 통합 성향 결과, 네 가지 성향 지표, 유사 유형 요약, 과거 검사 이력 | `ReportInventoryScreen(section = 11)`의 Theme 2 전용 헤더·대표 성향 카드·TOP 3·이력 선택/복원 | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | Theme 2 `Theme2RecordsLanding`의 `onReports`가 `openTheme2(11)`로 진입하고 `MainActivity`의 `11` 분기에서 `ReportInventoryScreen(section = 11)` 호출 | 라우트·Composable 호출 확인; Theme 2 색상 토큰 적용 |
+
 ## 작업 로그 필수 기록 형식
 
 - 작업 일시: KST, 초 단위
