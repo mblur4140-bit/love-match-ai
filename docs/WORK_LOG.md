@@ -2242,3 +2242,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 감사 문서 커밋: `7822b88626c987efaefeaf8b117d4b4a09f4cbad`; 새 감사 문서 blob SHA: `ca7e497f1aa487bfb7f786210fa7c517e0d7b558`.
 - 검증: 문서 저장 후 동일 브랜치에서 감사 문서와 작업 로그를 재조회해 섹션 및 작업 항목 존재 여부를 확인한다. 인지면접·응답자 파일럿·통계 검증·Android 빌드·자동 테스트·실기기 검증은 수행하지 않았다.
 - 다음 작업: 8개 문항의 최종 선택지 원문을 세 맥락별로 인지면접 가능한 형태로 정리하고, 기존 응답 저장·리포트 소비 경로에서 버전·범주형·미측정 점수를 안전하게 처리할 설계를 검토한다. 실제 코드 변경은 별도 승인 전까지 하지 않는다.
+
+
+### 2026-12-24 KST — CORE DNA P0 응답 저장·점수·리포트 소비 경로 안전성 감사
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사)
+- 대형 기능 모듈: CORE DNA 응답 저장·점수 산출·NBTI·전문 리포트 연결
+- 작은 세부 모듈: QuestionAnswerOption/LoveAnswer/LoveResponseEvidence/FacetResult 데이터 계약, 누적 스냅샷 복원, NBTI 점수 상속, 전문 리포트 수치 소비, 버전·맥락 분리 및 회귀 시나리오
+- 변경 파일: `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 변경 내용: `theme2-current`의 실제 Kotlin 타입을 재조회했다. 선택지 `value`가 `scoreValue` 기본값으로 복사되는 구조, LoveAnswer의 정수 선택값, LoveResponseEvidence의 맥락/문항 버전 부재, FacetResult의 직접/추정 구분, 누적 빌더의 `Map<String, Int>` 및 1..5 필터, 문항 은행의 NBTI 점수 기본 상속, 전문 리포트의 scoredValue 1~5 표시·최솟값/최댓값 소비를 확인했다. P0 범주형·비등간 시간 구간·점수 보류 응답을 기존 경로에 연결하면 생기는 데이터 손실 및 잘못된 수치 해석 위험을 정리하고, 저장·복원·누적·NBTI·리포트 차단 규칙과 18개 회귀 시나리오를 섹션 17에 추가했다.
+- 보존 사항: 앱 소스, 질문·선택지·evidenceTags, 응답 저장 모델, CORE DNA 점수, NBTI 매핑, 일반·전문 리포트, 사용자 응답 데이터는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 감사 문서 시작 SHA: `ca7e497f1aa487bfb7f786210fa7c517e0d7b558`; WORK_LOG 시작 SHA: `ba97400af1bc3f3768285da208d88172c9ae7934`; 핵심 소스 SHA: LoveDnaEngine.kt `7cf96ad03293f47d0bc9414b3f5e5f8ab5a7a5af`, CoreDnaQuestionBank.kt `341e21ffb7dabae0d5bedd1cf5f0d7df745ce6a2`, AssessmentQuestionRotation.kt `cd13aeb167bbcc141bb91aff306a0ef0b11f2452`, CoreDnaNbtiIntegration.kt `ba19e8396b79e5bf014347cdb273077498e716e4`, CoreDnaNbtiCumulativeReportBuilder.kt `f9cb2275ee836dc21dddfb0f7423aa9a8b1bcb8`, ProfessionalRelationshipReportEngine.kt `8a2991c1442543edbd6dd9f1b0d83cd4569984ca`.
+- 결과 문서 저장 후 동일 브랜치에서 재조회해 섹션 17과 본 작업 기록을 검증한다.
+- 검증 범위: 소스 정적 재조회 및 데이터 흐름 설계 검토. 실제 저장 데이터 표본 복원, 인지면접, 파일럿, 통계 검증, 자동 테스트, Android 빌드 및 실기기 검증은 수행하지 않았다.
+- 다음 작업: 8개 P0 문항의 세 맥락별 인지면접용 질문·선택지 원문을 작성하고, 선택지별 직접 evidenceTags 및 점수 미산출 정책을 교차 검토한다. 실제 코드 변경은 별도 승인 전까지 진행하지 않는다.
