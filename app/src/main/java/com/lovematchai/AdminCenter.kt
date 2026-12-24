@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,6 +28,44 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
+
+
+/** Original vector archive backdrop for the administration header. */
+@Composable
+private fun AdminArchiveVectorBackdrop(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        drawRect(brush = Brush.linearGradient(
+            listOf(Color(0xFF18244D), Color(0xFF3D3565), Color(0xFF202A50)),
+            start = Offset.Zero, end = Offset(w, h)
+        ))
+        val glow = Offset(w*.76f,h*.25f)
+        drawCircle(Brush.radialGradient(listOf(Color(0x66D8B8F0),Color.Transparent),glow,w*.42f),w*.42f,glow)
+        for (i in 0..18) {
+            val x = w * ((i * 37 % 97) / 100f)
+            val y = h * ((i * 19 % 83) / 100f)
+            val radius = if (i % 4 == 0) 2.4f else 1.2f
+            drawCircle(Color(0xFFFFD98A).copy(alpha=if(i%3==0).8f else .42f),radius,Offset(x,y))
+        }
+        val shelfTop=h*.39f
+        drawRoundRect(Color(0x553B2F60),Offset(w*.10f,shelfTop),androidx.compose.ui.geometry.Size(w*.80f,h*.49f),CornerRadius(h*.035f))
+        drawRoundRect(Color(0xFFD0AD70),Offset(w*.10f,shelfTop),androidx.compose.ui.geometry.Size(w*.80f,h*.49f),CornerRadius(h*.035f),style=Stroke(1.5f))
+        drawLine(Color(0xFFD0AD70).copy(alpha=.75f),Offset(w*.13f,h*.64f),Offset(w*.87f,h*.64f),2f)
+        val bookColors=listOf(Color(0xFFB98BCB),Color(0xFFE2B78C),Color(0xFF8E9CCB),Color(0xFFD88EAF),Color(0xFFB8A1D7))
+        for(i in 0..6){
+            val x=w*(.17f+i*.095f)
+            val top=h*(.43f+(i%3)*.025f)
+            val bw=w*.065f
+            val bh=h*(.18f+(i%2)*.035f)
+            drawRoundRect(bookColors[i%bookColors.size],Offset(x,top),androidx.compose.ui.geometry.Size(bw,bh),CornerRadius(3f))
+            drawLine(Color(0xFFFFE8C0).copy(alpha=.8f),Offset(x+bw*.2f,top+h*.035f),Offset(x+bw*.8f,top+h*.035f),1.4f)
+            drawLine(Color(0xFF5A456F).copy(alpha=.65f),Offset(x+bw*.18f,top+bh*.82f),Offset(x+bw*.82f,top+bh*.82f),1.2f)
+        }
+        drawCircle(Color(0xFFFFD98A),h*.045f,Offset(w*.78f,h*.28f),style=Stroke(2f))
+        drawCircle(Color(0xFFFFD98A).copy(alpha=.7f),h*.018f,Offset(w*.78f,h*.28f))
+    }
+}
 
 internal object CloudAdminApi {
     private suspend fun rpc(connection: SupabaseConnection, name: String, body: JSONObject = JSONObject()): String =
@@ -361,7 +403,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Box(Modifier.fillMaxWidth().height(190.dp)) {
-                    Theme2Texture(R.drawable.theme2_scene_archive, Modifier.fillMaxSize())
+                    AdminArchiveVectorBackdrop(Modifier.fillMaxSize())
                     Box(
                         Modifier.fillMaxSize().background(
                             Brush.verticalGradient(listOf(Color(0x2210183F), Color(0x9910183F), Color(0xF510183F)))
