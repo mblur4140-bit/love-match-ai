@@ -2002,11 +2002,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Column(verticalArrangement=Arrangement.spacedBy(14.dp)) {
                     Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                         Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                            Box(Modifier.size(64.dp).background(Brush.linearGradient(listOf(Color(0xFFE8D9FF),Color(0xFFFFE4F0))),RoundedCornerShape(32.dp)),contentAlignment=Alignment.Center) { Text("♡",color=Theme2Design.palette.primary,fontSize=32.sp) }
+                            Theme2StoryCrest(Modifier.size(64.dp))
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                Text(selectedStoryScenario,color=Color(0xFF49354C),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                                Text("OUR STORY · $selectedStoryScenario",color=Color(0xFF9876B5),fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=.7.sp)
+                                Text("우리의 이야기",color=Color(0xFF49354C),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
                                 Text("상대 NBTI · $selectedType",color=Color(0xFF796878),fontSize=10.sp)
-                                Text("각 장면의 질문과 선택지를 아래로 이어서 확인해요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
+                                Text("한 장면씩 선택하며 관계의 흐름을 만들어가요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
                             }
                         }
                     }
@@ -2026,8 +2027,15 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     if(completed) Text("완료 ✓",color=Color(0xFF80639C),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                                 Text(storyQuest.title,color=Theme2Design.palette.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-                                if(index==0) {
-                                    Box(Modifier.fillMaxWidth().height(76.dp).background(Brush.linearGradient(listOf(Color(0xFFEDE3FF),Color(0xFFFFEAF2))),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) { Text("✧  우리의 이야기  ✧",color=Theme2Design.palette.primary,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
+                                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Brush.linearGradient(listOf(Color(0xFFEDE3FF),Color(0xFFFFEAF2))))) {
+                                    Row(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
+                                        Theme2StorySceneMark(index,Modifier.size(width=66.dp,height=58.dp))
+                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                            Text("CHAPTER ${index+1}",color=Color(0xFF9A78B6),fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+                                            Text("마음이 이어지는 순간",color=Color(0xFF624B78),fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
+                                            Text("EPISODE ${index+1} / ${questPool.size}",color=Color(0xFF9B8AA5),fontSize=8.sp,fontWeight=FontWeight.Bold)
+                                        }
+                                    }
                                 }
                                 Surface(color=Color(0xFFF5EEFC),shape=RoundedCornerShape(14.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -2053,10 +2061,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 if(completed) {
                                     val chosenIndex=answer.coerceAtLeast(0)
                                     val thoughtful=storyQuest.thoughtfulOption>=0 && chosenIndex==storyQuest.thoughtfulOption
-                                    Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
-                                        Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                            Text(if(thoughtful)"상대의 마음을 잘 살폈어요" else "선택한 장면을 기록했어요",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                                            Text(storyQuest.wisdom,color=Theme2Design.palette.ink,fontSize=10.sp,lineHeight=16.sp)
+                                    Surface(color=Color(0xFFF4EDF9),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFDCC9E8))) {
+                                        Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                            Theme2StoryCrest(Modifier.size(34.dp))
+                                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                                Text(if(thoughtful)"마음을 함께 살핀 선택이에요" else "이 장면에서 발견한 점",color=Color(0xFF77558F),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                                                Text(storyQuest.wisdom,color=Theme2Design.palette.ink,fontSize=10.sp,lineHeight=16.sp)
+                                            }
                                         }
                                     }
                                 } else {
@@ -2071,11 +2082,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                     }
                     if(storyCompletedQuestIds.size==questPool.size) {
-                        Card(colors=CardDefaults.cardColors(containerColor=Color(0xE6333A50)),shape=RoundedCornerShape(18.dp)) {
-                            Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                                Text("연애 이야기 완성!",color=Theme2Design.palette.primary,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                                Text("모든 장면의 선택을 마쳤어요. 다른 상황도 경험해 보세요.",color=Theme2Design.palette.ink,fontSize=11.sp)
-                                Button(onClick={storyStarted=false;storyAnswers.clear();storyCompletedQuestIds.clear();questionIndex=0;storyBranchMemory=""},modifier=Modifier.fillMaxWidth()) { Text("다른 이야기 선택하기") }
+                        Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFCFF)),border=BorderStroke(1.dp,Color(0xFFDCC9E8)),shape=RoundedCornerShape(22.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(17.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                                Theme2StoryCrest(Modifier.size(76.dp))
+                                Text("OUR STORY · COMPLETE",color=Color(0xFF9876B5),fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+                                Text("연애 이야기 완성!",color=Color(0xFF624B78),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                                Text("모든 장면을 함께 지나왔어요. 선택의 기록을 돌아보고 새로운 이야기를 시작해 보세요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=16.sp)
+                                Button(onClick={storyStarted=false;storyAnswers.clear();storyCompletedQuestIds.clear();questionIndex=0;storyBranchMemory=""},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8F70AC),contentColor=Color.White),shape=RoundedCornerShape(15.dp)) { Text("다른 이야기 선택하기") }
                             }
                         }
                     }
