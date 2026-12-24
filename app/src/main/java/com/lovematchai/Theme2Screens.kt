@@ -2059,7 +2059,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
         }
         if (selfKnowledge != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("나를 아는 레벨", color = Theme2Design.textPrimary,
+                Text("나를 알아가는 과정", color = Theme2Design.textPrimary,
                     fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 Text("$selfKnowledge", color = Theme2Design.palette.primary,
@@ -2075,7 +2075,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
                     ))))
             }
         } else {
-            Text("검사 레벨을 확인하지 못했어요. 연결 상태를 확인해 주세요.",
+            Text("검사 기록을 불러오지 못했어요. 연결 상태를 확인해 주세요.",
                 color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 18.sp)
         }
         HorizontalDivider(color = Theme2Design.cardOutline)
