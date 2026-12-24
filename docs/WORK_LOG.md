@@ -793,3 +793,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 결과 커밋 SHA: `c4b9b95c4ebb3a7b18257da72100a698d3a0c33b`
 - 로그 반영 커밋 SHA: 이 항목을 포함한 후속 커밋으로 확인한다.
 - 검증: `WorldPalette` 정의에서 `outline` 필드 존재를 확인하고 GitHub 소스 수정 성공. Kotlin 컴파일 및 APK 빌드는 후속 Actions 결과 확인 전이다.
+
+
+### 2026-12-24 13:31:02 KST — Theme 2 관계 학습 화면의 HP/피통 시스템 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 관계 상황 학습 화면(관계 탐험), 러브트레이닝의 관계 연습 흐름
+- 대형 기능 모듈: 관계 학습 진행·완료 기록 및 선택 피드백
+- 작은 세부 모듈: `CharacterQuestProgressStore.Progress`의 HP/회복 상태, `load/complete`의 체력 차감·자동 회복 저장, `RelationshipQuest.healthRiskOptions` 및 위험 선택 매핑, `RelationshipQuestScreen`의 HP 표시·회복 대기·선택 제한·피해 피드백, `LoveTrainingTower`의 완료 호출 인자
+- 변경 파일: `app/src/main/java/com/lovematchai/CharacterQuestProgress.kt`, `app/src/main/java/com/lovematchai/RelationshipQuestScreen.kt`, `app/src/main/java/com/lovematchai/LoveTrainingTower.kt`
+- 사용자 요청/이유: 사용자가 Theme 2에서 특히 피통(HP) 관련 코드와 디자인을 삭제하라고 명시했다. 학습 레벨과 학습 기록은 유지하되 체력 소진·회복·피해·선택 제한을 제거한다.
+- 변경 내용: HP 및 회복 타이머 필드·상수·저장/복구 로직을 제거했다. 선택지 위험 매핑과 HP 차감 계산을 삭제했다. 관계 화면의 HP/하트/회복 표시, 체력 소진 안내, HP에 따른 완료 버튼 비활성화, HP 피해 결과 문구를 제거했다. XP·학습 레벨·완료 문항·성향 점수·호감도·에피소드 진행 및 답변/피드백 기록은 보존했다. 구버전 저장 JSON의 HP 키는 더 이상 읽거나 사용하지 않는다.
+- 기준 커밋 SHA: `713c855ac2bd2f3957cededa02897bbcb3ed8cb5`
+- 소스 변경 커밋 SHA: `c9dcebd7cdc7341e14db223574bc59acc85c4213`, `b114b0c9679e11b03dda49eebaafae757c7f8668`, `fad7e32c0e9629daecd1d325afba6d1348dad231`
+- 로그 반영 커밋 SHA: 작업 로그 저장 후 기록
+- 검증: 세 파일을 GitHub에서 다시 읽었다. 변경한 세 파일 내 HP/체력/회복/healthDamage/healthRiskOptions 잔여 참조가 없는 것을 문자열 검사로 확인했다. Kotlin 컴파일, 단위 테스트, APK 빌드 및 실기기 UI 검증은 아직 수행하지 않았다.
