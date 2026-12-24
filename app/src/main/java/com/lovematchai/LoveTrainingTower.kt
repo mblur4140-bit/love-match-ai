@@ -1985,16 +1985,16 @@ internal fun LoveTrainingTowerExperienceScreen(
                             val chosen=selectedAnswer==index
                             Surface(
                                 Modifier.fillMaxWidth().clickable(enabled=!showFeedback){selectedAnswer=index},
-                                color=if(selectedMode=="chat") { if(chosen) Color(0xFFFFECA8) else Color(0xFFFEE500) } else if(chosen)questPanelColors.second.copy(alpha=0.30f) else Color(0x55404760),
-                                shape=RoundedCornerShape(if(selectedMode=="chat") 18.dp else 14.dp),
-                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(selectedMode=="chat") Color(0xFFB69B00) else if(chosen)questPanelColors.second else Color(0x557C8190))
+                                color=if(chosen) Color(0xFFE9DDFB) else Color(0xFFFFFAFF),
+                                shape=RoundedCornerShape(16.dp),
+                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen) Theme2Design.palette.primary else Theme2Design.cardOutline)
                             ) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                                    if(selectedMode!="chat") Surface(color=if(chosen)questPanelColors.second else Color(0x55302E4A),shape=RoundedCornerShape(9.dp)) {
-                                        Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen)Color(0xFF302B43) else Color(0xFFEADFF0),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                    Surface(color=if(chosen) Theme2Design.palette.primary else Color(0xFFF0E8F8),shape=RoundedCornerShape(9.dp)) {
+                                        Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen) Color.White else Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
                                     }
-                                    Text(option,Modifier.weight(1f),color=if(selectedMode=="chat") Color(0xFF332D22) else Color.White,fontSize=11.sp,lineHeight=16.sp)
-                                    if(chosen) Text("선택",color=if(selectedMode=="chat") Color(0xFF6D5B00) else questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(option,Modifier.weight(1f),color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=18.sp)
+                                    if(chosen) Text("선택됨",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                             }
                         }
@@ -2027,30 +2027,30 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 'J' -> "약속과 기대를 분명히 확인하면 안정감을 느낄 수 있어요."
                                 else -> "선택지를 열어두고 자연스럽게 조율하면 편안할 수 있어요."
                             }
-                            Surface(color=Color(0xFF293B43),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color(0xFF9CC9A9))) {
+                            Surface(color=Color(0xFFF4ECFC),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                    Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                                    Text(quest.wisdom,color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Theme2Design.palette.primary,fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text(quest.wisdom,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=19.sp)
                                     if(selectedMode!="chat") {
                                         Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                        Text(personaLine,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
-                                        Text(loveTrainingPartnerFollowUp(partnerMood,selectedMode,character.name),color=Color(0xFFFFE7C2),fontSize=10.sp,lineHeight=16.sp)
+                                        Text(personaLine,color=Theme2Design.palette.muted,fontSize=11.sp,lineHeight=17.sp)
+                                        Text(loveTrainingPartnerFollowUp(partnerMood,selectedMode,character.name),color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                                             Text(reaction,fontSize=19.sp)
-                                            Text(character.name+": "+counterpartReply.substringAfter("상대: "),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                            Text(character.name+": "+counterpartReply.substringAfter("상대: "),color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=18.sp)
                                         }
                                     } else {
                                         Text("선택한 답장에 대한 상대의 실제 대화 반응은 위 채팅 기록에 이어져 있어요.",color=Color(0xFFFFE7C2),fontSize=10.sp,lineHeight=15.sp)
                                     }
-                                    Text(relationshipStageLine,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                    Text(nextPrompt,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                    Text(relationshipStageLine,color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                    Text(nextPrompt,color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                     if(selectedMode=="talk") {
                                         Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                        Text(typeTip,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                        Text(typeTip,color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                     } else {
                                         val review=loveTrainingFeedbackReview(selectedMode)
                                         Text(review.first,color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                        Text(review.second,color=Color(0xFFE5E9E5),fontSize=10.sp,lineHeight=16.sp)
+                                        Text(review.second,color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                     }
                                     Surface(
                                         color=if(rewardXp>0) Color(0xFF51436A) else Color(0x553A4651),
