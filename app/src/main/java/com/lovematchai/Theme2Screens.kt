@@ -2706,17 +2706,17 @@ internal fun Theme2QuestionPracticeScreen(
     }
     val levels = listOf(
         Triple(
-            "LEVEL 1 · 성격 발견",
+            "주제 1 · 성격 발견",
             "이 관계에서 여러 MBTI 유형의 성향을 무작위 질문으로 살펴봅니다. 대표적인 성향과 강점, 강점이 지나치게 발휘되는 순간, 약점 또는 오해받기 쉬운 행동을 발견해 보세요.",
             "총 48문항 무작위 출제"
         ),
         Triple(
-            "LEVEL 2 · 관계 패턴 이해",
+            "주제 2 · 관계 패턴 이해",
             "내 성향이 상대의 성향과 만날 때 반복되는 관계 패턴과 오해를 살펴봅니다. 같은 행동이 관계와 상황에 따라 어떻게 다르게 받아들여지는지 이해합니다.",
             "질문 콘텐츠 추후 제공"
         ),
         Triple(
-            "LEVEL 3 · 심층 성격 이해",
+            "주제 3 · 심층 성격 이해",
             "서로 충돌하는 욕구와 가치, 강점과 약점의 양면성, 관계마다 다르게 나타나는 내면의 패턴을 깊이 살펴봅니다.",
             "질문 콘텐츠 추후 제공"
         )
@@ -2791,7 +2791,7 @@ internal fun Theme2QuestionPracticeScreen(
                             Theme2RelationshipSeal(index,Modifier.size(60.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("0${index+1}  ·  DISCOVERY PATH",color=Color(0xFFA184BC),fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.sp)
+                            Text("0${index+1}  ·  RELATIONSHIP TOPIC",color=Color(0xFFA184BC),fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.sp)
                             Text(level.first,color=ink,fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
                             Text(
                                 if (unlocked) level.third else "이전 단계 완료 후 열립니다",
@@ -2801,7 +2801,7 @@ internal fun Theme2QuestionPracticeScreen(
                             Text(level.second, color = if (unlocked) ink else Color(0xFF77717E),
                                 fontSize = 12.sp, lineHeight = 18.sp, maxLines = 4)
                         }
-                        if (unlocked) Theme2Chevron(Modifier.size(20.dp)) else Text("잠김", color = Theme2Design.palette.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        if (unlocked) Theme2Chevron(Modifier.size(20.dp)) else Text("이전 주제 완료 후 이용", color = Theme2Design.palette.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -2812,7 +2812,7 @@ internal fun Theme2QuestionPracticeScreen(
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
                         Theme2RelationshipSeal(selectedLevel,Modifier.size(76.dp))
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("DISCOVERY STAGE  0${selectedLevel+1}",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                            Text("RELATIONSHIP TOPIC  0${selectedLevel+1}",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
                             Text(level.first,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
                             Text(level.third,color=Color(0xFF8A6AC1),fontWeight=FontWeight.Bold,fontSize=12.sp)
                         }
@@ -2833,7 +2833,7 @@ internal fun Theme2QuestionPracticeScreen(
                 }
             }
             OutlinedButton(onClick = { selectedLevel = -1 },
-                modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("레벨 선택으로 돌아가기") }
+                modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("주제 목록으로 돌아가기") }
         } else if (completed) {
             Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(29.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=3.dp) {
                 Column(Modifier.fillMaxWidth().padding(21.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)) {
@@ -2992,7 +2992,7 @@ internal fun Theme2QuestionPracticeScreen(
                 started = false
                 questionIndex = 0
                 selectedOption = -1
-            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("레벨 설명으로 돌아가기") }
+            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("주제 안내로 돌아가기") }
         } else {
             Theme2Panel {
                 Text("질문 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
