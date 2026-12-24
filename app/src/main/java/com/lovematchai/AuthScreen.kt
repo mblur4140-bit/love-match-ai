@@ -10,7 +10,6 @@ import androidx.core.content.ContextCompat
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -537,67 +535,55 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF171936))
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF5EFFB)),
+                border = BorderStroke(1.dp, Color(0xFFE3D5F1))
             ) {
-                Box(Modifier.fillMaxWidth().height(244.dp)) {
-                    Image(
-                        painter = painterResource(R.drawable.theme2_scene_couple),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                    Box(
-                        Modifier.fillMaxSize().background(
-                            Brush.verticalGradient(
-                                0f to Color(0x2210183F),
-                                0.42f to Color(0x6610183F),
-                                1f to Color(0xF010183F)
-                            )
-                        )
-                    )
+                Box(
+                    Modifier.fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color(0xFFE9DFF8), Color(0xFFFFEAF1))))
+                        .padding(horizontal = 22.dp, vertical = 22.dp)
+                ) {
                     Column(
-                        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                            .padding(horizontal = 22.dp, vertical = 20.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.width(220.dp).height(76.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                        Box(
+                            Modifier.size(94.dp)
+                                .background(Color.White.copy(alpha = .72f), RoundedCornerShape(30.dp))
+                                .border(1.dp, Color(0xFFDCC9ED), RoundedCornerShape(30.dp)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                "LOVE MATCH",
-                                color = Color.White,
-                                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 27.sp,
-                                letterSpacing = 1.1.sp,
-                                style = MaterialTheme.typography.headlineMedium.copy(
-                                    shadow = androidx.compose.ui.text.TextStyle.Default.shadow
-                                )
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(.78f),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .9f)))
-                                Text("  A I  ", color = Color.White, fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold, letterSpacing = 2.5.sp)
-                                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .9f)))
-                            }
+                            Text("♡", color = Color(0xFF8968B7), fontSize = 58.sp, fontWeight = FontWeight.Bold)
                         }
-                        Text(appText("당신의 마음을\n다정하게 이해하는 곳"),
+                        Text(
+                            "LOVE MATCH",
+                            color = Color(0xFF60477F),
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 27.sp,
+                            letterSpacing = 1.1.sp
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(.64f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFBBA6D3)))
+                            Text("  A I  ", color = Color(0xFF8060A5), fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold, letterSpacing = 2.5.sp)
+                            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFBBA6D3)))
+                        }
+                        Text(appText("당신의 마음을\\n다정하게 이해하는 곳"),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White)
+                            color = Color(0xFF59466F))
                         Text(appText("나를 이해하는 작은 발견부터, 소중한 관계를 가꾸는 일까지 함께해요."),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFF1EFFF))
+                            color = Color(0xFF6F607D))
                         Text(appText("마음을 잇는 작은 편지 ✉"),
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFFFFD98A))
+                            color = Color(0xFF9872A8))
                     }
                 }
             }
