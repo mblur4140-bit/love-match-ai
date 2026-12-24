@@ -39,6 +39,61 @@ import android.util.Base64
 import java.security.MessageDigest
 
 @Composable
+private fun Theme2StorySceneMark(variant:Int, modifier:Modifier=Modifier) {
+    Canvas(modifier) {
+        val c=Offset(size.width/2f,size.height/2f)
+        val u=size.minDimension
+        val violet=Color(0xFF9A78B8)
+        val rose=Color(0xFFD7A4C1)
+        val gold=Color(0xFFD0B477)
+        drawCircle(Brush.linearGradient(listOf(Color(0xFFF0E7FA),Color(0xFFFFEDF3))),u*.48f,c)
+        drawCircle(Color(0xFFDCCBEA),u*.39f,c,style=Stroke(u*.015f))
+        when(variant%5) {
+            0 -> {
+                drawCircle(violet,u*.15f,Offset(c.x-u*.13f,c.y-u*.03f),style=Stroke(u*.025f))
+                drawCircle(rose,u*.15f,Offset(c.x+u*.13f,c.y+u*.03f),style=Stroke(u*.025f))
+                drawLine(gold,Offset(c.x-u*.2f,c.y+u*.22f),Offset(c.x+u*.2f,c.y+u*.22f),u*.025f)
+            }
+            1 -> {
+                val path=Path().apply { moveTo(c.x-u*.26f,c.y-u*.12f); quadraticTo(c.x,c.y-u*.32f,c.x+u*.26f,c.y-u*.12f); lineTo(c.x+u*.2f,c.y+u*.2f); lineTo(c.x-u*.2f,c.y+u*.2f); close() }
+                drawPath(path,violet,style=Stroke(u*.025f))
+                drawCircle(gold,u*.045f,Offset(c.x,c.y-u*.18f))
+            }
+            2 -> {
+                drawCircle(violet,u*.2f,c,style=Stroke(u*.025f))
+                drawCircle(rose,u*.11f,c)
+                drawLine(gold,Offset(c.x-u*.28f,c.y+u*.28f),Offset(c.x+u*.28f,c.y+u*.28f),u*.025f)
+            }
+            3 -> {
+                drawLine(violet,Offset(c.x-u*.23f,c.y-u*.2f),Offset(c.x+u*.23f,c.y+u*.2f),u*.035f)
+                drawLine(rose,Offset(c.x+u*.23f,c.y-u*.2f),Offset(c.x-u*.23f,c.y+u*.2f),u*.035f)
+                drawCircle(gold,u*.08f,c)
+            }
+            else -> {
+                drawCircle(violet,u*.12f,Offset(c.x-u*.18f,c.y))
+                drawCircle(rose,u*.12f,Offset(c.x+u*.18f,c.y))
+                drawCircle(gold,u*.045f,Offset(c.x,c.y-u*.22f))
+                drawLine(gold,Offset(c.x-u*.22f,c.y+u*.2f),Offset(c.x+u*.22f,c.y+u*.2f),u*.025f)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Theme2StoryCrest(modifier:Modifier=Modifier) {
+    Canvas(modifier) {
+        val c=Offset(size.width/2f,size.height/2f)
+        val r=size.minDimension*.44f
+        drawCircle(Brush.linearGradient(listOf(Color(0xFFE9DDF8),Color(0xFFFFE6F0))),r,c)
+        drawCircle(Color(0xFFD0B477),r*.78f,c,style=Stroke(1.2.dp.toPx()))
+        drawCircle(Color(0xFF9A78B8),r*.48f,c,style=Stroke(1.6.dp.toPx()))
+        drawCircle(Color(0xFFD7A4C1),r*.12f,Offset(c.x-r*.16f,c.y))
+        drawCircle(Color(0xFF9A78B8),r*.12f,Offset(c.x+r*.16f,c.y))
+        drawLine(Color(0xFFD0B477),Offset(c.x-r*.23f,c.y+r*.22f),Offset(c.x+r*.23f,c.y+r*.22f),1.8.dp.toPx())
+    }
+}
+
+@Composable
 private fun Theme2GrowthMark(kind:String, modifier:Modifier=Modifier) {
     Canvas(modifier) {
         val c=Offset(size.width/2f,size.height/2f)
@@ -1766,7 +1821,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                                Box(Modifier.size(82.dp).background(Brush.linearGradient(listOf(Color(0xFFE8D9FF),Color(0xFFFFE4F0))),RoundedCornerShape(41.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(41.dp)),contentAlignment=Alignment.Center) { Text("♡",color=Theme2Design.palette.primary,fontSize=39.sp) }
+                                Theme2StoryCrest(Modifier.size(84.dp))
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                     Text("우리의 연애 이야기 만들기",color=Theme2Design.palette.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                                     Text("상대의 NBTI와 이야기 주제를 고르면 장면별 선택으로 스토리가 이어져요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
@@ -1788,7 +1843,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             Surface(color=Color(0xFFFFFAFF),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                                 Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                                    Box(Modifier.size(48.dp).background(Color(0xFFF0E8F8),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) { Text("♡",color=Theme2Design.palette.primary,fontSize=24.sp) }
+                                    Theme2StoryCrest(Modifier.size(48.dp))
                                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                         Text("이야기 속 상대",color=Color(0xFF96718C),fontSize=9.sp,fontWeight=FontWeight.Bold)
                                         Text(character.name+" · "+selectedType,color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
@@ -1800,7 +1855,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Divider(color=Color(0xFFDCC7B8))
                             Text("STEP 2 · 연애 상황 선택",color=Color(0xFF765078),fontSize=11.sp,fontWeight=FontWeight.Black)
                             Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                                loveStoryScenarios.forEach { scenario ->
+                                loveStoryScenarios.forEachIndexed { scenarioIndex, scenario ->
                                     val chosen=selectedStoryScenario==scenario.title
                                     Surface(
                                         Modifier.fillMaxWidth().clickable { selectedStoryScenario=scenario.title;questionIndex=0;selectedAnswer=-1;showFeedback=false;storyBranchMemory="" },
@@ -1809,7 +1864,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Theme2Design.palette.primary else Theme2Design.cardOutline)
                                     ) {
                                         Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                                            Box(Modifier.size(width=76.dp,height=66.dp).background(Brush.linearGradient(listOf(Color(0xFFEDE3FF),Color(0xFFFFEAF2))),RoundedCornerShape(15.dp)),contentAlignment=Alignment.Center) { Text("✧",color=Theme2Design.palette.primary,fontSize=29.sp) }
+                                            Theme2StorySceneMark(scenarioIndex,Modifier.size(width=76.dp,height=66.dp))
                                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                                                 Text((if(chosen)"✦ " else "")+scenario.title,color=Theme2Design.palette.ink,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                                                 Text(scenario.description,color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
