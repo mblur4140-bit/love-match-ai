@@ -195,10 +195,9 @@ private data class MonetizationRow(
 )
 
 private data class AuthProviderRow(val key: String, val title: String, val enabled: Boolean)
-private data class WorldThemeOption(val id: String, val title: String, val description: String, val colors: List<Color>)
 
 @Composable
-internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onThemeChanged: (String) -> Unit = {}, onPointsShopVisibilityChanged: (Boolean) -> Unit = {}) {
+internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onPointsShopVisibilityChanged: (Boolean) -> Unit = {}) {
     var page by remember { mutableStateOf("현황") }
     var stats by remember { mutableStateOf<JSONObject?>(null) }
     var members by remember { mutableStateOf<JSONArray?>(null) }
@@ -238,14 +237,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     var monetizationRows by remember { mutableStateOf<List<MonetizationRow>>(emptyList()) }
     var countryRows by remember { mutableStateOf<List<CountryServiceRow>>(emptyList()) }
     var romanticDiscoveryEnabled by remember { mutableStateOf(false) }
-    var worldThemeId by remember { mutableStateOf("forest") }
     var pointsShopVisible by remember { mutableStateOf(false) }
     var pointShopProducts by remember { mutableStateOf(JSONArray()) }
-    var themeSlotCopies by remember { mutableStateOf(JSONArray()) }
-    var copySourceThemeId by remember { mutableStateOf("theme2") }
-    var copyTargetThemeId by remember { mutableStateOf("theme3") }
-    var sourceMenuExpanded by remember { mutableStateOf(false) }
-    var targetMenuExpanded by remember { mutableStateOf(false) }
     var authProviderRows by remember { mutableStateOf<List<AuthProviderRow>>(emptyList()) }
     var adminEmail by remember { mutableStateOf("") }
     var adminRole by remember { mutableStateOf("operations_admin") }
@@ -325,10 +318,6 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 if (page == "공지사항") announcements = CloudAdminApi.announcements(connection)
                 if (page == "유료서비스") loadMonetizationRows()
                 if (page == "국가 관리") loadCountryRows()
-                if (page == "세계관 테마") {
-                    worldThemeId = CloudAdminApi.worldTheme(connection)
-                    themeSlotCopies = CloudAdminApi.worldThemeSlotCopies(connection)
-                }
                 if (page == "서비스 설정") {
                     romanticDiscoveryEnabled = CloudAdminApi.romanticDiscoveryEnabled(connection)
                     AppFeatureFlags.updateRomanticDiscoveryEnabled(romanticDiscoveryEnabled)
@@ -355,9 +344,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 attendancePoints = policy.optString("attendance_points", "10")
                 loadMonetizationRows()
                 loadCountryRows()
-                worldThemeId = CloudAdminApi.worldTheme(connection)
                 pointsShopVisible = CloudAdminApi.pointsShopEnabled(connection)
-                themeSlotCopies = CloudAdminApi.worldThemeSlotCopies(connection)
                 val adConfig = AdRuntimeConfigApi.refresh(connection)
                 adGlobalEnabled = adConfig.globalEnabled
                 adTestMode = adConfig.testMode
@@ -407,12 +394,12 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "포인트 상점", "상점 상품", "공지사항", "유료서비스", "서비스 설정", "국가 관리", "세계관 테마") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "포인트 상점", "상점 상품", "공지사항", "유료서비스", "서비스 설정", "국가 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(
                         onClick = {
                             page = navItem
-                            if (navItem == "포인트 상점" || navItem == "상점 상품" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리" || navItem == "세계관 테마") { selectedSupportTicket = null; refresh() }
+                            if (navItem == "포인트 상점" || navItem == "상점 상품" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리") { selectedSupportTicket = null; refresh() }
                         },
                         color = if (selected) Color(0xFF34447D) else Color(0xFF202C56),
                         shape = RoundedCornerShape(18.dp),
@@ -445,7 +432,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 "신고", "고객센터" -> R.drawable.theme2_scene_chat
                 "활동 기록", "공지사항" -> R.drawable.theme2_scene_archive
                 "포인트", "포인트 상점", "상점 상품", "유료서비스" -> R.drawable.theme2_scene_growth
-                "광고 설정", "서비스 설정", "국가 관리", "세계관 테마" -> R.drawable.theme2_inner
+                "광고 설정", "서비스 설정", "국가 관리" -> R.drawable.theme2_inner
                 else -> R.drawable.theme2_scene_archive
             }
             Surface(
@@ -797,131 +784,6 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             finally { busy = false }
                         }
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("국가 설정 새로고침") }
-                }
-            }
-            "세계관 테마" -> {
-                item {
-                    Text("LOVE MATCH WORLD · 세계관 테마", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
-                    Text("각 테마는 앱의 화면 구성과 배경, 메뉴 표현까지 다른 경험을 제공합니다. 선택한 테마는 모든 회원에게 적용됩니다.",
-                        color = Ink.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall, lineHeight = 20.sp)
-                }
-                item {
-                    val options = listOf(
-                        WorldThemeOption("theme1", "테마 1 · 기본 세계관", "기본 숲 테마 슬롯", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
-                        WorldThemeOption("theme2", "테마 2 · 별빛 왕국", "복구된 테마2 화면과 원본 일러스트", listOf(Color(0xFF18285F), Color(0xFF6754B5), Color(0xFFF8D36F))),
-                        WorldThemeOption("theme3", "테마 3 · 복사 슬롯", "테마2 등 다른 테마 디자인을 복사해 사용하는 슬롯", listOf(Color(0xFF18285F), Color(0xFF6754B5), Color(0xFFF8D36F))),
-                        WorldThemeOption("forest", "별빛 인연의 숲", "노을이 스며든 숲길 · 안개 낀 언덕 · 반딧불과 은은한 별빛", listOf(Color(0xFF405B50), Color(0xFF9A8B79), Color(0xFFE5C9A5))),
-                        WorldThemeOption("garden", "꽃잎의 인연 정원", "바람에 흔들리는 들꽃 · 햇살 가득한 정원 · 따뜻한 봄빛", listOf(Color(0xFFB47F79), Color(0xFFE8C9A7), Color(0xFFF3E5D2))),
-                        WorldThemeOption("moon", "달빛 별자리 왕국", "푸른 밤하늘 · 고요한 호수 · 멀리 빛나는 별자리", listOf(Color(0xFF293B59), Color(0xFF687B9B), Color(0xFFC1B7C9))),
-                        WorldThemeOption("atelier", "모노크롬 아틀리에", "절제된 건축적 레이아웃 · 미니멀한 타이포그래피 · 따뜻한 금속 포인트", listOf(Color(0xFF263D48), Color(0xFF71858B), Color(0xFFD2B48C))),
-                        WorldThemeOption("afterglow", "애프터글로우", "와인빛과 크림색 · 고급스러운 편집 디자인 · 부드러운 여운", listOf(Color(0xFF542C3A), Color(0xFF9B5E6B), Color(0xFFE4C9B7))),
-                        WorldThemeOption("pixel", "픽셀 어드벤처", "2D 게임 허브 · 2열×3행 스테이지 타일 · 픽셀 배경과 게임형 메뉴", listOf(Color(0xFF11182F), Color(0xFF536A9A), Color(0xFFFFB84D))),
-                        WorldThemeOption("starlight", "별빛 로맨스 왕국", "푸른 별빛 하늘 · 동화풍 성과 마을 · 꽃이 핀 정원 · 따뜻한 로맨스 캐릭터", listOf(Color(0xFF123AAB), Color(0xFF7C65D8), Color(0xFFFFC86A))),
-                        WorldThemeOption("celestial", "러브 매치 별빛 왕국", "달빛과 핑크 하트 · 왕관 고양이 마스코트 · 5개 관계 검사 카드 · 보라빛 왕국", listOf(Color(0xFF172D8F), Color(0xFF8C55E8), Color(0xFFFF70B7)))
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        options.forEach { option ->
-                            val selected = worldThemeId == option.id
-                            Card(
-                                colors = CardDefaults.cardColors(containerColor = if (selected) LoveUi.Lavender else Color.White),
-                                border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) LoveUi.LavenderAccent else LoveUi.Outline),
-                                shape = RoundedCornerShape(22.dp)
-                            ) {
-                                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                    Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.horizontalGradient(option.colors)), contentAlignment = Alignment.Center) {
-                                        Text(
-                                            when (option.id) {
-                                                "forest" -> "구름 사이로 스며드는 저녁 햇살\n고요한 숲과 반딧불의 빛"
-                                                "garden" -> "바람이 지나가는 꽃의 언덕\n따뜻한 햇살과 봄의 향기"
-                                                "atelier" -> "형태와 여백이 만드는 균형\n모노크롬과 따뜻한 금속빛"
-                                                "afterglow" -> "짙은 장미빛이 머무는 공간\n차분하고 우아한 여운"
-                                                "pixel" -> "PIXEL ADVENTURE\n스테이지를 선택하고 모험을 시작하세요"
-                                                else -> "별이 내려앉은 푸른 호수\n고요한 밤과 은은한 달빛"
-                                            },
-                                            color = Color.White, fontWeight = FontWeight.SemiBold,
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                            style = MaterialTheme.typography.titleMedium, lineHeight = 25.sp
-                                        )
-                                    }
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Text(option.title, color = Ink, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
-                                            Text(option.description, color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall)
-                                        }
-                                        RadioButton(selected = selected, onClick = { worldThemeId = option.id })
-                                    }
-                                    if (selected) Text("현재 선택됨", color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                }
-                            }
-                        }
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    busy = true
-                                    try {
-                                        val saved = CloudAdminApi.updateWorldTheme(connection, worldThemeId)
-                                        worldThemeId = saved
-                                        onThemeChanged(CloudAdminApi.worldThemeRenderId(connection, saved))
-                                        message = "선택한 세계관 테마를 모든 회원에게 적용했습니다."
-                                    } catch (e: Exception) { message = e.message ?: "테마 저장에 실패했습니다." }
-                                    finally { busy = false }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(), enabled = !busy
-                        ) { Text(if (busy) "적용 중..." else "선택한 테마 전체 적용") }
-                        Divider(color = LoveUi.Outline)
-                        Text("테마 슬롯 복사", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
-                        Text("원본 테마의 디자인을 대상 테마 번호에 덮어씁니다. 예: 테마 2를 테마 3 자리에 복사하면 회원 앱의 테마 3이 테마 2 디자인으로 표시됩니다.", color = Ink.copy(alpha = .68f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
-                        val themeNames = options.associate { it.id to it.title }
-                        Box {
-                            OutlinedButton(onClick = { sourceMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text("원본: ${themeNames[copySourceThemeId] ?: copySourceThemeId}  ▾")
-                            }
-                            DropdownMenu(expanded = sourceMenuExpanded, onDismissRequest = { sourceMenuExpanded = false }) {
-                                options.forEach { option ->
-                                    DropdownMenuItem(text = { Text("테마 ${options.indexOf(option) + 1} · ${option.title}") },
-                                        onClick = { copySourceThemeId = option.id; sourceMenuExpanded = false })
-                                }
-                            }
-                        }
-                        Box {
-                            OutlinedButton(onClick = { targetMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text("대상: ${themeNames[copyTargetThemeId] ?: copyTargetThemeId}  ▾")
-                            }
-                            DropdownMenu(expanded = targetMenuExpanded, onDismissRequest = { targetMenuExpanded = false }) {
-                                options.forEach { option ->
-                                    DropdownMenuItem(text = { Text("테마 ${options.indexOf(option) + 1} · ${option.title}") },
-                                        onClick = { copyTargetThemeId = option.id; targetMenuExpanded = false })
-                                }
-                            }
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                scope.launch {
-                                    busy = true
-                                    try {
-                                        CloudAdminApi.copyWorldThemeSlot(connection, copySourceThemeId, copyTargetThemeId)
-                                        themeSlotCopies = CloudAdminApi.worldThemeSlotCopies(connection)
-                                        message = "${themeNames[copySourceThemeId]} 디자인을 ${themeNames[copyTargetThemeId]} 슬롯에 복사했습니다. 대상 슬롯 번호는 유지됩니다."
-                                    } catch (e: Exception) { message = e.message ?: "테마 슬롯 복사에 실패했습니다." }
-                                    finally { busy = false }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = !busy && copySourceThemeId != copyTargetThemeId
-                        ) { Text("선택한 테마를 대상 슬롯에 복사") }
-                        Text("복사 적용 현황", fontWeight = FontWeight.Bold)
-                        if (themeSlotCopies.length() == 0) Text("원본 테마를 그대로 사용하는 슬롯입니다.", color = Ink.copy(alpha = .6f), style = MaterialTheme.typography.bodySmall)
-                        (0 until themeSlotCopies.length()).forEach { index ->
-                            val mapping = themeSlotCopies.optJSONObject(index)
-                            if (mapping != null) {
-                                val source = mapping.optString("source_theme_id")
-                                val target = mapping.optString("target_theme_id")
-                                Text("${themeNames[target] ?: target} 슬롯 ← ${themeNames[source] ?: source}", color = Ink, style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        Text("테마 설정은 서버에 저장됩니다. 회원 앱은 다음 설정 동기화 시 새 테마를 불러옵니다.", color = Ink.copy(alpha = .62f), style = MaterialTheme.typography.bodySmall)
-                    }
                 }
             }
             "서비스 설정" -> {
