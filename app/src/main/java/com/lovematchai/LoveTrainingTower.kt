@@ -39,6 +39,72 @@ import android.util.Base64
 import java.security.MessageDigest
 
 @Composable
+private fun Theme2GrowthMark(kind:String, modifier:Modifier=Modifier) {
+    Canvas(modifier) {
+        val c=Offset(size.width/2f,size.height/2f)
+        val u=size.minDimension
+        val purple=Color(0xFF9878B8)
+        val pink=Color(0xFFD6A4C2)
+        val gold=Color(0xFFD0B477)
+        drawCircle(Color(0xFFF1EAF7),u*.48f,c)
+        drawCircle(Color(0xFFDCCCEB),u*.39f,c,style=Stroke(u*.018f))
+        when(kind) {
+            "empathy" -> {
+                drawCircle(purple,u*.12f,Offset(c.x-u*.15f,c.y))
+                drawCircle(pink,u*.12f,Offset(c.x+u*.15f,c.y))
+                drawLine(gold,Offset(c.x-u*.21f,c.y+u*.06f),Offset(c.x,c.y+u*.25f),u*.035f)
+                drawLine(gold,Offset(c.x,c.y+u*.25f),Offset(c.x+u*.21f,c.y+u*.06f),u*.035f)
+            }
+            "boundaries" -> {
+                val path=Path().apply { moveTo(c.x,c.y-u*.28f); lineTo(c.x+u*.23f,c.y-u*.16f); lineTo(c.x+u*.19f,c.y+u*.12f); lineTo(c.x,c.y+u*.29f); lineTo(c.x-u*.19f,c.y+u*.12f); lineTo(c.x-u*.23f,c.y-u*.16f); close() }
+                drawPath(path,purple,style=Stroke(u*.035f))
+                drawLine(gold,Offset(c.x-u*.11f,c.y),Offset(c.x-u*.02f,c.y+u*.09f),u*.035f)
+                drawLine(gold,Offset(c.x-u*.02f,c.y+u*.09f),Offset(c.x+u*.13f,c.y-u*.09f),u*.035f)
+            }
+            "trust" -> {
+                drawCircle(purple,u*.13f,Offset(c.x-u*.14f,c.y-u*.06f),style=Stroke(u*.035f))
+                drawCircle(pink,u*.13f,Offset(c.x+u*.14f,c.y-u*.06f),style=Stroke(u*.035f))
+                drawLine(gold,Offset(c.x-u*.22f,c.y+u*.13f),Offset(c.x+u*.22f,c.y+u*.13f),u*.045f)
+                drawLine(gold,Offset(c.x-u*.12f,c.y+u*.13f),Offset(c.x,c.y+u*.24f),u*.045f)
+                drawLine(gold,Offset(c.x,c.y+u*.24f),Offset(c.x+u*.12f,c.y+u*.13f),u*.045f)
+            }
+            "insight" -> {
+                drawCircle(purple,u*.19f,c,style=Stroke(u*.035f))
+                drawCircle(gold,u*.08f,c)
+                drawLine(pink,Offset(c.x-u*.27f,c.y-u*.27f),Offset(c.x-u*.17f,c.y-u*.17f),u*.035f)
+                drawLine(pink,Offset(c.x+u*.27f,c.y+u*.27f),Offset(c.x+u*.17f,c.y+u*.17f),u*.035f)
+            }
+            "pattern" -> {
+                val r=u*.16f
+                drawCircle(purple,r,Offset(c.x-r*.8f,c.y-r*.8f),style=Stroke(u*.035f))
+                drawCircle(pink,r,Offset(c.x+r*.8f,c.y+r*.8f),style=Stroke(u*.035f))
+                drawLine(gold,Offset(c.x-u*.2f,c.y+u*.2f),Offset(c.x+u*.2f,c.y-u*.2f),u*.04f)
+            }
+            else -> {
+                drawLine(purple,Offset(c.x,c.y-u*.25f),Offset(c.x,c.y+u*.25f),u*.035f)
+                drawLine(gold,Offset(c.x-u*.24f,c.y-u*.12f),Offset(c.x+u*.24f,c.y-u*.12f),u*.035f)
+                drawLine(pink,Offset(c.x-u*.19f,c.y+u*.17f),Offset(c.x+u*.19f,c.y+u*.17f),u*.035f)
+                drawCircle(purple,u*.045f,c)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Theme2GrowthCrest(modifier:Modifier=Modifier) {
+    Canvas(modifier) {
+        val c=Offset(size.width/2f,size.height/2f)
+        val r=size.minDimension*.43f
+        drawCircle(Brush.linearGradient(listOf(Color(0xFFE8D9FF),Color(0xFFFFE4F0))),r,c)
+        drawCircle(Color(0xFFD2B777),r*.78f,c,style=Stroke(1.2.dp.toPx()))
+        drawCircle(Color(0xFF9B78BC),r*.48f,c,style=Stroke(1.5.dp.toPx()))
+        drawLine(Color(0xFFD2B777),Offset(c.x-r*.22f,c.y),Offset(c.x,c.y+r*.22f),2.dp.toPx())
+        drawLine(Color(0xFFD2B777),Offset(c.x,c.y+r*.22f),Offset(c.x+r*.25f,c.y-r*.22f),2.dp.toPx())
+        drawCircle(Color(0xFFD2B777),r*.055f,Offset(c.x,c.y-r*.98f))
+    }
+}
+
+@Composable
 private fun Theme2TrainingModeArtwork(mode: String, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val center = Offset(size.width / 2f, size.height / 2f)
@@ -1637,9 +1703,7 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             if(selectedMode=="growth") {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(72.dp).background(Brush.linearGradient(listOf(Color(0xFFE8D9FF),Color(0xFFFFE4F0))),RoundedCornerShape(36.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(36.dp)),contentAlignment=Alignment.Center) {
-                        Text("✧",color=Theme2Design.palette.primary,fontSize=39.sp,fontWeight=FontWeight.Light)
-                    }
+                    Theme2GrowthCrest(Modifier.size(76.dp))
                     Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         Text("관계 능력 성장",color=Theme2Design.palette.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         Text("6가지 역량의 성장 기록이에요.",color=Theme2Design.palette.muted,fontSize=10.sp)
@@ -1675,25 +1739,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Text("관계 능력 도감",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
                 growthValues.forEach { (key,label,value) ->
                     val skill=loveTrainingGrowthSnapshot(value)
-                    val skillIcon=when(key) {
-                        "empathy" -> "♡"
-                        "boundaries" -> "🛡"
-                        "trust" -> "🤝"
-                        "insight" -> "🔮"
-                        "pattern" -> "🧩"
-                        else -> "⚖"
-                    }
                     Surface(
                         color=Color(0xFFFFFAFF),
                         shape=RoundedCornerShape(15.dp),
                         border=BorderStroke(1.dp,Theme2Design.cardOutline)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                            Surface(color=Color(0xFFF0E8F8),shape=RoundedCornerShape(12.dp)) {
-                                Box(Modifier.size(39.dp),contentAlignment=Alignment.Center) {
-                                    Text(skillIcon,fontSize=19.sp)
-                                }
-                            }
+                            Theme2GrowthMark(key,Modifier.size(42.dp))
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                                     Text(label,color=Theme2Design.palette.ink,fontSize=11.sp,fontWeight=FontWeight.Bold)
