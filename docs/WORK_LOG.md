@@ -1108,3 +1108,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `8edd50a808d8130275fccc33efff7512b76c436f`
 - 결과 커밋 SHA: `fa91601d9e620c58b52ab2c1ce99da16bbfd4481`
 - 검증: 변경 파일과 해당 Composable 구현 위치를 확인했다. 전체 앱 페이지 인벤토리는 계속 조사 중.
+
+
+### 2026-12-24 14:10 KST — Theme 2 프로필·칭호·꾸미기 잔여 시각 불일치 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필, 나의 칭호, 나의 꾸미기
+- 대형 기능 모듈: 프로필 발견 기록, 칭호 보관/표시, 꾸미기 아이템 보관/적용
+- 작은 세부 모듈: PersonalProfileScreen의 발견 기록·LOVE DNA·관계 코칭 색상, 꾸미기/칭호 선택 다이얼로그, ReportInventoryScreen의 칭호 보관/완료 다이얼로그
+- 변경 파일: app/src/main/java/com/lovematchai/MainActivity.kt
+- 사용자 요청/이유: 기준 시안 8개와 비교해 Theme 2에 남아 있던 크림색 팝업, 금색/자주색 고정 텍스트, 기존 공통 색상 토큰 의존을 정리해 화면 간 이질감을 줄인다.
+- 변경 내용: Theme 2에서 칭호·꾸미기 확인 팝업 배경을 공통 카드 표면으로 통일하고, 완료 팝업의 문구·제목·본문 색상을 Theme 2 텍스트/강조 토큰으로 연결했다. 프로필의 꾸미기 선택 목록, 발견 기록, LOVE DNA, 관계 코칭의 남아 있던 LoveUi/Rose/Ink 고정 색상도 Theme 2 전용 토큰 분기로 정리했다. 비-Theme 2의 기존 색상과 문구, 저장·획득·장착·진행 데이터 로직은 유지했다.
+- 추가 확인: CharacterProfileOverviewCard와 CharacterGrowthStatsPanel은 Theme 2 전용 UI 출력 후 return으로 기존 게임형 카드 렌더링을 차단하고 있음을 재확인했다. 해당 기존 UI는 다른 테마를 위해 보존했다.
+- 기준 파일 blob SHA: 98ce09fa946e22f79b4436858a64baf2ce876178
+- 결과 커밋 SHA: 6ddff338d217dc5cecc767492bdfd59ebf86dc76
+- 검증: 수정 diff와 Theme 2/비-Theme 2 분기 확인. 수정 후 Android CI 재검증 예정이며 실기기 UI 검증은 미수행.
