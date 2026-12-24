@@ -122,19 +122,32 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             Theme2Art(R.drawable.theme2_scene_friends, Modifier.fillMaxWidth().height(118.dp))
             LoveScreenHeading("WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
             if (unreadTotal > 0) {
-                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
+                Surface(
+                    color = if (Theme2Design.active) Color(0xFFEDE2F4) else MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(if (Theme2Design.active) 18.dp else 14.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFDCCBE8) else Color.Transparent)
+                ) {
                     Text(appText("💌 관리자 답변이 도착했어요 · 확인하지 않은 답변 ${unreadTotal}건"), Modifier.fillMaxWidth().padding(12.dp), color = rose, fontWeight = FontWeight.Bold)
                 }
             }
         }
         item {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(14.dp)) {
+            Surface(
+                color = if (Theme2Design.active) Color(0xFFFFFCFF) else MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(if (Theme2Design.active) 18.dp else 14.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFE8DDED) else Color.Transparent)
+            ) {
                 Text(notice, Modifier.fillMaxWidth().padding(12.dp), color = ink, style = MaterialTheme.typography.bodyMedium)
             }
         }
         if (selected == null) {
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(if (Theme2Design.active) 24.dp else 18.dp),
+                    border = androidx.compose.foundation.BorderStroke(if (Theme2Design.active) 1.dp else 0.dp, if (Theme2Design.active) Color(0xFFE5D9ED) else Color.Transparent),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 3.dp else 0.dp)
+                ) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("새 문의 작성"), color = ink, fontWeight = FontWeight.Bold)
                         Text(appText("문의 유형"), color = ink.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
@@ -162,7 +175,10 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                                 } catch (e: Exception) { notice = e.message ?: "문의를 접수하지 못했습니다." }
                                 finally { busy = false }
                             }
-                        }, modifier = Modifier.fillMaxWidth(), enabled = !busy && subject.trim().length >= 2 && body.trim().length >= 5) {
+                        }, modifier = Modifier.fillMaxWidth(), enabled = !busy && subject.trim().length >= 2 && body.trim().length >= 5,
+                            shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 12.dp),
+                            colors = if (Theme2Design.active) ButtonDefaults.buttonColors(containerColor = Color(0xFF8D70A5)) else ButtonDefaults.buttonColors()
+                        ) {
                             Text(if (busy) "접수 중..." else "문의 접수하기")
                         }
                     }
@@ -170,7 +186,16 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             item { Text(appText("내 문의 내역"), color = ink, fontWeight = FontWeight.Bold) }
             items((0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }) { ticket ->
-                Card(onClick = { openTicket(ticket) }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                Card(
+                    onClick = { openTicket(ticket) },
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active && ticket.optInt("unread_count") > 0) Color(0xFFFFFAFF) else Color.White),
+                    shape = RoundedCornerShape(if (Theme2Design.active) 20.dp else 14.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (Theme2Design.active && ticket.optInt("unread_count") > 0) 1.5.dp else if (Theme2Design.active) 0.8.dp else 0.dp,
+                        if (Theme2Design.active && ticket.optInt("unread_count") > 0) Color(0xFFDCC9E9) else Color(0xFFECE4F0)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 2.dp else 0.dp)
+                ) {
                     Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                             Text(ticket.optString("subject"), color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -193,7 +218,11 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             items((0 until messages.length()).mapNotNull { messages.optJSONObject(it) }) { msg ->
                 val isAdmin = msg.optString("sender_role") == "admin"
-                Card(colors = CardDefaults.cardColors(containerColor = if (isAdmin) Color(0xFFFFEAF1) else Color.White), shape = RoundedCornerShape(14.dp)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active && isAdmin) Color(0xFFF7F0FA) else if (isAdmin) Color(0xFFFFEAF1) else Color.White),
+                    shape = RoundedCornerShape(if (Theme2Design.active) 20.dp else 14.dp),
+                    border = androidx.compose.foundation.BorderStroke(if (Theme2Design.active) 1.dp else 0.dp, if (Theme2Design.active) Color(0xFFE6D9EE) else Color.Transparent)
+                ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(if (isAdmin) "LOVE MATCH AI 고객센터" else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         Text(msg.optString("body"), color = ink)
@@ -217,7 +246,10 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                             } catch (e: Exception) { notice = e.message ?: "메시지를 보내지 못했습니다." }
                             finally { busy = false }
                         }
-                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && reply.trim().isNotEmpty()) { Text(appText("메시지 보내기")) }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && reply.trim().isNotEmpty(),
+                        shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 12.dp),
+                        colors = if (Theme2Design.active) ButtonDefaults.buttonColors(containerColor = Color(0xFF8D70A5)) else ButtonDefaults.buttonColors()
+                    ) { Text(appText("메시지 보내기")) }
                 }
             } else item { Text(appText("종료된 문의입니다. 새 문의를 작성해 주세요."), color = ink.copy(alpha=.6f)) }
         }
