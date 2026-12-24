@@ -587,11 +587,12 @@ internal fun Theme2AnswerScale(
             val chosen = selected == i + 1
             Card(onClick = { onSelect(i + 1) }, modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(23.dp),
-                colors = CardDefaults.cardColors(containerColor = if (chosen) Color(0xFF7959B8) else Theme2Design.cream),
-                border = BorderStroke(1.dp, if (chosen) Theme2Design.gold else Color(0xFFE9CDAA))) {
+                colors = CardDefaults.cardColors(containerColor = if (chosen) Theme2Design.palette.primary else Theme2Design.palette.surface),
+                border = BorderStroke(if (chosen) 2.dp else 1.dp,
+                    if (chosen) Theme2Design.palette.primary else Theme2Design.palette.outline)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (chosen) "♥" else "♡", color = if (chosen) titleGold else Color(0xFF8E69BE), fontSize = 20.sp)
-                    Text(appText(answer), color = if (chosen) Color.White else ink, modifier = Modifier.weight(1f).padding(start = 11.dp),
+                    Text(if (chosen) "♥" else "♡", color = if (chosen) Color.White else Theme2Design.palette.primary, fontSize = 20.sp)
+                    Text(appText(answer), color = if (chosen) Color.White else Theme2Design.palette.ink, modifier = Modifier.weight(1f).padding(start = 11.dp),
                         fontSize = 14.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium)
                 }
             }
@@ -667,11 +668,11 @@ internal fun ThemeScopedAlertDialog(
     } else {
         val dark = containerColor != Color.Unspecified && containerColor.luminance() < .32f
         Dialog(onDismissRequest = onDismissRequest) {
-            Surface(shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, Theme2Design.gold),
-                color = if (dark) Theme2Design.midnight else Theme2Design.cream) {
+            Surface(shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, Theme2Design.palette.outline),
+                color = if (dark) Theme2Design.palette.primaryDark else Theme2Design.palette.surface) {
                 Box(Modifier.fillMaxWidth()) {
                     Theme2Texture(if (dark) R.drawable.theme2_nav_bar else R.drawable.theme2_panel, Modifier.matchParentSize(), alpha = 0.30f)
-                    CompositionLocalProvider(LocalContentColor provides if (dark) titleGold else ink) {
+                    CompositionLocalProvider(LocalContentColor provides if (dark) Color.White else Theme2Design.palette.ink) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp),
                             verticalArrangement = Arrangement.spacedBy(13.dp)) {
                             if (title != null) ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)) { title() }
