@@ -424,6 +424,62 @@ internal object PointsShopSettingsApi {
 }
 
 @Composable
+private fun Theme2PointToken(modifier: Modifier = Modifier, large: Boolean = false) {
+    Canvas(modifier) {
+        val c=center
+        val r=size.minDimension*.34f
+        val gold=Color(0xFFD4B36F)
+        val lavender=Color(0xFF9B7ABB)
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFFDF5),Color(0xFFF7EACB),Color(0xFFE4C98D)),c,r*1.8f),r*1.55f,c)
+        drawCircle(gold,r*1.22f,c,style=Stroke(2.dp.toPx()))
+        drawCircle(Color.White.copy(alpha=.8f),r*.92f,c,style=Stroke(1.dp.toPx()))
+        drawCircle(lavender.copy(alpha=.16f),r*.68f,c)
+        val p=Path().apply {
+            moveTo(c.x,c.y-r*.52f)
+            cubicTo(c.x+r*.1f,c.y-r*.22f,c.x+r*.52f,c.y-r*.16f,c.x+r*.45f,c.y+r*.18f)
+            cubicTo(c.x+r*.35f,c.y+r*.55f,c.x-r*.35f,c.y+r*.55f,c.x-r*.45f,c.y+r*.18f)
+            cubicTo(c.x-r*.52f,c.y-r*.16f,c.x-r*.1f,c.y-r*.22f,c.x,c.y-r*.52f)
+            close()
+        }
+        drawPath(p,Brush.linearGradient(listOf(Color(0xFFFFF8E6),gold)))
+        drawCircle(Color.White.copy(alpha=.85f),r*.07f,Offset(c.x-r*.64f,c.y-r*.62f))
+        drawCircle(Color.White.copy(alpha=.75f),r*.05f,Offset(c.x+r*.68f,c.y+r*.48f))
+    }
+}
+
+@Composable
+private fun Theme2ShopItemMark(modifier: Modifier = Modifier, index: Int = 0) {
+    Canvas(modifier) {
+        val c=center
+        val r=size.minDimension*.29f
+        val colors=listOf(Color(0xFF9B7ABB),Color(0xFFD99AB8),Color(0xFFD1B477),Color(0xFF9E9BCB))
+        val main=colors[index.mod(colors.size)]
+        drawCircle(Brush.radialGradient(listOf(Color.White,main.copy(alpha=.2f),Color(0xFFF8F0FA)),c,r*2.1f),r*1.8f,c)
+        drawCircle(main.copy(alpha=.55f),r*1.3f,c,style=Stroke(1.2.dp.toPx()))
+        when(index.mod(4)) {
+            0 -> {
+                drawCircle(main,r*.48f,c,style=Stroke(2.dp.toPx()))
+                drawCircle(Color.White,r*.2f,c)
+            }
+            1 -> {
+                val p=Path().apply { moveTo(c.x,c.y-r*.62f); cubicTo(c.x-r*.8f,c.y-r*.05f,c.x-r*.45f,c.y+r*.62f,c.x,c.y+r*.48f); cubicTo(c.x+r*.45f,c.y+r*.62f,c.x+r*.8f,c.y-r*.05f,c.x,c.y-r*.62f); close() }
+                drawPath(p,main)
+            }
+            2 -> {
+                drawCircle(main,r*.42f,c)
+                drawCircle(Color(0xFFFFF7E5),r*.2f,c)
+            }
+            else -> {
+                drawLine(main,Offset(c.x-r*.5f,c.y),Offset(c.x+r*.5f,c.y),2.dp.toPx())
+                drawLine(main,Offset(c.x,c.y-r*.5f),Offset(c.x,c.y+r*.5f),2.dp.toPx())
+                drawCircle(main,r*.18f,c)
+            }
+        }
+        drawCircle(Color(0xFFD6B879),r*.09f,Offset(c.x+r*.95f,c.y-r*.82f))
+    }
+}
+
+@Composable
 internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onBack: () -> Unit = {}, onCoreDnaResetApplied: () -> Unit = {}, onCosmeticsChanged: (JSONObject) -> Unit = {}) {
     val scope=rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -454,17 +510,23 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
             TextButton(onClick=onBack) { Text("‹ 돌아가기",color=Theme2Design.palette.primary) }
             Spacer(Modifier.weight(1f))
-            Theme2VectorBadge(R.drawable.theme2_scene_growth, 62.dp)
-        Text("LOVE POINT SHOP",color=Theme2Design.palette.ink,fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
+            Text("LOVE POINT SHOP",color=Theme2Design.palette.primary,fontWeight=FontWeight.ExtraBold,fontSize=11.sp,letterSpacing=1.1.sp)
+            Theme2PointToken(Modifier.size(48.dp))
         }
-        Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),
-            border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline)) {
-            Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text("마음을 모아 특별한 순간을 열어보세요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold,fontSize=18.sp)
+        Card(shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFCFF)),
+            border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFE5D6EF)), elevation=CardDefaults.cardElevation(defaultElevation=3.dp)) {
+            Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Theme2PointToken(Modifier.size(76.dp),large=true)
+                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text("마음을 모아 특별한 순간을 열어보세요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold,fontSize=17.sp)
+                        Text("POINT WALLET · 나의 보유 포인트",color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=.7.sp)
+                    }
+                }
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
                     Text("내 포인트",color=Theme2Design.palette.muted)
                     Spacer(Modifier.weight(1f))
-                    Text("${wallet?.balance ?: 0} P",color=Theme2Design.palette.primary,fontWeight=FontWeight.ExtraBold,fontSize=23.sp)
+                    Text("${wallet?.balance ?: 0} P",color=Color(0xFF8865AC),fontWeight=FontWeight.ExtraBold,fontSize=27.sp)
                 }
                 Text("포인트로 프로필과 대화 공간을 꾸밀 수 있어요.",color=Theme2Design.palette.muted,fontSize=13.sp)
             }
@@ -477,9 +539,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                 border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline)) {
                 Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Surface(shape=RoundedCornerShape(15.dp),color=Theme2Design.palette.primarySoft,modifier=Modifier.size(54.dp)) {
-                        Box(contentAlignment=androidx.compose.ui.Alignment.Center) { Text(product.icon,fontSize=27.sp) }
-                    }
+                    Theme2ShopItemMark(Modifier.size(58.dp), index = products.indexOf(product))
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         Text(product.title,color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold)
                         Text(product.description,color=Theme2Design.palette.muted,fontSize=12.sp)
