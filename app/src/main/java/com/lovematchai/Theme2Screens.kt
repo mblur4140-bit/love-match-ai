@@ -113,8 +113,11 @@ internal fun Theme2Art(resource: Int, modifier: Modifier = Modifier, contentDesc
 internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificationCount: Int = 0,
     onBack: () -> Unit, onHome: () -> Unit, onSound: () -> Unit,
     onSettings: () -> Unit, onMore: () -> Unit, onAdmin: () -> Unit, onProfile: () -> Unit) {
-    Box(Modifier.fillMaxWidth()) {
-        Theme2Texture(R.drawable.theme2_header_bar, Modifier.matchParentSize())
+    Box(
+        Modifier.fillMaxWidth().background(
+            Brush.horizontalGradient(listOf(Color(0xFFF4EAFB), Color(0xFFFFFFFF), Color(0xFFFCEBF2)))
+        )
+    ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -122,7 +125,7 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
             else Theme2RoundAction("‹", "뒤로", onBack)
             if (tab == 0) Spacer(Modifier.weight(1f))
             else Text(Theme2Routes.title(tab), modifier = Modifier.weight(1f),
-                color = titleGold, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFF493568), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center, maxLines = 1)
             if (isAdmin) Theme2RoundAction("♔", "관리자", onAdmin)
             if (tab == 0) {
@@ -142,16 +145,16 @@ private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit,
     Column(Modifier.width(48.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
         .clickable(role = Role.Button, onClick = action).padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(31.dp).background(Color(0xFF11265E), CircleShape)
-            .border(1.dp, Color(0xFF8DABEE), CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(31.dp).background(Brush.linearGradient(listOf(Color(0xFFE9DDF8), Color(0xFFFFE5EF))), CircleShape)
+            .border(1.dp, Color(0xFFD8C4EA), CircleShape), contentAlignment = Alignment.Center) {
             if (artwork != null) Image(painterResource(artwork), null,
                 Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
-            else Text(symbol, color = titleGold, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            else Text(symbol, color = Color(0xFF7653A8), fontSize = 21.sp, fontWeight = FontWeight.Bold)
             if (badge > 0) Text(if (badge > 99) "99+" else badge.toString(),
                 modifier = Modifier.align(Alignment.TopEnd).background(Color(0xFFAD436E), RoundedCornerShape(8.dp)).padding(horizontal = 3.dp),
                 color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
-        Text(label, color = Color.White, fontSize = 10.sp, maxLines = 1)
+        Text(label, color = Color(0xFF766780), fontSize = 10.sp, maxLines = 1)
     }
 }
 
@@ -164,21 +167,24 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
         Triple(Theme2Routes.RECORDS, R.drawable.theme2_nav_book, "기록"),
         Triple(Theme2Routes.TRAINING, R.drawable.theme2_nav_train, "훈련")
     )
-    Box(Modifier.fillMaxWidth()) {
-        Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize())
+    Box(
+        Modifier.fillMaxWidth().background(
+            Brush.horizontalGradient(listOf(Color(0xFFF4EAFB), Color.White, Color(0xFFFCEBF2)))
+        )
+    ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
             horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEach { (tab, artwork, label) ->
                 val selected = selectedRoot == tab
                 Column(Modifier.weight(1f).heightIn(min = 61.dp).clip(RoundedCornerShape(15.dp))
-                    .background(if (selected) Brush.radialGradient(listOf(Color(0x99F2C45D), Color(0x224C3990), Color.Transparent))
+                    .background(if (selected) Brush.radialGradient(listOf(Color(0x66D7BDF1), Color(0x22F2C5D8), Color.Transparent))
                         else Brush.radialGradient(listOf(Color.Transparent, Color.Transparent)))
-                    .then(if (selected) Modifier.border(1.dp, Theme2Design.gold, RoundedCornerShape(15.dp)) else Modifier)
+                    .then(if (selected) Modifier.border(1.dp, Color(0xFFD7C2EB), RoundedCornerShape(15.dp)) else Modifier)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }).padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Image(painterResource(artwork), null, Modifier.size(36.dp).clip(CircleShape),
                         contentScale = ContentScale.Crop, alpha = 1f)
-                    Text(label, color = if (selected) titleGold else Color.White, fontSize = 11.sp,
+                    Text(label, color = if (selected) Color(0xFF7653A8) else Color(0xFF766780), fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold, maxLines = 1,
                         style = TextStyle(shadow = if (selected) Shadow(Color(0xFFF4B151), Offset.Zero, 7f) else null))
                 }
@@ -224,36 +230,46 @@ private data class DiscoveryTile(val title: String, val subtitle: String, val ar
 @Composable
 internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipContext) -> Unit, onInner: () -> Unit) {
     val tiles = listOf(
-        DiscoveryTile("나의 본질", "CORE DNA", R.drawable.theme2_core, Color(0xFF7554B1), onCore),
-        DiscoveryTile("사랑 속의 나", "LOVE DNA", R.drawable.theme2_love, Color(0xFFB94D91)) { onRelation(RelationshipContext.ROMANTIC) },
-        DiscoveryTile("우정 속의 나", "FRIEND DNA", R.drawable.theme2_friend, Color(0xFF2479A4)) { onRelation(RelationshipContext.FRIENDSHIP) },
-        DiscoveryTile("일하는 나", "WORK DNA", R.drawable.theme2_work, Color(0xFF4B68B3)) { onRelation(RelationshipContext.WORKPLACE) },
-        DiscoveryTile("가족 속의 나", "FAMILY DNA", R.drawable.theme2_family, Color(0xFFA67530)) { onRelation(RelationshipContext.FAMILY) },
-        DiscoveryTile("마음 깊은 곳", "심층분석", R.drawable.theme2_inner, Color(0xFF8660AC), onInner)
+        Triple("나의 본질", "CORE DNA", "◎") to onCore,
+        Triple("사랑 속의 나", "LOVE DNA", "♡") to { onRelation(RelationshipContext.ROMANTIC) },
+        Triple("우정 속의 나", "FRIEND DNA", "✧") to { onRelation(RelationshipContext.FRIENDSHIP) },
+        Triple("일하는 나", "WORK DNA", "⌁") to { onRelation(RelationshipContext.WORKPLACE) },
+        Triple("가족 속의 나", "FAMILY DNA", "⌂") to { onRelation(RelationshipContext.FAMILY) },
+        Triple("마음 깊은 곳", "심층분석", "◇") to onInner
     )
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val portrait = ((maxHeight - 54.dp) / 3f - 72.dp).coerceIn(66.dp, 113.dp)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
-            tiles.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { tile ->
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).clickable(onClick = tile.action)
-                            .padding(3.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Theme2Art(tile.artwork, Modifier.size(portrait))
-                            Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(21.dp))) {
-                                Theme2Texture(R.drawable.theme2_nav_bar, Modifier.matchParentSize(), alpha = 1f)
-                                Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(tile.title, color = titleGold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
-                                        textAlign = TextAlign.Center, maxLines = 2)
-                                    Text(tile.subtitle, color = Color.White, fontSize = 11.sp,
-                                        textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 2)
-                                }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
+        tiles.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                row.forEach { (tile, action) ->
+                    Card(
+                        onClick = action,
+                        modifier = Modifier.weight(1f).heightIn(min = 142.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 17.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                Modifier.size(58.dp).clip(CircleShape)
+                                    .background(Brush.linearGradient(listOf(Color(0xFFE8DDFB), Color(0xFFFFE6F0)))),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(tile.third, color = Color(0xFF805EAD), fontSize = 29.sp, fontWeight = FontWeight.Bold)
                             }
+                            Text(tile.first, color = Color(0xFF493568), fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
+                            Text(tile.second, color = Color(0xFF927FA5), fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                         }
                     }
                 }
