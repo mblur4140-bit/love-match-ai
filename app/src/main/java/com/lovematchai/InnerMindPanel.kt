@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
@@ -267,12 +268,30 @@ fun InnerMindPanel(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InnerMindOrnament(Modifier.size(76.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("INNER MIND · SELF EXPLORATION", color = Theme2Design.palette.secondaryInk, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                    Text("내면 심리 탐색", color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                    Text("여섯 영역에서 나의 마음을 발견해요", color = Theme2Design.palette.muted, fontSize = 12.sp)
+            Box(
+                modifier = Modifier.fillMaxWidth()
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFF4F3B70), Color(0xFF80649E), Color(0xFFB98BAF))
+                        ),
+                        RoundedCornerShape(24.dp)
+                    )
+                    .padding(horizontal = 16.dp, vertical = 17.dp)
+            ) {
+                Row(
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.size(82.dp)
+                            .background(Color.White.copy(alpha = 0.13f), RoundedCornerShape(22.dp)),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) { InnerMindOrnament(Modifier.size(76.dp)) }
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("INNER MIND  /  SELF EXPLORATION", color = Color(0xFFFFE8C5), fontWeight = FontWeight.Bold, fontSize = 9.sp)
+                        Text("내면 심리 탐색", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                        Text("여섯 갈래 마음의 지도를 따라가요", color = Color(0xFFF4EAF8), fontSize = 12.sp)
+                    }
                 }
             }
             Text(
@@ -285,15 +304,35 @@ fun InnerMindPanel(
                 }
                 val progressLabel = if (count > 0) "탐색 중" else "대기"
                 Row(
-                    modifier = Modifier.fillMaxWidth().background(
-                        if (count > 0) Theme2Design.palette.primarySoft else Color(0xFFF8F4FA),
-                        RoundedCornerShape(12.dp)
-                    ).padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                        .border(
+                            1.dp,
+                            if (count > 0) Theme2Design.palette.primary.copy(alpha = 0.25f) else Color(0xFFECE4F0),
+                            RoundedCornerShape(14.dp)
+                        )
+                        .background(
+                            if (count > 0) Color(0xFFF4EEF9) else Color(0xFFFCFAFD),
+                            RoundedCornerShape(14.dp)
+                        )
+                        .padding(horizontal = 13.dp, vertical = 10.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
+                    Box(
+                        Modifier.size(7.dp)
+                            .background(
+                                if (count > 0) Color(0xFFB88ACD) else Color(0xFFD9CFDF),
+                                RoundedCornerShape(50)
+                            )
+                    )
+                    androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 8.dp))
                     Text(domain.title, color = Theme2Design.palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                    Text(progressLabel, color = if (count > 0) Theme2Design.palette.primary else Theme2Design.palette.muted, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(
+                        if (count > 0) "응답 $count" else progressLabel,
+                        color = if (count > 0) Theme2Design.palette.primary else Theme2Design.palette.muted,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp
+                    )
                 }
             }
             val exploredDomains = InnerMindAnalysisEngine.analyze(answers.toInnerMindAnswers(dynamicDomains)).sufficientlyExploredDomainCount
@@ -364,7 +403,9 @@ fun InnerMindPanel(
                     )
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(23.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8DCEF)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White)
                     ) {
                         Column(
@@ -373,7 +414,12 @@ fun InnerMindPanel(
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxWidth().height(112.dp)
-                                    .background(Theme2Design.palette.surfaceSoft, RoundedCornerShape(18.dp)),
+                                    .background(
+                                        Brush.radialGradient(
+                                            listOf(Color(0xFFFFFBFF), Color(0xFFF0E7F6), Color(0xFFE9DDEC))
+                                        ),
+                                        RoundedCornerShape(18.dp)
+                                    ),
                                 contentAlignment = androidx.compose.ui.Alignment.Center
                             ) {
                                 InnerMindOrnament(Modifier.size(104.dp))
