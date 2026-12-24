@@ -129,7 +129,7 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                 shape = RoundedCornerShape(23.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (selected) Theme2Design.palette.primarySoft else Theme2Design.cardSurface,
-                    disabledContainerColor = Color(0xFFF9F5FB)
+                    disabledContainerColor = Theme2Design.cardSurface
                 ),
                 border = BorderStroke(
                     if (selected) 1.8.dp else 1.dp,
