@@ -190,7 +190,7 @@ internal fun Theme2PairExperience(
             }
             if (page != "selection") item {
                 OutlinedButton(onClick = { back() }, modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.cream)) { Text("이전 화면") }
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("이전 화면") }
             }
         }
     }
