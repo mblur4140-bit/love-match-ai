@@ -115,7 +115,7 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
         }
         Theme2FeatureHeader(title, context.label, theme2RelationshipArt(context))
         OutlinedButton(onClick = { onSection("overview") }, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.cream)) {
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
             Text("결과 요약으로")
         }
     }
