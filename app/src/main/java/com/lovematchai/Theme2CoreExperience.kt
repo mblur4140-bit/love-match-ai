@@ -327,12 +327,8 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
         Theme2Panel {
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("✦ 나의 성향을 알아가는 중 ✦", color = Color(0xFF9B7ABD),
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
-                        Text("나를 알아가는 중", color = Theme2Design.palette.ink,
-                            fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    }
+                    Text("검사 진행", modifier = Modifier.weight(1f), color = Theme2Design.palette.ink,
+                        fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text("${question.number.toString().padStart(2, '0')}  /  ${question.total}",
                         color = Color(0xFF8060A7), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                 }
@@ -351,10 +347,6 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                 item {
                     Theme2Panel {
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2QuestionOrnament() }
-                            Text("질문 ${question.number.toString().padStart(2, '0')}", 
-                                Modifier.fillMaxWidth(), color = Color(0xFF9B7ABD), fontSize = 9.sp,
-                                fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp, textAlign = TextAlign.Center)
                             Text(appText(question.prompt), Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
                                 fontSize = 20.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold,
                                 textAlign = TextAlign.Center)
@@ -362,7 +354,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                                 Box(Modifier.fillMaxWidth().background(Color(0xFFF8F2FC), RoundedCornerShape(15.dp))
                                     .padding(horizontal = 14.dp, vertical = 11.dp)) {
                                     Text(appText(question.context), color = Theme2Design.palette.muted,
-                                        fontSize = 12.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
+                                        fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
                                 }
                             }
                         }
@@ -371,7 +363,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("나와 가장 가까운 답을 선택해 주세요", Modifier.fillMaxWidth().padding(start = 5.dp),
-                            color = Color(0xFF8B759E), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            color = Theme2Design.textSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Theme2AnswerScale(question.selected, question.left, question.right, onAnswer, question.answerOptions)
                     }
                 }
@@ -380,7 +372,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp),
             verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onPrevious, enabled = question.number > 1,
-                modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.weight(1f).height(54.dp), shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp),
                 border = BorderStroke(1.dp, Color(0xFFDCCCEB)),
                 colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFFFBFF),
                     contentColor = Color(0xFF8060A7))) { Text("이전", fontWeight = FontWeight.Bold) }
