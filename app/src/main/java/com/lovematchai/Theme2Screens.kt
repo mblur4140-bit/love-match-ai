@@ -498,12 +498,12 @@ internal fun Theme2HomeScreen(
             entries.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                     pair.forEach { entry ->
-                        Card(onClick = entry.action, modifier = Modifier.weight(1f).height(130.dp),
+                        Card(onClick = entry.action, modifier = Modifier.weight(1f).height(138.dp),
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
                             border = BorderStroke(1.dp, Theme2Design.cardOutline),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-                            Column(Modifier.fillMaxSize().padding(horizontal = 9.dp, vertical = 9.dp),
+                            Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center) {
                                 Box(Modifier.size(56.dp).background(
@@ -514,7 +514,7 @@ internal fun Theme2HomeScreen(
                                 Spacer(Modifier.height(6.dp))
                                 Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
-                                Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 9.sp,
+                                Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 11.sp,
                                     textAlign = TextAlign.Center, maxLines = 1)
                             }
                         }
@@ -594,7 +594,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
             Box(Modifier.align(Alignment.TopEnd).padding(2.dp).size(5.dp)
                 .background(Color(0xFFFFE5BD), CircleShape))
         }
-        Theme2DiscoveryCard(core, featured = false)
+        Theme2DiscoveryCard(core, featured = true)
         relations.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 pair.forEach { entry ->
@@ -618,7 +618,7 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
     val shape = RoundedCornerShape(if (featured) 25.dp else 22.dp)
     Card(
         onClick = entry.action,
-        modifier = Modifier.fillMaxWidth().then(if (featured) Modifier.heightIn(min = 142.dp) else Modifier.heightIn(min = 176.dp)),
+        modifier = Modifier.fillMaxWidth().then(if (featured) Modifier.heightIn(min = 142.dp) else Modifier.heightIn(min = 154.dp)),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
         border = BorderStroke(1.dp, if (quiet) Color(0xFFEAD9E9) else Theme2Design.cardOutline),
@@ -650,11 +650,11 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
             } else {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Theme2DiscoveryArtwork(entry.index, 96.dp)
+                    Theme2DiscoveryArtwork(entry.index, 88.dp)
                     Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
                     Text(entry.subtitle, color = Color(0xFF8B789D), fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
+                        fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
             Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(5.dp)
