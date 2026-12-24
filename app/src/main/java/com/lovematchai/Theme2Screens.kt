@@ -49,66 +49,62 @@ private val ink = Color(0xFF30284F)
 
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
-    // Shared canvas from the supplied showcase: lavender/pink atmosphere,
-    // delicate orbital curves and soft glows. Decorative geometry only;
-    // no legacy illustration assets are reused.
+    // Rich lavender dusk with subtle mid-field forms and layered distant hills.
     Box(
         modifier = modifier.fillMaxSize().background(
             Brush.verticalGradient(
-                listOf(
-                    Theme2Design.canvasTop,
-                    Theme2Design.canvasMiddle,
-                    Theme2Design.canvasBottom
+                colorStops = arrayOf(
+                    0.0f to Color(0xFFE1D8EF),
+                    0.28f to Color(0xFFE8D9EA),
+                    0.58f to Color(0xFFE8DCEB),
+                    0.82f to Color(0xFFD9D1E5),
+                    1.0f to Color(0xFFC8C1DC)
                 )
             )
         )
     ) {
-        // Layered lavender glows make the approved palette perceptible on every page
-        // while preserving a quiet, high-contrast reading area behind the cards.
-        Box(
-            Modifier.align(Alignment.TopCenter).offset(y = 42.dp)
-                .size(340.dp)
-                .background(
-                    Brush.radialGradient(listOf(Color(0x55B99BEF), Color(0x18D7C2F5), Color.Transparent)),
-                    CircleShape
-                )
-        )
-        Box(
-            Modifier.align(Alignment.TopCenter).offset(y = 58.dp)
-                .size(310.dp)
-                .border(1.dp, Color(0x77B99BE8), CircleShape)
-        )
-        Box(
-            Modifier.align(Alignment.TopCenter).offset(y = 82.dp)
-                .size(250.dp)
-                .border(1.dp, Color(0x44D8B9F1), CircleShape)
-        )
-        Box(
-            Modifier.align(Alignment.TopEnd).offset(x = 74.dp, y = 190.dp).size(240.dp)
-                .background(
-                    Brush.radialGradient(listOf(Color(0x55C5A3F0), Color(0x18D8C5F4), Color.Transparent)),
-                    CircleShape
-                )
-        )
-        Box(
-            Modifier.align(Alignment.BottomStart).offset(x = (-74).dp, y = 58.dp).size(250.dp)
-                .background(
-                    Brush.radialGradient(listOf(Color(0x44EAB8D5), Color(0x16F5D6E7), Color.Transparent)),
-                    CircleShape
-                )
-        )
-        Box(
-            Modifier.align(Alignment.BottomEnd).offset(x = 22.dp, y = 24.dp)
-                .size(150.dp).border(1.dp, Theme2Design.orbitGold, CircleShape)
-        )
-        Box(
-            Modifier.align(Alignment.CenterStart).offset(x = 18.dp, y = (-76).dp)
-                .size(5.dp).background(Color(0x99FFFFFF), CircleShape)
-        )
-        Box(
-            Modifier.align(Alignment.CenterEnd).offset(x = (-28).dp, y = 116.dp)
-                .size(4.dp).background(Color(0x88B99BE8), CircleShape)
-        )
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawCircle(Brush.radialGradient(listOf(Color(0x66F7E4F0), Color(0x22E7CBE8), Color.Transparent), Offset(w * .18f, h * .43f), w * .62f), w * .62f, Offset(w * .18f, h * .43f))
+            drawCircle(Brush.radialGradient(listOf(Color(0x55BDA9D8), Color(0x1DBDA9D8), Color.Transparent), Offset(w * .88f, h * .57f), w * .48f), w * .48f, Offset(w * .88f, h * .57f))
+            drawCircle(Brush.radialGradient(listOf(Color(0x44FFF0F2), Color.Transparent), Offset(w * .52f, h * .78f), w * .52f), w * .52f, Offset(w * .52f, h * .78f))
+
+            // Muted organic shapes add interest without competing with page content.
+            drawOval(Brush.linearGradient(listOf(Color(0x20A995CE), Color(0x08F1D7E7))), Offset(w * .72f, h * .35f), androidx.compose.ui.geometry.Size(w * .42f, h * .105f))
+            drawOval(Brush.linearGradient(listOf(Color(0x19F0BFD5), Color(0x06F8EAF0))), Offset(-w * .12f, h * .58f), androidx.compose.ui.geometry.Size(w * .43f, h * .12f))
+            val orbit = Path().apply { moveTo(w * .76f, h * .47f); cubicTo(w * .88f, h * .42f, w * .99f, h * .48f, w * 1.05f, h * .56f) }
+            drawPath(orbit, Color(0x25A18CC4), style = Stroke(width = 1.1.dp.toPx()))
+            val lowerOrbit = Path().apply { moveTo(-w * .04f, h * .69f); cubicTo(w * .12f, h * .63f, w * .23f, h * .65f, w * .34f, h * .72f) }
+            drawPath(lowerOrbit, Color(0x20C18EAF), style = Stroke(width = 1.dp.toPx()))
+
+            // Three overlapping curved mountain layers create a quiet landscape base.
+            val far = Path().apply {
+                moveTo(0f, h * .865f); cubicTo(w * .17f, h * .78f, w * .29f, h * .82f, w * .43f, h * .875f)
+                cubicTo(w * .59f, h * .92f, w * .73f, h * .79f, w, h * .84f); lineTo(w, h); lineTo(0f, h); close()
+            }
+            drawPath(far, Color(0x42AFA1C9))
+            val mid = Path().apply {
+                moveTo(0f, h * .91f); cubicTo(w * .18f, h * .84f, w * .34f, h * .88f, w * .49f, h * .925f)
+                cubicTo(w * .68f, h * .97f, w * .82f, h * .85f, w, h * .895f); lineTo(w, h); lineTo(0f, h); close()
+            }
+            drawPath(mid, Color(0x55BFAACF))
+            val front = Path().apply {
+                moveTo(0f, h * .955f); cubicTo(w * .2f, h * .91f, w * .37f, h * .94f, w * .56f, h * .975f)
+                cubicTo(w * .75f, h * 1.01f, w * .88f, h * .92f, w, h * .95f); lineTo(w, h); lineTo(0f, h); close()
+            }
+            drawPath(front, Color(0x66CBB8D8))
+            val ridge = Path().apply {
+                moveTo(0f, h * .865f); cubicTo(w * .17f, h * .78f, w * .29f, h * .82f, w * .43f, h * .875f)
+                cubicTo(w * .59f, h * .92f, w * .73f, h * .79f, w, h * .84f)
+            }
+            drawPath(ridge, Color(0x42FFFFFF), style = Stroke(width = 1.15.dp.toPx()))
+            drawCircle(Color(0x66FFFFFF), 1.7.dp.toPx(), Offset(w * .16f, h * .33f))
+            drawCircle(Color(0x55FFFFFF), 1.3.dp.toPx(), Offset(w * .84f, h * .26f))
+            drawCircle(Color(0x55A995CE), 1.5.dp.toPx(), Offset(w * .91f, h * .66f))
+        }
+        Box(Modifier.align(Alignment.TopCenter).offset(y = 46.dp).size(300.dp).border(1.dp, Color(0x38A995CE), CircleShape))
+        Box(Modifier.align(Alignment.TopCenter).offset(y = 66.dp).size(238.dp).border(1.dp, Color(0x24D5B6D9), CircleShape))
     }
 }
 
