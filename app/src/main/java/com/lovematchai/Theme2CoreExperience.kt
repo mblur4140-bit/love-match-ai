@@ -532,6 +532,7 @@ private fun Theme2CompletionOrnament() {
     }
 }
 
+@Composable
 private fun Theme2CoreDimensionGraph(
     title: String,
     subtitle: String,
