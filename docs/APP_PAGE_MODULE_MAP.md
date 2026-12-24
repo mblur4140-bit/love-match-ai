@@ -178,3 +178,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 |---|---|---|---|---|---|
 | 홈·검사 허브 | 검사 중심 홈 기능 구성 | `Theme2HomeScreen.features` | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 홈의 함께 이용할 기능 영역 | 로맨스 가든·대화 연습 카드를 홈에서 제외하고 검사 기록만 유지 |
 | 전체 보기(더보기) | 보조 기능 진입 메뉴 | `Theme2Routes.MORE` 메뉴 항목 | `app/src/main/java/com/lovematchai/MainActivity.kt` | 하단 더보기 메뉴 | 로맨스 가든과 대화 연습 진입을 이 메뉴로 이동. 기존 화면·라우트·데이터는 유지 |
+
+
+## 독립 단일 1단계 검사 설계안 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 홈·검사 허브 | NBTI·ADHD·사이코패스 독립 검사 설계 | 검사별 문항 영역, 5개 정보형 선택지, 독립 채점·일반/전문 리포트 계약 | `docs/ONE_STAGE_TEST_BLUEPRINT.md` | 홈 검사 허브의 NBTI·ADHD·사이코패스 카드 | 단일 1단계 구조와 문항 원칙 문서화. 검사당 24문항은 제안값이며 미확정. 실제 질문·채점·UI 미구현. |
