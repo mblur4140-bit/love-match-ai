@@ -1740,3 +1740,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: RomanceJournal `c95c0e1cef884077a90c73342014b308213abdbf`.
 - 결과 소스 커밋: RomanceJournal `4cfa278fa5ee44af301e0b611b12c1aed6a45d75`.
 - 검증: 세 장식 라벨만 수정했다. Android 테스트·컴파일·APK 빌드는 최신 커밋 CI 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 레벨 1 성격 발견 시작 버튼 글자 대비 수정
+- 앱 페이지: 러브트레이닝 > 관계별 성격 발견 > 주제 1 · 성격 발견
+- 대형 기능 모듈: 관계별 MBTI 성격 발견 질문 안내 및 시작
+- 작은 세부 모듈: '무작위 질문 시작하기' 라벤더 버튼의 라벨 텍스트 색상
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 라벤더 버튼 배경에 어두운 보라색 글자를 명시해 버튼 라벨의 명도 대비가 낮았다.
+- 변경 내용: 해당 버튼의 텍스트 색상을 흰색으로 변경해 배경과의 대비를 확보했다.
+- 보존 사항: 버튼 배경·크기·모서리·활성 조건, 질문 시작 동작, 다른 버튼 및 다른 테마는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: Theme2Screens `9978693432b90682c7ea3b260460837af84a119e`.
+- 결과 소스 커밋: Theme2Screens `26049452c5a471189336ad2fac8c6df5a8a8520d`.
+- 검증: 해당 버튼 호출부 한 곳의 텍스트 색상만 변경한 것을 확인했다. Android 컴파일·실기기 화면 검증은 아직 수행하지 않았다.
