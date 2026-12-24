@@ -1528,3 +1528,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 보존: 인증 흐름, 프로필 이미지 표시, 친구 초대 카드 미리보기·공유 동작은 변경하지 않았다.
 - 변경 파일: `app/src/main/java/com/lovematchai/AuthScreen.kt`, `app/src/main/java/com/lovematchai/MemberDiscovery.kt`, `docs/WORK_LOG.md`.
 - 검증: GitHub Actions 컴파일 로그의 세 오류를 기준으로 수정했다. 수정 후 Android 컴파일과 APK 재검증은 새 CI 실행 결과 확인이 필요하다.
+
+
+### 2026-12-24 16:32:32 KST — MemberDiscovery ContentScale import 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구 연결 및 친구 초대
+- 대형 기능 모듈: 친구 검색·초대 카드 미리보기 및 공유
+- 작은 세부 모듈: `FriendInviteVectorPreview` 프로필 이미지 `ContentScale` 참조
+- 변경 파일: `app/src/main/java/com/lovematchai/MemberDiscovery.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 코드 오류 점검 중 최신 Theme 2 validation 로그에서 `ContentScale` 미해결 참조가 확인되어 올바른 Compose 패키지로 수정.
+- 변경 내용: 잘못된 `androidx.compose.ui.graphics.ContentScale` import를 `androidx.compose.ui.layout.ContentScale`로 교체했다. 기존 `RectF` import와 벡터 초대 카드 렌더링 로직은 유지했다.
+- 기준 커밋 SHA: `6db5ed2f3147efd7bca21d04dfb53148b1534800`의 부모는 현재 HEAD `75aa52cfa4615c65aeb3aad8b679c9133dfa6055`.
+- 결과 소스 커밋 SHA: `6db5ed2f3147efd7bca21d04dfb53148b1534800`.
+- 검증 상태: 로그에서 확인된 unresolved reference 원인을 바로잡았다. 새 커밋의 Android 컴파일 및 테스트 결과는 후속 Actions 확인이 필요하다.
