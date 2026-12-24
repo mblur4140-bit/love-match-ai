@@ -5169,7 +5169,6 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text(appText("두 사람의 코칭 리포트를 준비해 보세요."), fontWeight = FontWeight.Bold); Text(appText("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedSoft, lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
-        item { NoteInboxCard(connection) }
         item { MemberProfileEditor(minimumMatch, receiveMessages, seekingRomantic, connection, onAccountDeleted, onMinimumMatchChange = { minimumMatch = it }, onReceiveMessagesChange = { receiveMessages = it }, onSeekingRomanticChange = onSeekingRomanticChange) }
         if (AppFeatureFlags.romanticDiscoveryAvailable) {
             item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
