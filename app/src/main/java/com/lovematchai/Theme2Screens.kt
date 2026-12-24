@@ -327,9 +327,9 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
 }
 
 @Composable
-internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificationCount: Int = 0,
+internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
     onBack: () -> Unit, onHome: () -> Unit, onSound: () -> Unit,
-    onSettings: () -> Unit, onMore: () -> Unit, onAdmin: () -> Unit, onProfile: () -> Unit) {
+    onSettings: () -> Unit, onAdmin: () -> Unit) {
     Box(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -342,12 +342,9 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
                 textAlign = TextAlign.Center, maxLines = 1)
             if (isAdmin) Theme2RoundAction("관리자", onAdmin)
             if (tab == 0) {
-                Theme2RoundAction("프로필", onProfile, R.drawable.theme2_nav_profile)
                 Theme2RoundAction("설정", onSettings, R.drawable.theme2_nav_settings)
-                Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             } else {
                 Theme2RoundAction("홈", onHome, R.drawable.theme2_nav_home)
-                if (notificationCount > 0) Theme2RoundAction("메뉴", onMore, badge = notificationCount)
             }
         }
     }
@@ -455,7 +452,7 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
         when(tab) {
             Theme2Routes.RECORDS -> Triple(tab,"book","기록")
             5 -> Triple(tab,"notice","공지")
-            Theme2Routes.MORE -> Triple(tab,"person","더보기")
+            16 -> Triple(tab,"settings","설정")
             else -> Triple(tab,"home","홈")
         }
     }
@@ -1406,15 +1403,12 @@ private fun Theme2SettingsOrnament(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
-    onProfile: () -> Unit, onNotice: () -> Unit, onSupport: () -> Unit,
-    onPremium: (() -> Unit)?, onSignOut: () -> Unit) {
-    val rows = buildList {
-        add(Theme2MenuItem("","내 프로필","계정과 공개 설정",onProfile))
-        add(Theme2MenuItem("","공지사항","새로운 소식과 업데이트",onNotice))
-        add(Theme2MenuItem("","고객센터","문의 및 개인정보 관련 안내",onSupport))
-        if(onPremium!=null) add(Theme2MenuItem("","프리미엄","서비스와 이용 혜택",onPremium))
-    }
+internal fun Theme2SettingsScreen(accountEmail: String, sound: Boolean, onSound: (Boolean) -> Unit,
+    onNotice: () -> Unit, onSupport: () -> Unit, onSignOut: () -> Unit) {
+    val rows = listOf(
+        Theme2MenuItem("","공지사항","새로운 소식과 업데이트",onNotice),
+        Theme2MenuItem("","고객센터","문의 및 개인정보 관련 안내",onSupport)
+    )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=16.dp),
         verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Theme2Title("환경 설정")
@@ -1430,7 +1424,17 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                     uncheckedThumbColor=Color.White,uncheckedTrackColor=Color(0xFFB9A9C8)))
             }
         }
-        Text("계정 및 안내",color=ink,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=6.dp,start=4.dp))
+        Text("계정",color=ink,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=6.dp,start=4.dp))
+        Theme2Panel {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Theme2ShowcaseArt("person",Modifier.size(42.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Text("로그인 계정",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    Text(accountEmail.ifBlank { "계정 정보를 확인할 수 없습니다." },color=Theme2Design.textSecondary,fontSize=12.sp)
+                }
+            }
+        }
+        Text("안내 및 지원",color=ink,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=6.dp,start=4.dp))
         rows.forEach { item -> Theme2SimpleMenuRow(item.label,item.description,theme2MenuArt(item.label),item.action) }
         Theme2OutlineButton("로그아웃",onSignOut,Modifier.fillMaxWidth())
     }

@@ -872,14 +872,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 if (Theme2Design.active) {
                     Theme2TopBar(
                         tab = selectedTab, sound = gameSoundEnabled, isAdmin = isAdmin,
-                        notificationCount = unreadNoteCount + unreadAnnouncementCount + unreadSupportCount + pendingFriendRequestCount,
                         onBack = { playGameSound(); backTheme2() },
                         onHome = { playGameSound(); openTheme2(0, reset = true) },
                         onSound = { gameSoundEnabled = !gameSoundEnabled; if (gameSoundEnabled) LoveGameAudio.play(true) },
                         onSettings = { openTheme2(16) },
-                        onMore = { openTheme2(Theme2Routes.MORE) },
-                        onAdmin = { if (isAdmin) openTheme2(7) },
-                        onProfile = { openTheme2(3) }
+                        onAdmin = { if (isAdmin) openTheme2(7) }
                     )
                 } else {
                 Row(
@@ -1083,7 +1080,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 coreReport = latestLoveReport
                             )
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; if (Theme2Design.active) { theme2PairMode = false; openTheme2(2) } else selectedTab = 2 })
-                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onTheme2Core = { openTheme2(1) }, onTheme2Friends = { openTheme2(14) }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(3) else selectedTab = 3 })
+                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onTheme2Core = { openTheme2(1) }, onTheme2Friends = { openTheme2(14) }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(16) else selectedTab = 16 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
@@ -1096,11 +1093,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             14 -> FriendRequestsInboxScreen(connection, Modifier.fillMaxSize(), onPendingCountChanged = { pendingFriendRequestCount = it })
                             15 -> MemberDiscoveryScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 13 })
                             16 -> if (Theme2Design.active) Theme2SettingsScreen(
+                                accountEmail = signedInEmail,
                                 sound = gameSoundEnabled,
                                 onSound = { enabled -> gameSoundEnabled = enabled; if (enabled) LoveGameAudio.play(true) },
-                                onProfile = { openTheme2(3) }, onNotice = { openTheme2(5) },
+                                onNotice = { openTheme2(5) },
                                 onSupport = { openTheme2(4) },
-                                onPremium = if (premiumAvailable) ({ openTheme2(6) }) else null,
                                 onSignOut = onSignOut
                             ) else WorldSettingsScreen(Modifier.fillMaxSize(), soundEnabled = gameSoundEnabled, onSoundChange = { gameSoundEnabled = it }, onProfile = { selectedTab = 3 }, onSupport = { selectedTab = 4 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, onBack = { selectedTab = 0 }, onSignOut = onSignOut)
                             17 -> RomanceJournalScreen(connection.accessToken, Modifier.fillMaxSize(), onBack = { selectedTab = 13 }, onOpenReports = { selectedTab = 11 })
