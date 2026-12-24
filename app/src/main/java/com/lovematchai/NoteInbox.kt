@@ -195,8 +195,8 @@ fun NoteInboxCard(connection: SupabaseConnection) {
 
     Card(
         shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7D9EF)),
+        colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color.White),
+        border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7D9EF)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -244,9 +244,9 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)
                 ) { Text(if (showBlockedMembers) "차단 목록 닫기" else "차단 회원 관리") }
             }
-            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(message, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             if (showBlockedMembers) {
-                Text(blockedStatus, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(blockedStatus, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 blockedMembers.forEach { blocked ->
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(blocked.nickname, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
@@ -281,18 +281,18 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                             shape = RoundedCornerShape(if (Theme2Design.active) 19.dp else 14.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = if (Theme2Design.active) {
-                                    if (thread.unread > 0) Color(0xFFF5EEF9) else Color(0xFFFFFCFE)
+                                    if (thread.unread > 0) Theme2Design.palette.surfaceSoft else Theme2Design.cardSurface
                                 } else if (thread.unread > 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
                             ),
                             border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(
                                 if (thread.unread > 0) 1.3.dp else 0.8.dp,
-                                if (thread.unread > 0) Color(0xFFD7C1E5) else Color(0xFFEDE5EF)
+                                if (thread.unread > 0) Theme2Design.cardOutline else Theme2Design.cardOutline
                             ) else if (thread.unread > 0) CardDefaults.outlinedCardBorder() else null
                         ) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                                 Surface(
                                     shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 18.dp),
-                                    color = if (Theme2Design.active) Color(0xFFEDE2F4) else MaterialTheme.colorScheme.secondaryContainer,
+                                    color = if (Theme2Design.active) Theme2Design.palette.primarySoft else MaterialTheme.colorScheme.secondaryContainer,
                                     modifier = Modifier.size(if (Theme2Design.active) 48.dp else 44.dp)
                                 ) {
                                     Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -305,23 +305,23 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        Text(thread.partnerName, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                                        Text(thread.partnerName, fontWeight = FontWeight.Bold, color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                                         if (thread.unread > 0) Surface(
                                             shape = RoundedCornerShape(50),
-                                            color = if (Theme2Design.active) Color(0xFFE7D8F0) else MaterialTheme.colorScheme.primary
+                                            color = if (Theme2Design.active) Theme2Design.palette.primarySoft else MaterialTheme.colorScheme.primary
                                         ) {
                                             Text(
                                                 appText("안 읽음 ${thread.unread}"),
                                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                                                color = if (Theme2Design.active) Color(0xFF76568F) else MaterialTheme.colorScheme.onPrimary,
+                                                color = if (Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.onPrimary,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
                                     }
-                                    Text(thread.preview.ifBlank { "대화를 열어 편지를 확인해 보세요." }, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
+                                    Text(thread.preview.ifBlank { "대화를 열어 편지를 확인해 보세요." }, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
                                 }
-                                Text(appText("›"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
+                                Text(appText("›"), color = if (Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
                             }
                         }
                     }
