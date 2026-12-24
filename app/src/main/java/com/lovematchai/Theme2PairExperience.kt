@@ -70,7 +70,7 @@ internal fun Theme2PairExperience(
                             textAlign = TextAlign.Center)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             OutlinedCard(modifier = Modifier.weight(1f), shape = RoundedCornerShape(17.dp),
-                                border = BorderStroke(1.dp, Theme2Design.gold), colors = CardDefaults.outlinedCardColors(containerColor = Theme2Design.palette.surface)) {
+                                border = BorderStroke(1.dp, Theme2Design.palette.outline), colors = CardDefaults.outlinedCardColors(containerColor = Theme2Design.palette.surface)) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Theme2VectorBadge(R.drawable.theme2_core, 65.dp)
@@ -79,7 +79,9 @@ internal fun Theme2PairExperience(
                                 }
                             }
                             OutlinedCard(onClick = { page = "friends" }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(17.dp),
-                                border = BorderStroke(1.dp, Theme2Design.gold), colors = CardDefaults.outlinedCardColors(containerColor = Theme2Design.palette.surface)) {
+                                border = BorderStroke(1.dp, if (selectedName != null) Theme2Design.palette.primary else Theme2Design.palette.outline),
+                                colors = CardDefaults.outlinedCardColors(containerColor = if (selectedName != null)
+                                    Theme2Design.palette.primarySoft else Theme2Design.palette.surface)) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Theme2VectorBadge(R.drawable.theme2_scene_friends, 65.dp)
