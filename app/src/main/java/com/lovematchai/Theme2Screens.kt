@@ -539,7 +539,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("SELF DISCOVERY  ·  SIX PERSPECTIVES", color = Color(0xFF9277B1),
                         fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .9.sp)
-                    Text("나를 알아가는\n여섯 가지 시선", color = Color.White,
+                    Text("나를 알아가는\n여섯 가지 시선", color = Theme2Design.textPrimary,
                         fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
                     Text("나의 본질에서 관계 속 모습까지,\n서로 다른 시선으로 나를 발견해 보세요.",
                         color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 16.sp)
@@ -876,7 +876,7 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                     Box(
-                        Modifier.size(98.dp)
+                        Modifier.size(88.dp)
                             .background(Color.White.copy(alpha = .12f), RoundedCornerShape(25.dp))
                             .border(1.dp, Color(0x66F4DAB8), RoundedCornerShape(25.dp)),
                         contentAlignment = Alignment.Center
