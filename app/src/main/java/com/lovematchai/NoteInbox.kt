@@ -497,7 +497,7 @@ private fun NoteThreadDialog(
                                         } else status = reason
                                     } finally { sending = false }
                                 }
-                            }
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary)
                         ) { Text(if (sending) "전송 중..." else "보내기") }
                     }
