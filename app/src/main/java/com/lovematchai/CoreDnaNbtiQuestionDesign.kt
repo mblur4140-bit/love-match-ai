@@ -50,7 +50,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "표정과 행동을 살피고 먼저 안부를 물어 확인한다", 1, setOf("direct_checkin")),
                 CoreDnaNbtiDraftOption(3, "눈에 띄는 변화가 있는지 관찰한 뒤 판단한다", 0, setOf("observable_cue")),
                 CoreDnaNbtiDraftOption(4, "혼자 최근 상황을 되짚으며 변화의 이유를 정리한다", -1, setOf("private_reflection")),
-                CoreDnaNbtiDraftOption(5, "직접 확인하는 과정과 혼자 돌아보는 과정을 함께 활용한다", -2, setOf("integrated_detection"))
+                CoreDnaNbtiDraftOption(5, "직접 확인하는 과정과 혼자 돌아보는 과정을 함께 활용한다", 0, setOf("integrated_detection"))
             ),
             reportRationale = "정서 변화의 단서를 포착할 때 상호작용을 통한 확인과 독립적인 관찰·숙고 중 어떤 경로를 주로 활용하는지 살핀다."
         ),
@@ -64,7 +64,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "효과가 검증된 해결책과 현실적인 결과를 우선한다", 1, setOf("effectiveness")),
                 CoreDnaNbtiDraftOption(3, "원칙과 관련된 사람들의 입장을 함께 비교한다", 0, setOf("balanced_criteria")),
                 CoreDnaNbtiDraftOption(4, "당사자들이 느끼는 영향과 관계의 회복 가능성을 먼저 살핀다", -1, setOf("relational_impact")),
-                CoreDnaNbtiDraftOption(5, "객관적인 해결 가능성과 사람들에게 미칠 영향을 함께 따진다", -2, setOf("integrated_judgment"))
+                CoreDnaNbtiDraftOption(5, "객관적인 해결 가능성과 사람들에게 미칠 영향을 함께 따진다", 0, setOf("integrated_judgment"))
             ),
             reportRationale = "문제 해결에서 논리적 일관성과 효율, 사람의 정서적 영향과 관계적 가치를 어떻게 저울질하는지 살핀다."
         ),
@@ -106,7 +106,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "사실과 해석을 구분해 오해가 없도록 설명한다", 1, setOf("fact_separation")),
                 CoreDnaNbtiDraftOption(3, "핵심을 분명히 하면서 상대의 관점도 확인한다", 0, setOf("balanced_dialogue")),
                 CoreDnaNbtiDraftOption(4, "상대가 어떻게 받아들일지 고려해 표현과 순서를 조절한다", -1, setOf("emotional_attunement")),
-                CoreDnaNbtiDraftOption(5, "정확한 전달과 상대가 느낄 정서적 영향을 함께 고려한다", -2, setOf("integrated_communication"))
+                CoreDnaNbtiDraftOption(5, "정확한 전달과 상대가 느낄 정서적 영향을 함께 고려한다", 0, setOf("integrated_communication"))
             ),
             reportRationale = "의견 전달에서 논리·정확성·일관성과 상대의 감정·관계적 수용을 어떤 기준으로 조정하는지 살핀다."
         ),
@@ -134,7 +134,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "함께 경험한 장소와 활동에서 실제로 있었던 일", 1, setOf("concrete_event")),
                 CoreDnaNbtiDraftOption(3, "경험의 구체적인 장면과 그 안에서 발견한 의미", 0, setOf("event_and_meaning")),
                 CoreDnaNbtiDraftOption(4, "그 경험이 앞으로 열어줄 가능성과 새로운 관점", -1, setOf("future_implication")),
-                CoreDnaNbtiDraftOption(5, "눈에 보인 사실을 바탕으로 경험 전체의 의미와 가능성을 연결한다", -2, setOf("integrated_interpretation"))
+                CoreDnaNbtiDraftOption(5, "눈에 보인 사실을 바탕으로 경험 전체의 의미와 가능성을 연결한다", 0, setOf("integrated_interpretation"))
             ),
             reportRationale = "새로운 경험을 이해할 때 감각적·구체적 정보와 맥락·상징·미래 가능성 중 어디에 주로 주목하는지 살핀다."
         ),
@@ -148,7 +148,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "실행 결과와 효율, 객관적으로 확인할 수 있는 근거", 1, setOf("result_efficiency")),
                 CoreDnaNbtiDraftOption(3, "원칙과 관련된 사람들의 필요를 함께 비교", 0, setOf("balanced_judgment")),
                 CoreDnaNbtiDraftOption(4, "선택이 사람들에게 미칠 감정적 영향과 관계의 의미", -1, setOf("human_impact")),
-                CoreDnaNbtiDraftOption(5, "객관적인 타당성과 개인에게 중요한 가치를 함께 고려", -2, setOf("integrated_values"))
+                CoreDnaNbtiDraftOption(5, "객관적인 타당성과 개인에게 중요한 가치를 함께 고려", 0, setOf("integrated_values"))
             ),
             reportRationale = "선택을 내릴 때 객관적 기준과 논리적 일관성, 개인적 가치와 정서적 영향을 어떻게 비교하고 통합하는지 살핀다."
         ),
@@ -190,7 +190,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "필요한 자원이나 구체적인 행동으로 부담을 덜어준다", 1, setOf("practical_help")),
                 CoreDnaNbtiDraftOption(3, "상대가 원하는 도움의 방식부터 확인한다", 0, setOf("needs_assessment")),
                 CoreDnaNbtiDraftOption(4, "감정을 충분히 듣고 혼자가 아니라는 안정감을 준다", -1, setOf("emotional_presence")),
-                CoreDnaNbtiDraftOption(5, "현실적인 도움과 정서적인 지지를 상대의 필요에 맞춰 조합한다", -2, setOf("integrated_care"))
+                CoreDnaNbtiDraftOption(5, "현실적인 도움과 정서적인 지지를 상대의 필요에 맞춰 조합한다", 0, setOf("integrated_care"))
             ),
             reportRationale = "배려에서 문제 해결과 실질적 지원, 정서적 공감과 수용 중 무엇을 우선하며 상대의 필요에 맞춰 조정하는지 살핀다."
         ),
@@ -232,7 +232,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "일상에서 반복되는 행동과 일관된 실천", 1, setOf("behavioral_consistency")),
                 CoreDnaNbtiDraftOption(3, "구체적인 행동이 어떤 원칙과 연결되는지", 0, setOf("action_principle_link")),
                 CoreDnaNbtiDraftOption(4, "그 가치관이 담고 있는 철학과 근본적인 의미", -1, setOf("abstract_meaning")),
-                CoreDnaNbtiDraftOption(5, "실제 행동을 확인하면서 그 배경의 원칙과 의미까지 함께 살핀다", -2, setOf("integrated_value_reading"))
+                CoreDnaNbtiDraftOption(5, "실제 행동을 확인하면서 그 배경의 원칙과 의미까지 함께 살핀다", 0, setOf("integrated_value_reading"))
             ),
             reportRationale = "가치관을 이해할 때 관찰 가능한 행동과 구체적 사례, 추상적 원칙과 근본 의미 중 어떤 정보에 주로 주목하는지 살핀다."
         ),
@@ -246,7 +246,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "어떤 조건에서 문제가 생겼는지 사례별로 비교한다", 1, setOf("condition_comparison")),
                 CoreDnaNbtiDraftOption(3, "여러 경험에서 반복되는 공통점을 찾아본다", 0, setOf("pattern_learning")),
                 CoreDnaNbtiDraftOption(4, "사건 아래에 있는 기대와 관계의 구조를 해석한다", -1, setOf("structural_interpretation")),
-                CoreDnaNbtiDraftOption(5, "구체적인 사례를 확인하면서 반복되는 패턴과 근본 의미를 함께 살핀다", -2, setOf("integrated_learning"))
+                CoreDnaNbtiDraftOption(5, "구체적인 사례를 확인하면서 반복되는 패턴과 근본 의미를 함께 살핀다", 0, setOf("integrated_learning"))
             ),
             reportRationale = "회복과 학습에서 구체적 사건·사례와 반복 패턴·근본 구조 중 어떤 정보 수준을 활용하는지 살핀다."
         ),
@@ -277,7 +277,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "표정이나 말의 변화를 보고 바로 안부를 묻는다", 1, setOf("direct_checkin")),
                 CoreDnaNbtiDraftOption(3, "상대의 행동을 관찰하며 감정의 변화를 짐작한다", 0, setOf("behavioral_observation")),
                 CoreDnaNbtiDraftOption(4, "혼자 상황을 되짚어 감정 변화의 이유를 정리한다", -1, setOf("private_reflection")),
-                CoreDnaNbtiDraftOption(5, "상호작용과 혼자 돌아보는 과정을 함께 활용한다", -2, setOf("dual_cue_processing"))
+                CoreDnaNbtiDraftOption(5, "상호작용과 혼자 돌아보는 과정을 함께 활용한다", 0, setOf("dual_cue_processing"))
             ),
             reportRationale = "이 문항은 정서 단서 감지에서 상호작용 중 확인과 독립 관찰·내적 추론의 어느 쪽에 더 무게를 두는지를 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
         ),
@@ -291,7 +291,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "표정과 행동 등 눈에 보이는 변화를 구체적으로 살핀다", 1, setOf("observable_change")),
                 CoreDnaNbtiDraftOption(3, "최근 반복된 상황과 감정 변화의 흐름을 연결한다", 0, setOf("recurring_context")),
                 CoreDnaNbtiDraftOption(4, "말로 드러나지 않은 마음이나 근본적인 의미를 생각한다", -1, setOf("implicit_emotion")),
-                CoreDnaNbtiDraftOption(5, "확인된 상황을 바탕으로 반복되는 맥락까지 함께 살핀다", -2, setOf("integrated_emotion_cues"))
+                CoreDnaNbtiDraftOption(5, "확인된 상황을 바탕으로 반복되는 맥락까지 함께 살핀다", 0, setOf("integrated_emotion_cues"))
             ),
             reportRationale = "이 문항은 구체적 사건·표현과 맥락·패턴·잠재 의미 중 주목 정보를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
         ),
@@ -305,7 +305,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "오해가 없도록 사실과 감정을 구분해 전달한다", 1, setOf("fact_emotion_separation")),
                 CoreDnaNbtiDraftOption(3, "핵심은 분명히 말하되 상대가 받아들일 여지를 고려한다", 0, setOf("balanced_expression")),
                 CoreDnaNbtiDraftOption(4, "상대가 상처받지 않도록 표현의 온도와 타이밍을 세심히 살핀다", -1, setOf("relational_sensitivity")),
-                CoreDnaNbtiDraftOption(5, "내 감정의 진실성과 상대에게 미칠 영향을 함께 고려한다", -2, setOf("integrated_expression"))
+                CoreDnaNbtiDraftOption(5, "내 감정의 진실성과 상대에게 미칠 영향을 함께 고려한다", 0, setOf("integrated_expression"))
             ),
             reportRationale = "이 문항은 감정 표현에서 명료성과 사실성 또는 상대의 정서적 수용과 관계 영향를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
         ),
@@ -361,7 +361,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "노력과 결과를 공정하고 정확하게 평가해 줄 때", 1, setOf("fair_evaluation")),
                 CoreDnaNbtiDraftOption(3, "성과뿐 아니라 그 과정에서의 마음도 이해해 줄 때", 0, setOf("effort_empathy")),
                 CoreDnaNbtiDraftOption(4, "있는 모습 그대로 소중하게 여긴다는 표현을 들을 때", -1, setOf("unconditional_acceptance")),
-                CoreDnaNbtiDraftOption(5, "실질적인 기여와 개인적인 의미를 모두 인정받을 때", -2, setOf("integrated_validation"))
+                CoreDnaNbtiDraftOption(5, "실질적인 기여와 개인적인 의미를 모두 인정받을 때", 0, setOf("integrated_validation"))
             ),
             reportRationale = "이 문항은 인정 경험에서 능력·성과의 객관적 확인과 개인적 의미·정서적 수용 중 무엇을 우선하는지를 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
         ),
@@ -389,7 +389,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "일상에서 반복되는 작은 배려와 관심을 살핀다", 1, setOf("daily_consistency")),
                 CoreDnaNbtiDraftOption(3, "시간이 지나도 변하지 않는 관계의 흐름을 본다", 0, setOf("longitudinal_pattern")),
                 CoreDnaNbtiDraftOption(4, "직접 표현하지 않아도 느껴지는 마음과 관계의 의미를 생각한다", -1, setOf("implicit_bond")),
-                CoreDnaNbtiDraftOption(5, "구체적인 행동을 확인하면서 장기적인 일관성도 함께 본다", -2, setOf("integrated_trust_cues"))
+                CoreDnaNbtiDraftOption(5, "구체적인 행동을 확인하면서 장기적인 일관성도 함께 본다", 0, setOf("integrated_trust_cues"))
             ),
             reportRationale = "이 문항은 애정·안정 판단에서 관찰 가능한 행동과 장기 패턴·상징적 의미 중 무엇에 더 주목하는지를 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
         ),
@@ -684,7 +684,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "상대의 말과 행동에서 편안한 대화 소재를 찾는다", 1, setOf("conversational_cues")),
                 CoreDnaNbtiDraftOption(3, "대화의 분위기와 사람들 사이의 연결을 살핀다", 0, setOf("group_dynamics")),
                 CoreDnaNbtiDraftOption(4, "상대의 관점이나 독특한 생각에서 새로운 가능성을 발견한다", -1, setOf("latent_connections")),
-                CoreDnaNbtiDraftOption(5, "구체적인 공통점과 앞으로 이어질 수 있는 관심을 함께 본다", -2, setOf("integrated_social_cues"))
+                CoreDnaNbtiDraftOption(5, "구체적인 공통점과 앞으로 이어질 수 있는 관심을 함께 본다", 0, setOf("integrated_social_cues"))
             ),
             reportRationale = "직접 확인되는 사실과 구체적인 경험을 우선하는 정보 처리와 맥락·패턴·잠재적 의미와 가능성을 확장하는 정보 처리의 상대적 비중을 중심으로 해석하되, 중간 응답은 두 처리 방식의 결합 또는 상황 조절 근거로 활용한다."
         ),
@@ -796,7 +796,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "표정과 행동 등 실제로 관찰되는 단서를 함께 본다", 1, setOf("observable_signals")),
                 CoreDnaNbtiDraftOption(3, "말과 행동의 반복되는 흐름에서 마음의 변화를 추측한다", 0, setOf("behavioral_patterns")),
                 CoreDnaNbtiDraftOption(4, "직접 표현되지 않은 상징이나 숨은 의미까지 생각한다", -1, setOf("implicit_meaning")),
-                CoreDnaNbtiDraftOption(5, "직접 들은 내용과 비언어적·맥락적 단서를 종합한다", -2, setOf("integrated_cues"))
+                CoreDnaNbtiDraftOption(5, "직접 들은 내용과 비언어적·맥락적 단서를 종합한다", 0, setOf("integrated_cues"))
             ),
             reportRationale = "직접 확인되는 사실과 구체적인 경험을 우선하는 정보 처리와 맥락·패턴·잠재적 의미와 가능성을 확장하는 정보 처리의 상대적 비중을 중심으로 해석하되, 중간 응답은 두 처리 방식의 결합 또는 상황 조절 근거로 활용한다."
         ),
@@ -953,7 +953,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "감정과 사실을 나누어 필요한 내용만 전달한다", 1, setOf("fact_filtering")),
                 CoreDnaNbtiDraftOption(3, "상대가 받아들일 수 있는 시점과 방식을 고민한다", 0, setOf("timing_sensitivity")),
                 CoreDnaNbtiDraftOption(4, "관계가 안전해질 때까지 감정을 표현하지 않고 조절한다", -1, setOf("emotional_regulation")),
-                CoreDnaNbtiDraftOption(5, "표현의 필요성과 관계에 미칠 영향을 함께 따져 결정한다", -2, setOf("integrated_judgment"))
+                CoreDnaNbtiDraftOption(5, "표현의 필요성과 관계에 미칠 영향을 함께 따져 결정한다", 0, setOf("integrated_judgment"))
             ),
             reportRationale = "감정의 정확한 전달과 관계 안정 사이에서 판단 우선순위를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -967,7 +967,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "상황별 반응과 당시 조건을 자세히 기록한다", 1, setOf("situational_tracking")),
                 CoreDnaNbtiDraftOption(3, "시간이 지나며 반복되는 감정의 흐름을 찾는다", 0, setOf("longitudinal_pattern")),
                 CoreDnaNbtiDraftOption(4, "감정 변화가 관계 전체에서 의미하는 바를 해석한다", -1, setOf("relational_meaning")),
-                CoreDnaNbtiDraftOption(5, "개별 경험을 모아 장기적인 패턴과 의미를 함께 파악한다", -2, setOf("integrated_pattern"))
+                CoreDnaNbtiDraftOption(5, "개별 경험을 모아 장기적인 패턴과 의미를 함께 파악한다", 0, setOf("integrated_pattern"))
             ),
             reportRationale = "개별 사건의 감각적 단서와 장기적 패턴·상징적 의미를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1023,7 +1023,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "신뢰하는 사람에게 마음을 이야기하며 정리한다", 1, setOf("social_support")),
                 CoreDnaNbtiDraftOption(3, "혼자 감정을 살피고 필요한 reassurance를 정리한다", 0, setOf("self_reflection")),
                 CoreDnaNbtiDraftOption(4, "타인의 반응과 무관하게 내 기준과 일상을 회복한다", -1, setOf("self_stabilization")),
-                CoreDnaNbtiDraftOption(5, "대화로 확인한 뒤 혼자 안정감을 회복하는 시간을 갖는다", -2, setOf("combined_regulation"))
+                CoreDnaNbtiDraftOption(5, "대화로 확인한 뒤 혼자 안정감을 회복하는 시간을 갖는다", 0, setOf("combined_regulation"))
             ),
             reportRationale = "정서 안정에서 타인과의 확인·공유와 내적 자기 조절의 어느 쪽에 더 무게를 두는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1051,7 +1051,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "경제·생활 선택에서 실제 선택권을 갖는 것이 중요하다", 1, setOf("practical_choice")),
                 CoreDnaNbtiDraftOption(3, "각자의 정체성과 성장 방향을 지키는 것이 중요하다", 0, setOf("identity_growth")),
                 CoreDnaNbtiDraftOption(4, "관계 안에서도 서로의 가능성을 제한하지 않는 것이 중요하다", -1, setOf("mutual_potential")),
-                CoreDnaNbtiDraftOption(5, "현실적인 선택권과 장기적인 자기 성장 가능성을 함께 본다", -2, setOf("integrated_autonomy"))
+                CoreDnaNbtiDraftOption(5, "현실적인 선택권과 장기적인 자기 성장 가능성을 함께 본다", 0, setOf("integrated_autonomy"))
             ),
             reportRationale = "독립성의 구체적 생활 조건과 추상적 가치·가능성 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1093,7 +1093,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "재발 방지 약속이 현실적으로 실행되는지 확인한다", 1, setOf("reliable_followthrough")),
                 CoreDnaNbtiDraftOption(3, "행동의 변화와 진심 어린 태도를 함께 살핀다", 0, setOf("behavior_intention")),
                 CoreDnaNbtiDraftOption(4, "상대가 관계를 회복하려는 마음을 얼마나 보여주는지 본다", -1, setOf("relational_sincerity")),
-                CoreDnaNbtiDraftOption(5, "실질적인 책임 이행과 관계를 향한 진정성을 함께 평가한다", -2, setOf("integrated_trust"))
+                CoreDnaNbtiDraftOption(5, "실질적인 책임 이행과 관계를 향한 진정성을 함께 평가한다", 0, setOf("integrated_trust"))
             ),
             reportRationale = "신뢰 회복에서 검증 가능한 책임 이행과 정서적 진정성·관계 의미 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1135,7 +1135,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "사진이나 기억을 나누며 서로의 느낌을 확인한다", 1, setOf("co_reminiscence")),
                 CoreDnaNbtiDraftOption(3, "혼자 경험을 되짚으며 나에게 어떤 의미였는지 정리한다", 0, setOf("private_meaning")),
                 CoreDnaNbtiDraftOption(4, "시간을 두고 생각한 뒤 중요한 의미를 상대와 나눈다", -1, setOf("delayed_sharing")),
-                CoreDnaNbtiDraftOption(5, "함께 회상하는 과정과 개인적인 성찰이 모두 필요하다", -2, setOf("dual_meaning"))
+                CoreDnaNbtiDraftOption(5, "함께 회상하는 과정과 개인적인 성찰이 모두 필요하다", 0, setOf("dual_meaning"))
             ),
             reportRationale = "경험 의미화에서 공동 회상·대화와 개인적 내면화 중 주된 방식를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1149,7 +1149,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "현재 조건에서 감당 가능한 손익을 따진다", 1, setOf("current_tradeoff")),
                 CoreDnaNbtiDraftOption(3, "선택이 장기적으로 만들 변화와 파급을 생각한다", 0, setOf("long_term_impact")),
                 CoreDnaNbtiDraftOption(4, "각 선택이 열어줄 새로운 삶의 가능성을 비교한다", -1, setOf("future_possibility")),
-                CoreDnaNbtiDraftOption(5, "당장의 결과와 장기적 방향을 함께 검토한다", -2, setOf("integrated_horizon"))
+                CoreDnaNbtiDraftOption(5, "당장의 결과와 장기적 방향을 함께 검토한다", 0, setOf("integrated_horizon"))
             ),
             reportRationale = "선택 분석에서 구체적 결과와 제약 또는 장기적 파급·가능성 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1205,7 +1205,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "도움의 책임과 역할을 공평하게 다시 나눈다", 1, setOf("fair_responsibility")),
                 CoreDnaNbtiDraftOption(3, "상대의 필요와 내 한계를 함께 고려해 대안을 찾는다", 0, setOf("sustainable_support")),
                 CoreDnaNbtiDraftOption(4, "상대가 힘든 시기라면 내 부담을 감수해서라도 돕는다", -1, setOf("sacrificial_care")),
-                CoreDnaNbtiDraftOption(5, "지속 가능한 지원과 상대가 느낄 정서적 영향을 함께 고려한다", -2, setOf("balanced_care"))
+                CoreDnaNbtiDraftOption(5, "지속 가능한 지원과 상대가 느낄 정서적 영향을 함께 고려한다", 0, setOf("balanced_care"))
             ),
             reportRationale = "도움의 지속 가능성에서 객관적 한계·공정성과 상대의 정서적 필요 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1233,7 +1233,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "세부 조건을 하나씩 확인해 불확실성을 줄인다", 1, setOf("detail_control")),
                 CoreDnaNbtiDraftOption(3, "여러 원인이 어떻게 연결됐는지 전체 구조를 본다", 0, setOf("systemic_view")),
                 CoreDnaNbtiDraftOption(4, "위기 속에서도 장기적인 의미와 대안을 떠올린다", -1, setOf("future_reframing")),
-                CoreDnaNbtiDraftOption(5, "세부 사실을 확보하면서 전체 흐름과 대안을 함께 살핀다", -2, setOf("dual_focus"))
+                CoreDnaNbtiDraftOption(5, "세부 사실을 확보하면서 전체 흐름과 대안을 함께 살핀다", 0, setOf("dual_focus"))
             ),
             reportRationale = "스트레스 상황의 구체 정보 집중과 추상 패턴·가능성 탐색 중 변화를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1247,7 +1247,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "결정의 장기적 결과와 책임을 우선 검토한다", 1, setOf("consequence_focus")),
                 CoreDnaNbtiDraftOption(3, "결과와 관련된 사람들의 상태를 함께 살핀다", 0, setOf("human_context")),
                 CoreDnaNbtiDraftOption(4, "당사자의 정서적 안전과 중요한 가치를 먼저 보호한다", -1, setOf("emotional_protection")),
-                CoreDnaNbtiDraftOption(5, "현실적인 결과와 정서적 부담을 동시에 검토한다", -2, setOf("integrated_decision"))
+                CoreDnaNbtiDraftOption(5, "현실적인 결과와 정서적 부담을 동시에 검토한다", 0, setOf("integrated_decision"))
             ),
             reportRationale = "피로 상황에서 객관적 기준·결과와 사람의 가치·정서 보호 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1275,7 +1275,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "힘든 순간에도 실제로 곁을 지켜주기 때문이다", 1, setOf("practical_presence")),
                 CoreDnaNbtiDraftOption(3, "말하지 않아도 서로의 반응과 패턴을 이해하기 때문이다", 0, setOf("implicit_understanding")),
                 CoreDnaNbtiDraftOption(4, "삶의 중요한 의미와 관점을 깊이 공유하기 때문이다", -1, setOf("shared_worldview")),
-                CoreDnaNbtiDraftOption(5, "일상의 신뢰와 내면의 이해가 함께 존재하기 때문이다", -2, setOf("integrated_intimacy"))
+                CoreDnaNbtiDraftOption(5, "일상의 신뢰와 내면의 이해가 함께 존재하기 때문이다", 0, setOf("integrated_intimacy"))
             ),
             reportRationale = "친밀감 판단에서 반복되는 구체 행동과 내면의 공명·상징적 의미 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1303,7 +1303,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "가치관 차이가 생활에 어떤 영향을 주는지 확인한다", 1, setOf("practical_compatibility")),
                 CoreDnaNbtiDraftOption(3, "서로 다른 신념이 형성된 배경과 패턴을 이해한다", 0, setOf("belief_origins")),
                 CoreDnaNbtiDraftOption(4, "차이 아래에 공존할 수 있는 더 큰 의미를 찾는다", -1, setOf("shared_meaning")),
-                CoreDnaNbtiDraftOption(5, "구체적인 생활 방식과 근본 가치의 공통점을 함께 살핀다", -2, setOf("integrated_values"))
+                CoreDnaNbtiDraftOption(5, "구체적인 생활 방식과 근본 가치의 공통점을 함께 살핀다", 0, setOf("integrated_values"))
             ),
             reportRationale = "가치 차이 이해에서 실제 행동·생활 조건과 세계관·잠재적 공통 의미 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1317,7 +1317,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "책임을 인정하고 약속을 지키는 과정을 지켜본다", 1, setOf("accountability_consistency")),
                 CoreDnaNbtiDraftOption(3, "행동 변화와 상처를 이해하는 태도를 함께 본다", 0, setOf("dual_evidence")),
                 CoreDnaNbtiDraftOption(4, "내가 받은 상처를 진심으로 이해하고 인정하는지가 중요하다", -1, setOf("emotional_recognition")),
-                CoreDnaNbtiDraftOption(5, "지속적인 행동 변화와 정서적 진정성이 모두 필요하다", -2, setOf("integrated_forgiveness"))
+                CoreDnaNbtiDraftOption(5, "지속적인 행동 변화와 정서적 진정성이 모두 필요하다", 0, setOf("integrated_forgiveness"))
             ),
             reportRationale = "용서·회복 판단에서 검증 가능한 변화와 진정성·정서적 인정 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1345,7 +1345,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "재료와 도구를 직접 다루며 완성도를 높이는 것이 좋다", 1, setOf("sensory_mastery")),
                 CoreDnaNbtiDraftOption(3, "새로운 규칙이나 조합을 떠올리는 과정이 즐겁다", 0, setOf("rule_invention")),
                 CoreDnaNbtiDraftOption(4, "현실에 없는 설정과 이야기를 함께 상상하는 것이 좋다", -1, setOf("imaginative_world")),
-                CoreDnaNbtiDraftOption(5, "직접 만드는 경험과 상상력을 확장하는 과정이 모두 좋다", -2, setOf("integrated_play"))
+                CoreDnaNbtiDraftOption(5, "직접 만드는 경험과 상상력을 확장하는 과정이 모두 좋다", 0, setOf("integrated_play"))
             ),
             reportRationale = "놀이의 즐거움에서 감각적 완성·실제 경험과 상상·개념적 확장 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1373,7 +1373,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "중요한 약속을 지키면서 가능한 시간만 조정한다", 1, setOf("limited_adjustment")),
                 CoreDnaNbtiDraftOption(3, "기존 계획의 중요도를 다시 살펴 변경 여부를 논의한다", 0, setOf("joint_reassessment")),
                 CoreDnaNbtiDraftOption(4, "새로운 제안이 더 끌리면 계획을 바꾸는 편이다", -1, setOf("spontaneous_preference")),
-                CoreDnaNbtiDraftOption(5, "함께 정한 약속의 의미와 새로운 즐거움을 비교해 결정한다", -2, setOf("integrated_commitment"))
+                CoreDnaNbtiDraftOption(5, "함께 정한 약속의 의미와 새로운 즐거움을 비교해 결정한다", 0, setOf("integrated_commitment"))
             ),
             reportRationale = "즉흥 제안 수용에서 기존 일정 준수와 재조정 가능성 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1387,7 +1387,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "말하는 과정에서 감정의 차이를 발견하고 표현을 조정한다", 1, setOf("verbal_clarification")),
                 CoreDnaNbtiDraftOption(3, "잠시 거리를 두고 감정의 원인을 생각한다", 0, setOf("reflective_distance")),
                 CoreDnaNbtiDraftOption(4, "혼자 기록하거나 되짚으며 감정의 핵심을 찾는다", -1, setOf("private_emotion_mapping")),
-                CoreDnaNbtiDraftOption(5, "대화와 혼자만의 성찰을 번갈아 활용한다", -2, setOf("dual_emotion_processing"))
+                CoreDnaNbtiDraftOption(5, "대화와 혼자만의 성찰을 번갈아 활용한다", 0, setOf("dual_emotion_processing"))
             ),
             reportRationale = "대화 속 표현과 개인적 성찰을 통한 감정 명료화를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1401,7 +1401,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "감정이 생긴 상황과 당시 반응을 구체적으로 확인한다", 1, setOf("situational_cues")),
                 CoreDnaNbtiDraftOption(3, "비슷한 감정이 나타나는 상황의 공통점을 찾는다", 0, setOf("recurring_triggers")),
                 CoreDnaNbtiDraftOption(4, "감정이 내게 알리는 근본적인 욕구나 의미를 해석한다", -1, setOf("underlying_need")),
-                CoreDnaNbtiDraftOption(5, "신체 감각과 반복되는 상황의 의미를 함께 살핀다", -2, setOf("integrated_awareness"))
+                CoreDnaNbtiDraftOption(5, "신체 감각과 반복되는 상황의 의미를 함께 살핀다", 0, setOf("integrated_awareness"))
             ),
             reportRationale = "구체적 신체·상황 단서와 감정 패턴·상징적 의미 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1457,7 +1457,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "잘못 이해한 부분이 없는지 확인하는 것이 중요하다", 1, setOf("comprehension_check")),
                 CoreDnaNbtiDraftOption(3, "상대가 중요하게 여기는 이유를 이해해야 해결할 수 있다", 0, setOf("perspective_understanding")),
                 CoreDnaNbtiDraftOption(4, "상대가 존중받는다고 느껴야 대화가 이어질 수 있다", -1, setOf("relational_safety")),
-                CoreDnaNbtiDraftOption(5, "주장의 타당성과 상대의 관점을 모두 이해해야 한다", -2, setOf("integrated_listening"))
+                CoreDnaNbtiDraftOption(5, "주장의 타당성과 상대의 관점을 모두 이해해야 한다", 0, setOf("integrated_listening"))
             ),
             reportRationale = "논증의 정확성·반론 검토와 상대의 관점·정서 이해 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1485,7 +1485,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "상대의 반응을 보며 애정이 오가는 느낌을 받는다", 1, setOf("interactive_warmth")),
                 CoreDnaNbtiDraftOption(3, "표현을 받은 뒤 혼자 그 의미를 되새긴다", 0, setOf("private_appreciation")),
                 CoreDnaNbtiDraftOption(4, "조용히 마음에 담아두고 시간이 지나며 깊이 느낀다", -1, setOf("internalized_affection")),
-                CoreDnaNbtiDraftOption(5, "함께 나누는 순간과 혼자 음미하는 시간이 모두 중요하다", -2, setOf("dual_affection"))
+                CoreDnaNbtiDraftOption(5, "함께 나누는 순간과 혼자 음미하는 시간이 모두 중요하다", 0, setOf("dual_affection"))
             ),
             reportRationale = "애정 수용에서 즉각적 상호작용과 개인적 내면화 중 주된 방식를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1499,7 +1499,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "일상에서 관심을 보여주는 구체적 행동을 살핀다", 1, setOf("daily_signals")),
                 CoreDnaNbtiDraftOption(3, "시간이 지나며 애정 표현이 달라진 흐름을 비교한다", 0, setOf("temporal_comparison")),
                 CoreDnaNbtiDraftOption(4, "표현 방식은 달라도 관계의 근본적인 마음이 유지되는지 생각한다", -1, setOf("underlying_bond")),
-                CoreDnaNbtiDraftOption(5, "현재 행동과 장기적인 관계의 흐름을 함께 확인한다", -2, setOf("integrated_affection_cues"))
+                CoreDnaNbtiDraftOption(5, "현재 행동과 장기적인 관계의 흐름을 함께 확인한다", 0, setOf("integrated_affection_cues"))
             ),
             reportRationale = "현재 관찰 가능한 행동 변화와 장기적 관계 패턴·내재된 의미 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1513,7 +1513,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "각자 기대하는 표현 수준을 공평하게 조정한다", 1, setOf("fair_expectation")),
                 CoreDnaNbtiDraftOption(3, "표현의 양보다 각자가 느끼는 만족을 함께 살핀다", 0, setOf("satisfaction_focus")),
                 CoreDnaNbtiDraftOption(4, "상대가 사랑받는다고 느끼는 방식을 우선 존중한다", -1, setOf("emotional_need")),
-                CoreDnaNbtiDraftOption(5, "상호성의 균형과 개인의 정서적 필요를 함께 고려한다", -2, setOf("integrated_reciprocity"))
+                CoreDnaNbtiDraftOption(5, "상호성의 균형과 개인의 정서적 필요를 함께 고려한다", 0, setOf("integrated_reciprocity"))
             ),
             reportRationale = "상호성의 공정한 기준과 개인별 정서적 필요 중 우선를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1555,7 +1555,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "시점과 장소, 사전에 합의한 내용을 살핀다", 1, setOf("situational_boundary")),
                 CoreDnaNbtiDraftOption(3, "비슷한 행동이 반복되는 맥락을 파악한다", 0, setOf("repeated_context")),
                 CoreDnaNbtiDraftOption(4, "그 행동이 관계에서 어떤 의미와 의도를 가질지 생각한다", -1, setOf("relational_intent")),
-                CoreDnaNbtiDraftOption(5, "구체적 행동과 반복 맥락, 관계의 의미를 함께 본다", -2, setOf("integrated_boundary"))
+                CoreDnaNbtiDraftOption(5, "구체적 행동과 반복 맥락, 관계의 의미를 함께 본다", 0, setOf("integrated_boundary"))
             ),
             reportRationale = "행동의 구체 조건과 관계 맥락·의도·패턴 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1625,7 +1625,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "어떤 부분에서 해석이 달라졌는지 논리적으로 확인한다", 1, setOf("interpretation_gap")),
                 CoreDnaNbtiDraftOption(3, "상대가 그렇게 받아들인 이유를 먼저 이해한다", 0, setOf("receiver_perspective")),
                 CoreDnaNbtiDraftOption(4, "상대의 감정을 안정시킨 뒤 오해를 풀어간다", -1, setOf("emotional_repair")),
-                CoreDnaNbtiDraftOption(5, "원래 의도와 상대가 받은 영향을 함께 확인한다", -2, setOf("dual_validation"))
+                CoreDnaNbtiDraftOption(5, "원래 의도와 상대가 받은 영향을 함께 확인한다", 0, setOf("dual_validation"))
             ),
             reportRationale = "오해 수정에서 의미의 정확성과 상대의 체감·관계적 수용 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1667,7 +1667,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "시간을 두고 여러 상황에서의 행동을 살핀다", 1, setOf("cross_situational_observation")),
                 CoreDnaNbtiDraftOption(3, "행동의 공통된 방향과 일관성을 추론한다", 0, setOf("consistency_inference")),
                 CoreDnaNbtiDraftOption(4, "상대의 가치와 의도를 이해해 앞으로의 가능성을 판단한다", -1, setOf("intention_projection")),
-                CoreDnaNbtiDraftOption(5, "실제 행동을 관찰하면서 의도와 장기 패턴도 함께 고려한다", -2, setOf("integrated_trust_building"))
+                CoreDnaNbtiDraftOption(5, "실제 행동을 관찰하면서 의도와 장기 패턴도 함께 고려한다", 0, setOf("integrated_trust_building"))
             ),
             reportRationale = "초기 신뢰에서 관찰 가능한 증거 축적과 잠재 패턴·가능성 추론 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1681,7 +1681,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "경험을 공유하고 반응을 주고받으며 가까워진다", 1, setOf("shared_experience")),
                 CoreDnaNbtiDraftOption(3, "각자 맡은 일을 꾸준히 해내는 모습을 보는 것이 중요하다", 0, setOf("independent_reliability")),
                 CoreDnaNbtiDraftOption(4, "말보다 시간을 두고 행동을 지켜보며 신뢰가 생긴다", -1, setOf("time_based_trust")),
-                CoreDnaNbtiDraftOption(5, "대화로 확인하는 과정과 지속적인 행동이 모두 중요하다", -2, setOf("dual_trust_process"))
+                CoreDnaNbtiDraftOption(5, "대화로 확인하는 과정과 지속적인 행동이 모두 중요하다", 0, setOf("dual_trust_process"))
             ),
             reportRationale = "신뢰 형성의 대화·공유 기반과 독립적 행동·시간 기반 중 주된 경향를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1723,7 +1723,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "위험을 줄일 수 있는 조건을 마련한 뒤 선택한다", 1, setOf("risk_mitigation")),
                 CoreDnaNbtiDraftOption(3, "각자의 기대와 불안을 함께 고려해 조정한다", 0, setOf("shared_expectation")),
                 CoreDnaNbtiDraftOption(4, "상대가 불편하다면 도전을 미루거나 다른 경험을 택한다", -1, setOf("emotional_limit")),
-                CoreDnaNbtiDraftOption(5, "도전의 가치와 각자의 감당 가능성을 함께 판단한다", -2, setOf("integrated_consent"))
+                CoreDnaNbtiDraftOption(5, "도전의 가치와 각자의 감당 가능성을 함께 판단한다", 0, setOf("integrated_consent"))
             ),
             reportRationale = "도전 선택에서 효용·위험 평가와 개인의 정서·가치 고려 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1737,7 +1737,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "의견을 주고받으며 생각하지 못한 대안을 발견한다", 1, setOf("interactive_options")),
                 CoreDnaNbtiDraftOption(3, "먼저 혼자 선택지를 정리한 뒤 의견을 구한다", 0, setOf("prior_analysis")),
                 CoreDnaNbtiDraftOption(4, "내 판단을 충분히 세운 후 필요한 확인만 요청한다", -1, setOf("independent_judgment")),
-                CoreDnaNbtiDraftOption(5, "개인적으로 검토하고 대화로 관점을 확장하는 과정이 모두 필요하다", -2, setOf("dual_decision_process"))
+                CoreDnaNbtiDraftOption(5, "개인적으로 검토하고 대화로 관점을 확장하는 과정이 모두 필요하다", 0, setOf("dual_decision_process"))
             ),
             reportRationale = "의견 탐색을 통한 사고 활성화와 개인 판단을 위한 내적 숙고 중 어느 쪽에 더 무게를 두는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1793,7 +1793,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "누가 말하고 누가 조용해졌는지 구체적으로 본다", 1, setOf("participation_cues")),
                 CoreDnaNbtiDraftOption(3, "사람들 사이의 긴장이나 편안함이 반복되는 패턴을 느낀다", 0, setOf("recurring_dynamics")),
                 CoreDnaNbtiDraftOption(4, "집단 전체의 숨은 역학과 앞으로의 흐름을 직관적으로 파악한다", -1, setOf("latent_group_field")),
-                CoreDnaNbtiDraftOption(5, "눈에 보이는 단서와 관계의 전체 흐름을 함께 읽는다", -2, setOf("integrated_group_reading"))
+                CoreDnaNbtiDraftOption(5, "눈에 보이는 단서와 관계의 전체 흐름을 함께 읽는다", 0, setOf("integrated_group_reading"))
             ),
             reportRationale = "집단 분위기에서 직접 관찰 단서와 관계 패턴·잠재 흐름 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1807,7 +1807,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "관계마다 공평하게 연락과 만남의 기회를 마련한다", 1, setOf("equal_attention")),
                 CoreDnaNbtiDraftOption(3, "각 관계의 현재 상황과 필요를 함께 고려한다", 0, setOf("contextual_needs")),
                 CoreDnaNbtiDraftOption(4, "지금 가장 힘들거나 나를 필요로 하는 사람에게 집중한다", -1, setOf("urgent_empathy")),
-                CoreDnaNbtiDraftOption(5, "책임의 균형과 각 사람의 정서적 필요를 함께 고려한다", -2, setOf("balanced_allocation"))
+                CoreDnaNbtiDraftOption(5, "책임의 균형과 각 사람의 정서적 필요를 함께 고려한다", 0, setOf("balanced_allocation"))
             ),
             reportRationale = "관계 자원 배분에서 일관된 기준과 개인별 정서적 필요 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1849,7 +1849,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "효과와 지속 가능성을 따져 현실적인 대안을 제시한다", 1, setOf("sustainable_solution")),
                 CoreDnaNbtiDraftOption(3, "필요한 도움과 상대가 받아들일 수 있는 방식을 함께 찾는다", 0, setOf("collaborative_support")),
                 CoreDnaNbtiDraftOption(4, "상대가 원하는 방식을 존중하고 선택권을 맡긴다", -1, setOf("recipient_autonomy")),
-                CoreDnaNbtiDraftOption(5, "도움의 효과와 상대의 자율성 및 감정적 수용을 함께 고려한다", -2, setOf("integrated_help"))
+                CoreDnaNbtiDraftOption(5, "도움의 효과와 상대의 자율성 및 감정적 수용을 함께 고려한다", 0, setOf("integrated_help"))
             ),
             reportRationale = "지원 판단에서 효과·현실성 기준과 상대의 자율성·정서적 수용 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1891,7 +1891,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "역할과 책임을 분명히 해 혼란을 줄인다", 1, setOf("role_clarity")),
                 CoreDnaNbtiDraftOption(3, "문제 해결과 감정 회복을 함께 진행한다", 0, setOf("parallel_repair")),
                 CoreDnaNbtiDraftOption(4, "서로 진정하고 존중받는 느낌을 회복하는 것이 먼저다", -1, setOf("emotional_first")),
-                CoreDnaNbtiDraftOption(5, "긴급한 문제를 막으면서 정서적 안전도 확보한다", -2, setOf("dual_priority"))
+                CoreDnaNbtiDraftOption(5, "긴급한 문제를 막으면서 정서적 안전도 확보한다", 0, setOf("dual_priority"))
             ),
             reportRationale = "위기 우선순위에서 문제 해결의 객관적 필요와 정서적 안전 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -1961,7 +1961,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "다른 관점을 듣고 내 가치의 우선순위를 재구성한다", 1, setOf("perspective_exchange")),
                 CoreDnaNbtiDraftOption(3, "혼자 과거와 현재의 선택을 비교해 본다", 0, setOf("private_comparison")),
                 CoreDnaNbtiDraftOption(4, "충분히 성찰한 뒤 내 기준을 스스로 정리한다", -1, setOf("independent_values")),
-                CoreDnaNbtiDraftOption(5, "대화로 관점을 넓히고 혼자 숙고해 최종 기준을 세운다", -2, setOf("combined_reflection"))
+                CoreDnaNbtiDraftOption(5, "대화로 관점을 넓히고 혼자 숙고해 최종 기준을 세운다", 0, setOf("combined_reflection"))
             ),
             reportRationale = "가치 변화의 명료화에서 대화적 탐색과 독립적 성찰 중 어느 쪽에 더 무게를 두는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2017,7 +2017,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "약속한 개선 행동이 반복해서 실천되는지 확인한다", 1, setOf("repeated_practice")),
                 CoreDnaNbtiDraftOption(3, "갈등을 다루는 전체 패턴이 달라졌는지 살핀다", 0, setOf("pattern_shift")),
                 CoreDnaNbtiDraftOption(4, "서로를 이해하는 관점과 관계의 의미가 깊어졌는지 본다", -1, setOf("perspective_growth")),
-                CoreDnaNbtiDraftOption(5, "행동 변화와 관계를 바라보는 내면의 변화가 함께 있는지 본다", -2, setOf("integrated_growth"))
+                CoreDnaNbtiDraftOption(5, "행동 변화와 관계를 바라보는 내면의 변화가 함께 있는지 본다", 0, setOf("integrated_growth"))
             ),
             reportRationale = "성장 평가에서 관찰 가능한 행동 변화와 장기적 패턴·내면적 전환 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2087,7 +2087,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "상대의 질문에 답하면서 감정을 구체화한다", 1, setOf("responsive_clarification")),
                 CoreDnaNbtiDraftOption(3, "혼자 감정을 나누어 각각의 이유를 살핀다", 0, setOf("emotion_differentiation")),
                 CoreDnaNbtiDraftOption(4, "혼자 충분히 생각한 뒤 감정의 우선순위를 정한다", -1, setOf("private_prioritization")),
-                CoreDnaNbtiDraftOption(5, "대화로 확인하고 혼자 정리하는 과정을 함께 거친다", -2, setOf("dual_reflection"))
+                CoreDnaNbtiDraftOption(5, "대화로 확인하고 혼자 정리하는 과정을 함께 거친다", 0, setOf("dual_reflection"))
             ),
             reportRationale = "감정 명료화의 대화적 탐색과 독립적 성찰를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2101,7 +2101,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "최근의 구체적인 행동 변화를 비교한다", 1, setOf("behavior_comparison")),
                 CoreDnaNbtiDraftOption(3, "반복되는 반응과 상황의 연결을 찾는다", 0, setOf("pattern_link")),
                 CoreDnaNbtiDraftOption(4, "표현 뒤에 있는 감정의 갈등이나 숨은 욕구를 생각한다", -1, setOf("hidden_need")),
-                CoreDnaNbtiDraftOption(5, "현재 단서와 반복 패턴을 함께 검토한다", -2, setOf("integrated_emotion_signal"))
+                CoreDnaNbtiDraftOption(5, "현재 단서와 반복 패턴을 함께 검토한다", 0, setOf("integrated_emotion_signal"))
             ),
             reportRationale = "관찰 가능한 표현과 장기적 맥락·내적 의미 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2143,7 +2143,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "각자가 사용한 단어와 기준을 구체적으로 비교한다", 1, setOf("definition_check")),
                 CoreDnaNbtiDraftOption(3, "서로 당연하다고 여기는 전제가 다른지 살핀다", 0, setOf("assumption_gap")),
                 CoreDnaNbtiDraftOption(4, "문제를 바라보는 관점 자체가 다른 이유를 탐색한다", -1, setOf("framework_difference")),
-                CoreDnaNbtiDraftOption(5, "구체적 주장과 그 아래 전제를 함께 확인한다", -2, setOf("integrated_conflict_analysis"))
+                CoreDnaNbtiDraftOption(5, "구체적 주장과 그 아래 전제를 함께 확인한다", 0, setOf("integrated_conflict_analysis"))
             ),
             reportRationale = "표면 주장·사실과 배후 전제·개념 차이 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2185,7 +2185,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "노력과 기여를 실제 사례로 알아주는 표현", 1, setOf("effort_evidence")),
                 CoreDnaNbtiDraftOption(3, "내가 중요하게 여기는 가치를 이해하는 표현", 0, setOf("value_recognition")),
                 CoreDnaNbtiDraftOption(4, "말하지 않은 마음과 나다운 모습을 알아주는 표현", -1, setOf("identity_understanding")),
-                CoreDnaNbtiDraftOption(5, "구체적 기여와 내면의 의미를 함께 알아주는 표현", -2, setOf("integrated_validation"))
+                CoreDnaNbtiDraftOption(5, "구체적 기여와 내면의 의미를 함께 알아주는 표현", 0, setOf("integrated_validation"))
             ),
             reportRationale = "구체적 행동·성과 인정과 상징적 의미·정체성 이해 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2199,7 +2199,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "주고받는 관심과 노력의 균형을 살핀다", 1, setOf("reciprocity_check")),
                 CoreDnaNbtiDraftOption(3, "내가 원하는 애정 방식과 상대 방식의 차이를 확인한다", 0, setOf("style_difference")),
                 CoreDnaNbtiDraftOption(4, "내가 정서적으로 필요로 하는 안정과 위로를 살핀다", -1, setOf("emotional_need")),
-                CoreDnaNbtiDraftOption(5, "행동의 차이와 각자의 정서적 필요를 함께 검토한다", -2, setOf("integrated_affection_gap"))
+                CoreDnaNbtiDraftOption(5, "행동의 차이와 각자의 정서적 필요를 함께 검토한다", 0, setOf("integrated_affection_gap"))
             ),
             reportRationale = "애정 부족 해석에서 기대·행동의 객관적 비교와 정서적 필요 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2241,7 +2241,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "방해받지 않을 활동과 생활 리듬을 설명한다", 1, setOf("activity_rhythm")),
                 CoreDnaNbtiDraftOption(3, "개인 공간이 내 감정과 생각에 주는 영향을 말한다", 0, setOf("psychological_effect")),
                 CoreDnaNbtiDraftOption(4, "자기다움을 유지하고 성장하기 위한 의미를 설명한다", -1, setOf("identity_growth")),
-                CoreDnaNbtiDraftOption(5, "구체적 조건과 개인 공간의 심리적 의미를 함께 말한다", -2, setOf("integrated_space"))
+                CoreDnaNbtiDraftOption(5, "구체적 조건과 개인 공간의 심리적 의미를 함께 말한다", 0, setOf("integrated_space"))
             ),
             reportRationale = "공간의 물리적·행동적 조건과 정체성·심리적 의미 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2283,7 +2283,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "질문과 답을 주고받으며 함께 생각을 발전시킨다", 1, setOf("collaborative_inquiry")),
                 CoreDnaNbtiDraftOption(3, "상대의 말을 듣고 질문할 내용을 정리한다", 0, setOf("question_preparation")),
                 CoreDnaNbtiDraftOption(4, "충분히 관찰한 뒤 핵심 질문을 선택해 묻는다", -1, setOf("selective_inquiry")),
-                CoreDnaNbtiDraftOption(5, "대화 중 질문과 혼자 정리한 질문을 함께 활용한다", -2, setOf("dual_inquiry"))
+                CoreDnaNbtiDraftOption(5, "대화 중 질문과 혼자 정리한 질문을 함께 활용한다", 0, setOf("dual_inquiry"))
             ),
             reportRationale = "이해 과정에서 즉각적인 질문·상호 탐색과 개인적 관찰·숙고 중 어느 쪽에 더 무게를 두는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2311,7 +2311,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "공동체에 미칠 영향과 전달의 필요성을 함께 설명한다", 1, setOf("contextual_explanation")),
                 CoreDnaNbtiDraftOption(3, "사실을 분명히 하면서 구성원들의 반응도 살핀다", 0, setOf("balanced_delivery")),
                 CoreDnaNbtiDraftOption(4, "상대가 받아들일 수 있도록 표현과 전달 순서를 조정한다", -1, setOf("considerate_delivery")),
-                CoreDnaNbtiDraftOption(5, "공동체의 신뢰를 지키면서 당사자의 감정과 권리를 함께 고려한다", -2, setOf("integrated_responsibility"))
+                CoreDnaNbtiDraftOption(5, "공동체의 신뢰를 지키면서 당사자의 감정과 권리를 함께 고려한다", 0, setOf("integrated_responsibility"))
             ),
             reportRationale = "사회적 관계에서 사실의 정확성과 공동체 구성원의 정서·관계적 영향을 어떤 기준으로 조정하는지 해석한다."
         ),
@@ -2339,7 +2339,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "예상치 못한 문제에도 책임 있게 대응하는지를 본다", 1, setOf("accountability_under_pressure")),
                 CoreDnaNbtiDraftOption(3, "성과와 함께 상대가 관계를 고려하는 태도를 본다", 0, setOf("relational_responsibility")),
                 CoreDnaNbtiDraftOption(4, "나의 상황과 중요하게 여기는 가치를 존중하는지를 본다", -1, setOf("value_respect")),
-                CoreDnaNbtiDraftOption(5, "실행의 신뢰성과 사람을 대하는 태도를 함께 평가한다", -2, setOf("integrated_reliability"))
+                CoreDnaNbtiDraftOption(5, "실행의 신뢰성과 사람을 대하는 태도를 함께 평가한다", 0, setOf("integrated_reliability"))
             ),
             reportRationale = "책임 평가에서 성과·일관성과 상대의 의도·배려·가치 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2353,7 +2353,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "결정 당시 조건과 구체적인 이유를 살핀다", 1, setOf("decision_context")),
                 CoreDnaNbtiDraftOption(3, "이전 행동과 비교해 변화가 일시적인지 본다", 0, setOf("temporal_change")),
                 CoreDnaNbtiDraftOption(4, "그 선택이 드러내는 가치관이나 관계의 변화를 생각한다", -1, setOf("value_shift")),
-                CoreDnaNbtiDraftOption(5, "행동의 사실과 반복 흐름, 내면의 이유를 함께 살핀다", -2, setOf("integrated_trust_signal"))
+                CoreDnaNbtiDraftOption(5, "행동의 사실과 반복 흐름, 내면의 이유를 함께 살핀다", 0, setOf("integrated_trust_signal"))
             ),
             reportRationale = "단일 행동의 사실과 장기적 맥락·잠재 원인 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2395,7 +2395,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "새로운 기술이나 실질적인 경험을 얻었는지 살핀다", 1, setOf("skill_gain")),
                 CoreDnaNbtiDraftOption(3, "관계와 자신에 대한 이해가 넓어졌는지 생각한다", 0, setOf("relational_insight")),
                 CoreDnaNbtiDraftOption(4, "이전에는 몰랐던 관점과 삶의 가능성을 발견했는지 본다", -1, setOf("new_worldview")),
-                CoreDnaNbtiDraftOption(5, "구체적 성취와 내면의 확장을 함께 평가한다", -2, setOf("integrated_value"))
+                CoreDnaNbtiDraftOption(5, "구체적 성취와 내면의 확장을 함께 평가한다", 0, setOf("integrated_value"))
             ),
             reportRationale = "경험 평가에서 구체적 성취·감각과 의미·관점 확장 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2409,7 +2409,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "장기적으로 도움이 되는 경험인지 판단한다", 1, setOf("long_term_utility")),
                 CoreDnaNbtiDraftOption(3, "함께하는 사람에게 줄 즐거움과 의미를 고려한다", 0, setOf("shared_enjoyment")),
                 CoreDnaNbtiDraftOption(4, "오래 기억할 추억과 정서적 가치를 우선한다", -1, setOf("memory_value")),
-                CoreDnaNbtiDraftOption(5, "현실적인 비용과 관계에 남길 의미를 함께 비교한다", -2, setOf("integrated_investment"))
+                CoreDnaNbtiDraftOption(5, "현실적인 비용과 관계에 남길 의미를 함께 비교한다", 0, setOf("integrated_investment"))
             ),
             reportRationale = "투자 판단의 효용·비용과 정서적 의미·관계 가치 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2423,7 +2423,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "핵심 일정은 지키며 일부만 바꿀 수 있는지 본다", 1, setOf("partial_revision")),
                 CoreDnaNbtiDraftOption(3, "새 기회가 주는 이점을 비교해 계획을 조정한다", 0, setOf("benefit_comparison")),
                 CoreDnaNbtiDraftOption(4, "새로운 기회가 생기면 기존 계획을 과감히 바꾼다", -1, setOf("opportunity_shift")),
-                CoreDnaNbtiDraftOption(5, "준비한 노력과 새 기회의 가치를 함께 비교해 결정한다", -2, setOf("integrated_adaptation"))
+                CoreDnaNbtiDraftOption(5, "준비한 노력과 새 기회의 가치를 함께 비교해 결정한다", 0, setOf("integrated_adaptation"))
             ),
             reportRationale = "기존 계획 유지와 새로운 기회에 따른 재설계 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2437,7 +2437,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "기준별 가중치를 정하고 일관되게 비교한다", 1, setOf("weighted_analysis")),
                 CoreDnaNbtiDraftOption(3, "결과와 관련된 사람들의 상황을 함께 반영한다", 0, setOf("stakeholder_context")),
                 CoreDnaNbtiDraftOption(4, "누구에게 어떤 의미인지에 따라 기준의 중요도를 조정한다", -1, setOf("meaning_sensitive")),
-                CoreDnaNbtiDraftOption(5, "공통 기준을 세우되 개인적 영향도 함께 반영한다", -2, setOf("integrated_criteria"))
+                CoreDnaNbtiDraftOption(5, "공통 기준을 세우되 개인적 영향도 함께 반영한다", 0, setOf("integrated_criteria"))
             ),
             reportRationale = "판단 기준의 논리적 우선순위와 사람별 가치·정서 고려 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2451,7 +2451,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "현재 가능한 범위에서 가장 나은 대안을 찾는다", 1, setOf("feasible_alternative")),
                 CoreDnaNbtiDraftOption(3, "문제의 조건을 바꾸면 다른 선택지가 있는지 생각한다", 0, setOf("reframe_conditions")),
                 CoreDnaNbtiDraftOption(4, "아직 보이지 않는 새로운 방향과 가능성을 상상한다", -1, setOf("novel_possibility")),
-                CoreDnaNbtiDraftOption(5, "기존 대안을 검토하면서 선택의 틀 자체도 확장한다", -2, setOf("dual_search"))
+                CoreDnaNbtiDraftOption(5, "기존 대안을 검토하면서 선택의 틀 자체도 확장한다", 0, setOf("dual_search"))
             ),
             reportRationale = "기존 선택지의 현실적 비교와 새로운 대안·가능성 탐색 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2479,7 +2479,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "관심 있는 사람과 대화를 시작해 연결을 넓힌다", 1, setOf("selective_initiation")),
                 CoreDnaNbtiDraftOption(3, "분위기와 사람들을 살핀 뒤 자연스럽게 참여한다", 0, setOf("situational_entry")),
                 CoreDnaNbtiDraftOption(4, "조용히 관찰하며 편안한 사람을 찾는다", -1, setOf("quiet_observation")),
-                CoreDnaNbtiDraftOption(5, "처음에는 살피고 익숙해지면 적극적으로 교류한다", -2, setOf("gradual_engagement"))
+                CoreDnaNbtiDraftOption(5, "처음에는 살피고 익숙해지면 적극적으로 교류한다", 0, setOf("gradual_engagement"))
             ),
             reportRationale = "초기 참여에서 적극적 교류와 관찰 후 선택적 접근 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2493,7 +2493,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "서로 실제로 도움을 주고받기 때문이다", 1, setOf("mutual_support")),
                 CoreDnaNbtiDraftOption(3, "공통된 관심과 반복되는 관계 패턴이 있기 때문이다", 0, setOf("common_interest")),
                 CoreDnaNbtiDraftOption(4, "삶을 바라보는 가치와 앞으로의 방향이 맞기 때문이다", -1, setOf("shared_vision")),
-                CoreDnaNbtiDraftOption(5, "공동 경험과 공유하는 가치가 함께 있을 때 소속감을 느낀다", -2, setOf("integrated_belonging"))
+                CoreDnaNbtiDraftOption(5, "공동 경험과 공유하는 가치가 함께 있을 때 소속감을 느낀다", 0, setOf("integrated_belonging"))
             ),
             reportRationale = "소속감의 구체적 참여 경험과 공유 가치·미래 방향 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2507,7 +2507,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "규칙을 지키면서 참여 기회를 공평하게 조정한다", 1, setOf("fair_participation")),
                 CoreDnaNbtiDraftOption(3, "놀이의 즐거움과 구성원들의 관계를 함께 살핀다", 0, setOf("shared_enjoyment")),
                 CoreDnaNbtiDraftOption(4, "소외된 사람이 느끼는 감정을 우선적으로 살핀다", -1, setOf("emotional_inclusion")),
-                CoreDnaNbtiDraftOption(5, "공정한 규칙과 누구나 즐길 수 있는 분위기를 함께 만든다", -2, setOf("integrated_fairness"))
+                CoreDnaNbtiDraftOption(5, "공정한 규칙과 누구나 즐길 수 있는 분위기를 함께 만든다", 0, setOf("integrated_fairness"))
             ),
             reportRationale = "공동 놀이에서 규칙의 일관성과 공정성, 참여자의 감정과 소속감을 어떤 기준으로 조정하는지 해석한다."
         ),
@@ -2535,7 +2535,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "문제가 해결되거나 부담이 줄었는지 살핀다", 1, setOf("burden_reduction")),
                 CoreDnaNbtiDraftOption(3, "시간이 지나도 도움이 지속되는지 관찰한다", 0, setOf("lasting_effect")),
                 CoreDnaNbtiDraftOption(4, "상대가 스스로 성장하거나 선택할 힘을 얻었는지 생각한다", -1, setOf("empowerment")),
-                CoreDnaNbtiDraftOption(5, "당장의 효과와 장기적인 자립·변화를 함께 본다", -2, setOf("integrated_impact"))
+                CoreDnaNbtiDraftOption(5, "당장의 효과와 장기적인 자립·변화를 함께 본다", 0, setOf("integrated_impact"))
             ),
             reportRationale = "도움의 효과에서 즉각적 결과와 장기적 변화·잠재 욕구 충족 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2549,7 +2549,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "같은 기준을 적용해 공정하게 순서를 정한다", 1, setOf("equal_process")),
                 CoreDnaNbtiDraftOption(3, "상황의 심각성과 각자의 부담을 함께 비교한다", 0, setOf("contextual_priority")),
                 CoreDnaNbtiDraftOption(4, "가장 취약하거나 정서적으로 힘든 사람을 먼저 돕는다", -1, setOf("vulnerability_focus")),
-                CoreDnaNbtiDraftOption(5, "객관적 긴급도와 개인별 필요를 함께 반영한다", -2, setOf("integrated_allocation"))
+                CoreDnaNbtiDraftOption(5, "객관적 긴급도와 개인별 필요를 함께 반영한다", 0, setOf("integrated_allocation"))
             ),
             reportRationale = "지원 배분에서 긴급도·공정성 기준과 개인별 취약성·정서적 필요 중 무엇을 우선하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2591,7 +2591,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "잘못한 표현을 인정하고 구체적으로 사과한다", 1, setOf("direct_apology")),
                 CoreDnaNbtiDraftOption(3, "상황의 부담과 상대가 받은 영향을 함께 설명한다", 0, setOf("contextual_ownership")),
                 CoreDnaNbtiDraftOption(4, "서로의 감정을 진정시키고 이해하는 것을 먼저 한다", -1, setOf("mutual_soothing")),
-                CoreDnaNbtiDraftOption(5, "행동 책임을 분명히 하면서 스트레스 원인과 회복을 함께 다룬다", -2, setOf("integrated_repair"))
+                CoreDnaNbtiDraftOption(5, "행동 책임을 분명히 하면서 스트레스 원인과 회복을 함께 다룬다", 0, setOf("integrated_repair"))
             ),
             reportRationale = "행동 책임과 상황 이해·정서적 회복의 균형를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2619,7 +2619,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "비밀과 약속을 실제로 지키는 행동을 본다", 1, setOf("confidentiality_evidence")),
                 CoreDnaNbtiDraftOption(3, "시간이 지나며 형성된 신뢰의 패턴을 살핀다", 0, setOf("trust_pattern")),
                 CoreDnaNbtiDraftOption(4, "상대가 나의 복잡한 면까지 이해할 가능성을 생각한다", -1, setOf("acceptance_potential")),
-                CoreDnaNbtiDraftOption(5, "구체적인 신뢰 행동과 관계의 깊이를 함께 판단한다", -2, setOf("integrated_disclosure"))
+                CoreDnaNbtiDraftOption(5, "구체적인 신뢰 행동과 관계의 깊이를 함께 판단한다", 0, setOf("integrated_disclosure"))
             ),
             reportRationale = "개방 판단에서 실제 반응·행동 증거와 관계의 장기 패턴·잠재적 수용성 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2661,7 +2661,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "질문을 주고받으며 원칙의 의미를 함께 정리한다", 1, setOf("shared_definition")),
                 CoreDnaNbtiDraftOption(3, "내가 중요하게 여기는 이유를 먼저 정리한다", 0, setOf("private_reasoning")),
                 CoreDnaNbtiDraftOption(4, "충분히 생각한 뒤 핵심 논거를 설명한다", -1, setOf("prepared_argument")),
-                CoreDnaNbtiDraftOption(5, "상대와 대화하되 내 기준을 정리할 시간도 확보한다", -2, setOf("dual_value_explanation"))
+                CoreDnaNbtiDraftOption(5, "상대와 대화하되 내 기준을 정리할 시간도 확보한다", 0, setOf("dual_value_explanation"))
             ),
             reportRationale = "가치 설명에서 대화적 탐색과 개인적 논리 구성 중 어느 쪽에 더 무게를 두는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
@@ -2675,7 +2675,7 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(2, "어떤 상황에서 불일치가 생기는지 살핀다", 1, setOf("situational_gap")),
                 CoreDnaNbtiDraftOption(3, "반복되는 행동에서 우선순위가 무엇인지 추론한다", 0, setOf("priority_inference")),
                 CoreDnaNbtiDraftOption(4, "말로 표현한 가치와 내면의 갈등이 어떻게 다른지 생각한다", -1, setOf("inner_conflict")),
-                CoreDnaNbtiDraftOption(5, "구체적인 행동과 반복 패턴, 내적 이유를 함께 살핀다", -2, setOf("integrated_value_reading"))
+                CoreDnaNbtiDraftOption(5, "구체적인 행동과 반복 패턴, 내적 이유를 함께 살핀다", 0, setOf("integrated_value_reading"))
             ),
             reportRationale = "표면적 불일치의 구체 사례와 내적 갈등·패턴 중 무엇에 더 주목하는지를 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
