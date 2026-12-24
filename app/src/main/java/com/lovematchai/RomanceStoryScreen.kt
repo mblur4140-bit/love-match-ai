@@ -353,13 +353,46 @@ internal fun RomanceStoryScreen(
                             latestReply = turn.reply
                             evidenceNote = turn.explanation
                         },
-                        color = romanceCard,
-                        shape = RoundedCornerShape(17.dp),
-                        border = BorderStroke(1.dp, romanceOutline)
+                        color = if (theme2 && story.lastAction == option.action) Color(0xFFF1E8F7) else romanceCard,
+                        shape = RoundedCornerShape(if (theme2) 19.dp else 17.dp),
+                        border = BorderStroke(
+                            if (theme2 && story.lastAction == option.action) 1.6.dp else 1.dp,
+                            if (theme2 && story.lastAction == option.action) Color(0xFFB99BCF) else romanceOutline
+                        )
                     ) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("${option.label}", color = romanceInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(option.description, color = romanceMuted, fontSize = 10.sp)
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(11.dp)
+                        ) {
+                            if (theme2) {
+                                Surface(
+                                    modifier = Modifier.size(34.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (story.lastAction == option.action) Color(0xFFDCC9EA) else Color(0xFFF2EAF5)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            "${(actions.indexOf(option) + 1).toString().padStart(2, '0')}",
+                                            color = Color(0xFF806391),
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                    }
+                                }
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("${option.label}", color = romanceInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(option.description, color = romanceMuted, fontSize = 11.sp, lineHeight = 16.sp)
+                            }
+                            if (theme2) {
+                                Text(
+                                    if (story.lastAction == option.action) "선택됨" else "›",
+                                    color = Color(0xFF9274A9),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
