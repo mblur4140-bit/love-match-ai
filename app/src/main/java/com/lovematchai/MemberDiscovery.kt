@@ -255,7 +255,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(appText("나와 맞는 인연 찾기"), style = MaterialTheme.typography.titleLarge, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
-                    Text(appText("DISCOVER  ·  새로운 만남"), style = MaterialTheme.typography.bodySmall, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF6E7968))
+                    Text(appText("✦ 새로운 인연을 만나는 곳 ✦"), style = MaterialTheme.typography.bodySmall, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF6E7968))
                 }
             }
             Surface(
