@@ -989,7 +989,7 @@ internal fun LoveTrainingTowerExperienceScreen(
     val questionProgress=if(selectedMode=="story") storyProgressCount.toFloat()/questPool.size.coerceAtLeast(1).toFloat()
         else currentQuestionNumber.toFloat()/questPool.size.coerceAtLeast(1).toFloat()
     Box(modifier.fillMaxSize()) {
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF171B35),Color(0xFF3B3158),Color(0xFF243B50)))))
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFFE9DFFF),Color(0xFFF6EDFF),Color(0xFFFFEEF6)))))
         Column(
             Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())
@@ -998,14 +998,14 @@ internal fun LoveTrainingTowerExperienceScreen(
             verticalArrangement=Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66F5D6B5))) {
+                Surface(color=Color(0xCCFFFAFF),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                     TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=12.dp,vertical=3.dp)) {
-                        Text("‹ 월드맵",color=Color(0xFFFFE9D5),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                        Text("‹ 월드맵",color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold,fontSize=11.sp)
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Surface(color=Color(0x553A3154),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0x66E9C6F3))) {
-                    Text("✦ LOVE TRAINING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFFF3D8FF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Surface(color=Color(0xCCFFFAFF),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
+                    Text("✦ LOVE TRAINING TOWER ✦",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
             }
             Theme2Panel {
@@ -1016,11 +1016,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                         "growth" -> R.drawable.theme2_scene_growth
                         else -> R.drawable.theme2_scene_talk
                     }
-                    Theme2Art(trainingArt,Modifier.size(116.dp))
+                    Box(Modifier.size(92.dp).background(Brush.linearGradient(listOf(Color(0xFFEADFFF),Color(0xFFFFE8F2))),RoundedCornerShape(46.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(46.dp)),contentAlignment=Alignment.Center) {
+                        Text(mode.symbol,fontSize=42.sp)
+                    }
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                         Text(mode.title,color=Color(0xFF30284F),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                         Text(mode.subtitle,color=Color(0xFF635A76),fontSize=11.sp,lineHeight=15.sp,maxLines=2)
-                        Text("TRAINING MODE · 연습용 시뮬레이션",color=Color(0xFF7953AF),fontSize=9.sp,fontWeight=FontWeight.Black)
+                        Text("TRAINING MODE · 연습용 시뮬레이션",color=Theme2Design.palette.primary,fontSize=9.sp,fontWeight=FontWeight.Black)
                     }
                 }
                 Text("실제 메시지 전송 없이 안전하게 연습해요.",color=Color(0xFF635A76),fontSize=10.sp,lineHeight=14.sp)
