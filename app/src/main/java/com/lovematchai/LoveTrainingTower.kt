@@ -1114,7 +1114,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                         Text("관계 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                        Text("♥ $sessionAffinity / 10",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("♥ $sessionAffinity / 10",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                     val episodeNames=listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기","함께 만드는 약속")
                     val episodeThresholds=listOf(0,2,6,10)
@@ -1876,9 +1876,9 @@ internal fun LoveTrainingTowerExperienceScreen(
                 }
             } else {
                 val questPanelColors=when(selectedMode) {
-                    "chat" -> Pair(Color(0xDD344D59),Color(0xFFB9E3D4))
-                    "story" -> Pair(Color(0xDD654A58),Color(0xFFFFD59A))
-                    else -> Pair(Color(0xDD424064),Color(0xFFDCC2F2))
+                    "chat" -> Pair(Theme2Design.cardSurface,Theme2Design.cardOutline)
+                    "story" -> Pair(Theme2Design.cardSurface,Theme2Design.cardOutline)
+                    else -> Pair(Theme2Design.cardSurface,Theme2Design.cardOutline)
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=questPanelColors.first),border=BorderStroke(1.dp,questPanelColors.second),shape=RoundedCornerShape(22.dp)) {
                     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))) {
@@ -1888,52 +1888,51 @@ internal fun LoveTrainingTowerExperienceScreen(
                             "story" -> R.drawable.theme2_scene_story
                             else -> R.drawable.theme2_scene_growth
                         }
-                        Image(painterResource(questionArtwork),null,Modifier.matchParentSize(),
-                            contentScale=ContentScale.Crop,alpha=0.30f)
+                        
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                        Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Color(0xFFFFE0A6),fontSize=11.sp,fontWeight=FontWeight.Black)
+                        Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
                         if(selectedMode=="chat") {
-                            Surface(color=Color(0xFFFEE500),shape=RoundedCornerShape(13.dp)) {
+                            Surface(color=Color(0xFFF0E8FA),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                                    Text("‹",color=Color(0xFF332D22),fontSize=25.sp,fontWeight=FontWeight.Bold)
+                                    Text("‹",color=Theme2Design.palette.primary,fontSize=25.sp,fontWeight=FontWeight.Bold)
                                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                        Text(character.name+" ("+selectedType+")",color=Color(0xFF332D22),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
-                                        Text("LOVE TALK · 대화 중",color=Color(0xFF665D3C),fontSize=9.sp)
+                                        Text(character.name+" ("+selectedType+")",color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                                        Text("LOVE TALK · 대화 중",color=Theme2Design.palette.muted,fontSize=9.sp)
                                     }
-                                    Text("☰",color=Color(0xFF332D22),fontSize=18.sp)
+                                    Text("☰",color=Theme2Design.palette.primary,fontSize=18.sp)
                                 }
                             }
                             Column(
                                 Modifier.fillMaxWidth().heightIn(min=250.dp,max=370.dp)
-                                    .background(Color(0xFFB2C5D8),RoundedCornerShape(13.dp))
+                                    .background(Color(0xFFF0EAF8),RoundedCornerShape(13.dp))
                                     .verticalScroll(loveTalkScrollState).padding(11.dp),
                                 verticalArrangement=Arrangement.spacedBy(9.dp)
                             ) {
-                                Text("오늘",Modifier.align(Alignment.CenterHorizontally),color=Color(0xFF52677D),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                Text("오늘",Modifier.align(Alignment.CenterHorizontally),color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold)
                                 loveTalkMessages.filterNot { it.startsWith("#") }.forEach { message ->
                                     val isMe=message.startsWith("M|")
                                     val body=message.substringAfter("|")
                                     Row(Modifier.fillMaxWidth(),horizontalArrangement=if(isMe) Arrangement.End else Arrangement.Start,verticalAlignment=Alignment.Top) {
                                         if(!isMe) {
-                                            Surface(color=Color(0xFFFFE4EC),shape=RoundedCornerShape(18.dp)) {
+                                            Surface(color=Color(0xFFEDE3FF),shape=RoundedCornerShape(18.dp)) {
                                                 Box(Modifier.size(30.dp),contentAlignment=Alignment.Center) { Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=17.sp) }
                                             }
                                             Spacer(Modifier.width(5.dp))
                                         }
                                         Column(Modifier.widthIn(max=270.dp),verticalArrangement=Arrangement.spacedBy(2.dp),horizontalAlignment=if(isMe) Alignment.End else Alignment.Start) {
-                                            if(!isMe) Text(character.name+" ("+selectedType+")",color=Color(0xFF40556A),fontSize=9.sp,fontWeight=FontWeight.Bold)
-                                            Surface(color=if(isMe) Color(0xFFFEE500) else Color.White,shape=RoundedCornerShape(
+                                            if(!isMe) Text(character.name+" ("+selectedType+")",color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                            Surface(color=if(isMe) Color(0xFFE9DDFB) else Color.White,shape=RoundedCornerShape(
                                                 topStart=if(isMe) 13.dp else 4.dp,topEnd=13.dp,bottomEnd=13.dp,bottomStart=13.dp
                                             )) {
-                                                Text(body,Modifier.padding(horizontal=11.dp,vertical=9.dp),color=Color(0xFF30343A),fontSize=11.sp,lineHeight=17.sp)
+                                                Text(body,Modifier.padding(horizontal=11.dp,vertical=9.dp),color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                             }
                                         }
                                     }
                                 }
-                                if(showFeedback) Text("읽음  ·  방금",Modifier.align(Alignment.End),color=Color(0xFF52677D),fontSize=8.sp)
+                                if(showFeedback) Text("읽음  ·  방금",Modifier.align(Alignment.End),color=Theme2Design.palette.muted,fontSize=8.sp)
                             }
-                            Text(quest.title,color=Color(0xFFFFE2AC),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                            Text("답장 3개 중 하나를 선택하세요.",color=Color(0xFFEADFF0),fontSize=10.sp)
+                            Text(quest.title,color=Theme2Design.palette.ink,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text("답장 3개 중 하나를 선택하세요.",color=Theme2Design.palette.muted,fontSize=10.sp)
                         } else {
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                                 Text(partnerExpression,fontSize=23.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
@@ -1942,7 +1941,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text(character.title,color=Color(0xFFEAD8F0),fontSize=10.sp)
                                 }
                             }
-                            Text(quest.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(quest.title,color=Theme2Design.palette.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                         }
                         if(selectedMode=="story") {
                             Box(Modifier.fillMaxWidth().height(76.dp).background(Brush.linearGradient(listOf(Color(0xFFEDE3FF),Color(0xFFFFEAF2))),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) { Text("✧  우리의 이야기  ✧",color=Theme2Design.palette.primary,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
@@ -1960,13 +1959,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text("장면 난이도  " + "★".repeat(quest.difficulty),color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                             }
-                            Text("이 장면에서 어떤 선택을 할까요?",color=Color(0xFFFFD995),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text("이 장면에서 어떤 선택을 할까요?",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
                         } else if(selectedMode!="chat") {
-                            Text(quest.scene,color=Color(0xFFE9E2ED),fontSize=12.sp,lineHeight=19.sp)
+                            Text(quest.scene,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=19.sp)
                             if(selectedMode=="talk") {
                                 Text(
                                     "상대 성향 단서 · ${character.voice} ${character.pace}",
-                                    color=Color(0xFFFFD995),fontSize=10.sp,lineHeight=15.sp
+                                    color=Theme2Design.palette.primary,fontSize=10.sp,lineHeight=15.sp
                                 )
                             }
                         }
@@ -1979,7 +1978,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             "chat" -> "답장 선택"
                             "story" -> "YOUR CHOICE  ·  이야기의 다음 장면"
                             else -> "DIALOGUE CHOICE  ·  마음을 전하는 방법"
-                        },color=if(selectedMode=="chat") Color(0xFFFFE2AC) else questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Black)
+                        },color=if(selectedMode=="chat") Theme2Design.palette.primary else questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Black)
                         visibleOptions.forEachIndexed { index,option ->
                             val chosen=selectedAnswer==index
                             Surface(
@@ -2031,7 +2030,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Theme2Design.palette.primary,fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
                                     Text(quest.wisdom,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=19.sp)
                                     if(selectedMode!="chat") {
-                                        Text("상대의 반응",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text("상대의 반응",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Text(personaLine,color=Theme2Design.palette.muted,fontSize=11.sp,lineHeight=17.sp)
                                         Text(loveTrainingPartnerFollowUp(partnerMood,selectedMode,character.name),color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -2039,40 +2038,40 @@ internal fun LoveTrainingTowerExperienceScreen(
                                             Text(character.name+": "+counterpartReply.substringAfter("상대: "),color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=18.sp)
                                         }
                                     } else {
-                                        Text("선택한 답장에 대한 상대의 실제 대화 반응은 위 채팅 기록에 이어져 있어요.",color=Color(0xFFFFE7C2),fontSize=10.sp,lineHeight=15.sp)
+                                        Text("선택한 답장에 대한 상대의 실제 대화 반응은 위 채팅 기록에 이어져 있어요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
                                     }
                                     Text(relationshipStageLine,color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
                                     Text(nextPrompt,color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                     if(selectedMode=="talk") {
-                                        Text("NBTI 대화 팁 · $selectedType",color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text("NBTI 대화 팁 · $selectedType",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Text(typeTip,color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                     } else {
                                         val review=loveTrainingFeedbackReview(selectedMode)
-                                        Text(review.first,color=Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text(review.first,color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Text(review.second,color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                     }
                                     Surface(
-                                        color=if(rewardXp>0) Color(0xFF51436A) else Color(0x553A4651),
+                                        color=if(rewardXp>0) Color(0xFFF0E8FA) else Color(0xFFF8F3FB),
                                         shape=RoundedCornerShape(12.dp),
-                                        border=BorderStroke(1.dp,if(rewardXp>0) Color(0xFFFFD995) else Color(0x668DA9A0))
+                                        border=BorderStroke(1.dp,Theme2Design.cardOutline)
                                     ) {
                                         Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                            Text(if(rewardXp>0) "✦ QUEST CLEAR · 보상 획득" else "✧ TRAINING LOG · 연습 기록",color=if(rewardXp>0) Color(0xFFFFD995) else Color(0xFFBCE4CF),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                            Text(if(rewardXp>0) "✦ QUEST CLEAR · 보상 획득" else "✧ TRAINING LOG · 연습 기록",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
                                             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                                Surface(Modifier.weight(1f),color=Color(0x55302B50),shape=RoundedCornerShape(9.dp)) {
+                                                Surface(Modifier.weight(1f),color=Color(0xFFEAE0F6),shape=RoundedCornerShape(9.dp)) {
                                                     Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                                        Text("+$rewardXp XP",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black)
-                                                        Text("이번 훈련 경험치",color=Color(0xFFE8DDEC),fontSize=10.sp)
+                                                        Text("+$rewardXp XP",color=Theme2Design.palette.ink,fontSize=15.sp,fontWeight=FontWeight.Black)
+                                                        Text("이번 훈련 경험치",color=Theme2Design.palette.muted,fontSize=10.sp)
                                                     }
                                                 }
                                                 Surface(Modifier.weight(1f),color=Color(0x55302B50),shape=RoundedCornerShape(9.dp)) {
                                                     Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                                        Text("+$rewardAffinity ♥",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black)
-                                                        Text("관계 호감도",color=Color(0xFFE8DDEC),fontSize=10.sp)
+                                                        Text("+$rewardAffinity ♥",color=Theme2Design.palette.ink,fontSize=15.sp,fontWeight=FontWeight.Black)
+                                                        Text("관계 호감도",color=Theme2Design.palette.muted,fontSize=10.sp)
                                                     }
                                                 }
                                             }
-                                            Text(rewardMessage.orEmpty(),color=Color(0xFFFFF1D8),fontSize=10.sp,fontWeight=FontWeight.Bold,lineHeight=15.sp)
+                                            Text(rewardMessage.orEmpty(),color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold,lineHeight=15.sp)
                                         }
                                     }
                                 }
@@ -2103,20 +2102,20 @@ internal fun LoveTrainingTowerExperienceScreen(
             ) {
                 Surface(
                     Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp),
-                    color=Color(0xEE302B49),
+                    color=Theme2Design.cardSurface,
                     shape=RoundedCornerShape(14.dp),
-                    border=BorderStroke(1.dp,Color(0x99E8C6D9))
+                    border=BorderStroke(1.dp,Theme2Design.cardOutline)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                            Text("질문 진행",color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                            Text(if(selectedMode=="story") "완료 $storyProgressCount / ${questPool.size}" else "$currentQuestionNumber / ${questPool.size}",color=Color(0xFFFFE9D5),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                            Text("질문 진행",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Text(if(selectedMode=="story") "완료 $storyProgressCount / ${questPool.size}" else "$currentQuestionNumber / ${questPool.size}",color=Theme2Design.palette.ink,fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
                         }
                         LinearProgressIndicator(
                             progress={questionProgress},
                             modifier=Modifier.fillMaxWidth().height(8.dp),
-                            color=Color(0xFFFFD99B),
-                            trackColor=Color(0xFF5A5064)
+                            color=Theme2Design.palette.primary,
+                            trackColor=Color(0xFFE8DDF2)
                         )
                     }
                 }
