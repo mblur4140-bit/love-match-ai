@@ -96,6 +96,27 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
 }
 
 @Composable
+private fun Theme2RelationshipSectionMark(index: Int, size: androidx.compose.ui.unit.Dp) {
+    val accents = listOf(Color(0xFF9D7AB5), Color(0xFFD39AB9), Color(0xFFC6A56D), Color(0xFF8F9BCB), Color(0xFF9B9ACB))
+    val accent = accents[index.coerceIn(0, accents.lastIndex)]
+    Canvas(Modifier.size(size)) {
+        val c = center
+        val r = this.size.minDimension * .34f
+        drawCircle(Color(0xFFF7F0FA), r * 1.55f, c)
+        drawCircle(accent.copy(alpha = .24f), r * 1.2f, c, style = Stroke(2.dp.toPx()))
+        drawCircle(accent.copy(alpha = .12f), r * .82f, c)
+        drawCircle(Color(0xFFD8C39A), r * .62f, c, style = Stroke(1.dp.toPx()))
+        when (index) {
+            0 -> { drawLine(accent, androidx.compose.ui.geometry.Offset(c.x-r*.35f,c.y), androidx.compose.ui.geometry.Offset(c.x+r*.35f,c.y),2.dp.toPx()); drawCircle(accent,r*.13f,c) }
+            1 -> { drawCircle(accent,r*.2f,androidx.compose.ui.geometry.Offset(c.x-r*.19f,c.y)); drawCircle(accent,r*.2f,androidx.compose.ui.geometry.Offset(c.x+r*.19f,c.y)) }
+            2 -> { drawLine(accent,androidx.compose.ui.geometry.Offset(c.x-r*.28f,c.y+r*.2f),androidx.compose.ui.geometry.Offset(c.x,c.y-r*.28f),2.dp.toPx()); drawLine(accent,androidx.compose.ui.geometry.Offset(c.x,c.y-r*.28f),androidx.compose.ui.geometry.Offset(c.x+r*.28f,c.y+r*.2f),2.dp.toPx()) }
+            3 -> { drawCircle(accent,r*.24f,c,style=Stroke(2.dp.toPx())); drawLine(accent,androidx.compose.ui.geometry.Offset(c.x-r*.36f,c.y),androidx.compose.ui.geometry.Offset(c.x+r*.36f,c.y),1.5.dp.toPx()) }
+            else -> { drawLine(accent,androidx.compose.ui.geometry.Offset(c.x-r*.3f,c.y-r*.25f),androidx.compose.ui.geometry.Offset(c.x+r*.3f,c.y+r*.25f),2.dp.toPx()); drawLine(accent,androidx.compose.ui.geometry.Offset(c.x+r*.3f,c.y-r*.25f),androidx.compose.ui.geometry.Offset(c.x-r*.3f,c.y+r*.25f),2.dp.toPx()) }
+        }
+    }
+}
+
+@Composable
 internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: String, answered: Int,
     section: String, onSection: (String) -> Unit) {
     if (section == "overview") {
@@ -112,15 +133,32 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
         }
         Spacer(Modifier.height(9.dp))
         Theme2Panel {
-            listOf("evidence" to "상세 성향", "deep" to "심층 보조분석",
-                "professional" to "전문 리포트", "network" to "관계와 공유",
-                "manual" to "상대와 직접 비교").chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    row.forEach { (id, label) ->
-                        OutlinedButton(onClick = { onSection(id) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            contentPadding = PaddingValues(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text(label, fontSize = 13.sp) }
+            Text("YOUR RELATIONSHIP GUIDE", color = Theme2Design.palette.secondaryInk,
+                fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+            Text("더 깊이 살펴보기", color = Theme2Design.palette.ink,
+                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            val sections = listOf(
+                Triple("evidence", "상세 성향", "응답에서 드러난 관계 성향과 행동 단서"),
+                Triple("deep", "심층 보조분석", "여러 분석 근거를 연결한 추가 해설"),
+                Triple("professional", "전문 리포트", "관계 유형을 더 깊고 체계적으로 읽기"),
+                Triple("network", "관계와 공유", "나의 결과를 관계 속에서 살펴보기"),
+                Triple("manual", "상대와 직접 비교", "두 사람의 응답과 관점을 나란히 보기")
+            )
+            sections.forEachIndexed { index, entry ->
+                OutlinedCard(onClick = { onSection(entry.first) }, modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(19.dp),
+                    border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                    colors = CardDefaults.outlinedCardColors(containerColor = Theme2Design.cardSurface)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Theme2RelationshipSectionMark(index, 48.dp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(entry.second, color = Theme2Design.palette.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(entry.third, color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 15.sp)
+                        }
+                        Text("›", color = Theme2Design.palette.primary, fontSize = 24.sp, fontWeight = FontWeight.Light)
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
