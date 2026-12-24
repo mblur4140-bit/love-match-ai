@@ -2344,7 +2344,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                         Text("이번 훈련 경험치",color=Theme2Design.palette.muted,fontSize=10.sp)
                                                     }
                                                 }
-                                                Surface(Modifier.weight(1f),color=Color(0x55302B50),shape=RoundedCornerShape(9.dp)) {
+                                                Surface(Modifier.weight(1f),color=Color(0xFFF0E8F7),shape=RoundedCornerShape(9.dp)) {
                                                     Column(Modifier.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                                         Text("+$rewardAffinity ♥",color=Theme2Design.palette.ink,fontSize=15.sp,fontWeight=FontWeight.Black)
                                                         Text("관계 호감도",color=Theme2Design.palette.muted,fontSize=10.sp)
