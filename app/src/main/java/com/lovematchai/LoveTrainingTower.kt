@@ -1966,7 +1966,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         Text(when(selectedMode) { "chat" -> "QUEST · LOVE TALK 메시지 연습"; "story" -> "QUEST · STORY EPISODE"; else -> "QUEST · NBTI 관계 대화" },color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
                         if(selectedMode=="chat") {
-                            Surface(color=Color(0xFFF8F2FB),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE9DCEF)) {
+                            Surface(color=Color(0xFFF8F2FB),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFE9DCEF))) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                                     Text("‹",color=Theme2Design.palette.primary,fontSize=25.sp,fontWeight=FontWeight.Bold)
                                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
