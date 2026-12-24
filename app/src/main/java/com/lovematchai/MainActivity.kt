@@ -2554,16 +2554,13 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             preparingQuestions = true
             questionLoadError = ""
             try {
-                val seen = AssessmentQuestionHistory.loadSeen(
-                    context, connection, AssessmentQuestionRotation.ASSESSMENT_KEY
+                val (rotationKey, seen) = AssessmentQuestionHistory.loadCurrentCycle(
+                    context, connection, AssessmentQuestionRotation.ASSESSMENT_KEY,
+                    AssessmentQuestionRotation.allQuestions.map { it.id }.toSet()
                 )
                 val freshQuestions = AssessmentQuestionRotation.select(targetDepth, seen)
-                // Record immediately when issued, not only after completion, so interrupted tests
-                // cannot show the same questions again on the next attempt.
-                AssessmentQuestionHistory.recordSeen(
-                    context, connection, AssessmentQuestionRotation.ASSESSMENT_KEY,
-                    freshQuestions.map { it.id }
-                )
+                // Record questions within this cycle so they do not repeat until the pool wraps.
+                AssessmentQuestionHistory.recordSeen(context, connection, rotationKey, freshQuestions.map { it.id })
                 depth = targetDepth
                 scenarioMode = useScenario
                 selectedQuestionIds = freshQuestions.map { it.id }
