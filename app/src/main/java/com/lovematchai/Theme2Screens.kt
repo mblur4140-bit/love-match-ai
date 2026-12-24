@@ -620,7 +620,7 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
         }
         if (loading) item {
             Theme2Panel {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                 Text("기록을 불러오는 중이에요.", color = ink)
             }
         } else if (entries.isEmpty()) item {
