@@ -17,7 +17,11 @@ data class CoreDnaNbtiDraftOption(
     val text: String,
     val nbtiSignal: Int,
     val evidenceTags: Set<String>
-)
+) {
+    /** Converts the independent -2..2 NBTI signal to the existing 1..5 scorer scale. */
+    val nbtiScoreValue: Int
+        get() = (nbtiSignal + 3).coerceIn(1, 5)
+}
 
 data class CoreDnaNbtiDraftQuestion(
     val id: String,
@@ -2763,7 +2767,7 @@ object CoreDnaNbtiQuestionDesign {
         }
         require(allDrafts.all { question ->
             question.options.map { it.value }.toSet() == setOf(1, 2, 3, 4, 5) &&
-                question.options.all { it.evidenceTags.isNotEmpty() } &&
+                question.options.all { it.evidenceTags.isNotEmpty() && it.nbtiSignal in -2..2 } &&
                 question.prompt.isNotBlank() &&
                 question.facetName.isNotBlank() &&
                 question.measurementFocus.isNotBlank() &&
