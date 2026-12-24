@@ -1636,3 +1636,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: Theme2Screens `134d24045483dbc2f63b5de34b6e58dd17b29817`, MainActivity `2515a8d8ddd61100660d1d1e54924decc31c4a65`.
 - 결과 소스 커밋: Theme2Screens `0c5ed001666dd65c27d4433f988d81365a624ef8`, MainActivity `56eecfb70c8d8665727f831c88a75ab517c2a1a8`.
 - 검증: 대상 문자열 및 글자 크기의 정확한 치환을 확인했다. 최신 Android 컴파일·자동 테스트·APK 빌드는 후속 CI 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 공지사항·고객센터의 보조 영문 라벨 정돈
+- 앱 페이지: 공지사항 목록·상세, 고객센터 문의·답변
+- 대형 기능 모듈: 서비스 소식 및 고객 문의 관리
+- 작은 세부 모듈: 화면 히어로 캡션, 공지 카드 출처 라벨, 미확인 배지, 관리자 답변 발신자 라벨
+- 변경 파일: `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`, `app/src/main/java/com/lovematchai/CustomerSupport.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Theme 2 화면의 한국어 정보 흐름 사이에 기능 의미가 없는 영문 장식 라벨이 섞여 있었다.
+- 변경 내용: Theme 2에서 공지 히어로 라벨을 '새 소식', 공지 카드 라벨을 '러브매치 소식', 미확인 배지를 '새 소식'으로 표시하고, 고객센터 히어로·관리자 답변 발신자 라벨을 한국어화했다. 비 Theme 2 테마에서는 기존 영문 라벨을 유지한다.
+- 보존 사항: 공지 조회·읽음 처리·분류·고정·미확인 상태, 고객 문의 접수·답변·상태·알림·데이터와 레이아웃 구조는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: AnnouncementCenter `da4eb851c49531721275d402e97d4cf858645c22`, CustomerSupport `1485c9d84c6e4b665388ce20ec931b83e5f81755`.
+- 결과 소스 커밋: AnnouncementCenter `310ccd5f1ced7defb4623a5dd1aedd31d91b27bb`, CustomerSupport `d5a5ecf362ce9e9b372c72277debb1aef81d96d2`.
+- 검증: 대상 문자열의 정확한 1회 치환을 확인했다. 최신 Android 테스트·컴파일·APK 빌드는 CI 확인이 필요하다.
