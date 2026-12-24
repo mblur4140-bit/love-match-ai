@@ -365,9 +365,9 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
             Text("두 사람을 이해하는 시간", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text("나와 친구의 실제 검사 결과를 바탕으로 서로의 강점과 조율할 점을 알아보세요.", color = ink, lineHeight = 22.sp)
             Theme2GoldButton(if (checking) "친구 확인 중…" else "친구와 궁합 분석", onPair, Modifier.fillMaxWidth(), enabled = !checking)
-            OutlinedButton(onClick = onFriends, modifier = Modifier.fillMaxWidth()) { Text("친구 연결 및 요청 확인") }
-            OutlinedButton(onClick = onSelf, modifier = Modifier.fillMaxWidth()) { Text("나의 검사부터 시작하기") }
-            if (onExplore != null) OutlinedButton(onClick = onExplore, modifier = Modifier.fillMaxWidth()) { Text("인연 탐색") }
+            OutlinedButton(onClick = onFriends, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("친구 연결 및 요청 확인") }
+            OutlinedButton(onClick = onSelf, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("나의 검사부터 시작하기") }
+            if (onExplore != null) OutlinedButton(onClick = onExplore, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("인연 탐색") }
         }
     }
 }
@@ -380,7 +380,7 @@ internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boo
         Theme2Panel {
             Text("포인트 혜택", color = ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Theme2GoldButton("오늘 출석 보상", onAttendance, Modifier.fillMaxWidth())
-            if (showPremium) OutlinedButton(onClick = onPremium, modifier = Modifier.fillMaxWidth()) { Text("프리미엄 서비스") }
+            if (showPremium) OutlinedButton(onClick = onPremium, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("프리미엄 서비스") }
             Text("보유 포인트는 기존 앱의 포인트 지갑과 연동됩니다.", color = ink, fontSize = 12.sp)
         }
     }
