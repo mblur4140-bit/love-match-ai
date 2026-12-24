@@ -30,12 +30,11 @@ import androidx.compose.ui.unit.sp
 internal object WorldThemeState {
     var selectedId by mutableStateOf("theme2")
         private set
+
+    // Theme 2 is the sole supported product theme. Legacy/server theme IDs are ignored.
+    @Suppress("UNUSED_PARAMETER")
     fun update(id: String) {
-        // Keep the numbered Theme 1/2/3 slot IDs intact. Theme2Design and slot-copy
-        // routing use these IDs directly; translating "theme2" breaks activation.
-        selectedId = id.takeIf {
-            it in setOf("theme1", "theme2", "theme3", "forest", "garden", "moon", "atelier", "afterglow", "pixel", "starlight", "celestial")
-        } ?: "theme2"
+        selectedId = "theme2"
     }
 }
 
@@ -45,35 +44,12 @@ internal data class WorldPalette(
     val surface: Color, val surfaceSoft: Color, val ink: Color, val muted: Color, val outline: Color
 )
 
-private fun worldPalette(id: String) = when (id) {
-    "garden" -> WorldPalette(Color(0xFF9B6C65), Color(0xFF704943), Color(0xFFF7E9DF),
-        Color(0xFF9B8769), Color(0xFF574A3B), Color(0xFFFFF8F0), Color(0xFFFFFCF8),
-        Color(0xFFF8EEE5), Color(0xFF392F2A), Color(0xFF786B62), Color(0xFFE9D9CC))
-    "moon" -> WorldPalette(Color(0xFF637A9D), Color(0xFF3C5276), Color(0xFFE8EDF5),
-        Color(0xFF9185A8), Color(0xFF514965), Color(0xFFF5F6FA), Color(0xFFFCFCFF),
-        Color(0xFFEEF0F7), Color(0xFF2D3443), Color(0xFF697184), Color(0xFFDCE1EB))
-    "atelier" -> WorldPalette(Color(0xFF3F5965), Color(0xFF243B46), Color(0xFFE2EAEC),
-        Color(0xFFB28C64), Color(0xFF5B4634), Color(0xFFF1F3F2), Color(0xFFFFFFFF),
-        Color(0xFFE8ECEB), Color(0xFF273238), Color(0xFF69777B), Color(0xFFD3DCDD))
-    "afterglow" -> WorldPalette(Color(0xFF874A59), Color(0xFF592D3B), Color(0xFFF1E1E5),
-        Color(0xFFB18A68), Color(0xFF5C4738), Color(0xFFFAF4F1), Color(0xFFFFFCFA),
-        Color(0xFFF2E8E3), Color(0xFF3D2B31), Color(0xFF806D70), Color(0xFFE8D9D7))
-    "pixel" -> WorldPalette(Color(0xFFFFB84D), Color(0xFFB96C2B), Color(0xFF493A5A),
-        Color(0xFF62D8D0), Color(0xFF173F50), Color(0xFF11182F), Color(0xFF202A49),
-        Color(0xFF2B3658), Color(0xFFF5F2E9), Color(0xFFB9C7DE), Color(0xFF56658A))
-    "starlight" -> WorldPalette(Color(0xFF315FD4), Color(0xFF183B9A), Color(0xFFE8EEFF),
-        Color(0xFFB66BEA), Color(0xFF603B8A), Color(0xFFF3F5FF), Color(0xFFFFFCFF),
-        Color(0xFFF0E9FF), Color(0xFF29264A), Color(0xFF716B91), Color(0xFFDAD6F0))
-    "celestial" -> WorldPalette(Color(0xFFFFD66E), Color(0xFF273FC1), Color(0xFFFFF4FF),
-        Color(0xFFFF6DB7), Color(0xFF8D35C5), Color(0xFFF9F5FF), Color(0xFFFFFCFF),
-        Color(0xFFF0E9FF), Color(0xFF22285D), Color(0xFF686D9E), Color(0xFFD5D8FF))
-    "theme2" -> WorldPalette(Color(0xFF6754B5), Color(0xFF322D70), Color(0xFFE8DFFF),
-        Color(0xFFE8B855), Color(0xFF62411C), Color(0xFFFFF5E9), Color(0xFFFFFBF3),
-        Color(0xFFF5E7F5), Color(0xFF30284F), Color(0xFF635A76), Color(0xFFE5C593))
-    else -> WorldPalette(Color(0xFF8A766B), Color(0xFF5C5149), Color(0xFFECEDE4),
-        Color(0xFF718779), Color(0xFF40574B), Color(0xFFF7F5EE), Color(0xFFFFFEF9),
-        Color(0xFFF0F0E7), Color(0xFF343A34), Color(0xFF6C746B), Color(0xFFE0E1D6))
-}
+private fun worldPalette(@Suppress("UNUSED_PARAMETER") id: String) = WorldPalette(
+    Color(0xFF6754B5), Color(0xFF322D70), Color(0xFFE8DFFF),
+    Color(0xFFE8B855), Color(0xFF62411C), Color(0xFFFFF5E9),
+    Color(0xFFFFFBF3), Color(0xFFF5E7F5), Color(0xFF30284F),
+    Color(0xFF635A76), Color(0xFFE5C593)
+)
 
 internal object LoveUi {
     private val palette get() = worldPalette(WorldThemeState.selectedId)
@@ -134,14 +110,8 @@ fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Compo
         surfaceVariant = p.surfaceSoft, onSurfaceVariant = p.muted, outline = p.outline,
         outlineVariant = p.outline.copy(alpha = .6f), error = LoveUi.Error, onError = Color.White
     )
-    val activeShapes = if (themeId == "pixel") Shapes(
-        extraSmall = RoundedCornerShape(4.dp),
-        small = RoundedCornerShape(7.dp),
-        medium = RoundedCornerShape(9.dp),
-        large = RoundedCornerShape(11.dp),
-        extraLarge = RoundedCornerShape(14.dp)
-    ) else LoveMatchShapes
-    MaterialTheme(colorScheme = colors, typography = LoveMatchTypography, shapes = activeShapes, content = content)
+
+    MaterialTheme(colorScheme = colors, typography = LoveMatchTypography, shapes = LoveMatchShapes, content = content)
 }
 
 @Composable
