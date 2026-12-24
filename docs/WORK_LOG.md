@@ -2592,3 +2592,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 감사 문서 커밋: `2edeac93bab24e05bba104483ef03a8e84c8381f`.
 - 검증: 감사 문서 업데이트 성공. 문항·코드·테스트·빌드·심리측정 검증은 수행하지 않았다.
 - 미완료: 128개 facet 교차 심사와 384개 질문의 실제 재설계는 다음 작업으로 남아 있다.
+
+
+### 2026-12-24 23:43:35 KST — CORE DNA 128 facet·384 질문 ID 심사 대장 생성
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — CORE DNA/NBTI 공통 문항 심사 대장
+- 대형 기능 모듈: CORE DNA 128 facet과 NBTI 4축의 통합 측정 설계
+- 작은 세부 모듈: facet별 3개 맥락 questionId 연결, 현행 잠정축 참조, 심사 상태 추적
+- 변경 파일: `docs/CORE_DNA_NBTI_FACET_REGISTER.md`, `docs/WORK_LOG.md`
+- 변경 이유: 통합 설계 명세를 실제 384개 질문에 적용하기 위한 전수 심사 단위를 명확히 하고, 누락·중복 없이 문항별 판단 이력을 관리하기 위함.
+- 변경 내용: 저장소의 실제 16개 영역·128개 facet 정의에서 128행을 생성하고, 각 facet에 대응하는 3개 맥락의 question ID를 기록했다. 현행 영역 단위 NBTI 축은 승인값이 아닌 참조용 잠정값으로 표시했다.
+- 대장 행 수: 128개 facet. 각 행은 3개 맥락 ID를 포함한다.
+- 기준 브랜치: `theme2-current`; 기준 HEAD `061a418550c0b24afc9856b10dec439003eb586e`.
+- 대장 커밋: `6aa21e92fbe296ec7da9de5f574547630a4b5992`.
+- 검증: 원본 `LoveDnaEngine.dimensions` 정의에서 128개 facet 행을 추출해 문서 생성 성공. 앱 질문 객체의 실제 384개 ID 전수 대조 테스트는 아직 실행하지 않았다.
+- 미완료: 문항별 NBTI 축 재판정, 질문·선택지 재작성, 선택지별 이중 점수 지정, 출제 시뮬레이션은 수행하지 않았다.
