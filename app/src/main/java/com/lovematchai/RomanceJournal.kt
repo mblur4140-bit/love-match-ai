@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Base64
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +14,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +57,33 @@ private object RomanceJournalStore {
 }
 
 @Composable
+private fun Theme2JournalEmblem(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = center
+        val r = size.minDimension * .31f
+        val gold = Color(0xFFD8B979)
+        val plum = Color(0xFF9A7AB8)
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFFEFF), Color(0xFFECE0F5), Color(0xFFD6C0E8)), c, r * 2.1f), r * 1.75f, c)
+        drawCircle(Color.White.copy(alpha = .9f), r * 1.34f, c, style = Stroke(1.4.dp.toPx()))
+        drawCircle(gold.copy(alpha = .75f), r * 1.08f, c, style = Stroke(1.dp.toPx()))
+        val book = Path().apply {
+            moveTo(c.x, c.y - r * .48f)
+            cubicTo(c.x - r * .48f, c.y - r * .66f, c.x - r * .72f, c.y - r * .42f, c.x - r * .68f, c.y + r * .42f)
+            cubicTo(c.x - r * .38f, c.y + r * .27f, c.x - r * .16f, c.y + r * .38f, c.x, c.y + r * .56f)
+            cubicTo(c.x + r * .16f, c.y + r * .38f, c.x + r * .38f, c.y + r * .27f, c.x + r * .68f, c.y + r * .42f)
+            cubicTo(c.x + r * .72f, c.y - r * .42f, c.x + r * .48f, c.y - r * .66f, c.x, c.y - r * .48f)
+            close()
+        }
+        drawPath(book, Color(0xFFFFFCF7))
+        drawPath(book, plum, style = Stroke(1.8.dp.toPx()))
+        drawLine(gold, Offset(c.x, c.y - r * .43f), Offset(c.x, c.y + r * .49f), 1.5.dp.toPx())
+        drawLine(plum.copy(alpha = .55f), Offset(c.x - r * .47f, c.y - r * .12f), Offset(c.x - r * .14f, c.y - r * .04f), 1.dp.toPx())
+        drawLine(plum.copy(alpha = .55f), Offset(c.x + r * .14f, c.y - r * .04f), Offset(c.x + r * .47f, c.y - r * .12f), 1.dp.toPx())
+        drawCircle(gold, r * .075f, Offset(c.x + r * .83f, c.y - r * .77f))
+        drawCircle(Color.White, r * .055f, Offset(c.x - r * .91f, c.y + r * .58f))
+    }
+}
+@Composable
 internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,onBack:()->Unit,onOpenReports:()->Unit) {
     val context=androidx.compose.ui.platform.LocalContext.current
     var entries by remember(accessToken) { mutableStateOf(RomanceJournalStore.load(context,accessToken)) }
@@ -72,7 +103,7 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                 }
                 Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline),shape=RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
-                        Text("📖",fontSize=40.sp)
+                        if (Theme2Design.active) Theme2JournalEmblem(Modifier.size(92.dp)) else Text("📖",fontSize=40.sp)
                         Text("사랑의 기록장",color=Theme2Design.palette.ink,fontSize=24.sp,fontWeight=FontWeight.Black)
                         Text("마음에 남은 순간과 나의 성장을 기록해 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
                         Text("저장된 기록  " + entries.size + "개",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
@@ -81,13 +112,13 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
             }
             item {
                 OutlinedButton(onClick=onOpenReports,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary)) {
-                    Text("📚 검사 · 궁합 결과 보관함 열기",color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold)
+                    Text(if (Theme2Design.active) "검사 · 궁합 결과 보관함 열기" else "📚 검사 · 궁합 결과 보관함 열기",color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold)
                 }
             }
             item {
                 Card(colors=CardDefaults.cardColors(containerColor=Color(0xF8FFF9FC)),shape=RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                        Text("✦ 오늘의 마음 기록하기",color=Theme2Design.palette.primary,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(if (Theme2Design.active) "오늘의 마음 기록하기" else "✦ 오늘의 마음 기록하기",color=Theme2Design.palette.primary,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                         OutlinedTextField(value=title,onValueChange={title=it.take(50)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("기록 제목")},placeholder={Text("오늘 마음에 남은 순간")},colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Theme2Design.palette.primary,focusedLabelColor=Theme2Design.palette.primary,cursorColor=Theme2Design.palette.primary))
                         Text("오늘의 감정",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold,fontSize=12.sp)
                         moods.chunked(3).forEach { group ->
@@ -108,16 +139,18 @@ internal fun RomanceJournalScreen(accessToken:String,modifier:Modifier=Modifier,
                                 title="";body="";mood="설렘";message="소중한 기록을 이 기기에 저장했어요."
                             }
                         },modifier=Modifier.fillMaxWidth().height(48.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Theme2Design.palette.primary)) {
-                            Text("✧ 기록장에 보관하기",fontWeight=FontWeight.Bold)
+                            Text(if (Theme2Design.active) "기록장에 보관하기" else "✧ 기록장에 보관하기",fontWeight=FontWeight.Bold)
                         }
                     }
                 }
             }
-            item { Text("🌷  나의 이야기 모음",color=Theme2Design.palette.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
+            item { Text(if (Theme2Design.active) "나의 이야기 모음" else "🌷  나의 이야기 모음",color=Theme2Design.palette.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold) }
             if(entries.isEmpty()) item {
                 Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
-                        Text("🌱",fontSize=28.sp);Text("아직 기록이 없어요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold);Text("첫 번째 마음 기록을 남겨 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
+                        if (Theme2Design.active) Theme2JournalEmblem(Modifier.size(66.dp)) else Text("🌱",fontSize=28.sp)
+                        Text("아직 기록이 없어요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold)
+                        Text("첫 번째 마음 기록을 남겨 보세요.",color=Theme2Design.palette.muted,fontSize=11.sp)
                     }
                 }
             }
