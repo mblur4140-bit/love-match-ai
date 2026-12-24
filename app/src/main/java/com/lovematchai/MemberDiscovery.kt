@@ -229,10 +229,14 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        shape = RoundedCornerShape(if (Theme2Design.active) 26.dp else 20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (Theme2Design.active) Color(0xFFFFFCFF) else Color(0xFFFFF4DD)
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, if (Theme2Design.active) Color(0xFFE4D7EC) else Color(0xFFD9B879)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 4.dp else 3.dp)
     ) {
         Column(
             Modifier.fillMaxWidth().padding(20.dp),
@@ -240,7 +244,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         ) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Surface(
-                    color = Color(0xFF51436D),
+                    color = if (Theme2Design.active) Color(0xFF76608E) else Color(0xFF51436D),
                     contentColor = Color(0xFFFFD6A5),
                     shape = RoundedCornerShape(15.dp)
                 ) {
@@ -250,18 +254,18 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText("탐험대의 인연 기록"), style = MaterialTheme.typography.titleLarge, color = Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                    Text(appText("탐험대의 인연 기록"), style = MaterialTheme.typography.titleLarge, color = if (Theme2Design.active) Color(0xFF59466D) else Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
                     Text(appText("DISCOVERY QUEST  ·  나와 맞는 인연 찾기"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
                 }
             }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFFFEAF1),
+                color = if (Theme2Design.active) Color(0xFFF8F0FA) else Color(0xFFFFEAF1),
                 shape = RoundedCornerShape(18.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEBC7D8))
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFE7D8EF) else Color(0xFFEBC7D8))
             ) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("💌 친구 초대 카드", color = Color(0xFF70445F), fontWeight = FontWeight.ExtraBold,
+                    Text("친구 초대 카드", color = if (Theme2Design.active) Color(0xFF735A87) else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold,
                         style = MaterialTheme.typography.titleMedium)
                     Text("친구에게 LOVE MATCH AI를 소개하고 함께 인연을 찾아보세요. 문자나 카카오톡, 다른 소셜 앱으로 보낼 수 있어요.",
                         color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
@@ -309,7 +313,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEBC7D8))
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("📜 인연 탐색 퀘스트", color = Color(0xFF70445F), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
+                    Text("인연 탐색 퀘스트", color = if (Theme2Design.active) Color(0xFF735A87) else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
                     Text("먼저 나에게 맞는 기준을 정하고, 추천된 프로필을 직접 살펴본 뒤 마음이 가는 사람에게 천천히 인사를 건네세요.", color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         listOf("① 기준 설정", "② 회원 발견", "③ 마음 전하기").forEach { label ->
