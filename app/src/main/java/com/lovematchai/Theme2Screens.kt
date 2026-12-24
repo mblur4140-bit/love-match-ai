@@ -325,6 +325,44 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
 }
 
 @Composable
+private fun Theme2Chevron(modifier: Modifier = Modifier, color: Color = Theme2Design.palette.primary) {
+    Canvas(modifier) {
+        val c = center
+        val u = size.minDimension
+        val sw = (u * .13f).coerceAtLeast(1.5f)
+        drawLine(color, Offset(c.x - u * .16f, c.y - u * .30f), Offset(c.x + u * .14f, c.y), sw, cap = StrokeCap.Round)
+        drawLine(color, Offset(c.x + u * .14f, c.y), Offset(c.x - u * .16f, c.y + u * .30f), sw, cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun Theme2ForwardArrow(modifier: Modifier = Modifier, color: Color = Theme2Design.orbitGold) {
+    Canvas(modifier) {
+        val c = center
+        val u = size.minDimension
+        val sw = (u * .10f).coerceAtLeast(1.4f)
+        drawLine(color, Offset(c.x - u * .34f, c.y), Offset(c.x + u * .29f, c.y), sw, cap = StrokeCap.Round)
+        drawLine(color, Offset(c.x + u * .04f, c.y - u * .27f), Offset(c.x + u * .32f, c.y), sw, cap = StrokeCap.Round)
+        drawLine(color, Offset(c.x + u * .32f, c.y), Offset(c.x + u * .04f, c.y + u * .27f), sw, cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun Theme2CheckMark(modifier: Modifier = Modifier, color: Color = Color.White) {
+    Canvas(modifier) {
+        val c = center
+        val u = size.minDimension
+        val sw = (u * .13f).coerceAtLeast(1.3f)
+        val path = Path().apply {
+            moveTo(c.x - u * .34f, c.y + u * .01f)
+            lineTo(c.x - u * .09f, c.y + u * .25f)
+            lineTo(c.x + u * .36f, c.y - u * .27f)
+        }
+        drawPath(path, color, style = Stroke(sw, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+    }
+}
+
+@Composable
 private fun Theme2ActionGlyph(label: String, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val c = center
@@ -799,8 +837,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                                 .background(Color(0xFFEDE3F5), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("›", color = Theme2Design.palette.primary,
-                                fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Theme2Chevron(Modifier.size(18.dp))
                         }
                     }
                     Box(Modifier.align(Alignment.TopEnd).padding(10.dp).size(4.dp)
@@ -978,7 +1015,7 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                         Text("상대 NBTI를 추측하고 이해의 단서를 찾아요.",
                             color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp)
                     }
-                    Text("›", color = Theme2Design.palette.primary, fontSize = 24.sp)
+                    Theme2Chevron(Modifier.size(20.dp))
                 }
             }
             Card(
@@ -1355,8 +1392,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text("훈련 시작", color = Theme2Design.palette.primary,
                                     fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Text("→", color = Theme2Design.orbitGold,
-                                    fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Theme2ForwardArrow(Modifier.size(16.dp))
                             }
                         }
                     }
@@ -1439,7 +1475,7 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
                     Text("친구 연결 및 요청 확인",color=Theme2Design.textPrimary,fontWeight=FontWeight.Bold,fontSize=14.sp)
                     Text("함께 분석할 친구를 연결해 보세요.",color=Theme2Design.textSecondary,fontSize=11.sp)
                 }
-                Text("›",color=Theme2Design.palette.primary,fontSize=25.sp)
+                Theme2Chevron(Modifier.size(21.dp))
             }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -1635,7 +1671,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
                                                 .background(Theme2Design.palette.primary, CircleShape),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text("✓", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                                            Theme2CheckMark(Modifier.size(12.dp))
                                         }
                                     }
                                 }
@@ -1809,8 +1845,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                                     .border(1.dp, Color(0x88D8C5E9), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("›", color = Theme2Design.palette.primary,
-                                    fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                Theme2Chevron(Modifier.size(18.dp))
                             }
                         }
                         Box(Modifier.align(Alignment.TopEnd).padding(11.dp).size(4.dp)
@@ -1912,7 +1947,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                         Text(item.description,color=Theme2Design.textSecondary,
                             fontSize=11.sp,lineHeight=15.sp)
                     }
-                    Text("›",color=Theme2Design.palette.primary,fontSize=24.sp)
+                    Theme2Chevron(Modifier.size(20.dp))
                 }
             }
         }
@@ -2296,7 +2331,7 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                                 Modifier.size(30.dp).background(Color(0xFFF3EDF8), RoundedCornerShape(10.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("›", color = Color(0xFF7953AF), fontSize = 23.sp)
+                                Theme2Chevron(Modifier.size(20.dp), Color(0xFF7953AF))
                             }
                         }
                     }
@@ -2550,7 +2585,7 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
                             Text(label, color = ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                             Text(subtitle, color = Theme2Design.palette.muted, fontSize = 10.sp)
                         }
-                        Text("›", color = Theme2Design.palette.primary, fontSize = 23.sp, fontWeight = FontWeight.Light)
+                        Theme2Chevron(Modifier.size(20.dp))
                     }
                 }
             }
@@ -2760,9 +2795,7 @@ internal fun Theme2QuestionPracticeScreen(
                             Text(level.second, color = if (unlocked) ink else Color(0xFF77717E),
                                 fontSize = 12.sp, lineHeight = 18.sp, maxLines = 4)
                         }
-                        Text(if (unlocked) "›" else "잠김",
-                            color = if (unlocked) Theme2Design.palette.primary else Theme2Design.palette.muted,
-                            fontSize = if (unlocked) 23.sp else 11.sp, fontWeight = FontWeight.Bold)
+                        if (unlocked) Theme2Chevron(Modifier.size(20.dp)) else Text("잠김", color = Theme2Design.palette.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -2903,7 +2936,7 @@ internal fun Theme2QuestionPracticeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.size(28.dp).background(if(chosen) Color(0xFF8F6CB2) else Color(0xFFF1E9F7),CircleShape),contentAlignment=Alignment.Center) {
-                            Text(if(chosen) "✓" else "${index+1}",color=if(chosen) Color.White else Color(0xFF9674BB),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
+                            if (chosen) Theme2CheckMark(Modifier.size(13.dp)) else Text("${index+1}", color = Color(0xFF9674BB), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         Text(option.text, color = Theme2Design.palette.ink, fontSize = 14.sp,
                             fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
