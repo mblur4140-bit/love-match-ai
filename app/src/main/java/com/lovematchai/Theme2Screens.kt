@@ -1743,7 +1743,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                     Text("로그아웃",color=Color(0xFF8E526B),fontSize=14.sp,
                         fontWeight=FontWeight.ExtraBold)
                     Text("현재 계정에서 안전하게 나갑니다.",
-                        color=Color(0xFF9B7C8A),fontSize=11.sp,lineHeight=15.sp)
+                        color=Color(0xFF805D6B),fontSize=11.sp,lineHeight=15.sp)
                 }
                 OutlinedButton(
                     onClick=onSignOut,
