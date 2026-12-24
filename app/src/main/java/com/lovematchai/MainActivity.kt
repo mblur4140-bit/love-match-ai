@@ -4518,7 +4518,7 @@ private fun ReportInventoryScreen(
                             contentAlignment = Alignment.Center
                         ) { Text("♡", color = Color(0xFF9C6684), fontSize = 27.sp, fontWeight = FontWeight.Bold) }
                         Column(Modifier.weight(1f).padding(start = 11.dp)) {
-                            Text("MY PERSONAL DNA", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF9B7188), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                            Text("나의 성향 프로필", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF9B7188), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
                             Text("나의 성향 기록", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF493548), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         if (selectedArchiveEntry != null) {
@@ -4569,13 +4569,13 @@ private fun ReportInventoryScreen(
                             }
                         }
                         if (topTypes.isNotEmpty()) {
-                            Text("NBTI TOP 3", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("유사 유형 3가지", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 topTypes.forEachIndexed { index, match ->
                                     Surface(Modifier.weight(1f), color = if (index == 0) if (Theme2Design.active) Theme2Design.palette.primarySoft else Color(0xFFF3E1EB) else if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFFF7EFF4), shape = RoundedCornerShape(12.dp)) {
                                         Column(Modifier.padding(vertical = 9.dp, horizontal = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(match.type, color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF754A66), fontSize = 15.sp, fontWeight = FontWeight.Black)
-                                            Text(match.similarityPercent.toString() + "% 유사", color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF987B8C), fontSize = 8.sp)
+                                            Text(match.similarityPercent.toString() + "% 유사", color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF987B8C), fontSize = 10.sp)
                                         }
                                     }
                                 }
