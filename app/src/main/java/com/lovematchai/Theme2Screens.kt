@@ -385,7 +385,7 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Theme2Title("", "두 사람의 마음은 어떻게 이어질까요?")
-        Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(194.dp))
+        Theme2VectorBadge(R.drawable.theme2_scene_couple, 142.dp)
         Theme2Panel {
             Text("두 사람을 이해하는 시간", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text("나와 친구의 실제 검사 결과를 바탕으로 서로의 강점과 조율할 점을 알아보세요.", color = ink, lineHeight = 22.sp)
@@ -418,7 +418,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Theme2Title("", "관계별 통합 리포트에 참고되는 보조지표예요.")
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Theme2Art(R.drawable.theme2_inner, Modifier.size(112.dp))
+            Theme2VectorBadge(R.drawable.theme2_inner, 96.dp)
         }
         Theme2Panel {
             RelationshipContext.values().toList().chunked(2).forEach { group ->
@@ -458,7 +458,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
         Theme2Panel {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Theme2Art(R.drawable.theme2_scene_archive, Modifier.size(92.dp))
+                Theme2VectorBadge(R.drawable.theme2_scene_archive, 76.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("별빛 모험 메뉴", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                     Text("필요한 기능을 그림으로 찾아 편하게 이동해 보세요.", color = Color(0xFF665777),
@@ -475,7 +475,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                         border = BorderStroke(1.dp, Theme2Design.gold)) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Theme2Art(theme2MenuArtwork(item.label, item.description), Modifier.size(88.dp))
+                                Theme2VectorBadge(theme2MenuArtwork(item.label, item.description), 68.dp)
                             }
                             Text(item.label, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                             Text(item.description, color = Color(0xFF665777), fontSize = 11.sp, lineHeight = 15.sp)
@@ -497,7 +497,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         Theme2Title("", "편안한 마음으로 이용할 수 있도록")
         Theme2Panel {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Theme2Art(R.drawable.theme2_nav_settings, Modifier.size(66.dp))
+                Theme2VectorBadge(R.drawable.theme2_nav_settings, 54.dp)
                 Text("효과음", modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                     fontWeight = FontWeight.Bold, color = ink)
                 Switch(checked = sound, onCheckedChange = onSound)
@@ -512,7 +512,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                 HorizontalDivider(color = Color(0xFFE8D3AA))
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = item.action)
                     .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Theme2Art(theme2MenuArtwork(item.label, item.description), Modifier.size(62.dp))
+                    Theme2VectorBadge(theme2MenuArtwork(item.label, item.description), 44.dp)
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                         Text(item.label, color = ink, fontWeight = FontWeight.Bold)
                         Text(item.description, color = Color(0xFF665777), fontSize = 11.sp)
@@ -804,7 +804,7 @@ internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
                 Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(RoundedCornerShape(12.dp))
                     .clickable(role = Role.Button) { onOpen(tab) },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Theme2Art(art, Modifier.size(43.dp))
+                    Theme2VectorBadge(art, 36.dp)
                     Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -828,7 +828,7 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
                         Row(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(13.dp))
                             .clickable(role = Role.Button) { onPage(id) }, verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Theme2Art(art, Modifier.size(39.dp))
+                            Theme2VectorBadge(art, 34.dp)
                             Text(label, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
