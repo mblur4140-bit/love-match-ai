@@ -226,7 +226,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                 "summary" -> {
                     item {
                         Theme2Panel {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2Art(R.drawable.theme2_inner, Modifier.size(144.dp)) }
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2CoreVectorBadge(Modifier.size(144.dp)) }
                             Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                                 color = Theme2Design.palette.primary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                             Text(standout?.tendency ?: "나를 이해하는 새로운 발견", Modifier.fillMaxWidth(),
@@ -354,6 +354,38 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                     }
                 }
                 "professional" -> {
+                    // The professional view intentionally includes the complete general report first.
+                    item {
+                        Card(
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FB)),
+                            border = BorderStroke(1.dp, Color(0xFFF0DDE7))
+                        ) {
+                            SelectionContainer {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                                ) {
+                                    Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
+                                        fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("${report.answeredCount}개 응답을 바탕으로 정리한 전체 성향 분석이에요.",
+                                        color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
+                                    Theme2NbtiSection(report.nbtiResult, professional = false)
+                                    report.dimensions.forEach { result ->
+                                        Divider(color = Color(0xFFF0DDE7))
+                                        Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
+                                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(appText(result.tendency), color = Theme2Design.palette.ink,
+                                            fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                        Theme2CoreParagraph("이 성향은", result.dimension.description)
+                                        Theme2CoreParagraph("나를 발견하다", result.insight)
+                                        Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
+                                        Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     item {
                         Theme2Panel {
                             SelectionContainer {
@@ -368,6 +400,9 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                     }
                     item {
                         Theme2Panel {
+                            OutlinedButton(onClick = onShareGeneral, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
+                                Text(if (shareBusy) "카드 준비 중…" else "일반 리포트 카드 공유하기")
+                            }
                             OutlinedButton(onClick = onShareProfessional, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
                                 Text(if (shareBusy) "카드 준비 중…" else "전문 리포트 카드 공유하기")
                             }
@@ -450,6 +485,21 @@ private fun Theme2NbtiSection(
         }
         Text("유사도는 네 축의 응답 방향을 바탕으로 계산한 참고 지표이며, 공식 MBTI 검사나 고정된 성격 판정이 아닙니다.",
             color = Theme2Design.palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+    }
+}
+
+@Composable
+private fun Theme2CoreVectorBadge(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(32.dp),
+        color = Theme2Design.palette.primarySoft,
+        border = BorderStroke(1.dp, Theme2Design.palette.outline)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text("◎", color = Theme2Design.palette.primary, fontSize = 68.sp,
+                fontWeight = FontWeight.Light)
+        }
     }
 }
 
