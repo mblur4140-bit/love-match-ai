@@ -1162,3 +1162,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Theme 2에서 두 카드의 배경을 공통 카드 표면인 Theme2Design.cardSurface로 변경했다. 다른 테마의 흰색 배경은 유지했으며 내부 콘텐츠·데이터·기능은 변경하지 않았다.
 - 소스 커밋 SHA: 054d837b2e83c8895eb195fd46056f9b422672bb
 - 검증: 색상 토큰 정의와 카드 사용처 대조 완료. 새 커밋의 Android CI 결과 대기 중.
+
+
+### 2026-12-24 15:00 KST — Theme 2 편지함·대화창 디자인 토큰 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구/편지함, 대화 상세
+- 대형 기능 모듈: 나의 편지함, 회원 간 쪽지 대화 및 안전 관리
+- 작은 세부 모듈: NoteInboxCard의 외곽 카드·대화 목록·읽지 않음 배지·상태 텍스트, NoteThreadDialog의 대화창 표면·헤더·구분선·상태/본문 텍스트
+- 변경 파일: app/src/main/java/com/lovematchai/NoteInbox.kt
+- 변경 이유: 기존 편지함과 상세 대화창에 흰색/고정 라일락 및 Material 기본 색상이 남아 기준 시안의 Theme 2 색상 체계와 부분적으로 달라 보일 수 있었다.
+- 변경 내용: Theme 2에서는 카드 표면·테두리·읽지 않음 배지·대화창 표면·텍스트·구분선을 Theme2Design 공통 토큰에 연결했다. 기존 gold_chat 선택 시 말풍선의 골드 커스텀 스타일은 사용자 꾸미기 기능이므로 보존했다. 비-Theme 2 스타일과 메시지 로드/읽음/차단/신고/답장 기능은 변경하지 않았다.
+- 소스 커밋 SHA: 7b074ca39e7e01bd05048fd2640319df6a56e5eb
+- 검증: 코드 정적 확인 완료. Android CI 실행 결과 확인 필요.
