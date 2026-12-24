@@ -2780,3 +2780,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 보존 사항: applicationId `com.lovematchai`·패키지, 테마 ID·라우팅, 계정/인증·서버 API, 검사 엔진·데이터, 포인트·광고·관리자 권한, 기존 기능과 설정·원본 APK는 변경하지 않음. 원본 이미지를 편집하지 않고 벡터 리소스를 새로 작성함.
 - 기준 브랜치: `theme2-current`; 시작 HEAD `172a08e4bc8b1abe25cb534bc5b2cb6f3c78271d`; 결과 소스 및 지도 커밋 `102c402469758d0e31b20c8bce49d89132936ea3`.
 - 검증: 변경 전 77개 Kotlin 파일 스캔, 18개 기존 브랜드 표기 파일 확인 및 사용자 표시 문구 대조. XML 문법 검사 통과, Kotlin 변경 파일 괄호 균형 및 패키지 선언 비교, GitHub 공식 브랜치 HEAD와 신규 트리의 변경 파일 21개 blob SHA 확인. 이전 APK #3318(커밋 172a08e4bc8b1abe25cb534bc5b2cb6f3c78271d, run 51652849658, artifact 17795737376)은 성공했으나 신규 브랜드는 아직 반영되지 않은 이전 빌드임. 신규 Android CI, APK 및 실기기 화면은 후속 확인 필요. 이전 검증 run 51652849729 실패는 별도 상태로 유지.
+
+
+### 2026-12-25 04:50:28 KST — 사용자 승인 시안 9–16의 입체 벡터·레이아웃 정합화
+
+- 작업자: ChatGPT
+- 앱 페이지: 나를 알기/관계별 성향 선택, 관계별 검사(레벨·질문·완료·결과 내부 상태), CORE DNA 검사 질문·완료, 로맨스 가든, 궁합 분석/친구 선택, 친구, 홈 및 공통 화면(공통 배경·버튼·아이콘·상하단 내비게이션).
+- 대형 기능 모듈: Theme 2 시각 시스템, 관계별 검사·리포트, 궁합·친구, 홈/허브 및 내비게이션.
+- 작은 세부 모듈: 신규 Theme2Showcase.kt (Theme2ShowcaseArt, Theme2OutlineButton, Theme2CompletionPage, Theme2RelationshipSummary), Theme2Backdrop, Theme2Art, Theme2VectorBadge, Theme2GoldButton, Theme2TopBar/Theme2RoundAction/Theme2BottomBar, Theme2SelfScreen/Theme2RelationshipSelection, Theme2RomanceLanding/Theme2ShowcaseTile, Theme2PairScreen/Theme2PairExperience, FriendRequestsInboxScreen, Theme2RelationshipLevels, Theme2QuestionPage/Theme2AnswerScale/Theme2CoreReview, CompatibilityScreen의 완료·복습·상세 상태, Theme2Routes.bottomDestinations/hideBottom 및 라우트 테스트, 페이지 지도.
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`, `app/src/main/java/com/lovematchai/Theme2RelationshipExperience.kt`, `app/src/main/java/com/lovematchai/Theme2PairExperience.kt`, `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `app/src/main/java/com/lovematchai/Theme2Showcase.kt`, `app/src/test/java/com/lovematchai/theme2/Theme2RoutesTest.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 제공 시안과 실제 UI가 달라 보이는 모든 부분을 시안처럼 바꾸라는 요청. 기존 카드/도형 중심 표현을 입체 라벤더·핑크 벡터, 빛 번짐·하단 파도/꽃, 단일 계층의 카드, 간결한 문구/레이아웃으로 재구성.
+- 변경 내용: 하트·친구·홈·직장·별·꽃·책·알림 등 코드 기반 입체 벡터 및 광택 버튼, 간단한 헤더/4개 탭(홈·기록·공지·더보기); 기존 4대 허브는 홈에서 계속 진입. 관계 선택 원형 4개 메뉴·단계 카드·5개 라디오형 선택·이전/다음·완료 후 복습/결과 확인, 실응답 방향 비율(근거 부족은 —)과 종합/상세 리포트. 로맨스 가든 2열 + 관계별 성향 전폭 카드, 궁합 나/친구 나란히 및 실제 친구 선택, 친구 3탭·입체 빈 상태. CORE 질문/완료와 공통 요소도 통일. 시안 예시 점수나 임의의 검사 항목 사용하지 않음. 원본 시안 이미지 편집/래스터 생성 없이 독립 코드 벡터를 렌더링.
+- 보존 사항: 기존 공식 테마 ID, 앱 이름/로고, 계정 및 서버 API, 진행도/답변/스냅샷 저장, 검사 엔진·광고/공개 조건, 친구·공유 권한·검사·리포트 접근·관리자 기능은 유지. 관계 선택을 내부 화면으로 분리하고 완료 화면에서 기존 결과 저장 콜백을 호출하도록 시각 흐름 조정. 새로운 앱 기능/엔진 점수는 추가하지 않음.
+- 기준 브랜치: `theme2-current`; 시작 HEAD `b13d6ff3e52dc52c9892db35d95c09dd2f53a077`; 결과 소스 및 지도 커밋 `f80e8780b0058419682951ca060f41b493593908`.
+- 검증: Kotlin 변경 9개 파일의 주석/문자열 제외 괄호 균형 검사, 기존 함수 명칭 및 결과 저장/친구 권한/광고 접근 콜백 정적 비교, 최신 공식 HEAD 및 변경 10개 blob SHA 일치 확인. 이전 빌드 #3320 run 51653779753 artifact 17795966030 성공(이전 커밋), 별도 validation #1168 실패. 신규 Android CI·APK·실기기 시각 비교는 아직 완료되지 않았으며 실제 시안 일치 여부는 렌더 검증 필요.
