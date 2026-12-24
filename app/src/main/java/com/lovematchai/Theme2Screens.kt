@@ -2848,7 +2848,7 @@ internal fun Theme2QuestionPracticeScreen(
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
                         Theme2RelationshipSeal(selectedLevel,Modifier.size(76.dp))
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text("선택한 주제 ${selectedLevel+1}",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                            Text("선택한 주제 ${selectedLevel+1}",color=Color(0xFFA184BC),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.35.sp)
                             Text(level.first,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
                             Text(level.third,color=Color(0xFF8A6AC1),fontWeight=FontWeight.Bold,fontSize=12.sp)
                         }
@@ -2885,7 +2885,7 @@ internal fun Theme2QuestionPracticeScreen(
                         }
                         Theme2RelationshipSeal(0,Modifier.size(102.dp))
                     }
-                    Text("질문 탐색 완료",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
+                    Text("질문 탐색 완료",color=Color(0xFFA184BC),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.35.sp)
                     Text("성격 발견 완료",color=ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
                     Text("총 ${questions.size}개 질문을 모두 살펴봤어요.",color=Color(0xFF7653A8),fontSize=13.sp,fontWeight=FontWeight.Bold)
                     Text("질문에 표시된 유형은 성격을 확정하는 판정이 아니라, 관계에서 나타날 수 있는 성향을 이해하기 위한 참고입니다.",color=ink,fontSize=12.sp,lineHeight=19.sp,textAlign=TextAlign.Center)
