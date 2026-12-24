@@ -1477,3 +1477,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`.
 - 결과 소스 커밋: `df9ebe91447a2872d6ead49510b11b4ae7d46858`.
 - 검증: 교체 대상 3곳과 신규 벡터 함수 정의를 정적으로 확인했다. Android 컴파일 및 실기기 UI 검증은 CI 결과 확인 후 보고한다.
+
+
+### 2026-12-24 16:04 KST — 연애 이야기 화면 전용 벡터 일러스트 분리
+
+1. 요청 및 대상: 친구 연결 화면 벡터 일러스트 작업을 이어서 Theme 2의 연애 이야기 화면을 점검하고, 공용 일러스트 재사용을 전용 벡터로 교체.
+2. 조사 결과: `RomanceStoryScreen.kt`에서 이야기 소개, 공유 친구 선택, 가상 주인공 영역이 각각 `Theme2Art`의 기존 리소스 분류에 의존하고 있었다.
+3. 수정 파일: `app/src/main/java/com/lovematchai/RomanceStoryScreen.kt`.
+4. 변경 내용: Compose Canvas로 이야기책, 친구 연결 인물, 커플 인물의 세 가지 전용 벡터 일러스트를 새로 구현하고 해당 세 위치에 적용했다. 래스터 이미지 파일이나 기존 일러스트 리소스는 추가·재사용하지 않았다.
+5. 보존 사항: 공유 결과 조회/동의 필터, 주인공 생성, 이야기 저장·복원, 호감도·신뢰·편안함 계산, 대화 선택 및 진행 로직은 변경하지 않았다.
+6. 기준 파일 SHA: `4a2d3d413bfa0c6b2f5bafcb7f87a10375e90f8e`. 로그 기준 파일 SHA: `217b398da6dca6b7a8c2433078be4fb58262161e`.
+7. 검증 상태: 소스 수준에서 세 호출 위치 교체와 벡터 Canvas 구현을 확인한다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
