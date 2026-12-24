@@ -1068,57 +1068,84 @@ private fun Theme2ProfileHalo(modifier: Modifier = Modifier) {
 internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge: Int?, completedQuestions: Int,
     avatar: @Composable () -> Unit) {
     Theme2Panel {
-        Box(Modifier.fillMaxWidth().height(174.dp),contentAlignment=Alignment.Center) {
-            Theme2ProfileHalo(Modifier.size(166.dp))
-            Box(Modifier.size(112.dp).background(Color.White,CircleShape)
-                .border(2.dp,Theme2Design.palette.outline,CircleShape).padding(4.dp)
-                .clip(CircleShape)) { avatar() }
-        }
-        Text(nickname,modifier=Modifier.fillMaxWidth(),color=Theme2Design.textPrimary,
-            fontSize=24.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-        if(title.isNotBlank()) {
-            Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Theme2Design.palette.primarySoft)
-                    .padding(horizontal=14.dp,vertical=6.dp)) {
-                    Text(title,color=Theme2Design.palette.primary,fontSize=12.sp,
-                        fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
+        Box(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.linearGradient(listOf(Color(0xFFFFF9FF), Color(0xFFF1E8FC), Color(0xFFFFF0F5))),
+                    RoundedCornerShape(23.dp)
+                )
+                .padding(horizontal = 14.dp, vertical = 13.dp)
+        ) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("MY PERSONAL SPACE", color = Color(0xFF9B80B8), fontSize = 9.sp,
+                    fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
+                Box(Modifier.fillMaxWidth().height(156.dp), contentAlignment = Alignment.Center) {
+                    Theme2ProfileHalo(Modifier.size(154.dp))
+                    Box(
+                        Modifier.size(108.dp).background(Color.White, CircleShape)
+                            .border(2.dp, Theme2Design.palette.outline, CircleShape)
+                            .padding(4.dp).clip(CircleShape)
+                    ) { avatar() }
                 }
-            }
-        }
-        Theme2Panel {
-            Text("MY DISCOVERY",color=Theme2Design.palette.secondaryInk,fontSize=10.sp,
-                fontWeight=FontWeight.Black)
-            if(selfKnowledge!=null) {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    Text("나를 아는 레벨",color=Theme2Design.textPrimary,
-                        fontSize=13.sp,fontWeight=FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text("$selfKnowledge",color=Theme2Design.palette.primary,
-                        fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
-                    Text(" / 18",color=Theme2Design.textSecondary,fontSize=12.sp)
+                Text(nickname, modifier = Modifier.fillMaxWidth(), color = Theme2Design.textPrimary,
+                    fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                if (title.isNotBlank()) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier.clip(RoundedCornerShape(50))
+                                .background(Theme2Design.palette.primarySoft)
+                                .border(1.dp, Color(0xFFE0D0F0), RoundedCornerShape(50))
+                                .padding(horizontal = 15.dp, vertical = 6.dp)
+                        ) {
+                            Text(title, color = Theme2Design.palette.primary, fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
+                    }
                 }
-                Box(Modifier.fillMaxWidth().height(9.dp).clip(CircleShape)
-                    .background(Theme2Design.palette.primarySoft)) {
-                    Box(Modifier.fillMaxWidth((selfKnowledge/18f).coerceIn(0f,1f))
-                        .fillMaxSize().clip(CircleShape)
-                        .background(Brush.horizontalGradient(listOf(
-                            Color(0xFFB69BD9),Color(0xFF8D70BD),Color(0xFFE2BD91)))))
-                }
-            } else {
-                Text("검사 레벨을 확인하지 못했어요. 연결 상태를 확인해 주세요.",
-                    color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
-            }
-            HorizontalDivider(color=Theme2Design.cardOutline)
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("CORE DNA 응답",color=Theme2Design.textSecondary,fontSize=12.sp)
-                Spacer(Modifier.weight(1f))
-                Text("$completedQuestions 문항",color=Theme2Design.textPrimary,
-                    fontSize=13.sp,fontWeight=FontWeight.Bold)
             }
         }
     }
+    Theme2Panel {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("MY DISCOVERY", color = Theme2Design.palette.secondaryInk, fontSize = 10.sp,
+                    fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                Text("나를 알아가는 여정", color = Theme2Design.textPrimary, fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold)
+            }
+            Theme2MenuSeal(1, Modifier.size(42.dp))
+        }
+        if (selfKnowledge != null) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("나를 아는 레벨", color = Theme2Design.textPrimary,
+                    fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                Text("$selfKnowledge", color = Theme2Design.palette.primary,
+                    fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text(" / 18", color = Theme2Design.textSecondary, fontSize = 12.sp)
+            }
+            Box(Modifier.fillMaxWidth().height(9.dp).clip(CircleShape)
+                .background(Theme2Design.palette.primarySoft)) {
+                Box(Modifier.fillMaxWidth((selfKnowledge / 18f).coerceIn(0f, 1f))
+                    .fillMaxSize().clip(CircleShape)
+                    .background(Brush.horizontalGradient(listOf(
+                        Color(0xFFB69BD9), Color(0xFF8D70BD), Color(0xFFE2BD91)
+                    ))))
+            }
+        } else {
+            Text("검사 레벨을 확인하지 못했어요. 연결 상태를 확인해 주세요.",
+                color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 18.sp)
+        }
+        HorizontalDivider(color = Theme2Design.cardOutline)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("CORE DNA 응답", color = Theme2Design.textSecondary, fontSize = 12.sp)
+            Spacer(Modifier.weight(1f))
+            Text("$completedQuestions 문항", color = Theme2Design.textPrimary,
+                fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+    }
 }
-
 @Composable
 internal fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
     val symbol = when (art) {
