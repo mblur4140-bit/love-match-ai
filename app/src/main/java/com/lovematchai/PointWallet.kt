@@ -526,7 +526,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
             colors=CardDefaults.cardColors(containerColor=if (Theme2Design.active) Color(0xFFFFFCFF) else Theme2Design.palette.surface),
             border=androidx.compose.foundation.BorderStroke(1.dp,if (Theme2Design.active) Color(0xFFE5D6EF) else Theme2Design.palette.outline),
             elevation=CardDefaults.cardElevation(defaultElevation=if (Theme2Design.active) 3.dp else 0.dp)) {
-            Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(if (Theme2Design.active) 19.dp else 18.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 if (Theme2Design.active) {
                     Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         Theme2PointToken(Modifier.size(76.dp),large=true)
