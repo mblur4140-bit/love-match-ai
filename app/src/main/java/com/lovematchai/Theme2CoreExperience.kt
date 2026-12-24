@@ -1,6 +1,7 @@
 package com.lovematchai
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -97,58 +102,215 @@ internal fun Theme2CoreExperience(
 @Composable
 private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing: Boolean,
     error: String, onDepth: (Int) -> Unit, onStart: (Int, Boolean) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val levels = listOf(
+        Triple("기본 성향", "일상에서 자연스럽게 드러나는\n나의 생각과 선택 방식", "16문항"),
+        Triple("관계 패턴", "사람들과 함께할 때 나타나는\n감정과 관계의 흐름", "48문항"),
+        Triple("심층 분석", "내면의 동기와 반복되는 반응을\n더 깊이 들여다보는 과정", "128문항")
+    )
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 17.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
         item {
-            Theme2Panel {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Theme2VectorBadge(R.drawable.theme2_core, 96.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("나의 본질", color = Theme2Design.palette.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("일상과 관계 속 나의 기본 성향을 발견해요.", color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 19.sp)
-                    }
-                }
-            }
+            Theme2CoreIntroArtwork()
         }
-        item {
-            Theme2Panel {
-                val labels = listOf("기본 성향" to "16문항", "관계 패턴" to "48문항", "심층 분석" to "128문항")
-                labels.forEachIndexed { level, entry ->
-                    val available = level <= completedDepth + 1
-                    val selected = selectedDepth == level
-                    OutlinedCard(onClick = { onDepth(level) }, enabled = available && !preparing,
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-                        border = BorderStroke(if (selected) 2.dp else 1.dp,
-                            if (selected) Theme2Design.palette.primary else Theme2Design.cardOutline),
-                        colors = CardDefaults.outlinedCardColors(containerColor = if (selected)
-                            Color(0xFFF0E6FF) else Theme2Design.cardSurface)) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Lv. ${level + 1}", color = Theme2Design.palette.primary, fontWeight = FontWeight.ExtraBold)
-                            Column(Modifier.weight(1f)) {
-                                Text(entry.first, color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
-                                Text(entry.second, color = Theme2Design.palette.muted, fontSize = 12.sp)
-                            }
-                            Text(when { level <= completedDepth -> "완료"; !available -> "잠김"; selected -> "선택됨"; else -> "선택" },
-                                color = Theme2Design.palette.muted, fontSize = 11.sp)
+        itemsIndexed(levels) { level, entry ->
+            val available = level <= completedDepth + 1
+            val selected = selectedDepth == level
+            val completed = level <= completedDepth
+            Card(
+                onClick = { onDepth(level) },
+                enabled = available && !preparing,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(23.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (selected) Color(0xFFF5EDFF) else Theme2Design.cardSurface,
+                    disabledContainerColor = Color(0xFFF9F5FB)
+                ),
+                border = BorderStroke(
+                    if (selected) 1.8.dp else 1.dp,
+                    if (selected) Color(0xFFAA87D2) else Theme2Design.cardOutline
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 3.dp else 1.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Theme2CoreLevelArtwork(level, 82.dp, available)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("LEVEL 0${level + 1}", color = Color(0xFF9B7ABF),
+                            fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                        Text(entry.first, color = Theme2Design.palette.ink,
+                            fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(entry.second, color = Theme2Design.palette.muted,
+                            fontSize = 11.sp, lineHeight = 16.sp)
+                        Text(entry.third, color = Color(0xFF8966AE),
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(
+                            when {
+                                completed -> "완료"
+                                !available -> "잠김"
+                                selected -> "선택됨"
+                                else -> "선택"
+                            },
+                            color = when {
+                                completed -> Color(0xFF8C6AAE)
+                                !available -> Color(0xFFB7AABD)
+                                selected -> Color(0xFF8056B1)
+                                else -> Theme2Design.palette.muted
+                            },
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold
+                        )
+                        if (selected) {
+                            Box(Modifier.size(7.dp).background(Color(0xFF9C76C7), CircleShape))
                         }
                     }
                 }
-                OutlinedButton(
-                    onClick = { onStart(selectedDepth, false) },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1,
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)
-                ) {
-                    Text(if (preparing) "질문 준비 중…" else "검사 시작하기")
-                }
-                if (preparing) LinearProgressIndicator(Modifier.fillMaxWidth(),
-                    color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
-                if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                Text("완료한 단계에 따라 다음 단계가 열려요. 이전에 받은 문항을 고려해 새 질문을 배정하고 검사 중에는 광고를 표시하지 않아요.",
-                    color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
+        item {
+            Theme2Panel {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("나를 발견할 준비가 되었나요?", color = Theme2Design.palette.ink,
+                                fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("선택한 단계의 질문을 시작합니다.", color = Theme2Design.palette.muted,
+                                fontSize = 12.sp)
+                        }
+                        Theme2CoreProgressMark(completedDepth)
+                    }
+                    Button(
+                        onClick = { onStart(selectedDepth, false) },
+                        modifier = Modifier.fillMaxWidth().height(53.dp),
+                        enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1,
+                        shape = RoundedCornerShape(17.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF8965BC),
+                            contentColor = Color.White,
+                            disabledContainerColor = Color(0xFFD9CBE6)
+                        )
+                    ) {
+                        Text(if (preparing) "질문을 준비하고 있어요…" else "검사 시작하기",
+                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                    if (preparing) LinearProgressIndicator(
+                        Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
+                        trackColor = Theme2Design.palette.primarySoft
+                    )
+                    if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                    Text("각 단계를 완료하면 다음 단계가 열립니다. 검사 중에는 광고를 표시하지 않으며, 기존 응답과 검사 기록을 유지합니다.",
+                        color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Theme2CoreIntroArtwork() {
+    Theme2Panel {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("CORE DNA  ·  SELF EXPLORATION", color = Color(0xFF9B7ABD),
+                fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.7.sp)
+            Theme2CoreLevelArtwork(0, 132.dp, true, hero = true)
+            Text("나의 본질", color = Theme2Design.palette.ink,
+                fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+            Text("타고난 성향과 내면의 흐름을 따라\n나를 이루는 고유한 결을 발견하는 시간",
+                color = Theme2Design.palette.muted, fontSize = 12.sp,
+                lineHeight = 19.sp, textAlign = TextAlign.Center)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD9C3E8)))
+                Text("KNOW YOURSELF", color = Color(0xFFA18AB3),
+                    fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD9C3E8)))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Theme2CoreLevelArtwork(
+    level: Int,
+    size: androidx.compose.ui.unit.Dp,
+    available: Boolean,
+    hero: Boolean = false
+) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val c = Offset(w * .5f, h * .5f)
+        val k = w / 100f
+        val purple = Color(0xFF9571C1)
+        val deep = Color(0xFF7652A5)
+        val pink = Color(0xFFD9A5C7)
+        val gold = Color(0xFFD9BD8C)
+        drawCircle(Color(0x24B99BE0), w * .47f, c)
+        drawCircle(Color(0x55FFFFFF), w * .40f, c, style = Stroke(1.2f * k))
+        drawCircle(gold.copy(alpha = .8f), w * .34f, c, style = Stroke(.8f * k))
+        if (!available) {
+            drawCircle(Color(0xFFB8AABD), w * .14f, c, style = Stroke(2.2f * k))
+            drawLine(Color(0xFFB8AABD), Offset(c.x - w * .09f, c.y),
+                Offset(c.x + w * .09f, c.y), 2f * k)
+        } else when (level) {
+            0 -> {
+                val strandA = Path().apply {
+                    moveTo(w * .36f, h * .16f)
+                    cubicTo(w * .08f, h * .35f, w * .78f, h * .62f, w * .36f, h * .84f)
+                }
+                val strandB = Path().apply {
+                    moveTo(w * .64f, h * .16f)
+                    cubicTo(w * .92f, h * .35f, w * .22f, h * .62f, w * .64f, h * .84f)
+                }
+                drawPath(strandA, deep, style = Stroke(if (hero) 2.8f * k else 2.3f * k))
+                drawPath(strandB, pink, style = Stroke(if (hero) 2.8f * k else 2.3f * k))
+                for (i in 0..5) {
+                    val y = h * (.22f + i * .112f)
+                    val x = if (i % 2 == 0) w * .40f else w * .47f
+                    drawLine(gold, Offset(x, y), Offset(w - x, y), 1.6f * k)
+                }
+                drawCircle(Color.White.copy(alpha = .8f), w * .025f, Offset(w * .76f, h * .23f))
+            }
+            1 -> {
+                drawCircle(purple, w * .19f, c, style = Stroke(2.3f * k))
+                drawCircle(pink, w * .12f, c, style = Stroke(2f * k))
+                drawCircle(gold, w * .045f, c)
+                drawArc(gold, 205f, 125f, false, Offset(w * .18f, h * .18f),
+                    androidx.compose.ui.geometry.Size(w * .64f, h * .64f), style = Stroke(1.5f * k))
+                drawCircle(pink, w * .035f, Offset(w * .78f, h * .31f))
+            }
+            else -> {
+                for (i in 0..2) {
+                    val inset = i * .10f
+                    drawCircle(if (i == 1) pink else purple, w * (.27f - inset),
+                        c, style = Stroke(2f * k))
+                }
+                drawLine(gold, Offset(w * .25f, h * .72f), Offset(w * .75f, h * .28f), 1.7f * k)
+                drawCircle(Color.White, w * .035f, c)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Theme2CoreProgressMark(completedDepth: Int) {
+    Canvas(Modifier.size(43.dp)) {
+        val radius = size.minDimension * .39f
+        drawCircle(Color(0xFFE8DDF1), radius, style = Stroke(4.dp.toPx()))
+        if (completedDepth >= 0) {
+            drawArc(Color(0xFF9B78C1), -90f, 120f * (completedDepth + 1), false,
+                Offset(size.width * .11f, size.height * .11f),
+                androidx.compose.ui.geometry.Size(size.width * .78f, size.height * .78f),
+                style = Stroke(4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        }
+        drawCircle(Color(0xFF9B78C1), 2.5.dp.toPx(), Offset(size.width / 2f, size.height / 2f))
     }
 }
 
