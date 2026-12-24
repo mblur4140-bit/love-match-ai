@@ -1196,6 +1196,24 @@ private fun loadTheme2PersonalityQuestions(
     }
 }
 
+@Composable
+private fun Theme2RelationshipSeal(index: Int, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c=center; val radius=size.minDimension*.34f
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFFCFF),Color(0xFFE8D8F5),Color(0xFFC9B1E5)),c,radius*1.8f),radius*1.55f,c)
+        drawCircle(Color(0x99FFFFFF),radius*1.25f,c,style=Stroke(1.5.dp.toPx()))
+        drawCircle(Color(0x88B28BCB),radius,c,style=Stroke(1.dp.toPx()))
+        val path=Path()
+        when(index) {
+            0 -> { path.moveTo(c.x,c.y-radius*.55f); path.cubicTo(c.x-radius*.95f,c.y-radius*.1f,c.x-radius*.7f,c.y+radius*.65f,c.x,c.y+radius*.82f); path.cubicTo(c.x+radius*.7f,c.y+radius*.65f,c.x+radius*.95f,c.y-radius*.1f,c.x,c.y-radius*.55f) }
+            1 -> { path.moveTo(c.x-radius*.7f,c.y-radius*.45f); path.quadraticTo(c.x,c.y-radius*.9f,c.x+radius*.7f,c.y-radius*.45f); path.lineTo(c.x+radius*.55f,c.y+radius*.5f); path.quadraticTo(c.x,c.y+radius*.82f,c.x-radius*.55f,c.y+radius*.5f); path.close() }
+            else -> { path.moveTo(c.x-radius*.65f,c.y+radius*.55f); path.cubicTo(c.x-radius*.7f,c.y-radius*.7f,c.x+radius*.1f,c.y-radius*.8f,c.x+radius*.65f,c.y-radius*.35f); path.cubicTo(c.x+radius*.9f,c.y+radius*.1f,c.x+radius*.1f,c.y+radius*.65f,c.x-radius*.65f,c.y+radius*.55f) }
+        }
+        drawPath(path,Color(0xFF9A78BC),style=Stroke(width=2.3.dp.toPx(),cap=StrokeCap.Round))
+        drawCircle(Color(0xFFD9B977),radius*.09f,Offset(c.x,c.y-radius*1.05f))
+    }
+}
+
 /**
  * Relationship-specific MBTI personality discovery.
  * Every level opens its own explanation. Only Level 1 currently has question content.
@@ -1212,12 +1230,6 @@ internal fun Theme2QuestionPracticeScreen(
         screenTitle.contains("직장") -> "workplace"
         screenTitle.contains("가족") -> "family"
         else -> "friendship"
-    }
-    val art = when (menuId) {
-        "friendship" -> R.drawable.theme2_friend
-        "romance" -> R.drawable.theme2_love
-        "workplace" -> R.drawable.theme2_work
-        else -> R.drawable.theme2_family
     }
     val levels = listOf(
         Triple(
@@ -1262,18 +1274,21 @@ internal fun Theme2QuestionPracticeScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        Theme2FeatureHeader(
-            screenTitle,
-            "관계 속에서 드러나는 다양한 성격 유형을 질문으로 발견해요.",
-            art
-        )
+        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(26.dp),color=Color.Transparent,border=BorderStroke(1.dp,Color(0x66D7C4E9))) {
+            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFFF8F0FC),Color.White,Color(0xFFFFF1F5)))).padding(horizontal=17.dp,vertical=19.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
+                Theme2RelationshipSeal(when(menuId) { "romance" -> 1; "workplace" -> 2; "family" -> 0; else -> 1 },Modifier.size(86.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text("RELATIONSHIP DNA",color=Color(0xFF9A79B8),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.35.sp)
+                    Text(screenTitle,color=Color(0xFF493568),fontSize=20.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("관계 속에서 드러나는 나의 성향을 발견해요.",color=Color(0xFF766985),fontSize=11.sp,lineHeight=17.sp)
+                }
+            }
+        }
 
         if (selectedLevel < 0) {
-            Theme2Panel {
-                Text("어떤 깊이로 알아볼까요?", color = ink,
-                    fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text("1단계부터 차례로 완료하면 다음 단계가 열려요. 메뉴별 진행은 서로 독립적으로 관리됩니다.",
-                    color = ink, fontSize = 13.sp, lineHeight = 20.sp)
+            Column(Modifier.fillMaxWidth().padding(horizontal=2.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Text("나를 발견하는 세 가지 깊이",color=ink,fontSize=20.sp,fontWeight=FontWeight.ExtraBold)
+                Text("한 단계씩 경험하며 관계 속 나의 모습을 넓혀가요.",color=Color(0xFF83748F),fontSize=12.sp)
             }
             levels.forEachIndexed { index, level ->
                 val unlocked = index <= highestCompletedLevel
@@ -1299,22 +1314,19 @@ internal fun Theme2QuestionPracticeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Theme2VectorBadge(
-                            when (index) {
-                                0 -> R.drawable.theme2_inner
-                                1 -> R.drawable.theme2_scene_talk
-                                else -> R.drawable.theme2_scene_growth
-                            }, 62.dp
-                        )
+                        Box(Modifier.size(68.dp).background(Brush.linearGradient(listOf(Color(0xFFF5EAFB),Color(0xFFFFEEF3))),RoundedCornerShape(20.dp)),contentAlignment=Alignment.Center) {
+                            Theme2RelationshipSeal(index,Modifier.size(60.dp))
+                        }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(level.first, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                            Text("0${index+1}  ·  DISCOVERY PATH",color=Color(0xFFA184BC),fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.sp)
+                            Text(level.first,color=ink,fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
                             Text(
                                 if (unlocked) level.third else "이전 단계 완료 후 열립니다",
                                 color = if (unlocked) Color(0xFF8A6AC1) else Color(0xFF77717E),
                                 fontSize = 12.sp, fontWeight = FontWeight.Bold
                             )
                             Text(level.second, color = if (unlocked) ink else Color(0xFF77717E),
-                                fontSize = 12.sp, lineHeight = 18.sp, maxLines = 3)
+                                fontSize = 12.sp, lineHeight = 18.sp, maxLines = 4)
                         }
                         Text(if (unlocked) "›" else "잠김",
                             color = if (unlocked) Theme2Design.palette.primary else Theme2Design.palette.muted,
@@ -1364,8 +1376,13 @@ internal fun Theme2QuestionPracticeScreen(
             }
         } else if (questions.isNotEmpty()) {
             val item = questions[questionIndex]
-            Text("질문 ${questionIndex + 1} / ${questions.size}",
-                color = titleGold, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Text("RELATIONSHIP DISCOVERY",color=Color(0xFFA184BC),fontWeight=FontWeight.ExtraBold,fontSize=9.sp,letterSpacing=1.1.sp)
+                    Text("질문 ${questionIndex+1} / ${questions.size}",color=titleGold,fontWeight=FontWeight.ExtraBold,fontSize=14.sp)
+                }
+                Text("${((questionIndex+1)*100/questions.size)}%",color=Color(0xFF8B6BAF),fontSize=12.sp,fontWeight=FontWeight.Bold)
+            }
             LinearProgressIndicator(
                 progress = { (questionIndex + 1).toFloat() / questions.size },
                 modifier = Modifier.fillMaxWidth(),
@@ -1373,8 +1390,7 @@ internal fun Theme2QuestionPracticeScreen(
                 trackColor = Theme2Design.palette.primarySoft
             )
             Theme2Panel {
-                Text("${item.mbtiType} 유형", color = Color(0xFF8A6AC1),
-                    fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Text("PERSONALITY PATTERN  ·  ${item.mbtiType}",color=Color(0xFF8A6AC1),fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
                 Text(when (item.focus) {
                     "signature_strength" -> "대표 성향과 강점"
                     "overextended_strength" -> "강점의 과잉 발휘"
@@ -1382,8 +1398,8 @@ internal fun Theme2QuestionPracticeScreen(
                     else -> "성격 발견"
                 }, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text(item.scenario, color = ink, fontSize = 14.sp, lineHeight = 21.sp)
-                Text(item.question, color = ink, fontSize = 17.sp,
-                    fontWeight = FontWeight.ExtraBold, lineHeight = 25.sp)
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
+                Text(item.question,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold,lineHeight=28.sp)
             }
             item.options.forEachIndexed { index, option ->
                 val chosen = selectedOption == index
@@ -1402,7 +1418,9 @@ internal fun Theme2QuestionPracticeScreen(
                     Row(Modifier.fillMaxWidth().padding(15.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(if (chosen) "●" else "○", color = Theme2Design.palette.primary, fontSize = 17.sp)
+                        Box(Modifier.size(28.dp).background(if(chosen) Color(0xFF8F6CB2) else Color(0xFFF1E9F7),CircleShape),contentAlignment=Alignment.Center) {
+                            Text(if(chosen) "✓" else "${index+1}",color=if(chosen) Color.White else Color(0xFF9674BB),fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
+                        }
                         Text(option.text, color = Theme2Design.palette.ink, fontSize = 14.sp,
                             fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
                             lineHeight = 20.sp)
@@ -1411,9 +1429,10 @@ internal fun Theme2QuestionPracticeScreen(
             }
             if (selectedOption >= 0) {
                 val chosen = item.options[selectedOption]
-                Theme2Panel {
-                    Text("이 선택에서 드러날 수 있는 성향", color = Color(0xFF8A6AC1),
-                        fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                Surface(color=Color(0xFFF9F3FC),shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,Color(0xFFE7D9F0))) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Text("YOUR REFLECTION",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
+                    Text("이 선택에서 드러날 수 있는 성향",color=Color(0xFF7653A8),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
                     Text(chosen.feedback, color = Theme2Design.palette.ink, fontSize = 13.sp, lineHeight = 20.sp)
                     Divider(color = Theme2Design.palette.outline)
                     Text("전문가 해설", color = ink, fontWeight = FontWeight.ExtraBold)
@@ -1422,11 +1441,13 @@ internal fun Theme2QuestionPracticeScreen(
                         "살펴볼 점" to item.blindSpot,
                         "균형 있는 표현" to item.betterPhrase,
                         "성찰 팁" to item.practiceTip
-                    ).forEach { (label, value) ->
+                    ).forEachIndexed { detailIndex, (label, value) ->
                         if (value.isNotBlank()) {
-                            Text(label, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(value, color = ink, fontSize = 12.sp, lineHeight = 18.sp)
+                            if(detailIndex>0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
+                            Text(label.uppercase(),color=Color(0xFF9A79B8),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.8.sp)
+                            Text(value,color=ink,fontSize=12.sp,lineHeight=19.sp)
                         }
+                    }
                     }
                 }
             }
