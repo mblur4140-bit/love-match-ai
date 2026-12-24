@@ -48,7 +48,7 @@ private fun Theme2PairOrbit(modifier: Modifier = Modifier) {
         drawCircle(Color(0x88A987C7),r*1.2f,c,style=Stroke(1.2.dp.toPx()))
         drawCircle(Color(0x77D2B777),r*1.65f,c,style=Stroke(1.dp.toPx()))
         drawCircle(Color(0x99FFFFFF),r*.72f,c,style=Stroke(2.dp.toPx()))
-        drawCircle(Color(0xFF9B78BC),r*.22f,Offset(c.x-r*.83f,c.y+r*.18f))
+        drawCircle(Theme2Design.palette.primary,r*.22f,Offset(c.x-r*.83f,c.y+r*.18f))
         drawCircle(Color(0xFFE0B6CE),r*.22f,Offset(c.x+r*.83f,c.y-r*.18f))
         drawLine(Color(0xFFB99BCF),Offset(c.x-r*.62f,c.y+r*.12f),Offset(c.x+r*.62f,c.y-r*.12f),1.5.dp.toPx())
         drawCircle(Color(0xFFD8B978),r*.075f,Offset(c.x,c.y-r*1.52f))
@@ -63,13 +63,13 @@ private fun Theme2FriendBondMark(modifier: Modifier = Modifier, selected: Boolea
         val a = Offset(c.x-unit*.22f,c.y-unit*.08f)
         val b = Offset(c.x+unit*.22f,c.y-unit*.08f)
         val halo = if (selected) Color(0xFFE9DDF7) else Color(0xFFF4EDF8)
-        drawCircle(Brush.radialGradient(listOf(Color.White,halo,Color(0xFFFFEFF5)),c,unit*.52f),unit*.49f,c)
+        drawCircle(Brush.radialGradient(listOf(Theme2Design.cardSurface,halo,Color(0xFFFFEFF5)),c,unit*.52f),unit*.49f,c)
         drawCircle(Color(0x559B79BE),unit*.34f,c,style=Stroke(1.dp.toPx()))
         drawLine(Color(0xFFD1B77D),Offset(a.x+unit*.08f,a.y),Offset(b.x-unit*.08f,b.y),2.dp.toPx())
         drawCircle(Color(0xFF9878BB),unit*.145f,a)
         drawCircle(Color(0xFFE0AFC8),unit*.145f,b)
-        drawCircle(Color.White,unit*.055f,a)
-        drawCircle(Color.White,unit*.055f,b)
+        drawCircle(Theme2Design.cardSurface,unit*.055f,a)
+        drawCircle(Theme2Design.cardSurface,unit*.055f,b)
         drawCircle(Color(0xFFD6B879),unit*.07f,Offset(c.x,c.y+unit*.27f))
         drawCircle(Color(0x669B79BE),unit*.045f,Offset(c.x-unit*.37f,c.y+unit*.25f))
         drawCircle(Color(0x66D99AB8),unit*.045f,Offset(c.x+unit*.37f,c.y+unit*.25f))
@@ -105,12 +105,12 @@ internal fun Theme2PairExperience(
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when(page) {
                 "selection" -> item {
-                    Surface(color=Color.White,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Color(0xFFE7D9EF))) {
+                    Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)) {
                             Theme2PairOrbit(Modifier.fillMaxWidth().height(142.dp))
-                            Text("TWO HEARTS · ONE CONNECTION",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.25.sp)
+                            Text("TWO HEARTS · ONE CONNECTION",color=Theme2Design.palette.primary,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.25.sp)
                             Text("두 사람의 마음은 어떻게 이어질까요?",Modifier.fillMaxWidth(),
-                                color=Color(0xFF493568),fontSize=20.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+                                color=Theme2Design.palette.ink,fontSize=20.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
                             Text("서로의 실제 응답을 바탕으로 닮은 점과 대화할 지점을 발견해요.",Modifier.fillMaxWidth(),
                                 color=Color(0xFF81748D),fontSize=12.sp,lineHeight=18.sp,textAlign=TextAlign.Center)
                         }
@@ -129,7 +129,7 @@ internal fun Theme2PairExperience(
                             OutlinedCard(onClick = { page = "friends" }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(17.dp),
                                 border = BorderStroke(1.dp, if (selectedName != null) Theme2Design.palette.primary else Theme2Design.cardOutline),
                                 colors = CardDefaults.outlinedCardColors(containerColor = if (selectedName != null)
-                                    Color(0xFFF0E6FF) else Theme2Design.cardSurface)) {
+                                    Theme2Design.palette.primarySoft else Theme2Design.cardSurface)) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Theme2FriendBondMark(Modifier.size(65.dp), selected = selectedName != null)
@@ -205,33 +205,33 @@ internal fun Theme2PairExperience(
                             else Theme2Panel { Text("전문 리포트를 준비하지 못했어요. 공유된 응답을 다시 확인해 주세요.") }
                         }
                     } else item {
-                        Surface(color=Color.White,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Color(0xFFE7D9EF))) {
+                        Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                             Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                                 Theme2PairOrbit(Modifier.fillMaxWidth().height(118.dp))
-                                Text("RELATIONSHIP ALIGNMENT",Modifier.fillMaxWidth(),color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp,textAlign=TextAlign.Center)
-                                Text("${selectedName.orEmpty()}와의 궁합 결과",Modifier.fillMaxWidth(),color=Color(0xFF493568),fontSize=20.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-                                Text(result.score?.let { "${it}" } ?: "산출 보류",Modifier.fillMaxWidth(),color=Color(0xFF8F6CB2),fontSize=38.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+                                Text("RELATIONSHIP ALIGNMENT",Modifier.fillMaxWidth(),color=Theme2Design.palette.primary,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp,textAlign=TextAlign.Center)
+                                Text("${selectedName.orEmpty()}와의 궁합 결과",Modifier.fillMaxWidth(),color=Theme2Design.palette.ink,fontSize=20.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+                                Text(result.score?.let { "${it}" } ?: "산출 보류",Modifier.fillMaxWidth(),color=Theme2Design.palette.primary,fontSize=38.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
                                 if(result.score!=null) {
-                                    Text("ALIGNMENT INDEX  /  100",Modifier.fillMaxWidth(),color=Color(0xFF9A86A8),fontSize=9.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
-                                    LinearProgressIndicator(progress={(result.score/100f).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth().height(9.dp),color=Color(0xFF9B78BC),trackColor=Color(0xFFF0E8F6))
+                                    Text("ALIGNMENT INDEX  /  100",Modifier.fillMaxWidth(),color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
+                                    LinearProgressIndicator(progress={(result.score/100f).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth().height(9.dp),color=Theme2Design.palette.primary,trackColor=Theme2Design.palette.primarySoft)
                                 }
-                                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
-                                Text(result.summary,color=Color(0xFF554966),fontSize=14.sp,lineHeight=22.sp)
+                                Box(Modifier.fillMaxWidth().height(1.dp).background(Theme2Design.cardOutline))
+                                Text(result.summary,color=Theme2Design.palette.ink,fontSize=14.sp,lineHeight=22.sp)
                                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                    Surface(Modifier.weight(1f),color=Color(0xFFF7F1FB),shape=RoundedCornerShape(14.dp)) {
+                                    Surface(Modifier.weight(1f),color=Theme2Design.palette.surfaceSoft,shape=RoundedCornerShape(14.dp)) {
                                         Column(Modifier.padding(11.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                            Text("응답 확인 범위",color=Color(0xFF9A79B8),fontSize=9.sp,fontWeight=FontWeight.Bold)
-                                            Text("${result.coverage}%",color=Color(0xFF59466F),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                                            Text("응답 확인 범위",color=Theme2Design.palette.primary,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                            Text("${result.coverage}%",color=Theme2Design.palette.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                                         }
                                     }
-                                    Surface(Modifier.weight(1f),color=Color(0xFFFFF4F7),shape=RoundedCornerShape(14.dp)) {
+                                    Surface(Modifier.weight(1f),color=Theme2Design.palette.pinkSoft,shape=RoundedCornerShape(14.dp)) {
                                         Column(Modifier.padding(11.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                            Text("분석 신뢰도",color=Color(0xFFB1849D),fontSize=9.sp,fontWeight=FontWeight.Bold)
-                                            Text(result.confidence,color=Color(0xFF59466F),fontSize=14.sp,fontWeight=FontWeight.Bold)
+                                            Text("분석 신뢰도",color=Theme2Design.palette.secondaryInk,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                            Text(result.confidence,color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
                                         }
                                     }
                                 }
-                                Text(result.note,color=Color(0xFF897D91),fontSize=11.sp,lineHeight=17.sp)
+                                Text(result.note,color=Theme2Design.palette.muted,fontSize=11.sp,lineHeight=17.sp)
                                 Theme2GoldButton("상세 분석 보기",{page="findings"},Modifier.fillMaxWidth())
                             }
                         }
@@ -262,16 +262,16 @@ internal fun Theme2PairExperience(
 }
 @Composable
 private fun Theme2PairFindingPanel(finding: Theme2PairFinding) {
-    Surface(color=Color.White,shape=RoundedCornerShape(21.dp),border=BorderStroke(1.dp,Color(0xFFE8DCEF))) {
+    Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(21.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(7.dp).background(Color(0xFFD2B777),CircleShape))
-                Text(finding.title,color=Color(0xFF7653A8),fontWeight=FontWeight.ExtraBold,fontSize=15.sp)
+                Box(Modifier.size(7.dp).background(Theme2Design.palette.secondary,CircleShape))
+                Text(finding.title,color=Theme2Design.palette.primary,fontWeight=FontWeight.ExtraBold,fontSize=15.sp)
             }
-            Text(finding.explanation,color=Color(0xFF554966),fontSize=13.sp,lineHeight=21.sp)
+            Text(finding.explanation,color=Theme2Design.palette.ink,fontSize=13.sp,lineHeight=21.sp)
             if(finding.extra.isNotBlank()) {
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFECE3F1)))
-                Text(finding.extra,color=Color(0xFF8B729E),fontSize=11.sp,lineHeight=18.sp,fontWeight=FontWeight.Medium)
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Theme2Design.cardOutline))
+                Text(finding.extra,color=Theme2Design.palette.muted,fontSize=11.sp,lineHeight=18.sp,fontWeight=FontWeight.Medium)
             }
         }
     }
