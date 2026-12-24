@@ -1464,47 +1464,40 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
         .padding(horizontal=16.dp,vertical=14.dp),
         verticalArrangement=Arrangement.spacedBy(13.dp)) {
-        Box(
-            Modifier.fillMaxWidth()
-                .background(
-                    Brush.linearGradient(listOf(Color(0xFF4D3B6C), Color(0xFF80649C), Color(0xFFB88DAF))),
-                    RoundedCornerShape(25.dp)
-                )
-                .padding(horizontal=17.dp, vertical=17.dp)
-        ) {
-            Column(verticalArrangement=Arrangement.spacedBy(13.dp)) {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
-                    horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(82.dp).background(Color.White.copy(alpha=.14f),RoundedCornerShape(24.dp)),
-                        contentAlignment=Alignment.Center) {
-                        Theme2SettingsOrnament(Modifier.size(76.dp))
-                    }
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text("PERSONAL SPACE · SETTINGS",color=Color(0xFFFFE8C5),
-                            fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
-                        Text("환경 설정",color=Color.White,fontSize=22.sp,
-                            fontWeight=FontWeight.ExtraBold)
-                        Text("나에게 편안한 이용 환경을 만들어 보세요.",
-                            color=Color(0xFFF4EAF8),fontSize=11.sp,lineHeight=17.sp)
-                    }
+        Theme2Panel {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(82.dp)
+                    .background(Brush.radialGradient(listOf(Color.White,Color(0xFFE9DDF8),Color(0xFFF8E3EF))),RoundedCornerShape(24.dp))
+                    .border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(24.dp)),
+                    contentAlignment=Alignment.Center) {
+                    Theme2SettingsOrnament(Modifier.size(76.dp))
                 }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(
-                    Brush.horizontalGradient(listOf(Color.Transparent,Color(0xFFE8CDA4),Color(0xFFDCC7EA),Color.Transparent))
-                ))
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                        Text("효과음",color=Color.White,fontSize=14.sp,fontWeight=FontWeight.Bold)
-                        Text("앱의 효과음 재생 여부를 설정합니다.",
-                            color=Color(0xFFECE2F2),fontSize=11.sp)
-                    }
-                    Switch(checked=sound,onCheckedChange=onSound,
-                        colors=SwitchDefaults.colors(
-                            checkedThumbColor=Color.White,
-                            checkedTrackColor=Color(0xFFB99AD8),
-                            uncheckedThumbColor=Color(0xFFE9DFF0),
-                            uncheckedTrackColor=Color(0xFF665477)
-                        ))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text("PERSONAL SPACE · SETTINGS",color=Theme2Design.palette.secondaryInk,
+                        fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
+                    Text("환경 설정",color=Theme2Design.textPrimary,fontSize=22.sp,
+                        fontWeight=FontWeight.ExtraBold)
+                    Text("나에게 편안한 이용 환경을 만들어 보세요.",
+                        color=Theme2Design.textSecondary,fontSize=11.sp,lineHeight=17.sp)
                 }
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(
+                Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold,
+                    Theme2Design.palette.outline,Color.Transparent))))
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Text("효과음",color=Theme2Design.textPrimary,fontSize=14.sp,fontWeight=FontWeight.Bold)
+                    Text("앱의 효과음 재생 여부를 설정합니다.",
+                        color=Theme2Design.textSecondary,fontSize=11.sp)
+                }
+                Switch(checked=sound,onCheckedChange=onSound,
+                    colors=SwitchDefaults.colors(
+                        checkedThumbColor=Color.White,
+                        checkedTrackColor=Color(0xFFB99AD8),
+                        uncheckedThumbColor=Color(0xFFE9DFF0),
+                        uncheckedTrackColor=Color(0xFFB9A9C8)
+                    ))
             }
         }
         Theme2Panel {
