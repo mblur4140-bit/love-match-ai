@@ -32,6 +32,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -338,15 +339,17 @@ internal fun RelationshipNetworkPanel(
             border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Surface(color = if (Theme2Design.active) Theme2Design.palette.primarySoft else Color(0xFF51436D), shape = RoundedCornerShape(12.dp)) {
-                        Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD6A5), fontSize = 20.sp)
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(appText(if (Theme2Design.active) "친구 연결" else "친구 모험단"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFE7AE))
-                        Text(appText(if (Theme2Design.active) "친구를 초대하고 서로의 일상을 나눠 보세요." else "모험 동료를 초대하고 함께 마음의 숲을 탐험해요."), fontSize = 12.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(62.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("친구 연결", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Theme2Design.textPrimary)
+                        Text("친구를 초대하고 서로의 일상을 나눠 보세요.", fontSize = 12.sp, color = Theme2Design.textSecondary)
                     }
                 }
+                Box(
+                    Modifier.fillMaxWidth().height(1.dp)
+                        .background(Brush.horizontalGradient(listOf(Color.Transparent, Theme2Design.orbitLavender, Theme2Design.orbitGold, Color.Transparent)))
+                )
                 Text(appText("친구에게 내 아이디를 알려주거나, 친구의 아이디를 입력해 찾아보세요."),
                     fontSize = 12.sp, lineHeight = 18.sp, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFF1E8D7))
                 Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF4A644F)), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
