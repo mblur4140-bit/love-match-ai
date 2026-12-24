@@ -1175,3 +1175,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Theme 2에서는 카드 표면·테두리·읽지 않음 배지·대화창 표면·텍스트·구분선을 Theme2Design 공통 토큰에 연결했다. 기존 gold_chat 선택 시 말풍선의 골드 커스텀 스타일은 사용자 꾸미기 기능이므로 보존했다. 비-Theme 2 스타일과 메시지 로드/읽음/차단/신고/답장 기능은 변경하지 않았다.
 - 소스 커밋 SHA: 7b074ca39e7e01bd05048fd2640319df6a56e5eb
 - 검증: 코드 정적 확인 완료. Android CI 실행 결과 확인 필요.
+
+
+### 2026-12-24 15:20 KST — Theme 2 관계 연결 패널 디자인 잔여 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구 연결 및 관계 기록
+- 대형 기능 모듈: 관계 연결, 검사 결과 공유, 관계 변화 추적, 성장 기록
+- 작은 세부 모듈: RelationshipNetworkPanel의 친구 초대/아이디 검색, 연결된 사람, 관계 변화 카드, CORE DNA 공유 카드, 성장 기록 입력·타임라인
+- 변경 파일: app/src/main/java/com/lovematchai/RelationshipNetwork.kt
+- 변경 이유: FriendRequestsInboxScreen 외에 별도 경로에서 사용하는 RelationshipNetworkPanel에 기존 어두운 모험단 카드, 녹색 ID 패널, 골드 버튼과 기본 흰색 카드/기본 회색 텍스트가 남아 있었다.
+- 변경 내용: Theme 2에서 친구 연결 헤더·ID 영역·검색 입력·버튼·검색 결과·연결/관계 추적/검사 공유/성장 기록 카드를 공통 Theme2Design 색상과 표면 토큰으로 분기했다. 사용자에게 보이는 모험단/동료 표현을 중립적인 친구 연결 표현으로 바꾸었다. 다른 테마의 기존 색상과 문구, 관계 연결·공유 동의·비공개 기록·저장 기능은 유지했다.
+- 소스 커밋 SHA: fd21d868d307322cbd9a31d75e326f7ee5240c42
+- 검증: 정적 코드 확인 완료. Android CI 결과 확인 필요.
