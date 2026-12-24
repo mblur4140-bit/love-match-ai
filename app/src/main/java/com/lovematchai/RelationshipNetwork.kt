@@ -437,7 +437,7 @@ internal fun RelationshipNetworkPanel(
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(appText(if (Theme2Design.active) "회원을 찾았어요." else "모험 동료를 찾았어요!"), fontWeight = FontWeight.Bold, color = if (Theme2Design.active) Theme2Design.palette.primary else androidx.compose.ui.graphics.Color(0xFF8D62B2))
                             Text(memberSearchResult!!.nickname, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(memberSearchResult!!.publicId, fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                            Text(memberSearchResult!!.publicId, fontSize = 12.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else androidx.compose.ui.graphics.Color(0xFF777080))
                             if (memberSearchResult!!.growthBadgeName.isNotBlank() || memberSearchResult!!.equippedTitle.isNotBlank()) {
                                 Surface(
                                     color = Color(0xFFFFF4E7),
@@ -498,7 +498,7 @@ internal fun RelationshipNetworkPanel(
                         Text(appText("내 기존 초대 코드"), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Spacer(Modifier.width(8.dp))
                         Text(inviteCode.ifBlank { if (isGuestAccount) "정식 계정에서 이용 가능" else "불러오는 중" }, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                            color = androidx.compose.ui.graphics.Color(0xFF9B6BB0))
+                            color = if (Theme2Design.active) Theme2Design.palette.primary else androidx.compose.ui.graphics.Color(0xFF9B6BB0))
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = {
                             if (inviteCode.isNotBlank()) {
@@ -528,7 +528,7 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else androidx.compose.ui.graphics.Color.White), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(appText("연결된 사람"), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -543,7 +543,7 @@ internal fun RelationshipNetworkPanel(
                             Text(appText(item.nickname.ifBlank { "회원" }), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(if (item.status == "accepted") relationshipLabel(if (item.iAmRequester) item.requesterType else item.recipientType)
                                 else if (incoming) appText("연결 요청을 보냈어요") else appText("상대방의 수락을 기다리고 있어요"),
-                                fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                                fontSize = 12.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else androidx.compose.ui.graphics.Color(0xFF8B8291))
                         }
                         if (incoming) {
                             TextButton(onClick = {
@@ -588,7 +588,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (compatibilityReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF0F7FF))) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else androidx.compose.ui.graphics.Color(0xFFF0F7FF)), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(appText("관계 변화 추적"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("분석 결과를 실제 관계 상대와 연결해 비공개로 기록할 수 있어요. 저장할 상대를 직접 선택해 주세요."), fontSize = 12.sp)
@@ -602,7 +602,7 @@ internal fun RelationshipNetworkPanel(
                     Text(appText("현재 ${relationshipContext.label}의 응답 유사도는 ${compatibilityReport.alignmentIndex}점이에요. 저장하면 다음 검사와 비교할 수 있어요."),
                         fontSize = 12.sp, lineHeight = 17.sp)
                     Text(appText("검사 응답 범위 ${compatibilityReport.observedCoveragePercent}% · ${compatibilityReport.confidenceLabel}"),
-                        fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                        fontSize = 12.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else androidx.compose.ui.graphics.Color(0xFF777080))
                     Text(appText(compatibilityReport.summary), fontSize = 12.sp, lineHeight = 15.sp)
                     compatibilityReport.strongestAlignment.firstOrNull()?.let { fit ->
                         Text(appText("자연스러운 공감대"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -635,7 +635,7 @@ internal fun RelationshipNetworkPanel(
                         snapshots.take(6).forEachIndexed { index, snap ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(if (index == 0) "최근 기록" else "이전 기록 ${index}", fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                                    Text(if (index == 0) "최근 기록" else "이전 기록 ${index}", fontSize = 12.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else androidx.compose.ui.graphics.Color(0xFF777080))
                                     Text(snap.createdAt.take(10) + " · ${snap.coverage}% 응답 범위", fontSize = 12.sp)
                                 }
                                 Text(appText("${snap.score}점"), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
@@ -645,7 +645,7 @@ internal fun RelationshipNetworkPanel(
                             val change = snapshots[0].score - snapshots[1].score
                             val changeText = when { change > 0 -> "이전 기록보다 ${change}점 높아졌어요."; change < 0 -> "이전 기록보다 ${-change}점 낮아졌어요."; else -> "이전 기록과 같은 점수예요." }
                             Text(changeText, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                                color = androidx.compose.ui.graphics.Color(0xFF6C6590))
+                                color = if (Theme2Design.active) Theme2Design.palette.primary else androidx.compose.ui.graphics.Color(0xFF6C6590))
                             val previousByName = (0 until snapshots[1].dimensions.length()).mapNotNull { i ->
                                 snapshots[1].dimensions.optJSONObject(i)?.let { it.optString("dimension") to it.optInt("alignment") }
                             }.toMap()
@@ -671,7 +671,7 @@ internal fun RelationshipNetworkPanel(
                                 Text(appText("함께 나눠볼 질문: ") + latestFocus.optString("conversation_prompt"), fontSize = 12.sp, lineHeight = 15.sp)
                             }
                             Text(appText("점수 변화는 응답 경향의 차이일 뿐, 관계의 좋고 나쁨이나 성공 가능성을 뜻하지 않아요."),
-                                fontSize = 12.sp, lineHeight = 15.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
+                                fontSize = 12.sp, lineHeight = 15.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else androidx.compose.ui.graphics.Color(0xFF777080))
                         }
                     }
                 }
@@ -679,7 +679,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (selfReport != null) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFFFFF5F8))) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else androidx.compose.ui.graphics.Color(0xFFFFF5F8)), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("검사 결과 함께 보기"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(appText("내 CORE DNA 요약을 선택한 상대에게 공유 요청할 수 있어요. 상대가 수락하기 전에는 결과 내용이 공개되지 않아요."),
@@ -719,7 +719,7 @@ internal fun RelationshipNetworkPanel(
             }
         }
 
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else androidx.compose.ui.graphics.Color.White), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(appText("관계 성장 기록"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 Text(appText("작은 변화와 대화의 순간을 기록해 보세요. 기본은 나만 볼 수 있는 비공개 기록입니다."),
@@ -772,7 +772,7 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (shares.isNotEmpty()) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else androidx.compose.ui.graphics.Color.White), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("검사 결과 공유 내역"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     shares.forEach { item ->
@@ -805,17 +805,17 @@ internal fun RelationshipNetworkPanel(
         }
 
         if (growthEntries.isNotEmpty()) {
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else androidx.compose.ui.graphics.Color.White), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("성장 기록 타임라인"), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     growthEntries.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(item.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(relationshipLabel(item.context), fontSize = 9.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                            Text(relationshipLabel(item.context), fontSize = 9.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else androidx.compose.ui.graphics.Color(0xFF8B8291))
                         }
                         Text(appText(if (item.body.isBlank()) "상대방의 공유 수락을 기다리는 중입니다." else item.body), fontSize = 12.sp, lineHeight = 16.sp)
                         Text(appText(when(item.status) { "private" -> "나만 보기"; "pending" -> if (item.iAmOwner) "공유 수락 대기" else "공유 요청 도착"; "accepted" -> "함께 보는 기록"; else -> item.status }),
-                            fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFF8B8291))
+                            fontSize = 12.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else androidx.compose.ui.graphics.Color(0xFF8B8291))
                         if (!item.iAmOwner && item.status == "pending") {
                             Row {
                                 TextButton(onClick = { scope.launch { runCatching { RelationshipNetworkApi.respondGrowth(connection,item.id,true); refresh() }.onFailure { message = it.message ?: "처리 실패" } } }) { Text(appText("공유 수락")) }
@@ -829,7 +829,7 @@ internal fun RelationshipNetworkPanel(
                 }
             }
         }
-        Text(message, color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp)
+        Text(message, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.secondary, fontSize = 12.sp)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
     }
 }
