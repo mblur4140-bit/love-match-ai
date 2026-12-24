@@ -715,17 +715,454 @@ object CoreDnaNbtiQuestionDesign {
         )
     )
 
+    val deepDrafts: List<CoreDnaNbtiDraftQuestion> = listOf(
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_001", stage = 3, dimensionId = "emotion",
+            facetName = "감정 억제와 표현의 내적 갈등", primaryAxis = "TF",
+            measurementFocus = "감정의 정확한 전달과 관계 안정 사이에서 판단 우선순위",
+            prompt = "감정을 드러내면 관계가 불편해질 수 있는 상황에서 어떤 기준으로 표현 여부를 결정하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "문제를 해결하려면 감정을 분명히 말해야 한다고 판단한다", 2, setOf("expression_clarity")),
+                CoreDnaNbtiDraftOption(2, "감정과 사실을 나누어 필요한 내용만 전달한다", 1, setOf("fact_filtering")),
+                CoreDnaNbtiDraftOption(3, "상대가 받아들일 수 있는 시점과 방식을 고민한다", 0, setOf("timing_sensitivity")),
+                CoreDnaNbtiDraftOption(4, "관계가 안전해질 때까지 감정을 표현하지 않고 조절한다", -1, setOf("emotional_regulation")),
+                CoreDnaNbtiDraftOption(5, "표현의 필요성과 관계에 미칠 영향을 함께 따져 결정한다", -2, setOf("integrated_judgment"))
+            ),
+            reportRationale = "감정의 정확한 전달과 관계 안정 사이에서 판단 우선순위를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_002", stage = 3, dimensionId = "emotion",
+            facetName = "감정 변화의 시간적 패턴", primaryAxis = "SN",
+            measurementFocus = "개별 사건의 감각적 단서와 장기적 패턴·상징적 의미",
+            prompt = "특정 관계에서 감정이 반복해서 달라진다면 그 변화를 어떻게 이해하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "감정이 달라진 날의 구체적인 사건부터 비교한다", 2, setOf("episode_detail")),
+                CoreDnaNbtiDraftOption(2, "상황별 반응과 당시 조건을 자세히 기록한다", 1, setOf("situational_tracking")),
+                CoreDnaNbtiDraftOption(3, "시간이 지나며 반복되는 감정의 흐름을 찾는다", 0, setOf("longitudinal_pattern")),
+                CoreDnaNbtiDraftOption(4, "감정 변화가 관계 전체에서 의미하는 바를 해석한다", -1, setOf("relational_meaning")),
+                CoreDnaNbtiDraftOption(5, "개별 경험을 모아 장기적인 패턴과 의미를 함께 파악한다", -2, setOf("integrated_pattern"))
+            ),
+            reportRationale = "개별 사건의 감각적 단서와 장기적 패턴·상징적 의미를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_003", stage = 3, dimensionId = "conflict",
+            facetName = "갈등에서 책임을 수용하는 방식", primaryAxis = "EI",
+            measurementFocus = "책임 인정과 조정 과정에서 대화적 상호작용과 독립적 숙고의 비중",
+            prompt = "내 잘못도 갈등의 원인에 포함되어 있음을 깨달았을 때 어떻게 대응하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "바로 상대에게 인정하고 함께 수습 방법을 논의한다", 2, setOf("immediate_accountability")),
+                CoreDnaNbtiDraftOption(2, "상대의 반응을 들으며 책임질 부분을 구체화한다", 1, setOf("interactive_clarification")),
+                CoreDnaNbtiDraftOption(3, "먼저 무엇을 잘못했는지 정리한 뒤 이야기한다", 0, setOf("self_review")),
+                CoreDnaNbtiDraftOption(4, "혼자 원인과 재발 방지를 충분히 생각한 뒤 사과한다", -1, setOf("private_accountability")),
+                CoreDnaNbtiDraftOption(5, "즉시 인정할 부분은 말하고 나머지는 정리해 다시 논의한다", -2, setOf("staged_dialogue"))
+            ),
+            reportRationale = "책임 인정과 조정 과정에서 대화적 상호작용과 독립적 숙고의 비중를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_004", stage = 3, dimensionId = "conflict",
+            facetName = "갈등 해결에서 원칙과 관계의 균형", primaryAxis = "TF",
+            measurementFocus = "문제 재발 방지의 객관적 기준과 관계적 수용 가능성의 균형",
+            prompt = "관계를 유지하려면 양보해야 하지만 같은 문제가 다시 생길 수 있다면 어떻게 판단하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "재발 가능성을 낮추는 원칙과 조치를 우선한다", 2, setOf("prevention_principle")),
+                CoreDnaNbtiDraftOption(2, "누구에게나 적용 가능한 기준을 세워 타협한다", 1, setOf("fair_compromise")),
+                CoreDnaNbtiDraftOption(3, "문제 해결과 관계 회복이 함께 가능한 방안을 찾는다", 0, setOf("dual_outcome")),
+                CoreDnaNbtiDraftOption(4, "상대가 감당하기 어려운 부분을 고려해 조정한다", -1, setOf("emotional_capacity")),
+                CoreDnaNbtiDraftOption(5, "핵심 원칙을 지키면서 서로의 정서적 한계도 반영한다", -2, setOf("principled_empathy"))
+            ),
+            reportRationale = "문제 재발 방지의 객관적 기준과 관계적 수용 가능성의 균형를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_005", stage = 3, dimensionId = "affection",
+            facetName = "인정 욕구가 충족되지 않을 때의 해석", primaryAxis = "SN",
+            measurementFocus = "현재의 구체적 반응과 반복되는 관계 패턴·숨은 기대 중 주목",
+            prompt = "상대가 자신의 노력을 알아주지 않는다고 느낄 때 그 이유를 어떻게 파악하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "최근 어떤 행동이 인정받지 못했는지 확인한다", 2, setOf("specific_incident")),
+                CoreDnaNbtiDraftOption(2, "상대가 실제로 표현한 말과 반응을 살핀다", 1, setOf("explicit_feedback")),
+                CoreDnaNbtiDraftOption(3, "이전에도 비슷한 일이 반복됐는지 돌아본다", 0, setOf("repeated_experience")),
+                CoreDnaNbtiDraftOption(4, "서로 기대하는 인정의 의미가 다른 것은 아닌지 생각한다", -1, setOf("implicit_expectation")),
+                CoreDnaNbtiDraftOption(5, "구체적인 사례와 관계 속 기대의 차이를 함께 살핀다", -2, setOf("integrated_expectation"))
+            ),
+            reportRationale = "현재의 구체적 반응과 반복되는 관계 패턴·숨은 기대 중 주목를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_006", stage = 3, dimensionId = "affection",
+            facetName = "안정 욕구와 자기 가치의 관계", primaryAxis = "EI",
+            measurementFocus = "정서 안정에서 타인과의 확인·공유와 내적 자기 조절의 비중",
+            prompt = "관계가 불안정해질 때 자신의 마음을 회복하는 데 어떤 과정이 도움이 되나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "상대와 대화해 관계의 상태를 직접 확인한다", 2, setOf("relational_confirmation")),
+                CoreDnaNbtiDraftOption(2, "신뢰하는 사람에게 마음을 이야기하며 정리한다", 1, setOf("social_support")),
+                CoreDnaNbtiDraftOption(3, "혼자 감정을 살피고 필요한 reassurance를 정리한다", 0, setOf("self_reflection")),
+                CoreDnaNbtiDraftOption(4, "타인의 반응과 무관하게 내 기준과 일상을 회복한다", -1, setOf("self_stabilization")),
+                CoreDnaNbtiDraftOption(5, "대화로 확인한 뒤 혼자 안정감을 회복하는 시간을 갖는다", -2, setOf("combined_regulation"))
+            ),
+            reportRationale = "정서 안정에서 타인과의 확인·공유와 내적 자기 조절의 비중를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_007", stage = 3, dimensionId = "independence",
+            facetName = "경계 침해에 대한 누적 반응", primaryAxis = "JP",
+            measurementFocus = "경계 대응에서 단계·기준을 명확히 설정하는 방식과 상황별 유연 조정",
+            prompt = "상대가 자신의 경계를 반복해서 넘는다면 어떤 방식으로 대응하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "침해 기준을 분명히 알리고 지켜야 할 선을 정한다", 2, setOf("explicit_limit")),
+                CoreDnaNbtiDraftOption(2, "반복 횟수와 영향에 따라 단계적으로 대응한다", 1, setOf("graduated_response")),
+                CoreDnaNbtiDraftOption(3, "상대의 의도와 상황을 더 확인한 뒤 대응을 정한다", 0, setOf("intent_review")),
+                CoreDnaNbtiDraftOption(4, "관계와 상황에 따라 경계의 형태를 유연하게 바꾼다", -1, setOf("contextual_boundary")),
+                CoreDnaNbtiDraftOption(5, "핵심 경계는 확정하고 구체적인 적용은 상황에 맞춘다", -2, setOf("stable_core"))
+            ),
+            reportRationale = "경계 대응에서 단계·기준을 명확히 설정하는 방식과 상황별 유연 조정를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_008", stage = 3, dimensionId = "independence",
+            facetName = "자율성의 의미와 미래 가능성", primaryAxis = "SN",
+            measurementFocus = "독립성의 구체적 생활 조건과 추상적 가치·가능성 중 주목",
+            prompt = "자신에게 중요한 독립성을 설명할 때 무엇이 핵심이라고 생각하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "시간과 공간을 스스로 결정할 수 있는 상태가 중요하다", 2, setOf("time_space_autonomy")),
+                CoreDnaNbtiDraftOption(2, "경제·생활 선택에서 실제 선택권을 갖는 것이 중요하다", 1, setOf("practical_choice")),
+                CoreDnaNbtiDraftOption(3, "각자의 정체성과 성장 방향을 지키는 것이 중요하다", 0, setOf("identity_growth")),
+                CoreDnaNbtiDraftOption(4, "관계 안에서도 서로의 가능성을 제한하지 않는 것이 중요하다", -1, setOf("mutual_potential")),
+                CoreDnaNbtiDraftOption(5, "현실적인 선택권과 장기적인 자기 성장 가능성을 함께 본다", -2, setOf("integrated_autonomy"))
+            ),
+            reportRationale = "독립성의 구체적 생활 조건과 추상적 가치·가능성 중 주목를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_009", stage = 3, dimensionId = "communication",
+            facetName = "말하지 않은 기대를 조율하는 방식", primaryAxis = "EI",
+            measurementFocus = "암묵적 기대를 상호작용에서 확인하는지 독립적으로 해석한 뒤 접근하는지",
+            prompt = "상대가 말하지 않은 기대가 있다는 것을 알아차렸을 때 어떻게 하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "바로 질문해 상대가 기대하는 바를 확인한다", 2, setOf("direct_inquiry")),
+                CoreDnaNbtiDraftOption(2, "대화를 이어가며 서로의 생각을 자연스럽게 드러낸다", 1, setOf("dialogic_discovery")),
+                CoreDnaNbtiDraftOption(3, "상대의 말과 행동을 정리해 어떤 기대인지 추측한다", 0, setOf("behavioral_inference")),
+                CoreDnaNbtiDraftOption(4, "혼자 가능한 의미를 충분히 생각한 뒤 확인한다", -1, setOf("private_interpretation")),
+                CoreDnaNbtiDraftOption(5, "우선 짐작하되 중요한 부분은 대화로 확인한다", -2, setOf("hypothesis_confirmation"))
+            ),
+            reportRationale = "암묵적 기대를 상호작용에서 확인하는지 독립적으로 해석한 뒤 접근하는지를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_010", stage = 3, dimensionId = "communication",
+            facetName = "복잡한 감정과 생각을 설명하는 구조", primaryAxis = "SN",
+            measurementFocus = "복합 상황 설명에서 시간순 사실과 구체 사례 또는 개념·패턴·핵심 의미 중 중심",
+            prompt = "서로 다른 감정과 생각이 얽힌 문제를 설명할 때 어떻게 구성하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "일어난 순서와 구체적인 사실을 차례로 설명한다", 2, setOf("chronological_detail")),
+                CoreDnaNbtiDraftOption(2, "사례를 들어 무엇이 문제였는지 보여준다", 1, setOf("example_based")),
+                CoreDnaNbtiDraftOption(3, "여러 사건의 공통 원인을 묶어 설명한다", 0, setOf("causal_pattern")),
+                CoreDnaNbtiDraftOption(4, "핵심 개념과 관계의 구조를 먼저 설명한다", -1, setOf("conceptual_structure")),
+                CoreDnaNbtiDraftOption(5, "대표 사례와 전체적인 패턴을 연결해 설명한다", -2, setOf("case_pattern_link"))
+            ),
+            reportRationale = "복합 상황 설명에서 시간순 사실과 구체 사례 또는 개념·패턴·핵심 의미 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_011", stage = 3, dimensionId = "trust",
+            facetName = "신뢰가 손상된 뒤 회복 가능성 판단", primaryAxis = "TF",
+            measurementFocus = "신뢰 회복에서 검증 가능한 책임 이행과 정서적 진정성·관계 의미 중 중심",
+            prompt = "큰 약속이 지켜지지 않아 신뢰가 흔들렸을 때 회복 가능성을 무엇으로 판단하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "잘못을 인정하고 구체적인 보완 행동을 지속하는지 본다", 2, setOf("observable_repair")),
+                CoreDnaNbtiDraftOption(2, "재발 방지 약속이 현실적으로 실행되는지 확인한다", 1, setOf("reliable_followthrough")),
+                CoreDnaNbtiDraftOption(3, "행동의 변화와 진심 어린 태도를 함께 살핀다", 0, setOf("behavior_intention")),
+                CoreDnaNbtiDraftOption(4, "상대가 관계를 회복하려는 마음을 얼마나 보여주는지 본다", -1, setOf("relational_sincerity")),
+                CoreDnaNbtiDraftOption(5, "실질적인 책임 이행과 관계를 향한 진정성을 함께 평가한다", -2, setOf("integrated_trust"))
+            ),
+            reportRationale = "신뢰 회복에서 검증 가능한 책임 이행과 정서적 진정성·관계 의미 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_012", stage = 3, dimensionId = "trust",
+            facetName = "신뢰 형성의 장기적 증거", primaryAxis = "SN",
+            measurementFocus = "신뢰의 구체적 반복 행동과 보이지 않는 일관성·관계의 의미 중 주목",
+            prompt = "시간이 흐르며 신뢰가 깊어지는 관계에는 어떤 특징이 있다고 생각하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "작은 약속을 꾸준히 지키는 행동이 쌓인다", 2, setOf("small_commitments")),
+                CoreDnaNbtiDraftOption(2, "어려운 상황에서도 말과 행동이 일치한다", 1, setOf("behavioral_alignment")),
+                CoreDnaNbtiDraftOption(3, "시간이 지나도 관계의 태도와 패턴이 안정적이다", 0, setOf("stable_pattern")),
+                CoreDnaNbtiDraftOption(4, "서로의 취약함을 이해하고 받아들이는 의미가 깊어진다", -1, setOf("mutual_vulnerability")),
+                CoreDnaNbtiDraftOption(5, "일상 행동의 일관성과 서로를 이해하는 깊이가 함께 쌓인다", -2, setOf("integrated_depth"))
+            ),
+            reportRationale = "신뢰의 구체적 반복 행동과 보이지 않는 일관성·관계의 의미 중 주목를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_013", stage = 3, dimensionId = "romance",
+            facetName = "새로운 경험에 대한 불확실성 수용", primaryAxis = "JP",
+            measurementFocus = "불확실한 경험에서 준비·조건 설정과 탐색·현장 조정 중 선호",
+            prompt = "함께 시도하려는 경험의 결과를 예측하기 어려울 때 어떻게 결정하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "위험과 준비 조건을 확인한 뒤 실행 여부를 정한다", 2, setOf("risk_assessment")),
+                CoreDnaNbtiDraftOption(2, "최소한의 안전 장치와 계획을 마련하고 시작한다", 1, setOf("minimum_structure")),
+                CoreDnaNbtiDraftOption(3, "큰 방향만 정하고 경험하면서 판단한다", 0, setOf("experiential_decision")),
+                CoreDnaNbtiDraftOption(4, "결과를 미리 정하지 않고 가능성을 탐색하는 편을 택한다", -1, setOf("open_exploration")),
+                CoreDnaNbtiDraftOption(5, "필수 조건은 확인하되 나머지는 경험 중 조정한다", -2, setOf("bounded_uncertainty"))
+            ),
+            reportRationale = "불확실한 경험에서 준비·조건 설정과 탐색·현장 조정 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_014", stage = 3, dimensionId = "romance",
+            facetName = "경험을 통해 관계 의미를 발견하는 방식", primaryAxis = "EI",
+            measurementFocus = "경험 의미화에서 공동 회상·대화와 개인적 내면화 중 주된 방식",
+            prompt = "함께한 특별한 경험이 관계에 어떤 의미였는지 이해할 때 어떻게 하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "경험 직후 함께 이야기하며 의미를 발견한다", 2, setOf("shared_meaning")),
+                CoreDnaNbtiDraftOption(2, "사진이나 기억을 나누며 서로의 느낌을 확인한다", 1, setOf("co_reminiscence")),
+                CoreDnaNbtiDraftOption(3, "혼자 경험을 되짚으며 나에게 어떤 의미였는지 정리한다", 0, setOf("private_meaning")),
+                CoreDnaNbtiDraftOption(4, "시간을 두고 생각한 뒤 중요한 의미를 상대와 나눈다", -1, setOf("delayed_sharing")),
+                CoreDnaNbtiDraftOption(5, "함께 회상하는 과정과 개인적인 성찰이 모두 필요하다", -2, setOf("dual_meaning"))
+            ),
+            reportRationale = "경험 의미화에서 공동 회상·대화와 개인적 내면화 중 주된 방식를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_015", stage = 3, dimensionId = "decision",
+            facetName = "가치가 충돌하는 선택의 분석", primaryAxis = "SN",
+            measurementFocus = "선택 분석에서 구체적 결과와 제약 또는 장기적 파급·가능성 중 중심",
+            prompt = "두 선택 모두 중요한 가치를 지키지만 결과가 다를 때 어떤 방식으로 판단하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "각 선택의 비용과 실제 결과를 비교한다", 2, setOf("concrete_consequence")),
+                CoreDnaNbtiDraftOption(2, "현재 조건에서 감당 가능한 손익을 따진다", 1, setOf("current_tradeoff")),
+                CoreDnaNbtiDraftOption(3, "선택이 장기적으로 만들 변화와 파급을 생각한다", 0, setOf("long_term_impact")),
+                CoreDnaNbtiDraftOption(4, "각 선택이 열어줄 새로운 삶의 가능성을 비교한다", -1, setOf("future_possibility")),
+                CoreDnaNbtiDraftOption(5, "당장의 결과와 장기적 방향을 함께 검토한다", -2, setOf("integrated_horizon"))
+            ),
+            reportRationale = "선택 분석에서 구체적 결과와 제약 또는 장기적 파급·가능성 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_016", stage = 3, dimensionId = "decision",
+            facetName = "결정에 대한 책임과 수정 원칙", primaryAxis = "TF",
+            measurementFocus = "결정 수정에서 논리적 성과·책임과 당사자 가치·정서 영향 중 중심",
+            prompt = "내린 결정이 예상과 다른 결과를 낳았을 때 무엇을 기준으로 수정하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "결과가 기준에 미치지 못하면 원인을 분석해 수정한다", 2, setOf("outcome_review")),
+                CoreDnaNbtiDraftOption(2, "결정 당시의 근거와 현재 결과를 비교해 책임 있게 판단한다", 1, setOf("accountable_reasoning")),
+                CoreDnaNbtiDraftOption(3, "성과와 함께 관련된 사람들의 부담도 평가한다", 0, setOf("human_impact")),
+                CoreDnaNbtiDraftOption(4, "누군가에게 중요한 가치가 훼손됐다면 방향을 다시 논의한다", -1, setOf("value_protection")),
+                CoreDnaNbtiDraftOption(5, "결과의 타당성과 사람들에게 미친 영향을 함께 고려한다", -2, setOf("integrated_revision"))
+            ),
+            reportRationale = "결정 수정에서 논리적 성과·책임과 당사자 가치·정서 영향 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_017", stage = 3, dimensionId = "social",
+            facetName = "소속감과 개인성의 긴장", primaryAxis = "EI",
+            measurementFocus = "집단 안에서 정체성을 표현하는 상호작용과 개인적 독립성 중 에너지·표현 방식",
+            prompt = "집단에 속해 있으면서도 자신만의 관점을 지키고 싶을 때 어떻게 행동하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "토론과 활동에 참여하며 내 관점을 적극적으로 드러낸다", 2, setOf("active_participation")),
+                CoreDnaNbtiDraftOption(2, "사람들과 교류하면서 차이를 자연스럽게 설명한다", 1, setOf("social_expression")),
+                CoreDnaNbtiDraftOption(3, "집단의 흐름을 살핀 뒤 필요한 순간 의견을 낸다", 0, setOf("selective_contribution")),
+                CoreDnaNbtiDraftOption(4, "혼자 관점을 정리하고 집단과 거리를 두며 지킨다", -1, setOf("independent_stance")),
+                CoreDnaNbtiDraftOption(5, "교류에 참여하되 개인적으로 생각할 공간을 확보한다", -2, setOf("engaged_autonomy"))
+            ),
+            reportRationale = "집단 안에서 정체성을 표현하는 상호작용과 개인적 독립성 중 에너지·표현 방식를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_018", stage = 3, dimensionId = "social",
+            facetName = "관계망의 구조와 연결 가능성", primaryAxis = "SN",
+            measurementFocus = "관계망 이해에서 직접 관찰되는 역할·교류와 잠재 연결·전체 패턴 중 주목",
+            prompt = "여러 관계가 얽힌 모임에서 사람들 사이의 관계를 어떻게 파악하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "누가 누구와 자주 교류하는지 실제 상호작용을 본다", 2, setOf("observed_interaction")),
+                CoreDnaNbtiDraftOption(2, "각자의 역할과 대화 주제를 구체적으로 파악한다", 1, setOf("role_mapping")),
+                CoreDnaNbtiDraftOption(3, "사람들 사이에 반복되는 연결 패턴을 찾는다", 0, setOf("network_pattern")),
+                CoreDnaNbtiDraftOption(4, "아직 드러나지 않은 협력 가능성과 관계의 흐름을 상상한다", -1, setOf("latent_connection")),
+                CoreDnaNbtiDraftOption(5, "현재 연결을 살피면서 앞으로 생길 수 있는 관계도 함께 본다", -2, setOf("network_projection"))
+            ),
+            reportRationale = "관계망 이해에서 직접 관찰되는 역할·교류와 잠재 연결·전체 패턴 중 주목를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_019", stage = 3, dimensionId = "care",
+            facetName = "배려의 한계와 자기 보호", primaryAxis = "TF",
+            measurementFocus = "도움의 지속 가능성에서 객관적 한계·공정성과 상대의 정서적 필요 중 중심",
+            prompt = "상대에게 도움을 주는 일이 자신의 한계를 넘어서기 시작하면 어떻게 판단하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "내가 감당할 수 있는 범위를 명확히 정하고 알린다", 2, setOf("capacity_boundary")),
+                CoreDnaNbtiDraftOption(2, "도움의 책임과 역할을 공평하게 다시 나눈다", 1, setOf("fair_responsibility")),
+                CoreDnaNbtiDraftOption(3, "상대의 필요와 내 한계를 함께 고려해 대안을 찾는다", 0, setOf("sustainable_support")),
+                CoreDnaNbtiDraftOption(4, "상대가 힘든 시기라면 내 부담을 감수해서라도 돕는다", -1, setOf("sacrificial_care")),
+                CoreDnaNbtiDraftOption(5, "지속 가능한 지원과 상대가 느낄 정서적 영향을 함께 고려한다", -2, setOf("balanced_care"))
+            ),
+            reportRationale = "도움의 지속 가능성에서 객관적 한계·공정성과 상대의 정서적 필요 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_020", stage = 3, dimensionId = "care",
+            facetName = "협력의 변화에 대응하는 구조", primaryAxis = "JP",
+            measurementFocus = "협력 변경에서 역할·절차 재확정과 유동적 재배치 중 선호",
+            prompt = "공동으로 맡은 일의 조건이 중간에 크게 바뀌면 협력을 어떻게 재구성하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "변경된 목표와 역할, 마감 기준을 다시 확정한다", 2, setOf("redefined_roles")),
+                CoreDnaNbtiDraftOption(2, "핵심 책임자를 정하고 세부 업무를 재분배한다", 1, setOf("accountable_reallocation")),
+                CoreDnaNbtiDraftOption(3, "각자의 상황을 확인하며 필요한 일을 조정한다", 0, setOf("situational_coordination")),
+                CoreDnaNbtiDraftOption(4, "고정된 역할 없이 당장 필요한 일에 따라 움직인다", -1, setOf("fluid_collaboration")),
+                CoreDnaNbtiDraftOption(5, "책임의 경계는 분명히 하되 업무 배치는 유연하게 바꾼다", -2, setOf("stable_responsibility"))
+            ),
+            reportRationale = "협력 변경에서 역할·절차 재확정과 유동적 재배치 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_021", stage = 3, dimensionId = "stress",
+            facetName = "스트레스가 사고에 미치는 영향", primaryAxis = "SN",
+            measurementFocus = "스트레스 상황의 구체 정보 집중과 추상 패턴·가능성 탐색 중 변화",
+            prompt = "압박이 커질수록 문제를 이해하는 방식이 어떻게 달라지나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "당장 확인할 수 있는 사실과 해야 할 일을 좁혀 본다", 2, setOf("immediate_facts")),
+                CoreDnaNbtiDraftOption(2, "세부 조건을 하나씩 확인해 불확실성을 줄인다", 1, setOf("detail_control")),
+                CoreDnaNbtiDraftOption(3, "여러 원인이 어떻게 연결됐는지 전체 구조를 본다", 0, setOf("systemic_view")),
+                CoreDnaNbtiDraftOption(4, "위기 속에서도 장기적인 의미와 대안을 떠올린다", -1, setOf("future_reframing")),
+                CoreDnaNbtiDraftOption(5, "세부 사실을 확보하면서 전체 흐름과 대안을 함께 살핀다", -2, setOf("dual_focus"))
+            ),
+            reportRationale = "스트레스 상황의 구체 정보 집중과 추상 패턴·가능성 탐색 중 변화를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_022", stage = 3, dimensionId = "stress",
+            facetName = "정서적 압박 속 의사결정", primaryAxis = "TF",
+            measurementFocus = "피로 상황에서 객관적 기준·결과와 사람의 가치·정서 보호 중 중심",
+            prompt = "감정적으로 지친 상태에서 중요한 결정을 내려야 한다면 무엇을 기준으로 삼나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "감정과 분리해 가장 타당한 기준으로 판단한다", 2, setOf("detached_criteria")),
+                CoreDnaNbtiDraftOption(2, "결정의 장기적 결과와 책임을 우선 검토한다", 1, setOf("consequence_focus")),
+                CoreDnaNbtiDraftOption(3, "결과와 관련된 사람들의 상태를 함께 살핀다", 0, setOf("human_context")),
+                CoreDnaNbtiDraftOption(4, "당사자의 정서적 안전과 중요한 가치를 먼저 보호한다", -1, setOf("emotional_protection")),
+                CoreDnaNbtiDraftOption(5, "현실적인 결과와 정서적 부담을 동시에 검토한다", -2, setOf("integrated_decision"))
+            ),
+            reportRationale = "피로 상황에서 객관적 기준·결과와 사람의 가치·정서 보호 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_023", stage = 3, dimensionId = "intimacy",
+            facetName = "취약함을 드러낸 뒤의 자기 조절", primaryAxis = "EI",
+            measurementFocus = "취약성 공유 후 안정에서 상호 대화와 개인적 회복 중 선호",
+            prompt = "자신의 약한 모습이나 두려움을 드러낸 뒤 어떤 과정이 있어야 편안해지나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "상대와 계속 이야기하며 이해받았는지 확인한다", 2, setOf("continued_dialogue")),
+                CoreDnaNbtiDraftOption(2, "상대의 반응을 주고받으며 긴장을 풀어간다", 1, setOf("reciprocal_reassurance")),
+                CoreDnaNbtiDraftOption(3, "혼자 시간을 가지며 드러낸 감정을 정리한다", 0, setOf("private_recovery")),
+                CoreDnaNbtiDraftOption(4, "공유한 내용을 되짚고 내적으로 안정된 뒤 일상으로 돌아간다", -1, setOf("self_integration")),
+                CoreDnaNbtiDraftOption(5, "상대와 확인하는 시간과 혼자 회복하는 시간이 모두 필요하다", -2, setOf("shared_private_regulation"))
+            ),
+            reportRationale = "취약성 공유 후 안정에서 상호 대화와 개인적 회복 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_024", stage = 3, dimensionId = "intimacy",
+            facetName = "친밀감의 깊이를 판단하는 의미", primaryAxis = "SN",
+            measurementFocus = "친밀감 판단에서 반복되는 구체 행동과 내면의 공명·상징적 의미 중 주목",
+            prompt = "누군가와 깊이 연결되어 있다고 느끼는 이유를 어떻게 설명하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "서로 약속을 지키고 일상을 함께 나누기 때문이다", 2, setOf("daily_reliability")),
+                CoreDnaNbtiDraftOption(2, "힘든 순간에도 실제로 곁을 지켜주기 때문이다", 1, setOf("practical_presence")),
+                CoreDnaNbtiDraftOption(3, "말하지 않아도 서로의 반응과 패턴을 이해하기 때문이다", 0, setOf("implicit_understanding")),
+                CoreDnaNbtiDraftOption(4, "삶의 중요한 의미와 관점을 깊이 공유하기 때문이다", -1, setOf("shared_worldview")),
+                CoreDnaNbtiDraftOption(5, "일상의 신뢰와 내면의 이해가 함께 존재하기 때문이다", -2, setOf("integrated_intimacy"))
+            ),
+            reportRationale = "친밀감 판단에서 반복되는 구체 행동과 내면의 공명·상징적 의미 중 주목를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_025", stage = 3, dimensionId = "values",
+            facetName = "상황에 따라 원칙을 조정하는 한계", primaryAxis = "JP",
+            measurementFocus = "원칙 적용의 경계 확정과 상황별 재해석·예외 허용 중 선호",
+            prompt = "원칙을 지키는 것이 현실적으로 어려운 상황에서 어디까지 조정할 수 있나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "예외를 두지 않고 원칙을 지키는 방법을 찾는다", 2, setOf("fixed_principle")),
+                CoreDnaNbtiDraftOption(2, "허용 가능한 예외 조건을 미리 명확히 정한다", 1, setOf("bounded_exception")),
+                CoreDnaNbtiDraftOption(3, "상황의 맥락을 확인해 적용 범위를 조정한다", 0, setOf("contextual_application")),
+                CoreDnaNbtiDraftOption(4, "원칙의 근본 목적에 맞는 새로운 방식을 찾는다", -1, setOf("purpose_reinterpretation")),
+                CoreDnaNbtiDraftOption(5, "핵심 가치는 유지하되 실행 방식은 상황에 따라 조정한다", -2, setOf("core_value_flexibility"))
+            ),
+            reportRationale = "원칙 적용의 경계 확정과 상황별 재해석·예외 허용 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_026", stage = 3, dimensionId = "values",
+            facetName = "타인의 가치관과 공존하는 해석", primaryAxis = "SN",
+            measurementFocus = "가치 차이 이해에서 실제 행동·생활 조건과 세계관·잠재적 공통 의미 중 중심",
+            prompt = "자신과 다른 가치관을 가진 사람과 장기적으로 관계를 맺을 때 무엇을 살피나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "일상에서 서로 어떤 선택을 하는지 구체적으로 본다", 2, setOf("daily_practice")),
+                CoreDnaNbtiDraftOption(2, "가치관 차이가 생활에 어떤 영향을 주는지 확인한다", 1, setOf("practical_compatibility")),
+                CoreDnaNbtiDraftOption(3, "서로 다른 신념이 형성된 배경과 패턴을 이해한다", 0, setOf("belief_origins")),
+                CoreDnaNbtiDraftOption(4, "차이 아래에 공존할 수 있는 더 큰 의미를 찾는다", -1, setOf("shared_meaning")),
+                CoreDnaNbtiDraftOption(5, "구체적인 생활 방식과 근본 가치의 공통점을 함께 살핀다", -2, setOf("integrated_values"))
+            ),
+            reportRationale = "가치 차이 이해에서 실제 행동·생활 조건과 세계관·잠재적 공통 의미 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_027", stage = 3, dimensionId = "repair",
+            facetName = "사과를 받아들이는 조건", primaryAxis = "TF",
+            measurementFocus = "용서·회복 판단에서 검증 가능한 변화와 진정성·정서적 인정 중 중심",
+            prompt = "상대가 사과했지만 행동 변화가 아직 충분히 보이지 않는다면 어떻게 판단하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "재발 방지 행동이 실제로 확인될 때 신뢰를 회복한다", 2, setOf("behavioral_proof")),
+                CoreDnaNbtiDraftOption(2, "책임을 인정하고 약속을 지키는 과정을 지켜본다", 1, setOf("accountability_consistency")),
+                CoreDnaNbtiDraftOption(3, "행동 변화와 상처를 이해하는 태도를 함께 본다", 0, setOf("dual_evidence")),
+                CoreDnaNbtiDraftOption(4, "내가 받은 상처를 진심으로 이해하고 인정하는지가 중요하다", -1, setOf("emotional_recognition")),
+                CoreDnaNbtiDraftOption(5, "지속적인 행동 변화와 정서적 진정성이 모두 필요하다", -2, setOf("integrated_forgiveness"))
+            ),
+            reportRationale = "용서·회복 판단에서 검증 가능한 변화와 진정성·정서적 인정 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_028", stage = 3, dimensionId = "repair",
+            facetName = "실패 경험의 재구성과 다음 행동", primaryAxis = "JP",
+            measurementFocus = "재시도에서 구체 계획·점검 구조와 탐색적 실험·수정 중 선호",
+            prompt = "관계에서 실패한 시도를 다시 해보려 할 때 어떤 방식으로 준비하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "실패 원인을 정리하고 새 계획과 기준을 세운다", 2, setOf("failure_analysis")),
+                CoreDnaNbtiDraftOption(2, "작은 목표와 점검 시점을 정해 단계적으로 시도한다", 1, setOf("incremental_plan")),
+                CoreDnaNbtiDraftOption(3, "우선 다시 시도해 보고 필요한 부분을 조정한다", 0, setOf("iterative_trial")),
+                CoreDnaNbtiDraftOption(4, "정해진 계획 없이 새로운 방법을 다양하게 실험한다", -1, setOf("open_experiment")),
+                CoreDnaNbtiDraftOption(5, "핵심 교훈과 안전장치는 정하고 세부 실행은 열어둔다", -2, setOf("guided_flexibility"))
+            ),
+            reportRationale = "재시도에서 구체 계획·점검 구조와 탐색적 실험·수정 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_029", stage = 3, dimensionId = "play",
+            facetName = "놀이에서 드러나는 상상과 현실 감각", primaryAxis = "SN",
+            measurementFocus = "놀이의 즐거움에서 감각적 완성·실제 경험과 상상·개념적 확장 중 중심",
+            prompt = "함께 무언가를 만들거나 놀이할 때 어떤 과정에서 가장 큰 즐거움을 느끼나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "손으로 만들고 결과가 눈에 보이는 과정이 즐겁다", 2, setOf("tangible_creation")),
+                CoreDnaNbtiDraftOption(2, "재료와 도구를 직접 다루며 완성도를 높이는 것이 좋다", 1, setOf("sensory_mastery")),
+                CoreDnaNbtiDraftOption(3, "새로운 규칙이나 조합을 떠올리는 과정이 즐겁다", 0, setOf("rule_invention")),
+                CoreDnaNbtiDraftOption(4, "현실에 없는 설정과 이야기를 함께 상상하는 것이 좋다", -1, setOf("imaginative_world")),
+                CoreDnaNbtiDraftOption(5, "직접 만드는 경험과 상상력을 확장하는 과정이 모두 좋다", -2, setOf("integrated_play"))
+            ),
+            reportRationale = "놀이의 즐거움에서 감각적 완성·실제 경험과 상상·개념적 확장 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_030", stage = 3, dimensionId = "play",
+            facetName = "여가 선택에서의 가치 충돌", primaryAxis = "TF",
+            measurementFocus = "여가 조정에서 효율·공정성과 정서적 만족·개인적 의미 중 우선",
+            prompt = "함께 쉬는 시간이 서로 다른 방식으로 즐거워야 하는 상황이라면 어떻게 정하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "시간과 비용을 고려해 효율적인 선택을 한다", 2, setOf("efficient_choice")),
+                CoreDnaNbtiDraftOption(2, "서로 번갈아 원하는 활동을 선택하는 공정한 방식을 택한다", 1, setOf("turn_taking")),
+                CoreDnaNbtiDraftOption(3, "각자의 만족도와 현실 조건을 비교해 조정한다", 0, setOf("preference_balance")),
+                CoreDnaNbtiDraftOption(4, "이번에는 더 간절히 원하는 사람의 바람을 우선한다", -1, setOf("emotional_priority")),
+                CoreDnaNbtiDraftOption(5, "공평함과 각자에게 중요한 경험의 의미를 함께 고려한다", -2, setOf("fair_meaning"))
+            ),
+            reportRationale = "여가 조정에서 효율·공정성과 정서적 만족·개인적 의미 중 우선를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_deep_031", stage = 3, dimensionId = "play",
+            facetName = "즉흥적 즐거움과 공동 약속의 균형", primaryAxis = "JP",
+            measurementFocus = "즉흥 제안 수용에서 기존 일정 준수와 재조정 가능성 중 선호",
+            prompt = "즐거운 즉흥 제안이 이미 정한 공동 계획과 겹친다면 어떻게 하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "기존 계획을 우선하고 즉흥 제안은 다음으로 미룬다", 2, setOf("plan_commitment")),
+                CoreDnaNbtiDraftOption(2, "중요한 약속을 지키면서 가능한 시간만 조정한다", 1, setOf("limited_adjustment")),
+                CoreDnaNbtiDraftOption(3, "기존 계획의 중요도를 다시 살펴 변경 여부를 논의한다", 0, setOf("joint_reassessment")),
+                CoreDnaNbtiDraftOption(4, "새로운 제안이 더 끌리면 계획을 바꾸는 편이다", -1, setOf("spontaneous_preference")),
+                CoreDnaNbtiDraftOption(5, "함께 정한 약속의 의미와 새로운 즐거움을 비교해 결정한다", -2, setOf("integrated_commitment"))
+            ),
+            reportRationale = "즉흥 제안 수용에서 기존 일정 준수와 재조정 가능성 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+        )
+    )
+
     init {
-        require(relationshipDrafts.map { it.id }.distinct().size == relationshipDrafts.size) {
+        require((relationshipDrafts + deepDrafts).map { it.id }.distinct().size == relationshipDrafts.size + deepDrafts.size) {
             "Draft question IDs must be unique."
         }
-        require(relationshipDrafts.all { it.stage == 2 && it.options.size == 5 }) {
+        require(relationshipDrafts.all { it.stage == 2 && it.options.size == 5 } && deepDrafts.all { it.stage == 3 && it.options.size == 5 }) {
             "Every relationship draft must be stage 2 and have exactly five options."
         }
-        require(relationshipDrafts.all { it.primaryAxis in setOf("EI", "SN", "TF", "JP") }) {
+        require((relationshipDrafts + deepDrafts).all { it.primaryAxis in setOf("EI", "SN", "TF", "JP") }) {
             "Unknown NBTI axis in draft question."
         }
-        require(relationshipDrafts.all { q -> q.options.map { it.value }.toSet() == setOf(1, 2, 3, 4, 5) }) {
+        require((relationshipDrafts + deepDrafts).all { q -> q.options.map { it.value }.toSet() == setOf(1, 2, 3, 4, 5) }) {
             "Every question must have answer values 1 through 5."
         }
     }
