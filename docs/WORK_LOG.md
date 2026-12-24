@@ -1965,3 +1965,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `f504c7c0f7d4150f30d32179ff174d6b70793695`.
 - 결과 소스 커밋: `a9ac1028e7547c786cd1711ba3053fcc4685a5d0`.
 - 검증: 대상 카드 표면 7곳의 정확한 토큰 치환을 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-24T17:44:24 KST — 관리자페이지 세부 운영 메뉴 인벤토리 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 관리자 14개 운영 메뉴 인벤토리
+- 작은 세부 모듈: 관리자 메뉴 구성의 페이지-모듈 지도 항목
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 관리자 화면의 실제 메뉴 구성을 모두 확인한 결과, 앞서 등록한 페이지 지도에서 포인트 상점·상점 상품·서비스 설정 메뉴가 명시적으로 빠져 있었다.
+- 변경 내용: 실제 `AdminCenterScreen`의 14개 메뉴를 대형 기능 모듈 목록에 빠짐없이 반영했다.
+- 기준 브랜치: `theme2-current`; 기준 APP_PAGE_MODULE_MAP blob SHA: `a6e295a428b1c1c033687d8db86dbf8138177113`.
+- 결과 문서 커밋: `b00920e99853ba80c645206989f09ebec1f8e425`.
+- 검증: `AdminCenter.kt`의 메뉴 목록 및 `when(page)` 분기와 대조했다. 앱 소스·기능은 변경하지 않았다.
