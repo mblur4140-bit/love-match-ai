@@ -485,7 +485,7 @@ internal object CoreDnaGeneralNarrativeBuilder {
                 }
             }
             buildString {
-                append("$groupTitle을 살펴보면 ")
+                append("${groupTitle}을 살펴보면 ")
                 append(interpretations.joinToString(" "))
                 append(" 실제 질문과 선택을 함께 보면 ")
                 append(evidence.joinToString(" "))
