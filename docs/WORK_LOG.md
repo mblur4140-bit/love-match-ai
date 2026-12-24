@@ -3019,3 +3019,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `fa1f96c87859eaf06a5cc33b4240717103b77ee1`.
 - 결과 커밋: 생성 후 별도 로그 항목으로 SHA 보충.
 - 검증: 학술 연구 및 공식 사용권 안내를 확인하고, 진단 판정과 선별 참고를 구분. Kotlin 컴파일·Android 빌드·실기기 테스트는 문서 변경에 대해 미실행.
+
+
+## 2026-12-25 07:47:32 KST — 우울·불안 후보 조사 결과 커밋 SHA 보충
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 직전 검사 후보 조사 로그의 결과 커밋 식별정보 보충
+- 대형 기능 모듈: 작업 이력 추적
+- 작은 세부 모듈: 2026-12-25 07:47:17 KST 항목의 결과 커밋 필드
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: 조사 문서 변경 커밋 생성 후 실제 결과 SHA를 별도 append-only 항목으로 보충.
+- 변경 내용: PHQ-9·GAD-7·K-ANX 후보 조사 및 검사 기준/페이지 매핑 커밋은 `ecb4327b9f96ed181cfa088339dfd2268dc2c4ab`.
+- 기준 커밋: `ecb4327b9f96ed181cfa088339dfd2268dc2c4ab`.
+- 변경 diff: 본 항목 append-only 추가.
+- 검증: 공식 브랜치 HEAD에서 결과 커밋 포함 여부 확인 예정.
