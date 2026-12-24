@@ -423,8 +423,8 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
         Triple(0, R.drawable.theme2_nav_home, "홈"),
         Triple(Theme2Routes.SELF, R.drawable.theme2_nav_dna, "DNA"),
         Triple(Theme2Routes.ROMANCE, R.drawable.theme2_nav_garden, "가든"),
-        Triple(Theme2Routes.RECORDS, R.drawable.theme2_nav_book, "기록"),
-        Triple(Theme2Routes.TRAINING, R.drawable.theme2_nav_train, "훈련")
+        Triple(Theme2Routes.TRAINING, R.drawable.theme2_nav_train, "훈련"),
+        Triple(Theme2Routes.RECORDS, R.drawable.theme2_nav_book, "기록")
     )
     Box(
         Modifier.fillMaxWidth().background(
