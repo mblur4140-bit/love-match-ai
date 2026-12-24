@@ -334,27 +334,27 @@ internal fun RelationshipNetworkPanel(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF302747)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))
+            colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Surface(color = Color(0xFF51436D), shape = RoundedCornerShape(12.dp)) {
-                        Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = Color(0xFFFFD6A5), fontSize = 20.sp)
+                    Surface(color = if (Theme2Design.active) Theme2Design.palette.primarySoft else Color(0xFF51436D), shape = RoundedCornerShape(12.dp)) {
+                        Text("✉", Modifier.padding(horizontal = 11.dp, vertical = 8.dp), color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD6A5), fontSize = 20.sp)
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(appText("친구 모험단"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFE7AE))
-                        Text(appText("모험 동료를 초대하고 함께 마음의 숲을 탐험해요."), fontSize = 12.sp, color = Color(0xFFD8CFE3))
+                        Text(appText(if (Theme2Design.active) "친구 연결" else "친구 모험단"), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFE7AE))
+                        Text(appText(if (Theme2Design.active) "친구를 초대하고 서로의 일상을 나눠 보세요." else "모험 동료를 초대하고 함께 마음의 숲을 탐험해요."), fontSize = 12.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3))
                     }
                 }
                 Text(appText("친구에게 내 아이디를 알려주거나, 친구의 아이디를 입력해 찾아보세요."),
-                    fontSize = 12.sp, lineHeight = 18.sp, color = Color(0xFFF1E8D7))
-                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF4A644F))) {
+                    fontSize = 12.sp, lineHeight = 18.sp, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFF1E8D7))
+                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF4A644F)), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(appText("나의 친구 아이디"), fontSize = 12.sp, color = Color(0xFFD9E7D1))
+                            Text(appText("나의 친구 아이디"), fontSize = 12.sp, color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD9E7D1))
                             Text(myMemberId.ifBlank { appText("아이디를 불러오는 중…") }, fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFE7AE))
+                                fontWeight = FontWeight.ExtraBold, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFE7AE))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TextButton(onClick = {
@@ -389,8 +389,8 @@ internal fun RelationshipNetworkPanel(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = myMemberId.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFFFD995),
-                        contentColor = Color(0xFF302747)
+                        containerColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD995),
+                        contentColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747)
                     ),
                     shape = RoundedCornerShape(15.dp)
                 ) {
@@ -401,19 +401,19 @@ internal fun RelationshipNetworkPanel(
                     onValueChange = { memberIdQuery = it.uppercase().filter { ch -> ch.isLetterOrDigit() || ch == '-' }.take(13); memberSearchResult = null },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(appText("친구 아이디")) },
-                    placeholder = { Text("LOVE-A3F91C2D", color = Color(0xFFBDB3C8)) },
-                    supportingText = { Text(appText("친구에게 받은 LOVE-로 시작하는 아이디를 입력하세요."), color = Color(0xFFD8CFE3)) },
+                    placeholder = { Text("LOVE-A3F91C2D", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFBDB3C8)) },
+                    supportingText = { Text(appText("친구에게 받은 LOVE-로 시작하는 아이디를 입력하세요."), color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedContainerColor = Color(0xFF403454),
-                        unfocusedContainerColor = Color(0xFF403454),
-                        focusedBorderColor = Color(0xFFFFD6A5),
-                        unfocusedBorderColor = Color(0xFF827596),
-                        focusedLabelColor = Color(0xFFFFD6A5),
-                        unfocusedLabelColor = Color(0xFFD8CFE3),
-                        cursorColor = Color(0xFFFFD6A5)
+                        focusedTextColor = if (Theme2Design.active) Theme2Design.textPrimary else Color.White,
+                        unfocusedTextColor = if (Theme2Design.active) Theme2Design.textPrimary else Color.White,
+                        focusedContainerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403454),
+                        unfocusedContainerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403454),
+                        focusedBorderColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD6A5),
+                        unfocusedBorderColor = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFF827596),
+                        focusedLabelColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD6A5),
+                        unfocusedLabelColor = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3),
+                        cursorColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD6A5)
                     )
                 )
                 Button(onClick = {
@@ -427,15 +427,15 @@ internal fun RelationshipNetworkPanel(
                         finally { busy = false }
                     }
                 }, modifier = Modifier.fillMaxWidth(), enabled = !busy && memberIdQuery.matches(Regex("LOVE-[A-F0-9]{8}")),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6F9478), contentColor = Color(0xFFFFF8E8)),
+                    colors = ButtonDefaults.buttonColors(containerColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF6F9478), contentColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF8E8)),
                     shape = RoundedCornerShape(15.dp)
                 ) {
-                    Text(appText(if (busy) "동료를 찾는 중…" else "✦  친구 찾기"), fontWeight = FontWeight.ExtraBold)
+                    Text(appText(if (busy) "확인 중…" else "친구 찾기"), fontWeight = FontWeight.ExtraBold)
                 }
                 if (memberSearchResult != null) {
-                    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+                    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else androidx.compose.ui.graphics.Color.White), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text(appText("모험 동료를 찾았어요!"), fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF8D62B2))
+                            Text(appText(if (Theme2Design.active) "회원을 찾았어요." else "모험 동료를 찾았어요!"), fontWeight = FontWeight.Bold, color = if (Theme2Design.active) Theme2Design.palette.primary else androidx.compose.ui.graphics.Color(0xFF8D62B2))
                             Text(memberSearchResult!!.nickname, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                             Text(memberSearchResult!!.publicId, fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFF777080))
                             if (memberSearchResult!!.growthBadgeName.isNotBlank() || memberSearchResult!!.equippedTitle.isNotBlank()) {
