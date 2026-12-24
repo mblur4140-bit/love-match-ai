@@ -1979,3 +1979,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 APP_PAGE_MODULE_MAP blob SHA: `a6e295a428b1c1c033687d8db86dbf8138177113`.
 - 결과 문서 커밋: `b00920e99853ba80c645206989f09ebec1f8e425`.
 - 검증: `AdminCenter.kt`의 메뉴 목록 및 `when(page)` 분기와 대조했다. 앱 소스·기능은 변경하지 않았다.
+
+
+### 2026-12-24T18:06:19 KST — CORE DNA 통합 서술문 한국어 문장 연결 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과)
+- 대형 기능 모듈: CORE DNA 일반 리포트 생성
+- 작은 세부 모듈: `CoreDnaGeneralNarrativeBuilder.build`의 문장 조합 및 성향별 서술 표현
+- 변경 파일: `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 16개 성향을 하나의 자연스러운 서술문으로 연결하는 과정에서 문장 결합부의 조사와 어미가 어색하지 않도록 다듬는다.
+- 변경 내용: 각 성향 문장을 독립적으로 자연스럽게 연결하고, 소통·신뢰·친밀감 및 일상·회복 영역의 나열 문장을 읽기 쉬운 한국어 문장으로 조정했다. 응답 데이터와 해석 기준은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 HEAD: `643aa1d1e9bd065c474d2ede530808ea351ac859`.
+- 결과 소스 커밋: `255864e0182c45aa8db1e19f847965fd0535070e`.
+- 검증: 변경 커밋 및 브랜치 반영을 확인했다. 단위 테스트·Android 컴파일·CI APK 빌드·실기기 UI 검증은 후속 확인이 필요하다.
