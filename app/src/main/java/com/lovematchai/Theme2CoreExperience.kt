@@ -406,19 +406,82 @@ private fun Theme2QuestionOrnament() {
 
 @Composable
 private fun Theme2CoreReview(answered: Int, onReview: () -> Unit, onFinish: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Theme2Panel {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2VectorBadge(R.drawable.theme2_inner, 148.dp) }
-                Text("모든 답변을 마쳤어요", Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
-                    textAlign = TextAlign.Center, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
-                Text("${answered}개 응답을 바탕으로 나의 성향을 살펴볼 시간이에요.", color = Theme2Design.palette.muted,
-                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, lineHeight = 22.sp)
-                Theme2GoldButton("나의 결과 보기", onFinish, Modifier.fillMaxWidth())
-                OutlinedButton(onClick = onReview, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("답변 다시 살펴보기") }
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Theme2CompletionOrnament()
+                    Text("YOUR INNER PATTERN", color = Color(0xFF9B7ABD), fontSize = 9.sp,
+                        fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                    Text("모든 답변을 마쳤어요", color = Theme2Design.palette.ink,
+                        textAlign = TextAlign.Center, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("한 문항 한 문항의 선택이 모여\n나만의 관계 패턴을 보여줄 준비가 되었어요.",
+                        color = Theme2Design.palette.muted, textAlign = TextAlign.Center,
+                        fontSize = 13.sp, lineHeight = 21.sp)
+                    Row(Modifier.fillMaxWidth().background(Color(0xFFF7F0FB), RoundedCornerShape(18.dp))
+                        .padding(vertical = 15.dp), horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(answered.toString(), color = Color(0xFF8060A7), fontSize = 27.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.width(8.dp))
+                        Text("개의 응답이 분석에 반영됩니다", color = Theme2Design.palette.muted,
+                            fontSize = 12.sp)
+                    }
+                }
             }
         }
+        item {
+            Theme2Panel {
+                Text("결과에서 만나게 될 것", color = Theme2Design.palette.ink,
+                    fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                listOf(
+                    "나의 핵심 성향과 대표적인 관계 패턴",
+                    "여러 성향 영역에서 나타나는 나만의 균형",
+                    "일상과 관계에서 활용할 수 있는 자기이해의 단서"
+                ).forEachIndexed { index, line ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(27.dp).background(Color(0xFFF0E7F8), CircleShape),
+                            contentAlignment = Alignment.Center) {
+                            Text("${index + 1}", color = Color(0xFF8969AC), fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold)
+                        }
+                        Text(line, color = Theme2Design.palette.ink, fontSize = 12.sp, lineHeight = 18.sp)
+                    }
+                }
+            }
+        }
+        item {
+            Theme2GoldButton("나의 결과 확인하기", onFinish, Modifier.fillMaxWidth())
+            OutlinedButton(onClick = onReview, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFFFCFF),
+                    contentColor = Theme2Design.palette.primary)) {
+                Text("답변 다시 살펴보기", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Theme2CompletionOrnament() {
+    Canvas(Modifier.size(142.dp)) {
+        val c = Offset(size.width / 2f, size.height / 2f)
+        val r = size.minDimension * .32f
+        drawCircle(Color(0x22B89ADE), r * 1.55f, c)
+        drawCircle(Color(0xFFD9C5E8), r * 1.22f, c, style = Stroke(1.dp.toPx()))
+        drawCircle(Color(0xFFD5B98D), r, c, style = Stroke(1.dp.toPx()))
+        drawCircle(Color(0xFFB18ACD), r * .68f, c, style = Stroke(1.4.dp.toPx()))
+        val path = Path().apply {
+            moveTo(c.x, c.y + r * .52f)
+            cubicTo(c.x - r * 1.05f, c.y - r * .12f, c.x - r * .30f, c.y - r * .82f, c.x, c.y - r * .25f)
+            cubicTo(c.x + r * .30f, c.y - r * .82f, c.x + r * 1.05f, c.y - r * .12f, c.x, c.y + r * .52f)
+        }
+        drawPath(path, Color(0xFF9674BB), style = Stroke(2.4.dp.toPx()))
+        drawCircle(Color(0xFFD5B98D), 3.dp.toPx(), Offset(c.x + r * 1.08f, c.y - r * .76f))
+        drawCircle(Color(0xFFB18ACD), 2.dp.toPx(), Offset(c.x - r * 1.15f, c.y + r * .55f))
     }
 }
 
