@@ -169,16 +169,21 @@ fun AdaptiveFollowUpPanel(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = LoveUi.RoseTint),
-        border = androidx.compose.foundation.BorderStroke(1.dp, LoveUi.Outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        shape = RoundedCornerShape(if (Theme2Design.active) 25.dp else 20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (Theme2Design.active) Color(0xFFFFFCFF) else LoveUi.RoseTint
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (Theme2Design.active) Color(0xFFE5D8ED) else LoveUi.Outline
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 3.dp else 1.dp)
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("분석 기반 추가 질문", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Text("분석 기반 추가 질문", color = if (Theme2Design.active) Color(0xFF59466D) else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             Text(
                 "응답에서 더 확인할 부분을 질문엔진이 골랐어요. 실제 경험과 본인의 설명을 적어주세요. 이 답변은 객관식 NBTI 점수에 합산하지 않고 분석 근거로 별도 보관합니다.",
                 color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 19.sp
@@ -192,7 +197,22 @@ fun AdaptiveFollowUpPanel(
                 )
             } else {
                 candidates.forEachIndexed { index, candidate ->
-                    Text("${index + 1}. ${candidate.prompt}", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp)
+                    if (Theme2Design.active) {
+                        Text(
+                            "FOLLOW-UP  ${(index + 1).toString().padStart(2, '0')}",
+                            color = Color(0xFF9A7DB5),
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 9.sp,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                    Text(
+                        "${index + 1}. ${candidate.prompt}",
+                        color = if (Theme2Design.active) Color(0xFF40354B) else Ink,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
+                        lineHeight = 21.sp
+                    )
                     OutlinedTextField(
                         value = responses[candidate.id].orEmpty(),
                         onValueChange = { responses[candidate.id] = it },
@@ -205,7 +225,12 @@ fun AdaptiveFollowUpPanel(
                 Button(
                     onClick = { persistAndContinue() },
                     enabled = !saving && !loading,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 12.dp),
+                    colors = if (Theme2Design.active) ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF8D70A5),
+                        contentColor = Color.White
+                    ) else ButtonDefaults.buttonColors()
                 ) {
                     Text(if (saving) "저장하고 분석 중..." else "답변 저장 및 다음 질문 분석")
                 }
