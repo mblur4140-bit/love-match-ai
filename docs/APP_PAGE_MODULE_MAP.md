@@ -239,3 +239,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | NBTI·ADHD·사이코패스 검사 결과 | Compose 텍스트 리포트 표시 | `OneStageScoring.analyze`의 전문 리포트 영역 제목 | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 각 검사 완료 → 전문 리포트 탭 | Compose 일반 Text에 Markdown 기호가 그대로 보이지 않도록 영역 제목의 별표 제거. |
+
+
+## 심리검사 홈 화면 구성 2차 정돈 (2026-12-25 08:29:58 KST)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 홈·검사 허브 | 대표 검사 강조 및 분야별 검사 탐색 | \`Theme2HomeScreen\`의 대표 검사 카드, \`expandedCategory\`, 분야별 접이식 섹션, 검사 기록 진입 | \`app/src/main/java/com/lovematchai/Theme2Screens.kt\` | 앱 하단 홈 탭 → 대표 검사 / 관심 분야 / 검사 기록 | 대표 3개 검사를 우선 배치하고 5개 분야는 접이식 탐색으로 정리. 기본 펼침은 성격과 관계. 기존 라우트·준비 중 상태·진단 비대체 안내·검사 기록 연결 유지. Compose 빌드 및 실기기 검증 전. |

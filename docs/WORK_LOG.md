@@ -3370,3 +3370,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `490f15a709d964e4bdc59ce16bbd053d9baef758`.
 - 변경 diff: 본 SHA 보충 항목을 append-only 추가.
 - 검증: 공식 브랜치에서 현재 페이지 지도와 작업 로그 반영을 재조회 확인.
+
+
+## 2026-12-25 08:29:58 KST — 심리검사 홈 화면 구성 2차 정돈
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브
+- 대형 기능 모듈: 대표 검사 진입 및 분야별 검사 탐색
+- 작은 세부 모듈: \`Theme2HomeScreen\`의 대표 NBTI/ADHD/사이코패스 카드, \`expandedCategory\`, 분야별 접이식 카드, 검사 기록 카드
+- 변경 파일:
+  - \`app/src/main/java/com/lovematchai/Theme2Screens.kt\`
+  - \`docs/APP_PAGE_MODULE_MAP.md\`
+  - \`docs/WORK_LOG.md\`
+- 사용자 요청/이유: 앱 전체 디자인 구성부터 정돈하고 심리검사 중심으로 일관된 화면 흐름을 만들기.
+- 변경 내용: 홈 상단 소개 영역과 대표 검사 3종을 우선 강조하고, 기존 5개 분야·21개 주제를 접이식 카테고리로 재배치해 첫 화면의 긴 목록 부담을 줄임. 분야별 주제의 기존 활성/준비 중 상태와 기존 라우트를 보존하고, 검사 기록을 하단 독립 카드로 유지. 기존 라벤더·핑크 및 벡터 아트 스타일을 사용했으며 신규 이미지/기능은 추가하지 않음.
+- 기준 브랜치/커밋: \`theme2-current\` / \`78a362137a78a337fe3dc5a1551506fb2cc2d17d\`.
+- 결과 커밋: 아래 커밋 SHA.
+- 검증: GitHub 소스·페이지 지도·로그 반영 및 브랜치 HEAD 확인 예정. Kotlin 컴파일, 단위 테스트, APK 빌드, 실제 기기 화면 검증은 미실행.
