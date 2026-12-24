@@ -1714,3 +1714,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: MainActivity `fca382f04a5cf07fcb9ac82d59ccc5b3edc41254`.
 - 결과 소스 커밋: MainActivity `f8b026f274c9763cbba5428a3cc7f2f30e4a8b65`.
 - 검증: 프로필 편집 화면의 14개 표시 색상 표현을 정확히 변경했다. Android 테스트·컴파일·APK 빌드는 최신 커밋 CI 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 프로필 관계 기록·개인정보 안내 마감 정돈
+- 앱 페이지: 내 프로필 > 회원 프로필 편집
+- 대형 기능 모듈: 관계 기록 배지 및 계정·개인정보 관리
+- 작은 세부 모듈: 기록 배지 등급 라벨, 선택 관심사, 개인정보 안내, 기기 초기화 및 저장 안내
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 관계 기록 배지의 NEW/Tn 영문 표기와 편집 화면 하단 개인정보 안내의 기존 테마 색상이 Theme 2 한국어·팔레트 체계와 맞지 않았다.
+- 변경 내용: Theme 2 배지 등급을 '기록 n'·'새 기록'으로 표시하고, 관심사 및 개인정보 설명·초기화·저장 안내를 공통 팔레트 색상으로 맞췄다. 비 Theme 2의 기존 라벨과 색상은 유지한다.
+- 보존 사항: 기록 배지 산정, 프로필 공개 동의, 관심사 선택, 기기 초기화 범위, 계정 삭제 및 서버 저장 흐름은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: MainActivity `fb8124c2119b1242c0ebdbc2bf025c63f9c39964`.
+- 결과 소스 커밋: MainActivity `3e08f1357bbdc8f56a81c7b046440c21198233bd`.
+- 검증: 6개 표시 표현만 수정했다. Android 테스트·컴파일·APK 빌드는 최신 커밋 CI 확인이 필요하다.
