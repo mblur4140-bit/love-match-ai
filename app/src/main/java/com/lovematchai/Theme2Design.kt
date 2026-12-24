@@ -15,11 +15,11 @@ internal object Theme2Design {
     val cream = Color(0xFFFFFFFF)
     val gold = Color(0xFFD9C5ED)
 
-    // Shared page-design system, derived from the supplied eight-screen showcase.
-    // Every Theme 2 page uses these same visual tokens; page archetypes may vary
-    // only in content structure, never in the visual language.
-    // A visible but gentle lavender atmosphere is shared by every Theme 2 page.
-    // The center stays bright enough for white cards and long-form reading.
+    // Shared visual resources are derived from the approved eight-screen showcase.
+    // They are references, not a page template: each screen must have its own
+    // composition, hierarchy, graphic language and information rhythm based on
+    // its purpose. Do not force every page into the same card layout or decoration.
+    // Keep the Theme 2 atmosphere coherent while allowing each page to feel distinct.
     val canvasTop = Color(0xFFEDE2FF)
     val canvasMiddle = Color(0xFFF8F2FF)
     val canvasBottom = Color(0xFFFFF0F7)
