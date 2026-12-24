@@ -2226,3 +2226,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 문서 커밋: `c99b5fa658025e7f8f81b56d600e1b56cd241b20`.
 - 검증: 문항 문구와 앱의 실제 맥락 접두 적용 방식을 재조회했다. 응답자 인지면접, 파일럿, 통계 검증, Android 빌드·자동 테스트·실기기 검증은 수행하지 않았다.
 - 다음 작업: P0 문항 명세를 선택지 태그·점수 표현·NBTI 연결·기존 응답 버전 정책과 함께 확정하고, 명목형 응답 저장 경로를 설계한다. 실제 앱 코드 수정은 별도 승인 전까지 진행하지 않는다.
+
+
+### 2026-12-24 KST — CORE DNA P0 8개 문항 명세 및 데이터 호환성 설계
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사)
+- 대형 기능 모듈: CORE DNA 문항 명세·응답 데이터·점수 해석 체계
+- 작은 세부 모듈: social 3·6, stress 1·7, future 2, intimacy 2, repair 5, play 1의 측정 구성개념·척도 유형·evidenceTags·CORE DNA 합산 정책·NBTI 연결 보류·응답 버전 관리
+- 변경 파일: `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 기존 질문·선택지에 근거한 심리적 해석 가능성을 높이기 위해 P0 8개 문항의 질문 명세와 점수·데이터 호환성 규칙을 확정 가능한 수준으로 정리한다.
+- 변경 내용: 감사 문서 섹션 16에 8개 문항별 측정 대상, 권고 질문, 척도 유형, 직접 관찰 evidenceTags, 상위 영역 점수 편입 여부, 맥락별 저장·합산 정책을 기록했다. stress 1은 범주형 우선 검토, stress 7은 비등간 순서형 시간 구간, repair 5는 명목형으로 분류하고 수치 평균 경로에서 제외하도록 명세했다. 선택 코드와 점수값을 분리하는 responseKind/categoryCode/ordinalScore, itemVersion/assessmentVersion/contextKey/evidenceSchemaVersion의 데이터 설계와 과거 응답 보존·재검사·마이그레이션 정책을 제안했다. 기존 상위 영역 단위 NBTI 교차표는 그대로 두되 해당 8개 facet의 NBTI 변환은 검증 전 보류하도록 명시했다.
+- 보존 사항: 앱 질문·선택지·evidenceTags·응답 저장 모델·CORE DNA 점수 산출·NBTI 매핑·리포트 코드 및 기존 사용자 응답 데이터는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`.
+- 결과 감사 문서 커밋: `7822b88626c987efaefeaf8b117d4b4a09f4cbad`; 새 감사 문서 blob SHA: `ca7e497f1aa487bfb7f786210fa7c517e0d7b558`.
+- 검증: 문서 저장 후 동일 브랜치에서 감사 문서와 작업 로그를 재조회해 섹션 및 작업 항목 존재 여부를 확인한다. 인지면접·응답자 파일럿·통계 검증·Android 빌드·자동 테스트·실기기 검증은 수행하지 않았다.
+- 다음 작업: 8개 문항의 최종 선택지 원문을 세 맥락별로 인지면접 가능한 형태로 정리하고, 기존 응답 저장·리포트 소비 경로에서 버전·범주형·미측정 점수를 안전하게 처리할 설계를 검토한다. 실제 코드 변경은 별도 승인 전까지 하지 않는다.
