@@ -1201,3 +1201,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Theme 2 다이얼로그를 공통 카드 표면으로 변경하고 제목/강조/설명 텍스트를 각각 본문·강조·보조 색상 토큰에 연결했다. 다른 테마의 기존 표현은 보존했다.
 - 소스 커밋 SHA: cc3cb65764a5848bb05d215f268ddaab632fbae8
 - 검증: 정적 색상 대비 확인. Android CI 결과 대기 중.
+
+
+### 2026-12-24 KST — Theme 2 궁합 결과·CORE DNA 단계 선택 디자인 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구 궁합 분석, 나의 본질(CORE DNA)
+- 대형 기능 모듈: 관계 궁합 리포트, CORE DNA 단계 선택 및 검사 진입
+- 작은 세부 모듈: Theme2PairExperience의 일반 궁합 결과 요약 카드·상세 분석 카드, Theme2CoreExperience의 단계 카드 상태·단계 라벨·검사 시작 버튼
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2PairExperience.kt`, `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`
+- 변경 이유: 기준 시안 공통 디자인 체계와 비교했을 때 궁합 결과/상세卡片에 별도 흰색·고정 보라/분홍 색상이 남아 있었고, CORE DNA 단계 선택에 LEVEL 표기가 노출되어 게임형 진행 UI로 읽힐 수 있었다.
+- 변경 내용: 궁합 선택/결과/상세 카드의 표면·테두리·본문·강조·진행 표시 색상을 Theme2Design 토큰으로 통일했다. CORE DNA의 LEVEL 표기를 한국어 단계 설명으로 바꾸고 선택/완료/대기 상태 및 시작 버튼 색상을 공통 토큰에 연결했다. 검사 단계 순서, 잠금 조건, 선택 동작, 점수/응답/리포트 계산과 다른 테마 코드는 변경하지 않았다.
+- 소스 커밋 SHA: `5cbb1fae21ca12f7737a066f426a7d3dd9ca08bb`, `a4b0680323a505e0c206b9808d6c231b29cfc83d`
+- 추가 점검: `Theme2MenuPage.kt`는 MainActivity의 Theme 2 진입 경로에서 참조되지 않는 것을 확인해 수정하지 않았다. 나의 성향 기록(section 11)은 별도 검토 대상으로 남겼다.
+- 검증: 소스 패턴 및 Theme 2 전용 컴포넌트 범위 정적 확인. 새 커밋의 CI/컴파일 결과 및 APK 빌드는 아직 확인 전이며, 실기기 UI 검증도 미수행.
