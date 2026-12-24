@@ -1354,3 +1354,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `f3525722d19633ab5d3406c0fb73b6c71bee86c6`.
 - 검증: 변경 함수와 기존 기능 호출부를 정적으로 확인. Android 컴파일/CI 및 실기기 UI 검증은 아직 미수행.
 
+### 2026-12-24 KST — Theme 2 하단 메뉴의 기록/훈련 순서 변경
+
+- 앱 페이지: Theme 2 공통 하단 내비게이션
+- 대형 기능 모듈: 주요 메뉴 간 이동
+- 작은 세부 모듈: `Theme2BottomBar` 탭 배열 및 선택 표시/목적지 연결
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사용성 흐름에 맞춰 하단 메뉴에서 러브트레이닝을 기록보다 앞에 배치한다.
+- 변경 내용: 하단 메뉴 순서를 홈 → DNA → 가든 → 훈련 → 기록으로 변경했다.
+- 보존 사항: 각 탭의 목적지 ID, 아이콘, 선택 상태 계산, 클릭 시 라우팅과 하단 메뉴 표시 조건은 그대로 유지했다.
+- 결과 소스 커밋: `2b910113afc5528f3425c073b68bfecf8f94d613`.
+- 검증: 탭 배열의 순서 변경 및 기존 목적지 ID 보존을 정적으로 확인. Android 컴파일/CI 및 실기기 UI 검증은 미수행.
+
