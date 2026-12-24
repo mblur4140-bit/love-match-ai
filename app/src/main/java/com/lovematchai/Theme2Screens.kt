@@ -1426,21 +1426,35 @@ internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
 internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
     if (page == "summary") {
         Theme2Panel {
-            val sections = listOf(
-                Triple("edit", "프로필 편집", R.drawable.theme2_nav_profile),
-                Triple("growth", "성장 기록", R.drawable.theme2_scene_growth),
-                Triple("appearance", "칭호·꾸미기", R.drawable.theme2_scene_diary),
-                Triple("analysis", "나의 분석", R.drawable.theme2_scene_archive)
-            )
-            sections.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { (id, label, art) ->
-                        Row(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(13.dp))
-                            .clickable(role = Role.Button) { onPage(id) }, verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Theme2VectorBadge(art, 34.dp)
-                            Text(label, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("MY SPACE", color = Theme2Design.palette.secondaryInk,
+                        fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.25.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("나의 기록과 꾸미기", color = Theme2Design.palette.muted, fontSize = 11.sp)
+                }
+                val sections = listOf(
+                    Triple("edit", "프로필 편집", "기본 정보와 공개 범위"),
+                    Triple("growth", "성장 기록", "차곡차곡 쌓인 변화"),
+                    Triple("appearance", "칭호·꾸미기", "나만의 공간을 표현"),
+                    Triple("analysis", "나의 분석", "성향과 발견의 기록")
+                )
+                sections.forEachIndexed { index, (id, label, subtitle) ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
+                            .background(if (index % 2 == 0) Color(0xFFF9F4FC) else Color(0xFFFFF6F8))
+                            .border(1.dp, Theme2Design.palette.outline, RoundedCornerShape(17.dp))
+                            .clickable(role = Role.Button) { onPage(id) }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp)
+                    ) {
+                        Theme2ProfileShortcutMark(index, Modifier.size(43.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(label, color = ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(subtitle, color = Theme2Design.palette.muted, fontSize = 10.sp)
                         }
+                        Text("›", color = Theme2Design.palette.primary, fontSize = 23.sp, fontWeight = FontWeight.Light)
                     }
                 }
             }
