@@ -2,6 +2,7 @@ package com.lovematchai
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -44,47 +46,111 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
     answered: Int, loading: Boolean, error: String, ready: Boolean,
     onSelect: (Int) -> Unit, onStart: () -> Unit, onRetry: () -> Unit,
     modifier: Modifier = Modifier) {
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
-        verticalArrangement = Arrangement.spacedBy(11.dp)) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 15.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item {
-            Theme2Panel {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Theme2RelationshipEmblem(context, 99.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("${context.label} 속의 나", color = Theme2Design.palette.ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("이 관계에서 평소 어떤 모습인지 알아보세요.", color = Theme2Design.palette.muted,
-                            fontSize = 13.sp, lineHeight = 19.sp)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(27.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(1.dp, Color(0xFFE5D5F0)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            ) {
+                Box(Modifier.fillMaxWidth().background(
+                    Brush.linearGradient(listOf(Color(0xFF59466D), Color(0xFF806181), Color(0xFFB47D9A)))
+                )) {
+                    Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .15f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = .25f))) {
+                                Text("RELATIONSHIP PROFILE", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    color = Color(0xFFFFE8F2), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Text("01  /  DISCOVER", color = Color(0xFFFFE8F2), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                            Theme2RelationshipEmblem(context, 92.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("${context.label} 속의 나", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("이 관계에서 드러나는 나의 모습과 관계 패턴을 발견해 보세요.",
+                                    color = Color(0xFFFFEAF2), fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                        }
+                        Text("THREE DEPTHS TO KNOW YOURSELF", color = Color(0xFFFFDCA9), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                Text("LEVEL 선택", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("나를 알아가는 세 단계", color = Theme2Design.palette.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("완료한 단계를 바탕으로 다음 깊이를 열 수 있어요.", color = Theme2Design.palette.muted, fontSize = 11.sp)
+                    }
+                    Text("${completed.coerceIn(0, 3)} / 3", color = Theme2Design.palette.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
                 val stages = listOf("기본 성향", "관계 패턴", "심층 분석")
                 stages.forEachIndexed { index, title ->
                     val available = index == 0 || index <= completed
-                    OutlinedCard(onClick = { onSelect(index) }, enabled = available && !loading,
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp),
-                        border = BorderStroke(if (index == level) 2.dp else 1.dp,
-                            if (index == level) Theme2Design.palette.primary else Theme2Design.cardOutline),
-                        colors = CardDefaults.outlinedCardColors(containerColor = if (index == level)
-                            Color(0xFFF0E6FF) else Theme2Design.cardSurface)) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 11.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Lv. ${index + 1}", fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.primary)
-                            Column(Modifier.weight(1f)) {
-                                Text(title, color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
-                                Text("${RelationshipNbtiQuestionBank.questionsForLevel(index)}문항", color = Theme2Design.palette.muted, fontSize = 12.sp)
+                    val selected = index == level
+                    Card(
+                        onClick = { onSelect(index) },
+                        enabled = available && !loading,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(19.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (selected) Color(0xFFF1E8FA) else Color(0xFFFFFCFF),
+                            disabledContainerColor = Color(0xFFF7F3F8)
+                        ),
+                        border = BorderStroke(
+                            if (selected) 1.8.dp else 1.dp,
+                            if (selected) Theme2Design.palette.primary else Theme2Design.cardOutline
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 2.dp else 0.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                Modifier.size(43.dp).background(
+                                    if (index < completed) Color(0xFFE8DDF1) else if (selected) Color(0xFFE4D5F0) else Color(0xFFF4EEF6),
+                                    RoundedCornerShape(14.dp)
+                                ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("0${index + 1}", color = Theme2Design.palette.primary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             }
-                            Text(when { index < completed -> "완료"; !available -> "잠김"; index == level -> "선택됨"; else -> "선택" },
-                                color = Theme2Design.palette.muted, fontSize = 11.sp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(title, color = Theme2Design.palette.ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("${RelationshipNbtiQuestionBank.questionsForLevel(index)}문항 · ${listOf("나의 기본 모습", "반복되는 관계 방식", "더 깊은 내면 탐색")[index]}",
+                                    color = Theme2Design.palette.muted, fontSize = 11.sp)
+                            }
+                            Text(
+                                when { index < completed -> "완료"; !available -> "잠김"; selected -> "선택됨"; else -> "선택" },
+                                color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted,
+                                fontSize = 10.sp, fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }
+            }
+        }
+        item {
+            Theme2Panel {
                 if (loading) {
                     LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                     Text("이전 답변과 새 질문을 확인하고 있어요.", color = Theme2Design.palette.muted, fontSize = 12.sp)
                 }
                 if (error.isNotBlank()) {
                     Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                    OutlinedButton(onClick = onRetry, enabled = !loading, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 불러오기") }
+                    OutlinedButton(onClick = onRetry, enabled = !loading, modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
+                        Text("다시 불러오기")
+                    }
                 }
                 Theme2GoldButton(if (answered > 0) "검사 이어서 하기" else "검사 시작하기",
                     onStart, Modifier.fillMaxWidth(), enabled = ready && !loading)
