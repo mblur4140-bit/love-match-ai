@@ -514,23 +514,34 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
             TextButton(onClick=onBack) { Text("‹ 돌아가기",color=Theme2Design.palette.primary) }
             Spacer(Modifier.weight(1f))
-            Text("LOVE POINT SHOP",color=Theme2Design.palette.primary,fontWeight=FontWeight.ExtraBold,fontSize=11.sp,letterSpacing=1.1.sp)
-            Theme2PointToken(Modifier.size(48.dp))
+            if (Theme2Design.active) {
+                Text("LOVE POINT SHOP",color=Theme2Design.palette.primary,fontWeight=FontWeight.ExtraBold,fontSize=11.sp,letterSpacing=1.1.sp)
+                Theme2PointToken(Modifier.size(48.dp))
+            } else {
+                Theme2VectorBadge(R.drawable.theme2_scene_growth, 62.dp)
+                Text("LOVE POINT SHOP",color=Theme2Design.palette.ink,fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
+            }
         }
-        Card(shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFCFF)),
-            border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFE5D6EF)), elevation=CardDefaults.cardElevation(defaultElevation=3.dp)) {
+        Card(shape=RoundedCornerShape(if (Theme2Design.active) 28.dp else 24.dp),
+            colors=CardDefaults.cardColors(containerColor=if (Theme2Design.active) Color(0xFFFFFCFF) else Theme2Design.palette.surface),
+            border=androidx.compose.foundation.BorderStroke(1.dp,if (Theme2Design.active) Color(0xFFE5D6EF) else Theme2Design.palette.outline),
+            elevation=CardDefaults.cardElevation(defaultElevation=if (Theme2Design.active) 3.dp else 0.dp)) {
             Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Theme2PointToken(Modifier.size(76.dp),large=true)
-                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        Text("마음을 모아 특별한 순간을 열어보세요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold,fontSize=17.sp)
-                        Text("POINT WALLET · 나의 보유 포인트",color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=.7.sp)
+                if (Theme2Design.active) {
+                    Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Theme2PointToken(Modifier.size(76.dp),large=true)
+                        Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                            Text("마음을 모아 특별한 순간을 열어보세요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold,fontSize=17.sp)
+                            Text("POINT WALLET · 나의 보유 포인트",color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=.7.sp)
+                        }
                     }
+                } else {
+                    Text("마음을 모아 특별한 순간을 열어보세요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold,fontSize=18.sp)
                 }
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
                     Text("내 포인트",color=Theme2Design.palette.muted)
                     Spacer(Modifier.weight(1f))
-                    Text("${wallet?.balance ?: 0} P",color=Color(0xFF8865AC),fontWeight=FontWeight.ExtraBold,fontSize=27.sp)
+                    Text("${wallet?.balance ?: 0} P",color=if (Theme2Design.active) Color(0xFF8865AC) else Theme2Design.palette.primary,fontWeight=FontWeight.ExtraBold,fontSize=if (Theme2Design.active) 27.sp else 23.sp)
                 }
                 Text("포인트로 프로필과 대화 공간을 꾸밀 수 있어요.",color=Theme2Design.palette.muted,fontSize=13.sp)
             }
@@ -543,7 +554,13 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                 border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline)) {
                 Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Theme2ShopItemMark(Modifier.size(58.dp), index = products.indexOf(product))
+                    if (Theme2Design.active) {
+                        Theme2ShopItemMark(Modifier.size(58.dp), index = products.indexOf(product))
+                    } else {
+                        Surface(shape=RoundedCornerShape(15.dp),color=Theme2Design.palette.primarySoft,modifier=Modifier.size(54.dp)) {
+                            Box(contentAlignment=androidx.compose.ui.Alignment.Center) { Text(product.icon,fontSize=27.sp) }
+                        }
+                    }
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                         Text(product.title,color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold)
                         Text(product.description,color=Theme2Design.palette.muted,fontSize=12.sp)
