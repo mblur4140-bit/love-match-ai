@@ -297,11 +297,7 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
 internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificationCount: Int = 0,
     onBack: () -> Unit, onHome: () -> Unit, onSound: () -> Unit,
     onSettings: () -> Unit, onMore: () -> Unit, onAdmin: () -> Unit, onProfile: () -> Unit) {
-    Box(
-        Modifier.fillMaxWidth().background(
-            Brush.horizontalGradient(listOf(Color(0xFFF4EAFB), Color(0xFFFFFFFF), Color(0xFFFCEBF2)))
-        )
-    ) {
+    Box(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)) {
