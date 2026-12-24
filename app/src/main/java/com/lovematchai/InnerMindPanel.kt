@@ -326,7 +326,9 @@ fun InnerMindPanel(
                     }
                     LinearProgressIndicator(
                         progress = { (questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Theme2Design.palette.primary,
+                        trackColor = Theme2Design.palette.primarySoft
                     )
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -392,20 +394,26 @@ fun InnerMindPanel(
                             onClick = { currentQuestionIndex = (questionIndex - 1).coerceAtLeast(0) },
                             enabled = questionIndex > 0,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(15.dp)
+                            shape = RoundedCornerShape(15.dp),
+                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                                containerColor = Theme2Design.palette.surface,
+                                contentColor = Theme2Design.palette.primary
+                            )
                         ) { Text("이전") }
                         if (questionIndex < totalQuestions - 1) {
                             Button(
                                 onClick = { currentQuestionIndex = questionIndex + 1 },
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(15.dp)
+                                shape = RoundedCornerShape(15.dp),
+                                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary)
                             ) { Text("다음 문항") }
                         } else {
                             Button(
                                 onClick = { saveAndContinue() },
                                 enabled = !saving,
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(15.dp)
+                                shape = RoundedCornerShape(15.dp),
+                                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary)
                             ) { Text(if (saving) "저장 중..." else "답변 저장 및 다음 질문") }
                         }
                     }
