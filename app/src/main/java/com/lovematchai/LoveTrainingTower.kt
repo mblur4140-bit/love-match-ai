@@ -1063,13 +1063,13 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xCC3E3B5A)),border=BorderStroke(1.dp,Color(0xFFE8C6D9)),shape=RoundedCornerShape(20.dp)) {
+            Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),border=BorderStroke(1.dp,Theme2Design.cardOutline),shape=RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         Surface(
-                            color=Color(0x665D5278),
+                            color=Color(0xFFEDE3FF),
                             shape=RoundedCornerShape(19.dp),
-                            border=BorderStroke(1.dp,Color(0x99F2D7B3))
+                            border=BorderStroke(1.dp,Theme2Design.cardOutline)
                         ) {
                             Box(Modifier.size(62.dp),contentAlignment=Alignment.Center) {
                                 Text(partnerExpression,fontSize=35.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
@@ -1077,7 +1077,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                             Text("오늘의 훈련 상대 · "+selectedType,color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                            Text(character.name+" · "+character.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(character.name+" · "+character.title,color=Theme2Design.palette.ink,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
                             Text(character.voice,color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
                             Text(character.pace,color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
                         }
@@ -1085,7 +1085,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Text(reaction,fontSize=25.sp)
                             Text(
                                 loveTrainingPartnerMoodCaption(partnerMood),
-                                color=Color(0xFFEADFF0),fontSize=10.sp
+                                color=Theme2Design.palette.muted,fontSize=10.sp
                             )
                         }
                     }
@@ -1096,8 +1096,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                     LinearProgressIndicator(
                         progress={(sessionAffinity.coerceIn(0,10)/10f)},
                         modifier=Modifier.fillMaxWidth().height(7.dp),
-                        color=Color(0xFFFFB8D2),
-                        trackColor=Color(0xFF55465F)
+                        color=Theme2Design.palette.primary,
+                        trackColor=Color(0xFFEDE4F5)
                     )
                     Text(
                         when {
@@ -1110,10 +1110,10 @@ internal fun LoveTrainingTowerExperienceScreen(
                     )
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9F86B7))) {
+            Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                        Text("관계 에피소드",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("관계 에피소드",color=Theme2Design.palette.primary,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                         Text("♥ $sessionAffinity / 10",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                     val episodeNames=listOf("첫 번째 설렘","마음이 통하는 순간","서로의 다름 이해하기","함께 만드는 약속")
@@ -1122,32 +1122,32 @@ internal fun LoveTrainingTowerExperienceScreen(
                         val isUnlocked=index<unlockedEpisodes.size
                         Row(
                             Modifier.fillMaxWidth()
-                                .background(if(isUnlocked) Color(0x554D665D) else Color(0x44302D40),RoundedCornerShape(10.dp))
+                                .background(if(isUnlocked) Color(0xFFEDE3FF) else Color(0xFFF7F2FA),RoundedCornerShape(10.dp))
                                 .padding(horizontal=9.dp,vertical=8.dp),
                             verticalAlignment=Alignment.CenterVertically,
                             horizontalArrangement=Arrangement.spacedBy(8.dp)
                         ) {
                             Text(if(isUnlocked) "✦" else "🔒",color=if(isUnlocked) Color(0xFFFFD995) else Color(0xFFB7AFC0),fontSize=13.sp)
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                Text("EP.${index+1}  $episode",color=if(isUnlocked) Color.White else Color(0xFFB7AFC0),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                Text(if(isUnlocked) "이용 가능" else "호감도 ${episodeThresholds[index]} 필요",color=if(isUnlocked) Color(0xFFBCE4CF) else Color(0xFFB7AFC0),fontSize=10.sp)
+                                Text("EP.${index+1}  $episode",color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text(if(isUnlocked) "이용 가능" else "호감도 ${episodeThresholds[index]} 필요",color=Theme2Design.palette.muted,fontSize=10.sp)
                             }
-                            Text(if(isUnlocked) "OPEN" else "LOCKED",color=if(isUnlocked) Color(0xFFBCE4CF) else Color(0xFFB7AFC0),fontSize=10.sp,fontWeight=FontWeight.Black)
+                            Text(if(isUnlocked) "OPEN" else "LOCKED",color=if(isUnlocked) Theme2Design.palette.primary else Theme2Design.palette.muted,fontSize=10.sp,fontWeight=FontWeight.Black)
                         }
                     }
                     val nextIndex=episodeThresholds.indexOfFirst { sessionAffinity<it }
                     if(nextIndex>=0) {
                         val nextThreshold=episodeThresholds[nextIndex]
-                        Text("다음 에피소드 · ${episodeNames[nextIndex]}  (+${(nextThreshold-sessionAffinity).coerceAtLeast(0)})",color=Color(0xFFE4D5EA),fontSize=10.sp)
+                        Text("다음 에피소드 · ${episodeNames[nextIndex]}  (+${(nextThreshold-sessionAffinity).coerceAtLeast(0)})",color=Theme2Design.palette.muted,fontSize=10.sp)
                         LinearProgressIndicator(progress={sessionAffinity.toFloat()/nextThreshold.toFloat()},modifier=Modifier.fillMaxWidth().height(6.dp),color=Theme2Design.palette.primary,trackColor=Color(0xFFEDE4F5))
                     } else {
                         Text("모든 에피소드를 열었어요! 두 사람의 이야기가 완성됐어요.",color=Color(0xFF80639C),fontSize=10.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=Color(0xAA302D48)),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE1B7F0))) {
+            Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text("📚 관계 스토리 에피소드  ·  OPEN ${unlockedEpisodes.size}/4",color=Color(0xFFFFD995),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("📚 관계 스토리 에피소드  ·  OPEN ${unlockedEpisodes.size}/4",color=Theme2Design.palette.primary,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     val episodeSceneTitle=when {
                         sessionAffinity >= 10 -> "별빛 아래, 우리만의 약속"
                         sessionAffinity >= 6 -> "달빛 정원에서 나누는 진심"
@@ -1410,14 +1410,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                                             }
                                             Text("♥",color=Theme2Design.palette.primary,fontSize=20.sp)
                                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                                Box(Modifier.size(58.dp).background(Color(0x66FFF0D5),RoundedCornerShape(29.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(29.dp)),contentAlignment=Alignment.Center) {
+                                                Box(Modifier.size(58.dp).background(Color(0xFFEDE3FF),RoundedCornerShape(29.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(29.dp)),contentAlignment=Alignment.Center) {
                                                     Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=37.sp)
                                                 }
                                                 Text(character.name,color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                             }
                                         }
                                         Text("✧",Modifier.align(Alignment.TopEnd).padding(8.dp),color=Theme2Design.palette.primary,fontSize=18.sp)
-                                        Text("OUR LITTLE MOMENT",Modifier.align(Alignment.BottomCenter).padding(bottom=5.dp),color=Color(0xFFFFE9C4),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                        Text("OUR LITTLE MOMENT",Modifier.align(Alignment.BottomCenter).padding(bottom=5.dp),color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
                                     }
                                     Text(memoryDetail,color=Theme2Design.palette.ink,fontSize=10.sp,lineHeight=14.sp)
                                 }
