@@ -4637,11 +4637,11 @@ private fun ReportInventoryScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("🏅  칭호 보상", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(if (Theme2Design.active) "🏅  검사로 만나는 칭호" else "🏅  칭호 보상", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
                     Text("${claimedTitles.intersect(CharacterTitleRewards.map { it.second }.toSet()).size}/${CharacterTitleRewards.size} 수집", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8C9E7), fontSize = 10.sp)
                 }
-                Text("검사 단계를 달성하면 봉인된 칭호가 나타납니다. 눌러서 획득하세요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 10.sp)
+                Text(if (Theme2Design.active) "검사를 마치면 새로운 칭호를 만날 수 있어요. 선택해 보관하세요." else "검사 단계를 달성하면 봉인된 칭호가 나타납니다. 눌러서 획득하세요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 10.sp)
                 CharacterTitleRewards.forEach { (requiredStages, title) ->
                     val isClaimed = title in claimedTitles
                     val isUnlocked = completedStageCount >= requiredStages
@@ -4655,7 +4655,7 @@ private fun ReportInventoryScreen(
                             Spacer(Modifier.width(9.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(title, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF49374A), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                                Text("검사 ${requiredStages}단계 달성 · 터치하여 획득", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF8B6A4A), fontSize = 9.sp)
+                                Text(if (Theme2Design.active) "검사 ${requiredStages}단계 완료 · 선택하여 보관" else "검사 ${requiredStages}단계 달성 · 터치하여 획득", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF8B6A4A), fontSize = 9.sp)
                             }
                             Text("획득 ›", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF735039), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         }
@@ -4680,11 +4680,11 @@ private fun ReportInventoryScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("✦  무한 성장 칭호", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(if (Theme2Design.active) "✦  학습 기록으로 만나는 칭호" else "✦  무한 성장 칭호", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
                     Text("Lv.$playerLevel", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
-                Text("캐릭터 레벨이 오르면 새로운 칭호가 해금됩니다. 획득한 칭호는 프로필의 칭호 도감에서 장착할 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 10.sp)
+                Text(if (Theme2Design.active) "학습 기록이 쌓이면 새로운 칭호를 만날 수 있어요. 프로필에서 원하는 칭호를 선택해 보세요." else "캐릭터 레벨이 오르면 새로운 칭호가 해금됩니다. 획득한 칭호는 프로필의 칭호 도감에서 장착할 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 10.sp)
                 CharacterLevelTitleRewards.forEach { (requiredLevel, title) ->
                     val isClaimed = title in claimedTitles
                     val isUnlocked = playerLevel >= requiredLevel
@@ -4699,7 +4699,7 @@ private fun ReportInventoryScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(title, color = if (isClaimed) if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2) else if (isUnlocked) if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF49374A) else if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFB9AEC5),
                             modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text(if (isClaimed) "도감 등록" else if (isUnlocked) "획득 ›" else "Lv.$requiredLevel",
+                        Text(if (isClaimed) "도감 등록" else if (isUnlocked) "획득 ›" else if (Theme2Design.active) "기록 기준 $requiredLevel" else "Lv.$requiredLevel",
                             color = if (isUnlocked && !isClaimed) if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF735039) else if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFCFC2D7), fontSize = 9.sp)
                     }
                 }
@@ -4712,12 +4712,12 @@ private fun ReportInventoryScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("✦  능력치 숙련 칭호", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFDDF0C9), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(if (Theme2Design.active) "✦  나의 이해를 담은 칭호" else "✦  능력치 숙련 칭호", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFDDF0C9), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
                     Text("${claimedTitles.intersect(CharacterAttributeTitleRewards.map { it.third }.toSet()).size}/${CharacterAttributeTitleRewards.size} 수집",
                         color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8E6D2), fontSize = 10.sp)
                 }
-                Text("각 능력치의 성장 기록이 이정표에 도달하면 특별 칭호가 해금됩니다.",
+                Text(if (Theme2Design.active) "각 영역의 연습 기록이 쌓이면 특별한 칭호를 만날 수 있어요." else "각 능력치의 성장 기록이 이정표에 도달하면 특별 칭호가 해금됩니다.",
                     color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE0E9DD), fontSize = 10.sp)
                 CharacterAttributeTitleRewards.forEach { (attributeKey, requiredGrowth, title) ->
                     val isClaimed = title in claimedTitles
@@ -4734,7 +4734,7 @@ private fun ReportInventoryScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(title, color = if (isUnlocked && !isClaimed) if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF40503D) else Color(0xFFE1E9DC),
                             modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text(if (isClaimed) "도감 등록" else if (isUnlocked) "획득 ›" else "성장 $growth/$requiredGrowth",
+                        Text(if (isClaimed) "도감 등록" else if (isUnlocked) "획득 ›" else if (Theme2Design.active) "기록 $growth/$requiredGrowth" else "성장 $growth/$requiredGrowth",
                             color = if (isUnlocked && !isClaimed) if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF526B45) else Color(0xFFBCCDB8), fontSize = 9.sp)
                     }
                 }
@@ -4749,11 +4749,11 @@ private fun ReportInventoryScreen(
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("✧  캐릭터 꾸미기 보상", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(if (Theme2Design.active) "✧  꾸미기 아이템 모아보기" else "✧  캐릭터 꾸미기 보상", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
                     Text("${claimedAppearances.size}/${CharacterAppearanceRewards.size} 수집", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8C9E7), fontSize = 10.sp)
                 }
-                Text("레벨 달성으로 장식 아이템을 해금하고 획득하세요. 획득한 장식은 캐릭터 프로필에 표시됩니다.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 10.sp)
+                Text(if (Theme2Design.active) "검사와 학습 기록에 따라 꾸미기 아이템을 얻을 수 있어요. 프로필에 적용해 보세요." else "레벨 달성으로 장식 아이템을 해금하고 획득하세요. 획득한 장식은 캐릭터 프로필에 표시됩니다.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 10.sp)
                 CharacterAppearanceRewards.forEach { (requiredLevel, itemName, icon) ->
                     val isClaimed = itemName in claimedAppearances
                     val isUnlocked = playerLevel >= requiredLevel
@@ -4768,7 +4768,7 @@ private fun ReportInventoryScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(itemName, color = if (isClaimed) if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2) else if (isUnlocked) if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF49374A) else if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFB9AEC5),
                             modifier = Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text(if (isClaimed) "보관 중" else if (isUnlocked) "획득 ›" else "Lv.$requiredLevel",
+                        Text(if (isClaimed) "보관 중" else if (isUnlocked) "획득 ›" else if (Theme2Design.active) "기록 기준 $requiredLevel" else "Lv.$requiredLevel",
                             color = if (isUnlocked && !isClaimed) if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF735039) else if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFCFC2D7), fontSize = 9.sp)
                     }
                 }
@@ -4779,8 +4779,8 @@ private fun ReportInventoryScreen(
             ThemeScopedAlertDialog(
                 onDismissRequest = { pendingAppearance = null },
                 containerColor = Color(0xFFFFF3DF),
-                title = { Text("장식 아이템 획득", color = Ink, fontWeight = FontWeight.ExtraBold) },
-                text = { Text("${pendingAppearance?.third}  ${pendingAppearance?.second}을(를) 획득해 캐릭터 프로필에 장착합니다.", color = Ink) },
+                title = { Text(if (Theme2Design.active) "꾸미기 아이템 보관" else "장식 아이템 획득", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontWeight = FontWeight.ExtraBold) },
+                text = { Text(if (Theme2Design.active) "${pendingAppearance?.third}  ${pendingAppearance?.second}을(를) 보관하고 프로필에 적용합니다." else "${pendingAppearance?.third}  ${pendingAppearance?.second}을(를) 획득해 캐릭터 프로필에 장착합니다.", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink) },
                 confirmButton = {
                     TextButton(onClick = {
                         val reward = pendingAppearance ?: return@TextButton
@@ -4801,7 +4801,7 @@ private fun ReportInventoryScreen(
                             }
                         }
                         pendingAppearance = null
-                    }) { Text("획득 및 장착", color = Color(0xFF76523A), fontWeight = FontWeight.Bold) }
+                    }) { Text(if (Theme2Design.active) "보관하고 적용" else "획득 및 장착", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF76523A), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = { TextButton(onClick = { pendingAppearance = null }) { Text("나중에") } }
             )
@@ -4810,18 +4810,18 @@ private fun ReportInventoryScreen(
             ThemeScopedAlertDialog(
                 onDismissRequest = { celebrationAppearance = null },
                 containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747),
-                title = { Text("✦  새로운 장식 장착 완료  ✦", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.Black) },
-                text = { Text("${celebrationAppearance} 아이템이 캐릭터 프로필에 장착되었습니다.", color = Color.White) },
+                title = { Text(if (Theme2Design.active) "꾸미기 적용 완료" else "✦  새로운 장식 장착 완료  ✦", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.Black) },
+                text = { Text(if (Theme2Design.active) "${celebrationAppearance} 아이템이 프로필에 적용되었습니다." else "${celebrationAppearance} 아이템이 캐릭터 프로필에 장착되었습니다.", color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White) },
                 confirmButton = { TextButton(onClick = { celebrationAppearance = null }) { Text("확인", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2)) } }
             )
         }
-        Text("리포트와 칭호·장식은 현재 기기에 저장됩니다.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE0D6E7), fontSize = 9.sp)
+        Text(if (Theme2Design.active) "칭호와 꾸미기 아이템은 현재 기기에 저장됩니다." else "리포트와 칭호·장식은 현재 기기에 저장됩니다.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE0D6E7), fontSize = 9.sp)
         if (pendingTitle != null) {
             ThemeScopedAlertDialog(
                 onDismissRequest = { pendingTitle = null },
                 containerColor = Color(0xFFFFF3DF),
-                title = { Text("칭호를 획득할까요?", color = Ink, fontWeight = FontWeight.ExtraBold) },
-                text = { Text("✨  ${pendingTitle} 칭호를 획득합니다. 획득 후 칭호 도감에 보관됩니다.", color = Ink) },
+                title = { Text(if (Theme2Design.active) "새 칭호를 보관할까요?" else "칭호를 획득할까요?", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontWeight = FontWeight.ExtraBold) },
+                text = { Text(if (Theme2Design.active) "✨  ${pendingTitle} 칭호를 보관하고 프로필에서 선택할 수 있어요." else "✨  ${pendingTitle} 칭호를 획득합니다. 획득 후 칭호 도감에 보관됩니다.", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink) },
                 confirmButton = {
                     TextButton(onClick = {
                         val title = pendingTitle ?: return@TextButton
@@ -4840,7 +4840,7 @@ private fun ReportInventoryScreen(
                             }
                         }
                         pendingTitle = null
-                    }) { Text("칭호 획득", color = Color(0xFF76523A), fontWeight = FontWeight.Bold) }
+                    }) { Text(if (Theme2Design.active) "칭호 보관" else "칭호 획득", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF76523A), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = { TextButton(onClick = { pendingTitle = null }) { Text("나중에") } }
             )
