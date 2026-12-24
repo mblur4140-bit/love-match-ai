@@ -1054,7 +1054,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         completedCount=0
                                     }
                                 },
-                                label={Text(type,fontSize=10.sp)}
+                                label={Text(type,fontSize=10.sp)},
+                                colors=FilterChipDefaults.filterChipColors(containerColor=Theme2Design.palette.surface,labelColor=Theme2Design.palette.primary,selectedContainerColor=Theme2Design.palette.primarySoft,selectedLabelColor=Theme2Design.palette.primary)
                             )
                         }
                     }
@@ -1643,7 +1644,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                             FilterChip(modifier=Modifier.weight(1f),selected=selectedType==type,
                                                 onClick={selectedType=type;questionIndex=0;selectedAnswer=-1;showFeedback=false},
                                                 label={Text(type,fontSize=9.sp)},
-                                                colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFFE9C6D8),selectedLabelColor=Color(0xFF4D344A)))
+                                                colors=FilterChipDefaults.filterChipColors(containerColor=Theme2Design.palette.surface,labelColor=Theme2Design.palette.primary,selectedContainerColor=Theme2Design.palette.primarySoft,selectedLabelColor=Theme2Design.palette.primary))
                                         }
                                     }
                                 }
@@ -1714,10 +1715,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                                 selected=selectedType==type,
                                                 onClick={selectedType=type;questionIndex=0;selectedAnswer=-1;showFeedback=false;loveTalkMessages=emptyList()},
                                                 label={Text(type,fontSize=9.sp)},
-                                                colors=FilterChipDefaults.filterChipColors(
-                                                    selectedContainerColor=Color(0xFFE9C6D8),
-                                                    selectedLabelColor=Color(0xFF4D344A)
-                                                )
+                                                colors=FilterChipDefaults.filterChipColors(containerColor=Theme2Design.palette.surface,labelColor=Theme2Design.palette.primary,selectedContainerColor=Theme2Design.palette.primarySoft,selectedLabelColor=Theme2Design.palette.primary)
                                             )
                                         }
                                     }
@@ -1760,7 +1758,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         modifier=Modifier.weight(1f),selected=selectedChatDifficulty==level,
                                         onClick={selectedChatDifficulty=level},
                                         label={Text(level,fontSize=10.sp)},
-                                        colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFFE9C6D8),selectedLabelColor=Color(0xFF4D344A))
+                                        colors=FilterChipDefaults.filterChipColors(containerColor=Theme2Design.palette.surface,labelColor=Theme2Design.palette.primary,selectedContainerColor=Theme2Design.palette.primarySoft,selectedLabelColor=Theme2Design.palette.primary)
                                     )
                                 }
                             }
