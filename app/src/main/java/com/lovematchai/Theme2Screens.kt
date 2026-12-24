@@ -1035,7 +1035,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
                     Box(Modifier.fillMaxWidth((selfKnowledge/18f).coerceIn(0f,1f))
                         .fillMaxSize().clip(CircleShape)
                         .background(Brush.horizontalGradient(listOf(
-                            Color(0xFFB69BD9),Color(0xFF8D70BD),Color(0xFFE2BD91))))
+                            Color(0xFFB69BD9),Color(0xFF8D70BD),Color(0xFFE2BD91)))))
                 }
             } else {
                 Text("검사 레벨을 확인하지 못했어요. 연결 상태를 확인해 주세요.",
