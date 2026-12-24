@@ -1101,25 +1101,21 @@ internal fun LoveTrainingTowerExperienceScreen(
             }
             if(loveTrainingShowsCompanionPanels(selectedMode) && selectedMode!="chat" && showCompanionPanels && !(selectedMode=="story" && !storyStarted)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                Theme2Art(
-                    if(selectedMode=="chat") R.drawable.theme2_scene_chat else if(selectedMode=="story") R.drawable.theme2_scene_story else R.drawable.theme2_scene_talk,
-                    Modifier.size(58.dp)
-                )
+                Theme2TrainingModeArtwork(selectedMode, Modifier.size(58.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text(if(selectedMode=="talk") "연습할 상대 NBTI 선택" else "모험할 상대 선택",color=Color(0xFFFFE7C1),fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
+                    Text(if(selectedMode=="talk") "연습할 상대 NBTI 선택" else "모험할 상대 선택",color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
                     Text(if(selectedMode=="talk") "16가지 유형 중 선택하세요. 선택한 유형의 말투와 반응으로 대화가 진행돼요." else "상대 유형 선택 · 참고용 성향 정보예요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
                 }
-                Text("16 TYPES",color=Color(0xFFD9BDE9),fontSize=10.sp,fontWeight=FontWeight.Black)
+                Text("16 TYPES",color=Color(0xFF9674BB),fontSize=10.sp,fontWeight=FontWeight.Black)
             }
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 nbtiTypes.chunked(4).forEach { typeRow ->
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                         typeRow.forEach { type ->
-                            FilterChip(
-                                modifier=Modifier.weight(1f),
-                                selected=selectedType==type,
-                                onClick={
-                                    if(selectedType!=type) {
+                            val chosen = selectedType == type
+                            Surface(
+                                Modifier.weight(1f).height(42.dp).clickable {
+                                    if(!chosen) {
                                         selectedType=type
                                         questionIndex=0
                                         selectedAnswer=-1
@@ -1128,9 +1124,22 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         completedCount=0
                                     }
                                 },
-                                label={Text(type,fontSize=10.sp)},
-                                colors=FilterChipDefaults.filterChipColors(containerColor=Theme2Design.palette.surface,labelColor=Theme2Design.palette.primary,selectedContainerColor=Theme2Design.palette.primarySoft,selectedLabelColor=Theme2Design.palette.primary)
-                            )
+                                color=if(chosen) Color(0xFFEDE2F7) else Color(0xFFFFFCFF),
+                                shape=RoundedCornerShape(12.dp),
+                                border=BorderStroke(if(chosen) 1.7.dp else 1.dp,
+                                    if(chosen) Color(0xFF9C79BC) else Color(0xFFE9DCEF))
+                            ) {
+                                Row(Modifier.fillMaxSize().padding(horizontal=5.dp),
+                                    verticalAlignment=Alignment.CenterVertically,
+                                    horizontalArrangement=Arrangement.Center) {
+                                    if(chosen) {
+                                        Box(Modifier.size(5.dp).background(Color(0xFFB18ACD), RoundedCornerShape(3.dp)))
+                                        Spacer(Modifier.width(4.dp))
+                                    }
+                                    Text(type,color=if(chosen) Color(0xFF7653A8) else Color(0xFF756982),
+                                        fontSize=10.sp,fontWeight=if(chosen) FontWeight.ExtraBold else FontWeight.SemiBold)
+                                }
+                            }
                         }
                     }
                 }
