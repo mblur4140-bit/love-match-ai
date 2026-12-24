@@ -2302,18 +2302,18 @@ object CoreDnaNbtiQuestionDesign {
             reportRationale = "문자적 표현·사실과 함축·맥락·상징 중 주목를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         ),
         CoreDnaNbtiDraftQuestion(
-            id = "core_deep_098", stage = 3, dimensionId = "communication",
-            facetName = "불편한 주제의 전달 책임", primaryAxis = "TF",
+            id = "core_deep_098", stage = 3, dimensionId = "social",
+            facetName = "사회적 관계에서 불편한 사실을 전달하는 책임", primaryAxis = "TF",
             measurementFocus = "전달 의무·정확성과 상대의 감정·관계 보호 중 중심",
-            prompt = "상대가 듣기 싫어할 수 있는 중요한 사실을 전달해야 한다면 어떻게 하나요?",
+            prompt = "모임이나 공동체에서 다른 사람에게 불편할 수 있는 중요한 사실을 전달해야 한다면 어떻게 하나요?",
             options = listOf(
-                CoreDnaNbtiDraftOption(1, "필요한 사실은 불편하더라도 정확히 전달한다", 2, setOf("truth_duty")),
-                CoreDnaNbtiDraftOption(2, "오해를 막기 위해 핵심 근거를 명확히 설명한다", 1, setOf("evidence_clarity")),
-                CoreDnaNbtiDraftOption(3, "상대가 받아들일 수 있도록 시점과 표현을 조절한다", 0, setOf("timing_care")),
-                CoreDnaNbtiDraftOption(4, "정서적 충격을 줄일 방법을 먼저 마련한다", -1, setOf("emotional_protection")),
-                CoreDnaNbtiDraftOption(5, "사실을 숨기지 않되 전달 방식과 후속 지원을 함께 고려한다", -2, setOf("responsible_disclosure"))
+                CoreDnaNbtiDraftOption(1, "사실과 확인 가능한 근거를 정확하게 전달한다", 2, setOf("fact_clarity")),
+                CoreDnaNbtiDraftOption(2, "공동체에 미칠 영향과 전달의 필요성을 함께 설명한다", 1, setOf("contextual_explanation")),
+                CoreDnaNbtiDraftOption(3, "사실을 분명히 하면서 구성원들의 반응도 살핀다", 0, setOf("balanced_delivery")),
+                CoreDnaNbtiDraftOption(4, "상대가 받아들일 수 있도록 표현과 전달 순서를 조정한다", -1, setOf("considerate_delivery")),
+                CoreDnaNbtiDraftOption(5, "공동체의 신뢰를 지키면서 당사자의 감정과 권리를 함께 고려한다", -2, setOf("integrated_responsibility"))
             ),
-            reportRationale = "전달 의무·정확성과 상대의 감정·관계 보호 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
+            reportRationale = "사회적 관계에서 사실의 정확성과 공동체 구성원의 정서·관계적 영향을 어떤 기준으로 조정하는지 해석한다."
         ),
         CoreDnaNbtiDraftQuestion(
             id = "core_deep_099", stage = 3, dimensionId = "future",
