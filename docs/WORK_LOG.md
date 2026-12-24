@@ -1462,3 +1462,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`.
 - 결과 소스 커밋: `dcb2d23d8f424398e9bcde00b1a9e9a77c66c671`.
 - 검증: 소스 교체 5곳과 신규 Canvas 벡터 구현을 정적으로 확인했다. Android 컴파일、CI/APK 빌드 및 실기기 UI 검증은 아직 수행하지 않았다.
+
+
+### 2026-12-24 KST — 친구 화면 세부 벡터 일러스트 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구 연결 및 친구 요청함
+- 대형 기능 모듈: 친구 검색 결과, 받은/보낸 친구 요청
+- 작은 세부 모듈: 회원 아바타 벡터, 대화 말풍선 벡터
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 친구 화면 안에서도 기존 공용 아트 리소스 분류에 기대지 않고 신규 벡터 일러스트만 사용한다.
+- 변경 내용: 친구 검색 결과와 받은 요청의 인물 표현을 위한 `FriendPortraitVectorArt`, 보낸 요청의 대화 표현을 위한 `FriendMessageVectorArt`를 Compose Canvas 도형으로 새로 구현했다. 기존 `theme2_friend` 호출 2곳과 `theme2_scene_chat` 호출 1곳을 각각 전용 벡터 컴포저블로 교체했다.
+- 보존 사항: 친구 검색·요청·수락·취소 및 화면 상태/라우팅/서버 연동은 변경하지 않았다. 기존 친구 연결 전용 벡터 `FriendConnectionVectorArt`는 유지했다. 래스터 이미지 및 외부 일러스트 파일은 추가하지 않았다.
+- 기준 브랜치: `theme2-current`.
+- 결과 소스 커밋: `df9ebe91447a2872d6ead49510b11b4ae7d46858`.
+- 검증: 교체 대상 3곳과 신규 벡터 함수 정의를 정적으로 확인했다. Android 컴파일 및 실기기 UI 검증은 CI 결과 확인 후 보고한다.
