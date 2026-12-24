@@ -1172,27 +1172,27 @@ internal fun LoveTrainingTowerExperienceScreen(
                         sessionAffinity >= 2 -> "노을빛 카페의 오후"
                         else -> "반짝이는 별빛 광장의 저녁"
                     }
-                    Surface(color=Color(0xFF252B48),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFFFD995))) {
+                    Surface(color=Theme2Design.cardSurface,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                            Text(episodeSceneTitle,color=Color(0xFFFFE5B0),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
-                            Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(episodeSceneSky),RoundedCornerShape(12.dp))) {
+                            Text(episodeSceneTitle,color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                            Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.linearGradient(listOf(Color(0xFFEDE3FF),Color(0xFFFFEAF2),Color(0xFFE6E2FA))),RoundedCornerShape(12.dp))) {
                                 Column(Modifier.align(Alignment.TopCenter).padding(top=6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {
                                     Text(episodeSceneEmoji,fontSize=17.sp)
-                                    Text(episodeSceneAtmosphere,color=Color(0xFFFFE9C4),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(episodeSceneAtmosphere,color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                                 Row(Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=24.dp),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically) {
                                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                        Box(Modifier.size(54.dp).background(Color(0x66FFF0D5),RoundedCornerShape(27.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(27.dp))) {
+                                        Box(Modifier.size(54.dp).background(Color(0xFFEDE3FF),RoundedCornerShape(27.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(27.dp))) {
                                             SharedCharacterAvatar(avatarGender=playerAppearance.avatarGender,avatarStyle=playerAppearance.avatarStyle,photoUri=playerAppearance.photoUri,equippedAppearance=playerAppearance.equippedAppearance,outfit=playerAppearance.outfit,hairstyle=playerAppearance.hairstyle,hat=playerAppearance.hat,accessory=playerAppearance.accessory,wings=playerAppearance.wings,aura=playerAppearance.aura,modifier=Modifier.fillMaxSize().padding(2.dp),fontSize=33.sp)
                                         }
-                                        Text("나",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text("나",color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     }
-                                    Text("♥",color=Color(0xFFFFD99C),fontSize=21.sp)
+                                    Text("♥",color=Theme2Design.palette.primary,fontSize=21.sp)
                                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                                        Box(Modifier.size(54.dp).background(Color(0x66FFF0D5),RoundedCornerShape(27.dp)).border(1.dp,Color(0xFFFFE0A8),RoundedCornerShape(27.dp)),contentAlignment=Alignment.Center) {
+                                        Box(Modifier.size(54.dp).background(Color(0xFFEDE3FF),RoundedCornerShape(27.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(27.dp)),contentAlignment=Alignment.Center) {
                                             Text(loveTrainingPartnerAvatar(playerAppearance.avatarGender),fontSize=34.sp)
                                         }
-                                        Text(character.name,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text(character.name,color=Theme2Design.palette.ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     }
                                 }
                                 Text("LOVE STORY · "+relationshipStage,Modifier.align(Alignment.BottomCenter).padding(bottom=5.dp),color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
@@ -1204,8 +1204,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                         sessionAffinity >= 6 -> character.name+"와 서로의 차이를 알아가는 장면이에요. 판단하기보다 이유를 물으며 이해의 폭을 넓혀요."
                         sessionAffinity >= 2 -> character.name+"와 조금 더 가까워지는 장면이에요. 부담스럽지 않은 관심을 표현하고 반응을 존중해요."
                         else -> character.name+"와 처음 인사를 나누는 장면이에요. 편안한 질문으로 서로를 알아가기 시작해요."
-                    },color=Color.White,fontSize=10.sp,lineHeight=16.sp)
-                    Text("이 장면에서 어떻게 이야기할까요?",color=Color(0xFFFFE7B7),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    },color=Theme2Design.palette.ink,fontSize=10.sp,lineHeight=16.sp)
+                    Text("이 장면에서 어떻게 이야기할까요?",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                     val episodeChoices = when {
                         sessionAffinity >= 10 -> listOf("서로 지킬 수 있는 작은 약속부터 정해봐요.","각자의 바람을 듣고 함께 계획해요.")
                         sessionAffinity >= 6 -> listOf("다른 생각을 하게 된 이유를 먼저 물어볼게요.","제 생각도 차분히 설명하고 공통점을 찾아볼게요.")
@@ -1252,7 +1252,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 updatedMemories.forEach { album.put(it) }
                                 affinityPrefs.edit().putString(memoryKey,album.toString()).putBoolean(episodeMemoryKey,true).apply()
                             }
-                        },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Color.White,fontSize=10.sp) }
+                        },modifier=Modifier.fillMaxWidth()) { Text(choice,color=Theme2Design.palette.ink,fontSize=10.sp) }
                     }
                     if(episodeReply!=null) {
                         Surface(color=Color(0xFFF0E8F8),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
@@ -1286,7 +1286,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                                     Text("나의 답장",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                     Text(selectedEventReplyText.orEmpty(),color=Theme2Design.palette.ink,fontSize=10.sp,lineHeight=16.sp)
-                                    Text(selectedEventReply.orEmpty(),color=Color.White,fontSize=11.sp,lineHeight=17.sp)
+                                    Text(selectedEventReply.orEmpty(),color=Theme2Design.palette.ink,fontSize=11.sp,lineHeight=17.sp)
                                 }
                             }
                             Text("답장으로 관계를 한 걸음 더 연습했어요. 이 에피소드의 관계 보너스는 단계별 최초 1회만 반영돼요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
@@ -1294,7 +1294,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Text("이 대화는 연습용 에피소드예요. 실제 상대의 마음을 단정하지 않고, 서로의 의사를 존중하는 방식으로 이어가요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
                         OutlinedButton(onClick={showCharacterInitiatedEvent=false},modifier=Modifier.fillMaxWidth()) { Text("관계 스토리로 돌아가기") }
                     } else {
-                        Text(character.name+"가 먼저 다가와 말을 건네요. 관계 단계에 맞는 대화 장면을 열어보세요.",color=Color(0xFFEADFF0),fontSize=10.sp,lineHeight=15.sp)
+                        Text(character.name+"가 먼저 다가와 말을 건네요. 관계 단계에 맞는 대화 장면을 열어보세요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
                         Button(onClick={showCharacterInitiatedEvent=true},modifier=Modifier.fillMaxWidth()) { Text("대화 장면 시작하기") }
                     }
                 }
