@@ -1649,3 +1649,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: AnnouncementCenter `da4eb851c49531721275d402e97d4cf858645c22`, CustomerSupport `1485c9d84c6e4b665388ce20ec931b83e5f81755`.
 - 결과 소스 커밋: AnnouncementCenter `310ccd5f1ced7defb4623a5dd1aedd31d91b27bb`, CustomerSupport `d5a5ecf362ce9e9b372c72277debb1aef81d96d2`.
 - 검증: 대상 문자열의 정확한 1회 치환을 확인했다. 최신 Android 테스트·컴파일·APK 빌드는 CI 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 관계별 NBTI 검사 단계 표기 및 응답 분석 카드 정돈
+- 앱 페이지: 인연과 궁합의 관계별 NBTI 검사·결과
+- 대형 기능 모듈: 관계별 성향 검사 및 응답 패턴 분석
+- 작은 세부 모듈: 검사 단계 칩·진행 문구·결과 버튼·완료 문구·응답 리듬 분석 카드
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Theme 2의 한국어 학습 흐름 안에서 LEVEL 영문 표기가 반복되고, 응답 분석 카드에 Theme 2 테두리와 일부 팔레트 색상 적용이 빠져 있었다.
+- 변경 내용: Theme 2에서는 LEVEL 1~3을 1~3단계로 표시하고, 단계별 문항 수·진행 상태·결과 확인·완료 문구를 한국어로 통일했다. 응답 분석 카드 제목을 한국어화하고 테마 테두리 및 본문 색상을 공통 팔레트로 맞췄다. 비 Theme 2 테마의 영문 표기는 유지한다.
+- 보존 사항: 교육 단계 1~3, 문항 수, 잠금·해제 조건, 답변·응답 시간 수집, 응답 패턴 산출, 결과 저장과 분석은 변경하지 않았다. 저장되는 기존 단계 식별값과 데이터 제목도 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: MainActivity `fca382f04a5cf07fcb9ac82d59ccc5b3edc41254`.
+- 결과 소스 커밋: MainActivity `b85533cf92dfba82c372618851df033f74d173fa`.
+- 검증: 표시 문자열과 카드 장식만 수정했다. 최신 Android 테스트·컴파일·APK 빌드는 CI 확인이 필요하다.
