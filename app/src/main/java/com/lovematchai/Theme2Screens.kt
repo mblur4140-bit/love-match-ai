@@ -1116,15 +1116,15 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("나의 기록과 성장", color = Theme2Design.palette.primary,
                         fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.25.sp)
-                    Text("기억의 보물창고", color = Color.White,
+                    Text("기억의 보물창고", color = Theme2Design.textPrimary,
                         fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                     Text("나를 발견한 순간과 성장의 흔적을\n이곳에 소중히 모아 두었어요.",
-                        color = Color(0xFFF1E8F5), fontSize = 11.sp, lineHeight = 17.sp)
+                        color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
                 }
             }
             Box(
                 Modifier.align(Alignment.BottomEnd).padding(end = 2.dp, bottom = 1.dp)
-                    .size(5.dp).background(Color(0xFFFFE5BD), CircleShape)
+                    .size(5.dp).background(Theme2Design.orbitGold, CircleShape)
             )
         }
 
@@ -1969,7 +1969,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         Theme2Panel {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text("ACCOUNT & SUPPORT",color=Theme2Design.palette.secondaryInk,
+                    Text("계정 및 고객 지원",color=Theme2Design.palette.secondaryInk,
                         fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp)
                     Text("계정 및 안내",color=Theme2Design.textPrimary,fontSize=17.sp,
                         fontWeight=FontWeight.ExtraBold)
@@ -1995,25 +1995,25 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
         }
         Box(
             Modifier.fillMaxWidth()
-                .background(Color(0xFFFFF5F7),RoundedCornerShape(22.dp))
-                .border(1.dp,Color(0xFFF0DCE5),RoundedCornerShape(22.dp))
+                .background(Theme2Design.palette.surfaceSoft,RoundedCornerShape(22.dp))
+                .border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(22.dp))
                 .padding(15.dp)
         ) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text("로그아웃",color=Color(0xFF8E526B),fontSize=14.sp,
+                    Text("로그아웃",color=Theme2Design.palette.secondaryInk,fontSize=14.sp,
                         fontWeight=FontWeight.ExtraBold)
                     Text("현재 계정에서 안전하게 나갑니다.",
-                        color=Color(0xFF805D6B),fontSize=11.sp,lineHeight=15.sp)
+                        color=Theme2Design.textSecondary,fontSize=11.sp,lineHeight=15.sp)
                 }
                 OutlinedButton(
                     onClick=onSignOut,
                     shape=RoundedCornerShape(15.dp),
-                    border=BorderStroke(1.dp,Color(0xFFD7A9BC)),
+                    border=BorderStroke(1.dp,Theme2Design.cardOutline),
                     colors=ButtonDefaults.outlinedButtonColors(
                         containerColor=Color.White,
-                        contentColor=Color(0xFF96536F)
+                        contentColor=Theme2Design.palette.secondaryInk
                     )
                 ) {
                     Text("로그아웃",fontWeight=FontWeight.Bold,fontSize=12.sp)
@@ -2086,7 +2086,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
     Theme2Panel {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("MY DISCOVERY", color = Theme2Design.palette.secondaryInk, fontSize = 10.sp,
+                Text("나의 발견 기록", color = Theme2Design.palette.secondaryInk, fontSize = 11.sp,
                     fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
                 Text("나를 알아가는 여정", color = Theme2Design.textPrimary, fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold)
