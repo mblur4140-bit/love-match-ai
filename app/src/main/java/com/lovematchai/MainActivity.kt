@@ -5148,7 +5148,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                         Spacer(Modifier.weight(1f))
                         Text(appText(if (completedStageCount == 15) "모든 검사 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                    Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                     LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth())
                 }
             }
@@ -5161,7 +5161,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     Text(appText("나의 LOVE DNA"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     if (selfReport == null) Text(if (Theme2Design.active) "아직 나의 성향검사 결과가 없어요. 검사를 완료하면 이곳에서 나의 성향과 기록을 확인할 수 있습니다." else appText("아직 나의 성향검사 결과가 없어요. 검사를 완료하면 이곳에서 나의 성향과 성장 레벨을 확인할 수 있습니다."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedSoft, lineHeight = 21.sp)
                     else {
-                        Text(appText("$completed / ${selfReport.totalCount}문항 완료 · ${selfReport.completionPercent}%"), color = Rose, fontWeight = FontWeight.Bold)
+                        Text(appText("$completed / ${selfReport.totalCount}문항 완료 · ${selfReport.completionPercent}%"), color = if (Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = { selfReport.completionPercent / 100f }, modifier = Modifier.fillMaxWidth())
                         selfReport.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3).forEach { Text(appText("• ${it.dimension.title}: ${it.tendency}"), color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontSize = 13.sp); Text(it.possibleNeed, color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 13.sp) }
                     }
