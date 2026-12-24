@@ -1878,3 +1878,46 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `adc9880b4f7cb2dcb98f05d002327a9edab2e538`.
 - 결과 소스 커밋: `4c02cb6e133cebc2669aae625fbea94bf2778117`.
 - 검증: 최신 파일에서 `LoveUi.Outline` 및 `LoveUi.RoseDark` 잔여 사용이 0건임을 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-24T17:42:15 KST — 관리자 본문 카드의 일관된 테두리 체계 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 회원 운영·고객 문의 응대·공지사항 관리·유료서비스 설정
+- 작은 세부 모듈: 회원 검색 결과 카드, 고객센터 문의 카드·대화 메시지 카드, 공지 목록 카드, 유료서비스 가격 미리보기 텍스트
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 관리자페이지 전체 디자인 점검을 이어가며 본문 목록 카드에 테두리가 빠져 카드 경계와 시각적 밀도가 불균일한 점을 확인했다.
+- 변경 내용: 회원·고객센터 문의·메시지·공지 목록 카드에 Theme 2 카드 표면과 라벤더 테두리를 적용했다. 유료서비스 가격 미리보기 강조 텍스트도 Theme 2 짙은 보라 토큰으로 맞췄다.
+- 보존 사항: 카드 내용·목록·선택 동작·문의 읽음 처리·공지 편집·저장·삭제·가격 저장 및 서버 호출은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `896171281b42ea54047424ab9d5a3c8e54a3e3bf`.
+- 결과 소스 커밋: `f4d0c5af11cbc5a79ffdb9b8f359c06f52cbba1e`.
+- 검증: 수정 카드 표면·테두리 및 강조 텍스트의 diff를 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+### 2026-12-24T17:42:16 KST — 관리자 기존 골드 테두리 토큰을 Theme 2 라벤더로 교체
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 관리자 공통 상태 안내·포인트 상점·광고 설정·국가 운영·유료서비스 관리
+- 작은 세부 모듈: 관리자 상태 안내 프레임, 포인트 상품·상점 노출 카드, 광고 설정 카드 및 구분선, 국가별 설정 카드·구분선, 유료서비스 카드
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: Theme 2의 카드 외곽선은 라벤더 계열인데 관리자 본문에는 이전 팔레트의 베이지·골드 `LoveUi.Outline` 토큰이 남아 있었다.
+- 변경 내용: 관리자페이지의 `LoveUi.Outline` 12곳을 `Theme2Design.cardOutline`으로 교체했다.
+- 보존 사항: 카드와 구분선의 구조·동작·상태·데이터 처리는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `adc9880b4f7cb2dcb98f05d002327a9edab2e538`.
+- 결과 소스 커밋: `4c02cb6e133cebc2669aae625fbea94bf2778117`.
+- 검증: 최신 파일에서 `LoveUi.Outline` 및 `LoveUi.RoseDark` 잔여 사용이 0건임을 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+### 2026-12-24T17:42:17 KST — 관리자 장식 영문 라벨 한국어화
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 관리자 공통 헤더·페이지 안내·공지사항 관리
+- 작은 세부 모듈: 관리자 히어로 캡션, 공통 섹션 안내 캡션, 공지사항 소개 캡션
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 한국어 중심 관리자 화면의 제목 위에 의미 전달이 약한 영문 장식 라벨이 남아 시각 언어가 혼재했다.
+- 변경 내용: `LOVE MATCH · ADMIN`을 `LOVE MATCH · 관리자`, `CONTROL CENTER`를 `운영 관리`, `ADMIN · MANAGEMENT`를 `관리자 운영`, `LOVE LETTER · ADMIN`을 `공지 관리`로 바꿨다.
+- 보존 사항: 제품 브랜드명과 실제 메뉴명·기능명·서버 식별자·동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `f7bf1de9ec97fc5193ef9b368afc282c0111e180`.
+- 결과 소스 커밋: `98ced9e839e4682646109a2c70dcb4f2ad65e020`.
+- 검증: 대상 4개 장식 라벨을 정확히 변경했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
