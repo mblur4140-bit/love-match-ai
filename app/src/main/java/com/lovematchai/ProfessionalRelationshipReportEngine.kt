@@ -621,12 +621,56 @@ object ProfessionalAssessmentReportEngine {
             coverage >= 40 -> "중간 응답 범위 · 일부 세부 해석은 제한적 · 응답 ${report.answeredCount}/${report.totalCount}"
             else -> "초기 참고 단계 · 추가 응답 전까지 해석에 주의 · 응답 ${report.answeredCount}/${report.totalCount}"
         }
+        val narrativeGroups = listOf(
+            "감정과 문제 해결" to listOf("emotion", "conflict", "decision"),
+            "소통과 관계 형성" to listOf("communication", "trust", "social", "care", "intimacy"),
+            "안정감과 관계의 기준" to listOf("affection", "independence", "values"),
+            "일상과 변화에 대한 대응" to listOf("romance", "future", "stress", "repair", "play")
+        )
+        val integratedNarrative = narrativeGroups.mapNotNull { (label, ids) ->
+            val items = report.dimensions.filter { item ->
+                item.dimension.id in ids && report.responses.any { it.dimensionId == item.dimension.id }
+            }
+            if (items.isEmpty()) return@mapNotNull null
+            val interpretation = items.joinToString(" ") { item ->
+                val direction = when {
+                    item.rightPercent < 40 -> item.dimension.leftPole
+                    item.rightPercent > 60 -> item.dimension.rightPole
+                    else -> "두 방향을 상황에 따라 조절하는 선택"
+                }
+                "${item.dimension.title}에서는 '$direction' 쪽 선택이 상대적으로 나타났습니다."
+            }
+            val evidence = items.flatMap { item ->
+                val answers = report.responses.filter { it.dimensionId == item.dimension.id }
+                val representative = answers.maxByOrNull { kotlin.math.abs(it.scoredValue - 3) }
+                    ?: return@flatMap emptyList()
+                val low = answers.minByOrNull { it.scoredValue }
+                val high = answers.maxByOrNull { it.scoredValue }
+                val lines = mutableListOf(
+                    "'${representative.prompt}'라는 질문에 '${representative.selectedChoice}'를 선택했습니다."
+                )
+                if (low != null && high != null && low.questionId != high.questionId &&
+                    high.scoredValue - low.scoredValue >= 2) {
+                    lines += "다른 상황인 '${low.prompt}'에서는 '${low.selectedChoice}'를 선택하고, '${high.prompt}'에서는 '${high.selectedChoice}'를 선택해 반응의 차이도 보였습니다."
+                }
+                lines
+            }
+            "$label에서는 $interpretation 실제 질문의 선택을 함께 보면 ${evidence.joinToString(" ")} 이 결과는 하나의 성향으로 단정하기보다, 주제와 상황에 따라 편안한 반응이 어떻게 이어지거나 달라지는지 살펴보는 근거로 읽는 것이 적절합니다."
+        }
+        val integratedNarrativeSection = ProfessionalReportSection(
+            title = "실제 응답을 연결한 종합 서술",
+            finding = integratedNarrative.joinToString("\n\n").ifBlank {
+                "직접 응답 근거가 충분하지 않아 여러 성향을 하나의 이야기로 연결하기 어렵습니다. 현재 확인 가능한 영역별 결과를 잠정적으로 살펴보고 추가 응답과 실제 경험을 함께 확인해 주세요."
+            },
+            evidence = "총 ${report.answeredCount}/${report.totalCount}개 응답 중 실제 질문과 선택지가 보존된 ${report.responses.size}개를 사용했습니다. 직접 응답이 있는 영역만 포함했으며, 미응답 영역은 추정해 서술하지 않았습니다.",
+            practicalGuidance = "서술에 인용된 선택 중 실제 경험과 가장 가까운 장면을 하나 골라 당시의 상대, 역할, 목표, 시간 압박과 감정 상태를 함께 돌아보세요. 같은 선택이 반복되는 조건과 다른 선택이 나타나는 조건을 비교하면 성향이 작동하는 맥락을 더 구체적으로 이해할 수 있습니다."
+        )
         return ProfessionalRelationshipReport(
             context = null,
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
-            sections = listOf(profileSection, interactionSection, responseFlowSection, prioritySection, responseStorySection, coreStorySection) + listOfNotNull(contextComparisonSection) + sections,
+            sections = listOf(integratedNarrativeSection, profileSection, interactionSection, responseFlowSection, prioritySection) + listOfNotNull(contextComparisonSection) + sections,
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },
