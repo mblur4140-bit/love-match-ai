@@ -2834,7 +2834,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
             }
         }
         item {
-            Text(appText("나의 본질 검사 · CORE DNA"), color = Rose, fontWeight = FontWeight.Bold)
+            Text(appText("나의 본질 검사 · CORE DNA"), color = if (Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.Bold)
             Text(appText("나의 사랑 방식은\n어떤 모습일까요?"), fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text(appText("MBTI를 넘어 관계에서 드러나는 16개 핵심 영역과 128개 세부 요소를 살펴봅니다."),
                 color = LoveUi.MutedSoft, lineHeight = 21.sp)
@@ -3042,7 +3042,7 @@ private fun AssessmentScreen(modifier: Modifier = Modifier, connection: Supabase
                             color = Rose,
                             trackColor = Color(0xFFF5EAF0)
                         )
-                        Text(appText(result.dimension.description), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(appText(result.dimension.description), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                         Surface(color = Color(0xFFFFF7F9), shape = RoundedCornerShape(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(appText("나를 발견하다"), color = LoveUi.RoseAccent, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
@@ -4778,7 +4778,7 @@ private fun ReportInventoryScreen(
         if (pendingAppearance != null) {
             ThemeScopedAlertDialog(
                 onDismissRequest = { pendingAppearance = null },
-                containerColor = Color(0xFFFFF3DF),
+                containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF3DF),
                 title = { Text(if (Theme2Design.active) "꾸미기 아이템 보관" else "장식 아이템 획득", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontWeight = FontWeight.ExtraBold) },
                 text = { Text(if (Theme2Design.active) "${pendingAppearance?.third}  ${pendingAppearance?.second}을(를) 보관하고 프로필에 적용합니다." else "${pendingAppearance?.third}  ${pendingAppearance?.second}을(를) 획득해 캐릭터 프로필에 장착합니다.", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink) },
                 confirmButton = {
@@ -4819,7 +4819,7 @@ private fun ReportInventoryScreen(
         if (pendingTitle != null) {
             ThemeScopedAlertDialog(
                 onDismissRequest = { pendingTitle = null },
-                containerColor = Color(0xFFFFF3DF),
+                containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF3DF),
                 title = { Text(if (Theme2Design.active) "새 칭호를 보관할까요?" else "칭호를 획득할까요?", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontWeight = FontWeight.ExtraBold) },
                 text = { Text(if (Theme2Design.active) "✨  ${pendingTitle} 칭호를 보관하고 프로필에서 선택할 수 있어요." else "✨  ${pendingTitle} 칭호를 획득합니다. 획득 후 칭호 도감에 보관됩니다.", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink) },
                 confirmButton = {
@@ -4851,7 +4851,7 @@ private fun ReportInventoryScreen(
                 containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747),
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                        Text("✦  칭호 획득 성공  ✦", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.Black)
+                        Text(if (Theme2Design.active) "칭호 보관 완료" else "✦  칭호 획득 성공  ✦", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.Black)
                         Spacer(Modifier.height(8.dp))
                         Text("🏅", fontSize = (42f + titleSparkle * 12f).sp)
                     }
@@ -4859,9 +4859,9 @@ private fun ReportInventoryScreen(
                 text = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(celebrationTitle.orEmpty(), color = Color(0xFFFFE6A8), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("새로운 모험의 기록이 칭호 도감에 등록되었어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 12.sp)
-                        Text("프로필에서 이 칭호를 장착할 수 있습니다.", color = Color(0xFFD4C6DF), fontSize = 11.sp)
+                        Text(celebrationTitle.orEmpty(), color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFE6A8), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(if (Theme2Design.active) "새 칭호가 칭호 도감에 보관되었어요." else "새로운 모험의 기록이 칭호 도감에 등록되었어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 12.sp)
+                        Text(if (Theme2Design.active) "프로필에서 표시할 칭호를 선택할 수 있습니다." else "프로필에서 이 칭호를 장착할 수 있습니다.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD4C6DF), fontSize = 11.sp)
                     }
                 },
                 confirmButton = {
@@ -5048,7 +5048,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     title = { Text(if (Theme2Design.active) "나의 꾸미기" else "✨ 캐릭터 옷장", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontWeight = FontWeight.ExtraBold) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(if (Theme2Design.active) "획득한 꾸미기 아이템을 선택해 프로필을 꾸밀 수 있어요." else "획득한 장식을 다시 선택해 캐릭터 외형을 바꿀 수 있어요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
+                            Text(if (Theme2Design.active) "획득한 꾸미기 아이템을 선택해 프로필을 꾸밀 수 있어요." else "획득한 장식을 다시 선택해 캐릭터 외형을 바꿀 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 12.sp)
                             TextButton(onClick = {
                                 equippedAppearance = ""
                                 showAppearancePicker = false
@@ -5058,7 +5058,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                             }) { Text(if (Theme2Design.active) "아이템 해제" else "장식 장착 해제") }
                             AppearanceSlotLabels.forEach { (slot, label) ->
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(label, color = Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                    Text(label, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold,
                                         modifier = Modifier.weight(1f))
                                     TextButton(
                                         onClick = {
@@ -5073,7 +5073,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                             }
                                         },
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                                    ) { Text("해제", fontSize = 10.sp, color = Color(0xFF9A6471)) }
+                                    ) { Text("해제", fontSize = 10.sp, color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF9A6471)) }
                                 }
                                 CharacterAppearanceRewards.filter { claimedAppearances.contains(it.second) && appearanceSlot(it.second) == slot }
                                     .forEach { (_, name, emoji) ->
@@ -5094,7 +5094,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                             }
                             if (claimedAppearances.isEmpty()) {
                                 Text(if (Theme2Design.active) "아직 획득한 꾸미기 아이템이 없습니다." else "아직 수집한 장식이 없습니다. 가방에서 레벨 보상을 획득해 보세요.",
-                                    color = LoveUi.MutedStrong, fontSize = 11.sp)
+                                    color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 11.sp)
                             }
                         }
                     },
@@ -5142,11 +5142,11 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
         item {
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Lavender), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(appText(if (Theme2Design.active) "나의 발견 기록" else "나의 성장 여정"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+                    Text(appText(if (Theme2Design.active) "나의 발견 기록" else "나의 성장 여정"), color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                        Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = if (Theme2Design.active) Theme2Design.textPrimary else Ink)
                         Spacer(Modifier.weight(1f))
-                        Text(appText(if (completedStageCount == 15) "모든 검사 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(appText(if (completedStageCount == 15) "모든 검사 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                     LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth())
@@ -5163,14 +5163,14 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     else {
                         Text(appText("$completed / ${selfReport.totalCount}문항 완료 · ${selfReport.completionPercent}%"), color = Rose, fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = { selfReport.completionPercent / 100f }, modifier = Modifier.fillMaxWidth())
-                        selfReport.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3).forEach { Text(appText("• ${it.dimension.title}: ${it.tendency}"), color = Ink, fontSize = 13.sp); Text(it.possibleNeed, color = LoveUi.MutedStrong, fontSize = 13.sp) }
+                        selfReport.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3).forEach { Text(appText("• ${it.dimension.title}: ${it.tendency}"), color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontSize = 13.sp); Text(it.possibleNeed, color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 13.sp) }
                     }
                 }
             }
         }
         item {
-            Text(appText("나의 관계 개선 코칭"), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-            if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.textPrimary else Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text(appText("두 사람의 코칭 리포트를 준비해 보세요."), fontWeight = FontWeight.Bold); Text(appText("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요."), color = LoveUi.MutedSoft, lineHeight = 21.sp) } }
+            Text(appText("나의 관계 개선 코칭"), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = if (Theme2Design.active) Theme2Design.textPrimary else Ink)
+            if (coach == null) Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.textPrimary else Color.White)) { Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { Text(appText("두 사람의 코칭 리포트를 준비해 보세요."), fontWeight = FontWeight.Bold); Text(appText("나의 LOVE DNA 검사와 궁합 분석 화면에서 상대방 LOVE DNA 검사를 완료하면, 이곳에서도 맞춤 코칭과 서로에게 보내는 편지를 볼 수 있어요."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedSoft, lineHeight = 21.sp) } }
             else RelationshipCoachCard(coach)
         }
         item { NoteInboxCard(connection) }
