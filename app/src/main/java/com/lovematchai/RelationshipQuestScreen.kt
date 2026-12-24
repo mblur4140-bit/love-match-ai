@@ -126,8 +126,17 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     ) {
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                Surface(shape=RoundedCornerShape(50),color=Color(0xFF806A8C),border=BorderStroke(2.dp,Color(0xFFFFD99C)),modifier=Modifier.size(58.dp)){
+            Row(
+                (if (theme2Romance) Modifier.fillMaxWidth()
+                    .background(
+                        Brush.horizontalGradient(listOf(Color(0xFFF2E8F8), Color(0xFFFFF5F8))),
+                        RoundedCornerShape(22.dp)
+                    ).padding(horizontal = 12.dp, vertical = 10.dp)
+                else Modifier.fillMaxWidth()),
+                verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(10.dp)
+            ){
+                Surface(shape=RoundedCornerShape(50),color=if (theme2Romance) Color(0xFFE9DDF2) else Color(0xFF806A8C),border=BorderStroke(2.dp,if (theme2Romance) Color(0xFFD2B7E2) else Color(0xFFFFD99C)),modifier=Modifier.size(58.dp)){
                     SharedCharacterAvatar(
                         avatarGender = sharedAppearance.avatarGender,
                         avatarStyle = sharedAppearance.avatarStyle,
@@ -165,7 +174,12 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     Text("${progress.completedQuestIds.size}/${allQuests.size} 완료",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp)
                 }
             }
-            Card(colors=CardDefaults.cardColors(containerColor=panelSurface),border=BorderStroke(1.dp,if (theme2Romance) Theme2Design.palette.outline else Color(0xFFD9C5ED)),shape=RoundedCornerShape(26.dp),elevation=CardDefaults.cardElevation(defaultElevation=if (theme2Romance) 3.dp else 0.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)){RelationshipQuestCrest(Modifier.size(78.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY · SEASON 1" else "RELATIONSHIP ADVENTURE",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=panelInk,fontSize=22.sp,fontWeight=FontWeight.ExtraBold);Text("마음과 선택이 이어지는 작은 모험",color=panelMuted,fontSize=12.sp)}};Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFF0EAF5),fontSize=12.sp,lineHeight=19.sp);Surface(color=if (theme2Romance) Theme2Design.palette.primarySoft else Color(0xFF554B70),shape=RoundedCornerShape(12.dp)){Text("최초 완료 60 XP  ·  성찰적인 선택 +20 XP  ·  반복 보상 없음",Modifier.padding(horizontal=11.dp,vertical=8.dp),color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE5B5),fontSize=10.sp,fontWeight=FontWeight.SemiBold)}}}
+            Card(
+                colors=CardDefaults.cardColors(containerColor=if (theme2Romance) Color(0xFFFFFCFF) else panelSurface),
+                border=BorderStroke(if (theme2Romance) 1.2.dp else 1.dp,if (theme2Romance) Color(0xFFE5D7EF) else Color(0xFFD9C5ED)),
+                shape=RoundedCornerShape(26.dp),
+                elevation=CardDefaults.cardElevation(defaultElevation=if (theme2Romance) 4.dp else 0.dp)
+            ){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)){RelationshipQuestCrest(Modifier.size(78.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY · SEASON 1" else "RELATIONSHIP ADVENTURE",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=panelInk,fontSize=22.sp,fontWeight=FontWeight.ExtraBold);Text("마음과 선택이 이어지는 작은 모험",color=panelMuted,fontSize=12.sp)}};Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFF0EAF5),fontSize=12.sp,lineHeight=19.sp);Surface(color=if (theme2Romance) Theme2Design.palette.primarySoft else Color(0xFF554B70),shape=RoundedCornerShape(12.dp)){Text("최초 완료 60 XP  ·  성찰적인 선택 +20 XP  ·  반복 보상 없음",Modifier.padding(horizontal=11.dp,vertical=8.dp),color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE5B5),fontSize=10.sp,fontWeight=FontWeight.SemiBold)}}}
             if(progress.hp==0) Text("생명력이 모두 소진됐어요. 30분마다 HP가 자동 회복되니 잠시 기다려 주세요.",color=Color(0xFFFFB8BE),fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
         item {Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs.forEach{(id,label)->FilterChip(selected=realm==id,onClick={realm=id;activeId="";answer=-1;followUpAnswer=-1;selectedEpisode=if(id=="romantic") 0 else -1},label={Text(label,fontSize=11.sp)})}}}
