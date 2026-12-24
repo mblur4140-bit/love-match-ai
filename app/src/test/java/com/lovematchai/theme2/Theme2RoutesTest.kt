@@ -1,5 +1,7 @@
 package com.lovematchai.theme2
 
+import com.lovematchai.Theme2Routes
+
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -31,6 +33,13 @@ class Theme2RouteTest {
             Theme2Route.COMPATIBILITY, Theme2Route.REPORTS,
             Theme2Route.PROFILE, Theme2Route.TRAINING).forEach {
             assertTrue(it.isVisible(false, false, false))
+        }
+    }
+
+    @Test fun bottomNavigationStaysOnPrimaryHubsAndHidesOnFocusedPages() {
+        Theme2Routes.primary.forEach { assertFalse("primary destination $it should show bottom navigation", Theme2Routes.hideBottom(it)) }
+        listOf(1, 2, 3, 10, 11, 14, 15).forEach {
+            assertTrue("focused destination $it should hide bottom navigation", Theme2Routes.hideBottom(it))
         }
     }
 }
