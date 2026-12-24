@@ -57,28 +57,36 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                 elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
             ) {
                 Box(Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(Color(0xFF59466D), Color(0xFF806181), Color(0xFFB47D9A)))
-                )) {
+                    Brush.linearGradient(listOf(Color(0xFFEDE3FA), Color(0xFFFFFBFF), Color(0xFFFCEAF2))),
+                    RoundedCornerShape(26.dp)
+                ).border(1.dp, Color(0xFFDCC9EB), RoundedCornerShape(26.dp))) {
                     Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .15f),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = .25f))) {
+                            Surface(shape = RoundedCornerShape(50), color = Color(0xFFE9DDF7),
+                                border = BorderStroke(1.dp, Color(0xFFD8C5E9))) {
                                 Text("RELATIONSHIP PROFILE", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    color = Color(0xFFFFE8F2), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    color = Theme2Design.palette.primary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                             Spacer(Modifier.weight(1f))
-                            Text("01  /  DISCOVER", color = Color(0xFFFFE8F2), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("01  /  DISCOVER", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                            Theme2RelationshipEmblem(context, 92.dp)
+                            Box(Modifier.size(100.dp)
+                                .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE8DDF7), Color(0xFFF8E6F0))), RoundedCornerShape(25.dp))
+                                .border(1.dp, Color(0xFFDCC9EB), RoundedCornerShape(25.dp)),
+                                contentAlignment = Alignment.Center) {
+                                Theme2RelationshipEmblem(context, 88.dp)
+                            }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("${context.label} 속의 나", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("${context.label} 속의 나", color = Theme2Design.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("이 관계에서 드러나는 나의 모습과 관계 패턴을 발견해 보세요.",
-                                    color = Color(0xFFFFEAF2), fontSize = 12.sp, lineHeight = 18.sp)
+                                    color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 18.sp)
                             }
                         }
-                        Text("THREE DEPTHS TO KNOW YOURSELF", color = Color(0xFFFFDCA9), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text("THREE DEPTHS TO KNOW YOURSELF", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     }
+                    Box(Modifier.align(Alignment.TopEnd).padding(13.dp).size(5.dp)
+                        .background(Theme2Design.orbitGold, RoundedCornerShape(50)))
                 }
             }
         }
