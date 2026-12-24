@@ -4881,7 +4881,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     var safetySettingsLoaded by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val titleScope = rememberCoroutineScope()
-    var characterName by rememberSaveable { mutableStateOf("나의 모험가") }
+    var characterName by rememberSaveable { mutableStateOf("나의 프로필") }
     var characterAvatar by rememberSaveable { mutableStateOf("female") }
     var characterAvatarStyle by rememberSaveable { mutableIntStateOf(0) }
     var characterPhotoUri by rememberSaveable { mutableStateOf<String?>(null) }
@@ -4928,7 +4928,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     }
     LaunchedEffect(Unit) {
         val profile = context.profileDataStore.data.first()
-        characterName = profile[ProfileNameKey].orEmpty().ifBlank { "나의 모험가" }
+        characterName = profile[ProfileNameKey].orEmpty().ifBlank { "나의 프로필" }
         characterAvatar = profile[ProfileAvatarGenderKey] ?: "female"
         characterAvatarStyle = profile[ProfileAvatarStyleKey]?.toIntOrNull() ?: 0
         characterPhotoUri = profile[ProfilePhotoUriKey]
@@ -4986,7 +4986,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("나를 아는 레벨", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(if (Theme2Design.active) "나를 알아가는 과정" else "나를 아는 레벨", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Text("6개 DNA 영역 · 각 3단계", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE5), fontSize = 10.sp)
                         }
                         Text("${selfKnowledgeLevels.total}/18", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE7B2), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
@@ -5001,7 +5001,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                             Text(" ${level}/3", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE5), fontSize = 10.sp)
                         }
                     }
-                    Text("각 단계의 검사를 완료하면 레벨이 누적돼요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE5), fontSize = 10.sp)
+                    Text(if (Theme2Design.active) "검사를 마칠수록 나를 이해하는 기록이 쌓여요." else "각 단계의 검사를 완료하면 레벨이 누적돼요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE5), fontSize = 10.sp)
                 }
             }
         }
@@ -5016,7 +5016,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                         Text("나의 칭호", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         Text(equippedCharacterTitle.ifBlank { "장착한 칭호가 없습니다" }, color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White,
                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("칭호 도감 ${claimedCharacterTitles.size.coerceAtMost(totalCharacterTitleCount)}/$totalCharacterTitleCount · 눌러서 변경", color = Color(0xFFD8CEE5), fontSize = 10.sp)
+                        Text("칭호 도감 ${claimedCharacterTitles.size.coerceAtMost(totalCharacterTitleCount)}/$totalCharacterTitleCount · 눌러서 변경", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CEE5), fontSize = 10.sp)
                     }
                     Text("변경 ›", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
@@ -5031,12 +5031,12 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     Text(appearance?.third ?: "✨", fontSize = 29.sp)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("나의 캐릭터 장비", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text(appearance?.second ?: "장착한 외형 장식이 없습니다", color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White,
+                        Text(if (Theme2Design.active) "나의 꾸미기" else "나의 캐릭터 장비", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(appearance?.second ?: if (Theme2Design.active) "선택한 꾸미기 아이템이 없습니다" else "장착한 외형 장식이 없습니다", color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White,
                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("수집한 외형 ${claimedAppearances.size}개 · 눌러서 옷장 열기", color = Color(0xFFD8CEE5), fontSize = 10.sp)
+                        Text(if (Theme2Design.active) "꾸미기 아이템 ${claimedAppearances.size}개 · 눌러서 변경" else "수집한 외형 ${claimedAppearances.size}개 · 눌러서 옷장 열기", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CEE5), fontSize = 10.sp)
                     }
-                    Text("옷장 ›", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(if (Theme2Design.active) "꾸미기 ›" else "옷장 ›", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         }
@@ -5044,18 +5044,18 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             item {
                 ThemeScopedAlertDialog(
                     onDismissRequest = { showAppearancePicker = false },
-                    containerColor = Color(0xFFFFF3DF),
-                    title = { Text("✨ 캐릭터 옷장", color = Ink, fontWeight = FontWeight.ExtraBold) },
+                    containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF3DF),
+                    title = { Text(if (Theme2Design.active) "나의 꾸미기" else "✨ 캐릭터 옷장", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontWeight = FontWeight.ExtraBold) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("획득한 장식을 다시 선택해 캐릭터 외형을 바꿀 수 있어요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
+                            Text(if (Theme2Design.active) "획득한 꾸미기 아이템을 선택해 프로필을 꾸밀 수 있어요." else "획득한 장식을 다시 선택해 캐릭터 외형을 바꿀 수 있어요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
                             TextButton(onClick = {
                                 equippedAppearance = ""
                                 showAppearancePicker = false
                                 titleScope.launch {
                                     context.profileDataStore.edit { it[EquippedAppearanceKey] = "" }
                                 }
-                            }) { Text("장식 장착 해제") }
+                            }) { Text(if (Theme2Design.active) "아이템 해제" else "장식 장착 해제") }
                             AppearanceSlotLabels.forEach { (slot, label) ->
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(label, color = Color(0xFF8A617B), fontSize = 11.sp, fontWeight = FontWeight.Bold,
@@ -5093,7 +5093,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                     }
                             }
                             if (claimedAppearances.isEmpty()) {
-                                Text("아직 수집한 장식이 없습니다. 가방에서 레벨 보상을 획득해 보세요.",
+                                Text(if (Theme2Design.active) "아직 획득한 꾸미기 아이템이 없습니다." else "아직 수집한 장식이 없습니다. 가방에서 레벨 보상을 획득해 보세요.",
                                     color = LoveUi.MutedStrong, fontSize = 11.sp)
                             }
                         }
@@ -5106,11 +5106,11 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             item {
                 ThemeScopedAlertDialog(
                     onDismissRequest = { showTitlePicker = false },
-                    containerColor = Color(0xFFFFF3DF),
-                    title = { Text("칭호 도감", color = Ink, fontWeight = FontWeight.ExtraBold) },
+                    containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF3DF),
+                    title = { Text("칭호 도감", color = if (Theme2Design.active) Theme2Design.textPrimary else Ink, fontWeight = FontWeight.ExtraBold) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("프로필에 표시할 칭호를 선택하세요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
+                            Text("프로필에 표시할 칭호를 선택하세요.", color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 12.sp)
                             TextButton(onClick = {
                                 equippedCharacterTitle = ""
                                 showTitlePicker = false
@@ -5119,7 +5119,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                         context.profileDataStore.edit { it[key] = "" }
                                     }
                                 }
-                            }) { Text("칭호 장착 해제") }
+                            }) { Text(if (Theme2Design.active) "칭호 표시 해제" else "칭호 장착 해제") }
                             claimedCharacterTitles.sortedBy { title -> (CharacterTitleRewards + CharacterLevelTitleRewards + CharacterAttributeTitleRewards.map { it.second to it.third }).indexOfFirst { it.second == title }.let { if (it < 0) Int.MAX_VALUE else it } }
                                 .forEach { title ->
                                     TextButton(onClick = {
@@ -5140,13 +5140,13 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             }
         }
         item {
-            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
+            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Lavender), border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
                 Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(appText("나의 성장 여정"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+                    Text(appText(if (Theme2Design.active) "나의 발견 기록" else "나의 성장 여정"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
                         Spacer(Modifier.weight(1f))
-                        Text(appText(if (completedStageCount == 15) "모든 탐험 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(appText(if (completedStageCount == 15) "모든 검사 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
                     LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth())
