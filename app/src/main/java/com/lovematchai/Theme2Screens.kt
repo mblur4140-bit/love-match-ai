@@ -166,7 +166,8 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
         resource == R.drawable.theme2_work || resource == R.drawable.theme2_nav_point
     val isChat = resource == R.drawable.theme2_scene_chat || resource == R.drawable.theme2_scene_talk
     val isHome = resource == R.drawable.theme2_nav_home || resource == R.drawable.theme2_family
-    val isSettings = resource == R.drawable.theme2_nav_settings || resource == R.drawable.theme2_nav_profile
+    val isProfile = resource == R.drawable.theme2_nav_profile
+    val isSettings = resource == R.drawable.theme2_nav_settings
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -241,6 +242,13 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
             drawRoundRect(rose.copy(alpha = .28f), Offset(c.x - unit * .19f, c.y - unit * .02f), androidx.compose.ui.geometry.Size(unit * .38f, unit * .27f), androidx.compose.ui.geometry.CornerRadius(unit * .025f))
             drawRoundRect(deep, Offset(c.x - unit * .19f, c.y - unit * .02f), androidx.compose.ui.geometry.Size(unit * .38f, unit * .27f), androidx.compose.ui.geometry.CornerRadius(unit * .025f), style = Stroke(sw))
             drawRoundRect(gold, Offset(c.x - unit * .045f, c.y + unit * .08f), androidx.compose.ui.geometry.Size(unit * .09f, unit * .17f), androidx.compose.ui.geometry.CornerRadius(unit * .02f))
+        } else if (isProfile) {
+            drawCircle(rose.copy(alpha = .35f), unit * .13f, Offset(c.x, c.y - unit * .13f))
+            drawCircle(deep, unit * .105f, Offset(c.x, c.y - unit * .13f), style = Stroke(sw))
+            drawArc(plum, 180f, 180f, false, Offset(c.x - unit * .24f, c.y + unit * .015f),
+                androidx.compose.ui.geometry.Size(unit * .48f, unit * .34f), style = Stroke(sw * 1.7f))
+            drawArc(gold, 180f, 180f, false, Offset(c.x - unit * .17f, c.y + unit * .075f),
+                androidx.compose.ui.geometry.Size(unit * .34f, unit * .24f), style = Stroke(sw * .75f))
         } else if (isSettings) {
             drawCircle(plum, unit * .21f, c, style = Stroke(sw * 1.5f))
             drawCircle(rose, unit * .12f, c)
