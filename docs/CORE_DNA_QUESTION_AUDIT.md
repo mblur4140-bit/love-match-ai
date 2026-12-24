@@ -3830,3 +3830,16 @@ ONGOING_EVENT는 기존 MissingReason enum에 없으므로 신규 enum 확정이
 - 금지 사항: 수량을 맞추기 위해 NBTI 신호가 없는 문항에 임의 축을 부여하지 않는다. 문항 수가 충족됐다는 이유만으로 축별 신뢰도나 16개 유형 확정 가능성을 선언하지 않는다. 기존 관계별 NBTI 질문 은행을 CORE DNA 통합 문항과 혼합하거나 임의 변경하지 않는다.
 - 작업 범위 상태: 이번 착수 단계에서는 설계 명세만 추가했다. 질문 본문·선택지·앱 코드·점수 계산·출제기·응답 저장·리포트는 아직 수정하지 않았다.
 - 다음 단계: 128개 facet 전체의 CORE DNA 의미와 NBTI 적합성을 교차 심사하고, 수정 우선순위를 확정한 뒤 문항별 재설계를 수행한다.
+
+
+## 38. emotion 영역 facet-질문 정합성 재검토 및 1차 통합 초안
+
+- 기준: `docs/CORE_DNA_NBTI_REVIEW_BATCH_01.md`.
+- 1차 대상: emotion 영역 8개 facet 및 세 맥락 질문 변형 24개.
+- 구조상 발견: `LoveDnaEngine.dimensions["emotion"].facets`의 순서(감정 인식, 감정 언어화, 표현의 직접성, 감정 공유, 긍정 감정 표현, 불편감 표현, 정서 개방성, 표현 조절)와 `CoreDnaQuestionBank.prompts["emotion"]`의 일부 질문 의미가 일치하지 않는다. 기존 prompt index를 facet 이름과 동일한 의미로 간주하면 측정 대상이 어긋날 수 있다.
+- 확인 예: prompt index 1은 기쁜 소식 공유지만 facet index 1은 감정 언어화, prompt index 4는 타인의 감정 변화 인식이지만 facet index 4는 긍정 감정 표현, prompt index 6은 감사 표현이지만 facet index 6은 정서 개방성이다.
+- 조치: emotion 8개 facet 모두 기존 prompt 의미를 그대로 승계하지 않고 facet 정의를 기준으로 질문을 재작성하는 초안을 작성했다. 8개 모두 NBTI 축 후보와 선택지 초안을 작성했으나, 축 후보는 미확정이며 점수 매핑은 하지 않았다.
+- NBTI 후보 심사 원칙: EI는 내적 처리/상호작용 처리, SN은 구체적 정보/패턴·의미 처리, TF는 판단에서 정확성·근거/사람·가치 영향의 우선순위, JP는 표현 구조·시점의 계획/상황 적응이라는 행동 근거에 한정한다. 단순 감정표현량·언어능력·배려·사회적 기술을 NBTI 축으로 간주하지 않는다.
+- 상태: 8개 facet 모두 REVISE. 각 항목의 축 후보는 확신도와 혼입 위험을 기록했고, 전문가 반대 심사 및 인지면접 전 통과 처리하지 않는다.
+- 변경 파일: `docs/CORE_DNA_NBTI_REVIEW_BATCH_01.md`, `docs/CORE_DNA_NBTI_FACET_REGISTER.md`, `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`.
+- 범위 제한: 앱 질문 은행·선택지·점수·출제기·저장·리포트 코드는 변경하지 않았다. 실제 참여자 면접·전문가 검토·파일럿·통계 타당화도 수행하지 않았다.
