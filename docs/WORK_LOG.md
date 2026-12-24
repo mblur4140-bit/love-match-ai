@@ -2807,3 +2807,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존 CORE DNA의 동일 처리 방식에 맞춰 옵션을 value 순으로 정렬하고 text만 추출하여 표시. 점수값, 응답 저장과 기존 콜백 변경 없음.
 - 기준 브랜치: `theme2-current`; 시작 HEAD `11eff57fdc2dc1c670f050afa9266067c173d8d7`; 결과 소스 커밋 `367e018aa9014ceb9c6380e59cc17bf2403bbd8a`.
 - 검증: 실제 컴파일 로그의 위치와 타입 대조, 변경 후 소스 바이트/내용 일치 확인. 신규 Android CI와 실기기 렌더 확인 대기.
+
+
+### 2026-12-25 05:01:34 KST — 승인 시안 후속: 기록·프로필·더보기·설정·대화 연습 시각 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: 기록 허브/나의 성향 기록/칭호/꾸미기, 내 프로필, 더보기, 환경 설정, 대화 연습 허브와 우정·연인·직장·가족 대화 연습(주제·질문·완료 내부 상태), 공통 세부 헤더.
+- 대형 기능 모듈: Theme 2 기록·성장, 계정·지원 메뉴, 관계 연습, 시각 시스템.
+- 작은 세부 모듈: Theme2RecordsLanding, Theme2TrainingLanding, Theme2MoreScreen, Theme2SimpleMenuRow, theme2MenuArt, Theme2SettingsScreen, Theme2ProfileHeader, Theme2FeatureHeader, Theme2QuestionPracticeScreen, Theme2Art, Theme2ShowcaseArt, PersonalProfileScreen, ReportInventoryScreen.
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/Theme2Showcase.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 디자인 작업 계속, 제공 시안과 달라 보이는 기존 디자인 제거. 더보기의 어두운 배너 및 중복 장식 문구, 프로필의 중첩 카드/반복 진행도, 기록·훈련의 복잡한 배치를 정리.
+- 변경 내용: 밝은 라벤더/핑크 기반의 간결한 카드와 입체 벡터 8종(왕관·설정·편지·방패·고객센터·효과음·옷·보석) 도입. 더보기의 실제 메뉴·알림 문구, 설정 효과음/계정/로그아웃 행을 단순화. 기록 허브 전폭 리포트와 2개 보상 카드, 대화 연습 2×2 관계 카드; 주제·질문·완료의 라디오/입체 하트 및 설명 정리. 프로필 실제 18단계 총 진행도는 헤더에 표시하고 6개 영역별 진행 내역 유지; 과거 검사 복원 및 칭호/꾸미기 표시·장착 유지. 공통 세부 제목을 시안과 유사한 밝은 중앙 정렬로 조정. 코드 기반 원본 벡터만 사용.
+- 보존 사항: 공식 테마 ID와 다른 테마, 기존 페이지·라우팅·기능/콜백, 광고 및 관리자/프리미엄 조건, 계정/공개 범위·서버 API, 검사 문항·점수·잠금·피드백·상태/저장 데이터, 칭호/꾸미기 장착 정책 변경 없음. 비테마2 분기 유지. 사용자 시안에 없는 주제 제공 여부 변경 없음.
+- 기준 브랜치: `theme2-current`; 시작 HEAD `7df738c03f701ad0fad0b9af30106653e565e36c`; 결과 소스 및 지도 커밋 `628f219eea9dc9e105252d2c5bf5fa7c5a4600cb`.
+- 검증: 수정 Kotlin 3개 파일의 주석/문자열 제외 괄호 균형 및 기존 함수 이름 보존 검사 통과. MainActivity 실제 라우트·프로필·기록 및 기존 콜백 대조. 기록/관리자 조건 보존. 이전 APK #3324(run 51656502829, artifact 17796313687)은 이전 HEAD의 성공 빌드이며 이번 변경 빌드가 아님. 새 Android CI·APK 및 실기기 화면 검증 대기.
