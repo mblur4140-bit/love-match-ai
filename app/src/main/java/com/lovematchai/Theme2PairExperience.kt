@@ -91,21 +91,21 @@ internal fun Theme2PairExperience(
                                 }
                             }
                         }
-                        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                         if (error.isNotBlank()) {
                             Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                            OutlinedButton(onClick = onReload, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text("다시 불러오기") }
+                            OutlinedButton(onClick = onReload, enabled = !loading, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 불러오기") }
                         }
                         Theme2GoldButton("궁합 분석", { page = "choices" }, Modifier.fillMaxWidth(),
                             enabled = myCompletion != null && friendAvailable && !loading && error.isBlank())
-                        if (myCompletion == null) OutlinedButton(onClick = onSelfTest, modifier = Modifier.fillMaxWidth()) { Text("나의 DNA 검사하기") }
-                        OutlinedButton(onClick = { page = "network" }, modifier = Modifier.fillMaxWidth()) { Text("검사 결과 공유·관계 관리") }
+                        if (myCompletion == null) OutlinedButton(onClick = onSelfTest, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("나의 DNA 검사하기") }
+                        OutlinedButton(onClick = { page = "network" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("검사 결과 공유·관계 관리") }
                     }
                 }
                 "friends" -> {
                     item { Theme2FeatureHeader("친구 선택", "연결된 실제 친구만 선택할 수 있어요.", R.drawable.theme2_scene_friends) }
                     if (loading) item { Theme2Panel { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("친구를 불러오는 중이에요.") } }
-                    if (error.isNotBlank()) item { Theme2Panel { Text(error, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = onReload) { Text("다시 불러오기") } } }
+                    if (error.isNotBlank()) item { Theme2Panel { Text(error, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = onReload, colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 불러오기") } } }
                     if (!loading && friends.isEmpty()) item {
                         Theme2Panel {
                             Text("아직 연결된 친구가 없어요.", color = Theme2Design.palette.ink)
@@ -132,7 +132,8 @@ internal fun Theme2PairExperience(
                         Theme2GoldButton("일반 리포트", { reportKind = "normal"; page = "result" }, Modifier.fillMaxWidth(), enabled = friendAvailable)
                         Text("성향 유사도와 공통점, 대화할 부분", color = Theme2Design.palette.muted, fontSize = 12.sp)
                         OutlinedButton(onClick = { reportKind = "professional"; page = "result" },
-                            enabled = friendAvailable, modifier = Modifier.fillMaxWidth()) { Text("전문 리포트") }
+                            enabled = friendAvailable, modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("전문 리포트") }
                         Text("응답 근거와 관계 개선 전략", color = Theme2Design.palette.muted, fontSize = 12.sp)
                     }
                 }
@@ -140,7 +141,7 @@ internal fun Theme2PairExperience(
                     if (loading || error.isNotBlank()) item {
                         Theme2Panel {
                             if (loading) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("공유 권한을 다시 확인하고 있어요.") }
-                            else { Text(error, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = onReload) { Text("다시 확인하기") } }
+                            else { Text(error, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = onReload, colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 확인하기") } }
                         }
                     } else if (!friendAvailable || !hasSharedReport || result == null) item {
                         Theme2Panel {
@@ -180,12 +181,12 @@ internal fun Theme2PairExperience(
                         item { Theme2Panel { Text("서로 이해를 넓힐 대화 주제", color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold) } }
                         items(result.discuss) { finding -> Theme2PairFindingPanel(finding) }
                         if (result.aligned.isEmpty() && result.discuss.isEmpty()) item { Theme2Panel { Text("분석할 실제 세부 응답이 충분하지 않아요.") } }
-                    } else item { Theme2Panel { Text("공유 결과와 권한을 확인한 후 다시 열어 주세요."); OutlinedButton(onClick = onReload, enabled = !loading) { Text("다시 확인하기") } } }
+                    } else item { Theme2Panel { Text("공유 결과와 권한을 확인한 후 다시 열어 주세요."); OutlinedButton(onClick = onReload, enabled = !loading, colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 확인하기") } } }
                 }
                 "network" -> item {
                     Theme2FeatureHeader("검사 결과 공유와 관계 관리", "상대의 동의가 있는 자료만 비교할 수 있어요.", R.drawable.theme2_scene_friends)
                     networkContent()
-                    OutlinedButton(onClick = onReload, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text("공유 결과 새로고침") }
+                    OutlinedButton(onClick = onReload, enabled = !loading, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("공유 결과 새로고침") }
                 }
             }
             if (page != "selection") item {
