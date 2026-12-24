@@ -556,7 +556,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                 .border(1.dp, Color(0xFFDCC9ED), RoundedCornerShape(30.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("♡", color = Color(0xFF8968B7), fontSize = 58.sp, fontWeight = FontWeight.Bold)
+                            Theme2VectorBadge(R.drawable.theme2_love, 76.dp)
                         }
                         Text(
                             "LOVE MATCH",
@@ -593,8 +593,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(appText("✦"), color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        style = MaterialTheme.typography.titleLarge)
+                    Theme2VectorBadge(R.drawable.theme2_scene_growth, 26.dp)
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
