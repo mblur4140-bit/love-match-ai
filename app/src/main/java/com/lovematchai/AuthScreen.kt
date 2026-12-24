@@ -589,17 +589,18 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     }
                 }
             }
-            Card(shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+            Card(shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, Theme2Design.palette.outline),
+                colors = CardDefaults.cardColors(containerColor = Theme2Design.palette.surface)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Theme2VectorBadge(R.drawable.theme2_scene_growth, 26.dp)
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(appText("안전한 연결"), fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            color = Theme2Design.palette.primary)
                         Text(appText("가입 부담 없이 게스트로 시작하거나, 이메일 계정을 만들어 이용할 수 있어요."),
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = Theme2Design.palette.muted,
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -622,8 +623,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    containerColor = Theme2Design.palette.primary,
+                    contentColor = Color.White
                 )
             ) {
                 Text(if (busy) appText("시작하는 중…") else appText("게스트로 시작하기"), fontWeight = FontWeight.Bold)
@@ -634,9 +635,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 style = MaterialTheme.typography.labelSmall
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text(appText("로그인")) })
-                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text(appText("회원가입")) })
-                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) })
+                FilterChip(selected = mode == "login", onClick = { mode = "login"; message = "" }, label = { Text(appText("로그인")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
+                FilterChip(selected = mode == "signup", onClick = { mode = "signup"; message = "" }, label = { Text(appText("회원가입")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
+                FilterChip(selected = mode == "reset", onClick = { mode = "reset"; message = "" }, label = { Text(appText("비밀번호 재설정")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
             if (mode == "signup") {
