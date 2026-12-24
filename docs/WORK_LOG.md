@@ -1123,3 +1123,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 파일 blob SHA: 98ce09fa946e22f79b4436858a64baf2ce876178
 - 결과 커밋 SHA: 6ddff338d217dc5cecc767492bdfd59ebf86dc76
 - 검증: 수정 diff와 Theme 2/비-Theme 2 분기 확인. 수정 후 Android CI 재검증 예정이며 실기기 UI 검증은 미수행.
+
+
+### 2026-12-24 14:20 KST — Theme 2 프로필 잔여 텍스트 색상 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 나의 발견 기록, LOVE DNA 결과 요약
+- 작은 세부 모듈: PersonalProfileScreen의 검사 진행 설명문과 완료율 강조 텍스트
+- 변경 파일: app/src/main/java/com/lovematchai/MainActivity.kt
+- 변경 이유: 앞선 재검토에서 Theme 2 프로필에 남아 있던 LoveUi.MutedStrong 및 Rose 고정 색상 두 곳을 확인했다.
+- 변경 내용: Theme 2에서는 설명문을 Theme2Design.textSecondary, 완료율 강조를 Theme2Design.palette.primary로 표시하도록 분기했다. 다른 테마의 기존 색상은 유지했으며 검사 데이터·진행 계산은 변경하지 않았다.
+- 소스 커밋 SHA: 999b2aeb91c185213ce0bd5f1ce6124aa51a8866
+- 검증: 정적 코드 확인 완료. 새 커밋의 Android CI 결과 대기 중.
