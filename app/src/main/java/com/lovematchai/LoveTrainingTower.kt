@@ -1890,7 +1890,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         
                         Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                                Box(Modifier.size(82.dp).background(Brush.linearGradient(listOf(Color(0xFFE8D9FF),Color(0xFFFFE4F0))),RoundedCornerShape(41.dp)).border(1.dp,Theme2Design.cardOutline,RoundedCornerShape(41.dp)),contentAlignment=Alignment.Center) { Text("☏",color=Theme2Design.palette.primary,fontSize=34.sp) }
+                                Theme2StoryCrest(Modifier.size(84.dp))
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                     Text("우리의 대화 장면 만들기",color=Theme2Design.palette.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                                     Text("상대의 성향과 오늘의 상황을 고르면 대화 연습이 시작돼요.",color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
@@ -1915,7 +1915,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             Surface(color=Color(0xFFFFFAFF),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                                 Row(Modifier.fillMaxWidth().padding(11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                                    Box(Modifier.size(48.dp).background(Color(0xFFF0E8F8),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center) { Text("♡",color=Theme2Design.palette.primary,fontSize=24.sp) }
+                                    Theme2StoryCrest(Modifier.size(48.dp))
                                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                         Text("선택한 상대",color=Theme2Design.palette.muted,fontSize=9.sp,fontWeight=FontWeight.Bold)
                                         Text(character.name+" · "+selectedType,color=Theme2Design.palette.ink,fontSize=14.sp,fontWeight=FontWeight.ExtraBold)
@@ -1927,7 +1927,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Divider(color=Color(0xFFDCC7B8))
                             Text("STEP 2 · 대화 상황 선택",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
                             Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                                loveTalkScenarios.forEach { scenario ->
+                                loveTalkScenarios.forEachIndexed { scenarioIndex, scenario ->
                                     val chosen=selectedChatScenario==scenario.title
                                     Surface(
                                         Modifier.fillMaxWidth().clickable { selectedChatScenario=scenario.title },
@@ -1935,23 +1935,39 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         shape=RoundedCornerShape(13.dp),
                                         border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen)Theme2Design.palette.primary else Theme2Design.cardOutline)
                                     ) {
-                                        Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                            Text((if(chosen)"✦ " else "")+scenario.title,color=Theme2Design.palette.ink,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
-                                            Text(scenario.description,color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
+                                        Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                                            Theme2StorySceneMark(scenarioIndex,Modifier.size(width=58.dp,height=54.dp))
+                                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                                Text(scenario.title,color=Theme2Design.palette.ink,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                                                Text(scenario.description,color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
+                                            }
+                                            if(chosen) Canvas(Modifier.size(16.dp)) { drawCircle(Color(0xFF9878B8),size.minDimension*.36f,center); drawCircle(Color.White,size.minDimension*.13f,center) }
                                         }
                                     }
                                 }
                             }
                             Divider(color=Color(0xFFDCC7B8))
                             Text("STEP 3 · 연습 난이도",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Black)
-                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                listOf("쉬움","보통","도전").forEach { level ->
-                                    FilterChip(
-                                        modifier=Modifier.weight(1f),selected=selectedChatDifficulty==level,
-                                        onClick={selectedChatDifficulty=level},
-                                        label={Text(level,fontSize=10.sp)},
-                                        colors=FilterChipDefaults.filterChipColors(containerColor=Theme2Design.palette.surface,labelColor=Theme2Design.palette.primary,selectedContainerColor=Theme2Design.palette.primarySoft,selectedLabelColor=Theme2Design.palette.primary)
-                                    )
+                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                listOf("쉬움","보통","도전").forEachIndexed { levelIndex, level ->
+                                    val active=selectedChatDifficulty==level
+                                    Surface(
+                                        Modifier.weight(1f).clickable { selectedChatDifficulty=level },
+                                        color=if(active) Color(0xFFF0E7FA) else Color(0xFFFFFAFD),
+                                        shape=RoundedCornerShape(15.dp),
+                                        border=BorderStroke(if(active)1.7.dp else 1.dp,if(active) Color(0xFF9A78B8) else Theme2Design.cardOutline)
+                                    ) {
+                                        Column(Modifier.padding(vertical=11.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                            Canvas(Modifier.size(24.dp)) {
+                                                val radius=size.minDimension*.34f
+                                                drawCircle(if(active) Color(0xFF9A78B8) else Color(0xFFD8C8E5),radius,center,style=Stroke(2.dp.toPx()))
+                                                if(active) drawCircle(Color(0xFFD0B477),radius*.48f,center)
+                                                else drawCircle(Color(0xFFD8C8E5),radius*.18f,center)
+                                            }
+                                            Text(level,color=if(active) Color(0xFF6F508D) else Theme2Design.palette.muted,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                            Text(listOf("편안하게","균형 있게","깊이 있게")[levelIndex],color=Color(0xFF9A8BA5),fontSize=8.sp)
+                                        }
+                                    }
                                 }
                             }
                             Text("선택한 상황: "+loveTalkScenarios.firstOrNull { it.title==selectedChatScenario }?.description.orEmpty(),color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=15.sp)
