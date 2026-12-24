@@ -1172,8 +1172,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onGuess = { openTheme2(8) }, onRelation = { openTheme2(Theme2Routes.SELF) }
                             )
                             Theme2Routes.RECORDS -> Theme2RecordsLanding(
-                                onReports = { openTheme2(11) }, onTitles = { openTheme2(Theme2Routes.TITLES) },
-                                onAppearance = { openTheme2(Theme2Routes.APPEARANCE) }
+                                onReports = { openTheme2(11) }
                             )
                             Theme2Routes.TRAINING -> Theme2TrainingLanding { openTheme2(it) }
                             in (Theme2Routes.modeRoutes + Theme2Routes.QUESTION) -> key(selectedTab) {
@@ -1194,6 +1193,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onOpenInnerMind = { openTheme2(Theme2Routes.INNER) }
                             )
                             Theme2Routes.MORE -> Theme2MoreScreen(buildList {
+                                add(Theme2MenuItem("▤", "나의 칭호", "획득한 칭호 모아보기") { openTheme2(Theme2Routes.TITLES) })
+                                add(Theme2MenuItem("✧", "나의 꾸미기", "프로필과 화면 꾸미기") { openTheme2(Theme2Routes.APPEARANCE) })
                                 add(Theme2MenuItem("♙", "내 프로필", "계정과 성장 기록") { openTheme2(3) })
                                 add(Theme2MenuItem("★", "포인트", "지갑 및 출석") { openTheme2(Theme2Routes.POINTS) })
                                 add(Theme2MenuItem("✉", "쪽지함", if (unreadNoteCount > 0) "새 쪽지 $unreadNoteCount" else "받은 쪽지 확인") { openTheme2(10) })

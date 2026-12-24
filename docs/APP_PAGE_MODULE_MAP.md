@@ -134,3 +134,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 홈·검사 허브 | NBTI/ADHD/사이코패스 검사 진입 및 보조 기능 분리 | `Theme2HomeScreen`, `TestEntry`, `FeatureEntry`, 홈의 `onSelf` 라우트 콜백 | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 앱 하단 홈 탭 → NBTI 카드 → 기존 CORE DNA(1번); 관계 기능/기록/대화 연습은 보조 영역으로 분리 | NBTI는 기존 CORE DNA로 연결. ADHD·사이코패스는 실제 문항·채점·보고서 엔진이 확인되지 않아 준비 중으로 표시하고 진입 비활성. 기존 관계/기록/대화 기능과 디자인 컴포넌트 보존. |
+
+
+## 검사 기록 페이지 정리 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 검사 기록 | 검사 결과·성향 기록 모아보기 | `Theme2RecordsLanding`, `Theme2Routes.RECORDS` 화면 연결 | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 홈 → 검사 기록 → 나의 리포트(기존 11번 결과 목록) | 기록 화면을 검사 결과 중심으로 단순화. 칭호·꾸미기 진입은 기존 기능을 보존한 채 더보기로 이동. |

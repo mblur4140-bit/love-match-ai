@@ -1008,15 +1008,11 @@ private fun Theme2ShowcaseTile(label:String,art:String,onClick:()->Unit,modifier
 }
 
 @Composable
-internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, onAppearance: () -> Unit) {
+internal fun Theme2RecordsLanding(onReports: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=16.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Theme2Title("기억의 보물창고", "검사 기록과 성장 보상을 모아보세요.")
-        Theme2SimpleMenuRow("나의 리포트", "저장된 검사 결과와 성향 기록", "book", onReports, large=true)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Theme2ShowcaseTile("나의 칭호","crown",onTitles,Modifier.weight(1f))
-            Theme2ShowcaseTile("나의 꾸미기","wardrobe",onAppearance,Modifier.weight(1f))
-        }
+        Theme2Title("검사 기록", "내가 받은 검사 결과와 성향의 변화를 모아보세요.")
+        Theme2SimpleMenuRow("나의 리포트", "NBTI를 비롯한 검사 결과와 저장된 분석 기록", "book", onReports, large=true)
     }
 }
 

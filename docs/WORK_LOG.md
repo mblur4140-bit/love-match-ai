@@ -2939,3 +2939,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `5d8f068f3bf2f3ce5cbe978950eb90e4d29e4ede`.
 - 변경 diff: 본 항목 12줄 append-only 추가. 기존 기록은 수정·삭제하지 않음.
 - 검증: 대상 로그 파일의 현재 blob SHA 확인 후 끝에만 추가.
+
+
+## 2026-12-25 07:43:41 KST — 검사 기록 화면을 검사 결과 중심으로 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 기록 및 더보기
+- 대형 기능 모듈: 검사 결과 접근성 강화, 보조 프로필 꾸미기 기능 분리
+- 작은 세부 모듈: `Theme2RecordsLanding`, `Theme2Routes.RECORDS` 연결, `Theme2Routes.MORE`의 메뉴 목록
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 검사 중심으로 앱을 재편하고 불필요한 메뉴를 정리하되 기존 CORE DNA 디자인과 기능을 보존하라는 승인.
+- 변경 내용: 기록 페이지 제목을 “검사 기록”으로 바꾸고 저장된 검사 결과·성향 변화의 진입인 “나의 리포트”만 전면 배치. “나의 칭호”와 “나의 꾸미기”는 삭제하지 않고 더보기로 이동해 기존 경로와 기능을 보존. 기록 화면의 콜백과 화면 연결을 단일 리포트 진입으로 정리.
+- 기준 브랜치/커밋: `theme2-current` / `aeb0afe9df98368795f281eac9a0710ebf347e9d`.
+- 결과 커밋: 변경 커밋 생성 후 확인해 별도 로그로 보충.
+- 검증: 수정 전 정확한 소스 구간 일치 확인 및 기존 route 상수 유지 확인. Kotlin 컴파일·단위 테스트·APK 빌드·실기기 UI는 이번 커밋 기준으로 미검증.
