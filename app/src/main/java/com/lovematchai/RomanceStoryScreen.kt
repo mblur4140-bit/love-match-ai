@@ -328,18 +328,18 @@ internal fun RomanceStoryScreen(
                     val episode = RomanceStoryEngine.episode(story)
                     Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFF7F0) else Color(0xE8F4E5D7)), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, if (theme2) Color(0xFFEAD9C9) else Color.Transparent)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("EPISODE · ${episode.title}", color = Color(0xFF754E55), fontSize = 10.sp, fontWeight = FontWeight.Black)
-                            Text(episode.scene, color = Color(0xFF493244), fontSize = 13.sp, lineHeight = 19.sp)
-                            Text(episode.prompt, color = Color(0xFF8D6475), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("EPISODE · ${episode.title}", color = if (theme2) Theme2Design.palette.secondaryInk else Color(0xFF754E55), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                            Text(episode.scene, color = if (theme2) romanceInk else Color(0xFF493244), fontSize = 13.sp, lineHeight = 19.sp)
+                            Text(episode.prompt, color = if (theme2) Theme2Design.palette.primary else Color(0xFF8D6475), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = if (theme2) Color(0xFFFFFCFF) else Color(0xFFFDF7FA)), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (theme2) Theme2Design.palette.outline else Color.Transparent)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(character!!.displayName, color = Color(0xFF493244), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(latestReply, color = Color(0xFF493244), fontSize = 15.sp, lineHeight = 23.sp)
-                            if (evidenceNote.isNotBlank()) Text(evidenceNote, color = Color(0xFF927C8D), fontSize = 9.sp, lineHeight = 13.sp)
+                            Text(character!!.displayName, color = if (theme2) romanceMuted else Color(0xFF493244), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(latestReply, color = if (theme2) romanceInk else Color(0xFF493244), fontSize = 15.sp, lineHeight = 23.sp)
+                            if (evidenceNote.isNotBlank()) Text(evidenceNote, color = if (theme2) romanceMuted else Color(0xFF927C8D), fontSize = 9.sp, lineHeight = 13.sp)
                         }
                     }
                 }
