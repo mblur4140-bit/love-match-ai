@@ -1796,7 +1796,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         }
                         LinearProgressIndicator(progress={characterLevel.progress},modifier=Modifier.fillMaxWidth().height(8.dp),color=Color(0xFFB58BD2),trackColor=Color(0xFFECE3F3))
                         Text("다음 성장 단계까지 ${characterLevel.xpToNextLevel} 포인트 · ${characterLevel.xpIntoLevel}/${characterLevel.xpIntoLevel+characterLevel.xpToNextLevel} 포인트", color=Theme2Design.palette.muted,fontSize=10.sp)
-                        Text("성장 단계가 높아질수록 다음 단계에 필요한 포인트가 조금씩 늘어나요.", color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
+                        Text("각 성장 단계는 같은 기준의 포인트를 모으면 열려요.", color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=14.sp)
                     }
                 }
                 Surface(color=Color(0xFFFFF8FD),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
@@ -2162,7 +2162,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         }
                                     }
                                 }
-                                if(showFeedback) Text("읽음  ·  방금",Modifier.align(Alignment.End),color=Theme2Design.palette.muted,fontSize=8.sp)
+                                if(showFeedback) Text("읽음  ·  방금",Modifier.align(Alignment.End),color=Theme2Design.palette.muted,fontSize=9.sp)
                             }
                             Text(activeQuest.title,color=Theme2Design.palette.ink,fontSize=11.sp,fontWeight=FontWeight.Bold)
                             Surface(color=Color(0xFFF8F2FB),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
@@ -2228,10 +2228,10 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                 Text(when(selectedMode) {
-                                    "chat" -> "YOUR REPLY"
+                                    "chat" -> "답장 선택"
                                     "story" -> "다음 이야기"
-                                    else -> "YOUR RESPONSE"
-                                },color=Color(0xFF9674BB),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                                    else -> "마음 전하기"
+                                },color=Color(0xFF9674BB),fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.7.sp)
                                 Text(when(selectedMode) {
                                     "chat" -> "어떤 답장을 건넬까요?"
                                     "story" -> "이야기를 어떻게 이어갈까요?"
