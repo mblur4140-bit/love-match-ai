@@ -495,7 +495,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(appText("안전한 연령별 서비스 제공을 위해 생년월일이 필요합니다. 생년월일은 공개 프로필에 표시되지 않습니다."))
-                            OutlinedButton(onClick = { ageGatePickerOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = { ageGatePickerOpen = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
                                 Text(ageGateDateMillis?.let { birthDateIso(it) } ?: appText("생년월일 선택"))
                             }
                         }
@@ -640,7 +640,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             }
             if (mode == "signup") OutlinedTextField(nickname, { nickname = it.take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(appText("닉네임 (최대 20자)")) })
             if (mode == "signup") {
-                OutlinedButton(onClick = { birthDatePickerOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { birthDatePickerOpen = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
                     Text(birthDateMillis?.let { birthDateIso(it) } ?: appText("생년월일 선택"))
                 }
                 Text(appText("생년월일은 공개되지 않습니다. 만 18세 미만 회원은 연인 찾기 기능을 이용할 수 없으며, 다른 관계·자기이해 기능은 이용할 수 있습니다."),
@@ -649,7 +649,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             if (mode == "signup" && countryAvailabilityLoaded && availableSignupCountryCodes.any { it != "KR" }) {
                 Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Box {
-                    OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { countryMenuExpanded = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
                         Text(countryDisplayName(countryCode))
                     }
                     DropdownMenu(expanded = countryMenuExpanded, onDismissRequest = { countryMenuExpanded = false }) {
