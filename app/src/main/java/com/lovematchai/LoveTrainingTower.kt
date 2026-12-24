@@ -1990,7 +1990,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                         Button(onClick=onBack,modifier=Modifier.fillMaxWidth()) { Text("훈련 메뉴로 돌아가기") }
                     }
                 }
-            } else if(quest==null) {
+            } else if(quest==null && selectedMode!="story") {
                 Card(colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),shape=RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         Text("훈련 완료!",color=Theme2Design.palette.primary,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
