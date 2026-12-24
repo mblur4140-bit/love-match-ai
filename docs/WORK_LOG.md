@@ -2382,3 +2382,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 감사 문서 시작 SHA: `9683f524adf705cb0ea35b52fcec9fc5a5106a54`; 작업 로그 시작 SHA: `62791709039ada6fca171f23e2d31d43c70afcd3`.
 - 검증: 저장 후 동일 브랜치에서 섹션 26과 작업 로그를 재조회한다. manifest 구현·테스트 코드·Android 빌드·인지면접·파일럿·통계 검증은 수행하지 않았다.
 - 다음 작업: 별도 승인 전까지 앱 코드는 변경하지 않는다. 다음 설계 검토에서는 P0 신규 8개 문항의 문항 정의 manifest와 선택지 ID·결측 응답 계약을 실제 질문 문구와 연결해 확정한다.
+
+### 2026-12-24 KST — CORE DNA P0 신규 8개 문항 정의 manifest 초안
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사)
+- 대형 기능 모듈: CORE DNA 질문 세트 정의 및 버전 관리
+- 작은 세부 모듈: P0 8개 신규 문항 ID, 질문 문구, optionId, responseType, 맥락별 적용, 결측 사유, 점수 적격성
+- 변경 파일: `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 조사 기반: 최신 `theme2-current`의 감사 문서 섹션 26, `CoreDnaQuestionBank.kt`의 legacy 질문 ID 생성·선택지 구조, `CoreDnaProgressStore.kt`의 Int 1..5 진행 응답, `AssessmentSnapshotStore.kt`의 append-only 완료 스냅샷 저장 구조.
+- 변경 내용: 감사 문서 섹션 27에 social03·social06·stress01·stress07·future02·intimacy02·repair05·play01의 신규 ID와 질문 문구, 다섯 선택지 ID/표시값, responseType 초안, CORE DNA/NBTI 기본 점수 제외, 맥락별 적용·보류 정책, 결측·노출 정보, 미확정 결정 및 검증 게이트를 기록했다.
+- 핵심 보호 원칙: 기존 `corev2_*` 질문과 응답은 변경하지 않는다. 신규 문항은 별도 ID 계열 초안으로 관리하고 모든 점수 적격성을 false로 둔다. 명목형/복수선택 방식과 맥락별 문구 등 미확정 사항을 확정된 사실처럼 취급하지 않는다.
+- 보존 사항: 앱 소스·질문 은행·질문 ID·선택지·evidenceTags·UI·응답 저장 데이터·CORE DNA 점수·NBTI·전문 리포트 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 감사 문서 시작 blob SHA: `2a14a8e229b822d0cddc269b229b9584c8946cba`; 작업 로그 시작 blob SHA: `10303ebd1aac5671984f848f6c100904c1ba42cf`.
+- 저장: 감사 문서 커밋 `0d67dd3b9830e233c21612893d9ab87d257308a0`.
+- 검증: 감사 문서 저장 성공. 작업 로그 저장 후 두 파일을 동일 브랜치에서 재조회해 섹션 27 및 본 작업 항목을 확인한다. 인지면접·전문가 검토·파일럿·통계 검증·테스트 fixture 실행·Android 빌드·실기기 검증은 수행하지 않았다.
+- 다음 작업: P0 8개 문항의 맥락별 최종 문구와 응답 방식(특히 stress01·repair05의 단일/복수 선택)을 인지면접용 검토표에 연결하고, 문항 정의 manifest의 필수 필드·유효성 규칙을 검토한다. 구현은 별도 승인 전까지 진행하지 않는다.
