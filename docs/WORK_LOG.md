@@ -2047,3 +2047,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 Theme2CoreExperience blob SHA: `d459905a9c0000b3d22576e7d182b9e70e7c6035`.
 - 결과 소스 커밋: `8d90e54020c595727d9e8f3d80099b58927958a8`.
 - 검증: 대상 설명 출력 블록이 제거된 것을 소스 변경으로 확인했다. Android 컴파일·자동 테스트·CI APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+### 2026-12-24 — CORE DNA 단계별 성향 차트의 0% 항목 숨김
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 일반·전문 리포트)
+- 대형 기능 모듈: 단계별 16개 성향 영역 그래프·NBTI 단계 변화 그래프
+- 작은 세부 모듈: `Theme2CoreDimensionGraph`의 영역별 행 출력, `Theme2CoreStageEvolutionGraph`의 축별 단계 행 출력
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 1단계 기본 성향처럼 단계별로 표시되는 차트에서 0% 항목은 노출하지 않도록 한다.
+- 변경 내용: 성향 영역 차트는 비율이 0%인 항목을 출력 목록에서 제외하고, NBTI 단계 변화 차트는 해당 축의 비율이 0%인 단계 행을 표시하지 않도록 했다. 두 차트가 일반·전문 리포트에서 공통 사용되므로 해당 차트 계열 전체에 적용했다.
+- 보존 사항: 실제 응답·점수·퍼센트 산출, NBTI 유형 판정, 0%가 아닌 항목의 순서와 표시, 분석 데이터는 변경하지 않았다. 차트 밖의 성향 상세 내용과 일반 리포트의 네 축 요약 표시는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 Theme2CoreExperience blob SHA: `b5f1d35ed5887e845246f57ee051d6dc51d6a2b2`.
+- 결과 소스 커밋: `c9e8a5c740e8609c49bc44ea443b488fe4c0b518`.
+- 검증: 두 공통 차트의 0% 필터 조건을 적용하고 소스 재조회로 반영 여부를 확인했다. Android 컴파일·자동 테스트·CI APK 빌드·실기기 UI 검증은 수행하지 않았다.
