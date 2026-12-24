@@ -1447,3 +1447,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/시작 커밋: `theme2-current` / `fb87615c8d5fd046e2a3bbb433632a43e0d25337`.
 - 소스 변경 커밋: `a7981ab3c7bff06a6c7c4e9144b3ecf9030e8890`, `233a717f789026f628beb431abff717af2b9ea85`, `6467bcc2da592f28c518fcfd2e5574c5e6b6ab3f`, `23823b76cb2a03f5b478066f8d12f7f57012486b`, `5d2de877164e352241cb22f95f906a47fd622ae5`.
 - 검증: 수정 파일을 GitHub에서 재조회해 저장 상태를 확인했다. 구형 팔레트/테마 선택 화면 제거 및 테스트 변경을 정적으로 점검했다. Android 단위 테스트, 컴파일, CI/APK 빌드 및 실기기 UI 검증은 아직 수행하지 않았다.
+
+
+### 2026-12-24 KST — 친구 연결 전용 신규 벡터 일러스트 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구 연결 및 친구 요청함
+- 대형 기능 모듈: 친구 초대·검색·요청·수락·친구 목록
+- 작은 세부 모듈: 친구 연결 헤더, 친구 요청 우편함 헤더, 친구 초대 카드, 받은/보낸 친구 관련 장식 이미지
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 공용 일러스트를 재사용하지 않고, Theme 2에 맞는 신규 벡터 일러스트만 사용하기로 한 사용자 기준을 반영한다.
+- 변경 내용: Compose Canvas의 벡터 도형으로 두 인물 실루엣과 연결 리본·하트·장식 궤도를 조합한 친구 연결 전용 일러스트 `FriendConnectionVectorArt`를 새로 구현했다. 친구 화면에서 기존 `theme2_scene_friends` 기반 일러스트 호출 5곳을 신규 벡터 컴포저블로 교체했다. 래스터 이미지 생성, 이미지 파일 추가, 기존 일러스트 재사용은 하지 않았다.
+- 보존 사항: 친구 아이디 조회·복사, 회원 검색, 친구 요청·수락·취소, 초대 카드 공유, 연결 목록, 서버 RPC, 기존 라우팅 및 상태 관리는 변경하지 않았다. `theme2_friend` 등 다른 주제의 아트 호출은 이번 변경 범위에서 수정하지 않았다.
+- 기준 브랜치: `theme2-current`.
+- 결과 소스 커밋: `dcb2d23d8f424398e9bcde00b1a9e9a77c66c671`.
+- 검증: 소스 교체 5곳과 신규 Canvas 벡터 구현을 정적으로 확인했다. Android 컴파일、CI/APK 빌드 및 실기기 UI 검증은 아직 수행하지 않았다.
