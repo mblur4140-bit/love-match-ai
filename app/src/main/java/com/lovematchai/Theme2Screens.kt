@@ -724,15 +724,60 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
 }
 
 @Composable
+private fun Theme2PointsEmblem(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c=center
+        val r=size.minDimension*0.31f
+        drawCircle(Color(0xFFFFF9FF),radius=r*1.55f)
+        drawCircle(Color(0xFFDCC9F1),radius=r*1.3f,style=Stroke(1.5.dp.toPx()))
+        drawCircle(Color(0xFFE8D3A9),radius=r*0.98f,style=Stroke(2.dp.toPx()))
+        drawCircle(Color(0xFFFFE7B8),radius=r*0.72f)
+        drawCircle(Color(0xFFD6B477),radius=r*0.72f,style=Stroke(1.dp.toPx()))
+        drawCircle(Color(0xFF9B83D8),radius=r*0.34f)
+        drawCircle(Color.White,radius=r*0.13f,center=Offset(c.x-r*0.08f,c.y-r*0.1f))
+        drawCircle(Color(0xFFFFD99C),radius=r*0.075f,center=Offset(c.x+r*1.2f,c.y-r*1.05f))
+    }
+}
+
+@Composable
 internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boolean, onAttendance: () -> Unit, onPremium: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Theme2Title("", "보유 포인트와 적립 혜택을 확인하세요.")
-        PointWalletCard(connection)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(horizontal=16.dp,vertical=14.dp),
+        verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Theme2Panel {
-            Text("포인트 혜택", color = ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Theme2GoldButton("오늘 출석 보상", onAttendance, Modifier.fillMaxWidth())
-            if (showPremium) OutlinedButton(onClick = onPremium, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("프리미엄 서비스") }
-            Text("보유 포인트는 기존 앱의 포인트 지갑과 연동됩니다.", color = ink, fontSize = 12.sp)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(13.dp)) {
+                Theme2PointsEmblem(Modifier.size(92.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text("MY POINTS · REWARDS",color=Theme2Design.palette.secondaryInk,
+                        fontSize=10.sp,fontWeight=FontWeight.Black)
+                    Text("나의 포인트",color=Theme2Design.textPrimary,
+                        fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("활동으로 쌓은 포인트와 혜택을 확인해 보세요.",
+                        color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(
+                Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold,
+                    Theme2Design.palette.outline,Color.Transparent))))
+            Text("POINT WALLET",color=Theme2Design.palette.secondaryInk,
+                fontSize=10.sp,fontWeight=FontWeight.Black)
+            PointWalletCard(connection)
+        }
+        Theme2Panel {
+            Text("포인트 혜택",color=Theme2Design.textPrimary,fontSize=18.sp,
+                fontWeight=FontWeight.ExtraBold)
+            Text("매일의 참여와 활동을 포인트로 이어 보세요.",
+                color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
+            Theme2GoldButton("오늘 출석 보상",onAttendance,Modifier.fillMaxWidth())
+            if(showPremium) OutlinedButton(onClick=onPremium,modifier=Modifier.fillMaxWidth(),
+                colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,
+                    contentColor=Theme2Design.palette.primary),
+                border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
+                Text("프리미엄 서비스")
+            }
+            Text("보유 포인트는 기존 앱의 포인트 지갑과 연동됩니다.",
+                color=Theme2Design.textSecondary,fontSize=11.sp,lineHeight=17.sp)
         }
     }
 }
