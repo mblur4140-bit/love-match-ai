@@ -317,6 +317,8 @@ private fun createCoreReportShareCard(context: Context, report: LoveDnaReport, p
         }
         body("유사도는 네 축의 응답 방향을 바탕으로 한 자기이해 참고 지표입니다.")
     }
+    heading("통합 성향 해석")
+    body(CoreDnaGeneralNarrativeBuilder.build(report))
     if (professional) {
         val p = ProfessionalAssessmentReportEngine.createCore(report)
         heading(p.headline); body(p.overview); body("분석 근거 범위 · ${p.confidence}")
@@ -330,15 +332,6 @@ private fun createCoreReportShareCard(context: Context, report: LoveDnaReport, p
         if (p.weeklyPractice.isNotEmpty()) { heading("주간 실천"); p.weeklyPractice.forEachIndexed { i, s -> body("${i + 1}. $s") } }
         heading("해석의 한계"); body(p.limitations)
     } else {
-        body("각 성향 영역의 특징과 실제 생활에서의 의미를 정리한 결과입니다.")
-        report.dimensions.forEach { item ->
-            heading(item.dimension.title)
-            body("성향 경향 · ${item.tendency} · ${item.rightPercent}%")
-            body("이 성향은"); body(item.dimension.description)
-            body("나를 발견하다"); body(item.insight)
-            body("내 마음에 숨어 있을 수 있는 필요"); body(item.possibleNeed)
-            body("상대에게 이렇게 말해보세요"); body(item.conversationTip)
-        }
         body("검사 결과는 자기이해를 위한 참고이며 심리 진단이나 고정된 성격 판정이 아닙니다.")
     }
     val width = 1080

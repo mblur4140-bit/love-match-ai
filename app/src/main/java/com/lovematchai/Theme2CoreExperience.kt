@@ -744,9 +744,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                 ) {
                                 Theme2ReportCover("CORE DNA  ·  GENERAL REPORT", "일반 리포트", "${report.answeredCount}개 응답으로 살펴본 나의 관계 성향과 일상 속 의미")
                                 Theme2NbtiSection(report.nbtiResult, professional = false)
-                                report.dimensions.forEachIndexed { index, result ->
-                                    Theme2ReportDimension(result, index)
-                                }
+                                Theme2GeneralNarrative(report)
                                 }
                             }
                         }
@@ -771,9 +769,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                 ) {
                                     Theme2ReportCover("CORE DNA  ·  GENERAL REPORT", "일반 리포트", "${report.answeredCount}개 응답으로 살펴본 전체 관계 성향")
                                     Theme2NbtiSection(report.nbtiResult, professional = false)
-                                    report.dimensions.forEachIndexed { index, result ->
-                                        Theme2ReportDimension(result, index)
-                                    }
+                                    Theme2GeneralNarrative(report)
                                 }
                             }
                         }
@@ -833,26 +829,16 @@ private fun Theme2ReportCover(eyebrow: String, title: String, subtitle: String) 
 }
 
 @Composable
-private fun Theme2ReportDimension(result: DimensionResult, index: Int) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-        .background(Color(0xFFFCF9FD)).border(1.dp, Color(0xFFECE2F2), RoundedCornerShape(17.dp))
-        .padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.size(30.dp).background(Color(0xFFF0E7F8), CircleShape), contentAlignment = Alignment.Center) {
-                Text("${(index + 1).toString().padStart(2, '0')}", color = Color(0xFF8969AC),
-                    fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(appText(result.dimension.title), color = Theme2Design.palette.ink,
-                    fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                Text(appText(result.tendency), color = Color(0xFF8060A7), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-        Divider(color = Color(0xFFECE2F2))
-        Theme2CoreParagraph("이 성향은", result.dimension.description)
-        Theme2CoreParagraph("나를 발견하다", result.insight)
-        Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
-        Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
+private fun Theme2GeneralNarrative(report: LoveDnaReport) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("당신의 관계 성향", color = Theme2Design.palette.ink,
+            fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        Text(
+            CoreDnaGeneralNarrativeBuilder.build(report),
+            color = Theme2Design.palette.ink,
+            fontSize = 13.sp,
+            lineHeight = 22.sp
+        )
     }
 }
 

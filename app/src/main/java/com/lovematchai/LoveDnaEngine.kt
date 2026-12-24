@@ -425,3 +425,92 @@ object LoveDnaEngine {
         return LoveDnaCompatibilityReport(comparisons, average, strongest, differences, summary)
     }
 }
+
+/**
+ * Converts measured CORE DNA dimensions into one concise, connected general-report narrative.
+ * Only dimensions with direct responses are described; estimated facet values are never evidence.
+ */
+internal object CoreDnaGeneralNarrativeBuilder {
+    fun build(report: LoveDnaReport): String {
+        val dimensions = report.dimensions.associateBy { it.dimension.id }
+        fun responseCount(id: String) = report.responses.count { it.dimensionId == id }
+        fun preference(id: String, left: String, right: String, balanced: String): String? {
+            val result = dimensions[id] ?: return null
+            if (responseCount(id) == 0) return null
+            return when {
+                result.rightPercent < 40 -> left
+                result.rightPercent > 60 -> right
+                else -> balanced
+            }
+        }
+
+        val paragraphs = mutableListOf<String>()
+        val emotion = preference("emotion", "감정을 차분히 정리하는 방식", "감정을 적극적으로 표현하는 방식", "상황에 따라 감정 표현을 조절하는 방식")
+        val conflict = preference("conflict", "숙고한 뒤 대응하는 방식", "문제를 바로 다루는 방식", "상황에 따라 생각할 시간과 즉각적인 대응을 조절하는 방식")
+        val decision = preference("decision", "정보를 충분히 살핀 뒤 판단하는 방식", "빠르게 판단하고 실행하는 방식", "숙고와 실행의 속도를 상황에 맞게 조절하는 방식")
+        listOfNotNull(
+            emotion?.let { "감정을 다룰 때는 $it" },
+            conflict?.let { "의견 차이가 생기면 $it" },
+            decision?.let { "중요한 선택에서는 $it" }
+        ).takeIf { it.isNotEmpty() }?.let { clauses ->
+            paragraphs += clauses.joinToString(", ") +
+                "을 더 편안하게 선택합니다. 이 조합은 반응을 서두르기보다 상황을 이해하고 자신에게 맞는 대응을 찾으려는 경향으로 이어질 수 있습니다."
+        }
+
+        val communication = preference("communication", "맥락과 감정을 함께 살피는 소통", "핵심을 분명하게 주고받는 소통", "상황에 따라 공감과 명료함을 조절하는 소통")
+        val trust = preference("trust", "시간을 두고 행동을 관찰하며 쌓는 신뢰", "명확한 약속을 확인하며 쌓는 신뢰", "관찰과 약속을 함께 확인하며 쌓는 신뢰")
+        val social = preference("social", "소수와 깊이 교류하는 방식", "다양한 사람과 폭넓게 교류하는 방식", "상대와 상황에 따라 교류의 폭을 조절하는 방식")
+        val care = preference("care", "정서적으로 지지하는 도움", "문제를 해결하는 실질적인 도움", "상대의 필요에 따라 정서적·실질적 도움을 조절하는 방식")
+        val intimacy = preference("intimacy", "천천히 자신을 개방하는 과정", "빠르게 마음을 나누는 과정", "신뢰와 상황에 맞춰 개방의 속도를 조절하는 과정")
+        listOfNotNull(
+            communication?.let { "소통에서는 $it" },
+            trust?.let { "신뢰는 $it" },
+            social?.let { "사람들과는 $it" },
+            care?.let { "도움은 $it" },
+            intimacy?.let { "친밀감은 $it" }
+        ).takeIf { it.isNotEmpty() }?.let { clauses ->
+            paragraphs += clauses.joinToString(", ") +
+                "을 선호하는 선택이 나타납니다. 관계의 깊이와 신뢰를 어떤 방식으로 만들어 가는지가 당신에게 중요한 단서가 될 수 있습니다."
+        }
+
+        val affection = preference("affection", "스스로 납득하는 내적 확신", "상대의 반응과 외부의 확인", "내적 확신과 외부의 확인을 함께 살피는 방식")
+        val independence = preference("independence", "협력하고 책임을 나누는 방식", "각자의 독립성과 자율성을 지키는 방식", "협력과 개인의 자율성을 함께 조율하는 방식")
+        val values = preference("values", "개인적으로 중요하게 여기는 원칙", "함께 합의한 기준과 약속", "개인 원칙과 공동 기준을 함께 고려하는 방식")
+        listOfNotNull(
+            affection?.let { "안정감은 $it에서" },
+            independence?.let { "관계의 책임은 $it으로" },
+            values?.let { "중요한 판단은 $it을 바탕으로" }
+        ).takeIf { it.isNotEmpty() }?.let { clauses ->
+            paragraphs += clauses.joinToString(", ") +
+                " 찾으려는 모습이 보입니다. 함께하는 관계를 중요하게 여기면서도 무엇을 존중받아야 편안한지에 대한 자신만의 기준이 함께 작용할 수 있습니다."
+        }
+
+        val novelty = preference("romance", "익숙하고 안정적인 경험", "새롭고 다양한 경험", "익숙함과 새로움 사이의 균형")
+        val future = preference("future", "현재의 필요에 맞춘 유연한 조정", "장기 목표를 세우고 계획하는 방식", "현재의 필요와 장기 목표를 함께 고려하는 방식")
+        val stress = preference("stress", "혼자만의 시간을 통한 회복", "믿을 만한 사람과 나누며 회복하는 방식", "혼자 정리하는 시간과 타인과 나누는 시간을 조절하는 방식")
+        val repair = preference("repair", "시간을 두고 자연스럽게 회복하는 과정", "문제를 점검하고 의식적으로 개선하는 과정", "자연스러운 회복과 의식적인 점검을 상황에 맞게 활용하는 과정")
+        val play = preference("play", "차분하고 익숙한 즐거움", "활동적이고 즉흥적인 즐거움", "차분함과 활동성을 상황에 맞게 섞는 즐거움")
+        listOfNotNull(
+            novelty?.let { "일상에서는 $it" },
+            future?.let { "미래를 준비할 때는 $it" },
+            stress?.let { "긴장할 때는 $it" },
+            repair?.let { "어려움을 지나온 뒤에는 $it" },
+            play?.let { "여가에서는 $it" }
+        ).takeIf { it.isNotEmpty() }?.let { clauses ->
+            paragraphs += clauses.joinToString(", ") +
+                "을 더 편안하게 느끼는 선택이 나타납니다. 생활의 안정과 변화, 회복과 즐거움을 상황에 맞게 조율하는 방식으로 이해할 수 있습니다."
+        }
+
+        if (paragraphs.isEmpty()) {
+            paragraphs += "아직 종합적인 해석을 만들 만큼 직접 응답이 충분하지 않습니다. 응답이 쌓이면 여러 성향이 서로 어떻게 연결되는지 함께 살펴볼 수 있습니다."
+        }
+
+        val limitedEvidence = LoveDnaEngine.dimensions.any { responseCount(it.id) < 3 }
+        paragraphs += if (limitedEvidence) {
+            "이번 해석은 총 ${report.answeredCount}개 응답에서 확인된 선호를 종합한 것입니다. 일부 영역은 직접 응답이 아직 적거나 비어 있으므로 고정된 성격으로 단정하기보다 현재 선택의 윤곽으로 이해해 주세요."
+        } else {
+            "이 결과는 고정된 성격 판정이 아니라 응답에서 드러난 선호의 조합입니다. 실제 반응은 관계와 상황에 따라 달라질 수 있습니다."
+        }
+        return paragraphs.joinToString("\n\n")
+    }
+}
