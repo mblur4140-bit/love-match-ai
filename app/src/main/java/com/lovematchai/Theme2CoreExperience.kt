@@ -396,7 +396,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                     }
                     item {
                         Theme2Panel {
-                            OutlinedButton(onClick = onShareGeneral, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = onShareGeneral, enabled = !shareBusy, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
                                 Text(if (shareBusy) "카드 준비 중…" else "일반 리포트 카드 공유하기")
                             }
                             OutlinedButton(onClick = onShareProfessional, enabled = !shareBusy, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
