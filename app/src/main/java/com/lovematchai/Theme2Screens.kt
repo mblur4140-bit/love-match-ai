@@ -606,12 +606,183 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
 
 @Composable
 internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, onAppearance: () -> Unit) {
-    Theme2SectionGrid("나를 알아가며 쌓아 온 소중한 기록",
-        listOf(
-            Theme2FeatureTile("나의 리포트", "저장된 검사 결과", R.drawable.theme2_scene_archive, onReports),
-            Theme2FeatureTile("나의 칭호", "실제 획득한 성장 보상", R.drawable.theme2_scene_growth, onTitles),
-            Theme2FeatureTile("나의 꾸미기", "보유 장식과 보상", R.drawable.theme2_scene_diary, onAppearance)
-        ))
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Box(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF34264F), Color(0xFF66517F), Color(0xFFAA829F))
+                    ),
+                    RoundedCornerShape(28.dp)
+                )
+                .padding(horizontal = 19.dp, vertical = 19.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    Modifier.size(94.dp)
+                        .background(Color.White.copy(alpha = .10f), RoundedCornerShape(26.dp))
+                        .border(1.dp, Color(0x66F2DDBD), RoundedCornerShape(26.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Theme2VectorBadge(R.drawable.theme2_scene_archive, 82.dp)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("YOUR PERSONAL ARCHIVE", color = Color(0xFFFFE5BD),
+                        fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.25.sp)
+                    Text("기억의 보물창고", color = Color.White,
+                        fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("나를 발견한 순간과 성장의 흔적을\n이곳에 소중히 모아 두었어요.",
+                        color = Color(0xFFF1E8F5), fontSize = 11.sp, lineHeight = 17.sp)
+                }
+            }
+            Box(
+                Modifier.align(Alignment.BottomEnd).padding(end = 2.dp, bottom = 1.dp)
+                    .size(5.dp).background(Color(0xFFFFE5BD), CircleShape)
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("A COLLECTION OF YOU", color = Theme2Design.palette.secondaryInk,
+                fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+            Text("당신의 이야기가 쌓이는 곳", color = Theme2Design.textPrimary,
+                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text("기록을 다시 읽고, 성장의 결실로 나만의 공간을 완성해 보세요.",
+                color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
+        }
+
+        Card(
+            onClick = onReports,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCFF)),
+            border = BorderStroke(1.dp, Color(0xFFDCC9EC)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Box(
+                Modifier.fillMaxWidth().background(
+                    Brush.horizontalGradient(
+                        listOf(Color(0xFFF0E6FA), Color(0xFFFFF8FC), Color(0xFFFFF0F5))
+                    )
+                )
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(15.dp)
+                ) {
+                    Box(
+                        Modifier.size(112.dp)
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(Color.White, Color(0xFFE7D9F5), Color(0xFFF7E4EF))
+                                ),
+                                RoundedCornerShape(24.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Theme2VectorBadge(R.drawable.theme2_scene_archive, 98.dp)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("01  ·  DISCOVERED", color = Color(0xFF9A7DB6),
+                            fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text("나의 리포트", color = Theme2Design.textPrimary,
+                            fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("저장된 검사 결과와\n나를 이해한 기록을 다시 살펴보세요.",
+                            color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
+                        Text("기록 열어보기  →", color = Theme2Design.palette.primary,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Card(
+                onClick = onTitles,
+                modifier = Modifier.weight(1f).heightIn(min = 176.dp),
+                shape = RoundedCornerShape(23.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFAFD)),
+                border = BorderStroke(1.dp, Color(0xFFE8D5E8)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text("02  ·  GROWTH", color = Color(0xFF9A7DB6),
+                        fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .7.sp)
+                    Box(
+                        Modifier.size(86.dp)
+                            .background(
+                                Brush.radialGradient(listOf(Color.White, Color(0xFFF1E2F5), Color(0xFFFFEAF1))),
+                                CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Theme2VectorBadge(R.drawable.theme2_scene_growth, 76.dp)
+                    }
+                    Text("나의 칭호", color = Theme2Design.textPrimary,
+                        fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("성장으로 얻은\n나만의 이름", color = Theme2Design.textSecondary,
+                        fontSize = 10.sp, lineHeight = 15.sp, textAlign = TextAlign.Center)
+                }
+            }
+            Card(
+                onClick = onAppearance,
+                modifier = Modifier.weight(1f).heightIn(min = 176.dp),
+                shape = RoundedCornerShape(23.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFAFD)),
+                border = BorderStroke(1.dp, Color(0xFFE8D5E8)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text("03  ·  PERSONALIZE", color = Color(0xFF9A7DB6),
+                        fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .45.sp)
+                    Box(
+                        Modifier.size(86.dp)
+                            .background(
+                                Brush.radialGradient(listOf(Color.White, Color(0xFFE9E2F6), Color(0xFFFFEAF1))),
+                                CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Theme2VectorBadge(R.drawable.theme2_scene_diary, 76.dp)
+                    }
+                    Text("나의 꾸미기", color = Theme2Design.textPrimary,
+                        fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("보유한 장식으로\n공간을 표현하기", color = Theme2Design.textSecondary,
+                        fontSize = 10.sp, lineHeight = 15.sp, textAlign = TextAlign.Center)
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Box(Modifier.width(26.dp).height(1.dp).background(Color(0xFFD8C4E8)))
+            Text("  EVERY MOMENT BECOMES YOUR STORY  ",
+                color = Color(0xFF9A83B0), fontSize = 8.sp,
+                fontWeight = FontWeight.Bold, letterSpacing = .65.sp)
+            Box(Modifier.width(26.dp).height(1.dp).background(Color(0xFFD8C4E8)))
+        }
+    }
 }
 
 @Composable
