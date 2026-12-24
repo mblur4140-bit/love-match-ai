@@ -2325,3 +2325,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 감사 문서 시작 SHA: `0ff0e0cd9b757cf1414248fec325eafa5f4c7439`; 작업 로그 시작 SHA: `9ec27f5432ac8b3906455fefe3ce0f617fcd250a`.
 - 검증: 저장 후 동일 브랜치에서 섹션 22, 8개 문항 비교표, 데이터 계약, 보존 제한 및 작업 로그를 재조회한다. 전문가 검토·인지면접·파일럿·통계 검증·Android 빌드·자동 테스트·실기기 검증은 수행하지 않았다.
 - 다음 작업: 응답 저장·복원·UI·누적 검사·점수·NBTI·전문 리포트의 실제 데이터 경로를 조사해, 제안한 responseType/categoryCode/scoreEligibility/missingReason 계약을 각 모듈에 어떻게 적용해야 하는지 설계한다. 앱 코드 반영은 별도 승인 전까지 하지 않는다.
+
+### 2026-12-24 KST — CORE DNA 응답 저장·복원·누적·점수·NBTI·전문 리포트 데이터 경로 감사
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사)
+- 대형 기능 모듈: CORE DNA 응답 데이터 파이프라인 및 전문 리포트
+- 작은 세부 모듈: 진행 저장/복원, 완료 스냅샷, 단계 누적 재구성, CORE DNA/NBTI 점수 계산, 맥락 프로필, 전문 리포트 점수 의존
+- 변경 파일: `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 조사한 소스: `CoreDnaProgressStore.kt`, `AssessmentSnapshotStore.kt`, `MainActivity.kt`, `LoveDnaEngine.kt`, `CoreDnaNbtiCumulativeReportBuilder.kt`, `CoreDnaNbtiIntegration.kt`, `RomanticMbtiEngine.kt`, `ProfessionalRelationshipReportEngine.kt`.
+- 변경 내용: 감사 문서 섹션 23에 현재 Int 1..5 응답 흐름, 진행 저장·복원, 완료 스냅샷, 단계별 최신 기록 재구성, 영역 평균 및 NBTI 평균, 전문 리포트의 scoredValue/5·점수 범위·극단값 의존 구간을 기록했다. 유형화 응답 모델, 버전 관리, 점수 적격성 분리, 비점수 리포트 경로, 회귀 테스트 시나리오를 제안했다.
+- 보존 사항: 앱 소스·질문 은행·선택지·태그·저장 데이터·점수·NBTI·리포트 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 감사 문서 시작 SHA: `ed14655a75ba664a0671e4b313fc55f2757bdb82`; 작업 로그 시작 SHA: `b3042f17fba35cc60c72b7277ee68c01142cee37`.
+- 검증: 문서 저장 후 동일 브랜치에서 섹션 23, 각 저장·점수·리포트 계층 및 작업 로그를 재조회한다. Android 빌드·자동/기기 테스트, 저장 데이터 마이그레이션 테스트, 인지면접·파일럿·통계 검증은 수행하지 않았다.
+- 다음 작업: 유형화 응답 데이터 모델과 버전 호환 정책을 별도 설계 문서로 구체화한다. 구현은 기존 응답 호환성·점수 제외 경로·NBTI 분리·리포트 유형별 출력을 테스트 가능한 계약으로 확정한 뒤 별도 승인 하에 진행한다.
