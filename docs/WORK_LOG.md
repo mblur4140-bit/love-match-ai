@@ -3002,3 +3002,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `c74c2427715e16683f17a4dcdfadf40435df0741`.
 - 변경 diff: 본 항목 append-only 추가.
 - 검증: 공식 브랜치 HEAD에서 결과 커밋 포함 여부 확인 예정.
+
+
+## 2026-12-25 07:47:17 KST — 우울·불안 선별검사 후보 조사 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 후보 조사 및 콘텐츠 기준 문서 갱신
+- 대형 기능 모듈: 우울·불안 선별검사 후보 평가
+- 작은 세부 모듈: PHQ-9, GAD-7, K-ANX의 한국어 검증 근거, 대상·회상 기간, 안전·권리 게이트
+- 변경 파일:
+  - `docs/PSYCHOLOGICAL_SCREENING_SPEC.md`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 앱을 잘 알려진 정신건강·성향 검사 중심으로 확장하기 위한 후보를 조사하고 실제 적용 가능성과 한계를 구분.
+- 변경 내용: 한국인 표본 PHQ-9 검증 연구, 한국어 GAD-7의 신뢰도와 임상 판별력 한계, 국내 K-ANX 개발·타당화 근거를 정리. PHQ-9 문항 9에 대한 안전 대응 필요성을 출시 조건으로 추가. 세 도구의 문항·채점·UI는 구현하지 않음.
+- 기준 브랜치/커밋: `theme2-current` / `fa1f96c87859eaf06a5cc33b4240717103b77ee1`.
+- 결과 커밋: 생성 후 별도 로그 항목으로 SHA 보충.
+- 검증: 학술 연구 및 공식 사용권 안내를 확인하고, 진단 판정과 선별 참고를 구분. Kotlin 컴파일·Android 빌드·실기기 테스트는 문서 변경에 대해 미실행.
