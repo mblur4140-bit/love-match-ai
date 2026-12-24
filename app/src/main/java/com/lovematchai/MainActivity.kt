@@ -331,21 +331,15 @@ private fun createCoreReportShareCard(context: Context, report: LoveDnaReport, p
         }
         body("유사도는 네 축의 응답 방향을 바탕으로 한 자기이해 참고 지표입니다.")
     }
-    heading("통합 성향 해석")
-    body(CoreDnaGeneralNarrativeBuilder.build(report))
     if (professional) {
         val p = ProfessionalAssessmentReportEngine.createCore(report)
-        heading(p.headline); body(p.overview); body("분석 근거 범위 · ${p.confidence}")
-        p.sections.forEach { section ->
-            heading(section.title); body("핵심 분석"); body(section.finding)
-            body("응답 근거"); body(section.evidence); body("실천 가이드"); body(section.practicalGuidance)
-        }
-        if (p.sharedStrengths.isNotEmpty()) { heading("관찰된 강점 단서"); p.sharedStrengths.forEach(::body) }
-        if (p.adjustmentPoints.isNotEmpty()) { heading("조정해 볼 지점"); p.adjustmentPoints.forEach(::body) }
-        if (p.conversationPlan.isNotEmpty()) { heading("대화 계획"); p.conversationPlan.forEachIndexed { i, s -> body("${i + 1}. $s") } }
-        if (p.weeklyPractice.isNotEmpty()) { heading("주간 실천"); p.weeklyPractice.forEachIndexed { i, s -> body("${i + 1}. $s") } }
-        heading("해석의 한계"); body(p.limitations)
+        heading(p.headline)
+        body(p.overview)
+        body(p.sections.singleOrNull()?.finding.orEmpty())
+        body(p.limitations)
     } else {
+        heading("통합 성향 해석")
+        body(CoreDnaGeneralNarrativeBuilder.build(report))
         body("검사 결과는 자기이해를 위한 참고이며 심리 진단이나 고정된 성격 판정이 아닙니다.")
     }
     val width = 1080

@@ -641,21 +641,31 @@ object ProfessionalAssessmentReportEngine {
                 "${item.dimension.title}에서는 '$direction' 쪽 선택이 상대적으로 나타났습니다."
             }
             val evidence = items.flatMap { item ->
-                val answers = report.responses.filter { it.dimensionId == item.dimension.id }
-                val representative = answers.maxByOrNull { kotlin.math.abs(it.scoredValue - 3) }
-                    ?: return@flatMap emptyList()
-                val low = answers.minByOrNull { it.scoredValue }
-                val high = answers.maxByOrNull { it.scoredValue }
-                val lines = mutableListOf(
-                    "'${representative.prompt}'라는 질문에 '${representative.selectedChoice}'를 선택했습니다."
-                )
-                if (low != null && high != null && low.questionId != high.questionId &&
-                    high.scoredValue - low.scoredValue >= 2) {
-                    lines += "다른 상황인 '${low.prompt}'에서는 '${low.selectedChoice}'를 선택하고, '${high.prompt}'에서는 '${high.selectedChoice}'를 선택해 반응의 차이도 보였습니다."
+                report.responses.filter { it.dimensionId == item.dimension.id }
+                    .distinctBy { it.questionId }
+                    .map { item to it }
+            }.sortedByDescending { (_, response) -> kotlin.math.abs(response.scoredValue - 3) }
+                .take(2)
+                .map { (_, response) ->
+                    val tags = response.evidenceTags.take(4).joinToString("·") { it.replace('_', ' ') }
+                    "'${response.prompt}'라는 상황에서 '${response.selectedChoice}'를 선택한 점이 구체적인 근거입니다." +
+                        if (tags.isNotBlank()) " 선택지에는 ${tags}와 같은 세부 단서가 담겨 있습니다." else ""
                 }
-                lines
+            val balancedCount = items.count { it.rightPercent > 40 && it.rightPercent < 60 }
+            val interpretationText = if (interpretation.isBlank()) {
+                "이번 응답에서는 한쪽으로 뚜렷하게 기운 방향이 확인되지 않았습니다."
+            } else interpretation
+            buildString {
+                append("${label}에서는 ")
+                append(interpretationText)
+                if (balancedCount > 0) append(" 함께 살펴본 영역 중 일부는 균형에 가까워 상황에 따른 선택 가능성도 남아 있습니다.")
+                if (evidence.isNotEmpty()) {
+                    append(" 실제 선택을 보면 ")
+                    append(evidence.joinToString(" "))
+                } else {
+                    append(" 이 주제에 대한 직접 응답 근거가 아직 충분하지 않습니다.")
+                }
             }
-            "${label}에서는 $interpretation 실제 질문의 선택을 함께 보면 ${evidence.joinToString(" ")} 이 결과는 하나의 성향으로 단정하기보다, 주제와 상황에 따라 편안한 반응이 어떻게 이어지거나 달라지는지 살펴보는 근거로 읽는 것이 적절합니다."
         }
         val integratedNarrativeSection = ProfessionalReportSection(
             title = "실제 응답을 연결한 종합 서술",
@@ -665,12 +675,52 @@ object ProfessionalAssessmentReportEngine {
             evidence = "총 ${report.answeredCount}/${report.totalCount}개 응답 중 실제 질문과 선택지가 보존된 ${report.responses.size}개를 사용했습니다. 직접 응답이 있는 영역만 포함했으며, 미응답 영역은 추정해 서술하지 않았습니다.",
             practicalGuidance = "서술에 인용된 선택 중 실제 경험과 가장 가까운 장면을 하나 골라 당시의 상대, 역할, 목표, 시간 압박과 감정 상태를 함께 돌아보세요. 같은 선택이 반복되는 조건과 다른 선택이 나타나는 조건을 비교하면 성향이 작동하는 맥락을 더 구체적으로 이해할 수 있습니다."
         )
+        val coreNarrative = buildString {
+            append(integratedNarrativeSection.finding)
+            if (contrastingPair != null || alignedPair != null) {
+                append("\n\n").append(interactionSection.finding)
+            }
+            if (variedResponsePatterns.isNotEmpty() || similarResponsePatterns.isNotEmpty()) {
+                append("\n\n").append(responseFlowSection.finding)
+            }
+            contextComparisonSection?.let { append("\n\n").append(it.finding) }
+
+            val facetDetails = evidenceRich.take(2).mapNotNull { item ->
+                val observed = item.facets.filterNot { it.isEstimated }
+                val response = report.responses.firstOrNull { it.dimensionId == item.dimension.id }
+                    ?: return@mapNotNull null
+                if (observed.isEmpty()) return@mapNotNull null
+                val tags = response.evidenceTags.take(4).joinToString("·") { it.replace('_', ' ') }
+                "${item.dimension.title}에서는 직접 측정된 ${observed.joinToString("·") { it.name }}의 응답도 함께 확인됩니다. '${response.prompt}'라는 질문에서 '${response.selectedChoice}'를 선택했으며" +
+                    if (tags.isNotBlank()) " 선택지에는 ${tags}라는 구체적인 단서가 포함되어 있습니다." else " 이 선택은 해당 상황에서의 자기보고 단서입니다."
+            }
+            if (facetDetails.isNotEmpty()) append("\n\n").append(facetDetails.joinToString(" "))
+
+            if (priorityCandidates.isNotEmpty()) {
+                append("\n\n앞으로 더 살펴볼 부분은 ")
+                append(priorityCandidates.take(3).joinToString(", ") { it.dimension.title })
+                append("입니다. 이는 결함이나 약점의 순위가 아니라, 직접 응답에서 서로 다른 선택이 나타났거나 실제 경험과 대조해 맥락을 확인할 필요가 있는 영역입니다.")
+            }
+            report.nbtiResult?.let {
+                append("\n\nNBTI에서는 ${it.type}로 요약되는 선호 방향이 함께 제시됩니다. 이 유형은 네 가지 축의 응답을 요약한 참고 지표이며, CORE DNA가 보여주는 관계와 생활의 구체적인 선택 패턴 전체를 대신하지 않습니다.")
+            }
+            append("\n\n종합하면 이번 응답은 한 가지 유형이나 고정된 성격으로 당신을 규정하기보다, 반복해서 선택한 방식과 상황에 따라 달라진 반응을 함께 이해하도록 돕는 자료입니다. NBTI 유형으로 고정해 해석하지 않고 실제 관계에서 비슷한 장면이 반복되는지 살펴보세요. 검사 결과와 경험이 다르다면 경험을 우선해 해석을 조정해 주세요.")
+            val practice = ranked.firstOrNull()?.let { "${it.dimension.title}과 관련해 이번 주 실제 상황을 하나 기록하고, ${it.possibleNeed}이 필요했던 순간인지 돌아보세요." }
+            if (!practice.isNullOrBlank()) append(" ").append(practice)
+        }
         return ProfessionalRelationshipReport(
             context = null,
             headline = "나의 CORE DNA 심층 성향 분석",
             overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
-            sections = listOf(integratedNarrativeSection, profileSection, interactionSection, responseFlowSection, prioritySection) + listOfNotNull(contextComparisonSection) + sections,
+            sections = listOf(
+                ProfessionalReportSection(
+                    title = "통합 심층 분석",
+                    finding = coreNarrative,
+                    evidence = "실제 문항별 응답 ${report.responses.size}개와 직접 측정된 세부 항목 ${measuredFacets}/${totalFacets}개를 근거로 작성했습니다. 직접 응답이 없는 영역은 추정해 서술하지 않았으며, 영역 간 연결은 상관관계나 인과관계의 증거로 해석하지 않습니다.",
+                    practicalGuidance = "서술에 포함된 선택 중 실제 경험과 가장 가까운 장면을 떠올리고 당시의 상대, 역할, 목표, 시간 압박과 감정 상태를 함께 돌아보세요. 편안했던 방식이 도움이 된 조건과 부담이 된 조건을 비교하면 성향이 작동하는 맥락을 더 구체적으로 이해할 수 있습니다."
+                )
+            ),
             sharedStrengths = strengths,
             adjustmentPoints = adjustments,
             conversationPlan = ranked.take(4).map { "${it.dimension.title}: ${it.conversationTip}" },

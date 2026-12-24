@@ -447,69 +447,96 @@ object LoveDnaEngine {
  */
 internal object CoreDnaGeneralNarrativeBuilder {
     fun build(report: LoveDnaReport): String {
-        val measured = report.dimensions.associateBy { it.dimension.id }
         val responsesByDimension = report.responses.groupBy { it.dimensionId }
+        val measured = report.dimensions.filter { responsesByDimension[it.dimension.id].orEmpty().isNotEmpty() }
+        if (measured.isEmpty()) {
+            return "아직 직접 응답과 연결된 성향 영역이 없어 개인의 관계 패턴을 설명할 근거가 충분하지 않습니다. 응답이 쌓이면 실제 선택을 중심으로 해석할 수 있습니다."
+        }
+
         val groups = listOf(
             "감정과 문제를 다루는 방식" to listOf("emotion", "conflict", "decision"),
-            "관계 안에서 소통하고 가까워지는 방식" to listOf("communication", "trust", "social", "care", "intimacy"),
+            "소통과 관계를 형성하는 방식" to listOf("communication", "trust", "social", "care", "intimacy"),
             "안정감과 관계의 기준" to listOf("affection", "independence", "values"),
             "일상과 변화에 대응하는 방식" to listOf("romance", "future", "stress", "repair", "play")
         )
-        fun responseSentence(id: String): String {
-            val answers = responsesByDimension[id].orEmpty()
-            if (answers.isEmpty()) return ""
-            val sorted = answers.sortedByDescending { kotlin.math.abs(it.scoredValue - 3) }
-            val representative = sorted.first()
-            val dimensionTitle = measured[id]?.dimension?.title ?: representative.dimensionTitle
-            val first = "$dimensionTitle 영역에서는 '${representative.prompt}'라는 질문에 '${representative.selectedChoice}'를 선택했습니다."
-            val low = answers.minByOrNull { it.scoredValue }
-            val high = answers.maxByOrNull { it.scoredValue }
-            return if (low != null && high != null &&
-                low.questionId != high.questionId && high.scoredValue - low.scoredValue >= 2) {
-                first + " 다만 '${low.prompt}'에서는 '${low.selectedChoice}'를, '${high.prompt}'에서는 '${high.selectedChoice}'를 선택해 같은 영역 안에서도 상황에 따른 차이가 함께 나타났습니다."
-            } else first
-        }
-
-        val paragraphs = groups.mapNotNull { (groupTitle, ids) ->
-            val observedIds = ids.filter { responsesByDimension[it].orEmpty().isNotEmpty() }
-            if (observedIds.isEmpty()) return@mapNotNull null
-            val evidence = observedIds.map(::responseSentence)
-            val interpretations = observedIds.mapNotNull { id ->
-                measured[id]?.let { result ->
-                    val direction = when {
-                        result.rightPercent < 40 -> result.dimension.leftPole
-                        result.rightPercent > 60 -> result.dimension.rightPole
-                        else -> "두 방향을 상황에 따라 조절하는 선택"
-                    }
-                    "${result.dimension.title}에서는 '$direction' 쪽 선택이 상대적으로 나타났습니다."
-                }
-            }
-            buildString {
-                append("${groupTitle}을 살펴보면 ")
-                append(interpretations.joinToString(" "))
-                append(" 실제 질문과 선택을 함께 보면 ")
-                append(evidence.joinToString(" "))
-                append(" 이 응답들은 해당 질문의 상황에서 편안하게 느낀 선택을 보여주는 단서이며, 모든 관계 상황에서 같은 행동을 한다는 뜻은 아닙니다.")
-            }
-        }.toMutableList()
-
-        val strongestNeeds = report.dimensions
-            .filter { responsesByDimension[it.dimension.id].orEmpty().isNotEmpty() }
-            .mapNotNull { item ->
-                val count = responsesByDimension[item.dimension.id].orEmpty().size
-                if (count == 0 || item.possibleNeed.isBlank()) null
-                else "${item.dimension.title}에서는 ${item.possibleNeed}"
-            }.take(3)
-        if (strongestNeeds.isNotEmpty()) {
-            paragraphs += "응답에서 드러난 선택을 실제 관계에 연결해 보면 ${strongestNeeds.joinToString(" 또한 ")}와 같은 조건이 중요할 가능성이 있습니다. 이는 확정된 심리적 원인이 아니라, 최근 경험을 돌아보며 확인해 볼 가설입니다. 대화에서는 ${report.dimensions.firstOrNull { responsesByDimension[it.dimension.id].orEmpty().isNotEmpty() }?.conversationTip.orEmpty()}"
-        }
-
-        val answeredDimensions = responsesByDimension.count { it.value.isNotEmpty() }
-        paragraphs += if (report.answeredCount == 0) {
-            "아직 직접 응답이 없어 개인별 관계 성향을 서술할 근거가 없습니다. 응답이 쌓인 뒤 실제 선택을 중심으로 해석할 수 있습니다."
+        val paragraphs = mutableListOf<String>()
+        val prominent = measured
+            .filter { kotlin.math.abs(it.rightPercent - 50) >= 15 }
+            .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
+            .take(3)
+        paragraphs += if (prominent.isEmpty()) {
+            "현재까지의 응답에서는 한쪽으로 강하게 기운 영역보다 상황에 따라 선택을 조절할 여지가 있는 영역이 중심을 이룹니다. 이는 성향이 뚜렷하지 않다는 평가가 아니라, 지금까지의 답변만으로 한 가지 방식이 언제나 우세하다고 단정하기 어렵다는 뜻입니다."
         } else {
-            "이번 해석은 총 ${report.answeredCount}개 응답과 ${answeredDimensions}개 성향 영역에서 확인된 선택을 바탕으로 작성했습니다. 응답이 적은 영역은 설명에서 제외했으며, 결과는 고정된 성격 판정이 아니라 현재 자기보고에서 드러난 선호의 흐름입니다. 실제 경험과 다르게 느껴지는 부분은 검사 결과보다 자신의 경험을 우선해 해석해 주세요."
+            "현재 응답에서 상대적으로 뚜렷한 선호가 나타난 부분은 " +
+                prominent.joinToString(", ") { item ->
+                    "${item.dimension.title}에서 ${if (item.rightPercent < 50) item.dimension.leftPole else item.dimension.rightPole}"
+                } +
+                "입니다. 이 선택은 그 방식이 모든 상황에서 고정적으로 나타난다는 의미가 아니라, 제시된 상황에서 상대적으로 편안하게 느낀 방향을 보여줍니다."
         }
+
+        report.nbtiResult?.let { result ->
+            paragraphs += "NBTI에서는 ${result.type}로 요약되는 선호 방향이 함께 제시됩니다. 이 유형 표기는 네 가지 축의 응답을 요약한 참고 정보이며, 실제 관계에서 드러나는 모습은 CORE DNA의 구체적인 질문과 선택을 중심으로 이해해야 합니다."
+        }
+
+        groups.forEach { (label, ids) ->
+            val items = measured.filter { it.dimension.id in ids }
+            if (items.isEmpty()) return@forEach
+            val directional = items.filter { it.rightPercent <= 40 || it.rightPercent >= 60 }
+            val balancedCount = items.size - directional.size
+            val selectedEvidence = items.flatMap { item ->
+                responsesByDimension[item.dimension.id].orEmpty()
+            }.distinctBy { it.questionId }
+                .sortedByDescending { kotlin.math.abs(it.scoredValue - 3) }
+                .take(2)
+            val variation = items.mapNotNull { item ->
+                val answers = responsesByDimension[item.dimension.id].orEmpty()
+                if (answers.size < 2) null else {
+                    val low = answers.minByOrNull { it.scoredValue } ?: return@mapNotNull null
+                    val high = answers.maxByOrNull { it.scoredValue } ?: return@mapNotNull null
+                    if (high.scoredValue - low.scoredValue < 2) null else Triple(item, low, high)
+                }
+            }.maxByOrNull { it.third.scoredValue - it.second.scoredValue }
+
+            paragraphs += buildString {
+                append("${label}을 살펴보면 ")
+                if (directional.isEmpty()) {
+                    append("이번 응답에서 한쪽으로 뚜렷하게 기운 선호는 확인되지 않았습니다.")
+                } else {
+                    append(directional.take(3).joinToString(" ") { item ->
+                        val pole = if (item.rightPercent < 50) item.dimension.leftPole else item.dimension.rightPole
+                        "${item.dimension.title}에서는 ${pole} 쪽 선택이 상대적으로 나타났습니다."
+                    })
+                }
+                if (balancedCount > 0 && directional.isNotEmpty()) {
+                    append(" 함께 살펴본 다른 영역에서는 한쪽으로 기울기보다 균형에 가까운 선택도 관찰됐습니다.")
+                }
+                if (selectedEvidence.isNotEmpty()) {
+                    append(" 실제 선택을 보면 ")
+                    append(selectedEvidence.joinToString(" ") { response ->
+                        "‘${response.prompt}’라는 상황에서 ‘${response.selectedChoice}’를 선택했습니다."
+                    })
+                }
+                variation?.let { (item, low, high) ->
+                    append(" 특히 ${item.dimension.title}에서는 같은 영역 안에서도 질문에 따라 선택이 달라졌습니다. ‘${low.prompt}’에서는 ‘${low.selectedChoice}’를, ‘${high.prompt}’에서는 ‘${high.selectedChoice}’를 선택해 상황의 차이를 함께 살펴볼 필요가 있습니다.")
+                }
+                val tags = selectedEvidence.flatMap { it.evidenceTags }.distinct().take(4)
+                    .joinToString("·") { it.replace('_', ' ') }
+                if (tags.isNotBlank()) append(" 선택지에서 드러난 세부 단서는 ${tags} 등으로 확인됩니다.")
+            }
+        }
+
+        val repeated = measured.filter { responsesByDimension[it.dimension.id].orEmpty().size >= 2 }
+        val contrast = repeated.flatMapIndexed { index, first ->
+            repeated.drop(index + 1).map { second -> first to second }
+        }.firstOrNull { (first, second) ->
+            (first.rightPercent <= 40 && second.rightPercent >= 60) ||
+                (first.rightPercent >= 60 && second.rightPercent <= 40)
+        }
+        contrast?.let { (first, second) ->
+            paragraphs += "${first.dimension.title}과 ${second.dimension.title}에서는 서로 다른 방향의 선호가 함께 관찰됩니다. 이는 한 사람 안에서 모순이 발생했다는 뜻이 아니라, 주제에 따라 중요하게 여기는 조건이나 편안한 선택이 달라질 수 있다는 단서입니다. 실제 생활에서 두 반응이 나타났던 장면을 비교해 보면 어떤 상황 요인이 선택에 영향을 주는지 더 구체적으로 이해할 수 있습니다."
+        }
+
+        paragraphs += "종합하면 이번 결과는 특정 유형이나 한두 개의 점수로 사람을 규정하기보다, 실제 응답에서 반복된 선택과 상황에 따라 달라진 선택을 함께 살펴보도록 돕는 자료입니다. 이번 해석은 직접 응답이 연결된 ${measured.size}개 영역을 중심으로 작성했으며, 응답이 적거나 확인되지 않은 부분은 성향으로 단정하지 않았습니다. 검사 결과와 실제 경험이 다르게 느껴진다면 실제 경험을 우선해 해석을 조정해 주세요."
         return paragraphs.joinToString("\n\n")
     }
 }

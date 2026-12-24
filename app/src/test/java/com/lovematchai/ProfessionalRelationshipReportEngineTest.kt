@@ -119,13 +119,10 @@ class ProfessionalRelationshipReportEngineTest {
         assertEquals(null, professional.context)
         assertEquals(ProfessionalReportKind.CORE_DNA, professional.kind)
         assertFalse(professional.isPairReport)
-        assertTrue(professional.sections.size >= 13)
-        assertEquals("영역 간 패턴과 해석", professional.sections[0].title)
-        assertEquals("성향의 조합과 서로 다른 반응", professional.sections[1].title)
-        assertTrue(professional.sections.any { it.title == "나를 더 깊이 이해하기 위한 탐색 지점" })
-        assertTrue(professional.sections.any { it.title == "나의 본질과 핵심 작동 방식" })
-        assertTrue(professional.sections.first { it.title == "나의 본질과 핵심 작동 방식" }.evidence.contains("직접 응답"))
-        assertTrue(professional.sections.any { it.evidence.contains("직접 측정된 세부 항목") })
+        assertEquals(1, professional.sections.size)
+        assertEquals("통합 심층 분석", professional.sections.single().title)
+        assertTrue(professional.sections.single().evidence.contains("실제 문항별 응답"))
+        assertTrue(professional.sections.single().evidence.contains("직접 측정된 세부 항목"))
         assertTrue(professional.weeklyPractice.any { it.contains("이번 주 실제 상황") })
         assertTrue(professional.limitations.contains("자기보고"))
     }
@@ -143,11 +140,7 @@ class ProfessionalRelationshipReportEngineTest {
         }
         val report = LoveDnaEngine.buildReport(1, answers, questions)
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
-        val interaction = professional.sections.firstOrNull {
-            it.title == "성향의 조합과 서로 다른 반응"
-        }
-
-        val section = interaction ?: error("성향 조합 분석 섹션이 생성되지 않았습니다.")
+        val section = professional.sections.single()
         assertTrue(section.finding.contains("정서 인식과 표현"))
         assertTrue(section.finding.contains("갈등·문제 대처"))
         assertTrue(section.evidence.contains("인과관계"))
@@ -167,9 +160,7 @@ class ProfessionalRelationshipReportEngineTest {
         }
         val report = LoveDnaEngine.buildReport(1, answers, questions)
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
-        val flow = professional.sections.firstOrNull {
-            it.title == "상황에 따라 달라지는 선택의 흐름"
-        } ?: error("응답 흐름 분석 섹션이 생성되지 않았습니다.")
+        val flow = professional.sections.single()
         val targetTitle = report.dimensions.first { it.dimension.id == targetId }.dimension.title
 
         assertTrue(flow.finding.contains("같은 영역 안에서도 질문에 따라"))
@@ -264,9 +255,7 @@ class ProfessionalRelationshipReportEngineTest {
         }
         val report = LoveDnaEngine.buildReport(1, answers, questions)
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
-        val story = professional.sections.firstOrNull {
-            it.title == "나의 본질과 핵심 작동 방식"
-        } ?: error("통합 성향 서사 섹션이 생성되지 않았습니다.")
+        val story = professional.sections.single()
 
         assertTrue(report.responses.any { story.finding.contains(it.prompt) })
         assertTrue(story.finding.contains("실제 경험"))
@@ -287,8 +276,8 @@ class ProfessionalRelationshipReportEngineTest {
         val response = report.responses.single()
         assertTrue(response.evidenceTags.contains("감정_명료화"))
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
-        val emotionSection = professional.sections.first { it.title == "정서 인식과 표현" }
-        assertTrue(emotionSection.finding.contains("감정 명료화"))
+        assertEquals(1, professional.sections.size)
+        assertTrue(professional.sections.single().finding.contains("감정 명료화"))
     }
 
 

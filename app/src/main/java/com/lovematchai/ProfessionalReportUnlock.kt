@@ -305,6 +305,14 @@ fun ProfessionalReportOverviewCard(
             Text(appText(if (professionalReportAvailable) "심층 리포트 · 해제 완료" else if (report.unlockScope == "core") "CORE DNA 전문 리포트 · 선택형 광고 해제" else "관계별 전문 리포트 · 선택형 광고 해제"),
                     color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontWeight = FontWeight.ExtraBold)
             if (professionalReportAvailable) {
+                if (report.kind == ProfessionalReportKind.CORE_DNA) {
+                    Text(appText(report.overview), color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                    report.sections.singleOrNull()?.finding?.takeIf { it.isNotBlank() }?.let {
+                        Text(appText(it), color = Ink, fontSize = 13.sp, lineHeight = 24.sp)
+                    }
+                    Text(appText(report.limitations), color = androidx.compose.ui.graphics.Color(0xFF807582),
+                        fontSize = 11.sp, lineHeight = 17.sp)
+                } else {
                 if (report.isPairReport) {
                     Divider(color = if(Theme2Design.active) Theme2Design.cardOutline else androidx.compose.ui.graphics.Color(0xFFF0DDE7))
                     Text(appText("나의 강점으로 활용할 수 있는 성향"), color = if(Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.ExtraBold)
@@ -354,6 +362,7 @@ fun ProfessionalReportOverviewCard(
                 Text(appText("이번 주 실천"), color = Ink, fontWeight = FontWeight.Bold)
                 report.weeklyPractice.forEach { Text(appText("• $it"), color = Ink, fontSize = 12.sp, lineHeight = 19.sp) }
                 Text(appText("이 리포트는 자기보고 응답을 바탕으로 한 참고 자료이며 진단이나 관계의 성공을 판정하지 않습니다."), color = androidx.compose.ui.graphics.Color(0xFF807582), fontSize = 11.sp)
+                }
             } else if (AppFeatureFlags.reportAdsEnabled) {
                 report.sections.forEach { section ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
