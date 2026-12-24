@@ -1781,3 +1781,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 blob SHA: MainActivity `2cbc73033f5fd4554c92d6da62a3d4c2ba85332a`.
 - 결과 소스 커밋: `09ca641dd27d0051a6163962cc9183d74cf830ae`.
 - 검증: 세 개의 코드 블록을 각각 정확히 한 번 치환했고, Theme 2 페이지 소개 헤더와 중복 15단계 카드가 더 이상 Theme 2 경로에 노출되지 않는 정적 문자열 검사를 수행했다. GitHub 소스 업데이트 성공을 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
+
+
+## 2026-12-24 17:27 KST — Theme 2 프로필의 중복 쪽지함 카드 제거
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 관계 코칭 및 회원 메시지 접근
+- 작은 세부 모듈: 프로필 하단 `NoteInboxCard` 표시 항목
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 쪽지함은 별도 메뉴에서 이미 제공되므로 프로필 안의 동일한 쪽지함 카드가 중복 진입점이 된다.
+- 변경 내용: `PersonalProfileScreen`의 `NoteInboxCard(connection)` 항목만 제거했다.
+- 보존 사항: 별도 쪽지함 화면과 메뉴 진입점, 쪽지 수신 허용 설정, 차단·신고 기능, 메시지 데이터 및 서버 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 blob SHA: MainActivity `74d3026b33bec12384cd99175bceed3a409694ca`.
+- 결과 소스 커밋: `1295615afacfb68c1fe0f6a17b3bccc5de5b9799`.
+- 검증: 프로필 화면에서 해당 카드 호출 한 곳만 정확히 제거했다. 별도 쪽지함 경로와 메시지 수신·안전 설정 코드는 수정하지 않았다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
