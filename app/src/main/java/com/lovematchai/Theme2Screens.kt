@@ -710,23 +710,7 @@ internal fun Theme2FeatureHeader(title: String, description: String? = null,
     Theme2Panel(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-            val symbol = when (artwork) {
-                R.drawable.theme2_scene_chat -> "⌁"
-                R.drawable.theme2_scene_friends -> "✧"
-                R.drawable.theme2_scene_growth -> "↗"
-                R.drawable.theme2_scene_archive -> "▤"
-                R.drawable.theme2_scene_couple -> "♡"
-                R.drawable.theme2_scene_talk -> "◌"
-                R.drawable.theme2_scene_story -> "◇"
-                R.drawable.theme2_inner -> "◎"
-                else -> "✦"
-            }
-            Box(Modifier.size(66.dp).clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFFE8DDFB), Color(0xFFFFE6F0))))
-                .border(1.dp, Color(0xFFDCCBEF), RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center) {
-                Text(symbol, color = Color(0xFF805EAD), fontSize = 34.sp, fontWeight = FontWeight.Bold)
-            }
+            Theme2VectorBadge(artwork, 66.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(title, color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                 if (!description.isNullOrBlank()) Text(description, color = Theme2Design.palette.muted,
