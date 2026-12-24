@@ -337,8 +337,8 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                     Box(Modifier.fillMaxWidth(
                         if (question.total > 0) (question.answered.toFloat() / question.total).coerceIn(0f, 1f) else 0f
                     ).fillMaxHeight().background(
-                        Brush.horizontalGradient(listOf(Color(0xFF9C7BC6), Color(0xFFD6A9CB)), RoundedCornerShape(20.dp)
-                    )))
+                        Brush.horizontalGradient(listOf(Color(0xFF9C7BC6), Color(0xFFD6A9CB))), RoundedCornerShape(20.dp)
+                    ))
                 }
             }
         }
