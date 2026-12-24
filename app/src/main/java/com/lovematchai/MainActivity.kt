@@ -4499,6 +4499,7 @@ private fun ReportInventoryScreen(
         }
         if (section == 11) {
             if (Theme2Design.active) Theme2FeatureHeader("나의 성향 기록", "검사 결과와 변화 과정을 한곳에서 살펴보세요.", R.drawable.theme2_scene_archive)
+            GrowthJourneySummaryCard(completedStageCount)
             val displayedNbti = selectedArchiveEntry?.nbtiResult ?: if (selectedArchiveEntry == null) latestNbtiResult else null
             val topTypes = displayedNbti?.let { RomanticMbtiEngine.topThreeTypes(it) }.orEmpty()
             Card(
@@ -5133,22 +5134,6 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 )
             }
         }
-        if (!Theme2Design.active) {
-            item {
-                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
-                    Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(appText("나의 성장 여정"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
-                        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(appText("$completedStageCount / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-                            Spacer(Modifier.weight(1f))
-                            Text(appText(if (completedStageCount == 15) "모든 검사 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
-                        LinearProgressIndicator(progress = { completedStageCount / 15f }, modifier = Modifier.fillMaxWidth())
-                    }
-                }
-            }
-        }
         item { CharacterGrowthStatsPanel(completedAssessmentStages, context, connection.accessToken) }
         if (AppFeatureFlags.pointsAdsEnabled) item { PointWalletCard(connection) }
         item {
@@ -5177,6 +5162,83 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
 }
 
 
+
+@Composable
+private fun GrowthJourneySummaryCard(completedStageCount: Int) {
+    val progress = completedStageCount.coerceIn(0, 15) / 15f
+    val nextStepText = if (completedStageCount >= 15) "모든 검사 완료" else "다음 칭호까지 ${nextCharacterTitleRemaining(completedStageCount)}단계"
+    if (Theme2Design.active) {
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+            border = BorderStroke(1.dp, Theme2Design.cardOutline),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(Brush.linearGradient(listOf(Color(0xFFF2EAF9), Color(0xFFFFF7FA), Color(0xFFFFF8ED))))
+                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                verticalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("MY GROWTH JOURNEY", color = Theme2Design.palette.secondaryInk,
+                            fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                        Text("나의 성장 여정", color = Theme2Design.textPrimary,
+                            fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                    Surface(color = Theme2Design.palette.primarySoft, shape = RoundedCornerShape(30.dp)) {
+                        Text(if (completedStageCount >= 15) "완료" else "진행 중",
+                            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            color = Theme2Design.palette.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text("${completedStageCount.coerceIn(0, 15)}",
+                        color = Theme2Design.palette.primary, fontSize = 31.sp, fontWeight = FontWeight.Black)
+                    Text(" / 15단계", Modifier.padding(start = 4.dp, bottom = 4.dp),
+                        color = Theme2Design.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text(nextStepText, Modifier.padding(bottom = 4.dp),
+                        color = Theme2Design.palette.secondaryInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(8.dp)),
+                    color = Theme2Design.palette.primary,
+                    trackColor = Theme2Design.palette.outline
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    listOf("CORE DNA", "연인", "친구", "직장", "가족").forEachIndexed { index, label ->
+                        val done = completedStageCount.coerceIn(0, 15) >= (index + 1) * 3
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(5.dp))
+                                .background(if (done) Theme2Design.palette.primary else Theme2Design.palette.outline))
+                            Text(label, color = if (done) Theme2Design.palette.primary else Theme2Design.textSecondary,
+                                fontSize = 8.sp, fontWeight = if (done) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1)
+                        }
+                    }
+                }
+                Text("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계 검사 기록을 모아요.",
+                    color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp)
+            }
+        }
+    } else {
+        Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
+            Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(appText("나의 성장 여정"), color = LoveUi.LavenderAccent, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(appText("${completedStageCount.coerceIn(0, 15)} / 15단계"), fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                    Spacer(Modifier.weight(1f))
+                    Text(appText(nextStepText), color = LoveUi.LavenderAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(appText("CORE DNA와 연인·친구·직장·가족 NBTI의 각 3단계를 완료할 때마다 성장 기록이 쌓여요."), color = LoveUi.MutedStrong, fontSize = 12.sp, lineHeight = 18.sp)
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
 
 @Composable
 private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Context, accessToken: String) {
