@@ -236,36 +236,47 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
     )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(13.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Theme2Title("", "다양한 관계 속, 진짜 나를 만나보세요.")
+        Theme2Title("나를 알아가는 여섯 가지 시선", "다양한 관계 속에서 조금씩 달라지는 진짜 나를 만나보세요.")
         tiles.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { (tile, action) ->
                     Card(
                         onClick = action,
-                        modifier = Modifier.weight(1f).heightIn(min = 142.dp),
-                        shape = RoundedCornerShape(22.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 174.dp),
+                        shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                     ) {
                         Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 17.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            Theme2VectorBadge(tile.third, 58.dp)
+                            Box(
+                                Modifier.size(86.dp).background(
+                                    Brush.linearGradient(listOf(Color(0xFFF0E7FC), Color(0xFFFFEAF1))),
+                                    CircleShape
+                                ).border(1.dp, Color(0xFFE1D1F0), CircleShape).padding(5.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Theme2Art(tile.third, Modifier.fillMaxSize(), tile.first)
+                            }
                             Text(tile.first, color = Color(0xFF493568), fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
                             Text(tile.second, color = Color(0xFF927FA5), fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                         }
                     }
                 }
             }
         }
+        Text("나를 이해하는 만큼, 관계도 더 깊어집니다.",
+            modifier = Modifier.fillMaxWidth(), color = Color(0xFF927FA5),
+            fontSize = 11.sp, textAlign = TextAlign.Center)
     }
 }
 
