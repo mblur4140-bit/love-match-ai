@@ -1654,7 +1654,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
                     ) { Theme2VectorBadge(R.drawable.theme2_inner, 84.dp) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("마음 깊이 살펴보기", color = Theme2Design.palette.secondaryInk,
-                            fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                            fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                         Text("마음 깊은 곳의 나", color = Theme2Design.textPrimary,
                             fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
                         Text("관계 속 감정과 숨은 마음의 패턴을 살펴봐요.",
@@ -1672,7 +1672,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Color.Transparent, Theme2Design.orbitGold))))
                 Text("내면을 이해하는 시간", color = Theme2Design.palette.secondaryInk,
-                    fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Theme2Design.orbitGold, Color.Transparent))))
             }
@@ -1868,9 +1868,9 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    "0${index + 1}  ·  MENU",
+                                    "0${index + 1}  ·  메뉴",
                                     color = Theme2Design.palette.secondaryInk,
-                                    fontSize = 8.sp,
+                                    fontSize = 9.sp,
                                     fontWeight = FontWeight.Black,
                                     letterSpacing = 1.sp
                                 )
