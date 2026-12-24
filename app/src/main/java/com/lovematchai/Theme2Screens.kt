@@ -459,34 +459,78 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
 }
 
 @Composable
-internal fun Theme2HomeScreen(onStart: () -> Unit) {
-    // Artwork is rendered by the shell. Real controls remain accessible above it.
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(12.dp))
-        Column(
-            modifier = Modifier.width(300.dp).height(112.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text("LOVE MATCH", color = Color(0xFF493568),
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                fontWeight = FontWeight.Bold, fontSize = 39.sp, letterSpacing = 1.5.sp,
-                style = TextStyle(shadow = Shadow(Color(0x33805EAD), Offset(0f, 2f), 5f)))
-            Row(Modifier.fillMaxWidth(.76f), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center) {
-                Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFBBA7D5)))
-                Text("  A I  ", color = Color(0xFF8060B8), fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .95f)))
+internal fun Theme2HomeScreen(
+    onSelf: () -> Unit, onRomance: () -> Unit, onRecords: () -> Unit,
+    onTraining: () -> Unit, onSettings: () -> Unit
+) {
+    data class HomeEntry(val title: String, val subtitle: String, val art: Int, val action: () -> Unit)
+    val entries = listOf(
+        HomeEntry("나를 알기", "나의 성향과 마음을 발견해요", R.drawable.theme2_nav_dna, onSelf),
+        HomeEntry("로맨스 가든", "소중한 관계를 이해해요", R.drawable.theme2_nav_garden, onRomance),
+        HomeEntry("기억의 보물창고", "나의 기록을 모아봐요", R.drawable.theme2_nav_book, onRecords),
+        HomeEntry("러브트레이닝", "관계의 대화를 연습해요", R.drawable.theme2_nav_train, onTraining)
+    )
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text("LOVE MATCH", color = Theme2Design.textPrimary, fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = 1.1.sp)
+                Text("A  I", color = Theme2Design.violet, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+            }
+            IconButton(onClick = onSettings, modifier = Modifier.size(42.dp)
+                .background(Theme2Design.cardSurface, CircleShape).border(1.dp, Theme2Design.cardOutline, CircleShape)) {
+                Theme2Art(R.drawable.theme2_nav_settings, Modifier.size(22.dp))
             }
         }
-        Text("당신의 마음이\n더 빛나는 세상", color = Color(0xFF665477), fontWeight = FontWeight.Bold,
-            fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp))
-        Spacer(Modifier.weight(1f))
-        Theme2GoldButton("지금 시작하기", onStart, Modifier.fillMaxWidth(.86f), textColor = Color.White)
-        Spacer(Modifier.height(14.dp))
+        Column(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("지금, 나를 알아보세요", color = Theme2Design.textPrimary, fontSize = 25.sp,
+                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text("더 깊은 나, 더 행복한 관계", color = Theme2Design.textSecondary, fontSize = 13.sp,
+                fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+        }
+        Box(Modifier.fillMaxWidth().height(158.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(150.dp).background(
+                Brush.radialGradient(listOf(Color(0x99E4D3FF), Color(0x44F4DDF0), Color.Transparent)), CircleShape
+            ).border(1.dp, Theme2Design.orbitLavender, CircleShape))
+            Box(Modifier.size(128.dp).border(1.dp, Theme2Design.orbitGold, CircleShape))
+            Theme2Art(R.drawable.theme2_love, Modifier.size(108.dp))
+            Box(Modifier.offset(x = 60.dp, y = (-45).dp).size(7.dp).background(Color(0xFFE9C98F), CircleShape))
+            Box(Modifier.offset(x = (-63).dp, y = 36.dp).size(5.dp).background(Color(0xFFB99AE8), CircleShape))
+        }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            entries.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    pair.forEach { entry ->
+                        Card(onClick = entry.action, modifier = Modifier.weight(1f).height(130.dp),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                            border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                            Column(Modifier.fillMaxSize().padding(horizontal = 9.dp, vertical = 9.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center) {
+                                Box(Modifier.size(56.dp).background(
+                                    Brush.linearGradient(listOf(Theme2Design.violetSoft, Theme2Design.pinkSoft)), CircleShape
+                                ).border(1.dp, Theme2Design.cardOutline, CircleShape), contentAlignment = Alignment.Center) {
+                                    Theme2Art(entry.art, Modifier.size(43.dp))
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
+                                Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 9.sp,
+                                    textAlign = TextAlign.Center, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(5.dp))
     }
 }
 
