@@ -387,7 +387,8 @@ fun InnerMindPanel(
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(
                             "질문 ${questionIndex + 1} / $totalQuestions",
-                            color = LoveUi.RoseAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp
+                            color = if (Theme2Design.active) Color(0xFF8D70A5) else LoveUi.RoseAccent,
+                            fontWeight = FontWeight.Bold, fontSize = 13.sp
                         )
                         androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                         Text(
@@ -395,12 +396,35 @@ fun InnerMindPanel(
                             color = LoveUi.MutedStrong, fontSize = 12.sp
                         )
                     }
-                    LinearProgressIndicator(
-                        progress = { (questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = Theme2Design.palette.primary,
-                        trackColor = Theme2Design.palette.primarySoft
-                    )
+                    if (Theme2Design.active) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE9DDF0)),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCFF))
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Text("INNER JOURNEY", color = Color(0xFF9679AC), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                                    Text("${((questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() * 100).toInt()}%", color = Color(0xFF806391), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                                LinearProgressIndicator(
+                                    progress = { (questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() },
+                                    modifier = Modifier.fillMaxWidth().height(6.dp),
+                                    color = Color(0xFF9B7BB8),
+                                    trackColor = Color(0xFFF0E8F4)
+                                )
+                            }
+                        }
+                    } else {
+                        LinearProgressIndicator(
+                            progress = { (questionIndex + if (selectedAnswer.isNotBlank()) 1 else 0).toFloat() / totalQuestions.toFloat() },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Theme2Design.palette.primary,
+                            trackColor = Theme2Design.palette.primarySoft
+                        )
+                    }
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(23.dp),
