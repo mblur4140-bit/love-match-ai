@@ -1066,3 +1066,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `fc68bbfad443f29d92d1e2ff04bd8a37f1fbf531`
 - 결과 커밋 SHA: `f144a16ea3951d65e22767629f26cb7e600b812c`
 - 검증: `Theme2Design` 선언에서 `pinkSoft`가 객체 직접 속성임을 확인하고 참조를 수정했다. Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다.
+
+
+### 2026-12-24 14:04:36 KST — Theme 2 프로필 헤더의 자기이해 안내 문구 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 프로필 헤더의 자기이해 진행 요약
+- 작은 세부 모듈: `Theme2ProfileHeader`의 진행 영역 제목 및 데이터 조회 실패 안내
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+- 사용자 요청/이유: 내 프로필의 마지막 남은 게임형 레벨 문구를 기준 시안의 비게임형 표현으로 정리한다.
+- 변경 내용: '나를 아는 레벨'을 '나를 알아가는 과정'으로, '검사 레벨' 조회 실패 안내를 '검사 기록' 안내로 변경했다. 진행 수치와 데이터 연결은 그대로 유지했다.
+- 기준 커밋 SHA: `f144a16ea3951d65e22767629f26cb7e600b812c`
+- 결과 커밋 SHA: `fb78e84019e8b455a93ed057389578a54fd45fc5`
+- 검증: 실제 `Theme2ProfileHeader` 호출 화면과 해당 문자열을 확인하고 수정했다. Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다.
