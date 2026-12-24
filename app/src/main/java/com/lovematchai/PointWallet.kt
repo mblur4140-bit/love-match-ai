@@ -443,47 +443,47 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
         finally { loading=false }
     }
     Column(
-        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF171B39),Color(0xFF30244E),Color(0xFF171B39))))
+        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Theme2Design.palette.background, Theme2Design.palette.surfaceSoft, Theme2Design.palette.background)))
             .verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-            TextButton(onClick=onBack) { Text("‹ 돌아가기",color=Color(0xFFFFD889)) }
+            TextButton(onClick=onBack) { Text("‹ 돌아가기",color=Theme2Design.palette.primary) }
             Spacer(Modifier.weight(1f))
-            Theme2Art(R.drawable.theme2_scene_growth, Modifier.size(62.dp))
-        Text("LOVE POINT SHOP",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
+            Theme2VectorBadge(R.drawable.theme2_scene_growth, 62.dp)
+        Text("LOVE POINT SHOP",color=Theme2Design.palette.ink,fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
         }
-        Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF33264F)),
-            border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFFFD889))) {
+        Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),
+            border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline)) {
             Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text("마음을 모아 특별한 순간을 열어보세요",color=Color(0xFFFFE7B5),fontWeight=FontWeight.Bold,fontSize=18.sp)
+                Text("마음을 모아 특별한 순간을 열어보세요",color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold,fontSize=18.sp)
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("내 포인트",color=Color(0xFFE7DDF3))
+                    Text("내 포인트",color=Theme2Design.palette.muted)
                     Spacer(Modifier.weight(1f))
-                    Text("${wallet?.balance ?: 0} P",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold,fontSize=23.sp)
+                    Text("${wallet?.balance ?: 0} P",color=Theme2Design.palette.primary,fontWeight=FontWeight.ExtraBold,fontSize=23.sp)
                 }
-                Text("포인트로 프로필과 대화 공간을 꾸밀 수 있어요.",color=Color(0xFFE7DDF3),fontSize=13.sp)
+                Text("포인트로 프로필과 대화 공간을 꾸밀 수 있어요.",color=Theme2Design.palette.muted,fontSize=13.sp)
             }
         }
-        Text("추천 아이템",color=Color(0xFFFFE7B5),fontWeight=FontWeight.ExtraBold,fontSize=18.sp)
+        Text("추천 아이템",color=Theme2Design.palette.ink,fontWeight=FontWeight.ExtraBold,fontSize=18.sp)
         if(loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         val unusedCoreResetItems = inventory.filter { it.optString("product_key") == "core_dna_reset" && it.isNull("consumed_at") }
         products.forEach { product ->
-            Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF382B55)),
-                border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFB89B70))) {
+            Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Theme2Design.palette.surface),
+                border=androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.palette.outline)) {
                 Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Surface(shape=RoundedCornerShape(15.dp),color=Color(0xFF51416C),modifier=Modifier.size(54.dp)) {
+                    Surface(shape=RoundedCornerShape(15.dp),color=Theme2Design.palette.primarySoft,modifier=Modifier.size(54.dp)) {
                         Box(contentAlignment=androidx.compose.ui.Alignment.Center) { Text(product.icon,fontSize=27.sp) }
                     }
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        Text(product.title,color=Color(0xFFFFE7B5),fontWeight=FontWeight.Bold)
-                        Text(product.description,color=Color(0xFFE7DDF3),fontSize=12.sp)
-                        Text("${product.price} P",color=Color(0xFFFFD889),fontWeight=FontWeight.ExtraBold)
+                        Text(product.title,color=Theme2Design.palette.ink,fontWeight=FontWeight.Bold)
+                        Text(product.description,color=Theme2Design.palette.muted,fontSize=12.sp)
+                        Text("${product.price} P",color=Theme2Design.palette.primary,fontWeight=FontWeight.ExtraBold)
                     }
                     if(product.key == "core_dna_reset") {
                         Column(horizontalAlignment=androidx.compose.ui.Alignment.End, verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                            Text("보유 ${unusedCoreResetItems.size}개",color=Color(0xFFBCE6C5),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                            Text("보유 ${unusedCoreResetItems.size}개",color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold,fontSize=11.sp)
                             Button(onClick={
                                 scope.launch {
                                     buying=product.key
@@ -494,16 +494,16 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                                     } catch(e:Exception) { message=e.message ?: "구매에 실패했습니다." }
                                     finally { buying=null }
                                 }
-                            },enabled=buying==null && !loading,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFD8B36C)),
+                            },enabled=buying==null && !loading,colors=ButtonDefaults.buttonColors(containerColor=Theme2Design.palette.primary),
                                 contentPadding=PaddingValues(horizontal=12.dp,vertical=7.dp)) {
-                                Text(if(buying==product.key) "구매 중" else "구매",color=Color(0xFF302344),fontWeight=FontWeight.Bold)
+                                Text(if(buying==product.key) "구매 중" else "구매",color=Color.White,fontWeight=FontWeight.Bold)
                             }
                             if(unusedCoreResetItems.isNotEmpty()) {
                                 OutlinedButton(onClick={
                                     pendingResetPurchaseId=unusedCoreResetItems.first().optString("id")
                                     showResetConfirm=true
                                 },enabled=buying==null && !loading,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
-                                    Text("초기화권 사용",color=Color(0xFFFFD889),fontSize=11.sp)
+                                    Text("초기화권 사용",color=Theme2Design.palette.primary,fontSize=11.sp)
                                 }
                             }
                         }
@@ -511,7 +511,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                         val ownedItem=inventory.firstOrNull { it.optString("product_key")==product.key && it.isNull("consumed_at") }
                         val equipped=ownedItem?.optBoolean("equipped",false)==true
                         Column(horizontalAlignment=androidx.compose.ui.Alignment.End,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text(if(equipped) "장착 중" else "보유 중",color=if(equipped) Color(0xFFFFD889) else Color(0xFFBCE6C5),fontWeight=FontWeight.Bold,fontSize=11.sp)
+                            Text(if(equipped) "장착 중" else "보유 중",color=Theme2Design.palette.primary,fontWeight=FontWeight.Bold,fontSize=11.sp)
                             if(product.key in setOf("rose_frame","gold_chat","star_badge","garden_avatar")) {
                                 OutlinedButton(onClick={ scope.launch {
                                     buying=product.key
@@ -519,7 +519,7 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                                     catch(e:Exception) { message=e.message ?: "장착에 실패했습니다." }
                                     finally { buying=null }
                                 } },enabled=buying==null && !loading,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
-                                    Text(if(buying==product.key) "적용 중" else if(equipped) "해제" else "장착",color=Color(0xFFFFD889),fontSize=11.sp)
+                                    Text(if(buying==product.key) "적용 중" else if(equipped) "해제" else "장착",color=Theme2Design.palette.primary,fontSize=11.sp)
                                 }
                             }
                         }
@@ -542,15 +542,15 @@ internal fun PointsShopScreen(connection: SupabaseConnection, modifier: Modifier
                 }
             }
         }
-        if(!loading && products.isEmpty()) Text("현재 판매 중인 상품이 없습니다.",color=Color(0xFFE7DDF3))
-        Text(message,color=Color(0xFFFFE7B5),fontSize=12.sp)
+        if(!loading && products.isEmpty()) Text("현재 판매 중인 상품이 없습니다.",color=Theme2Design.palette.muted)
+        Text(message,color=Theme2Design.palette.ink,fontSize=12.sp)
         OutlinedButton(onClick={scope.launch {
             loading=true
             try { refresh(); message="상점과 포인트 잔액을 새로고침했습니다." }
             catch(e:Exception) { message=e.message ?: "새로고침 실패" }
             finally { loading=false }
         }},modifier=Modifier.fillMaxWidth(),enabled=!loading && buying==null) {
-            Text("상점 새로고침",color=Color(0xFFFFD889))
+            Text("상점 새로고침",color=Theme2Design.palette.primary)
         }
     }
     if(showResetConfirm) {
