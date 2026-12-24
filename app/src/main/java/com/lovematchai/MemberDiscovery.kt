@@ -254,8 +254,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appText("탐험대의 인연 기록"), style = MaterialTheme.typography.titleLarge, color = if (Theme2Design.active) Color(0xFF59466D) else Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
-                    Text(appText("DISCOVERY QUEST  ·  나와 맞는 인연 찾기"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
+                    Text(appText("나와 맞는 인연 찾기"), style = MaterialTheme.typography.titleLarge, color = if (Theme2Design.active) Color(0xFF59466D) else Color(0xFF29483C), fontWeight = FontWeight.ExtraBold)
+                    Text(appText("DISCOVER  ·  새로운 만남"), style = MaterialTheme.typography.bodySmall, color = Color(0xFF6E7968))
                 }
             }
             Surface(
@@ -279,7 +279,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     }
                 }
             }
-            Text(appText("⚔ 탐험 조건  01 · 궁합의 별"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(appText("01  궁합 기준"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
             Text(appText("선택한 점수 이상으로 분석된 회원을 우선해서 보여드려요."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -291,7 +291,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 }
             }
             Divider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text(appText("✧ 탐험 조건  02 · 자기이해 레벨"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+            Text(appText("02  자기이해 기준"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
             Text(appText("CORE·LOVE·FRIEND·WORK·FAMILY DNA와 심층분석의 완료 단계를 합산한 레벨입니다. 선택한 단계 이상인 회원을 탐색합니다. 사람의 우열이 아닌 자기탐색의 누적 깊이를 뜻합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             (1..18).toList().chunked(6).forEach { levels ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -313,8 +313,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEBC7D8))
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("인연 탐색 퀘스트", color = if (Theme2Design.active) Color(0xFF735A87) else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
-                    Text("먼저 나에게 맞는 기준을 정하고, 추천된 프로필을 직접 살펴본 뒤 마음이 가는 사람에게 천천히 인사를 건네세요.", color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
+                    Text("인연을 살펴보는 순서", color = if (Theme2Design.active) Color(0xFF735A87) else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
+                    Text("궁합과 자기이해 기준을 정한 뒤 추천 프로필을 살펴보세요. 마음이 가는 사람에게는 부담 없이 인사를 건넬 수 있어요.", color = Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         listOf("① 기준 설정", "② 회원 발견", "③ 마음 전하기").forEach { label ->
                             Surface(color = Color.White.copy(alpha = 0.8f), shape = RoundedCornerShape(10.dp)) {
@@ -490,7 +490,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(vertical = 12.dp)
                 ) {
-                    Text("✦ 다음 인연 6명 더 보기  (${displayMembers.size - visibleMemberCount}명 남음)")
+                    Text("다음 프로필 6명 더 보기  (${displayMembers.size - visibleMemberCount}명 남음)")
                 }
             } else if (displayMembers.size > 6) {
                 TextButton(onClick = { visibleMemberCount = 6 }, modifier = Modifier.fillMaxWidth()) {
@@ -643,76 +643,49 @@ internal fun MemberDiscoveryScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit
 ) {
-    Box(modifier.fillMaxSize().background(Color(0xFF202B38))) {
-        Image(
-            painter = painterResource(R.drawable.theme2_scene_friends),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-            alpha = 0.30f
-        )
+    val theme2 = Theme2Design.active
+    val pageBackground = if (theme2) Color(0xFFE9E0EF) else Color(0xFF202B38)
+    val titleColor = if (theme2) Color(0xFF59466D) else Color(0xFFFFE8C5)
+    val secondaryColor = if (theme2) Color(0xFF806D8C) else Color(0xFFD8CFE3)
+
+    Box(modifier.fillMaxSize().background(pageBackground)) {
         Column(
-        modifier.fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            TextButton(onClick = onBack) {
-                Text("‹ 로맨스 가든", color = Color(0xFFFFDDAA), fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.weight(1f))
-            Text("✦ 인연 탐색", color = Color(0xFFFFE8C5), fontWeight = FontWeight.ExtraBold)
-        }
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFF302B49),
-            shape = RoundedCornerShape(24.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE6C77E)),
-            shadowElevation = 7.dp
-        ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Surface(color = Color(0xFF5A496E), shape = RoundedCornerShape(16.dp)) {
-                        Text("🗺️", Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
-                            style = MaterialTheme.typography.headlineMedium)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("ROMANCE GARDEN  ·  ADVENTURE", color = Color(0xFFD8C5F3),
-                            style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text("인연의 별빛 탐험", color = Color(0xFFFFE7B2),
-                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    }
-                    Surface(color = Color(0xFF51466A), shape = RoundedCornerShape(50.dp)) {
-                        Text("✦ 탐험", Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                            color = Color(0xFFFFDFA0), style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold)
-                    }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                TextButton(onClick = onBack) {
+                    Text("‹ 사랑과 인연", color = titleColor, fontWeight = FontWeight.Bold)
                 }
-                Text("나와 결이 맞는 사람을 발견하는 작은 모험. 탐색 기준을 정하고 새로운 인연의 프로필을 살펴보세요.",
-                    color = Color(0xFFE5DDEC), style = MaterialTheme.typography.bodySmall)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("Ⅰ 기준 설정", "Ⅱ 인연 발견", "Ⅲ 마음 전하기").forEachIndexed { index, label ->
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            color = if (index == 0) Color(0xFF66527A) else Color(0xFF423B5C),
-                            shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF85739A))
-                        ) {
-                            Text(label, Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
-                                color = Color(0xFFFFEBC5), style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        }
-                    }
-                }
+                Spacer(Modifier.weight(1f))
+                Text("인연 탐색", color = titleColor, fontWeight = FontWeight.ExtraBold)
             }
-        }
-        MemberDiscoveryCard(connection)
-        Spacer(Modifier.height(18.dp))
+
+            Column(
+                Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 2.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    "새로운 인연을 천천히 만나보세요",
+                    color = titleColor,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    "나와 잘 맞는 사람을 살펴보고, 서로의 속도에 맞춰 마음을 전해 보세요.",
+                    color = secondaryColor,
+                    style = MaterialTheme.typography.bodyMedium,
+                    lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
+                )
+            }
+
+            MemberDiscoveryCard(connection)
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
