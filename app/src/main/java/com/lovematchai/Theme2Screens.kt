@@ -643,18 +643,82 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
 }
 
 @Composable
+private fun Theme2PairLandingArtwork(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = center
+        val r = size.minDimension * 0.31f
+        drawCircle(Color(0xFFFFFAFF).copy(alpha=0.92f), radius=r*1.65f)
+        drawCircle(Color(0xFFDCC9F1).copy(alpha=0.8f),radius=r*1.42f,style=Stroke(1.dp.toPx()))
+        drawCircle(Color(0xFFE9C9DF).copy(alpha=0.8f),radius=r*1.08f,style=Stroke(1.dp.toPx()))
+        val left=Offset(c.x-r*0.82f,c.y-r*0.12f)
+        val right=Offset(c.x+r*0.82f,c.y-r*0.12f)
+        val link=Path().apply {
+            moveTo(left.x,left.y)
+            cubicTo(c.x-r*0.48f,c.y+r*1.02f,c.x+r*0.48f,c.y+r*1.02f,right.x,right.y)
+        }
+        drawPath(link,Color(0xFFD8B8E9),style=Stroke(2.2.dp.toPx(),cap=StrokeCap.Round))
+        drawCircle(Color(0xFF9B83D8),radius=r*0.38f,center=left)
+        drawCircle(Color(0xFFD98EBD),radius=r*0.38f,center=right)
+        drawCircle(Color.White,radius=r*0.23f,center=left)
+        drawCircle(Color.White,radius=r*0.23f,center=right)
+        drawCircle(Color(0xFFFFD99C),radius=r*0.15f,center=Offset(c.x,c.y+r*0.55f))
+        drawCircle(Color(0xFFFFD99C),radius=r*0.07f,center=Offset(c.x+r*1.3f,c.y-r*0.95f))
+        drawCircle(Color(0xFFDCC9F1),radius=r*0.06f,center=Offset(c.x-r*1.25f,c.y+r*0.72f))
+    }
+}
+
+@Composable
 internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?, checking: Boolean = false) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Theme2Title("", "두 사람의 마음은 어떻게 이어질까요?")
-        Theme2VectorBadge(R.drawable.theme2_scene_couple, 142.dp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp,vertical=16.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)) {
         Theme2Panel {
-            Text("두 사람을 이해하는 시간", color = ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            Text("나와 친구의 실제 검사 결과를 바탕으로 서로의 강점과 조율할 점을 알아보세요.", color = ink, lineHeight = 22.sp)
-            Theme2GoldButton(if (checking) "친구 확인 중…" else "친구와 궁합 분석", onPair, Modifier.fillMaxWidth(), enabled = !checking)
-            OutlinedButton(onClick = onFriends, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("친구 연결 및 요청 확인") }
-            OutlinedButton(onClick = onSelf, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("나의 검사부터 시작하기") }
-            if (onExplore != null) OutlinedButton(onClick = onExplore, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("인연 탐색") }
+            Text("TWO HEARTS · ONE CONNECTION",modifier=Modifier.fillMaxWidth(),
+                color=Theme2Design.palette.secondaryInk,fontSize=10.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center)
+            Theme2PairLandingArtwork(Modifier.fillMaxWidth().height(174.dp))
+            Text("두 사람의 마음은\n어떻게 이어질까요?",modifier=Modifier.fillMaxWidth(),
+                color=Theme2Design.textPrimary,fontSize=24.sp,fontWeight=FontWeight.ExtraBold,
+                textAlign=TextAlign.Center,lineHeight=32.sp)
+            Text("서로의 성향을 이해하고, 닮은 점과 다른 점 속에서\n더 편안한 관계의 방법을 발견해 보세요.",
+                modifier=Modifier.fillMaxWidth(),color=Theme2Design.textSecondary,
+                fontSize=12.sp,lineHeight=19.sp,textAlign=TextAlign.Center)
+            Box(Modifier.fillMaxWidth().height(1.dp).background(
+                Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold,Theme2Design.palette.outline,Color.Transparent))))
+            Text("함께 알아보기",modifier=Modifier.fillMaxWidth(),color=Theme2Design.textPrimary,
+                fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+            Theme2GoldButton(if(checking) "친구 확인 중…" else "친구와 궁합 분석",onPair,
+                Modifier.fillMaxWidth(),enabled=!checking)
+            Text("두 사람의 실제 검사 결과를 바탕으로 분석합니다.",
+                modifier=Modifier.fillMaxWidth(),color=Theme2Design.textSecondary,fontSize=11.sp,
+                textAlign=TextAlign.Center)
+        }
+        Theme2Title("관계를 이어가는 다른 방법", "필요한 기능을 선택해 보세요.")
+        Card(onClick=onFriends,modifier=Modifier.fillMaxWidth(),
+            shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Theme2Design.cardSurface),
+            border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
+            Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(13.dp)) {
+                Box(Modifier.size(48.dp).background(Color(0xFFF0E8FB),CircleShape),contentAlignment=Alignment.Center) {
+                    Canvas(Modifier.size(34.dp)) {
+                        val c=center
+                        drawCircle(Color(0xFF9B83D8),radius=size.minDimension*0.22f,center=Offset(c.x-size.width*0.2f,c.y-size.height*0.12f),style=Stroke(2.dp.toPx()))
+                        drawCircle(Color(0xFFD98EBD),radius=size.minDimension*0.22f,center=Offset(c.x+size.width*0.2f,c.y-size.height*0.12f),style=Stroke(2.dp.toPx()))
+                        drawLine(Color(0xFFD0B6E8),Offset(c.x-size.width*0.3f,c.y+size.height*0.28f),Offset(c.x+size.width*0.3f,c.y+size.height*0.28f),2.dp.toPx(),cap=StrokeCap.Round)
+                    }
+                }
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Text("친구 연결 및 요청 확인",color=Theme2Design.textPrimary,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                    Text("함께 분석할 친구를 연결해 보세요.",color=Theme2Design.textSecondary,fontSize=11.sp)
+                }
+                Text("›",color=Theme2Design.palette.primary,fontSize=25.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick=onSelf,modifier=Modifier.weight(1f).heightIn(min=52.dp),
+                colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary),
+                border=BorderStroke(1.dp,Theme2Design.cardOutline)) { Text("나의 검사 시작") }
+            if(onExplore!=null) OutlinedButton(onClick=onExplore,modifier=Modifier.weight(1f).heightIn(min=52.dp),
+                colors=ButtonDefaults.outlinedButtonColors(containerColor=Theme2Design.palette.surface,contentColor=Theme2Design.palette.primary),
+                border=BorderStroke(1.dp,Theme2Design.cardOutline)) { Text("인연 탐색") }
         }
     }
 }
