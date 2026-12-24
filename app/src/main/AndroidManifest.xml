@@ -6,7 +6,9 @@
 
     <application
         android:allowBackup="false"
-        android:label="LOVE MATCH AI"
+        android:label="NBTI 러브매치AI"
+        android:icon="@drawable/ic_nbti_lovematch"
+        android:roundIcon="@drawable/ic_nbti_lovematch"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
 

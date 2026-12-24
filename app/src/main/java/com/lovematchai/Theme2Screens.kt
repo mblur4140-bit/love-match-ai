@@ -498,6 +498,30 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
     }
 }
 
+/** The same native vector mark and wordmark are used on both entry screens. */
+@Composable
+internal fun Theme2BrandLockup(modifier: Modifier = Modifier, compact: Boolean = false) {
+    if (compact) {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Image(painter = painterResource(R.drawable.ic_nbti_lovematch), contentDescription = null,
+                modifier = Modifier.size(44.dp))
+            Text(Theme2Design.BRAND_NAME, modifier = Modifier.weight(1f),
+                color = Theme2Design.violetDeep, fontSize = 19.sp, lineHeight = 25.sp,
+                fontWeight = FontWeight.ExtraBold)
+        }
+    } else {
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Image(painter = painterResource(R.drawable.ic_nbti_lovematch), contentDescription = null,
+                modifier = Modifier.size(74.dp))
+            Text(Theme2Design.BRAND_NAME, color = Theme2Design.violetDeep,
+                fontSize = 26.sp, lineHeight = 33.sp, fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center)
+        }
+    }
+}
+
 @Composable
 internal fun Theme2HomeScreen(
     onSelf: () -> Unit, onRomance: () -> Unit, onRecords: () -> Unit,
@@ -517,9 +541,8 @@ internal fun Theme2HomeScreen(
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text("LOVE MATCH", color = Theme2Design.textPrimary, fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = 1.1.sp)
-                Text("마음과 관계를 잇다", color = Theme2Design.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+                Theme2BrandLockup(modifier = Modifier.fillMaxWidth(), compact = true)
+                Text("마음과 관계를 잇다", color = Theme2Design.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 53.dp))
             }
             IconButton(onClick = onSettings, modifier = Modifier.size(42.dp)
                 .background(Theme2Design.cardSurface, CircleShape).border(1.dp, Theme2Design.cardOutline, CircleShape)) {

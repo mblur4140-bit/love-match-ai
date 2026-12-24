@@ -483,7 +483,7 @@ internal fun RelationshipNetworkPanel(
                             TextButton(onClick = {
                                 if (myMemberId.isNotBlank()) {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 친구 아이디", myMemberId))
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("NBTI 러브매치AI 친구 아이디", myMemberId))
                                     message = "친구 아이디를 복사했어요. 친구에게 알려주세요."
                                 }
                             }, enabled = myMemberId.isNotBlank()) { Text(appText("복사")) }
@@ -494,7 +494,7 @@ internal fun RelationshipNetworkPanel(
                 Button(
                     onClick = {
                         if (myMemberId.isNotBlank()) {
-                            val invitation = "LOVE MATCH AI에서 친구로 연결해요!\\n친구 추가 화면에서 아래 아이디를 검색해 주세요.\\n\\n내 친구 아이디: $myMemberId"
+                            val invitation = "NBTI 러브매치AI에서 친구로 연결해요!\\n친구 추가 화면에서 아래 아이디를 검색해 주세요.\\n\\n내 친구 아이디: $myMemberId"
                             runCatching {
                                 context.startActivity(Intent.createChooser(
                                     Intent(Intent.ACTION_SEND).apply {
@@ -626,7 +626,7 @@ internal fun RelationshipNetworkPanel(
                         TextButton(onClick = {
                             if (inviteCode.isNotBlank()) {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(ClipData.newPlainText("LOVE MATCH AI 초대 코드", inviteCode))
+                                clipboard.setPrimaryClip(ClipData.newPlainText("NBTI 러브매치AI 초대 코드", inviteCode))
                                 message = "초대 코드를 복사했어요."
                             }
                         }, enabled = inviteCode.isNotBlank()) { Text(appText("복사")) }
@@ -1013,7 +1013,7 @@ private fun createFriendInboxInviteCard(context: Context, publicId: String): Uri
     title.textSize = 58f
     canvas.drawText("나를 알아가는 새로운 방법", 540f, 485f, title)
     body.textSize = 42f
-    listOf("성향을 알아보고, 다양한 상황에서", "대화도 연습할 수 있는", "LOVE MATCH AI를 소개합니다.", "편하게 둘러보고 마음에 들면", "함께 이야기 나눠요.").forEachIndexed { index, line ->
+    listOf("성향을 알아보고, 다양한 상황에서", "대화도 연습할 수 있는", "NBTI 러브매치AI를 소개합니다.", "편하게 둘러보고 마음에 들면", "함께 이야기 나눠요.").forEachIndexed { index, line ->
         canvas.drawText(line, 540f, 640f + index * 68f, body)
     }
     title.textSize = 48f
@@ -1369,7 +1369,7 @@ internal fun FriendRequestsInboxScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FriendConnectionVectorArt( Modifier.fillMaxWidth().height(138.dp))
                     Text("나를 알아가는 새로운 방법", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF70445F), fontWeight = FontWeight.Bold)
-                    Text("성향을 알아보고 다양한 상황에서 대화도 연습할 수 있는 LOVE MATCH AI를 소개합니다. 부담 없이 둘러보세요.")
+                    Text("성향을 알아보고 다양한 상황에서 대화도 연습할 수 있는 NBTI 러브매치AI를 소개합니다. 부담 없이 둘러보세요.")
                     Text("내 친구 아이디: ${myMemberId.ifBlank { "불러오는 중" }}", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF70445F), fontWeight = FontWeight.Bold)
                     Text("공유 메뉴에서 카카오톡, 문자, 원하는 소셜 앱을 선택할 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
@@ -1378,13 +1378,13 @@ internal fun FriendRequestsInboxScreen(
                 Button(onClick = {
                     runCatching {
                         val uri = createFriendInboxInviteCard(context, myMemberId)
-                        val invitation = "나를 알아가는 새로운 방법, LOVE MATCH AI를 소개합니다.\n내 친구 아이디: $myMemberId\n친구 화면에서 아이디를 검색해 연결해 주세요."
+                        val invitation = "나를 알아가는 새로운 방법, NBTI 러브매치AI를 소개합니다.\n내 친구 아이디: $myMemberId\n친구 화면에서 아이디를 검색해 연결해 주세요."
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "image/png"
                             putExtra(Intent.EXTRA_STREAM, uri)
-                            putExtra(Intent.EXTRA_SUBJECT, "LOVE MATCH AI 친구 초대")
+                            putExtra(Intent.EXTRA_SUBJECT, "NBTI 러브매치AI 친구 초대")
                             putExtra(Intent.EXTRA_TEXT, invitation)
-                            clipData = ClipData.newUri(context.contentResolver, "LOVE MATCH AI 친구 초대 카드", uri)
+                            clipData = ClipData.newUri(context.contentResolver, "NBTI 러브매치AI 친구 초대 카드", uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
                         context.startActivity(Intent.createChooser(send, "친구 초대 카드를 보낼 앱 선택"))

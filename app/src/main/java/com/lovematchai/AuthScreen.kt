@@ -540,15 +540,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
             Spacer(Modifier.height(8.dp))
-            Theme2VectorBadge(R.drawable.theme2_love, 62.dp)
-            Text(
-                "LOVE MATCH AI",
-                color = Theme2Design.palette.primary,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                fontWeight = FontWeight.Bold,
-                fontSize = 25.sp,
-                letterSpacing = 1.sp
-            )
+            Theme2BrandLockup(modifier = Modifier.fillMaxWidth())
             Text(
                 appText("마음을 이해하고, 관계를 가꾸는 시작"),
                 color = Theme2Design.palette.muted,

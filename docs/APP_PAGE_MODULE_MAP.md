@@ -61,6 +61,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 러브트레이닝 | 우정·연인·직장·가족 대화 훈련 진입 | `Theme2TrainingLanding` 4개 메뉴 | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `Theme2Routes.TRAINING` 또는 18번 분기, `Theme2Routes.TALK/QUESTION/STORY/GROWTH`로 진입 | 디자인 수정·기존 라우팅 유지, 실기기 미검증 |
 | 출석 보상 | 일일 출석·포인트 지급 | `AttendanceEventScreen` Theme 2 캘린더 벡터 및 공통 출석 콜백 | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 포인트 화면 `onAttendance`→9번 화면→`CloudAdminApi.markAttendance` | 디자인 수정 및 기존 API 호출 확인, 실제 서버/UI 미검증 |
 
+| 로그인·회원가입 | 계정 인증 진입 및 브랜드 표시 | `AuthGate`, `Theme2BrandLockup` | `app/src/main/java/com/lovematchai/AuthScreen.kt`; `app/src/main/java/com/lovematchai/Theme2Screens.kt` | `LoveMatchApp`의 AuthGate 미인증 경로 | NBTI 러브매치AI 공통 워드마크·하트 벡터 적용, 실제 기기 미검증 |
+
+- 앱 공통 브랜드(독립 페이지 아님): `app/src/main/AndroidManifest.xml`의 앱 이름·런처 아이콘, `app/src/main/res/drawable/ic_nbti_lovematch.xml`의 네이티브 벡터, `Theme2Design.BRAND_NAME`·`Theme2BrandLockup`(로그인/홈) 및 `MainActivity` 공유 카드의 `drawBrandHeader`. 기능·계정·패키지 ID는 유지한다.
+
 ## 작업 로그 필수 기록 형식
 
 - 작업 일시: KST, 초 단위

@@ -161,7 +161,7 @@ internal fun PremiumServicesScreen(connection: SupabaseConnection, modifier: Mod
                 Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Theme2Art(R.drawable.theme2_scene_growth, Modifier.fillMaxWidth().height(126.dp))
                     Surface(color = Color.White.copy(alpha = .82f), shape = RoundedCornerShape(50.dp)) {
-                        Text(appText("✦  LOVE MATCH AI  PLUS"),
+                        Text(appText("✦  NBTI 러브매치AI  PLUS"),
                             Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                             color = LoveUi.RoseDark,
                             fontSize = 12.sp,

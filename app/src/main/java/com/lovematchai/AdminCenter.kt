@@ -413,7 +413,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(17.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("✦  LOVE MATCH · 관리자", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
+                        Text("✦  NBTI 러브매치AI · 관리자", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { Text("운영 관리", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold); Text("운영 센터", color = Color(0xFF342B4A), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold); Text("회원과 서비스의 흐름을 한곳에서 관리하세요.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall) }
                         Surface(color = LoveUi.SuccessSoft.copy(alpha = .96f), shape = RoundedCornerShape(50.dp)) {
                             Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
@@ -893,7 +893,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                                     color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall)
                             }
                             Divider(color = Theme2Design.cardOutline)
-                            Text("참고: 이 스위치는 LOVE MATCH AI 앱 내부의 로그인 노출 제어입니다. 실제 Google·카카오·네이버 인증 제공자 연결과 서버 측 OAuth 비활성화는 별도 설정이 필요합니다.",
+                            Text("참고: 이 스위치는 NBTI 러브매치AI 앱 내부의 로그인 노출 제어입니다. 실제 Google·카카오·네이버 인증 제공자 연결과 서버 측 OAuth 비활성화는 별도 설정이 필요합니다.",
                                 color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
                         }
                     }

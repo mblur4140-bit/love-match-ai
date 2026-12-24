@@ -67,7 +67,7 @@ private object MatchQueueApi {
             val row = rows.optJSONObject(index) ?: return@mapNotNull null
             MatchQueueCandidate(
                 id = row.optString("candidate_id"),
-                nickname = row.optString("nickname").ifBlank { "LOVE MATCH 회원" },
+                nickname = row.optString("nickname").ifBlank { "NBTI 러브매치AI 회원" },
                 score = row.optInt("compatibility_score").coerceIn(0, 100),
                 coreLevel = row.optInt("core_level").coerceIn(0, 3),
                 loveLevel = row.optInt("love_level").coerceIn(0, 3)
