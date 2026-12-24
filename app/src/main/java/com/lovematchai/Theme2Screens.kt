@@ -204,21 +204,21 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text("LOVE MATCH", color = Color.White,
+            Text("LOVE MATCH", color = Color(0xFF493568),
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
                 fontWeight = FontWeight.Bold, fontSize = 39.sp, letterSpacing = 1.5.sp,
-                style = TextStyle(shadow = titleShadow))
+                style = TextStyle(shadow = Shadow(Color(0x33805EAD), Offset(0f, 2f), 5f)))
             Row(Modifier.fillMaxWidth(.76f), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center) {
-                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .95f)))
-                Text("  A I  ", color = Color.White, fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold, letterSpacing = 3.sp)
+                Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFBBA7D5)))
+                Text("  A I  ", color = Color(0xFF8060B8), fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = .95f)))
             }
         }
-        Text("당신의 마음이\n더 빛나는 세상", color = Color.White, fontWeight = FontWeight.Bold,
+        Text("당신의 마음이\n더 빛나는 세상", color = Color(0xFF665477), fontWeight = FontWeight.Bold,
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
-            style = TextStyle(shadow = titleShadow), modifier = Modifier.padding(top = 8.dp))
+            modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.weight(1f))
         Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f), textColor = Color(0xFFFFE36B))
         Spacer(Modifier.height(14.dp))
