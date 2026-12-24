@@ -1,5 +1,8 @@
 package com.lovematchai
 
+import kotlin.math.cos
+import kotlin.math.sin
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
