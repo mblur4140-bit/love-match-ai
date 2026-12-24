@@ -14,7 +14,7 @@ class Theme2DesignIsolationTest {
     }
 
     @Test fun newLandingIdsDoNotReplaceExistingFeatureRoutes() {
-        assertEquals((100..113).toSet(), Theme2Routes.presentationOnly)
+        assertEquals((100..116).toSet(), Theme2Routes.presentationOnly)
         assertTrue(Theme2Routes.presentationOnly.none { it in 0..20 })
         assertEquals(Theme2Routes.SELF, Theme2Routes.parent(1))
         assertEquals(Theme2Routes.SELF, Theme2Routes.parent(Theme2Routes.INNER))

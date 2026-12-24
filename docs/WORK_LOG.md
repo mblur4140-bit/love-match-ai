@@ -3271,3 +3271,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 서술 리포트 개선 커밋은 `59363c55ef171e10ee0727591ad441c070b05ada`.
 - 기준 커밋: `59363c55ef171e10ee0727591ad441c070b05ada`.
 - 검증: 공식 브랜치에서 세 검사 분기, 일반·전문 탭, 영역별 응답 근거 및 해석 한계 문구를 재조회. 코드 블록 중괄호 균형 확인. Android 컴파일·실기기 검증은 미완료.
+
+
+## 2026-12-25 08:17:24 KST — 신규 검사 라우트 단위 테스트 기대값 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 내비게이션 회귀 테스트
+- 대형 기능 모듈: Theme 2 라우트 충돌·보존 검증
+- 작은 세부 모듈: `Theme2DesignIsolationTest.newLandingIdsDoNotReplaceExistingFeatureRoutes`
+- 변경 파일: `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 신규 독립검사 라우트 추가 후 기존 검증 테스트가 과거 범위를 기대해 실패한 문제 수정.
+- 변경 내용: presentationOnly 범위 기대값을 100..113에서 100..116으로 변경. 기존 주요 라우트 ID·부모·하단 탭·화면 키 검증은 유지.
+- 기준 브랜치/커밋: `theme2-current` / `e4f90732bbe823a41c6886be03359cc0ddbc22d6`.
+- 결과 커밋: 생성 후 SHA 보충.
+- 검증: 변경 전 CI에서 Android 컴파일 및 APK 패키징은 성공했으며, 단위 테스트 195개 중 이 assertion 1개만 실패함을 확인. 수정 후 최신 커밋 CI 재검증 예정.

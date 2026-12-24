@@ -218,3 +218,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | NBTI 성향 검사 | 축별 응답을 연결하는 일반·전문 서술 리포트 | `OneStageScoring.axisDirection`, `OneStageScoring.analyze` | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | NBTI 단일검사 완료 → 리포트 탭 | 네 축의 생활 속 선택 방향을 연결해 설명하고, 전문 리포트에 축별 응답 근거를 제시. |
 | ADHD 성향 체크 | 영역별 생활 패턴 리포트 | `OneStageScoring.domainMeaning`, `OneStageScoring.analyze` | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | ADHD 단일검사 완료 → 리포트 탭 | 여섯 영역을 생활 기능 언어로 해석하며 진단이 아님을 명시. |
 | 사이코패스 성향 체크 | 대인·정서·행동 주제별 리포트 | `OneStageScoring.domainMeaning`, `OneStageScoring.analyze` | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 사이코패스 성향 체크 완료 → 리포트 탭 | 낙인·위험 예측을 피하고 응답 근거와 해석 한계를 제시. |
+
+
+## 신규 검사 라우트 단위 테스트 기준 갱신 (2026-12-25 08:17:24 KST)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| N/A — 내비게이션 회귀 테스트 | 신규 단일검사 라우트 범위 검증 | `Theme2DesignIsolationTest.newLandingIdsDoNotReplaceExistingFeatureRoutes` | `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt` | NBTI·ADHD·사이코패스 신규 라우트 114~116 | 기존 100~113 고정 기대값을 실제 신규 범위 100~116으로 갱신. 기존 주요 라우트 보호 assertion 유지. |
