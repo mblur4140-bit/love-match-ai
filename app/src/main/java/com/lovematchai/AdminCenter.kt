@@ -1126,7 +1126,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     }
                 }
                 item {
-                    Surface(color = Color(0xFFF4F0FF), shape = RoundedCornerShape(20.dp)) {
+                    Surface(color = Color(0xFFF4F0FF), shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 Theme2Art(R.drawable.theme2_scene_diary, Modifier.size(42.dp))
