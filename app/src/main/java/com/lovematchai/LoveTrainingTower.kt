@@ -2056,10 +2056,6 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 }
                             }
                         }
-                        if(selectedMode!="chat") Text(when(selectedMode) {
-                            "story" -> "YOUR CHOICE  ·  이야기의 다음 장면"
-                            else -> "DIALOGUE CHOICE  ·  마음을 전하는 방법"
-                        },color=questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Black)
                         val visibleOptions=if(selectedMode=="chat") loveTrainingChatOptions(quest) else quest.options
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
@@ -2080,16 +2076,29 @@ internal fun LoveTrainingTowerExperienceScreen(
                             val chosen=selectedAnswer==index
                             Surface(
                                 Modifier.fillMaxWidth().clickable(enabled=!showFeedback){selectedAnswer=index},
-                                color=if(chosen) Color(0xFFE9DDFB) else Color(0xFFFFFAFF),
-                                shape=RoundedCornerShape(16.dp),
-                                border=BorderStroke(if(chosen)2.dp else 1.dp,if(chosen) Theme2Design.palette.primary else Theme2Design.cardOutline)
+                                color=if(chosen) Color(0xFFF0E6F8) else Color(0xFFFFFCFF),
+                                shape=RoundedCornerShape(15.dp),
+                                border=BorderStroke(if(chosen)1.7.dp else 1.dp,
+                                    if(chosen) Color(0xFF9C79BC) else Color(0xFFECE3F1)),
+                                shadowElevation=if(chosen) 2.dp else 0.dp
                             ) {
-                                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                                    Surface(color=if(chosen) Theme2Design.palette.primary else Color(0xFFF0E8F8),shape=RoundedCornerShape(9.dp)) {
-                                        Text(if(chosen)"✓" else "${index+1}",Modifier.padding(horizontal=9.dp,vertical=6.dp),color=if(chosen) Color.White else Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
+                                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=13.dp),
+                                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                                    Box(Modifier.size(29.dp).background(
+                                        if(chosen) Color(0xFF8D6AAF) else Color(0xFFF2EAF7),RoundedCornerShape(10.dp)),
+                                        contentAlignment=Alignment.Center) {
+                                        Text(if(chosen)"✓" else "${index+1}",
+                                            color=if(chosen) Color.White else Color(0xFF9674BB),
+                                            fontSize=10.sp,fontWeight=FontWeight.ExtraBold)
                                     }
-                                    Text(option,Modifier.weight(1f),color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=18.sp)
-                                    if(chosen) Text("선택됨",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(option,Modifier.weight(1f),color=Theme2Design.palette.ink,
+                                        fontSize=12.sp,lineHeight=19.sp,fontWeight=if(chosen) FontWeight.SemiBold else FontWeight.Normal)
+                                    if(chosen) {
+                                        Box(Modifier.size(19.dp).background(Color(0xFFE4D6F0),RoundedCornerShape(10.dp)),
+                                            contentAlignment=Alignment.Center) {
+                                            Text("✓",color=Color(0xFF7653A8),fontSize=10.sp,fontWeight=FontWeight.Black)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2122,9 +2131,14 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 'J' -> "약속과 기대를 분명히 확인하면 안정감을 느낄 수 있어요."
                                 else -> "선택지를 열어두고 자연스럽게 조율하면 편안할 수 있어요."
                             }
-                            Surface(color=Color(0xFFF4ECFC),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
-                                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                    Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",color=Theme2Design.palette.primary,fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
+                            Surface(color=Color(0xFFF8F2FB),shape=RoundedCornerShape(18.dp),
+                                border=BorderStroke(1.dp,Color(0xFFE8DCEF))) {
+                                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    Text("YOUR REFLECTION",color=Color(0xFF9674BB),fontSize=9.sp,
+                                        fontWeight=FontWeight.ExtraBold,letterSpacing=1.15.sp)
+                                    Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",
+                                        color=Color(0xFF7653A8),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
+                                    Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
                                     Text(quest.wisdom,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=19.sp)
                                     if(selectedMode!="chat") {
                                         Text("상대의 반응",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
