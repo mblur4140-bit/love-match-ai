@@ -88,7 +88,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
     ) {
         item {
             Theme2Art(R.drawable.theme2_scene_chat, Modifier.fillMaxWidth().height(118.dp))
-            LoveScreenHeading("LOVE LETTER", if (selected == null) "공지사항" else "소식 자세히 보기", if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.")
+            LoveScreenHeading(if (Theme2Design.active) "새 소식" else "LOVE LETTER", if (selected == null) "공지사항" else "소식 자세히 보기", if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.")
         }
         item {
             Surface(
@@ -136,7 +136,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                             val noticeArt = when(notice.optString("category")) { "update" -> R.drawable.theme2_scene_growth; "event" -> R.drawable.theme2_scene_couple; "maintenance" -> R.drawable.theme2_inner; else -> R.drawable.theme2_scene_chat }
                             Theme2Art(noticeArt, Modifier.size(58.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("LOVE MATCH · NEWS", color = rose.copy(alpha = .78f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                                Text(if (Theme2Design.active) "러브매치 소식" else "LOVE MATCH · NEWS", color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else rose.copy(alpha = .78f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                                 Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold)
                             }
                         }
@@ -150,7 +150,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                                 color = if (Theme2Design.active) Color(0xFFEDE2F4) else MaterialTheme.colorScheme.primaryContainer,
                                 shape = RoundedCornerShape(30.dp)
                             ) {
-                                Text(appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
+                                Text(if (Theme2Design.active) "새 소식" else appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         Text(notice.optString("body").replace("\\n", "\n"), color = ink.copy(alpha = .72f), maxLines = 2, style = MaterialTheme.typography.bodyMedium)
