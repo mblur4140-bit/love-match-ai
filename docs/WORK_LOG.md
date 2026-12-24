@@ -2876,3 +2876,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `13f4dff8e08b6f12bd4d848d34d0de77a0a8bfe0`.
 - 소스 변경 커밋: `622479d05ee0ff1a273a0cb7b46397163c2b640b`.
 - 검증: 변경 소스의 diff 및 대상 함수·분기·테스트 기대값을 정적 확인. Kotlin 컴파일, 단위 테스트 실행, Android CI/APK 빌드 및 실기기 렌더링은 아직 실행하지 않음. 따라서 실행 검증은 미완료.
+
+
+## 2026-12-25 06:13:07 KST — CORE DNA 서술 근거 표현 보완
+
+- 작업자: AI (ChatGPT)
+- 앱 페이지: 나의 본질 (CORE DNA 결과)
+- 대형 기능 모듈: CORE DNA 전문 통합 서술
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createCore`의 통합 본문 및 근거 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 통합 서술의 경험 검증 문구와 자기보고 근거 범위를 명확히 해 기존 회귀 테스트와 해석 원칙을 일치시킴.
+- 변경 내용: 본문에 실제 경험과의 대조를 명시하고, 근거 설명에 모든 해석이 자기보고 선택에 한정됨을 추가.
+- 기준 커밋: `df9e15ce354418566edbc954a093b0dc2f96ab49`; 소스 변경 커밋: `d7c6578cf102848274a13d378fca6d683c27122f`.
+- 검증: 변경 문자열 및 파일 반영 확인. 컴파일·테스트·APK 빌드는 아직 미실행.
