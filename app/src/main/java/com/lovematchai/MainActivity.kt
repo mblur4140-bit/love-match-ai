@@ -3131,6 +3131,7 @@ private fun CompatibilityScreen(
     var nbtiPreparing by remember { mutableStateOf(false) }
     var nbtiQuestionError by remember { mutableStateOf("") }
     var showResult by remember { mutableStateOf(false) }
+    var showTheme2RelationReview by remember(relationshipContext, nbtiLevel, showResult) { mutableStateOf(false) }
     var integratedPersonalityReport by remember { mutableStateOf<IntegratedPersonalityReport?>(null) }
     var innerMindRevision by remember { mutableIntStateOf(0) }
     var progressLoadedFor by remember { mutableStateOf("") }
@@ -3434,49 +3435,78 @@ private fun CompatibilityScreen(
     }
 
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
-        Box(Modifier.matchParentSize().background(Color(0xB8FFF9F5)))
+        if (!Theme2Design.active) {
+            FantasyStorybookBackdrop(Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Color(0xB8FFF9F5)))
+        }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = PaddingValues(if (Theme2Design.active) 16.dp else 20.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
+        if (Theme2Design.active && showResult) {
+            item {
+                Theme2Panel {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Theme2Art(
+                            when (relationshipContext) {
+                                RelationshipContext.ROMANTIC -> R.drawable.theme2_love
+                                RelationshipContext.FRIENDSHIP -> R.drawable.theme2_friend
+                                RelationshipContext.WORKPLACE -> R.drawable.theme2_work
+                                RelationshipContext.FAMILY -> R.drawable.theme2_family
+                            },
+                            Modifier.size(105.dp)
+                        )
+                    }
+                    Theme2Title("${relationshipContext.label} 속의 나", "${answers.size}개 응답으로 알아본 나의 관계 성향")
+                    Text(contextInsight.overview, color = Theme2Design.textPrimary,
+                        fontSize = 15.sp, lineHeight = 23.sp)
+                    OutlinedButton(
+                        onClick = { showTheme2RelationReview = !showTheme2RelationReview },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp),
+                        border = BorderStroke(1.dp, Theme2Design.cardOutline)
+                    ) { Text(if (showTheme2RelationReview) "검사 답변 및 관계 도구 접기" else "검사 답변 및 관계 도구 펼치기") }
+                }
+            }
+        }
+        if (!Theme2Design.active || showTheme2RelationReview) {
         if (relationshipContext == RelationshipContext.ROMANTIC) {
             item {
-                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF30264D)),
-                    border = BorderStroke(1.dp, Color(0xFFD8B5E8))) {
+                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = (if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF30264D))),
+                    border = BorderStroke(1.dp, (if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD8B5E8)))) {
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("✦  ROMANCE CONSTELLATION", color = Color(0xFFFFDDA8), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
-                        Text("두 사람의 별자리 궁합", color = Color(0xFFFFF1F7), fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                        Text("✦  ROMANCE CONSTELLATION", color = (if (Theme2Design.active) Theme2Design.violetDeep else Color(0xFFFFDDA8)), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+                        Text("두 사람의 별자리 궁합", color = (if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFF1F7)), fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = Color(0xFF514267)),
+                            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = (if (Theme2Design.active) Theme2Design.violetSoft else Color(0xFF514267))),
                                 shape = RoundedCornerShape(18.dp)) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Text("🧑‍🚀", fontSize = 31.sp)
-                                    Text("나의 프로필", color = Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("나의 프로필", color = (if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFEAF3)), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Text(if (selfReport == null) "LOVE DNA 미완료" else "검사 완료 · ${selfReport.completionPercent}%",
-                                        color = Color(0xFFE6D9F0), fontSize = 10.sp)
+                                        color = (if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE6D9F0)), fontSize = 10.sp)
                                 }
                             }
                             Card(Modifier.weight(1f).clickable { showFriendPicker = true },
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFF514267)),
-                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Color(0xFFFFDDA8))) {
+                                colors = CardDefaults.cardColors(containerColor = (if (Theme2Design.active) Theme2Design.violetSoft else Color(0xFF514267))),
+                                shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, (if (Theme2Design.active) Theme2Design.violetDeep else Color(0xFFFFDDA8)))) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text(if (selectedFriend == null) "＋" else "🧑‍🚀", color = Color(0xFFFFDDA8), fontSize = 31.sp)
-                                    Text(selectedFriend?.nickname ?: "친구를 추가하세요", color = Color(0xFFFFEAF3), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(if (selectedFriend == null) "＋" else "🧑‍🚀", color = (if (Theme2Design.active) Theme2Design.violetDeep else Color(0xFFFFDDA8)), fontSize = 31.sp)
+                                    Text(selectedFriend?.nickname ?: "친구를 추가하세요", color = (if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFEAF3)), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Text(if (selectedFriend == null) "클릭하여 친구 선택" else "친구 프로필 선택됨",
-                                        color = Color(0xFFE6D9F0), fontSize = 10.sp)
+                                        color = (if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE6D9F0)), fontSize = 10.sp)
                                 }
                             }
                         }
                         if (compatibilityFriends.isEmpty()) {
                             Text("친구로 연결된 상대가 없습니다. 인연 탐색에서 친구 연결을 완료해 주세요.",
-                                color = Color(0xFFFFDDE8), fontSize = 12.sp, lineHeight = 18.sp)
+                                color = (if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFFFDDE8)), fontSize = 12.sp, lineHeight = 18.sp)
                         } else {
                             Text("친구 카드의 빈칸을 눌러 궁합을 볼 상대를 선택하세요.",
-                                color = Color(0xFFE6D9F0), fontSize = 11.sp)
+                                color = (if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE6D9F0)), fontSize = 11.sp)
                         }
                         Button(onClick = { showPairReportPicker = true },
                             enabled = selfReport != null && selectedFriend != null,
@@ -3484,7 +3514,7 @@ private fun CompatibilityScreen(
                             Text("✦  궁합 보기")
                         }
                         if (selfReport == null) Text("먼저 나의 LOVE DNA 검사를 완료해 주세요.",
-                            color = Color(0xFFFFDDA8), fontSize = 11.sp)
+                            color = (if (Theme2Design.active) Theme2Design.violetDeep else Color(0xFFFFDDA8)), fontSize = 11.sp)
                     }
                 }
             }
@@ -3586,8 +3616,8 @@ private fun CompatibilityScreen(
             item {
                 Card(
                     shape = RoundedCornerShape(26.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF30264D)),
-                    border = BorderStroke(1.dp, Color(0xFFD8B5E8))
+                    colors = CardDefaults.cardColors(containerColor = (if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF30264D))),
+                    border = BorderStroke(1.dp, (if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD8B5E8)))
                 ) {
                     Box(Modifier.fillMaxWidth()) {
                         Column(
@@ -3595,19 +3625,19 @@ private fun CompatibilityScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("✧", color = Color(0xFFFFD98D), fontSize = 25.sp)
+                                Text("✧", color = (if (Theme2Design.active) Theme2Design.violet else Color(0xFFFFD98D)), fontSize = 25.sp)
                                 Spacer(Modifier.width(8.dp))
-                                Text("ROMANCE CONSTELLATION", color = Color(0xFFFFDDA8), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+                                Text("ROMANCE CONSTELLATION", color = (if (Theme2Design.active) Theme2Design.violetDeep else Color(0xFFFFDDA8)), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
                             }
-                            Text("궁합의 별자리", color = Color(0xFFFFF1F7), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("궁합의 별자리", color = (if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFF1F7)), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                             Text(
                                 "두 사람의 별을 이어 마음의 지도를 그려보세요.",
-                                color = Color(0xFFE6D9F0), fontSize = 13.sp, lineHeight = 20.sp
+                                color = (if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE6D9F0)), fontSize = 13.sp, lineHeight = 20.sp
                             )
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 listOf("💗 애정 표현", "☾ 소통 방식", "✦ 갈등 조율").forEach { label ->
-                                    Surface(color = Color(0xFF514267), shape = RoundedCornerShape(50.dp)) {
-                                        Text(label, Modifier.padding(horizontal = 9.dp, vertical = 7.dp), color = Color(0xFFFFEAF3), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                    Surface(color = (if (Theme2Design.active) Theme2Design.violetSoft else Color(0xFF514267)), shape = RoundedCornerShape(50.dp)) {
+                                        Text(label, Modifier.padding(horizontal = 9.dp, vertical = 7.dp), color = (if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFEAF3)), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -3615,10 +3645,10 @@ private fun CompatibilityScreen(
                                 if (selfReport == null) "먼저 나의 LOVE DNA를 완성하면 두 사람의 관계를 더 자세히 살펴볼 수 있어요."
                                 else if (partnerLoveReport == null) "나의 LOVE DNA가 준비됐어요. 아래에서 상대방의 응답을 입력하면 별자리 궁합 리포트가 열립니다."
                                 else "두 사람의 응답을 바탕으로 공통점과 서로 조율할 부분을 별자리처럼 연결해 보여드려요.",
-                                color = Color(0xFFE8DFF0), fontSize = 12.sp, lineHeight = 19.sp
+                                color = (if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE8DFF0)), fontSize = 12.sp, lineHeight = 19.sp
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("✧ 서로의 차이는 관계를 배우는 또 하나의 별빛이에요.", color = Color(0xFFFFDDA8), fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                                Text("✧ 서로의 차이는 관계를 배우는 또 하나의 별빛이에요.", color = (if (Theme2Design.active) Theme2Design.violetDeep else Color(0xFFFFDDA8)), fontSize = 10.sp, fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -3841,6 +3871,7 @@ private fun CompatibilityScreen(
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                 Text(appText("LEVEL ${nbtiLevel + 1} 결과 확인"))
             }
+        }
         }
         if (showResult) {
             item {
@@ -6204,6 +6235,107 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
     var claimed by rememberSaveable { mutableStateOf(false) }
     var rewardText by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val onClaim: () -> Unit = {
+        scope.launch {
+            busy = true
+            try {
+                val result = CloudAdminApi.markAttendance(connection)
+                val checked = result.optBoolean("checked_in")
+                claimed = true
+                rewardText = if (checked) "+ " + result.optInt("points_awarded") + " P 획득!"
+                    else if (Theme2Design.active) "오늘의 출석 보상을 이미 받았어요."
+                    else "오늘의 보물은 이미 받았어요"
+            } catch (e: Exception) {
+                rewardText = e.message ?: "잠시 후 다시 시도해 주세요."
+            } finally {
+                busy = false
+            }
+        }
+    }
+    if (Theme2Design.active) {
+        Column(
+            modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            Theme2Title("오늘의 출석", "매일 나를 이해하는 작은 습관")
+            Theme2Panel {
+                Box(Modifier.fillMaxWidth().height(166.dp), contentAlignment = Alignment.Center) {
+                    ComposeCanvas(Modifier.size(158.dp)) {
+                        val w = size.width
+                        val h = size.height
+                        drawCircle(
+                            Brush.radialGradient(listOf(Color.White, Color(0xFFE9D8FC), Color(0x00E9D8FC))),
+                            radius = w * .49f
+                        )
+                        drawOval(Color(0x99E7BE7E), topLeft = Offset(w * .04f, h * .36f),
+                            size = Size(w * .92f, h * .31f), style = Stroke(width = 1.5.dp.toPx()))
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFE8D8F9))),
+                            topLeft = Offset(w * .20f, h * .21f), size = Size(w * .60f, h * .58f),
+                            cornerRadius = CornerRadius(w * .09f)
+                        )
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(listOf(Color(0xFFC3A0F4), Color(0xFF8B5AD0))),
+                            topLeft = Offset(w * .20f, h * .21f), size = Size(w * .60f, h * .18f),
+                            cornerRadius = CornerRadius(w * .07f)
+                        )
+                        listOf(.35f, .65f).forEach { x ->
+                            drawLine(Color(0xFF7551A8), Offset(w * x, h * .17f),
+                                Offset(w * x, h * .28f), strokeWidth = 4.dp.toPx(),
+                                cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                        }
+                        drawCircle(Brush.radialGradient(listOf(Color(0xFFC7A0F6), Color(0xFF8A54C8))),
+                            radius = w * .15f, center = Offset(w * .50f, h * .58f))
+                        val check = Path().apply {
+                            moveTo(w * .43f, h * .58f)
+                            lineTo(w * .48f, h * .63f)
+                            lineTo(w * .58f, h * .52f)
+                        }
+                        drawPath(check, Color.White, style = Stroke(width = 3.dp.toPx(),
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                    }
+                }
+                Text(if (claimed) "오늘도 출석을 완료했어요" else "오늘의 보상을 받아보세요",
+                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                    color = Theme2Design.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                if (rewardText.isNotBlank()) {
+                    Text(rewardText, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                        color = if (claimed) Theme2Design.violetDeep else MaterialTheme.colorScheme.error,
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+                Theme2GoldButton(
+                    if (busy) "출석 확인 중…" else if (claimed) "오늘의 보상 획득 완료" else "출석하고 포인트 받기",
+                    onClaim, Modifier.fillMaxWidth(), enabled = !busy && !claimed
+                )
+            }
+            Theme2Panel {
+                Text("출석 보상", color = Theme2Design.textPrimary, fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    (1..7).forEach { day ->
+                        Column(
+                            Modifier.weight(1f)
+                                .background(if (day == 1) Theme2Design.violetSoft else Theme2Design.cardSurface,
+                                    RoundedCornerShape(12.dp))
+                                .border(1.dp, Theme2Design.cardOutline, RoundedCornerShape(12.dp))
+                                .padding(vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Text("${day}일", color = Theme2Design.textSecondary, fontSize = 11.sp)
+                            Text(if (day == 1 && claimed) "✓" else if (day == 1) "P" else "·",
+                                color = Theme2Design.violetDeep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Text("내일도 다시 찾아와 주세요.", color = Theme2Design.textSecondary,
+                    fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            }
+        }
+        return
+    }
     val transition = rememberInfiniteTransition(label = "forest_event")
     val glow by transition.animateFloat(0.25f, 0.95f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "glow")
     val drift by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "drift")
@@ -6256,18 +6388,7 @@ private fun AttendanceEventScreen(modifier: Modifier = Modifier, connection: Sup
                     }
                     Text(if(claimed) "✨ 보물상자가 열렸어요! ✨" else "✧ 오늘의 보물상자가 반짝이고 있어요 ✧",color=Color(0xFFFFE7AE),fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                     if(rewardText.isNotBlank()) Text(rewardText,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Black) else Text("상자를 눌러 오늘의 선물을 받아보세요",color=Color(0xFFD3E4CF),fontSize=12.sp)
-                    Button(onClick={
-                        scope.launch {
-                            busy=true
-                            try {
-                                val result=CloudAdminApi.markAttendance(connection)
-                                val checked=result.optBoolean("checked_in")
-                                claimed=true
-                                rewardText=if(checked) "+ " + result.optInt("points_awarded") + " P 획득!" else "오늘의 보물은 이미 받았어요"
-                            } catch(e:Exception) { rewardText=e.message ?: "잠시 후 다시 시도해 주세요." }
-                            finally { busy=false }
-                        }
-                    },enabled=!busy && !claimed,modifier=Modifier.fillMaxWidth().height(56.dp),shape=RoundedCornerShape(19.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFD98C),contentColor=Color(0xFF30483A),disabledContainerColor=Color(0xFF7B927B))) {
+                    Button(onClick=onClaim,enabled=!busy && !claimed,modifier=Modifier.fillMaxWidth().height(56.dp),shape=RoundedCornerShape(19.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFD98C),contentColor=Color(0xFF30483A),disabledContainerColor=Color(0xFF7B927B))) {
                         Text(if(busy) "✨ 마법이 펼쳐지는 중…" else if(claimed) "✓ 오늘의 보상 획득 완료" else "🎁  보물상자 열기!",fontSize=16.sp,fontWeight=FontWeight.Black)
                     }
                 }
