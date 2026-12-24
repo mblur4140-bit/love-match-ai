@@ -63,7 +63,7 @@ internal fun Theme2PairExperience(
                 "selection" -> item {
                     Theme2Panel {
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(147.dp))
+                            Theme2VectorBadge(R.drawable.theme2_scene_couple, 147.dp)
                         }
                         Text("두 사람의 마음은 어떻게 이어질까요?", Modifier.fillMaxWidth(),
                             color = Theme2Design.palette.ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold,
@@ -73,7 +73,7 @@ internal fun Theme2PairExperience(
                                 border = BorderStroke(1.dp, Theme2Design.gold), colors = CardDefaults.outlinedCardColors(containerColor = Theme2Design.palette.surface)) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Theme2Art(R.drawable.theme2_core, Modifier.size(65.dp))
+                                    Theme2VectorBadge(R.drawable.theme2_core, 65.dp)
                                     Text("나", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
                                     Text(myCompletion?.let { "검사 ${it}%" } ?: "검사 필요", color = Theme2Design.palette.muted, fontSize = 12.sp)
                                 }
@@ -82,7 +82,7 @@ internal fun Theme2PairExperience(
                                 border = BorderStroke(1.dp, Theme2Design.gold), colors = CardDefaults.outlinedCardColors(containerColor = Theme2Design.palette.surface)) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(65.dp))
+                                    Theme2VectorBadge(R.drawable.theme2_scene_friends, 65.dp)
                                     Text(selectedName ?: "친구 선택 ＋", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, maxLines = 2)
                                     Text(if (selectedName == null) "눌러서 선택" else if (hasSharedReport) "공유 결과 있음" else "공유 결과 필요",
                                         color = Theme2Design.palette.muted, fontSize = 12.sp)
@@ -115,7 +115,7 @@ internal fun Theme2PairExperience(
                             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
                                 onFriendSelected(friend.id); page = "selection"
                             }, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Theme2Art(R.drawable.theme2_nav_profile, Modifier.size(44.dp))
+                                Theme2VectorBadge(R.drawable.theme2_nav_profile, 44.dp)
                                 Text(friend.name, color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                 Text(if (friend.id == selectedId) "선택됨" else "선택 ›", color = Theme2Design.palette.primary, fontSize = 12.sp)
                             }
@@ -156,7 +156,7 @@ internal fun Theme2PairExperience(
                     } else item {
                         Theme2Panel {
                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(143.dp))
+                                Theme2VectorBadge(R.drawable.theme2_scene_couple, 143.dp)
                             }
                             Text("${selectedName.orEmpty()}와의 궁합 결과", Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
                                 fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
