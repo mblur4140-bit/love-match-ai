@@ -628,7 +628,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                         Theme2TrainingRealmArtwork(index,Modifier.size(94.dp))
                     }
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                        Text("0\u0024{index+1}  ·  RELATIONSHIP",color=Theme2Design.palette.secondaryInk,fontSize=9.sp,fontWeight=FontWeight.Black)
+                        Text("0${index + 1}  ·  RELATIONSHIP",color=Theme2Design.palette.secondaryInk,fontSize=9.sp,fontWeight=FontWeight.Black)
                         Text(entry.first,color=Theme2Design.textPrimary,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                         Text(entry.second,color=Theme2Design.textSecondary,fontSize=11.sp,lineHeight=16.sp)
                         Text("훈련 시작  →",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
