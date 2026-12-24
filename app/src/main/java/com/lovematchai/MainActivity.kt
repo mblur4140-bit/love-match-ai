@@ -4962,10 +4962,16 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
     }
     val totalCharacterXp = characterTotalXp(completedStageCount, characterQuestProgress.totalXp)
     Box(modifier.fillMaxSize()) {
-        FantasyStorybookBackdrop(Modifier.matchParentSize())
-        Box(Modifier.matchParentSize().background(Color(0xC9232038)))
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.") }
+        if (!Theme2Design.active) {
+            FantasyStorybookBackdrop(Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Color(0xC9232038)))
+        }
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(if (Theme2Design.active) 16.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item {
+            if (Theme2Design.active) Theme2FeatureHeader("내 프로필", "나의 계정 정보와 프로필, 관계 설정을 관리해요.", R.drawable.theme2_scene_friends)
+            else LoveScreenHeading("MY CHARACTER", "나의 캐릭터", "나의 성향과 성장 기록을 게임 캐릭터처럼 한눈에 확인해 보세요.")
+        }
         item { CharacterProfileOverviewCard(characterName, characterAvatar, characterAvatarStyle, characterPhotoUri, completed, selfReport, completedAssessmentStages, equippedCharacterTitle, equippedAppearance, equippedSlots, totalCharacterXp, shopFrame, shopBadge, shopAvatarDecor, selfKnowledgeLevel = selfKnowledgeLevels.total) }
         item {
             val domains = listOf(
