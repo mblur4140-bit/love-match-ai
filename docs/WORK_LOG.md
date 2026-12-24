@@ -1038,3 +1038,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `d7a86c05bec73bd8633673912c7528a05480da05`
 - 결과 커밋 SHA: `66985fe4561019a02aa6d7e8eeb4adfe344b8240`
 - 검증: CI run `51513814665` 로그에서 `MainActivity.kt:5183`의 top-level declaration 오류와 두 개의 `count회` 미해결 참조를 확인하고 수정했다. 수정 커밋의 재빌드 결과는 후속 Actions에서 확인한다.
+
+
+### 2026-12-24 14:03:09 KST — 내 프로필 하위 편집·안전·코칭 카드의 Theme 2 스타일 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 회원 프로필 편집, 매칭/쪽지 안전 설정, 관계 개선 코칭
+- 작은 세부 모듈: `MemberProfileEditor`의 메인/연인 찾기/아바타/배지 카드 및 구분선, `MatchSafetySettingsCard`의 표면·테두리·본문·구분선, `RelationshipCoachCard`의 표면·테두리·강조색
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: 내 프로필 전체가 승인된 Theme 2 기준 시안 8개의 색상·표면 체계와 통일되도록 한다.
+- 변경 내용: Theme 2에서 프로필 편집 및 안전 설정 카드를 공통 카드 표면/테두리/텍스트 색상으로 연결하고, 연인 찾기 카드에는 부드러운 핑크 표면을 적용했다. 관계 코칭 카드도 동일한 공통 표면·테두리·강조색으로 맞췄다. 저장, 공개 범위, 계정 삭제, 안전 정책, 코칭 데이터 동작 및 다른 테마는 변경하지 않았다.
+- 기준 커밋 SHA: `66985fe4561019a02aa6d7e8eeb4adfe344b8240`
+- 결과 커밋 SHA: `fc68bbfad443f29d92d1e2ff04bd8a37f1fbf531`
+- 검증: GitHub 소스 변경 성공. Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다.
