@@ -1324,3 +1324,6 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 보존 사항: 메뉴 아이콘/선택 동작, 각 목적지 라우팅, 화면 내부 BackRegistry 우선 처리, 서비스 및 저장 로직, 다른 테마의 하단 메뉴는 변경하지 않았다.
 - 결과 소스 커밋: `8228bbcc19e590908d6106094cf7bb7ac8e519c8`.
 - 검증: 표시 조건과 기존 뒤로가기 스택 연동 정적 확인. Android 컴파일/CI 및 실기기 애니메이션 검증은 미수행.
+- 동작 보완: `MainActivity.kt`의 Theme 2 하단 바에 `AnimatedVisibility`와 수직 슬라이드 전환을 적용했다. 메뉴 진입 시 아래로 내려가며 숨고, 홈 복귀 시 아래에서 다시 올라온다. 전환 시간은 숨김 220ms / 복귀 260ms.
+- 애니메이션 소스 커밋: `19933dcb0289e909a8df1e8fcab5e819e83bcdb5`.
+
