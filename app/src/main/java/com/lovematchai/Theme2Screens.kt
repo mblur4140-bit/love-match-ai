@@ -594,14 +594,194 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
 @Composable
 internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?,
     onGuess: () -> Unit, onRelation: () -> Unit) {
-    Theme2SectionGrid("사랑과 인연, 서로의 마음을 알아가는 곳",
-        buildList {
-            add(Theme2FeatureTile("궁합의 별자리", "친구와 마음 비교", R.drawable.theme2_scene_couple, onPair))
-            add(Theme2FeatureTile("친구", "친구 연결과 요청", R.drawable.theme2_friend, onFriends))
-            if (onExplore != null) add(Theme2FeatureTile("인연 탐색", "새로운 인연 알아보기", R.drawable.theme2_love, onExplore))
-            add(Theme2FeatureTile("상대 성향", "상대 NBTI 알아보기", R.drawable.theme2_inner, onGuess))
-            add(Theme2FeatureTile("관계별 성향", "관계에 따른 나의 성향", R.drawable.theme2_friend, onRelation))
-        })
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp)
+    ) {
+        Box(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF39294F), Color(0xFF72577F), Color(0xFFB887A6))
+                    ),
+                    RoundedCornerShape(28.dp)
+                )
+                .padding(horizontal = 18.dp, vertical = 18.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Box(
+                        Modifier.size(88.dp)
+                            .background(Color.White.copy(alpha = .12f), RoundedCornerShape(25.dp))
+                            .border(1.dp, Color(0x66F4DAB8), RoundedCornerShape(25.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Theme2VectorBadge(R.drawable.theme2_scene_couple, 78.dp)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("RELATIONSHIP CONSTELLATION", color = Color(0xFFFFE5BD),
+                            fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .85.sp)
+                        Text("마음과 마음이\n이어지는 공간", color = Color.White,
+                            fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("서로를 알아가는 다양한 여정을 시작해 보세요.",
+                            color = Color(0xFFF2E8F3), fontSize = 10.sp, lineHeight = 15.sp)
+                    }
+                }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFE9CBA5), Color(0xFFD9C3E7), Color.Transparent))
+                ))
+                Text("UNDERSTAND · CONNECT · DISCOVER",
+                    color = Color(0xFFFFE9D0), fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold, letterSpacing = 1.15.sp)
+            }
+        }
+
+        Card(
+            onClick = onPair,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(25.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCFF)),
+            border = BorderStroke(1.dp, Color(0xFFDCC9EC)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Box(Modifier.fillMaxWidth().background(
+                Brush.horizontalGradient(listOf(Color(0xFFF0E7FA), Color(0xFFFFF9FC), Color(0xFFFFF0F5)))
+            )) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Box(
+                        Modifier.size(108.dp)
+                            .background(
+                                Brush.radialGradient(listOf(Color.White, Color(0xFFE6D9F4), Color(0xFFF8E5EE))),
+                                RoundedCornerShape(25.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Theme2VectorBadge(R.drawable.theme2_scene_couple, 96.dp)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("01  ·  CONNECTION", color = Color(0xFF9A7DB6),
+                            fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .9.sp)
+                        Text("궁합의 별자리", color = Theme2Design.textPrimary,
+                            fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("친구와 나의 성향을 나란히 살펴보고\n서로의 닮은 점과 다른 점을 발견해요.",
+                            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 16.sp)
+                        Text("마음 비교하기  →", color = Theme2Design.palette.primary,
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("MEET & CONNECT", color = Theme2Design.palette.secondaryInk,
+                fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.35.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                Card(
+                    onClick = onFriends,
+                    modifier = Modifier.weight(1f).heightIn(min = 154.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFAFD)),
+                    border = BorderStroke(1.dp, Color(0xFFE8D8E9)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(11.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.size(76.dp).background(
+                            Brush.radialGradient(listOf(Color.White, Color(0xFFECE3F7), Color(0xFFFFEAF1))),
+                            CircleShape
+                        ), contentAlignment = Alignment.Center) {
+                            Theme2VectorBadge(R.drawable.theme2_friend, 67.dp)
+                        }
+                        Text("친구", color = Theme2Design.textPrimary,
+                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("친구 연결과 요청", color = Theme2Design.textSecondary,
+                            fontSize = 10.sp, textAlign = TextAlign.Center)
+                    }
+                }
+                if (onExplore != null) {
+                    Card(
+                        onClick = onExplore,
+                        modifier = Modifier.weight(1f).heightIn(min = 154.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFAFD)),
+                        border = BorderStroke(1.dp, Color(0xFFE8D8E9)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(11.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.size(76.dp).background(
+                                Brush.radialGradient(listOf(Color.White, Color(0xFFF1E2F5), Color(0xFFFFEAF1))),
+                                CircleShape
+                            ), contentAlignment = Alignment.Center) {
+                                Theme2VectorBadge(R.drawable.theme2_love, 67.dp)
+                            }
+                            Text("인연 탐색", color = Theme2Design.textPrimary,
+                                fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("새로운 인연 알아보기", color = Theme2Design.textSecondary,
+                                fontSize = 10.sp, textAlign = TextAlign.Center)
+                        }
+                    }
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("UNDERSTAND EACH OTHER", color = Theme2Design.palette.secondaryInk,
+                fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.15.sp)
+            Card(
+                onClick = onGuess,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(21.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Theme2VectorBadge(R.drawable.theme2_inner, 56.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("상대 성향", color = Theme2Design.textPrimary,
+                            fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("상대 NBTI를 추측하고 이해의 단서를 찾아요.",
+                            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp)
+                    }
+                    Text("›", color = Theme2Design.palette.primary, fontSize = 24.sp)
+                }
+            }
+            Card(
+                onClick = onRelation,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(21.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Theme2VectorBadge(R.drawable.theme2_friend, 56.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("관계별 성향", color = Theme2Design.textPrimary,
+                            fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("관계에 따라 달라지는 나의 모습을 발견해요.",
+                            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp)
+                    }
+                    Text("›", color = Theme2Design.palette.primary, fontSize = 24.sp)
+                }
+            }
+        }
+    }
 }
 
 @Composable
