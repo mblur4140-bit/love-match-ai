@@ -310,10 +310,10 @@ fun PointWalletCard(connection: SupabaseConnection) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Theme2Design.palette.primary)
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)
             ) { Text(appText("포인트 잔액 새로고침")) }
             if (rewardPending) {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
+                LinearProgressIndicator(Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                 Text(appText("보상은 광고 시청 완료만으로 즉시 확정되지 않을 수 있습니다. 구글 서버 검증이 끝나면 잔액에 반영됩니다."),
                     color = Theme2Design.palette.muted, style = MaterialTheme.typography.labelSmall)
             }
