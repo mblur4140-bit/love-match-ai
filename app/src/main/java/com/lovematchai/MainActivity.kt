@@ -5179,7 +5179,6 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             item { MatchSafetySettingsCard(minimumMatch, { minimumMatch = it }, receiveMessages, { receiveMessages = it }) }
         }
     }
-    }
 }
 
 
@@ -5233,7 +5232,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(name, color = Theme2Design.palette.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        Text("기록 $count회", color = Theme2Design.palette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("기록 ${count}회", color = Theme2Design.palette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(description, color = Theme2Design.palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                     LinearProgressIndicator(
@@ -5263,7 +5262,7 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
                             color = Theme2Design.palette.primary,
                             trackColor = Theme2Design.palette.outline
                         )
-                        Text("누적 연습 기록 $count회", color = Theme2Design.palette.muted, fontSize = 9.sp)
+                        Text("누적 연습 기록 ${count}회", color = Theme2Design.palette.muted, fontSize = 9.sp)
                     }
                 }
             }
