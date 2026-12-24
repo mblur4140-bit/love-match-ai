@@ -1794,3 +1794,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 blob SHA: MainActivity `74d3026b33bec12384cd99175bceed3a409694ca`.
 - 결과 소스 커밋: `1295615afacfb68c1fe0f6a17b3bccc5de5b9799`.
 - 검증: 프로필 화면에서 해당 카드 호출 한 곳만 정확히 제거했다. 별도 쪽지함 경로와 메시지 수신·안전 설정 코드는 수정하지 않았다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
+
+
+## 2026-12-24 17:34 KST — 성장 요약을 나의 리포트로 이동
+- 앱 페이지: 내 프로필 → 나의 리포트
+- 대형 기능 모듈: 개인 성장 기록 및 검사 리포트 보관
+- 작은 세부 모듈: 15단계 성장 여정 요약 카드 배치·표현
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 15단계 검사 완료 요약은 프로필의 개인 정보·꾸미기보다 검사 기록을 모아보는 나의 리포트에 배치하는 것이 정보 구조상 자연스럽다.
+- 변경 내용: 프로필에서 `나의 성장 여정` 카드를 제거하고, `ReportInventoryScreen`의 section 11 상단에 이동했다. Theme 2에서는 기준 시안의 파스텔 팔레트·둥근 패널·세분화된 진행 표시를 활용해 리포트 성향 프로필과 구분되는 요약 카드로 구성했다. 5개 검사 영역(CORE DNA·연인·친구·직장·가족)의 3단계 단위 완료 상태도 표시한다. 다른 테마는 기존 카드의 시각적 표현을 유지한 채 위치만 이동했다.
+- 보존 사항: 15단계 완료 수치와 다음 칭호까지 남은 단계 계산, 6개 DNA 영역의 18단계 학습 진행도, 관계별 세부 능력 성장 기록은 변경하지 않았다. 프로필의 `CharacterGrowthStatsPanel` 상세 기록도 유지했다.
+- 기준 브랜치: `theme2-current`; 기준 MainActivity blob SHA: `c84925f7ccf4c05e8c99059afc9e9baf6ffe4506`.
+- 결과 소스 커밋: `aa5446e6c064c8dd515daad379bf48136cbcae20`.
+- 검증: 성장 요약 카드의 프로필 내 기존 위치 제거와 section 11 이동을 정적 검사로 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 아직 수행하지 않았다.
