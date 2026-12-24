@@ -4503,13 +4503,14 @@ private fun ReportInventoryScreen(
             Theme2FeatureHeader("나의 꾸미기", "모은 장식 아이템으로 프로필의 모습을 완성해 보세요.", R.drawable.theme2_scene_diary)
         }
         if (section == 11) {
+            if (Theme2Design.active) Theme2FeatureHeader("나의 성향 기록", "검사 결과와 변화 과정을 한곳에서 살펴보세요.", R.drawable.theme2_scene_archive)
             val displayedNbti = selectedArchiveEntry?.nbtiResult ?: if (selectedArchiveEntry == null) latestNbtiResult else null
             val topTypes = displayedNbti?.let { RomanticMbtiEngine.topThreeTypes(it) }.orEmpty()
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(26.dp),
-                border = BorderStroke(1.dp, Color(0xFFE8C9DA)),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7FA)),
+                border = BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFE8C9DA)),
+                colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF7FA)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -4522,16 +4523,16 @@ private fun ReportInventoryScreen(
                             contentAlignment = Alignment.Center
                         ) { Text("♡", color = Color(0xFF9C6684), fontSize = 27.sp, fontWeight = FontWeight.Bold) }
                         Column(Modifier.weight(1f).padding(start = 11.dp)) {
-                            Text("MY PERSONAL DNA", color = Color(0xFF9B7188), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                            Text("나의 성향 기록", color = Color(0xFF493548), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("MY PERSONAL DNA", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF9B7188), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                            Text("나의 성향 기록", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF493548), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         if (selectedArchiveEntry != null) {
                             TextButton(onClick = { selectedArchiveEntry = null }) {
-                                Text("최신으로 돌아가기", color = Color(0xFF9A6280), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("최신으로 돌아가기", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF9A6280), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         } else {
-                            Surface(color = Color(0xFFE7F3E9), shape = RoundedCornerShape(30.dp)) {
-                                Text("최신 통합", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = Color(0xFF527B5C), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Surface(color = if (Theme2Design.active) Theme2Design.palette.primarySoft else Color(0xFFE7F3E9), shape = RoundedCornerShape(30.dp)) {
+                                Text("최신 통합", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF527B5C), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -4542,27 +4543,27 @@ private fun ReportInventoryScreen(
                                 RoundedCornerShape(21.dp)
                             ),
                             contentAlignment = Alignment.Center
-                        ) { Text(displayedNbti?.type ?: "—", color = Color(0xFF754A66), fontSize = 23.sp, fontWeight = FontWeight.Black) }
+                        ) { Text(displayedNbti?.type ?: "—", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF754A66), fontSize = 23.sp, fontWeight = FontWeight.Black) }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(if (selectedArchiveEntry == null) "나의 현재 대표 NBTI" else "선택한 과거 검사 당시의 NBTI",
-                                color = Color(0xFF654B5D), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                                color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF654B5D), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                             Text(
                                 if (selectedArchiveEntry == null) "완료된 CORE DNA 단계의 최신 결과를 누적"
                                 else java.text.SimpleDateFormat("yyyy.MM.dd", java.util.Locale.getDefault()).format(java.util.Date(selectedArchiveEntry!!.createdAt)),
-                                color = Color(0xFF987B8C), fontSize = 10.sp
+                                color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF987B8C), fontSize = 10.sp
                             )
                             Text(if (displayedNbti == null) "CORE DNA 검사를 완료하면 통합 성향이 표시됩니다." else "자기이해를 위한 참고 성향 지표",
-                                color = Color(0xFF987B8C), fontSize = 9.sp)
+                                color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF987B8C), fontSize = 9.sp)
                         }
                     }
                     if (displayedNbti != null) {
                         Divider(color = Color(0xFFEEDCE5))
-                        Text("네 가지 성향 지표", color = Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("네 가지 성향 지표", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                         displayedNbti.axes.forEach { axis ->
                             val strength = if (axis.rightPercent >= 50) axis.rightPercent else 100 - axis.rightPercent
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(axis.axis + " · " + axis.preference, Modifier.weight(1f), color = Color(0xFF795D70), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                Text(strength.toString() + "%", color = Color(0xFF8E657C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(axis.axis + " · " + axis.preference, Modifier.weight(1f), color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF795D70), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                Text(strength.toString() + "%", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF8E657C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                             Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFEDE1E8))) {
                                 Box(
@@ -4573,13 +4574,13 @@ private fun ReportInventoryScreen(
                             }
                         }
                         if (topTypes.isNotEmpty()) {
-                            Text("NBTI TOP 3", color = Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("NBTI TOP 3", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 topTypes.forEachIndexed { index, match ->
-                                    Surface(Modifier.weight(1f), color = if (index == 0) Color(0xFFF3E1EB) else Color(0xFFF7EFF4), shape = RoundedCornerShape(12.dp)) {
+                                    Surface(Modifier.weight(1f), color = if (index == 0) if (Theme2Design.active) Theme2Design.palette.primarySoft else Color(0xFFF3E1EB) else if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFFF7EFF4), shape = RoundedCornerShape(12.dp)) {
                                         Column(Modifier.padding(vertical = 9.dp, horizontal = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(match.type, color = Color(0xFF754A66), fontSize = 15.sp, fontWeight = FontWeight.Black)
-                                            Text(match.similarityPercent.toString() + "% 유사", color = Color(0xFF987B8C), fontSize = 8.sp)
+                                            Text(match.type, color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF754A66), fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                            Text(match.similarityPercent.toString() + "% 유사", color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF987B8C), fontSize = 8.sp)
                                         }
                                     }
                                 }
@@ -4588,12 +4589,12 @@ private fun ReportInventoryScreen(
                     }
                     Divider(color = Color(0xFFEEDCE5))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("나의 검사 이력", color = Color(0xFF493548), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("나의 검사 이력", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF493548), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.weight(1f))
-                        Text(archiveEntries.size.toString() + "개 기록", color = Color(0xFF987B8C), fontSize = 9.sp)
+                        Text(archiveEntries.size.toString() + "개 기록", color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF987B8C), fontSize = 9.sp)
                     }
                     if (archiveEntries.isEmpty()) {
-                        Text("첫 검사를 완료하면 이곳에 기록이 쌓여요.", color = Color(0xFF987B8C), fontSize = 11.sp,
+                        Text("첫 검사를 완료하면 이곳에 기록이 쌓여요.", color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF987B8C), fontSize = 11.sp,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center)
                     } else {
                         Column(
@@ -4604,28 +4605,28 @@ private fun ReportInventoryScreen(
                                 val selected = selectedArchiveEntry?.id == entry.id
                                 Row(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
-                                        .background(if (selected) Color(0xFFF0E1EB) else Color(0xFFFFFBFD))
-                                        .border(1.dp, if (selected) Color(0xFFD5A9C0) else Color(0xFFF0E4EA), RoundedCornerShape(13.dp))
+                                        .background(if (selected) if (Theme2Design.active) Theme2Design.palette.primarySoft else Color(0xFFF0E1EB) else if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFFBFD))
+                                        .border(1.dp, if (selected) if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFD5A9C0) else if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFF0E4EA), RoundedCornerShape(13.dp))
                                         .clickable { selectedArchiveEntry = entry }
                                         .padding(horizontal = 11.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Box(Modifier.size(28.dp).background(Color(0xFFEEDDE7), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                                        Text((archiveEntries.size - index).toString(), color = Color(0xFF80576F), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Box(Modifier.size(28.dp).background(if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFFEEDDE7), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                                        Text((archiveEntries.size - index).toString(), color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF80576F), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Column(Modifier.weight(1f).padding(start = 9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(entry.title, color = Color(0xFF594454), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                        Text(entry.title, color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF594454), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                         Text(java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(entry.createdAt)),
-                                            color = Color(0xFF9A8290), fontSize = 9.sp)
+                                            color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF9A8290), fontSize = 9.sp)
                                     }
-                                    Text(entry.nbtiResult?.type ?: "기록", color = Color(0xFF8D6680), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                    Icon(Icons.Rounded.Insights, contentDescription = "이전 성향 보기", tint = Color(0xFFB17E9A), modifier = Modifier.padding(start = 5.dp).size(17.dp))
+                                    Text(entry.nbtiResult?.type ?: "기록", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF8D6680), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Icon(Icons.Rounded.Insights, contentDescription = "이전 성향 보기", tint = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFB17E9A), modifier = Modifier.padding(start = 5.dp).size(17.dp))
                                 }
                             }
                         }
                     }
                     Text("과거 기록을 선택하면 당시 NBTI와 성향 막대로 전환됩니다. 검사 기록은 덮어쓰지 않고 보존됩니다.",
-                        color = Color(0xFF9A8290), fontSize = 9.sp, lineHeight = 14.sp)
+                        color = if (Theme2Design.active) Theme2Design.palette.muted else Color(0xFF9A8290), fontSize = 9.sp, lineHeight = 14.sp)
                 }
             }
         }
