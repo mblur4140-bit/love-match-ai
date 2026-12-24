@@ -653,7 +653,7 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
                     Theme2DiscoveryArtwork(entry.index, 88.dp)
                     Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
-                    Text(entry.subtitle, color = Color(0xFF8B789D), fontSize = 9.sp,
+                    Text(entry.subtitle, color = Color(0xFF8B789D), fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
@@ -1203,7 +1203,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text("성장", color = Theme2Design.palette.secondaryInk,
-                        fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .7.sp)
+                        fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = .7.sp)
                     Box(
                         Modifier.size(86.dp)
                             .background(
@@ -1234,7 +1234,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text("꾸미기", color = Theme2Design.palette.secondaryInk,
-                        fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .45.sp)
+                        fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = .45.sp)
                     Box(
                         Modifier.size(86.dp)
                             .background(
@@ -1259,7 +1259,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
         ) {
             Box(Modifier.width(26.dp).height(1.dp).background(Color(0xFFD8C4E8)))
             Text("  모든 순간이 나의 이야기가 됩니다  ",
-                color = Color(0xFF9A83B0), fontSize = 8.sp,
+                color = Color(0xFF9A83B0), fontSize = 10.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = .65.sp)
             Box(Modifier.width(26.dp).height(1.dp).background(Color(0xFFD8C4E8)))
         }
@@ -1593,7 +1593,7 @@ internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boo
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold))))
                 Text("모은 보상",color=Theme2Design.palette.secondaryInk,
-                    fontSize=8.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                    fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.7.sp)
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Theme2Design.orbitGold,Color.Transparent))))
             }
