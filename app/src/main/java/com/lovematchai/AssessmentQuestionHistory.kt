@@ -78,7 +78,7 @@ internal object AssessmentQuestionHistory {
         val prefix = "__rotation_cycle__:"
         val cycle = legacy.asSequence().filter { it.startsWith(prefix) }
             .mapNotNull { it.removePrefix(prefix).toIntOrNull() }.maxOrNull() ?: 0
-        val legacyQuestions = legacy.filter { it in allQuestionIds }
+        val legacyQuestions = legacy.filter { it in allQuestionIds }.toSet()
         val activeKey = if (cycle == 0) assessmentKey else "${assessmentKey}_cycle_${cycle}"
         var seen = if (cycle == 0) legacyQuestions else loadSeen(context, connection, activeKey).intersect(allQuestionIds)
         if (seen.containsAll(allQuestionIds)) {
