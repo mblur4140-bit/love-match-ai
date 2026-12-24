@@ -1921,3 +1921,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `f7bf1de9ec97fc5193ef9b368afc282c0111e180`.
 - 결과 소스 커밋: `98ced9e839e4682646109a2c70dcb4f2ad65e020`.
 - 검증: 대상 4개 장식 라벨을 정확히 변경했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-24T17:42:40 KST — 관리자페이지 라우트·모듈 연결 지도 등록
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 관리자 운영 현황·회원·포인트·신고·고객센터·공지·광고·유료서비스·국가·권한 관리
+- 작은 세부 모듈: `AdminCenterScreen`, `AdminArchiveVectorBackdrop`, `AdminMetric`, `CloudAdminApi`, 관리자 페이지 상태·검색·편집·저장 UI
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 관리자페이지 전체 디자인 점검을 계속하기 위해 실제 라우트와 화면 구성 모듈을 페이지-모듈 지도에 명시한다.
+- 변경 내용: `MainActivity`의 7번 분기에서 관리자 권한일 때 `AdminCenterScreen`을 호출하고 비관리자는 고객센터로 분기하는 사실을 확인해 관리자페이지 연결 행을 추가했다.
+- 기준 브랜치: `theme2-current`; 기준 APP_PAGE_MODULE_MAP blob SHA: `b867bb2c95b3dc6c2c74c840ce24912dc843b305`.
+- 결과 문서 커밋: `1af76a6880edc28a4c7900498ca3a56c30d8c2c7`.
+- 검증: MainActivity의 실제 분기 및 AdminCenter 컴포저블 정의를 대조했다. 문서 매핑만 변경했으며 앱 소스·기능은 변경하지 않았다.
