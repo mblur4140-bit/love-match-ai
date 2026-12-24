@@ -150,8 +150,113 @@ internal fun Theme2Texture(resource: Int, modifier: Modifier = Modifier, alpha: 
 
 @Composable
 internal fun Theme2Art(resource: Int, modifier: Modifier = Modifier, contentDescription: String? = null) {
-    Image(painter = painterResource(resource), contentDescription = contentDescription,
-        contentScale = ContentScale.Crop, modifier = modifier.clip(CircleShape).border(2.dp, Theme2Design.gold, CircleShape))
+    Theme2ArtworkCanvas(resource, modifier.clip(CircleShape).border(2.dp, Theme2Design.gold, CircleShape), circular = true)
+}
+
+/** Theme 2 feature art is drawn from original Compose geometry, never raster illustration assets. */
+@Composable
+private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, circular: Boolean = false) {
+    val isCore = resource == R.drawable.theme2_core || resource == R.drawable.theme2_inner ||
+        resource == R.drawable.theme2_nav_dna
+    val isHeart = resource == R.drawable.theme2_scene_couple || resource == R.drawable.theme2_love ||
+        resource == R.drawable.theme2_nav_garden
+    val isPeople = resource == R.drawable.theme2_scene_friends || resource == R.drawable.theme2_friend
+    val isBook = resource == R.drawable.theme2_scene_archive || resource == R.drawable.theme2_nav_book
+    val isGrowth = resource == R.drawable.theme2_scene_growth || resource == R.drawable.theme2_nav_train ||
+        resource == R.drawable.theme2_work || resource == R.drawable.theme2_nav_point
+    val isChat = resource == R.drawable.theme2_scene_chat || resource == R.drawable.theme2_scene_talk
+    val isHome = resource == R.drawable.theme2_nav_home || resource == R.drawable.theme2_family
+    val isSettings = resource == R.drawable.theme2_nav_settings || resource == R.drawable.theme2_nav_profile
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val c = Offset(w * .5f, h * .5f)
+        val unit = minOf(w, h)
+        val plum = Color(0xFF8968B3)
+        val deep = Color(0xFF624783)
+        val rose = Color(0xFFD99ABF)
+        val gold = Color(0xFFD4B47D)
+        val pale = Color(0xFFF4EAFB)
+        drawCircle(pale.copy(alpha = if (circular) .82f else .96f), unit * .48f, c)
+        drawCircle(gold.copy(alpha = .7f), unit * .405f, c, style = Stroke(unit * .012f))
+        drawCircle(rose.copy(alpha = .48f), unit * .34f, c, style = Stroke(unit * .009f))
+        val sw = (unit * .035f).coerceAtLeast(1.2f)
+        if (isCore) {
+            drawCircle(plum, unit * .19f, c, style = Stroke(sw * 1.35f))
+            drawCircle(rose, unit * .125f, c, style = Stroke(sw))
+            drawCircle(gold, unit * .055f, c)
+            for (i in 0..5) {
+                val a = Math.PI * i / 3.0
+                val p = Offset(c.x + kotlin.math.cos(a).toFloat() * unit * .29f, c.y + kotlin.math.sin(a).toFloat() * unit * .29f)
+                drawCircle(plum, unit * .025f, p)
+                drawLine(gold, c, p, sw * .55f)
+            }
+        } else if (isHeart) {
+            val p = Path().apply {
+                moveTo(c.x, c.y + unit * .23f)
+                cubicTo(c.x - unit * .08f, c.y + unit * .16f, c.x - unit * .30f, c.y - unit * .015f, c.x - unit * .22f, c.y - unit * .16f)
+                cubicTo(c.x - unit * .16f, c.y - unit * .27f, c.x - unit * .04f, c.y - unit * .23f, c.x, c.y - unit * .13f)
+                cubicTo(c.x + unit * .10f, c.y - unit * .27f, c.x + unit * .25f, c.y - unit * .24f, c.x + unit * .25f, c.y - unit * .08f)
+                cubicTo(c.x + unit * .25f, c.y + unit * .04f, c.x + unit * .09f, c.y + unit * .18f, c.x, c.y + unit * .23f)
+                close()
+            }
+            drawPath(p, rose.copy(alpha = .22f))
+            drawPath(p, deep, style = Stroke(sw * 1.15f))
+            drawCircle(gold, unit * .025f, Offset(c.x + unit * .25f, c.y - unit * .22f))
+        } else if (isPeople) {
+            drawCircle(rose, unit * .105f, Offset(c.x - unit * .105f, c.y - unit * .105f))
+            drawCircle(plum, unit * .105f, Offset(c.x + unit * .105f, c.y - unit * .105f))
+            drawArc(rose, 180f, 180f, false, Offset(c.x - unit * .31f, c.y + unit * .005f), androidx.compose.ui.geometry.Size(unit * .41f, unit * .34f), style = Stroke(sw * 1.5f))
+            drawArc(plum, 180f, 180f, false, Offset(c.x - unit * .10f, c.y + unit * .005f), androidx.compose.ui.geometry.Size(unit * .41f, unit * .34f), style = Stroke(sw * 1.5f))
+            drawCircle(gold, unit * .025f, Offset(c.x, c.y + unit * .27f))
+        } else if (isBook) {
+            drawRoundRect(plum.copy(alpha = .16f), Offset(c.x - unit * .25f, c.y - unit * .23f), androidx.compose.ui.geometry.Size(unit * .23f, unit * .46f), androidx.compose.ui.geometry.CornerRadius(unit * .035f))
+            drawRoundRect(rose.copy(alpha = .28f), Offset(c.x + unit * .02f, c.y - unit * .23f), androidx.compose.ui.geometry.Size(unit * .23f, unit * .46f), androidx.compose.ui.geometry.CornerRadius(unit * .035f))
+            drawLine(deep, Offset(c.x, c.y - unit * .20f), Offset(c.x, c.y + unit * .22f), sw)
+            for (i in 0..2) {
+                val y = c.y - unit * .10f + i * unit * .095f
+                drawLine(plum, Offset(c.x - unit * .20f, y), Offset(c.x - unit * .07f, y), sw * .55f)
+                drawLine(plum, Offset(c.x + unit * .07f, y), Offset(c.x + unit * .20f, y), sw * .55f)
+            }
+        } else if (isGrowth) {
+            val path = Path().apply {
+                moveTo(c.x - unit * .22f, c.y + unit * .19f)
+                lineTo(c.x - unit * .06f, c.y + unit * .015f)
+                lineTo(c.x + unit * .045f, c.y + unit * .10f)
+                lineTo(c.x + unit * .23f, c.y - unit * .18f)
+            }
+            drawPath(path, deep, style = Stroke(sw * 1.7f, cap = StrokeCap.Round))
+            drawLine(gold, Offset(c.x + unit * .08f, c.y - unit * .18f), Offset(c.x + unit * .23f, c.y - unit * .18f), sw)
+            drawLine(gold, Offset(c.x + unit * .23f, c.y - unit * .18f), Offset(c.x + unit * .23f, c.y - unit * .03f), sw)
+            drawCircle(rose, unit * .035f, Offset(c.x - unit * .22f, c.y + unit * .19f))
+        } else if (isChat) {
+            drawRoundRect(rose.copy(alpha = .32f), Offset(c.x - unit * .25f, c.y - unit * .18f), androidx.compose.ui.geometry.Size(unit * .50f, unit * .34f), androidx.compose.ui.geometry.CornerRadius(unit * .08f))
+            val tail = Path().apply { moveTo(c.x - unit * .12f, c.y + unit * .16f); lineTo(c.x - unit * .20f, c.y + unit * .27f); lineTo(c.x + unit * .01f, c.y + unit * .16f); close() }
+            drawPath(tail, rose.copy(alpha = .32f))
+            drawRoundRect(deep, Offset(c.x - unit * .25f, c.y - unit * .18f), androidx.compose.ui.geometry.Size(unit * .50f, unit * .34f), androidx.compose.ui.geometry.CornerRadius(unit * .08f), style = Stroke(sw))
+            for (i in 0..2) drawCircle(plum, unit * .025f, Offset(c.x - unit * .11f + i * unit * .11f, c.y - unit * .01f))
+        } else if (isHome) {
+            val roof = Path().apply { moveTo(c.x - unit * .27f, c.y - unit * .02f); lineTo(c.x, c.y - unit * .25f); lineTo(c.x + unit * .27f, c.y - unit * .02f) }
+            drawPath(roof, deep, style = Stroke(sw * 1.5f, cap = StrokeCap.Round))
+            drawRoundRect(rose.copy(alpha = .28f), Offset(c.x - unit * .19f, c.y - unit * .02f), androidx.compose.ui.geometry.Size(unit * .38f, unit * .27f), androidx.compose.ui.geometry.CornerRadius(unit * .025f))
+            drawRoundRect(deep, Offset(c.x - unit * .19f, c.y - unit * .02f), androidx.compose.ui.geometry.Size(unit * .38f, unit * .27f), androidx.compose.ui.geometry.CornerRadius(unit * .025f), style = Stroke(sw))
+            drawRoundRect(gold, Offset(c.x - unit * .045f, c.y + unit * .08f), androidx.compose.ui.geometry.Size(unit * .09f, unit * .17f), androidx.compose.ui.geometry.CornerRadius(unit * .02f))
+        } else if (isSettings) {
+            drawCircle(plum, unit * .21f, c, style = Stroke(sw * 1.5f))
+            drawCircle(rose, unit * .12f, c)
+            drawCircle(pale, unit * .065f, c)
+            for (i in 0..7) {
+                val a = Math.PI * i / 4.0
+                val inner = Offset(c.x + kotlin.math.cos(a).toFloat() * unit * .23f, c.y + kotlin.math.sin(a).toFloat() * unit * .23f)
+                val outer = Offset(c.x + kotlin.math.cos(a).toFloat() * unit * .29f, c.y + kotlin.math.sin(a).toFloat() * unit * .29f)
+                drawLine(plum, inner, outer, sw * 1.25f, cap = StrokeCap.Round)
+            }
+        } else {
+            drawCircle(plum, unit * .18f, c, style = Stroke(sw * 1.4f))
+            drawCircle(gold, unit * .07f, c)
+            drawCircle(rose, unit * .025f, Offset(c.x + unit * .24f, c.y - unit * .22f))
+        }
+    }
 }
 
 @Composable
@@ -1863,37 +1968,13 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
 }
 @Composable
 internal fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
-    val symbol = when (art) {
-        R.drawable.theme2_scene_chat -> "⌁"
-        R.drawable.theme2_scene_friends -> "✧"
-        R.drawable.theme2_scene_growth -> "↗"
-        R.drawable.theme2_scene_archive -> "▤"
-        R.drawable.theme2_scene_couple -> "♡"
-        R.drawable.theme2_scene_talk -> "◌"
-        R.drawable.theme2_scene_story -> "◇"
-        R.drawable.theme2_inner, R.drawable.theme2_core -> "◎"
-        R.drawable.theme2_love -> "♡"
-        R.drawable.theme2_friend -> "✧"
-        R.drawable.theme2_work -> "⌁"
-        R.drawable.theme2_family -> "⌂"
-        R.drawable.theme2_nav_profile -> "◉"
-        R.drawable.theme2_nav_home -> "⌂"
-        R.drawable.theme2_nav_settings -> "⚙"
-        R.drawable.theme2_nav_dna -> "◎"
-        R.drawable.theme2_nav_garden -> "♡"
-        R.drawable.theme2_nav_book -> "▤"
-        R.drawable.theme2_nav_train -> "↗"
-        R.drawable.theme2_nav_point -> "✦"
-        else -> "✦"
-    }
     Box(
         Modifier.size(size).clip(RoundedCornerShape(size * 0.30f))
             .background(Brush.linearGradient(listOf(Color(0xFFE8DDFB), Color(0xFFFFE6F0))))
             .border(1.dp, Color(0xFFDCCBEF), RoundedCornerShape(size * 0.30f)),
         contentAlignment = Alignment.Center
     ) {
-        Text(symbol, color = Color(0xFF805EAD), fontSize = (size.value * 0.46f).sp,
-            fontWeight = FontWeight.Bold)
+        Theme2ArtworkCanvas(art, Modifier.fillMaxSize().padding(size * .055f))
     }
 }
 
