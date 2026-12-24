@@ -430,10 +430,10 @@ fun CloudProfileSyncCard(
                 .onSuccess(onDiscoveryConsentLoaded)
         }
     }
-    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Lavender)) {
+    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Lavender), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(appText("☁️ 내 프로필 클라우드 동기화"), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            Text(appText("닉네임·자기소개·관심사·인연찾기 노출 동의·일반 공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드하며, 열람 권한 확인 후 표시됩니다."), color = Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
+            Text(appText("☁️ 내 프로필 클라우드 동기화"), color = if (Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.onSurface, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(appText("닉네임·자기소개·관심사·인연찾기 노출 동의·일반 공개 범위·최소 궁합 기준을 계정에 저장합니다. 선택한 300KB 이하 사진은 비공개 Storage에 별도로 업로드하며, 열람 권한 확인 후 표시됩니다."), color = if (Theme2Design.active) Theme2Design.textSecondary else Ink.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
             signedPhotoUrl?.let { photoUrl ->
                 AsyncImage(model = photoUrl, contentDescription = "내 프로필 사진", modifier = Modifier.fillMaxWidth().height(170.dp), contentScale = ContentScale.Crop)
             }
@@ -451,11 +451,15 @@ fun CloudProfileSyncCard(
                         } finally { busy = false }
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = if (Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.primary),
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else MaterialTheme.colorScheme.primary)
             ) { Text(appText(if (photoUri.isNullOrBlank()) "사진을 선택하면 서버 업로드 가능" else "300KB 사진을 서버에 업로드")) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     enabled = !busy,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = if (Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.primary),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else MaterialTheme.colorScheme.primary),
                     onClick = {
                         busy = true
                         scope.launch {
@@ -491,6 +495,7 @@ fun CloudProfileSyncCard(
                 ) { Text(appText("서버에서 불러오기")) }
                 Button(
                     enabled = !busy,
+                    colors = ButtonDefaults.buttonColors(containerColor = if (Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.primary, contentColor = if (Theme2Design.active) Theme2Design.cardSurface else MaterialTheme.colorScheme.onPrimary),
                     onClick = {
                         busy = true
                         scope.launch {
@@ -507,8 +512,8 @@ fun CloudProfileSyncCard(
                     }
                 ) { Text(appText("서버에 저장하기")) }
             }
-            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(message, color = Ink.copy(alpha = .8f), style = MaterialTheme.typography.bodySmall)
+            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = if (Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.primary)
+            Text(message, color = if (Theme2Design.active) Theme2Design.textSecondary else Ink.copy(alpha = .8f), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
