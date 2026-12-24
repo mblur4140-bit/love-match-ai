@@ -2570,3 +2570,112 @@ data class AssessmentResponse(
 - 인지면접, 전문가 내용타당도 검토, 파일럿 표본, 신뢰도·구성타당도 분석 결과.
 
 현재 단계는 데이터 계약 설계 초안이며 실제 코드·저장 데이터·질문 콘텐츠·점수·NBTI·리포트는 변경하지 않았다.
+
+---
+
+## 25. JSON 직렬화 상세 계약 및 기존 응답 Golden Test 설계
+
+### 25-1. 구현 기반 확인
+
+- `CoreDnaProgressStore.kt`와 `AssessmentSnapshotStore.kt`는 Android `org.json.JSONObject` / `JSONArray`를 사용해 수동 직렬화한다.
+- `app/build.gradle.kts`의 `minSdk`는 24다.
+- 진행 저장은 현재 `core_dna_progress_v2_` 키를 사용하고 `answers`를 `questionId → Int`로 저장한다. 복원 시 1..5 이외 값과 현재 질문 목록에 없는 ID는 버린다.
+- 완료 스냅샷은 JSON 배열에 개별 레코드를 추가하고 최근 100개를 보존한다. 각 레코드의 payload는 JSON 객체 복사본으로 저장한다.
+- 따라서 초기 구현은 새 직렬화 라이브러리를 추가하지 않고 `org.json` 수동 codec을 버전별로 분리하는 방식을 권장한다. 실제 앱 코드 반영은 별도 승인 대상이다.
+
+### 25-2. 권장 파일·책임 분리
+
+| 파일/모듈 후보 | 책임 |
+|---|---|
+| `AssessmentResponseModels.kt` | `ResponseType`, `AssessmentResponse`, sealed value, MissingReason, QuestionDefinition, ResponseOption 정의 |
+| `AssessmentResponseJsonCodec.kt` | 순수 encode/decode 및 필드 검증. Android Context·SharedPreferences에 의존하지 않음 |
+| `CoreDnaProgressStore.kt` | 저장 키 선택, legacy/v3 reader 호출, 진행 저장·복원 |
+| `AssessmentSnapshotStore.kt` | 기존 snapshot envelope 유지, payload schemaVersion에 따른 읽기 |
+| `AssessmentResponseCompatibility.kt` | questionId/version/responseType 호환성 판단, 점수 입력 적격성 판정 |
+| 테스트 소스셋 | JSON fixture, round-trip, legacy golden, 호환성·점수 차단 테스트 |
+
+모델과 codec은 저장소 구현에서 분리해 JVM 단위 테스트가 가능하도록 한다. codec은 화면 표시 문구나 질문 은행의 mutable 객체를 직접 참조하지 않는다.
+
+### 25-3. 직렬화 규칙
+
+1. 신규 진행 payload는 최상위 `schemaVersion: 3`과 `responses: []`를 가진다. `schemaVersion`이 없고 `answers` 객체가 있는 기존 데이터는 legacy로만 판정한다.
+2. `schemaVersion`은 저장 포맷 버전이고 `questionVersion`은 문항 의미·척도 버전이다. 두 버전은 서로 대체하지 않는다.
+3. 모든 enum은 Kotlin ordinal이 아니라 고정 문자열 코드로 저장한다. enum 선언 순서 변경이 과거 데이터 의미를 바꾸면 안 된다.
+4. 모든 선택값은 `optionId` 문자열로 저장한다. `displayOrder`, 배열 index, `categoryCode`, `ordinalRank`를 optionId 대신 쓰지 않는다.
+5. 단일 선택은 `value: {kind: single, optionId: ...}`, 복수 선택은 `value: {kind: multiple, optionIds: [...]}`, legacy 숫자는 `value: {kind: legacy_numeric, number: 1..5}`, 결측은 `value: {kind: missing, reason: ...}`로 직렬화한다.
+6. 응답의 `responseType`과 value.kind 조합이 일치하지 않으면 decode 실패로 처리한다. 값의 일부를 임의 보정하거나 다른 유형으로 추정하지 않는다.
+7. 알 수 없는 `schemaVersion`, `responseType`, `kind`, `missingReason`은 해당 응답을 invalid/unsupported로 격리하고 점수 계산에서 제외한다. 원본 JSON은 진단·복구 정책이 정해질 때까지 보존한다.
+8. 단일 선택의 optionId는 해당 questionId + questionVersion + contextKey 정의에 존재해야 한다. 복수 선택은 모든 optionId가 정의에 존재하고 중복이 없어야 한다.
+9. 필수 문자열 누락, 빈 ID, 잘못된 타입, 배열 중복, 비어 있는 복수선택, 허용 범위를 벗어난 legacy 숫자는 유효 응답으로 복원하지 않는다.
+10. `exposureContext`는 허용된 key/value만 저장하고 자유 형식의 민감정보 입력을 받지 않는다. 필요 없는 값은 빈 객체로 둔다.
+11. 저장 시점의 question prompt와 선택 문구는 완료 스냅샷에 별도 표시 스냅샷으로 보존한다. 표시 스냅샷은 원본 응답의 optionId나 questionVersion을 대체하지 않는다.
+
+### 25-4. 진행 저장 키 및 전환 정책
+
+- 현재 `core_dna_progress_v2_<subjectHash>` 키는 legacy reader 전용으로 유지한다.
+- 신규 포맷은 `core_dna_progress_v3_<subjectHash>` 별도 키에 저장한다. 기존 키를 같은 이름으로 덮어쓰지 않는다.
+- 복원 우선순위는 유효한 v3 진행 데이터, 없으면 v2 legacy 진행 데이터 순서다. v3 데이터가 존재하지만 손상된 경우 v2로 조용히 fallback해 사용자의 더 최신 진행을 덮어쓰지 말고, 복구 가능한 오류 상태로 분리한다.
+- v2에서 v3로 읽기 전환 시 원본 v2를 그대로 보존한다. v3 저장 후 다시 읽어 round-trip 검증이 성공하기 전까지 v2를 삭제하지 않는다.
+- 사용자가 검사 재시작/초기화를 명시한 경우에만 현재 진행 상태를 초기화한다. 완료 스냅샷은 별도 보존 정책이 승인되지 않는 한 삭제하지 않는다.
+- `rememberSaveable` UI 상태는 저장소 payload와 동일한 응답 모델을 사용하거나, process death 복원 후 codec을 통과한 상태만 UI에 전달한다. 기존 `MutableMap<String, Int>`를 신규 응답의 임시 우회 저장소로 사용하지 않는다.
+
+### 25-5. 완료 스냅샷 전환 정책
+
+- 외부 snapshot 레코드의 `id/type/stage/title/description/createdAt/payload` 구조는 유지해 기존 목록·조회 코드를 깨뜨리지 않는다.
+- 신규 CORE DNA snapshot의 payload 내부에 `schemaVersion: 3`, `questionSetVersion`, `responses`, `resultEngineVersion`, `displaySnapshot`을 추가한다.
+- 과거 snapshot payload는 변환·덮어쓰기하지 않고 기존 구조 그대로 읽는다. 신규 응답만 v3 payload로 append한다.
+- snapshot의 questionAnswers 표시 텍스트는 과거 리포트 재현용 보조 정보다. 점수 재계산의 유일한 데이터 원본으로 사용하지 않는다.
+- 100개 제한으로 오래된 기록이 제거되는 현행 정책은 사용자 데이터 보존 관점에서 별도 제품 정책 검토가 필요하다. 본 설계에서는 임의로 제한을 변경하지 않는다.
+
+### 25-6. Golden fixture 및 회귀 테스트 설계
+
+Golden fixture는 저장소의 테스트 리소스에 불변 JSON 파일로 보관한다. 기존 fixture는 실제 과거 형식을 대표하는 최소 1단계·중간 단계·전체 단계 데이터를 포함하되 실제 사용자 식별정보를 포함하지 않는 합성 데이터로 만든다.
+
+| 테스트 ID | 입력 fixture / 상황 | 기대 결과 |
+|---|---|---|
+| LEGACY-PROGRESS-01 | schemaVersion 없는 v2 `questionIds` + `answers` | legacy reader가 기존 1..5 응답을 동일 ID·값으로 복원 |
+| LEGACY-PROGRESS-02 | v2 응답에 0, 6, 문자열, 없는 questionId 포함 | 기존 규칙대로 유효 1..5만 허용하고 잘못된 값은 점수화하지 않음 |
+| LEGACY-SNAPSHOT-01 | 기존 snapshot payload에 questionIds와 answers 존재 | 기존 snapshot 열람·표시가 유지되고 원본 payload는 바뀌지 않음 |
+| LEGACY-RESULT-01 | 고정된 기존 1단계·3단계·8단계 응답 세트 | 기존 엔진의 CORE DNA, NBTI, 전문 리포트 출력이 기준 fixture와 동일 |
+| V3-ROUNDTRIP-01 | 단일 선택 응답 | encode → decode 후 모든 ID·버전·맥락·응답 유형이 동일 |
+| V3-ROUNDTRIP-02 | 복수 선택 응답 | optionId 집합이 동일하고 순서에 의미를 부여하지 않음 |
+| V3-ROUNDTRIP-03 | 각 MissingReason | 원래 결측 사유를 보존하고 어떤 점수에도 포함하지 않음 |
+| V3-INVALID-01 | unknown schema/type/kind/optionId | 해당 응답 격리, raw JSON 보존, 점수 입력 차단 |
+| V3-INVALID-02 | 빈 복수선택, 중복 ID, responseType-kind 불일치 | decode validation 실패 |
+| VERSION-01 | 같은 questionId의 서로 다른 questionVersion | 명시된 호환 규칙이 없으면 한 점수 집계에서 혼합 금지 |
+| VERSION-02 | 구성개념이 바뀌어 새 questionId 발급 | 과거 응답이 새 문항으로 이동하지 않음 |
+| SCORE-GATE-01 | scoreEligibility=false인 순서형/범주형 응답 | CORE DNA 평균 및 facet 추정 입력에서 완전 제외 |
+| NBTI-GATE-01 | nbtiScoreEligible=false인 응답 | CORE DNA 점수 여부와 무관하게 NBTI 입력 제외 |
+| REPORT-01 | 명목형·복수선택·결측 응답만 존재 | /5, 극단값, 점수 범위, 일관성 문구를 생성하지 않음 |
+| STORE-RECOVERY-01 | v3 저장 후 재실행 및 v2 잔존 | v3 우선 복원, v2 원본 보존 |
+| STORE-CORRUPT-01 | v3 payload 손상 + v2 데이터 존재 | 조용한 구형 fallback으로 최신 진행 덮어쓰기 금지, 복구 오류 분리 |
+| SNAPSHOT-APPEND-01 | legacy snapshot 배열에 신규 v3 snapshot 추가 | 기존 레코드 byte/의미 보존, 신규 payload만 v3로 저장 |
+
+### 25-7. 기존 결과 Golden 기준 확정 방법
+
+1. 실제 과거 사용자 응답을 fixture로 복사하지 않는다. 질문 은행의 기존 1~5 정의를 사용해 민감정보 없는 고정 합성 응답 세트를 만든다.
+2. 현재 `theme2-current`의 기존 엔진을 기준 버전으로 고정하고, 각 fixture의 입력 JSON, 선택된 questionIds, CORE DNA 영역 결과, NBTI 축 결과, 전문 리포트 핵심 필드를 저장한다.
+3. 신규 모델의 legacy adapter를 통해 동일 fixture를 처리하고 기존 출력과 필드별 비교한다. 허용 오차가 필요한 부동소수 계산은 필드별로 명시하고, 임의 허용 오차를 일괄 적용하지 않는다.
+4. 질문 은행·점수 매핑·NBTI 매핑·리포트 템플릿이 바뀌는 변경은 golden baseline 업데이트를 자동 허용하지 않는다. 변경 이유와 별도 승인 기록을 요구한다.
+5. 구형 출력 재현 테스트와 신규 응답 점수 차단 테스트를 별도 suite로 나눠, 신규 유형 추가가 기존 1~5 결과를 바꾸지 않는지 확인한다.
+
+### 25-8. 완료 판정 조건 및 미실시 항목
+
+- codec의 유효·무효 JSON fixture 전부 통과.
+- v2 진행 저장 및 과거 snapshot이 변경 없이 읽힘.
+- v3 저장·복원 round-trip과 process death 복원 통과.
+- 기존 1~5 응답의 CORE DNA/NBTI/전문 리포트 golden 결과가 동일.
+- 신규 비점수 응답이 CORE DNA, NBTI, facet 추정, 전문 리포트의 숫자 경로 어디에도 유입되지 않음.
+- 문항 버전이 다른 응답이 명시적 호환 승인 없이 혼합되지 않음.
+- 실제 구현 전에는 위 조건이 아직 통과된 것으로 간주하지 않는다. 현재는 테스트 명세만 작성했으며 fixture 생성·테스트 코드 실행·Android 빌드·기기 검증은 수행하지 않았다.
+
+### 25-9. 남은 기술 결정
+
+- v3 진행 저장 키의 최종 접미사와 subject hash 생성 규칙은 기존 계정 격리·로그아웃 흐름과 함께 확정해야 한다.
+- v3 손상 시 사용자에게 보여줄 복구 UI와 v2 보존 기간.
+- snapshot 100개 제한을 유지할지, 사용자 데이터 보존 정책을 별도로 변경할지.
+- `questionSetVersion`과 `resultEngineVersion`을 어디서 발급하고 어떤 변경에서 증가시킬지.
+- 실제 golden fixture의 최소 대표 질문 수와 1·3·8단계 각각의 기대 출력 필드.
+- Kotlin 모델을 sealed interface로 둘 수 있는 프로젝트 Kotlin 버전인지 확인하고, 미지원이면 sealed class로 조정한다.
+
+이 섹션은 구현 상세·테스트 설계이며 실제 앱 코드·질문 은행·사용자 응답·저장 데이터·점수·NBTI·리포트는 변경하지 않았다.
