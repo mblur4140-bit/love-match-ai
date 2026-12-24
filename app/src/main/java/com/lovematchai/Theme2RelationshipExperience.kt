@@ -30,7 +30,7 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
         item {
             Theme2Panel {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Theme2Art(theme2RelationshipArt(context), Modifier.size(99.dp))
+                    Theme2VectorBadge(theme2RelationshipArt(context), 99.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("${context.label} 속의 나", color = Theme2Design.palette.ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                         Text("이 관계에서 평소 어떤 모습인지 알아보세요.", color = Theme2Design.palette.muted,
@@ -82,7 +82,7 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
     if (section == "overview") {
         Theme2Panel {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Theme2Art(theme2RelationshipArt(context), Modifier.size(120.dp))
+                Theme2VectorBadge(theme2RelationshipArt(context), 120.dp)
             }
             Text("${context.label} 속의 나", Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
                 fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
