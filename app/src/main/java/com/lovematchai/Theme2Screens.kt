@@ -1168,6 +1168,30 @@ internal fun Theme2AnswerScale(
     }
 }
 
+@Composable
+private fun Theme2RecordOrbitMark(modifier: Modifier = Modifier, compact: Boolean = false) {
+    Canvas(modifier) {
+        val c = center
+        val r = size.minDimension * if (compact) .29f else .31f
+        val lavender = Color(0xFF9879BE)
+        val rose = Color(0xFFD99AB8)
+        val gold = Color(0xFFD6B879)
+        drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFFF0E6F8), Color(0xFFFFF0F5)), c, r*2.1f),
+            radius = r*1.65f, center = c)
+        drawCircle(lavender.copy(alpha=.55f), radius=r*1.28f, center=c, style=Stroke(1.1.dp.toPx()))
+        drawCircle(rose.copy(alpha=.6f), radius=r*.86f, center=c, style=Stroke(1.dp.toPx()))
+        val path=Path().apply {
+            moveTo(c.x-r*.55f,c.y+r*.42f)
+            cubicTo(c.x-r*.72f,c.y-r*.45f,c.x+r*.15f,c.y-r*.82f,c.x+r*.52f,c.y-r*.18f)
+            cubicTo(c.x+r*.88f,c.y+r*.48f,c.x-r*.05f,c.y+r*.75f,c.x-r*.55f,c.y+r*.42f)
+        }
+        drawPath(path, lavender, style=Stroke(2.dp.toPx(), cap=StrokeCap.Round))
+        drawCircle(gold, r*.17f, Offset(c.x+r*.55f,c.y-r*.55f))
+        drawCircle(rose, r*.10f, Offset(c.x-r*.78f,c.y-r*.62f))
+        drawCircle(Color.White, r*.09f, c)
+    }
+}
+
 /** Only rendering is theme-specific; entries are supplied by the existing stores. */
 internal data class Theme2RecordEntry(val title: String, val description: String, val state: String = "",
     val onOpen: (() -> Unit)? = null)
