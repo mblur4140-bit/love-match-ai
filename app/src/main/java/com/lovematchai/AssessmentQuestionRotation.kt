@@ -304,9 +304,6 @@ object AssessmentQuestionRotation {
     val allQuestions: List<LoveQuestion> by lazy { CoreDnaQuestionBank.allQuestions }
 
     fun select(depth: Int, seenQuestionIds: Set<String>, random: Random = Random.Default): List<LoveQuestion> {
-        require(allQuestions.any { it.id !in seenQuestionIds }) {
-            "CORE DNA 질문 풀이 모두 소진되었습니다. 새 질문 세트를 준비해야 합니다."
-        }
         val perDimension = when (depth) {
             0 -> 1
             1 -> 3
