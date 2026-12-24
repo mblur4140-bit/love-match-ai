@@ -518,11 +518,11 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
             Modifier.fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF403052), Color(0xFF765D91), Color(0xFFB58AA8))
+                        listOf(Color(0xFFEDE3FA), Color(0xFFFFFBFF), Color(0xFFFCEAF2))
                     ),
                     RoundedCornerShape(26.dp)
                 )
-                .border(1.dp, Color(0x55F2DDBD), RoundedCornerShape(26.dp))
+                .border(1.dp, Color(0xFFDCC9EB), RoundedCornerShape(26.dp))
                 .padding(horizontal = 17.dp, vertical = 17.dp)
         ) {
             Row(
@@ -532,17 +532,17 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
             ) {
                 Box(
                     Modifier.size(82.dp)
-                        .background(Color.White.copy(alpha = .12f), RoundedCornerShape(24.dp))
-                        .border(1.dp, Color(0x66F2DDBD), RoundedCornerShape(24.dp)),
+                        .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE8DDF7), Color(0xFFF8E6F0))), RoundedCornerShape(24.dp))
+                        .border(1.dp, Color(0xFFDCC9EB), RoundedCornerShape(24.dp)),
                     contentAlignment = Alignment.Center
                 ) { Theme2MenuSeal(3, Modifier.size(70.dp)) }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("SELF DISCOVERY  ·  SIX PERSPECTIVES", color = Color(0xFFFFE7C6),
+                    Text("SELF DISCOVERY  ·  SIX PERSPECTIVES", color = Color(0xFF9277B1),
                         fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .9.sp)
                     Text("나를 알아가는\n여섯 가지 시선", color = Color.White,
                         fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
                     Text("나의 본질에서 관계 속 모습까지,\n서로 다른 시선으로 나를 발견해 보세요.",
-                        color = Color(0xFFF3EAF7), fontSize = 10.sp, lineHeight = 16.sp)
+                        color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 16.sp)
                 }
             }
             Row(
@@ -558,7 +558,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
             Box(Modifier.align(Alignment.TopEnd).padding(2.dp).size(5.dp)
                 .background(Color(0xFFFFE5BD), CircleShape))
         }
-        Theme2DiscoveryCard(core, featured = true)
+        Theme2DiscoveryCard(core, featured = false)
         relations.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 pair.forEach { entry ->
@@ -566,7 +566,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                 }
             }
         }
-        Theme2DiscoveryCard(inner, featured = true, quiet = true)
+        Theme2DiscoveryCard(inner, featured = false, quiet = true)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center) {
             Box(Modifier.width(28.dp).height(1.dp).background(Color(0xFFD8C4E8)))
@@ -582,7 +582,7 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
     val shape = RoundedCornerShape(if (featured) 25.dp else 22.dp)
     Card(
         onClick = entry.action,
-        modifier = Modifier.fillMaxWidth().then(if (featured) Modifier.heightIn(min = 142.dp) else Modifier.heightIn(min = 178.dp)),
+        modifier = Modifier.fillMaxWidth().then(if (featured) Modifier.heightIn(min = 142.dp) else Modifier.heightIn(min = 176.dp)),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
         border = BorderStroke(1.dp, if (quiet) Color(0xFFEAD9E9) else Theme2Design.cardOutline),
@@ -614,7 +614,7 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
             } else {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Theme2DiscoveryArtwork(entry.index, 88.dp)
+                    Theme2DiscoveryArtwork(entry.index, 96.dp)
                     Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
                     Text(entry.subtitle, color = Color(0xFF8B789D), fontSize = 9.sp,
@@ -876,7 +876,7 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                     Box(
-                        Modifier.size(88.dp)
+                        Modifier.size(98.dp)
                             .background(Color.White.copy(alpha = .12f), RoundedCornerShape(25.dp))
                             .border(1.dp, Color(0x66F4DAB8), RoundedCornerShape(25.dp)),
                         contentAlignment = Alignment.Center
