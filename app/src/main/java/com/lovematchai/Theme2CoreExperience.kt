@@ -1008,10 +1008,6 @@ private fun Theme2NbtiSection(
                         fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Theme2SpectrumBalance(match.similarityPercent)
-                if (professional) {
-                    Text(CoreDnaNbtiIntegration.typeInsight(result, match.type),
-                        color = Theme2Design.palette.ink, fontSize = 12.sp, lineHeight = 18.sp)
-                }
             }
         }
         Text("유사도는 네 축의 응답 방향을 바탕으로 계산한 참고 지표이며, 공식 MBTI 검사나 고정된 성격 판정이 아닙니다.",
