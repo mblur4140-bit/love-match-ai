@@ -162,6 +162,8 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
         resource == R.drawable.theme2_nav_garden
     val isPeople = resource == R.drawable.theme2_scene_friends || resource == R.drawable.theme2_friend
     val isBook = resource == R.drawable.theme2_scene_archive || resource == R.drawable.theme2_nav_book
+    val isStory = resource == R.drawable.theme2_scene_story
+    val isDiary = resource == R.drawable.theme2_scene_diary
     val isGrowth = resource == R.drawable.theme2_scene_growth || resource == R.drawable.theme2_nav_train ||
         resource == R.drawable.theme2_work || resource == R.drawable.theme2_nav_point
     val isChat = resource == R.drawable.theme2_scene_chat || resource == R.drawable.theme2_scene_talk
@@ -219,6 +221,30 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
                 drawLine(plum, Offset(c.x - unit * .20f, y), Offset(c.x - unit * .07f, y), sw * .55f)
                 drawLine(plum, Offset(c.x + unit * .07f, y), Offset(c.x + unit * .20f, y), sw * .55f)
             }
+        } else if (isStory) {
+            val cover = Path().apply {
+                moveTo(c.x - unit * .18f, c.y - unit * .23f)
+                lineTo(c.x + unit * .18f, c.y - unit * .23f)
+                lineTo(c.x + unit * .18f, c.y + unit * .20f)
+                cubicTo(c.x + unit * .04f, c.y + unit * .14f, c.x - unit * .04f, c.y + unit * .14f, c.x - unit * .18f, c.y + unit * .20f)
+                close()
+            }
+            drawPath(cover, rose.copy(alpha = .24f))
+            drawPath(cover, deep, style = Stroke(sw * 1.2f))
+            drawLine(gold, Offset(c.x, c.y - unit * .19f), Offset(c.x, c.y + unit * .15f), sw * .7f)
+            for (i in 0..2) drawLine(plum, Offset(c.x - unit * .12f, c.y - unit * .08f + i * unit * .075f),
+                Offset(c.x - unit * .035f, c.y - unit * .08f + i * unit * .075f), sw * .55f)
+            drawCircle(gold, unit * .035f, Offset(c.x + unit * .25f, c.y - unit * .23f))
+        } else if (isDiary) {
+            drawRoundRect(rose.copy(alpha = .24f), Offset(c.x - unit * .19f, c.y - unit * .24f),
+                androidx.compose.ui.geometry.Size(unit * .38f, unit * .48f), androidx.compose.ui.geometry.CornerRadius(unit * .035f))
+            drawRoundRect(deep, Offset(c.x - unit * .19f, c.y - unit * .24f),
+                androidx.compose.ui.geometry.Size(unit * .38f, unit * .48f), androidx.compose.ui.geometry.CornerRadius(unit * .035f), style = Stroke(sw))
+            drawLine(gold, Offset(c.x - unit * .11f, c.y - unit * .12f), Offset(c.x + unit * .11f, c.y - unit * .12f), sw * .65f)
+            for (i in 0..2) drawLine(plum.copy(alpha = .75f), Offset(c.x - unit * .11f, c.y - unit * .025f + i * unit * .075f),
+                Offset(c.x + unit * .11f, c.y - unit * .025f + i * unit * .075f), sw * .5f)
+            drawCircle(gold, unit * .07f, Offset(c.x + unit * .20f, c.y + unit * .19f))
+            drawCircle(rose, unit * .035f, Offset(c.x + unit * .20f, c.y + unit * .19f))
         } else if (isGrowth) {
             val path = Path().apply {
                 moveTo(c.x - unit * .22f, c.y + unit * .19f)
