@@ -941,190 +941,40 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
 @Composable
 internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onExplore: (() -> Unit)?,
     onGuess: () -> Unit, onRelation: () -> Unit) {
+    val items = buildList<Triple<String, Int, () -> Unit>> {
+        add(Triple("궁합의 별자리", R.drawable.theme2_scene_couple, onPair))
+        add(Triple("친구", R.drawable.theme2_friend, onFriends))
+        if (onExplore != null) add(Triple("인연 탐색", R.drawable.theme2_love, onExplore))
+        add(Triple("상대 성향", R.drawable.theme2_inner, onGuess))
+        add(Triple("관계별 성향", R.drawable.theme2_core, onRelation))
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp)
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Box(
-            Modifier.fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFF39294F), Color(0xFF72577F), Color(0xFFB887A6))
-                    ),
-                    RoundedCornerShape(28.dp)
-                )
-                .padding(horizontal = 18.dp, vertical = 18.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                    Box(
-                        Modifier.size(88.dp)
-                            .background(Color.White.copy(alpha = .12f), RoundedCornerShape(25.dp))
-                            .border(1.dp, Color(0x66F4DAB8), RoundedCornerShape(25.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Theme2VectorBadge(R.drawable.theme2_scene_couple, 78.dp)
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("✦ 마음이 이어지는 별자리 ✦", color = Color(0xFFFFE5BD),
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
-                        Text("마음과 마음이\n이어지는 공간", color = Color.White,
-                            fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("서로를 알아가는 다양한 여정을 시작해 보세요.",
-                            color = Color(0xFFF2E8F3), fontSize = 10.sp, lineHeight = 15.sp)
-                    }
-                }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(
-                    Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFE9CBA5), Color(0xFFD9C3E7), Color.Transparent))
-                ))
-                Text("이해하고 · 이어지고 · 발견하는 마음",
-                    color = Color(0xFFFFE9D0), fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold)
-            }
+        Theme2Title("로맨스 가든", "소중한 관계의 마음을 알아보세요.")
+        Box(Modifier.fillMaxWidth().height(132.dp), contentAlignment = Alignment.Center) {
+            Theme2Art(R.drawable.theme2_scene_couple, Modifier.size(126.dp))
         }
-
-        Card(
-            onClick = onPair,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(25.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCFF)),
-            border = BorderStroke(1.dp, Color(0xFFDCC9EC)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
-            Box(Modifier.fillMaxWidth().background(
-                Brush.horizontalGradient(listOf(Color(0xFFF0E7FA), Color(0xFFFFF9FC), Color(0xFFFFF0F5)))
-            )) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 15.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(13.dp)
-                ) {
-                    Box(
-                        Modifier.size(108.dp)
-                            .background(
-                                Brush.radialGradient(listOf(Color.White, Color(0xFFE6D9F4), Color(0xFFF8E5EE))),
-                                RoundedCornerShape(25.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Theme2VectorBadge(R.drawable.theme2_scene_couple, 96.dp)
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("01  ·  마음의 연결", color = Color(0xFF9A7DB6),
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text("궁합의 별자리", color = Theme2Design.textPrimary,
-                            fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("친구와 나의 성향을 나란히 살펴보고\n서로의 닮은 점과 다른 점을 발견해요.",
-                            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 16.sp)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("마음 비교하기", color = Theme2Design.palette.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            Theme2ForwardArrow(Modifier.size(10.dp), Theme2Design.palette.primary)
-                        }
-                    }
-                }
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("✦ 새로운 인연 만나기 ✦", color = Theme2Design.palette.secondaryInk,
-                fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                Card(
-                    onClick = onFriends,
-                    modifier = Modifier.weight(if (onExplore != null) 1f else 2f).heightIn(min = 154.dp),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFAFD)),
-                    border = BorderStroke(1.dp, Color(0xFFE8D8E9)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(11.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(76.dp).background(
-                            Brush.radialGradient(listOf(Color.White, Color(0xFFECE3F7), Color(0xFFFFEAF1))),
-                            CircleShape
-                        ), contentAlignment = Alignment.Center) {
-                            Theme2VectorBadge(R.drawable.theme2_friend, 67.dp)
-                        }
-                        Text("친구", color = Theme2Design.textPrimary,
-                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("친구 연결과 요청", color = Theme2Design.textSecondary,
-                            fontSize = 10.sp, textAlign = TextAlign.Center)
-                    }
-                }
-                if (onExplore != null) {
-                    Card(
-                        onClick = onExplore,
-                        modifier = Modifier.weight(1f).heightIn(min = 154.dp),
+        items.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                pair.forEach { entry ->
+                    Card(onClick = entry.third, modifier = Modifier.weight(1f).height(118.dp),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFAFD)),
-                        border = BorderStroke(1.dp, Color(0xFFE8D8E9)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(11.dp),
+                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                        border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                        Column(Modifier.fillMaxSize().padding(10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(Modifier.size(76.dp).background(
-                                Brush.radialGradient(listOf(Color.White, Color(0xFFF1E2F5), Color(0xFFFFEAF1))),
-                                CircleShape
-                            ), contentAlignment = Alignment.Center) {
-                                Theme2VectorBadge(R.drawable.theme2_love, 67.dp)
-                            }
-                            Text("인연 탐색", color = Theme2Design.textPrimary,
-                                fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("새로운 인연 알아보기", color = Theme2Design.textSecondary,
-                                fontSize = 10.sp, textAlign = TextAlign.Center)
+                            verticalArrangement = Arrangement.Center) {
+                            Theme2Art(entry.second, Modifier.size(58.dp))
+                            Spacer(Modifier.height(7.dp))
+                            Text(entry.first, color = Theme2Design.textPrimary, fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
                         }
                     }
-                }
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("✦ 서로를 이해하는 시간 ✦", color = Theme2Design.palette.secondaryInk,
-                fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Card(
-                onClick = onGuess,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(21.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Theme2Design.cardOutline),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-            ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Theme2VectorBadge(R.drawable.theme2_inner, 56.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("상대 성향", color = Theme2Design.textPrimary,
-                            fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("상대 NBTI를 추측하고 이해의 단서를 찾아요.",
-                            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp)
-                    }
-                    Theme2Chevron(Modifier.size(20.dp))
-                }
-            }
-            Card(
-                onClick = onRelation,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(21.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Theme2Design.cardOutline),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-            ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Theme2VectorBadge(R.drawable.theme2_friend, 56.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("관계별 성향", color = Theme2Design.textPrimary,
-                            fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("관계에 따라 달라지는 나의 모습을 발견해요.",
-                            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp)
-                    }
-                    Theme2Chevron(Modifier.size(18.dp), Theme2Design.palette.primary)
                 }
             }
         }
@@ -1138,53 +988,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Box(
-            Modifier.fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(Theme2Design.canvasTop, Theme2Design.cardSurface, Theme2Design.pinkSoft)
-                    ),
-                    RoundedCornerShape(28.dp)
-                )
-                .padding(horizontal = 19.dp, vertical = 19.dp)
-        ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Box(
-                    Modifier.size(94.dp)
-                        .background(Theme2Design.violetSoft, RoundedCornerShape(26.dp))
-                        .border(1.dp, Theme2Design.cardOutline, RoundedCornerShape(26.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Theme2VectorBadge(R.drawable.theme2_scene_archive, 82.dp)
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("나의 기록과 성장", color = Theme2Design.palette.primary,
-                        fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.25.sp)
-                    Text("기억의 보물창고", color = Theme2Design.textPrimary,
-                        fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("나를 발견한 순간과 성장의 흔적을\n이곳에 소중히 모아 두었어요.",
-                        color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
-                }
-            }
-            Box(
-                Modifier.align(Alignment.BottomEnd).padding(end = 2.dp, bottom = 1.dp)
-                    .size(5.dp).background(Theme2Design.orbitGold, CircleShape)
-            )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("나의 이야기", color = Theme2Design.palette.secondaryInk,
-                fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-            Text("당신의 이야기가 쌓이는 곳", color = Theme2Design.textPrimary,
-                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text("기록을 다시 읽고, 성장의 결실로 나만의 공간을 완성해 보세요.",
-                color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
-        }
-
+        Theme2Title("기억의 보물창고", "나를 이해한 기록과 성장의 결실")
         Card(
             onClick = onReports,
             modifier = Modifier.fillMaxWidth(),
@@ -1223,9 +1027,9 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                         Text("나의 리포트", color = Theme2Design.textPrimary,
                             fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         Text("저장된 검사 결과와\n나를 이해한 기록을 다시 살펴보세요.",
-                            color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
+                            color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 17.sp)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("기록 열어보기", color = Theme2Design.palette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("기록 열어보기", color = Theme2Design.palette.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Theme2ForwardArrow(Modifier.size(11.dp), Theme2Design.palette.primary)
                         }
                     }
@@ -1251,7 +1055,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text("성장", color = Theme2Design.palette.secondaryInk,
-                        fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = .7.sp)
+                        fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = .7.sp)
                     Box(
                         Modifier.size(86.dp)
                             .background(
@@ -1265,7 +1069,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                     Text("나의 칭호", color = Theme2Design.textPrimary,
                         fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Text("성장으로 얻은\n나만의 이름", color = Theme2Design.textSecondary,
-                        fontSize = 10.sp, lineHeight = 15.sp, textAlign = TextAlign.Center)
+                        fontSize = 12.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
                 }
             }
             Card(
@@ -1282,7 +1086,7 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text("꾸미기", color = Theme2Design.palette.secondaryInk,
-                        fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = .45.sp)
+                        fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = .45.sp)
                     Box(
                         Modifier.size(86.dp)
                             .background(
@@ -1296,20 +1100,9 @@ internal fun Theme2RecordsLanding(onReports: () -> Unit, onTitles: () -> Unit, o
                     Text("나의 꾸미기", color = Theme2Design.textPrimary,
                         fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Text("보유한 장식으로\n공간을 표현하기", color = Theme2Design.textSecondary,
-                        fontSize = 10.sp, lineHeight = 15.sp, textAlign = TextAlign.Center)
+                        fontSize = 12.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
                 }
             }
-        }
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Box(Modifier.width(26.dp).height(1.dp).background(Color(0xFFD8C4E8)))
-            Text("  모든 순간이 나의 이야기가 됩니다  ",
-                color = Color(0xFF9A83B0), fontSize = 10.sp,
-                fontWeight = FontWeight.Bold, letterSpacing = .65.sp)
-            Box(Modifier.width(26.dp).height(1.dp).background(Color(0xFFD8C4E8)))
         }
     }
 }
@@ -1369,132 +1162,38 @@ private fun Theme2TrainingRealmArtwork(kind: Int, modifier: Modifier = Modifier)
 @Composable
 internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
     val entries = listOf(
-        Triple("우정 대화", "친구와 마음을 나누고 서로를 이해하는 연습", Theme2Routes.TALK),
-        Triple("연인 대화", "사랑과 감정을 따뜻하고 솔직하게 표현하는 연습", Theme2Routes.QUESTION),
-        Triple("직장 대화", "동료와 존중하며 함께 해결하는 대화 연습", Theme2Routes.STORY),
-        Triple("가족 대화", "가족의 마음을 살피고 편안하게 소통하는 연습", Theme2Routes.GROWTH)
+        Triple("우정 대화", "친구의 마음을 이해하는 연습", Theme2Routes.TALK),
+        Triple("연인 대화", "감정을 따뜻하고 솔직하게 표현하기", Theme2Routes.QUESTION),
+        Triple("직장 대화", "존중하며 함께 문제를 해결하기", Theme2Routes.STORY),
+        Triple("가족 대화", "가족의 마음을 살피며 소통하기", Theme2Routes.GROWTH)
     )
+    val artwork = listOf(R.drawable.theme2_friend, R.drawable.theme2_love, R.drawable.theme2_work, R.drawable.theme2_family)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = Theme2Design.pageHorizontalPadding.dp, vertical = Theme2Design.pageVerticalPadding.dp),
-        verticalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp)
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Theme2Panel {
-            Box(
-                Modifier.fillMaxWidth()
-                    .background(
-                        Brush.linearGradient(listOf(Color(0xFFF1E8FB), Color(0xFFFFF8FC), Color(0xFFFCECF3))),
-                        RoundedCornerShape(20.dp)
-                    )
-                    .border(1.dp, Color(0x66D8C5E9), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 13.dp, vertical = 15.dp)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(13.dp)
-                ) {
-                    Box(
-                        Modifier.size(98.dp)
-                            .background(
-                                Brush.radialGradient(listOf(Color.White, Color(0xFFE9DDF8), Color(0xFFF8E3EF))),
-                                CircleShape
-                            )
-                            .border(1.dp, Color(0x88D8C5E9), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Theme2TrainingRealmArtwork(0, Modifier.size(88.dp))
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("관계에 맞춘 대화 연습", color = Theme2Design.palette.secondaryInk,
-                            fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
-                        Text("마음을 잇는 대화 연습", color = Theme2Design.textPrimary,
-                            fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 25.sp)
-                        Text("상대의 마음을 이해하고 내 생각을 건강하게 전하는 연습을 시작해요.",
-                            color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
-                    }
-                }
-                Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(5.dp)
-                    .background(Theme2Design.orbitGold, CircleShape))
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(top = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(Modifier.weight(1f).height(1.dp).background(
-                    Brush.horizontalGradient(listOf(Color.Transparent, Theme2Design.orbitGold))))
-                Text("관계별 연습", color = Theme2Design.palette.secondaryInk,
-                    fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.15.sp)
-                Box(Modifier.weight(1f).height(1.dp).background(
-                    Brush.horizontalGradient(listOf(Theme2Design.orbitGold, Color.Transparent)))
-                )
-            }
-            Text("관계마다 필요한 대화의 방식은 조금씩 달라요. 지금 연습하고 싶은 관계를 선택해 보세요.",
-                color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 19.sp)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("네 가지 관계", color = Theme2Design.palette.secondaryInk,
-                fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
-            Text("어떤 관계를 연습할까요?", color = Theme2Design.textPrimary,
-                fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-            Text("네 가지 관계에 맞춘 대화 훈련", color = Theme2Design.textSecondary,
-                fontSize = 12.sp)
-        }
+        Theme2Title("마음을 잇는 대화 연습", "연습할 관계를 선택해 보세요.")
         entries.forEachIndexed { index, entry ->
-            Card(
-                onClick = { onOpen(entry.third) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+            Card(onClick = { onOpen(entry.third) }, modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
                 border = BorderStroke(1.dp, Theme2Design.cardOutline),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Box(
-                    Modifier.fillMaxWidth().background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFFFFFCFF), if (index % 2 == 0) Color(0xFFF2EAFF) else Color(0xFFFFF0F6))
-                        )
-                    )
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(13.dp)
-                    ) {
-                        Box(
-                            Modifier.size(104.dp).clip(RoundedCornerShape(21.dp))
-                                .background(Brush.radialGradient(listOf(Color.White, Theme2Design.violetSoft, Theme2Design.pinkSoft)))
-                                .border(1.dp, Color(0x77D8C5E9), RoundedCornerShape(21.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Theme2TrainingRealmArtwork(index, Modifier.size(94.dp))
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("관계별 대화 연습",
-                                color = Theme2Design.palette.secondaryInk, fontSize = 9.sp,
-                                fontWeight = FontWeight.Black, letterSpacing = .8.sp)
-                            Text(entry.first, color = Theme2Design.textPrimary,
-                                fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(entry.second, color = Theme2Design.textSecondary,
-                                fontSize = 11.sp, lineHeight = 16.sp)
-                            Row(verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("훈련 시작", color = Theme2Design.palette.primary,
-                                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Theme2ForwardArrow(Modifier.size(16.dp))
-                            }
-                        }
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Theme2Art(artwork[index], Modifier.size(72.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(entry.first, color = Theme2Design.textPrimary, fontSize = 17.sp,
+                            fontWeight = FontWeight.ExtraBold)
+                        Text(entry.second, color = Theme2Design.textSecondary, fontSize = 13.sp,
+                            lineHeight = 19.sp)
                     }
-                    Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(5.dp)
-                        .background(Theme2Design.orbitGold, CircleShape))
+                    Theme2Chevron(Modifier.size(20.dp))
                 }
             }
         }
-        Text("작은 연습이 더 따뜻하고 단단한 관계를 만들어 줍니다.",
-            modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-            color = Theme2Design.textSecondary, fontSize = 11.sp,
-            textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
     }
 }
 
