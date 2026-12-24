@@ -983,3 +983,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `aa3dcab379e8805062322639a2959f4c85f119a2`
 - 결과 커밋 SHA: `b96d3c9d851301d7b7357c6f6d29029f1cf4aa26`
 - 검증: GitHub 소스 변경 커밋 확인. Kotlin 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 후속 Actions 결과 확인 전.
+
+
+### 2026-12-24 14:00:12 KST — Theme 2 칭호·꾸미기 화면의 게임형 문구 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 칭호, 나의 꾸미기
+- 대형 기능 모듈: 칭호 수집·보관·장착, 꾸미기 아이템 획득·프로필 적용
+- 작은 세부 모듈: `ReportInventoryScreen`의 칭호/꾸미기 섹션 제목·안내·잠금 기준·획득 다이얼로그·완료 메시지
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: Theme 2를 게임형 표현이 아닌 기준 시안 8개의 비게임형 시각 언어로 통일한다.
+- 변경 내용: Theme 2에서 칭호 보상·레벨·해금·캐릭터 장비 표현을 검사/학습 기록에 따라 만나는 칭호와 꾸미기 아이템의 보관·프로필 적용 표현으로 바꿨다. 보상 기준 계산, 수집·장착·저장 기능과 다른 테마의 기존 문구는 유지했다.
+- 기준 커밋 SHA: `b96d3c9d851301d7b7357c6f6d29029f1cf4aa26`
+- 결과 커밋 SHA: `e8ffeec0dc10f62f3cde3c48191c864845ef57f1`
+- 검증: GitHub diff 확인. Kotlin 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 후속 Actions 결과 확인 전.
