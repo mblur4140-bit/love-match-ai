@@ -858,18 +858,58 @@ internal fun Theme2AnswerScale(
 ) {
     val choices = answerOptions.takeIf { it.size == 5 }
         ?: listOf(left, "왼쪽에 조금 더 가까워요", "두 가지 모두 비슷해요", "오른쪽에 조금 더 가까워요", right)
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         choices.forEachIndexed { i, answer ->
             val chosen = selected == i + 1
-            Card(onClick = { onSelect(i + 1) }, modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(23.dp),
-                colors = CardDefaults.cardColors(containerColor = if (chosen) Theme2Design.palette.primary else Theme2Design.palette.surface),
-                border = BorderStroke(if (chosen) 2.dp else 1.dp,
-                    if (chosen) Theme2Design.palette.primary else Theme2Design.palette.outline)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (chosen) "♥" else "♡", color = if (chosen) Color.White else Theme2Design.palette.primary, fontSize = 20.sp)
-                    Text(appText(answer), color = if (chosen) Color.White else Theme2Design.palette.ink, modifier = Modifier.weight(1f).padding(start = 11.dp),
-                        fontSize = 14.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium)
+            Card(
+                onClick = { onSelect(i + 1) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(19.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (chosen) Color(0xFFF0E7FB) else Color(0xFFFFFCFF)
+                ),
+                border = BorderStroke(
+                    if (chosen) 1.7.dp else 1.dp,
+                    if (chosen) Color(0xFFA987CE) else Color(0xFFE8DDED)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (chosen) 2.dp else 0.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 58.dp)
+                        .padding(horizontal = 13.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(11.dp)
+                ) {
+                    Box(
+                        Modifier.size(31.dp)
+                            .background(
+                                if (chosen) Brush.linearGradient(listOf(Color(0xFF9671C0), Color(0xFFC18ABF)))
+                                else Brush.linearGradient(listOf(Color(0xFFF2EAF8), Color(0xFFFFF1F6))),
+                                CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("0${i + 1}", color = if (chosen) Color.White else Color(0xFF9276AA),
+                            fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                    Text(
+                        appText(answer),
+                        color = if (chosen) Color(0xFF624783) else Theme2Design.palette.ink,
+                        modifier = Modifier.weight(1f),
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium
+                    )
+                    if (chosen) {
+                        Canvas(Modifier.size(17.dp)) {
+                            drawCircle(Color(0xFF9671C0), style = androidx.compose.ui.graphics.drawscope.Stroke(1.8.dp.toPx()))
+                            drawCircle(Color(0xFF9671C0), radius = size.minDimension * .25f)
+                        }
+                    } else {
+                        Canvas(Modifier.size(17.dp)) {
+                            drawCircle(Color(0xFFD9C9E5), style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
+                        }
+                    }
                 }
             }
         }
