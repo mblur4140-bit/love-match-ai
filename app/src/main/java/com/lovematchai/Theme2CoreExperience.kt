@@ -325,8 +325,8 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                         Theme2Panel {
                             SelectionContainer {
                                 Column(
-                                    Modifier.fillMaxWidth().padding(18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                                    Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
+                                    verticalArrangement = Arrangement.spacedBy(13.dp)
                                 ) {
                                 Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
                                     fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
@@ -334,7 +334,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
                                 Theme2NbtiSection(report.nbtiResult, professional = false)
                                 report.dimensions.forEach { result ->
-                                    Divider(color = Theme2Design.palette.outline)
+                                    Divider(color = Theme2Design.cardOutline)
                                     Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
                                         fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                                     Text(appText(result.tendency), color = Theme2Design.palette.ink,
@@ -363,8 +363,8 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                         Theme2Panel {
                             SelectionContainer {
                                 Column(
-                                    Modifier.fillMaxWidth().padding(18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                                    Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
+                                    verticalArrangement = Arrangement.spacedBy(13.dp)
                                 ) {
                                     Text("일반 리포트 · 전체 분석", color = Theme2Design.palette.ink,
                                         fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
@@ -372,7 +372,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                         color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp)
                                     Theme2NbtiSection(report.nbtiResult, professional = false)
                                     report.dimensions.forEach { result ->
-                                        Divider(color = Color(0xFFF0DDE7))
+                                        Divider(color = Theme2Design.cardOutline)
                                         Text(appText(result.dimension.title), color = Theme2Design.palette.primary,
                                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                                         Text(appText(result.tendency), color = Theme2Design.palette.ink,
@@ -430,7 +430,7 @@ private fun Theme2NbtiSection(
     if (result == null) return
     val topThree = RomanticMbtiEngine.topThreeTypes(result)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Divider(color = Color(0xFFF0DDE7))
+        Divider(color = Theme2Design.cardOutline)
         Text("NBTI 통합 성향", color = Theme2Design.palette.primary,
             fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
