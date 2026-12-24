@@ -1080,3 +1080,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `f144a16ea3951d65e22767629f26cb7e600b812c`
 - 결과 커밋 SHA: `fb78e84019e8b455a93ed057389578a54fd45fc5`
 - 검증: 실제 `Theme2ProfileHeader` 호출 화면과 해당 문자열을 확인하고 수정했다. Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다.
+
+
+### 2026-12-24 14:05:18 KST — 내 프로필 클라우드 동기화 카드 Theme 2 스타일 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 회원 프로필 클라우드 동기화 및 사진 업로드
+- 작은 세부 모듈: `CloudProfileSyncCard`의 카드 표면·테두리·제목/본문 색상·업로드/불러오기/저장 버튼·진행 표시
+- 변경 파일: `app/src/main/java/com/lovematchai/CloudProfileSync.kt`
+- 사용자 요청/이유: 내 프로필 페이지 내부의 클라우드 동기화 영역도 Theme 2 기준 시안의 공통 시각 체계로 통일한다.
+- 변경 내용: Theme 2에서 동기화 카드를 공통 표면/테두리/텍스트 색상으로 연결하고 버튼과 진행 표시를 보라색 강조 체계로 맞췄다. 서버 동기화, 사진 업로드, 프로필 저장 기능 및 다른 테마는 변경하지 않았다.
+- 기준 커밋 SHA: `fb78e84019e8b455a93ed057389578a54fd45fc5`
+- 결과 커밋 SHA: `8edd50a808d8130275fccc33efff7512b76c436f`
+- 검증: GitHub 소스 변경 성공. Kotlin 컴파일·단위 테스트·APK 빌드는 후속 Actions에서 확인한다.
