@@ -3426,7 +3426,8 @@ private fun CompatibilityScreen(
             SideEffect { if (!responseStartTimes.containsKey(question.id)) responseStartTimes[question.id] = questionShownAt }
             Theme2QuestionPage(
                 question = Theme2QuestionUi(index + 1, selectedNbtiQuestions.size, answers.size,
-                    question.prompt, "", question.leftLabel, question.rightLabel, selected, question.answerOptions),
+                    question.prompt, "", question.leftLabel, question.rightLabel, selected,
+                    question.answerOptions.sortedBy { option -> option.value }.map { option -> option.text }),
                 artwork = R.drawable.theme2_core,
                 onAnswer = { value ->
                     val previous = answers[question.id]
