@@ -226,7 +226,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                 "summary" -> {
                     item {
                         Theme2Panel {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2CoreVectorBadge(Modifier.size(144.dp)) }
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2VectorBadge(R.drawable.theme2_inner, 144.dp) }
                             Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                                 color = Theme2Design.palette.primary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                             Text(standout?.tendency ?: "나를 이해하는 새로운 발견", Modifier.fillMaxWidth(),
@@ -485,21 +485,6 @@ private fun Theme2NbtiSection(
         }
         Text("유사도는 네 축의 응답 방향을 바탕으로 계산한 참고 지표이며, 공식 MBTI 검사나 고정된 성격 판정이 아닙니다.",
             color = Theme2Design.palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-    }
-}
-
-@Composable
-private fun Theme2CoreVectorBadge(modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(32.dp),
-        color = Theme2Design.palette.primarySoft,
-        border = BorderStroke(1.dp, Theme2Design.palette.outline)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text("◎", color = Theme2Design.palette.primary, fontSize = 68.sp,
-                fontWeight = FontWeight.Light)
-        }
     }
 }
 
