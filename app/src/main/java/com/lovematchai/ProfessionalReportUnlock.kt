@@ -281,7 +281,7 @@ fun ProfessionalReportOverviewCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFF0DDE7))
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Text(appText("✦ PROFESSIONAL REPORT"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.sp)
+            Text(appText("✦ 심층 전문 리포트 ✦"), color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, letterSpacing = .35.sp)
             Text(appText(report.headline), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
             Text(appText("분석 범위 · ${report.confidence}"), color = androidx.compose.ui.graphics.Color(0xFF8066B0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
             if (showGeneralOverview) {
