@@ -1036,6 +1036,8 @@ internal fun FriendRequestsInboxScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var showInviteCard by remember { mutableStateOf(false) }
+    var theme2FriendTab by remember { mutableStateOf(0) }
+    var theme2ShowAdd by remember { mutableStateOf(false) }
     var myMemberId by remember { mutableStateOf("") }
     var memberIdQuery by remember { mutableStateOf("") }
     var memberSearchResult by remember { mutableStateOf<MemberIdSearchResult?>(null) }
@@ -1066,13 +1068,63 @@ internal fun FriendRequestsInboxScreen(
     val incoming = rows.filter { it.status == "pending" && !it.iAmRequester }
     val outgoing = rows.filter { it.status == "pending" && it.iAmRequester }
     val friends = rows.filter { it.status == "accepted" && it.requesterType == "friend" }
+    val refreshRequests: () -> Unit = {
+        scope.launch {
+            busy = true
+            try {
+                refresh()
+                message = "친구 요청함을 새로 확인했어요."
+            } catch (e: Exception) {
+                message = e.message ?: "새로고침에 실패했어요."
+            } finally {
+                busy = false
+            }
+        }
+    }
 
     Column(
         modifier.fillMaxSize().background(if (Theme2Design.active) Color.Transparent else Color(0xFF241F33))
             .verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Card(
+        if (Theme2Design.active) {
+            val labels = listOf("친구 목록 ${friends.size}", "받은 요청 ${incoming.size}", "보낸 요청 ${outgoing.size}")
+            Row(
+                Modifier.fillMaxWidth().background(Theme2Design.cardSurface, RoundedCornerShape(24.dp)).padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                labels.forEachIndexed { index, label ->
+                    val selected = theme2FriendTab == index
+                    Surface(
+                        onClick = { theme2FriendTab = index; theme2ShowAdd = false },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (selected) Theme2Design.violet else Theme2Design.cardSurface
+                    ) {
+                        Box(Modifier.padding(horizontal = 3.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
+                            Text(label, color = if (selected) Color.White else Theme2Design.textPrimary,
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = refreshRequests, enabled = !busy) {
+                    Text(if (busy) "확인 중…" else "새로고침")
+                }
+                Spacer(Modifier.weight(1f))
+                if (theme2ShowAdd || theme2FriendTab != 0 || friends.isNotEmpty()) OutlinedButton(onClick = { theme2ShowAdd = !theme2ShowAdd },
+                    shape = RoundedCornerShape(Theme2Design.buttonCornerRadius.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
+                    Text(if (theme2ShowAdd) "친구 추가 닫기" else "친구 추가 +")
+                }
+            }
+            if (message != "친구 요청을 확인하고 소중한 인연을 연결해 보세요.") {
+                Text(message, color = Theme2Design.textSecondary, fontSize = 13.sp, lineHeight = 19.sp)
+            }
+        } else Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747)),
             border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))
@@ -1087,19 +1139,7 @@ internal fun FriendRequestsInboxScreen(
                 }
                 Text(message, color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFF1E8D7), fontSize = 12.sp, lineHeight = 18.sp)
                 OutlinedButton(
-                    onClick = {
-                        scope.launch {
-                            busy = true
-                            try {
-                                refresh()
-                                message = "친구 요청함을 새로 확인했어요."
-                            } catch (e: Exception) {
-                                message = e.message ?: "새로고침에 실패했어요."
-                            } finally {
-                                busy = false
-                            }
-                        }
-                    },
+                    onClick = refreshRequests,
                     enabled = !busy,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE7AE)),
                     border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))
@@ -1109,6 +1149,7 @@ internal fun FriendRequestsInboxScreen(
             }
         }
 
+        if (!Theme2Design.active || theme2ShowAdd) {
         Card(
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
@@ -1205,7 +1246,8 @@ internal fun FriendRequestsInboxScreen(
             }
         }
 
-        FriendInboxSection(
+        }
+        if (!Theme2Design.active || theme2FriendTab == 1) FriendInboxSection(
             title = "받은 친구 요청  ${incoming.size}",
             emptyMessage = if (incoming.isEmpty()) "아직 도착한 친구 요청이 없어요. 새로운 인연을 천천히 기다려 보세요." else null
         ) {
@@ -1252,7 +1294,7 @@ internal fun FriendRequestsInboxScreen(
             }
         }
 
-        FriendInboxSection(
+        if (!Theme2Design.active || theme2FriendTab == 2) FriendInboxSection(
             title = "보낸 친구 요청  ${outgoing.size}",
             emptyMessage = if (outgoing.isEmpty()) "보낸 친구 요청이 없습니다." else null
         ) {
@@ -1283,7 +1325,15 @@ internal fun FriendRequestsInboxScreen(
             }
         }
 
-        FriendInboxSection(
+        if (Theme2Design.active && theme2FriendTab == 0 && friends.isEmpty() && !busy && !theme2ShowAdd) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 22.dp, horizontal = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Theme2Art(R.drawable.theme2_scene_friends, Modifier.size(136.dp))
+                Theme2Title("아직 친구가 없어요", "함께하는 친구를 추가해 보세요.")
+                Theme2GoldButton("친구 추가하기 +", { theme2ShowAdd = true }, Modifier.fillMaxWidth())
+            }
+        } else if (!Theme2Design.active || (theme2FriendTab == 0 && friends.isNotEmpty())) FriendInboxSection(
             title = "내 친구  ${friends.size}",
             emptyMessage = if (friends.isEmpty()) "아직 친구가 없어요. 인연 탐색에서 첫 친구를 만나 보세요." else null
         ) {
