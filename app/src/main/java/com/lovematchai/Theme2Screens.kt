@@ -443,21 +443,35 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Box(
-                                Modifier.fillMaxWidth().height(112.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                Modifier.fillMaxWidth().height(116.dp)
                                     .background(
-                                        Brush.linearGradient(
-                                            listOf(Theme2Design.violetSoft, Theme2Design.pinkSoft)
+                                        Brush.radialGradient(
+                                            listOf(Color(0xFFFFF9FE), Theme2Design.violetSoft, Theme2Design.pinkSoft)
                                         )
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Theme2VectorBadge(entry.art, 78.dp)
+                                Box(
+                                    Modifier.size(96.dp).border(1.dp, Theme2Design.cardOutline, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Box(
+                                        Modifier.size(78.dp).background(
+                                            Brush.linearGradient(listOf(Color.White, Color(0xFFFFF7FC))),
+                                            CircleShape
+                                        ).border(1.dp, Color(0xFFDCCBEF), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Theme2VectorBadge(entry.art, 62.dp)
+                                    }
+                                }
                             }
-                            Text(entry.title, color = Color(0xFF493568), fontSize = 15.sp,
-                                fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                            Text(entry.description, color = Color(0xFF746580), fontSize = 11.sp,
-                                lineHeight = 15.sp, minLines = 2)
+                            Text(entry.title, modifier = Modifier.fillMaxWidth(),
+                                color = Theme2Design.textPrimary, fontSize = 16.sp,
+                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1)
+                            Text(entry.description, modifier = Modifier.fillMaxWidth(),
+                                color = Theme2Design.textSecondary, fontSize = 11.sp,
+                                lineHeight = 16.sp, minLines = 2, textAlign = TextAlign.Center)
                         }
                     }
                 }
