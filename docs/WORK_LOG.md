@@ -1623,3 +1623,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: Theme2Design `5ffdcb028ec08014168f47c540a338af6c6c4119`, Theme2RoutesTest `f8ece16833da58d074845c8e7b15279461b87415`.
 - 결과 소스 커밋: Theme2Design `9e702bd3d1be726f116dfe0a4b9d017c58a51db4`, Theme2RoutesTest `56ab5149ae42d55876db8e418c773c5df15a9204`.
 - 검증: 주요 허브 5개와 집중형 목적지 7개에 대한 정책 단위 테스트를 추가했다. Android 테스트·컴파일·APK 빌드는 최신 커밋 기준 CI 확인이 필요하다.
+
+
+## 2026-12-24 — Theme 2 내면 탐색·전체 메뉴·성향 기록의 보조 라벨 정돈
+- 앱 페이지: 심층분석 진입, 전체 메뉴, 나의 성향 기록
+- 대형 기능 모듈: 내면 탐색, 메뉴 탐색, 성향 아카이브
+- 작은 세부 모듈: 히어로 캡션, 메뉴 순번 라벨, 프로필 보조 제목 및 유사 유형 지표
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일부 8sp 장식 캡션이 지나치게 작고, 전체 메뉴와 성향 기록의 장식 라벨에 불필요한 영문이 남아 한국어 화면 흐름을 끊었다.
+- 변경 내용: 심층분석 히어로의 두 보조 캡션을 8sp에서 10sp로 조정하고, 전체 메뉴의 `MENU`를 `메뉴`로 바꾸며 해당 순번 라벨을 9sp로 조정했다. 성향 기록의 `MY PERSONAL DNA`를 `나의 성향 프로필`, `NBTI TOP 3`를 `유사 유형 3가지`로 바꾸고 유사도 보조 문구를 8sp에서 10sp로 조정했다.
+- 보존 사항: 화면 구성·장식선·카드·색상·유형 계산·유사도 산출·선택 동작과 저장 데이터는 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: Theme2Screens `134d24045483dbc2f63b5de34b6e58dd17b29817`, MainActivity `2515a8d8ddd61100660d1d1e54924decc31c4a65`.
+- 결과 소스 커밋: Theme2Screens `0c5ed001666dd65c27d4433f988d81365a624ef8`, MainActivity `56eecfb70c8d8665727f831c88a75ab517c2a1a8`.
+- 검증: 대상 문자열 및 글자 크기의 정확한 치환을 확인했다. 최신 Android 컴파일·자동 테스트·APK 빌드는 후속 CI 확인이 필요하다.
