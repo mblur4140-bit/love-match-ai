@@ -447,84 +447,68 @@ object LoveDnaEngine {
  */
 internal object CoreDnaGeneralNarrativeBuilder {
     fun build(report: LoveDnaReport): String {
-        val dimensions = report.dimensions.associateBy { it.dimension.id }
-        fun responseCount(id: String) = report.responses.count { it.dimensionId == id }
-        fun preference(id: String, left: String, right: String, balanced: String): String? {
-            val result = dimensions[id] ?: return null
-            if (responseCount(id) == 0) return null
-            return when {
-                result.rightPercent < 40 -> left
-                result.rightPercent > 60 -> right
-                else -> balanced
+        val measured = report.dimensions.associateBy { it.dimension.id }
+        val responsesByDimension = report.responses.groupBy { it.dimensionId }
+        val groups = listOf(
+            "감정과 문제를 다루는 방식" to listOf("emotion", "conflict", "decision"),
+            "관계 안에서 소통하고 가까워지는 방식" to listOf("communication", "trust", "social", "care", "intimacy"),
+            "안정감과 관계의 기준" to listOf("affection", "independence", "values"),
+            "일상과 변화에 대응하는 방식" to listOf("romance", "future", "stress", "repair", "play")
+        )
+        fun responseSentence(id: String): String {
+            val answers = responsesByDimension[id].orEmpty()
+            if (answers.isEmpty()) return ""
+            val sorted = answers.sortedByDescending { kotlin.math.abs(it.scoredValue - 3) }
+            val representative = sorted.first()
+            val dimensionTitle = measured[id]?.dimension?.title ?: representative.dimensionTitle
+            val first = "$dimensionTitle 영역에서는 '${representative.prompt}'라는 질문에 '${representative.selectedChoice}'를 선택했습니다."
+            val low = answers.minByOrNull { it.scoredValue }
+            val high = answers.maxByOrNull { it.scoredValue }
+            return if (low != null && high != null &&
+                low.questionId != high.questionId && high.scoredValue - low.scoredValue >= 2) {
+                first + " 다만 '${low.prompt}'에서는 '${low.selectedChoice}'를, '${high.prompt}'에서는 '${high.selectedChoice}'를 선택해 같은 영역 안에서도 상황에 따른 차이가 함께 나타났습니다."
+            } else first
+        }
+
+        val paragraphs = groups.mapNotNull { (groupTitle, ids) ->
+            val observedIds = ids.filter { responsesByDimension[it].orEmpty().isNotEmpty() }
+            if (observedIds.isEmpty()) return@mapNotNull null
+            val evidence = observedIds.map(::responseSentence)
+            val interpretations = observedIds.mapNotNull { id ->
+                measured[id]?.let { result ->
+                    val direction = when {
+                        result.rightPercent < 40 -> result.dimension.leftPole
+                        result.rightPercent > 60 -> result.dimension.rightPole
+                        else -> "두 방향을 상황에 따라 조절하는 선택"
+                    }
+                    "${result.dimension.title}에서는 '$direction' 쪽 선택이 상대적으로 나타났습니다."
+                }
             }
+            buildString {
+                append("$groupTitle을 살펴보면 ")
+                append(interpretations.joinToString(" "))
+                append(" 실제 질문과 선택을 함께 보면 ")
+                append(evidence.joinToString(" "))
+                append(" 이 응답들은 해당 질문의 상황에서 편안하게 느낀 선택을 보여주는 단서이며, 모든 관계 상황에서 같은 행동을 한다는 뜻은 아닙니다.")
+            }
+        }.toMutableList()
+
+        val strongestNeeds = report.dimensions
+            .filter { responsesByDimension[it.dimension.id].orEmpty().isNotEmpty() }
+            .mapNotNull { item ->
+                val count = responsesByDimension[item.dimension.id].orEmpty().size
+                if (count == 0 || item.possibleNeed.isBlank()) null
+                else "${item.dimension.title}에서는 ${item.possibleNeed}"
+            }.take(3)
+        if (strongestNeeds.isNotEmpty()) {
+            paragraphs += "응답에서 드러난 선택을 실제 관계에 연결해 보면 ${strongestNeeds.joinToString(" 또한 ")}와 같은 조건이 중요할 가능성이 있습니다. 이는 확정된 심리적 원인이 아니라, 최근 경험을 돌아보며 확인해 볼 가설입니다. 대화에서는 ${report.dimensions.firstOrNull { responsesByDimension[it.dimension.id].orEmpty().isNotEmpty() }?.conversationTip.orEmpty()}"
         }
 
-        val paragraphs = mutableListOf<String>()
-        val emotion = preference("emotion", "차분히 정리하는 편", "적극적으로 표현하는 편", "상황에 따라 표현을 조절하는 편")
-        val conflict = preference("conflict", "충분히 숙고한 뒤 대응하는 편", "문제를 바로 다루는 편", "상황에 따라 숙고와 즉각적인 대응을 조절하는 편")
-        val decision = preference("decision", "정보를 충분히 살핀 뒤 판단하는 편", "빠르게 판단하고 실행하는 편", "숙고와 실행의 속도를 상황에 맞게 조절하는 편")
-        listOfNotNull(
-            emotion?.let { "감정을 다룰 때는 $it" },
-            conflict?.let { "의견 차이가 생기면 $it" },
-            decision?.let { "중요한 선택에서는 $it" }
-        ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += clauses.joinToString(". ", postfix = ".") +
-                " 이 선택들은 반응을 서두르기보다 상황을 이해하고 자신에게 맞는 대응을 찾으려는 경향으로 이어질 수 있습니다."
-        }
-
-        val communication = preference("communication", "맥락과 감정을 함께 살피는 편", "핵심을 분명하게 주고받는 편", "공감과 명료함을 상황에 맞게 조절하는 편")
-        val trust = preference("trust", "시간을 두고 행동을 관찰하며 신뢰를 쌓는 편", "명확한 약속을 확인하며 신뢰를 쌓는 편", "행동의 일관성과 약속을 함께 살피는 편")
-        val social = preference("social", "소수와 깊게 교류하는 편", "다양한 사람과 폭넓게 교류하는 편", "상대와 상황에 따라 교류의 폭을 조절하는 편")
-        val care = preference("care", "상대의 감정을 살피고 정서적으로 지지하는 편", "문제를 해결할 실질적인 도움을 건네는 편", "상대의 필요에 따라 정서적·실질적 도움을 조절하는 편")
-        val intimacy = preference("intimacy", "천천히 마음을 여는 편", "빠르게 마음을 나누는 편", "신뢰와 상황에 맞춰 마음을 여는 속도를 조절하는 편")
-        listOfNotNull(
-            communication?.let { "소통에서는 $it" },
-            trust?.let { "신뢰를 쌓을 때는 $it" },
-            social?.let { "사회적 관계에서는 $it" },
-            care?.let { "타인을 도울 때는 $it" },
-            intimacy?.let { "친밀해질 때는 $it" }
-        ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += clauses.joinToString(", ") +
-                "라는 선택이 함께 나타납니다. 관계의 깊이와 신뢰를 어떤 방식으로 만들어 가는지가 당신에게 중요한 단서가 될 수 있습니다."
-        }
-
-        val affection = preference("affection", "내적 확신을 중심에 두는 편", "상대의 반응과 외부의 확인을 중요하게 여기는 편", "내적 확신과 외부의 확인을 함께 살피는 편")
-        val independence = preference("independence", "협력과 책임 공유를 선호하는 편", "각자의 독립성과 자율성을 지키는 편", "협력과 개인의 자율성을 함께 조율하는 편")
-        val values = preference("values", "개인 원칙을 중시하는 편", "함께 합의한 기준과 약속을 중시하는 편", "개인 원칙과 공동 기준을 함께 고려하는 편")
-        listOfNotNull(
-            affection?.let { "인정과 안정감에서는 $it" },
-            independence?.let { "관계의 책임을 나눌 때는 $it" },
-            values?.let { "중요한 판단에서는 $it" }
-        ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += clauses.joinToString(", ") +
-                "라는 선택이 나타납니다. 함께하는 관계를 중요하게 여기면서도 무엇을 존중받아야 편안한지에 대한 자신만의 기준이 함께 작용할 수 있습니다."
-        }
-
-        val novelty = preference("romance", "익숙하고 안정적인 경험을 선호하는 편", "새롭고 다양한 경험을 즐기는 편", "익숙함과 새로움 사이에서 균형을 찾는 편")
-        val future = preference("future", "현재의 필요에 맞춰 계획을 유연하게 조정하는 편", "장기 목표를 세우고 계획하는 편", "현재의 필요와 장기 목표를 함께 고려하는 편")
-        val stress = preference("stress", "혼자만의 시간을 통해 회복하는 편", "믿을 만한 사람과 나누며 회복하는 편", "혼자 정리하는 시간과 타인과 나누는 시간을 조절하는 편")
-        val repair = preference("repair", "시간을 두고 자연스럽게 회복하는 편", "문제를 점검하고 의식적으로 개선하는 편", "자연스러운 회복과 의식적인 점검을 상황에 맞게 활용하는 편")
-        val play = preference("play", "차분하고 익숙한 즐거움을 선호하는 편", "활동적이고 즉흥적인 즐거움을 선호하는 편", "차분함과 활동성을 상황에 맞게 섞는 편")
-        listOfNotNull(
-            novelty?.let { "일상에서 즐거움을 찾을 때는 $it" },
-            future?.let { "미래를 준비할 때는 $it" },
-            stress?.let { "스트레스를 받으면 $it" },
-            repair?.let { "어려움을 회복할 때는 $it" },
-            play?.let { "여가에서는 $it" }
-        ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += clauses.joinToString(", ") +
-                "라는 선택이 나타납니다. 안정과 변화, 회복과 즐거움을 어떤 비율로 조율하는지가 일상의 편안함에 영향을 줄 수 있습니다."
-        }
-
-        if (paragraphs.isEmpty()) {
-            paragraphs += "아직 종합적인 해석을 만들 만큼 직접 응답이 충분하지 않습니다. 응답이 쌓이면 여러 성향이 서로 어떻게 연결되는지 함께 살펴볼 수 있습니다."
-        }
-
-        val limitedEvidence = LoveDnaEngine.dimensions.any { responseCount(it.id) < 3 }
-        paragraphs += if (limitedEvidence) {
-            "이번 해석은 총 ${report.answeredCount}개 응답에서 확인된 선호를 종합한 것입니다. 일부 영역은 직접 응답이 아직 적거나 비어 있으므로 고정된 성격으로 단정하기보다 현재 선택의 윤곽으로 이해해 주세요."
+        val answeredDimensions = responsesByDimension.count { it.value.isNotEmpty() }
+        paragraphs += if (report.answeredCount == 0) {
+            "아직 직접 응답이 없어 개인별 관계 성향을 서술할 근거가 없습니다. 응답이 쌓인 뒤 실제 선택을 중심으로 해석할 수 있습니다."
         } else {
-            "이 결과는 고정된 성격 판정이 아니라 응답에서 드러난 선호의 조합입니다. 실제 반응은 관계와 상황에 따라 달라질 수 있습니다."
+            "이번 해석은 총 ${report.answeredCount}개 응답과 ${answeredDimensions}개 성향 영역에서 확인된 선택을 바탕으로 작성했습니다. 응답이 적은 영역은 설명에서 제외했으며, 결과는 고정된 성격 판정이 아니라 현재 자기보고에서 드러난 선호의 흐름입니다. 실제 경험과 다르게 느껴지는 부분은 검사 결과보다 자신의 경험을 우선해 해석해 주세요."
         }
         return paragraphs.joinToString("\n\n")
     }
