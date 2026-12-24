@@ -87,6 +87,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 - 공통 입체 아이콘 추가: `app/src/main/java/com/lovematchai/Theme2Showcase.kt`의 왕관·설정·편지·방패·고객센터·효과음·옷·보석. 원본 이미지 생성/편집 없이 벡터(Canvas) 구현. 실기기 화면은 미검증.
 
+## 승인 시안 후속: 관계 탐색 및 소통·지원 페이지 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 경로/검증 근거 | 상태 |
+|---|---|---|---|---|---|
+| 상대 성향 알아보기 | 상대 NBTI 추측, 관계 선택·관찰·결과·공유 | `GuessOtherNbtiScreen` | `app/src/main/java/com/lovematchai/GuessOtherNbti.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 로맨스 가든 `onGuess` → 8번, 기존 질문/결과/공유 콜백 유지 | 월드맵 장식 대신 간결한 제목, 관계별 입체 벡터·라디오, 결과 카드 수정 |
+| 인연 탐색 | 공개 회원 목록, 궁합·자기이해 필터, 친구·쪽지·초대 | `MemberDiscoveryScreen`, `MemberDiscoveryCard`, `MemberAvatar` | `app/src/main/java/com/lovematchai/MemberDiscovery.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 15번, `romanticDiscoveryAvailable` 기존 상위 노출 조건, 서버 조건·정렬·페이지 분량·친구/쪽지 콜백 유지 | 무거운 장식 및 중복 안내 제거, 필터/회원 카드 정돈 |
+| 쪽지함 | 받은 쪽지·답장, 차단/신고/숨김, 포인트 정책 | `NoteInboxScreen`, `NoteInboxCard`, `Theme2LetterSeal`, `NoteThreadDialog` | `app/src/main/java/com/lovematchai/NoteInbox.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 더보기 → 10번; 대화 상세는 다이얼로그 내부 상태 | 어두운 배너 제거, 입체 편지, 목록 및 상세 색상 정리; 차단 등 기존 동작 유지 |
+| 공지사항 | 공지 목록, 읽음 처리, 상세 확인 | `AnnouncementScreen` | `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 하단 공지 탭 / 더보기 → 5번, 상세는 내부 상태 | 종류별 입체 벡터, 읽지 않은 상태·제목·본문 정돈 |
+| 고객센터 | 신규 문의·답변 내역·추가 메시지 | `CustomerSupportScreen` | `app/src/main/java/com/lovematchai/CustomerSupport.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 더보기 → 4번, 문의 상세 내부 상태; 비관리자 7번 분기도 공유 | 상담 아이콘, 문의 입력/접수 버튼·답변 여부·빈 목록 정돈 |
+
+- 공통 시각 모듈: `app/src/main/java/com/lovematchai/Theme2Showcase.kt`의 `Theme2ServiceHeader`는 각 서비스의 의미에 맞춘 기존 입체 벡터와 간결한 제목/필요한 안내만 표시. 신규 이미지 생성·편집 없음. 실기기 미검증.
+
 ## 작업 로그 필수 기록 형식
 
 - 작업 일시: KST, 초 단위

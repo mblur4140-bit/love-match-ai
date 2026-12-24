@@ -1,4 +1,4 @@
-// App page: Theme 2 공통; 관계별 분석, 단계 선택, 완료, 로맨스 가든, 궁합, 친구
+// App page: Theme 2 공통; 관계별 분석, 단계 선택, 완료, 로맨스 가든, 궁합, 친구, 상대 성향 알아보기, 인연 탐색, 쪽지함, 공지사항, 고객센터
 package com.lovematchai
 
 import androidx.compose.foundation.Canvas
@@ -294,5 +294,16 @@ internal fun Theme2RelationshipSummary(nuance: MbtiNuanceReport, insight: Relati
             Text(insight.overview,fontSize=14.sp,lineHeight=21.sp,color=Theme2Design.textPrimary)
         }
         Theme2GoldButton(if(detailsVisible)"상세 리포트 접기" else "상세 리포트 보기  ›",onDetails,Modifier.fillMaxWidth())
+    }
+}
+
+/** Compact service-page heading, consistent with the approved Theme 2 vector art. */
+@Composable
+internal fun Theme2ServiceHeader(title: String, subtitle: String, art: String, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(horizontal=6.dp,vertical=6.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+        Theme2ShowcaseArt(art,Modifier.size(66.dp),rose=art=="mail")
+        Text(title,color=Theme2Design.violetDeep,fontSize=22.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+        if(subtitle.isNotBlank()) Text(subtitle,color=Theme2Design.textSecondary,fontSize=13.sp,lineHeight=19.sp,textAlign=TextAlign.Center)
     }
 }

@@ -296,20 +296,18 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(if (Theme2Design.active) 26.dp else 20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFFFFF4DD)
+            containerColor = if (Theme2Design.active) Color.Transparent else Color(0xFFFFF4DD)
         ),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 4.dp else 3.dp)
+        border = if (Theme2Design.active) null else androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFD9B879)),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 0.dp else 3.dp)
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            Modifier.fillMaxWidth().padding(if (Theme2Design.active) 2.dp else 20.dp),
+            verticalArrangement = Arrangement.spacedBy(if (Theme2Design.active) 12.dp else 14.dp)
         ) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            if (!Theme2Design.active) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Surface(
-                    color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF51436D),
+                    color = Color(0xFF51436D),
                     contentColor = Color(0xFFFFD6A5),
                     shape = RoundedCornerShape(15.dp)
                 ) {
@@ -330,11 +328,15 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFEBC7D8))
             ) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold,
-                        style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        if(Theme2Design.active) Theme2ShowcaseArt("mail",Modifier.size(36.dp),rose=true)
+                        Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold,
+                            style = MaterialTheme.typography.titleMedium)
+                    }
                     Text("친구에게 NBTI 러브매치AI를 소개하고 함께 인연을 찾아보세요. 문자나 카카오톡, 다른 소셜 앱으로 보낼 수 있어요.",
                         color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
-                    Button(
+                    if (Theme2Design.active) Theme2OutlineButton("초대 카드 보내기",{showInviteCard=true},Modifier.fillMaxWidth())
+                    else Button(
                         onClick = { showInviteCard = true },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
@@ -370,8 +372,8 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     }
                 }
             }
-            Text(appText("자기이해 누적 단계 1~18 · 프로필의 전체 진행도를 기준으로 살펴봅니다."), style = MaterialTheme.typography.labelSmall, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.secondary)
-            Surface(
+            if (!Theme2Design.active) Text(appText("자기이해 누적 단계 1~18 · 프로필의 전체 진행도를 기준으로 살펴봅니다."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            if (!Theme2Design.active) Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFFFFEAF1),
                 shape = RoundedCornerShape(18.dp),
@@ -423,7 +425,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (members.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("나에게 맞는 방식으로 살펴보기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(if (Theme2Design.active) "검색 결과 정렬" else "나에게 맞는 방식으로 살펴보기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -457,7 +459,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(member.nickname, style = MaterialTheme.typography.titleMedium, color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface)
                                 Surface(color = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFFECE4F8), shape = RoundedCornerShape(50.dp)) {
-                                    Text(appText("✦ 자기이해 ${member.selfKnowledgeLevel}/18단계"),
+                                    Text(appText(if(Theme2Design.active) "자기이해 ${member.selfKnowledgeLevel}/18단계" else "✦ 자기이해 ${member.selfKnowledgeLevel}/18단계"),
                                         Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                         style = MaterialTheme.typography.labelSmall, color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else Color(0xFF594477),
                                         fontWeight = FontWeight.Bold)
@@ -469,9 +471,13 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             if (member.similarity != null) {
                                 Surface(color = if (Theme2Design.active) Theme2Design.pinkSoft else MaterialTheme.colorScheme.primaryContainer,
                                     shape = RoundedCornerShape(50.dp)) {
-                                    Text(appText("💗 ${member.similarity}%"),
+                                    if (Theme2Design.active) Row(Modifier.padding(horizontal=9.dp,vertical=6.dp),
+                                        verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                                        Theme2ShowcaseArt("heart",Modifier.size(18.dp),rose=true)
+                                        Text("${member.similarity}%",color=Theme2Design.violetDeep,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge)
+                                    } else Text(appText("💗 ${member.similarity}%"),
                                         Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                                        color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else MaterialTheme.colorScheme.onPrimaryContainer,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         style = MaterialTheme.typography.labelLarge)
                                 }
                             }
@@ -707,30 +713,17 @@ internal fun MemberDiscoveryScreen(
     val titleColor = if (theme2) Theme2Design.palette.ink else Color(0xFFFFE8C5)
     val secondaryColor = if (theme2) Theme2Design.palette.muted else Color(0xFFD8CFE3)
 
-    Box(modifier.fillMaxSize().background(pageBackground)) {
-        if (theme2) {
-            ComposeCanvas(Modifier.fillMaxSize()) {
-                val gold = Color(0xFFD0B477).copy(alpha = .28f)
-                val rose = Color(0xFFD7A4C1).copy(alpha = .22f)
-                val points = listOf(
-                    androidx.compose.ui.geometry.Offset(size.width * .12f, size.height * .13f),
-                    androidx.compose.ui.geometry.Offset(size.width * .86f, size.height * .21f),
-                    androidx.compose.ui.geometry.Offset(size.width * .76f, size.height * .66f),
-                    androidx.compose.ui.geometry.Offset(size.width * .19f, size.height * .82f)
-                )
-                points.forEachIndexed { index, point ->
-                    drawCircle(if (index % 2 == 0) gold else rose, size.minDimension * .018f, point)
-                    drawCircle(if (index % 2 == 0) rose else gold, size.minDimension * .008f,
-                        androidx.compose.ui.geometry.Offset(point.x + size.width * .025f, point.y + size.height * .018f))
-                }
-            }
-        }
+    Box(modifier.fillMaxSize().then(if (theme2) Modifier else Modifier.background(pageBackground))) {
         Column(
             Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (theme2) {
+                Theme2ServiceHeader("인연 탐색","궁합과 자기이해 기준에 맞는 공개 프로필을 살펴보세요.","search")
+                Theme2OutlineButton("‹ 로맨스 가든",onBack,Modifier.fillMaxWidth())
+            } else {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -778,6 +771,8 @@ internal fun MemberDiscoveryScreen(
                         }
                     }
                 }
+            }
+
             }
 
             MemberDiscoveryCard(connection)

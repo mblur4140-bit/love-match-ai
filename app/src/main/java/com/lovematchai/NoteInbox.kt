@@ -141,6 +141,10 @@ internal object NoteInboxApi {
 
 @Composable
 private fun Theme2LetterSeal(modifier: Modifier = Modifier, emphasized: Boolean = false) {
+    if (Theme2Design.active) {
+        Theme2ShowcaseArt("mail",modifier,rose=emphasized)
+        return
+    }
     Canvas(modifier) {
         val c = center
         val r = size.minDimension * .31f
@@ -165,7 +169,7 @@ private fun Theme2LetterSeal(modifier: Modifier = Modifier, emphasized: Boolean 
 }
 
 @Composable
-fun NoteInboxCard(connection: SupabaseConnection) {
+fun NoteInboxCard(connection: SupabaseConnection, standalone: Boolean = false) {
     val scope = rememberCoroutineScope()
     var threads by remember { mutableStateOf<List<NoteThreadSummary>>(emptyList()) }
     var selected by remember { mutableStateOf<NoteThreadSummary?>(null) }
@@ -199,12 +203,12 @@ fun NoteInboxCard(connection: SupabaseConnection) {
         border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7D9EF)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(if(Theme2Design.active) 14.dp else 17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Theme2LetterSeal(Modifier.size(48.dp), emphasized = threads.any { it.unread > 0 })
+                if (!Theme2Design.active || !standalone) Theme2LetterSeal(Modifier.size(48.dp), emphasized = threads.any { it.unread > 0 })
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(appText("나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.ink)
-                    Text(appText("마음이 오간 대화를 한곳에서"), color = Theme2Design.palette.muted, style = MaterialTheme.typography.bodySmall)
+                    Text(appText(if(Theme2Design.active) "쪽지 목록" else "나의 편지함"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Theme2Design.palette.ink)
+                    if (!Theme2Design.active) Text(appText("마음이 오간 대화를 한곳에서"), color = Theme2Design.palette.muted, style = MaterialTheme.typography.bodySmall)
                 }
                 Surface(shape = RoundedCornerShape(50), color = Theme2Design.palette.primarySoft) {
                     Text(appText("${threads.size}개"), modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), color = Theme2Design.palette.primary, style = MaterialTheme.typography.labelLarge)
@@ -265,15 +269,15 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                 }
             }
             if (threads.isEmpty() && loaded && !loading) {
-                Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+                Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = if(Theme2Design.active) Color(0xFFFFFAFF) else MaterialTheme.colorScheme.surfaceVariant) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Theme2LetterSeal(Modifier.size(76.dp), emphasized = true)
-                        Text(appText("아직 도착한 편지가 없어요"), fontWeight = FontWeight.Bold)
+                        Text(appText(if(Theme2Design.active) "아직 받은 쪽지가 없어요" else "아직 도착한 편지가 없어요"), fontWeight = FontWeight.Bold)
                         Text(appText("마음이 통하는 사람에게 먼저 인사를 건네보세요."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = if (Theme2Design.active && standalone) 600.dp else 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(threads, key = { it.id }) { thread ->
                         Card(
                             onClick = { selected = thread },
@@ -292,8 +296,8 @@ fun NoteInboxCard(connection: SupabaseConnection) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                                 Surface(
                                     shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 18.dp),
-                                    color = if (Theme2Design.active) Theme2Design.palette.primarySoft else MaterialTheme.colorScheme.secondaryContainer,
-                                    modifier = Modifier.size(if (Theme2Design.active) 48.dp else 44.dp)
+                                    color = if (Theme2Design.active) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+                                    modifier = Modifier.size(if (Theme2Design.active) 43.dp else 44.dp)
                                 ) {
                                     Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
                                         if (Theme2Design.active) {
@@ -405,7 +409,7 @@ private fun NoteThreadDialog(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(thread.partnerName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                        Text(appText("서로의 마음을 존중하는 대화를 나눠보세요"), style = MaterialTheme.typography.bodySmall, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(appText(if (Theme2Design.active) "주고받은 쪽지" else "서로의 마음을 존중하는 대화를 나눠보세요"), style = MaterialTheme.typography.bodySmall, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = onDismiss, enabled = !sending) { Text(appText("닫기")) }
                 }
@@ -485,9 +489,12 @@ private fun NoteThreadDialog(
                                         colors = CardDefaults.cardColors(
                                             containerColor = if (goldChatTheme) {
                                                 if (mine) Color(0xFFFFE3A3) else Color(0xFFFFF4D8)
+                                            } else if (Theme2Design.active) {
+                                                if (mine) Theme2Design.palette.primarySoft else Color.White
                                             } else if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
                                         ),
-                                        border = if (goldChatTheme) androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFD5A84E)) else null
+                                        border = if (goldChatTheme) androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFD5A84E))
+                                            else if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp,Theme2Design.cardOutline) else null
                                     ) {
                                         Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                             Text(note.body, color = if(goldChatTheme) Color(0xFF4A3820) else MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
@@ -635,6 +642,14 @@ private fun NoteThreadDialog(
 
 @Composable
 fun NoteInboxScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
+    if (Theme2Design.active) {
+        Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Theme2ServiceHeader("쪽지함","친구와 주고받은 쪽지를 확인하세요.","mail")
+            NoteInboxCard(connection,standalone=true)
+        }
+        return
+    }
     val palette = Theme2Design.palette
     Box(
         modifier.fillMaxSize().background(

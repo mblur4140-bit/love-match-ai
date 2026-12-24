@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -21,6 +22,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -233,6 +235,12 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        if (Theme2Design.active) {
+            if (!started) Theme2ServiceHeader("상대방 NBTI 추측하기","실제 관찰한 모습을 바탕으로 상대의 성향을 살펴보세요.","search")
+            else if (result != null) Theme2ServiceHeader("관찰 결과","상대가 직접 응시한 검사 결과는 아니에요.","heart")
+            else Text("상대 성향 관찰 질문",color=Theme2Design.violetDeep,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
+            Theme2OutlineButton("‹ 돌아가기",onBack,Modifier.fillMaxWidth())
+        } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = onBack,
@@ -250,17 +258,33 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
             "상대방 NBTI 추측하기",
             "그 사람을 평가하는 검사가 아니라, 내가 관찰한 모습을 차분히 돌아보는 탐색이에요."
         )
+        }
         if (!started) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
+            Card(colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color.White else Color(0xFFFFF4DD)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(appText("어떤 관계의 사람을 떠올리나요?"), fontWeight = FontWeight.Bold, color = Color(0xFF443849))
                     GuessRelationship.values().forEach { item ->
                         Surface(
-                            color = if (relationship == item.name) Color(0xFFFFE8F0) else Color(0xFFF8F5F8),
-                            shape = RoundedCornerShape(14.dp),
+                            color = if (Theme2Design.active) {
+                                if (relationship == item.name) Theme2Design.palette.primarySoft else Color.White
+                            } else if (relationship == item.name) Color(0xFFFFE8F0) else Color(0xFFF8F5F8),
+                            shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 14.dp),
+                            border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(
+                                1.dp,if (relationship == item.name) Theme2Design.palette.primary else Theme2Design.cardOutline) else null,
                             modifier = Modifier.fillMaxWidth().clickable { relationship = item.name }
                         ) {
-                            Text(
+                            if (Theme2Design.active) Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=8.dp),
+                                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                val art=when(item) {
+                                    GuessRelationship.CRUSH,GuessRelationship.ROMANTIC -> "heart"
+                                    GuessRelationship.FRIEND -> "friends"
+                                    GuessRelationship.WORKPLACE -> "work"
+                                    GuessRelationship.FAMILY -> "home"
+                                }
+                                Theme2ShowcaseArt(art,Modifier.size(30.dp),rose=item==GuessRelationship.CRUSH)
+                                Text(item.label,color=Theme2Design.textPrimary,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                                RadioButton(selected=relationship==item.name,onClick=null)
+                            } else Text(
                                 (if (relationship == item.name) "●  " else "○  ") + item.label,
                                 modifier = Modifier.padding(13.dp),
                                 color = Color(0xFF55495A),
@@ -268,7 +292,8 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                             )
                         }
                     }
-                    Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
+                    if (Theme2Design.active) Theme2GoldButton("관찰 질문 시작하기",{ start() },Modifier.fillMaxWidth())
+                    else Button(onClick = { start() }, modifier = Modifier.fillMaxWidth()) { Text(appText("관찰 질문 시작하기")) }
                 }
             }
             Text(appText("질문은 실제로 관찰한 행동을 기준으로 답해 주세요. 확실히 모르는 항목은 억지로 추측하지 말고 ‘잘 모르겠어요’를 선택해 주세요."), color = Color(0xFF887D89), fontSize = 13.sp, lineHeight = 20.sp)
@@ -279,7 +304,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCFF)), shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8DCEF))) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("OBSERVATION JOURNEY", color = Color(0xFF9879AE), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                Text("질문 진행도", color = Theme2Design.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.weight(1f))
                                 Text("${current + 1} / ${questions.size}", color = Color(0xFF725B83), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
@@ -294,7 +319,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 val question = questions[current]
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(appText("Q${current + 1}"), color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
+                        if (!Theme2Design.active) Text(appText("Q${current + 1}"), color = Color(0xFFCE8DA9), fontWeight = FontWeight.ExtraBold)
                         Text(appText(question.prompt), color = Color(0xFF443849), fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         question.options.forEachIndexed { index, option ->
                             val selectedOption = answers[question.id] == index
@@ -315,9 +340,10 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    Text(if (selectedOption) "●" else "○", color = Color(0xFF9866B8), fontSize = 16.sp)
+                                    if (Theme2Design.active) RadioButton(selected=selectedOption,onClick=null)
+                                    else Text(if (selectedOption) "●" else "○", color = Color(0xFF9866B8), fontSize = 16.sp)
                                     Text(option, Modifier.weight(1f), color = Color(0xFF403447), fontSize = 15.sp, lineHeight = 22.sp, fontWeight = if (selectedOption) FontWeight.Bold else FontWeight.Medium)
-                                    if (selectedOption) Text("선택됨", color = Color(0xFF80539D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    if (selectedOption && !Theme2Design.active) Text("선택됨", color = Color(0xFF80539D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -339,7 +365,8 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text(if (unknownSelected) "●" else "○", color = Color(0xFF88768F), fontSize = 16.sp)
+                                if (Theme2Design.active) RadioButton(selected=unknownSelected,onClick=null)
+                                else Text(if (unknownSelected) "●" else "○", color = Color(0xFF88768F), fontSize = 16.sp)
                                 Text("잘 모르겠어요", Modifier.weight(1f), color = Color(0xFF554A5C), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 Text("점수 계산에서 제외", color = Color(0xFF85788A), fontSize = 10.sp)
                             }
@@ -367,16 +394,18 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 }
                 Text(appText("‘잘 모르겠어요’와 미응답은 점수에서 제외돼요. 결과를 보려면 이를 제외한 8개 이상과 네 가지 축별 응답이 필요해요."), color = Color(0xFF756A7A), fontSize = 12.sp, lineHeight = 18.sp)
             } else if (completed != null) {
-                Card(colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color(0xFFF8F1FB) else Color(0xFFFFF4DD)), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFDCCAE8) else Color(0xFFD9B879))) {
+                Card(colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color.White else Color(0xFFFFF4DD)), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFDCCAE8) else Color(0xFFD9B879))) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(appText("가장 가까운 관찰 추측"), color = if (Theme2Design.active) Color(0xFF8F70A8) else Color(0xFF9B7188), fontWeight = FontWeight.Bold)
-                        Text(completed.likelyType, fontSize = 36.sp, color = Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
+                        Text(completed.likelyType, fontSize = 36.sp, color = if(Theme2Design.active) Theme2Design.violetDeep else Color(0xFF443849), fontWeight = FontWeight.ExtraBold)
                         Text(appText(completed.summary), color = Color(0xFF625765), lineHeight = 21.sp)
                         Text(completed.coverage, color = Color(0xFF8A6A7D), fontSize = 12.sp)
                         completed.axes.forEach { axis ->
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(appText(axis.label), color = Color(0xFF443849), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth())
+                                LinearProgressIndicator(progress = { axis.rightPercent / 100f }, modifier = Modifier.fillMaxWidth(),
+                                    color=if(Theme2Design.active) Theme2Design.palette.primary else MaterialTheme.colorScheme.primary,
+                                    trackColor=if(Theme2Design.active) Theme2Design.palette.primarySoft else MaterialTheme.colorScheme.surfaceVariant)
                                 Text(appText("${axis.leftPole} ${100-axis.rightPercent}%  ·  ${axis.rightPole} ${axis.rightPercent}%  |  ${axis.interpretation}"), color = Color(0xFF766B79), fontSize = 11.sp)
                             }
                         }
@@ -386,7 +415,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                         completed.conversationPrompts.forEach { Text(appText("• $it"), color = Color(0xFF625765), fontSize = 12.sp, lineHeight = 18.sp) }
                     }
                 }
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4DD)), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD9B879))) {
+                Card(colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color.White else Color(0xFFFFF4DD)), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
                         Text(appText("상대가 NBTI 러브매치AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요."), color = Color(0xFF766B79), fontSize = 11.sp, lineHeight = 17.sp)
