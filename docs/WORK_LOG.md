@@ -2626,3 +2626,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 감사 문서 상태: `df8f938df3673b0cd5408d5334037f43a4559a4c`.
 - 검증: 원본 Kotlin 차원 정의와 질문 은행을 대조하고 8개 facet 초안 작성. 앱 코드 테스트·빌드·실제 questionId runtime 검증·전문가 검토·인지면접·파일럿·통계 타당화는 수행하지 않았다.
 - 미완료: 나머지 120개 facet의 질문-정의 정합성 조사와 재설계, 384개 맥락 문항 반영, 선택지별 이중 점수 설계, 단계별 제약 출제 검증.
+
+
+### 2026-12-24 23:53:38 KST — conflict 8개 facet 통합 질문 2차 심사
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — CORE DNA/NBTI 공통 측정 문항
+- 대형 기능 모듈: CORE DNA conflict 영역 통합 질문 설계
+- 작은 세부 모듈: conflict 8개 facet, 질문·선택지 초안, NBTI 축 후보, 3개 맥락 변형
+- 변경 파일: `docs/CORE_DNA_NBTI_REVIEW_BATCH_02.md`, `docs/CORE_DNA_NBTI_FACET_REGISTER.md`, `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 변경 이유: CORE DNA와 NBTI 이중 측정을 위한 두 번째 영역의 facet별 문항 재설계.
+- 변경 내용: conflict 8개 facet의 질문과 선택지 초안을 작성하고 EI/JP/SN/TF 후보 및 혼입 위험을 기록했다. 대장 8행을 REVISE로 표시하고 감사 문서 섹션 39에 심사 결과를 기록했다.
+- 핵심 제한: 후보 축은 미확정. 책임 인정은 도덕성·책임감과 TF 혼동, 감정 조절은 정서조절 능력·지원 자원과 EI 혼동 위험이 있어 낮은 확신으로 분류했다.
+- 기준 브랜치: `theme2-current`; 직전 facet 대장 blob `1220f95cac53c1fdcf639746afe1d1f72b1f7207`.
+- 2차 묶음 문서 커밋: `5c34411753b3a39832cea4e45bf09463c752f541`.
+- 감사 문서 커밋: `401809a8cbdf0aff07e78a22c6ae86da5ab9258e`.
+- 검증: 기존 Kotlin facet 정의·prompt·선택지 40개를 확인하고 8개 facet 초안 작성. 앱 테스트·빌드·전문가 검토·인지면접·파일럿·통계 타당화는 미실시.
+- 미완료: 나머지 112개 facet, 실제 코드 반영, 384개 맥락 문항 통합, 선택지별 독립 점수, 단계별 출제 검증.
