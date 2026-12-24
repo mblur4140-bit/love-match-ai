@@ -1576,7 +1576,7 @@ internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boo
                         contentAlignment = Alignment.Center
                     ) { Theme2PointsEmblem(Modifier.size(88.dp)) }
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text("MY POINTS  ·  REWARDS",color=Theme2Design.palette.secondaryInk,
+                        Text("나의 포인트와 보상",color=Theme2Design.palette.secondaryInk,
                             fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
                         Text("나의 포인트",color=Theme2Design.textPrimary,
                             fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
@@ -1592,7 +1592,7 @@ internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boo
                 horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Color.Transparent,Theme2Design.orbitGold))))
-                Text("YOUR REWARD COLLECTION",color=Theme2Design.palette.secondaryInk,
+                Text("모은 보상",color=Theme2Design.palette.secondaryInk,
                     fontSize=8.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Theme2Design.orbitGold,Color.Transparent))))
@@ -1653,7 +1653,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
                         contentAlignment = Alignment.Center
                     ) { Theme2VectorBadge(R.drawable.theme2_inner, 84.dp) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("INNER DISCOVERY  ·  MY JOURNEY", color = Theme2Design.palette.secondaryInk,
+                        Text("마음 깊이 살펴보기", color = Theme2Design.palette.secondaryInk,
                             fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                         Text("마음 깊은 곳의 나", color = Theme2Design.textPrimary,
                             fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
@@ -1671,7 +1671,7 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
             ) {
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Color.Transparent, Theme2Design.orbitGold))))
-                Text("A CLOSER LOOK AT YOUR HEART", color = Theme2Design.palette.secondaryInk,
+                Text("내면을 이해하는 시간", color = Theme2Design.palette.secondaryInk,
                     fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Theme2Design.orbitGold, Color.Transparent))))
@@ -1796,7 +1796,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                         Theme2MenuSeal(0,Modifier.size(74.dp))
                     }
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text("YOUR SPACE · MENU",color=Color(0xFFFFE8C5),
+                        Text("더 많은 기능",color=Theme2Design.palette.secondaryInk,
                             fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
                         Text("전체 메뉴",color=Color.White,fontSize=23.sp,
                             fontWeight=FontWeight.ExtraBold)
@@ -1818,7 +1818,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
         Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text("EXPLORE YOUR SPACE",color=Theme2Design.palette.secondaryInk,
+                    Text("전체 메뉴 살펴보기",color=Theme2Design.palette.secondaryInk,
                         fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.3.sp)
                     Text("기능 둘러보기",color=Theme2Design.textPrimary,
                         fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
@@ -2271,7 +2271,7 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                             contentAlignment = Alignment.Center
                         ) { Theme2VectorBadge(art, 76.dp) }
                         Text(
-                            "MY PERSONAL ARCHIVE",
+                            "나의 기록",
                             color = Color(0xFFFFE8C5),
                             fontWeight = FontWeight.Bold,
                             fontSize = 9.sp,
@@ -2601,7 +2601,7 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
         Theme2Panel {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("MY SPACE", color = Theme2Design.palette.secondaryInk,
+                    Text("나의 공간", color = Theme2Design.palette.secondaryInk,
                         fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.25.sp)
                     Spacer(Modifier.weight(1f))
                     Text("나의 기록과 꾸미기", color = Theme2Design.palette.muted, fontSize = 11.sp)
