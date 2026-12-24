@@ -3451,3 +3451,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `44289a1b9ee7be53285a127280b94d117e1eef2b`.
 - 결과 커밋: `f467de7242ca0b4aef7ae0180f09df99fa14076f`.
 - 검증: 소스·테스트·페이지 지도 반영. 컴파일·단위 테스트·APK 빌드 결과는 별도 CI에서 확인 중.
+
+
+## 2026-12-25 08:42:54 KST — 검사 허브 카테고리 문자열 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브
+- 대형 기능 모듈: 검사 분야별 카테고리 카드
+- 작은 세부 모듈: 카테고리 검사 수·접힘 상태 텍스트 문자열 보간
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 이유: GitHub Actions Kotlin 컴파일 검증에서 `Theme2Screens.kt`의 카테고리 제목 문자열 구문 오류가 확인됨.
+- 변경 내용: 문자열 보간 기호 앞의 불필요한 이스케이프를 제거해 검사 개수와 접힘/펼침 기호가 정상적으로 표현되도록 수정.
+- 기준 커밋: `a69e97c09c842ca0dbf122c2d48f777d7042d6a1`.
+- 결과 커밋: `695ed535f9461a51c189a7ed736fc80190583e80`.
+- 검증: 수정 소스와 페이지 지도 반영. 수정 후 CI 재실행 결과 확인 대기.
