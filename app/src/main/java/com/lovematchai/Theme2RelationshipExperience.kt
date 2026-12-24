@@ -65,11 +65,11 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(shape = RoundedCornerShape(50), color = Color(0xFFE9DDF7),
                                 border = BorderStroke(1.dp, Color(0xFFD8C5E9))) {
-                                Text("RELATIONSHIP PROFILE", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                Text("관계 프로필", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     color = Theme2Design.palette.primary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                             Spacer(Modifier.weight(1f))
-                            Text("01  /  DISCOVER", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("01  /  발견하기", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                             Box(Modifier.size(100.dp)
@@ -84,7 +84,7 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                                     color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 18.sp)
                             }
                         }
-                        Text("THREE DEPTHS TO KNOW YOURSELF", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text("나를 알아가는 세 가지 깊이", color = Theme2Design.palette.secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     }
                     Box(Modifier.align(Alignment.TopEnd).padding(13.dp).size(5.dp)
                         .background(Theme2Design.orbitGold, RoundedCornerShape(50)))
