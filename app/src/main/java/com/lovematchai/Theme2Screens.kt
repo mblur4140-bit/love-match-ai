@@ -1331,21 +1331,91 @@ internal fun ThemeScopedCard(
 }
 
 @Composable
+private fun Theme2ProfileShortcutMark(index: Int, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = center
+        val r = size.minDimension * .31f
+        val violet = Color(0xFF9271BC)
+        val rose = Color(0xFFD69AB8)
+        val gold = Color(0xFFD2B16F)
+        drawCircle(Color(0xFFFFFCFF), radius = r * 1.62f)
+        drawCircle(Color(0xFFE8DDF2), radius = r * 1.62f, style = Stroke(1.dp.toPx()))
+        when (index) {
+            0 -> {
+                drawCircle(violet, radius = r * .76f, center = c, style = Stroke(2.2.dp.toPx()))
+                drawCircle(gold, radius = r * .43f, center = c)
+                drawLine(Color.White, Offset(c.x-r*.25f,c.y), Offset(c.x+r*.25f,c.y), 1.5.dp.toPx())
+                drawLine(Color.White, Offset(c.x,c.y-r*.25f), Offset(c.x,c.y+r*.25f), 1.5.dp.toPx())
+            }
+            1 -> {
+                drawLine(violet, Offset(c.x,c.y-r*.25f), Offset(c.x-r*.65f,c.y+r*.48f), 2.dp.toPx())
+                drawLine(violet, Offset(c.x,c.y-r*.25f), Offset(c.x+r*.65f,c.y+r*.48f), 2.dp.toPx())
+                drawCircle(rose, r*.27f, Offset(c.x,c.y-r*.48f))
+                drawCircle(violet, r*.25f, Offset(c.x-r*.65f,c.y+r*.48f))
+                drawCircle(gold, r*.25f, Offset(c.x+r*.65f,c.y+r*.48f))
+            }
+            2 -> {
+                val p = Path().apply {
+                    moveTo(c.x-r*.85f,c.y-r*.48f)
+                    lineTo(c.x+r*.85f,c.y-r*.48f)
+                    lineTo(c.x+r*.85f,c.y+r*.52f)
+                    lineTo(c.x-r*.85f,c.y+r*.52f)
+                    close()
+                }
+                drawPath(p, Color(0xFFFAF4FC))
+                drawPath(p, violet, style = Stroke(2.dp.toPx()))
+                val fold = Path().apply {
+                    moveTo(c.x-r*.82f,c.y-r*.4f)
+                    lineTo(c.x,c.y+r*.17f)
+                    lineTo(c.x+r*.82f,c.y-r*.4f)
+                }
+                drawPath(fold, rose, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+            }
+            else -> {
+                drawCircle(violet, r*.72f, c, style = Stroke(2.2.dp.toPx()))
+                drawCircle(gold, r*.27f, c)
+                repeat(8) { i ->
+                    val angle = Math.PI * i / 4.0
+                    val inner = Offset(c.x + kotlin.math.cos(angle).toFloat()*r*.82f, c.y + kotlin.math.sin(angle).toFloat()*r*.82f)
+                    val outer = Offset(c.x + kotlin.math.cos(angle).toFloat()*r*1.08f, c.y + kotlin.math.sin(angle).toFloat()*r*1.08f)
+                    drawLine(rose, inner, outer, 2.dp.toPx(), cap = StrokeCap.Round)
+                }
+            }
+        }
+        drawCircle(gold, r*.075f, Offset(c.x+r*1.18f,c.y-r*1.05f))
+    }
+}
+
+@Composable
 internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
     Theme2Panel {
-        val links = listOf(
-            Triple(Theme2Routes.POINTS, R.drawable.theme2_nav_point, "포인트"),
-            Triple(14, R.drawable.theme2_scene_friends, "친구"),
-            Triple(10, R.drawable.theme2_scene_chat, "쪽지"),
-            Triple(16, R.drawable.theme2_nav_settings, "설정")
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            links.forEach { (tab, art, label) ->
-                Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(RoundedCornerShape(12.dp))
-                    .clickable(role = Role.Button) { onOpen(tab) },
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Theme2VectorBadge(art, 36.dp)
-                    Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("QUICK ACCESS", color = Theme2Design.palette.secondaryInk,
+                    fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                Spacer(Modifier.weight(1f))
+                Text("자주 찾는 메뉴", color = Theme2Design.palette.muted, fontSize = 11.sp)
+            }
+            val links = listOf(
+                Theme2Routes.POINTS to "포인트",
+                14 to "친구",
+                10 to "쪽지",
+                16 to "설정"
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                links.forEachIndexed { index, (tab, label) ->
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                            .background(if (index % 2 == 0) Color(0xFFF8F2FC) else Color(0xFFFFF5F8))
+                            .border(1.dp, Theme2Design.palette.outline, RoundedCornerShape(16.dp))
+                            .clickable(role = Role.Button) { onOpen(tab) }
+                            .padding(vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Theme2ProfileShortcutMark(index, Modifier.size(42.dp))
+                        Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
