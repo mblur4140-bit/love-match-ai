@@ -5209,6 +5209,67 @@ private fun CharacterGrowthStatsPanel(completedStages: Set<String>, context: Con
         Triple("관계 통찰력", listOf("core_3", "romantic_3", "friendship_3", "workplace_3", "family_3"), "여러 단서를 종합해 관계를 바라보는 힘")
     )
     val mastery = listOf("가족" to "family", "연인" to "romantic", "친구" to "friendship", "직장" to "workplace")
+    if (Theme2Design.active) {
+        Theme2Panel {
+            Text("관계 이해 기록", color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            Text("검사와 학습을 통해 쌓인 이해·관찰·소통의 기록이에요.",
+                color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
+            attributes.forEach { (name, keys, description) ->
+                val attributeKey = when (name) {
+                    "근거 판단력" -> "evidence"
+                    "패턴 감지력" -> "pattern"
+                    "신뢰 판단력" -> "trust"
+                    "공감 이해력" -> "empathy"
+                    "경계 판단력" -> "boundaries"
+                    else -> "insight"
+                }
+                val count = keys.count { it in completedStages } + (questProgress.attributePoints[attributeKey] ?: 0)
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+                        .background(Theme2Design.palette.surfaceSoft)
+                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(name, color = Theme2Design.palette.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Text("기록 $count회", color = Theme2Design.palette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(description, color = Theme2Design.palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    LinearProgressIndicator(
+                        progress = { (count % 5) / 5f },
+                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(5.dp)),
+                        color = Theme2Design.palette.primary,
+                        trackColor = Theme2Design.palette.outline
+                    )
+                }
+            }
+            HorizontalDivider(color = Theme2Design.palette.outline)
+            Text("관계별 기록", color = Theme2Design.palette.ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            mastery.forEach { (label, key) ->
+                val count = (1..3).count { "${key}_${it}" in completedStages } + (questProgress.realmPoints[key] ?: 0)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(Theme2Design.palette.surfaceSoft)
+                        .padding(horizontal = 11.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(label, color = Theme2Design.palette.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.width(55.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        LinearProgressIndicator(
+                            progress = { (count % 5) / 5f },
+                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(5.dp)),
+                            color = Theme2Design.palette.primary,
+                            trackColor = Theme2Design.palette.outline
+                        )
+                        Text("누적 연습 기록 $count회", color = Theme2Design.palette.muted, fontSize = 9.sp)
+                    }
+                }
+            }
+        }
+        return
+    }
     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF263B50)),
         border = BorderStroke(1.dp, Color(0xFFB99B70))) {
         Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -5399,17 +5460,17 @@ private fun CharacterProfileOverviewCard(
             Text("나의 성장 기록", color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("검사 완료  $stageCount / 15", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
-                Text("성장 단계 $playerLevel", color = Theme2Design.palette.primary, fontWeight = FontWeight.Bold)
+                Text("나를 알아가는 과정", color = Theme2Design.palette.primary, fontWeight = FontWeight.Bold)
             }
             LinearProgressIndicator(progress = { (stageCount / 15f).coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
                 trackColor = Theme2Design.palette.surfaceSoft)
             Text(nextTitle, color = Theme2Design.palette.muted, fontSize = 12.sp)
             nextAppearanceReward?.let { (level, name, icon) ->
-                Text("$icon 다음 외형 보상 · Lv.$level  $name", color = Theme2Design.palette.muted, fontSize = 11.sp)
+                Text("$icon 다음 꾸미기 아이템 · $name", color = Theme2Design.palette.muted, fontSize = 11.sp)
             }
             nextTitleReward?.let { (level, name) ->
-                Text("🏅 다음 칭호 · Lv.$level  $name", color = Theme2Design.palette.muted, fontSize = 11.sp)
+                Text("🏅 다음 칭호 · $name", color = Theme2Design.palette.muted, fontSize = 11.sp)
             }
         }
         return
