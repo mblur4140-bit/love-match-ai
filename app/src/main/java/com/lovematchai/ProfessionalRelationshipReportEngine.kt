@@ -704,7 +704,7 @@ object ProfessionalAssessmentReportEngine {
             report.nbtiResult?.let {
                 append("\n\nNBTI에서는 ${it.type}로 요약되는 선호 방향이 함께 제시됩니다. 이 유형은 네 가지 축의 응답을 요약한 참고 지표이며, CORE DNA가 보여주는 관계와 생활의 구체적인 선택 패턴 전체를 대신하지 않습니다.")
             }
-            append("\n\n종합하면 이번 응답은 한 가지 유형이나 고정된 성격으로 당신을 규정하기보다, 반복해서 선택한 방식과 상황에 따라 달라진 반응을 함께 이해하도록 돕는 자료입니다. NBTI 유형으로 고정해 해석하지 않고 실제 관계에서 비슷한 장면이 반복되는지 살펴보세요. 검사 결과와 경험이 다르다면 경험을 우선해 해석을 조정해 주세요.")
+            append("\n\n종합하면 이번 응답은 한 가지 유형이나 고정된 성격으로 당신을 규정하기보다, 반복해서 선택한 방식과 상황에 따라 달라진 반응을 함께 이해하도록 돕는 자료입니다. NBTI 유형으로 고정해 해석하지 않고 실제 경험에서 비슷한 장면이 반복되는지 살펴보세요. 검사 결과와 경험이 다르다면 경험을 우선해 해석을 조정해 주세요.")
             val practice = ranked.firstOrNull()?.let { "${it.dimension.title}과 관련해 이번 주 실제 상황을 하나 기록하고, ${it.possibleNeed}이 필요했던 순간인지 돌아보세요." }
             if (!practice.isNullOrBlank()) append(" ").append(practice)
         }
@@ -717,7 +717,7 @@ object ProfessionalAssessmentReportEngine {
                 ProfessionalReportSection(
                     title = "통합 심층 분석",
                     finding = coreNarrative,
-                    evidence = "실제 문항별 응답 ${report.responses.size}개와 직접 측정된 세부 항목 ${measuredFacets}/${totalFacets}개를 근거로 작성했습니다. 직접 응답이 없는 영역은 추정해 서술하지 않았으며, 영역 간 연결은 상관관계나 인과관계의 증거로 해석하지 않습니다.",
+                    evidence = "실제 문항별 응답 ${report.responses.size}개와 직접 측정된 세부 항목 ${measuredFacets}/${totalFacets}개를 근거로 작성했습니다. 모든 내용은 자기보고 선택에 한정되며, 직접 응답이 없는 영역은 추정해 서술하지 않았고 영역 간 연결은 상관관계나 인과관계의 증거로 해석하지 않습니다.",
                     practicalGuidance = "서술에 포함된 선택 중 실제 경험과 가장 가까운 장면을 떠올리고 당시의 상대, 역할, 목표, 시간 압박과 감정 상태를 함께 돌아보세요. 편안했던 방식이 도움이 된 조건과 부담이 된 조건을 비교하면 성향이 작동하는 맥락을 더 구체적으로 이해할 수 있습니다."
                 )
             ),
