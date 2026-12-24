@@ -211,19 +211,46 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
                 Triple("manual", "상대와 직접 비교", "두 사람의 응답과 관점을 나란히 보기")
             )
             sections.forEachIndexed { index, entry ->
-                OutlinedCard(onClick = { onSection(entry.first) }, modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(19.dp),
+                val tint = when (index) {
+                    0 -> Color(0xFFF1EAF9)
+                    1 -> Color(0xFFFFEEF3)
+                    2 -> Color(0xFFF8F0E8)
+                    3 -> Color(0xFFEEF2FA)
+                    else -> Color(0xFFF2EDF7)
+                }
+                Surface(
+                    onClick = { onSection(entry.first) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(21.dp),
+                    color = Theme2Design.cardSurface,
                     border = BorderStroke(1.dp, Theme2Design.cardOutline),
-                    colors = CardDefaults.outlinedCardColors(containerColor = Theme2Design.cardSurface)) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                        Theme2RelationshipSectionMark(index, 48.dp)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(entry.second, color = Theme2Design.palette.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text(entry.third, color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 15.sp)
+                    shadowElevation = 1.dp
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(4.dp).height(88.dp)
+                            .background(Brush.verticalGradient(listOf(tint,Theme2Design.palette.primarySoft))))
+                        Row(Modifier.weight(1f).padding(horizontal = 13.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(Modifier.size(54.dp).background(
+                                Brush.linearGradient(listOf(tint,Color.White)),RoundedCornerShape(17.dp)),
+                                contentAlignment = Alignment.Center) {
+                                Theme2RelationshipSectionMark(index, 48.dp)
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("INSIGHT  0${index+1}",color=Theme2Design.palette.secondaryInk,
+                                    fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                                Text(entry.second, color = Theme2Design.palette.ink,
+                                    fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(entry.third, color = Theme2Design.palette.muted,
+                                    fontSize = 11.sp, lineHeight = 15.sp)
+                            }
+                            Box(Modifier.size(29.dp).background(tint,RoundedCornerShape(50)),
+                                contentAlignment=Alignment.Center) {
+                                Text("›", color = Theme2Design.palette.primary,
+                                    fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                            }
                         }
-                        Text("›", color = Theme2Design.palette.primary, fontSize = 24.sp, fontWeight = FontWeight.Light)
                     }
                 }
             }
