@@ -1002,7 +1002,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                             Text("이 검사는 자기이해를 위한 자체 질문입니다. 임상 진단이나 공식 표준검사를 대신하지 않습니다.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
                         }
                     }
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(26.dp))
                     Button(onClick = { started = true }, modifier = Modifier.fillMaxWidth().height(52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = violet), shape = RoundedCornerShape(16.dp)) {
                         Text("검사 시작하기", fontWeight = FontWeight.Bold)
@@ -1055,7 +1055,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                 Column(Modifier.fillMaxSize()) {
                     Text("${index + 1} / ${questions.size}", color = muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(7.dp))
-                    LinearProgressIndicator(progress = { (index + 1).toFloat() / questions.size }, modifier = Modifier.fillMaxWidth(),
+                    LinearProgressIndicator(progress = (index + 1).toFloat() / questions.size, modifier = Modifier.fillMaxWidth(),
                         color = violet, trackColor = Color(0xFFE8DDF4))
                     Spacer(Modifier.height(22.dp))
                     Text(current.prompt, color = ink, fontSize = 20.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)

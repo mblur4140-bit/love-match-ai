@@ -3216,3 +3216,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 세 검사 단일 단계 화면 및 홈 진입 연결 커밋은 `83ec29b1ebec4c9f4dd9cef05b0c217520dd568b`.
 - 기준 커밋: `83ec29b1ebec4c9f4dd9cef05b0c217520dd568b`.
 - 검증: 공식 브랜치의 Kotlin 데이터에서 질문 125개와 선택지 625개, 홈 진입 콜백, 라우트 ID 114~116, MainActivity 화면 분기, 페이지 지도 및 작업 로그 항목을 재조회 확인. 빌드 검증은 별도 실행 필요.
+
+
+## 2026-12-25 08:12:29 KST — 단일검사 화면 컴파일 호환성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크
+- 대형 기능 모듈: 공통 단일검사 질문 진행 UI
+- 작은 세부 모듈: `OneStageAssessmentScreen` 진행 표시기와 시작 화면 레이아웃
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 신규 검사 화면을 현재 Compose BOM과 호환되도록 정리하고 빌드 검증 준비.
+- 변경 내용: LinearProgressIndicator를 안정적인 Float progress 인자로 변경하고, 스크롤 컨테이너 내 가중 Spacer를 고정 간격으로 변경.
+- 기준 브랜치/커밋: `theme2-current` / `7042d7f85478875763a66f81e2410d15336c6d9b`.
+- 결과 커밋: 생성 후 SHA 보충.
+- 검증: 정적 문자열 확인. Android CI 컴파일 결과 대기.
