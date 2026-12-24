@@ -27,6 +27,9 @@ import android.graphics.Typeface
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -938,7 +941,11 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     containerColor = if (Theme2Design.active) Theme2Design.palette.background else Cream,
                     bottomBar = {
                         if (Theme2Design.active) {
-                            if (!Theme2Routes.hideBottom(selectedTab)) {
+                            AnimatedVisibility(
+                                visible = !Theme2Routes.hideBottom(selectedTab),
+                                enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(260)),
+                                exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(220))
+                            ) {
                                 Theme2BottomBar(selectedTab, Theme2Routes.bottomSelected(selectedTab, theme2History, theme2PairMode)) { tab -> playGameSound(); openTheme2(tab, reset = true) }
                             }
                         } else {
