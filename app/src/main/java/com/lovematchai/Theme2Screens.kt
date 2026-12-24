@@ -325,6 +325,52 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean, notificati
 }
 
 @Composable
+private fun Theme2ActionGlyph(label: String, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = center
+        val u = size.minDimension
+        val color = Color(0xFF7653A8)
+        val stroke = (u * 0.095f).coerceAtLeast(1.5f)
+        when (label) {
+            "뒤로" -> {
+                drawLine(color, Offset(c.x + u * .22f, c.y - u * .34f), Offset(c.x - u * .16f, c.y), stroke, cap = StrokeCap.Round)
+                drawLine(color, Offset(c.x - u * .16f, c.y), Offset(c.x + u * .22f, c.y + u * .34f), stroke, cap = StrokeCap.Round)
+                drawLine(color, Offset(c.x - u * .13f, c.y), Offset(c.x + u * .31f, c.y), stroke, cap = StrokeCap.Round)
+            }
+            "효과음" -> {
+                val speaker = Path().apply {
+                    moveTo(c.x - u * .38f, c.y - u * .13f)
+                    lineTo(c.x - u * .18f, c.y - u * .13f)
+                    lineTo(c.x + u * .04f, c.y - u * .32f)
+                    lineTo(c.x + u * .04f, c.y + u * .32f)
+                    lineTo(c.x - u * .18f, c.y + u * .13f)
+                    lineTo(c.x - u * .38f, c.y + u * .13f)
+                    close()
+                }
+                drawPath(speaker, color)
+                drawArc(color, -48f, 96f, false, Offset(c.x - u * .02f, c.y - u * .27f), androidx.compose.ui.geometry.Size(u * .52f, u * .54f), style = Stroke(stroke * .72f, cap = StrokeCap.Round))
+            }
+            "관리자" -> {
+                val crown = Path().apply {
+                    moveTo(c.x - u * .36f, c.y - u * .18f)
+                    lineTo(c.x - u * .16f, c.y + u * .02f)
+                    lineTo(c.x, c.y - u * .31f)
+                    lineTo(c.x + u * .16f, c.y + u * .02f)
+                    lineTo(c.x + u * .36f, c.y - u * .18f)
+                    lineTo(c.x + u * .29f, c.y + u * .25f)
+                    lineTo(c.x - u * .29f, c.y + u * .25f)
+                    close()
+                }
+                drawPath(crown, color)
+                drawLine(Color(0xFFD4B47D), Offset(c.x - u * .28f, c.y + u * .34f), Offset(c.x + u * .28f, c.y + u * .34f), stroke * .7f, cap = StrokeCap.Round)
+            }
+            "메뉴" -> for (i in -1..1) drawCircle(color, u * .075f, Offset(c.x + i * u * .25f, c.y))
+            else -> drawCircle(color, u * .12f, c)
+        }
+    }
+}
+
+@Composable
 private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit, artwork: Int? = null, badge: Int = 0) {
     Column(Modifier.width(48.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
         .clickable(role = Role.Button, onClick = action).padding(vertical = 2.dp),
@@ -332,7 +378,7 @@ private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit,
         Box(Modifier.size(31.dp).background(Brush.linearGradient(listOf(Color(0xFFE9DDF8), Color(0xFFFFE5EF))), CircleShape)
             .border(1.dp, Color(0xFFD8C4EA), CircleShape), contentAlignment = Alignment.Center) {
             if (artwork != null) Theme2VectorBadge(artwork, 31.dp)
-            else Text(symbol, color = Color(0xFF7653A8), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            else Theme2ActionGlyph(label, Modifier.size(22.dp))
             if (badge > 0) Text(if (badge > 99) "99+" else badge.toString(),
                 modifier = Modifier.align(Alignment.TopEnd).background(Color(0xFFAD436E), RoundedCornerShape(8.dp)).padding(horizontal = 3.dp),
                 color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
