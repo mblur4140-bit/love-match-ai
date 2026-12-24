@@ -102,7 +102,7 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
         item {
             Theme2Panel {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Theme2Art(R.drawable.theme2_core, Modifier.size(96.dp))
+                    Theme2VectorBadge(R.drawable.theme2_core, 96.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("나의 본질", color = Theme2Design.palette.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text("일상과 관계 속 나의 기본 성향을 발견해요.", color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 19.sp)
@@ -172,7 +172,7 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
                 item {
                     Theme2Panel {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Theme2Art(artwork, Modifier.size(72.dp))
+                            Theme2VectorBadge(artwork, 72.dp)
                             Text(appText(question.prompt), Modifier.weight(1f), color = Theme2Design.palette.ink,
                                 fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -198,7 +198,7 @@ private fun Theme2CoreReview(answered: Int, onReview: () -> Unit, onFinish: () -
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Theme2Panel {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2Art(R.drawable.theme2_inner, Modifier.size(148.dp)) }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2VectorBadge(R.drawable.theme2_inner, 148.dp) }
                 Text("모든 답변을 마쳤어요", Modifier.fillMaxWidth(), color = Theme2Design.palette.ink,
                     textAlign = TextAlign.Center, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                 Text("${answered}개 응답을 바탕으로 나의 성향을 살펴볼 시간이에요.", color = Theme2Design.palette.muted,
