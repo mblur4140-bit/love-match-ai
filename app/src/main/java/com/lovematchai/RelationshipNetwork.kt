@@ -951,7 +951,7 @@ internal fun FriendRequestsInboxScreen(
     ) {
         Card(
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else if (Theme2Design.active) Theme2Design.palette.surface else Color(0xFF302747)),
+            colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747)),
             border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -988,7 +988,7 @@ internal fun FriendRequestsInboxScreen(
 
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
+            colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
             border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))
         ) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1003,7 +1003,7 @@ internal fun FriendRequestsInboxScreen(
                     onClick = { showInviteCard = true },
                     enabled = myMemberId.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD995), contentColor = if (Theme2Design.active) Theme2Design.cardSurface else if (Theme2Design.active) Theme2Design.palette.surface else Color(0xFF302747)),
+                    colors = ButtonDefaults.buttonColors(containerColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD995), contentColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747)),
                     shape = RoundedCornerShape(15.dp)
                 ) { Text("카카오톡 · 문자 · SNS로 카드 보내기", fontWeight = FontWeight.ExtraBold) }
             }
@@ -1011,7 +1011,7 @@ internal fun FriendRequestsInboxScreen(
 
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else if (Theme2Design.active) Theme2Design.palette.surface else Color(0xFF302747)),
+            colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747)),
             border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))
         ) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1028,7 +1028,7 @@ internal fun FriendRequestsInboxScreen(
                     placeholder = { Text("LOVE-XXXXXXXX") },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, unfocusedTextColor = if (Theme2Design.active) Theme2Design.textPrimary else Color.White,
-                        focusedContainerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653), unfocusedContainerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653),
+                        focusedContainerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653), unfocusedContainerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653),
                         focusedBorderColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD6A5), unfocusedBorderColor = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFF827596),
                         focusedLabelColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD6A5), unfocusedLabelColor = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE3),
                         cursorColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD6A5)
@@ -1049,7 +1049,7 @@ internal fun FriendRequestsInboxScreen(
                     },
                     enabled = memberIdQuery.isNotBlank() && !memberSearchBusy,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD995), contentColor = if (Theme2Design.active) Theme2Design.cardSurface else if (Theme2Design.active) Theme2Design.palette.surface else Color(0xFF302747)),
+                    colors = ButtonDefaults.buttonColors(containerColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD995), contentColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747)),
                     shape = RoundedCornerShape(14.dp)
                 ) { Text(if (memberSearchBusy) "찾는 중…" else "친구 찾기", fontWeight = FontWeight.ExtraBold) }
                 memberSearchResult?.let { member ->
@@ -1075,7 +1075,7 @@ internal fun FriendRequestsInboxScreen(
                                 }
                             },
                             enabled = !memberSearchBusy,
-                            colors = ButtonDefaults.buttonColors(containerColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD995), contentColor = if (Theme2Design.active) Theme2Design.cardSurface else if (Theme2Design.active) Theme2Design.palette.surface else Color(0xFF302747))
+                            colors = ButtonDefaults.buttonColors(containerColor = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD995), contentColor = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747))
                         ) { Text("친구 요청 보내기") }
                     }
                 }
@@ -1088,7 +1088,7 @@ internal fun FriendRequestsInboxScreen(
         ) {
             incoming.forEach { item ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
                     border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879)),
                     shape = RoundedCornerShape(18.dp)
                 ) {
@@ -1135,7 +1135,7 @@ internal fun FriendRequestsInboxScreen(
         ) {
             outgoing.forEach { item ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
                     border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879)),
                     shape = RoundedCornerShape(18.dp)
                 ) {
@@ -1166,7 +1166,7 @@ internal fun FriendRequestsInboxScreen(
         ) {
             friends.forEach { item ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF403653)),
                     border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879)),
                     shape = RoundedCornerShape(18.dp)
                 ) {
@@ -1191,7 +1191,7 @@ internal fun FriendRequestsInboxScreen(
         AlertDialog(
             onDismissRequest = { showInviteCard = false },
             containerColor = Color(0xFFFFF3DF),
-            title = { Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.cardSurface else if (Theme2Design.active) Theme2Design.palette.surface else Color(0xFF302747), fontWeight = FontWeight.ExtraBold) },
+            title = { Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.cardSurface else Color(0xFF302747), fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Theme2Art(R.drawable.theme2_scene_friends, Modifier.fillMaxWidth().height(138.dp))
