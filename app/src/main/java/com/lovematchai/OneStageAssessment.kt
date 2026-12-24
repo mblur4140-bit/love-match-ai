@@ -1036,11 +1036,16 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
     val result = remember(test, answers, finished) {
         if (finished) OneStageScoring.analyze(test, questions, answers) else null
     }
-    val ink = Color(0xFF30284F)
-    val muted = Color(0xFF716482)
-    val violet = Color(0xFF8848DA)
-    val surface = Color(0xFFFFFAFF)
-    Column(Modifier.fillMaxSize().background(Color(0xFFF8F2FF)).padding(horizontal = 18.dp, vertical = 14.dp)) {
+    val ink = Theme2Design.textPrimary
+    val muted = Theme2Design.textSecondary
+    val violet = Theme2Design.violet
+    val surface = Theme2Design.cardSurface
+    val art = when (test) {
+        OneStageTestId.NBTI -> "flower"
+        OneStageTestId.ADHD -> "star"
+        OneStageTestId.PSYCHOPATHY -> "heart"
+    }
+    Column(Modifier.fillMaxSize().background(Theme2Design.canvasMiddle).padding(horizontal = 18.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = {
                 if (finished || !started) onBack()
@@ -1052,7 +1057,8 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
         when {
             !started -> {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(26.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Theme2ShowcaseArt(art, Modifier.size(108.dp), orbit = true)
                     Text(test.title, color = ink, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(12.dp))
                     Text(test.description, color = muted, fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
@@ -1076,7 +1082,10 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
             finished && result != null -> {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     Spacer(Modifier.height(12.dp))
-                    Text("검사가 끝났어요", color = ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Theme2ShowcaseArt(art, Modifier.size(52.dp))
+                        Text("검사가 끝났어요", color = ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    }
                     Text("응답을 바탕으로 정리한 자기이해 리포트입니다.", color = muted, fontSize = 13.sp)
                     Spacer(Modifier.height(16.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1119,10 +1128,15 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                 Column(Modifier.fillMaxSize()) {
                     Text("${index + 1} / ${questions.size}", color = muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(7.dp))
-                    LinearProgressIndicator(progress = (index + 1).toFloat() / questions.size, modifier = Modifier.fillMaxWidth(),
-                        color = violet, trackColor = Color(0xFFE8DDF4))
+                    LinearProgressIndicator(progress = (index + 1).toFloat() / questions.size,
+                        modifier = Modifier.fillMaxWidth().height(7.dp),
+                        color = violet, trackColor = Color(0xFFE5D8F2))
                     Spacer(Modifier.height(22.dp))
-                    Text(current.prompt, color = ink, fontSize = 20.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
+                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = surface),
+                        border = BorderStroke(1.dp, Theme2Design.cardOutline), shape = RoundedCornerShape(20.dp)) {
+                        Text(current.prompt, modifier = Modifier.fillMaxWidth().padding(17.dp),
+                            color = ink, fontSize = 19.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold)
+                    }
                     Spacer(Modifier.height(16.dp))
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         current.choices.forEachIndexed { choiceIndex, choice ->
@@ -1131,10 +1145,15 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp),
                                 colors = CardDefaults.cardColors(containerColor = if (selected) Color(0xFFEDE3FF) else surface),
                                 border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) violet else Color(0xFFE6D8F4))) {
-                                Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(choice.label, color = violet, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                                    Spacer(Modifier.width(10.dp))
-                                    Text(choice.text, color = ink, fontSize = 13.sp, lineHeight = 19.sp)
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                                    Box(Modifier.size(29.dp).background(if (selected) violet else Color(0xFFF0E8F7), RoundedCornerShape(50)),
+                                        contentAlignment = Alignment.Center) {
+                                        Text(choice.label, color = if (selected) Color.White else Theme2Design.violetDeep,
+                                            fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                    }
+                                    Text(choice.text, modifier = Modifier.weight(1f), color = ink,
+                                        fontSize = 13.sp, lineHeight = 19.sp)
                                 }
                             }
                         }

@@ -3387,3 +3387,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: \`theme2-current\` / \`78a362137a78a337fe3dc5a1551506fb2cc2d17d\`.
 - 결과 커밋: 아래 커밋 SHA.
 - 검증: GitHub 소스·페이지 지도·로그 반영 및 브랜치 HEAD 확인 예정. Kotlin 컴파일, 단위 테스트, APK 빌드, 실제 기기 화면 검증은 미실행.
+
+
+## 2026-12-25 08:31:29 KST — 단일검사 진행·결과 화면 디자인 정돈
+
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크
+- 대형 기능 모듈: 독립 단일검사 진행 및 결과 표시 UI
+- 작은 세부 모듈: \`OneStageAssessmentScreen\` 시작 아트, Theme2Design 색상 토큰, 진행 표시기, 질문 카드, 선택지 선택 배지, 결과 헤더
+- 변경 파일:
+  - \`app/src/main/java/com/lovematchai/OneStageAssessment.kt\`
+  - \`docs/APP_PAGE_MODULE_MAP.md\`
+  - \`docs/WORK_LOG.md\`
+- 사용자 요청/이유: 홈 화면 이후 실제 검사 진행과 결과 화면까지 일관된 디자인 구성으로 정돈.
+- 변경 내용: Theme2Design 색상 토큰과 기존 벡터 아트를 사용해 시작 화면과 결과 화면에 검사별 상징을 표시하고, 질문을 독립 카드로 강조하며 선택지의 선택 상태를 원형 배지와 배경으로 구분. 문항 순서, 응답 저장, 채점, 리포트 텍스트, 뒤로가기 및 일반/전문 탭 동작은 변경하지 않음.
+- 기준 브랜치/커밋: \`theme2-current\` / \`b6bd3c3d622e06f169d95b2b6784bf4a7ed3af9e\`.
+- 결과 커밋: 아래 커밋 SHA.
+- 검증: 소스·페이지 지도·로그의 Git 반영 및 브랜치 HEAD 확인 예정. Kotlin 컴파일, 단위 테스트, APK 빌드, 실제 기기 UI 검증은 미실행.
