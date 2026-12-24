@@ -471,7 +471,7 @@ internal fun Theme2HomeScreen(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text("LOVE MATCH", color = Theme2Design.textPrimary, fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = 1.1.sp)
-                Text("A  I", color = Theme2Design.violet, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                Text("마음과 관계를 잇다", color = Theme2Design.violet, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             }
             IconButton(onClick = onSettings, modifier = Modifier.size(42.dp)
                 .background(Theme2Design.cardSurface, CircleShape).border(1.dp, Theme2Design.cardOutline, CircleShape)) {
@@ -573,8 +573,8 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                     contentAlignment = Alignment.Center
                 ) { Theme2MenuSeal(3, Modifier.size(70.dp)) }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("SELF DISCOVERY  ·  SIX PERSPECTIVES", color = Color(0xFF9277B1),
-                        fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .9.sp)
+                    Text("✦ 나를 발견하는 여섯 가지 시선 ✦", color = Color(0xFF9277B1),
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
                     Text("나를 알아가는\n여섯 가지 시선", color = Theme2Design.textPrimary,
                         fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
                     Text("나의 본질에서 관계 속 모습까지,\n서로 다른 시선으로 나를 발견해 보세요.",
@@ -606,8 +606,8 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center) {
             Box(Modifier.width(28.dp).height(1.dp).background(Color(0xFFD8C4E8)))
-            Text("  UNDERSTAND YOURSELF  ", color = Color(0xFF9A83B0),
-                fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+            Text("  ✦ 나를 이해하는 시간 ✦  ", color = Color(0xFF9A83B0),
+                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .4.sp)
             Box(Modifier.width(28.dp).height(1.dp).background(Color(0xFFD8C4E8)))
         }
     }
@@ -806,8 +806,8 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("EXPLORE YOUR WORLD", color = Color(0xFFFFE7C4),
-                        fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                    Text("✦ 나만의 이야기를 둘러봐요 ✦", color = Color(0xFFFFE7C4),
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
                     Text(subtitle, color = Color.White, fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold, lineHeight = 25.sp)
                     Text("원하는 이야기를 선택해 천천히 둘러보세요.",
@@ -821,12 +821,12 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
             Modifier.fillMaxWidth().padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("DISCOVER", color = Theme2Design.palette.secondaryInk,
-                fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.6.sp)
+            Text("둘러보기", color = Theme2Design.palette.secondaryInk,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = .4.sp)
             Spacer(Modifier.weight(1f))
-            Text("${entries.size.toString().padStart(2, '0')} EXPERIENCES",
-                color = Theme2Design.palette.muted, fontSize = 9.sp,
-                fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("${entries.size.toString().padStart(2, '0')}가지 이야기",
+                color = Theme2Design.palette.muted, fontSize = 10.sp,
+                fontWeight = FontWeight.Bold)
         }
         entries.forEachIndexed { index, entry ->
             Card(
@@ -862,9 +862,9 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                             Theme2VectorBadge(entry.art, 68.dp)
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("0${index + 1}  ·  DISCOVERY",
-                                color = Color(0xFFA48ABF), fontSize = 9.sp,
-                                fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                            Text("0${index + 1}  ·  마음 탐색",
+                                color = Color(0xFFA48ABF), fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold)
                             Text(entry.title, color = Theme2Design.textPrimary,
                                 fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                             Text(entry.description, color = Theme2Design.textSecondary,
@@ -920,8 +920,8 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                         Theme2VectorBadge(R.drawable.theme2_scene_couple, 78.dp)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("RELATIONSHIP CONSTELLATION", color = Color(0xFFFFE5BD),
-                            fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .85.sp)
+                        Text("✦ 마음이 이어지는 별자리 ✦", color = Color(0xFFFFE5BD),
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
                         Text("마음과 마음이\n이어지는 공간", color = Color.White,
                             fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
                         Text("서로를 알아가는 다양한 여정을 시작해 보세요.",
@@ -931,9 +931,9 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                 Box(Modifier.fillMaxWidth().height(1.dp).background(
                     Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFE9CBA5), Color(0xFFD9C3E7), Color.Transparent))
                 ))
-                Text("UNDERSTAND · CONNECT · DISCOVER",
-                    color = Color(0xFFFFE9D0), fontSize = 8.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 1.15.sp)
+                Text("이해하고 · 이어지고 · 발견하는 마음",
+                    color = Color(0xFFFFE9D0), fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold)
             }
         }
 
@@ -964,8 +964,8 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
                         Theme2VectorBadge(R.drawable.theme2_scene_couple, 96.dp)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("01  ·  CONNECTION", color = Color(0xFF9A7DB6),
-                            fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .9.sp)
+                        Text("01  ·  마음의 연결", color = Color(0xFF9A7DB6),
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         Text("궁합의 별자리", color = Theme2Design.textPrimary,
                             fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         Text("친구와 나의 성향을 나란히 살펴보고\n서로의 닮은 점과 다른 점을 발견해요.",
@@ -980,8 +980,8 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("MEET & CONNECT", color = Theme2Design.palette.secondaryInk,
-                fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.35.sp)
+            Text("✦ 새로운 인연 만나기 ✦", color = Theme2Design.palette.secondaryInk,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 Card(
                     onClick = onFriends,
@@ -1035,8 +1035,8 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("UNDERSTAND EACH OTHER", color = Theme2Design.palette.secondaryInk,
-                fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.15.sp)
+            Text("✦ 서로를 이해하는 시간 ✦", color = Theme2Design.palette.secondaryInk,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Card(
                 onClick = onGuess,
                 modifier = Modifier.fillMaxWidth(),
@@ -1480,8 +1480,8 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp,vertical=16.dp),
         horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)) {
         Theme2Panel {
-            Text("TWO HEARTS · ONE CONNECTION",modifier=Modifier.fillMaxWidth(),
-                color=Theme2Design.palette.secondaryInk,fontSize=10.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center)
+            Text("✦ 두 마음이 이어지는 순간 ✦",modifier=Modifier.fillMaxWidth(),
+                color=Theme2Design.palette.secondaryInk,fontSize=11.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
             Theme2PairLandingArtwork(Modifier.fillMaxWidth().height(174.dp))
             Text("두 사람의 마음은\n어떻게 이어질까요?",modifier=Modifier.fillMaxWidth(),
                 color=Theme2Design.textPrimary,fontSize=24.sp,fontWeight=FontWeight.ExtraBold,
@@ -1597,7 +1597,7 @@ internal fun Theme2PointsScreen(connection: SupabaseConnection, showPremium: Boo
                 Box(Modifier.weight(1f).height(1.dp).background(
                     Brush.horizontalGradient(listOf(Theme2Design.orbitGold,Color.Transparent))))
             }
-            Text("POINT WALLET",color=Theme2Design.palette.secondaryInk,
+            Text("나의 포인트 보관함",color=Theme2Design.palette.secondaryInk,
                 fontSize=10.sp,fontWeight=FontWeight.Black)
             PointWalletCard(connection)
         }
@@ -1823,7 +1823,7 @@ internal fun Theme2MoreScreen(items: List<Theme2MenuItem>) {
                     Text("기능 둘러보기",color=Theme2Design.textPrimary,
                         fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                 }
-                Text("MENU",color=Color(0xFFB29ACB),fontSize=10.sp,
+                Text("✦ 전체 메뉴 둘러보기 ✦",color=Color(0xFFB29ACB),fontSize=11.sp,
                     fontWeight=FontWeight.Black,letterSpacing=1.2.sp)
             }
             items.forEachIndexed { index,item ->
@@ -1940,7 +1940,7 @@ internal fun Theme2SettingsScreen(sound: Boolean, onSound: (Boolean) -> Unit,
                     Theme2SettingsOrnament(Modifier.size(76.dp))
                 }
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text("PERSONAL SPACE · SETTINGS",color=Theme2Design.palette.secondaryInk,
+                    Text("나만의 공간 · 설정",color=Theme2Design.palette.secondaryInk,
                         fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
                     Text("환경 설정",color=Theme2Design.textPrimary,fontSize=22.sp,
                         fontWeight=FontWeight.ExtraBold)
@@ -2332,8 +2332,8 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                     Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 1.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("SAVED MOMENTS", color = Theme2Design.palette.secondaryInk,
-                        fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.1.sp)
+                    Text("✦ 소중히 간직한 순간 ✦", color = Theme2Design.palette.secondaryInk,
+                        fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
                     Text("총 ${entries.size}건", color = Theme2Design.palette.muted, fontSize = 11.sp)
                 }
@@ -2564,8 +2564,8 @@ internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
     Theme2Panel {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("QUICK ACCESS", color = Theme2Design.palette.secondaryInk,
-                    fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                Text("✦ 자주 찾는 메뉴 ✦", color = Theme2Design.palette.secondaryInk,
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 Text("자주 찾는 메뉴", color = Theme2Design.palette.muted, fontSize = 11.sp)
             }
