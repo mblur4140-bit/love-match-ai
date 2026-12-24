@@ -26,6 +26,33 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.delay
 
 @Composable
+private fun RelationshipQuestThemeMark(index: Int, unlocked: Boolean, completed: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = center
+        val r = size.minDimension * .34f
+        val gold = Color(0xFFD8B979)
+        val plum = if (!unlocked) Color(0xFFC9C1D0) else if (completed) Color(0xFFC99A69) else Color(0xFF9D7AB5)
+        drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFFF2E9F8), Color(0xFFE5D4EF)), c, r * 2.1f), r * 1.65f, c)
+        drawCircle(plum.copy(alpha = .20f), r * 1.25f, c)
+        drawCircle(plum, r * 1.03f, c, style = Stroke(1.5.dp.toPx()))
+        drawCircle(gold.copy(alpha = .9f), r * .78f, c, style = Stroke(1.dp.toPx()))
+        for (i in 0..3) {
+            val angle = (i * 90f + 45f) * Math.PI.toFloat() / 180f
+            drawCircle(gold.copy(alpha = .85f), r * .09f,
+                androidx.compose.ui.geometry.Offset(c.x + kotlin.math.cos(angle) * r * 1.38f, c.y + kotlin.math.sin(angle) * r * 1.38f))
+        }
+        drawCircle(plum, r * if (completed) .25f else .19f, c)
+        if (completed) {
+            drawLine(Color.White, androidx.compose.ui.geometry.Offset(c.x-r*.12f,c.y), androidx.compose.ui.geometry.Offset(c.x-r*.02f,c.y+r*.11f), 1.5.dp.toPx())
+            drawLine(Color.White, androidx.compose.ui.geometry.Offset(c.x-r*.02f,c.y+r*.11f), androidx.compose.ui.geometry.Offset(c.x+r*.17f,c.y-r*.13f), 1.5.dp.toPx())
+        } else {
+            drawLine(gold, androidx.compose.ui.geometry.Offset(c.x-r*.12f,c.y-r*.12f), androidx.compose.ui.geometry.Offset(c.x+r*.12f,c.y+r*.12f), 1.3.dp.toPx())
+            drawLine(gold, androidx.compose.ui.geometry.Offset(c.x+r*.12f,c.y-r*.12f), androidx.compose.ui.geometry.Offset(c.x-r*.12f,c.y+r*.12f), 1.3.dp.toPx())
+        }
+    }
+}
+
+@Composable
 private fun RelationshipQuestCrest(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val c = center
@@ -114,9 +141,9 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     )
                 }
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                    Text("모험가 · Lv.${progress.totalXp/300+1}",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("모험가 · Lv.${progress.totalXp/300+1}",color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
-                        Text("HP",color=Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Black)
+                        Text("HP",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Black)
                         Row(horizontalArrangement=Arrangement.spacedBy(2.dp)){
                             repeat(3){index->Text(if(index<progress.hp)"♥" else "♡",color=if(index<progress.hp)Color(0xFFFF6B78)else Color(0xFF82909A),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)}
                         }
@@ -124,18 +151,18 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     }
                     if(progress.hp<3) { val mins=(progress.hpRecoveryRemainingMs/60000L).toInt(); val secs=((progress.hpRecoveryRemainingMs%60000L)/1000L).toInt(); Text("다음 HP 회복까지 %02d:%02d".format(mins,secs),color=Color(0xFFFFC0C6),fontSize=11.sp,fontWeight=FontWeight.Medium) } else Text("생명력 충만",color=Color(0xFFBFE3C0),fontSize=11.sp)
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
-                        Text("XP",color=Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Black)
+                        Text("XP",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=11.sp,fontWeight=FontWeight.Black)
                         Box(Modifier.weight(1f).height(6.dp).padding(end=2.dp)){
                             Surface(Modifier.fillMaxSize(),color=Color(0xFF526575),shape=RoundedCornerShape(8.dp)){}
                             Surface(Modifier.fillMaxWidth((progress.totalXp%300)/300f).fillMaxHeight(),color=Color(0xFFFFD16D),shape=RoundedCornerShape(8.dp)){}
                         }
-                        Text("${progress.totalXp%300}/300",color=Color(0xFFD5E0E8),fontSize=11.sp)
+                        Text("${progress.totalXp%300}/300",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp)
                     }
                 }
                 Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)){
-                    TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=7.dp,vertical=2.dp)){Text("‹ 로비",color=Color(0xFFFFE4B0),fontSize=11.sp)}
-                    Text("✦ ${progress.totalXp} XP",color=Color(0xFFFFE4B0),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                    Text("${progress.completedQuestIds.size}/${allQuests.size} 완료",color=Color(0xFFD5E0E8),fontSize=11.sp)
+                    TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=7.dp,vertical=2.dp)){Text("‹ 로비",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE4B0),fontSize=11.sp)}
+                    Text("✦ ${progress.totalXp} XP",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFE4B0),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                    Text("${progress.completedQuestIds.size}/${allQuests.size} 완료",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp)
                 }
             }
             Card(colors=CardDefaults.cardColors(containerColor=panelSurface),border=BorderStroke(1.dp,if (theme2Romance) Theme2Design.palette.outline else Color(0xFFD9C5ED)),shape=RoundedCornerShape(26.dp),elevation=CardDefaults.cardElevation(defaultElevation=if (theme2Romance) 3.dp else 0.dp)){Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)){RelationshipQuestCrest(Modifier.size(78.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){Text(if(initialRealm=="romantic") "ROMANCE STORY · SEASON 1" else "RELATIONSHIP ADVENTURE",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontSize=10.sp,fontWeight=FontWeight.Black);Text(if(initialRealm=="romantic") "연인 시나리오" else "관계 탐험 RPG",color=panelInk,fontSize=22.sp,fontWeight=FontWeight.ExtraBold);Text("마음과 선택이 이어지는 작은 모험",color=panelMuted,fontSize=12.sp)}};Text(if(initialRealm=="romantic") "첫 만남부터 서운함과 화해까지, 선택을 통해 서로의 마음을 이해하는 이야기를 경험해요." else "사실을 살피고 마음을 이해하며 서로의 경계를 존중하는 선택을 연습해요.",color=if (theme2Romance) Theme2Design.palette.ink else Color(0xFFF0EAF5),fontSize=12.sp,lineHeight=19.sp);Surface(color=if (theme2Romance) Theme2Design.palette.primarySoft else Color(0xFF554B70),shape=RoundedCornerShape(12.dp)){Text("최초 완료 60 XP  ·  성찰적인 선택 +20 XP  ·  반복 보상 없음",Modifier.padding(horizontal=11.dp,vertical=8.dp),color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE5B5),fontSize=10.sp,fontWeight=FontWeight.SemiBold)}}}
@@ -202,7 +229,8 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                     ) {
                         Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
-                                Text(if(!unlocked)"🔒" else if(doneCount==2)"🏆" else "🌸",fontSize=17.sp)
+                                if (theme2Romance) RelationshipQuestThemeMark(index, unlocked, doneCount==2, Modifier.size(42.dp))
+                                else Text(if(!unlocked)"🔒" else if(doneCount==2)"🏆" else "🌸",fontSize=17.sp)
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(episode.first,color=if (theme2Romance) Theme2Design.palette.ink else Color.White,fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
@@ -217,26 +245,26 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
                         }
                     }
                 }
-                Divider(color=Color(0xFF766783))
-                Text("✨ 호감도 특별 장면",color=Color(0xFFFFE5B5),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
+                Divider(color=if (theme2Romance) Theme2Design.palette.outline else Color(0xFF766783))
+                Text(if (theme2Romance) "AFFINITY MOMENTS · 호감도 특별 장면" else "✨ 호감도 특별 장면",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFE5B5),fontSize=12.sp,fontWeight=FontWeight.ExtraBold)
                 listOf(20 to "첫 번째 마음의 약속",40 to "둘만의 비밀 장소",60 to "별빛 아래 특별한 고백",80 to "영원히 기억할 기념일").forEach { (required,title) ->
                     val opened=progress.romanceAffinity>=required
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Text(if(opened)"🌟" else "🔒",fontSize=15.sp)
+                        if (theme2Romance) RelationshipQuestThemeMark(required/20, opened, opened, Modifier.size(34.dp)) else Text(if(opened)"🌟" else "🔒",fontSize=15.sp)
                         Column(Modifier.weight(1f)) {
-                            Text(title,color=if(opened)Color(0xFFFFE5B5) else Color(0xFFADB9C0),fontSize=11.sp,fontWeight=FontWeight.Bold)
-                            Text("호감도 " + required + " 달성 · " + if(opened) "해금 완료" else "현재 " + progress.romanceAffinity + "/" + required,color=Color(0xFFD5E0E8),fontSize=11.sp)
+                            Text(title,color=if (theme2Romance) Theme2Design.palette.ink else if(opened)Color(0xFFFFE5B5) else Color(0xFFADB9C0),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text("호감도 " + required + " 달성 · " + if(opened) "해금 완료" else "현재 " + progress.romanceAffinity + "/" + required,color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp)
                             if(opened) Text(when(required) {
                                 20 -> "두 사람은 서로의 작은 취향을 기억하기로 약속했어요."
                                 40 -> "둘만 아는 아지트가 생겼어요. 다음 만남이 기다려집니다."
                                 60 -> "별빛 아래 진심을 나누며 한층 가까워졌어요."
                                 else -> "함께한 시간을 돌아보며 특별한 기념일을 만들었어요."
-                            },color=Color(0xFFFFE5B5),fontSize=11.sp,lineHeight=14.sp)
+                            },color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFE5B5),fontSize=11.sp,lineHeight=14.sp)
                         }
-                        if(opened) Text("+30 XP 획득",color=Color(0xFFBFE3C0),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        if(opened) Text("+30 XP 획득",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFBFE3C0),fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                 }
-                Text("특별 장면은 호감도 기준을 처음 달성할 때 열리고, 보너스 경험치는 한 번만 지급돼요.",color=Color(0xFFD5E0E8),fontSize=11.sp)
+                Text("특별 장면은 호감도 기준을 처음 달성할 때 열리고, 보너스 경험치는 한 번만 지급돼요.",color=if (theme2Romance) Theme2Design.palette.muted else Color(0xFFD5E0E8),fontSize=11.sp)
             }
         }
         if(q!=null)item {
