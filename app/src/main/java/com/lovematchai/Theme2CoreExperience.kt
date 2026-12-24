@@ -404,6 +404,50 @@ private fun Theme2QuestionOrnament() {
     }
 }
 
+
+@Composable
+private fun Theme2SpectrumBalance(percent: Int) {
+    val value = (percent.coerceIn(0, 100) / 100f)
+    Canvas(Modifier.fillMaxWidth().height(17.dp)) {
+        val centerY = size.height / 2f
+        val barHeight = 7.dp.toPx()
+        val radius = barHeight / 2f
+        drawRoundRect(Color(0xFFECE3F4), topLeft = Offset(0f, centerY - radius),
+            size = androidx.compose.ui.geometry.Size(size.width, barHeight),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius))
+        drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFFB18ACD), Color(0xFFD6A9CB))),
+            topLeft = Offset(0f, centerY - radius),
+            size = androidx.compose.ui.geometry.Size(size.width * value, barHeight),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius))
+        val x = size.width * value
+        drawCircle(Color.White, radius = 6.dp.toPx(), center = Offset(x, centerY))
+        drawCircle(Color(0xFF9674BB), radius = 4.dp.toPx(), center = Offset(x, centerY),
+            style = Stroke(1.5.dp.toPx()))
+    }
+}
+
+@Composable
+private fun Theme2InsightPanel(eyebrow: String, heading: String, body: String, index: Int) {
+    Theme2Panel {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.size(30.dp).background(Color(0xFFF0E7F8), CircleShape),
+                contentAlignment = Alignment.Center) {
+                Text(index.toString().padStart(2, '0'), color = Color(0xFF8969AC),
+                    fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(eyebrow, color = Color(0xFF8060A7), fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold)
+                Text(heading, color = Theme2Design.palette.ink, fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        Divider(color = Color(0xFFECE2F2))
+        Text(appText(body), color = Theme2Design.palette.ink, fontSize = 13.sp, lineHeight = 21.sp)
+    }
+}
+
 @Composable
 private fun Theme2CoreReview(answered: Int, onReview: () -> Unit, onFinish: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
@@ -581,48 +625,108 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                     }
                 }
                 "spectrum" -> {
-                    item { Theme2FeatureHeader("나의 관계 스펙트럼", "수치는 우열이 아닌 양쪽 관계 선호를 나타내요.", R.drawable.theme2_scene_archive) }
+                    item {
+                        Theme2Panel {
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("RELATIONSHIP SPECTRUM", color = Color(0xFF9B7ABD),
+                                    fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.7.sp)
+                                Text("나의 관계 스펙트럼", color = Theme2Design.palette.ink,
+                                    fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("각 영역의 수치는 더 좋고 나쁨이 아닌, 서로 다른 두 성향 사이의 나만의 균형을 보여줘요.",
+                                    color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 19.sp)
+                                Row(Modifier.fillMaxWidth().background(Color(0xFFF7F0FB), RoundedCornerShape(14.dp))
+                                    .padding(11.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Canvas(Modifier.size(26.dp)) {
+                                        drawCircle(Color(0xFFB18ACD), style = Stroke(2.dp.toPx()))
+                                        drawCircle(Color(0xFFD5B98D), radius = 3.dp.toPx())
+                                    }
+                                    Text("각 영역을 누르면 해당 성향의 특징과 실제 관계에서 활용할 방법을 볼 수 있어요.",
+                                        color = Color(0xFF8060A7), fontSize = 11.sp, lineHeight = 17.sp)
+                                }
+                            }
+                        }
+                    }
                     itemsIndexed(report.dimensions) { index, result ->
                         Theme2Panel {
-                            Row(Modifier.fillMaxWidth().clickable { axisIndex = index; page = "axis" },
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(appText(result.dimension.title), color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
-                                    Text(appText(result.tendency), color = Theme2Design.palette.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Column(Modifier.fillMaxWidth().clickable { axisIndex = index; page = "axis" },
+                                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(31.dp).background(Color(0xFFF0E7F8), CircleShape),
+                                        contentAlignment = Alignment.Center) {
+                                        Text("${(index + 1).toString().padStart(2, '0')}",
+                                            color = Color(0xFF8969AC), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                                    }
+                                    Spacer(Modifier.width(9.dp))
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(appText(result.dimension.title), color = Theme2Design.palette.ink,
+                                            fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(appText(result.tendency), color = Color(0xFF8060A7),
+                                            fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Text("자세히  ›", color = Color(0xFF9674BB), fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold)
                                 }
-                                Text("상세 보기 ›", color = Theme2Design.palette.primary, fontSize = 12.sp)
-                            }
-                            LinearProgressIndicator(progress = { (result.rightPercent / 100f).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth().height(7.dp),
-                                color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
-                            Row {
-                                Text(appText(result.dimension.leftPole), color = Theme2Design.palette.muted, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                                Text("${result.rightPercent}%", color = Theme2Design.palette.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Text(appText(result.dimension.rightPole), color = Theme2Design.palette.muted, fontSize = 11.sp,
-                                    modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                                Theme2SpectrumBalance(result.rightPercent)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(appText(result.dimension.leftPole), color = Theme2Design.palette.muted,
+                                        fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                    Text("${result.rightPercent}%", color = Color(0xFF8060A7),
+                                        fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(appText(result.dimension.rightPole), color = Theme2Design.palette.muted,
+                                        fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                                }
                             }
                         }
                     }
                 }
                 "axis" -> {
                     val result = report.dimensions.getOrNull(axisIndex)
-                    if (result != null) item {
-                        Theme2Panel {
-                            Text(appText(result.dimension.title), fontSize = 23.sp, color = Theme2Design.palette.ink, fontWeight = FontWeight.ExtraBold)
-                            Text(appText(result.tendency), color = Theme2Design.palette.primary, fontWeight = FontWeight.Bold)
-                            LinearProgressIndicator(progress = { (result.rightPercent / 100f).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth().height(8.dp),
-                                color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
-                            Text("${result.dimension.leftPole} · ${result.rightPercent}% · ${result.dimension.rightPole}",
-                                color = Theme2Design.palette.muted, fontSize = 12.sp)
-                            Theme2CoreParagraph("이 성향은", result.dimension.description)
-                            Theme2CoreParagraph("나를 발견하다", result.insight)
-                            Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
-                            Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                OutlinedButton(onClick = { axisIndex-- }, enabled = axisIndex > 0, modifier = Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("이전 영역") }
-                                OutlinedButton(onClick = { axisIndex++ }, enabled = axisIndex < report.dimensions.lastIndex,
-                                    modifier = Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다음 영역") }
+                    if (result != null) {
+                        item {
+                            Theme2Panel {
+                                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Text("PERSONAL PATTERN  ·  ${(axisIndex + 1).toString().padStart(2, '0')}",
+                                        color = Color(0xFF9B7ABD), fontSize = 9.sp,
+                                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                                    Text(appText(result.dimension.title), Modifier.fillMaxWidth(),
+                                        fontSize = 23.sp, color = Theme2Design.palette.ink,
+                                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                                    Text(appText(result.tendency), color = Color(0xFF8060A7),
+                                        fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    Theme2SpectrumBalance(result.rightPercent)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(appText(result.dimension.leftPole), color = Theme2Design.palette.muted,
+                                            fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                        Text("${result.rightPercent}%", color = Color(0xFF8060A7),
+                                            fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(appText(result.dimension.rightPole), color = Theme2Design.palette.muted,
+                                            fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                                    }
+                                }
+                            }
+                        }
+                        item {
+                            Theme2InsightPanel("이 성향은", "성향의 의미", result.dimension.description, 1)
+                        }
+                        item {
+                            Theme2InsightPanel("나를 발견하다", "나에게 나타날 수 있는 모습", result.insight, 2)
+                        }
+                        item {
+                            Theme2InsightPanel("내 마음에 숨어 있을 수 있는 필요", "내면의 필요", result.possibleNeed, 3)
+                        }
+                        item {
+                            Theme2InsightPanel("상대에게 이렇게 말해보세요", "관계에서 활용하기", result.conversationTip, 4)
+                        }
+                        item {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { axisIndex-- }, enabled = axisIndex > 0,
+                                    modifier = Modifier.weight(1f).height(50.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFFFCFF),
+                                        contentColor = Theme2Design.palette.primary)) { Text("이전 영역") }
+                                Theme2GoldButton("다음 영역", { axisIndex++ }, Modifier.weight(1f),
+                                    enabled = axisIndex < report.dimensions.lastIndex)
                             }
                         }
                     }
