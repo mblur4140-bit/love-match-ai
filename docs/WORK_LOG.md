@@ -1024,3 +1024,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `43048dd904bb9028ca004f22ac81928ba543c4d7`
 - 결과 커밋 SHA: `d7a86c05bec73bd8633673912c7528a05480da05`
 - 검증: GitHub 소스 재조회로 두 수정의 브랜치 반영을 확인. Kotlin 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 후속 Actions 확인 전.
+
+
+### 2026-12-24 14:01:57 KST — Theme 2 프로필 기록 패널 Kotlin 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: 검사·관계 학습 기록 표시
+- 작은 세부 모듈: `PersonalProfileScreen`의 최상위 레이아웃 닫는 중괄호, `CharacterGrowthStatsPanel`의 기록 횟수 문자열 보간
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: 새로 적용한 Theme 2 프로필 기록 패널의 CI Kotlin 컴파일 실패를 수정한다.
+- 변경 내용: 프로필 화면 끝에 남아 있던 불필요한 닫는 중괄호 하나를 제거하고, 두 기록 횟수 문자열에서 `$count회`를 `${count}회`로 수정했다. UI 구성과 기능 데이터는 변경하지 않았다.
+- 기준 커밋 SHA: `d7a86c05bec73bd8633673912c7528a05480da05`
+- 결과 커밋 SHA: `66985fe4561019a02aa6d7e8eeb4adfe344b8240`
+- 검증: CI run `51513814665` 로그에서 `MainActivity.kt:5183`의 top-level declaration 오류와 두 개의 `count회` 미해결 참조를 확인하고 수정했다. 수정 커밋의 재빌드 결과는 후속 Actions에서 확인한다.
