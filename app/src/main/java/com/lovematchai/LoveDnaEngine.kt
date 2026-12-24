@@ -98,11 +98,26 @@ data class CoreDnaContextProfile(
     val dimensions: List<CoreDnaContextDimensionResult>
 )
 
+data class CoreDnaNbtiStageDimensionResult(
+    val dimensionId: String,
+    val title: String,
+    val rightPercent: Int,
+    val answeredCount: Int
+)
+
+data class CoreDnaNbtiStageAxisResult(
+    val axis: String,
+    val preference: Char,
+    val rightPercent: Int
+)
+
 data class CoreDnaNbtiStageResult(
     val stage: Int,
     val label: String,
     val type: String,
-    val answeredCount: Int
+    val answeredCount: Int,
+    val dimensions: List<CoreDnaNbtiStageDimensionResult> = emptyList(),
+    val axes: List<CoreDnaNbtiStageAxisResult> = emptyList()
 )
 
 data class LoveDnaReport(
