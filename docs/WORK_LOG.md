@@ -1149,3 +1149,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Theme 2에서는 본문을 Theme2Design.textPrimary, 보조 안내를 Theme2Design.textSecondary로 표시하도록 정리했다. 다른 테마의 기존 색상은 그대로 유지했으며 코칭 콘텐츠와 안전 설정 동작은 변경하지 않았다.
 - 소스 커밋 SHA: 536c3c81891e34a4036c345dc340e20d38e523b6
 - 검증: 정적 코드 확인 완료. 새 커밋의 Android CI 결과 대기 중.
+
+
+### 2026-12-24 14:40 KST — Theme 2 프로필 카드 배경 대비 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필
+- 대형 기능 모듈: LOVE DNA 결과, 관계 개선 코칭 안내
+- 작은 세부 모듈: PersonalProfileScreen의 LOVE DNA 카드 및 코칭 미생성 안내 카드 배경
+- 변경 파일: app/src/main/java/com/lovematchai/MainActivity.kt
+- 변경 이유: Theme2Design.textPrimary는 #29204F의 어두운 본문 글자색인데 두 카드의 배경으로 잘못 지정되어 본문 대비가 무너질 수 있는 문제를 확인했다.
+- 변경 내용: Theme 2에서 두 카드의 배경을 공통 카드 표면인 Theme2Design.cardSurface로 변경했다. 다른 테마의 흰색 배경은 유지했으며 내부 콘텐츠·데이터·기능은 변경하지 않았다.
+- 소스 커밋 SHA: 054d837b2e83c8895eb195fd46056f9b422672bb
+- 검증: 색상 토큰 정의와 카드 사용처 대조 완료. 새 커밋의 Android CI 결과 대기 중.
