@@ -1657,8 +1657,8 @@ internal fun Theme2QuestionPracticeScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(26.dp),color=Color.Transparent,border=BorderStroke(1.dp,Color(0x66D7C4E9))) {
-            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFFF8F0FC),Color.White,Color(0xFFFFF1F5)))).padding(horizontal=17.dp,vertical=19.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
+        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(29.dp),color=Color.Transparent,border=BorderStroke(1.dp,Color(0x88D7C4E9)),shadowElevation=3.dp) {
+            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFFF4EAFB),Color(0xFFFFFCFF),Color(0xFFFFEFF4)))).padding(horizontal=18.dp,vertical=21.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(15.dp)) {
                 Theme2RelationshipSeal(when(menuId) { "romance" -> 1; "workplace" -> 2; "family" -> 0; else -> 1 },Modifier.size(86.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                     Text("RELATIONSHIP DNA",color=Color(0xFF9A79B8),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.35.sp)
@@ -1719,8 +1719,8 @@ internal fun Theme2QuestionPracticeScreen(
             }
         } else if (!started) {
             val level = levels[selectedLevel]
-            Surface(color=Color.White,shape=RoundedCornerShape(26.dp),border=BorderStroke(1.dp,Color(0xFFE8DCEF))) {
-                Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(13.dp)) {
+            Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(27.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
+                Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
                         Theme2RelationshipSeal(selectedLevel,Modifier.size(76.dp))
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -1747,8 +1747,8 @@ internal fun Theme2QuestionPracticeScreen(
             OutlinedButton(onClick = { selectedLevel = -1 },
                 modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("레벨 선택으로 돌아가기") }
         } else if (completed) {
-            Surface(color=Color.White,shape=RoundedCornerShape(28.dp),border=BorderStroke(1.dp,Color(0xFFE6D8EF))) {
-                Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(29.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=3.dp) {
+                Column(Modifier.fillMaxWidth().padding(21.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)) {
                     Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(Color(0xFFF1E8FB),Color(0xFFFFEEF3)))),contentAlignment=Alignment.Center) {
                         Canvas(Modifier.fillMaxSize()) {
                             val c=center
@@ -1788,7 +1788,8 @@ internal fun Theme2QuestionPracticeScreen(
                 color = Theme2Design.palette.primary,
                 trackColor = Theme2Design.palette.primarySoft
             )
-            Theme2Panel {
+            Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(25.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
+                Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                 Text("PERSONALITY PATTERN  ·  ${item.mbtiType}",color=Color(0xFF8A6AC1),fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
                 Text(when (item.focus) {
                     "signature_strength" -> "대표 성향과 강점"
@@ -1799,6 +1800,7 @@ internal fun Theme2QuestionPracticeScreen(
                 Text(item.scenario, color = ink, fontSize = 14.sp, lineHeight = 21.sp)
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
                 Text(item.question,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold,lineHeight=28.sp)
+                }
             }
             item.options.forEachIndexed { index, option ->
                 val chosen = selectedOption == index
@@ -1812,7 +1814,8 @@ internal fun Theme2QuestionPracticeScreen(
                     border = BorderStroke(
                         if (chosen) 2.dp else 1.dp,
                         if (chosen) Theme2Design.palette.primary else Theme2Design.palette.outline
-                    )
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (chosen) 3.dp else 0.dp)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(15.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1828,7 +1831,7 @@ internal fun Theme2QuestionPracticeScreen(
             }
             if (selectedOption >= 0) {
                 val chosen = item.options[selectedOption]
-                Surface(color=Color(0xFFF9F3FC),shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,Color(0xFFE7D9F0))) {
+                Surface(color=Color(0xFFFFFAFD),shape=RoundedCornerShape(24.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Text("YOUR REFLECTION",color=Color(0xFFA184BC),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.2.sp)
                     Text("이 선택에서 드러날 수 있는 성향",color=Color(0xFF7653A8),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
