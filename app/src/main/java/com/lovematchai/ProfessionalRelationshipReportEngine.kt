@@ -655,7 +655,7 @@ object ProfessionalAssessmentReportEngine {
                 }
                 lines
             }
-            "$label에서는 $interpretation 실제 질문의 선택을 함께 보면 ${evidence.joinToString(" ")} 이 결과는 하나의 성향으로 단정하기보다, 주제와 상황에 따라 편안한 반응이 어떻게 이어지거나 달라지는지 살펴보는 근거로 읽는 것이 적절합니다."
+            "${label}에서는 $interpretation 실제 질문의 선택을 함께 보면 ${evidence.joinToString(" ")} 이 결과는 하나의 성향으로 단정하기보다, 주제와 상황에 따라 편안한 반응이 어떻게 이어지거나 달라지는지 살펴보는 근거로 읽는 것이 적절합니다."
         }
         val integratedNarrativeSection = ProfessionalReportSection(
             title = "실제 응답을 연결한 종합 서술",
