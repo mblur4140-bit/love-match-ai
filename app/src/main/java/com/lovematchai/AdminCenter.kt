@@ -433,7 +433,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         },
                         color = if (selected) Color(0xFFE9DDF8) else Color(0xFFFFFCFF),
                         shape = RoundedCornerShape(15.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color(0xFFB28A55) else Color(0xFF59658E))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color(0xFFB28A55) else Color(0xFFE8DFF3))
                     ) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
