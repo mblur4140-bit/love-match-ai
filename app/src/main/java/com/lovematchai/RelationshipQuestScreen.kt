@@ -114,10 +114,10 @@ internal fun RelationshipQuestScreen(accessToken:String,modifier:Modifier=Modifi
     val q=allQuests.firstOrNull{it.id==activeId}
     if(rewardNotice!=null) AlertDialog(
         onDismissRequest={rewardNotice=null},
-        containerColor=Color(0xFF2B3F51),
-        title={Text("✨ 모험 보상 획득!",color=Color(0xFFFFD99C),fontWeight=FontWeight.ExtraBold)},
-        text={Text(rewardNotice.orEmpty(),color=Color.White,lineHeight=23.sp)},
-        confirmButton={TextButton(onClick={rewardNotice=null}){Text("계속 모험하기",color=Color(0xFFFFD99C),fontWeight=FontWeight.Bold)}}
+        containerColor=if (theme2Romance) Color(0xFFFFFCFF) else Color(0xFF2B3F51),
+        title={Text("✨ 모험 보상 획득!",color=if (theme2Romance) Theme2Design.palette.secondaryInk else Color(0xFFFFD99C),fontWeight=FontWeight.ExtraBold)},
+        text={Text(rewardNotice.orEmpty(),color=if (theme2Romance) Theme2Design.palette.ink else Color.White,lineHeight=23.sp)},
+        confirmButton={TextButton(onClick={rewardNotice=null}){Text("계속 모험하기",color=if (theme2Romance) Theme2Design.palette.primary else Color(0xFFFFD99C),fontWeight=FontWeight.Bold)}}
     )
     Box(
         modifier.fillMaxSize().background(
