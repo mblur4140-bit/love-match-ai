@@ -36,23 +36,33 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val titleShadow = Shadow(Color(0xFF18224C), Offset(1f, 2f), 7f)
-private val titleGold = Color(0xFFFFE3A2)
+private val titleShadow = Shadow(Color(0x22A78BCB), Offset(0f, 2f), 4f)
+private val titleGold = Color(0xFF7653A8)
 private val ink = Color(0xFF30284F)
 
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
-    val artwork = if (tab == 0) R.drawable.theme2_home else theme2HeaderArt(themeScreenKey(tab))
-    // Keep the home backdrop fully opaque; all other page backdrops use 30% opacity.
+    // Shared pastel vector-friendly canvas: page identity comes from layout, not full-screen artwork.
     Box(
-        modifier = modifier.fillMaxSize().background(Theme2Design.midnight)
+        modifier = modifier.fillMaxSize().background(
+            Brush.linearGradient(
+                listOf(Color(0xFFFFF8FC), Color(0xFFF0EAFE), Color(0xFFFFF3F6))
+            )
+        )
     ) {
-        Image(
-            painter = painterResource(artwork),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-            alpha = if (tab == 0) 1f else 0.30f
+        Box(
+            Modifier.align(Alignment.TopEnd).size(230.dp)
+                .background(
+                    Brush.radialGradient(listOf(Color(0x33C6A8F4), Color.Transparent)),
+                    CircleShape
+                )
+        )
+        Box(
+            Modifier.align(Alignment.BottomStart).size(190.dp)
+                .background(
+                    Brush.radialGradient(listOf(Color(0x22F2B7D0), Color.Transparent)),
+                    CircleShape
+                )
         )
     }
 }
@@ -61,28 +71,30 @@ internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
 internal fun Theme2Title(text: String, subtitle: String = "") {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (text.isNotBlank()) Text(text, color = titleGold, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold,
+        if (text.isNotBlank()) Text(text, color = Color(0xFF493568), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center, style = TextStyle(shadow = titleShadow))
-        if (subtitle.isNotBlank()) Text(subtitle, color = Color.White, textAlign = TextAlign.Center,
-            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium,
-            style = TextStyle(shadow = titleShadow))
+        if (subtitle.isNotBlank()) Text(subtitle, color = Color(0xFF746580), textAlign = TextAlign.Center,
+            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Color(0xFF603B29)) {
-    Box(modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(22.dp))) {
-        Image(painterResource(R.drawable.theme2_nav_bar), null,
-            modifier = Modifier.matchParentSize(), contentScale = ContentScale.FillBounds,
-            alpha = 1f)
-        Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-            shape = RoundedCornerShape(22.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent,
-                contentColor = Color(0xFF603B29), disabledContainerColor = Color.Transparent,
-                disabledContentColor = Color(0xFF83735E)),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)) {
-            Text(text, color = textColor, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
-        }
+internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Color.White) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = 54.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF8060B8),
+            contentColor = Color.White,
+            disabledContainerColor = Color(0xFFD8CDE6),
+            disabledContentColor = Color(0xFF81758F)
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp)
+    ) {
+        Text(text, color = if (enabled) textColor else Color(0xFF81758F),
+            fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
     }
 }
 
@@ -252,14 +264,12 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
 
 @Composable
 internal fun Theme2Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(23.dp),
-        colors = CardDefaults.cardColors(containerColor = Theme2Design.cream, contentColor = ink),
-        border = BorderStroke(1.dp, Theme2Design.gold), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
-        Box(Modifier.fillMaxWidth()) {
-            Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize(), alpha = 0.30f)
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
-        }
+    Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = ink),
+        border = BorderStroke(1.dp, Color(0xFFE8DDF3)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
 }
 
