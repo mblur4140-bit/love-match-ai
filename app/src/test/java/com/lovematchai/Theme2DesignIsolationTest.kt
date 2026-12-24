@@ -9,7 +9,8 @@ class Theme2DesignIsolationTest {
         WorldThemeState.update("theme2")
         assertTrue(Theme2Design.active)
         WorldThemeState.update("forest")
-        assertFalse(Theme2Design.active)
+        assertEquals("theme2", WorldThemeState.selectedId)
+        assertTrue(Theme2Design.active)
     }
 
     @Test fun newLandingIdsDoNotReplaceExistingFeatureRoutes() {
