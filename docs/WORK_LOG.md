@@ -1241,3 +1241,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 궁합 결과/상세 카드의 표면·테두리·텍스트·강조 색상을 공통 토큰으로 연결하고, CORE DNA의 LEVEL 표기를 한국어 단계 표현으로 바꾸었다. 나의 성향 기록에는 Theme 2 전용 헤더를 추가하고 결과·TOP 3·검사 이력의 색상을 Theme 2 전용 조건 분기로 정리했다. `Theme2MenuPage.kt`는 MainActivity의 실제 Theme 2 진입 경로에서 참조되지 않아 수정하지 않았다. 페이지-모듈 연결표에 나의 성향 기록 페이지를 추가했다.
 - 기준/결과 커밋: 궁합 화면 기준 blob `54b5a545f8e10d842fd90f3833a569ac2c823948` → `5cbb1fae21ca12f7737a066f426a7d3dd9ca08bb`; CORE DNA 기준 blob `6176197f1fc6045b9298973e3554e7b5930c411e` → `a4b0680323a505e0c206b9808d6c231b29cfc83d`; MainActivity 기준 blob `96da2f61a33ca506dc8ffc022cd5154d576e9f8d` → `8748a2d1df9dff089359a27a41cb2f78d7bb4988`; 궁합 팔레트 속성 참조 보정 → `5c2c756461c3b0a693e5741b283976fd2664a341`; 페이지 연결표 기준 blob `4e1e62b67531d359b8b4c603e785c4beda3eefd4` → `6f86b8b86d5451294d73c5420c181f1b20cd5f60`.
 - 검증: 실제 라우트와 Theme 2 조건부 분기 정적 확인. Theme 2 validation run `51517073617` 및 APK Build run `51517073644`는 queued/pending으로 확인되어 최종 결과 미확인. 앞선 APK Build run `51517053809`는 취소됨. 실기기 UI 검증 미수행.
+
+
+### 2026-12-24 14:23:27 KST — Theme 2 화면 색상 잔여점 후속 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구 궁합 분석, 나의 본질(CORE DNA), 나의 성향 기록 및 검사 이력
+- 대형 기능 모듈: 궁합 선택/결과, CORE DNA 단계 선택, 검사 이력 시각화
+- 작은 세부 모듈: 친구 선택 설명문 보조색, 비활성 단계 카드 표면, 성향 지표 구분선·막대 배경/진행 색상
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2PairExperience.kt`, `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 변경 이유: 앞선 정리 후에도 일부 보조 텍스트·비활성 카드·성향 지표 막대에 페이지 고유 색상값이 남아 있었다.
+- 변경 내용: 친구 선택 설명문을 공통 보조 텍스트색으로, 비활성 CORE DNA 단계 표면을 공통 카드 표면으로 변경했다. 성향 기록의 구분선과 막대 배경/진행 색상은 Theme 2에서만 공통 토큰을 사용하고 다른 테마 색상은 기존대로 유지했다. 계산·선택·잠금 동작은 변경하지 않았다.
+- 결과 소스 커밋: `5291fac6132497af872481cced5c7ea7b760b951`, `4e5eeab2d75fe4136624c3c7466a9be1191a6f91`, `6f85c0c7c081f3c34c10b2595a1a3f10c17dd5f`.
+- 검증: 수정 지점 정적 확인. 최신 CI 결과 확인 전이며 실기기 UI 테스트 미수행.
