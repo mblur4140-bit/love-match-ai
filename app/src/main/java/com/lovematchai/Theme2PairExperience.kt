@@ -55,6 +55,27 @@ private fun Theme2PairOrbit(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun Theme2FriendBondMark(modifier: Modifier = Modifier, selected: Boolean = false) {
+    Canvas(modifier) {
+        val c = center
+        val unit = size.minDimension
+        val a = Offset(c.x-unit*.22f,c.y-unit*.08f)
+        val b = Offset(c.x+unit*.22f,c.y-unit*.08f)
+        val halo = if (selected) Color(0xFFE9DDF7) else Color(0xFFF4EDF8)
+        drawCircle(Brush.radialGradient(listOf(Color.White,halo,Color(0xFFFFEFF5)),c,unit*.52f),unit*.49f,c)
+        drawCircle(Color(0x559B79BE),unit*.34f,c,style=Stroke(1.dp.toPx()))
+        drawLine(Color(0xFFD1B77D),Offset(a.x+unit*.08f,a.y),Offset(b.x-unit*.08f,b.y),2.dp.toPx())
+        drawCircle(Color(0xFF9878BB),unit*.145f,a)
+        drawCircle(Color(0xFFE0AFC8),unit*.145f,b)
+        drawCircle(Color.White,unit*.055f,a)
+        drawCircle(Color.White,unit*.055f,b)
+        drawCircle(Color(0xFFD6B879),unit*.07f,Offset(c.x,c.y+unit*.27f))
+        drawCircle(Color(0x669B79BE),unit*.045f,Offset(c.x-unit*.37f,c.y+unit*.25f))
+        drawCircle(Color(0x66D99AB8),unit*.045f,Offset(c.x+unit*.37f,c.y+unit*.25f))
+    }
+}
+
+@Composable
 internal fun Theme2PairExperience(
     modifier: Modifier, friends: List<Theme2PairFriend>, selectedId: String, selectedName: String?,
     myCompletion: Int?, hasSharedReport: Boolean, result: Theme2PairResult?,
@@ -110,7 +131,7 @@ internal fun Theme2PairExperience(
                                     Color(0xFFF0E6FF) else Theme2Design.cardSurface)) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Theme2VectorBadge(R.drawable.theme2_scene_friends, 65.dp)
+                                    Theme2FriendBondMark(Modifier.size(65.dp), selected = selectedName != null)
                                     Text(selectedName ?: "친구 선택 ＋", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, maxLines = 2)
                                     Text(if (selectedName == null) "눌러서 선택" else if (hasSharedReport) "공유 결과 있음" else "공유 결과 필요",
                                         color = Theme2Design.palette.muted, fontSize = 12.sp)
@@ -143,7 +164,7 @@ internal fun Theme2PairExperience(
                             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
                                 onFriendSelected(friend.id); page = "selection"
                             }, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Theme2VectorBadge(R.drawable.theme2_nav_profile, 44.dp)
+                                Theme2FriendBondMark(Modifier.size(48.dp), selected = friend.id == selectedId)
                                 Text(friend.name, color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                 Text(if (friend.id == selectedId) "선택됨" else "선택 ›", color = Theme2Design.palette.primary, fontSize = 12.sp)
                             }
