@@ -3285,3 +3285,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `e4f90732bbe823a41c6886be03359cc0ddbc22d6`.
 - 결과 커밋: 생성 후 SHA 보충.
 - 검증: 변경 전 CI에서 Android 컴파일 및 APK 패키징은 성공했으며, 단위 테스트 195개 중 이 assertion 1개만 실패함을 확인. 수정 후 최신 커밋 CI 재검증 예정.
+
+
+## 2026-12-25 08:17:41 KST — 라우트 테스트 보완 커밋 SHA 보충
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 직전 회귀 테스트 변경 추적 보충
+- 대형 기능 모듈: 작업 이력 추적
+- 작은 세부 모듈: 2026-12-25 08:17:24 KST 라우트 회귀 테스트 항목의 결과 커밋 필드
+- 변경 파일: `docs/WORK_LOG.md`
+- 변경 내용: 신규 검사 라우트 단위 테스트 기대값 변경 커밋은 `34b3e74f57120c82f7939f9d67bb1c0ea7ab83a7`.
+- 기준 커밋: `34b3e74f57120c82f7939f9d67bb1c0ea7ab83a7`.
+- 검증: 공식 브랜치에서 100..116 기대값을 재조회 확인. 최신 커밋 CI 결과는 대기 중.
