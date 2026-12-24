@@ -6,24 +6,23 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.RectF
+import android.graphics.Path as AndroidPath
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +34,71 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+
+
+/** Original vector artwork shared by the invite-card preview and exported card. */
+@Composable
+private fun FriendInviteVectorPreview(modifier: Modifier = Modifier) {
+    ComposeCanvas(modifier) {
+        val w = size.width
+        val h = size.height
+        drawRect(brush = androidx.compose.ui.graphics.Brush.linearGradient(
+            listOf(Color(0xFFF8EAF3), Color(0xFFE9DDF4), Color(0xFFFFF5E9))
+        ))
+        drawCircle(Color(0xFFD8B77B).copy(alpha = .75f), size.minDimension * .34f,
+            androidx.compose.ui.geometry.Offset(w * .5f, h * .49f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(size.minDimension * .012f))
+        drawCircle(Color(0xFFD98EAF), size.minDimension * .09f,
+            androidx.compose.ui.geometry.Offset(w * .37f, h * .39f))
+        drawCircle(Color(0xFF79589E), size.minDimension * .09f,
+            androidx.compose.ui.geometry.Offset(w * .63f, h * .39f))
+        val left = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w*.17f,h*.91f); cubicTo(w*.17f,h*.62f,w*.27f,h*.55f,w*.39f,h*.57f)
+            cubicTo(w*.47f,h*.58f,w*.49f,h*.72f,w*.49f,h*.91f); close()
+        }
+        val right = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w*.51f,h*.91f); cubicTo(w*.51f,h*.72f,w*.53f,h*.58f,w*.61f,h*.57f)
+            cubicTo(w*.73f,h*.55f,w*.83f,h*.62f,w*.83f,h*.91f); close()
+        }
+        drawPath(left, Color(0xFFE7B9D1)); drawPath(right, Color(0xFFCAB8E4))
+        drawLine(Color(0xFFD0AD70), androidx.compose.ui.geometry.Offset(w*.42f,h*.68f),
+            androidx.compose.ui.geometry.Offset(w*.58f,h*.68f), size.minDimension*.018f)
+        drawCircle(Color.White, size.minDimension*.022f, androidx.compose.ui.geometry.Offset(w*.5f,h*.68f))
+    }
+}
+
+private fun drawFriendInviteVector(canvas: Canvas, width: Float, height: Float) {
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val scale = minOf(width, height)
+    paint.shader = android.graphics.LinearGradient(0f, 0f, width, height,
+        intArrayOf(android.graphics.Color.rgb(248,234,243), android.graphics.Color.rgb(233,221,244), android.graphics.Color.rgb(255,245,233)),
+        null, android.graphics.Shader.TileMode.CLAMP)
+    canvas.drawRect(0f, 0f, width, height, paint)
+    paint.shader = null
+    paint.color = android.graphics.Color.rgb(216,183,123)
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = scale * .012f
+    canvas.drawCircle(width*.5f, height*.49f, scale*.34f, paint)
+    paint.style = Paint.Style.FILL
+    paint.color = android.graphics.Color.rgb(217,142,175)
+    canvas.drawCircle(width*.37f,height*.39f,scale*.09f,paint)
+    paint.color = android.graphics.Color.rgb(121,88,158)
+    canvas.drawCircle(width*.63f,height*.39f,scale*.09f,paint)
+    val left = AndroidPath().apply {
+        moveTo(width*.17f,height*.91f); cubicTo(width*.17f,height*.62f,width*.27f,height*.55f,width*.39f,height*.57f)
+        cubicTo(width*.47f,height*.58f,width*.49f,height*.72f,width*.49f,height*.91f); close()
+    }
+    val right = AndroidPath().apply {
+        moveTo(width*.51f,height*.91f); cubicTo(width*.51f,height*.72f,width*.53f,height*.58f,width*.61f,height*.57f)
+        cubicTo(width*.73f,height*.55f,width*.83f,height*.62f,width*.83f,height*.91f); close()
+    }
+    paint.color = android.graphics.Color.rgb(231,185,209); canvas.drawPath(left,paint)
+    paint.color = android.graphics.Color.rgb(202,184,228); canvas.drawPath(right,paint)
+    paint.color = android.graphics.Color.rgb(208,173,112); paint.strokeWidth = scale*.018f
+    canvas.drawLine(width*.42f,height*.68f,width*.58f,height*.68f,paint)
+    paint.color = android.graphics.Color.WHITE
+    canvas.drawCircle(width*.5f,height*.68f,scale*.022f,paint)
+}
 
 private data class DiscoverableMember(
     val id: String,
@@ -509,12 +573,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
             title = { Text("친구 초대 카드", fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Image(
-                        painter = painterResource(R.drawable.theme2_scene_friends),
-                        contentDescription = "LOVE MATCH AI 친구 초대 카드 배경",
-                        modifier = Modifier.fillMaxWidth().height(150.dp),
-                        contentScale = ContentScale.Crop
-                    )
+                    FriendInviteVectorPreview(Modifier.fillMaxWidth().height(150.dp))
                     Text("나를 알아가는 새로운 방법", style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFF9B557C), fontWeight = FontWeight.ExtraBold)
                     Text("성향을 알아보고, 다양한 상황에서 대화도 연습할 수 있는 LOVE MATCH AI를 소개합니다. 가볍게 둘러보고 새로운 기능을 경험해 보세요!",
@@ -530,14 +589,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         val height = 1350
                         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                         val canvas = Canvas(bitmap)
-                        val source = android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.theme2_scene_friends)
-                        val scale = maxOf(width.toFloat() / source.width, height.toFloat() / source.height)
-                        val scaledWidth = source.width * scale
-                        val scaledHeight = source.height * scale
-                        val dst = RectF((width - scaledWidth) / 2f, (height - scaledHeight) / 2f,
-                            (width + scaledWidth) / 2f, (height + scaledHeight) / 2f)
-                        canvas.drawBitmap(source, null, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-                        source.recycle()
+                        drawFriendInviteVector(canvas, width.toFloat(), height.toFloat())
                         val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(145, 255, 246, 238) }
                         canvas.drawRoundRect(RectF(76f, 260f, 1004f, 1090f), 48f, 48f, shade)
                         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
