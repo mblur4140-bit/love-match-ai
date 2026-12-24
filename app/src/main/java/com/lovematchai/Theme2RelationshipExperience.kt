@@ -208,7 +208,7 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
         }
         Spacer(Modifier.height(9.dp))
         Theme2Panel {
-            Text("YOUR RELATIONSHIP GUIDE", color = Theme2Design.palette.secondaryInk,
+            Text("관계 이해 안내", color = Theme2Design.palette.secondaryInk,
                 fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
             Text("더 깊이 살펴보기", color = Theme2Design.palette.ink,
                 fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
@@ -247,7 +247,7 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
                                 Theme2RelationshipSectionMark(index, 48.dp)
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("INSIGHT  0${index+1}",color=Theme2Design.palette.secondaryInk,
+                                Text("살펴보기  0${index+1}",color=Theme2Design.palette.secondaryInk,
                                     fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
                                 Text(entry.second, color = Theme2Design.palette.ink,
                                     fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
