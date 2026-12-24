@@ -314,11 +314,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                 }
                 "general" -> {
                     item {
-                        Card(
-                            shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FB)),
-                            border = BorderStroke(1.dp, Color(0xFFF0DDE7))
-                        ) {
+                        Theme2Panel {
                             SelectionContainer {
                                 Column(
                                     Modifier.fillMaxWidth().padding(18.dp),
@@ -356,11 +352,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                 "professional" -> {
                     // The professional view intentionally includes the complete general report first.
                     item {
-                        Card(
-                            shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FB)),
-                            border = BorderStroke(1.dp, Color(0xFFF0DDE7))
-                        ) {
+                        Theme2Panel {
                             SelectionContainer {
                                 Column(
                                     Modifier.fillMaxWidth().padding(18.dp),
