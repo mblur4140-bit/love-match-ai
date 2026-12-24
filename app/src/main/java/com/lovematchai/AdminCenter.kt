@@ -46,12 +46,12 @@ private fun AdminArchiveVectorBackdrop(modifier: Modifier = Modifier) {
             val x = w * ((i * 37 % 97) / 100f)
             val y = h * ((i * 19 % 83) / 100f)
             val radius = if (i % 4 == 0) 2.4f else 1.2f
-            drawCircle(Color(0xFFFFD98A).copy(alpha=if(i%3==0).8f else .42f),radius,Offset(x,y))
+            drawCircle(Color(0xFFB28A55).copy(alpha=if(i%3==0).8f else .42f),radius,Offset(x,y))
         }
         val shelfTop=h*.39f
         drawRoundRect(Color(0x55C5B2DD),Offset(w*.10f,shelfTop),androidx.compose.ui.geometry.Size(w*.80f,h*.49f),CornerRadius(h*.035f))
-        drawRoundRect(Color(0xFFD0AD70),Offset(w*.10f,shelfTop),androidx.compose.ui.geometry.Size(w*.80f,h*.49f),CornerRadius(h*.035f),style=Stroke(1.5f))
-        drawLine(Color(0xFFD0AD70).copy(alpha=.75f),Offset(w*.13f,h*.64f),Offset(w*.87f,h*.64f),2f)
+        drawRoundRect(Color(0xFFB99ACF),Offset(w*.10f,shelfTop),androidx.compose.ui.geometry.Size(w*.80f,h*.49f),CornerRadius(h*.035f),style=Stroke(1.5f))
+        drawLine(Color(0xFFB99ACF).copy(alpha=.75f),Offset(w*.13f,h*.64f),Offset(w*.87f,h*.64f),2f)
         val bookColors=listOf(Color(0xFFC5A9DC),Color(0xFFE8C9A9),Color(0xFFAEB9DC),Color(0xFFE2B2C8),Color(0xFFB9A8D8))
         for(i in 0..6){
             val x=w*(.17f+i*.095f)
@@ -62,8 +62,8 @@ private fun AdminArchiveVectorBackdrop(modifier: Modifier = Modifier) {
             drawLine(Color(0xFFFFF5E5).copy(alpha=.8f),Offset(x+bw*.2f,top+h*.035f),Offset(x+bw*.8f,top+h*.035f),1.4f)
             drawLine(Color(0xFF806B91).copy(alpha=.65f),Offset(x+bw*.18f,top+bh*.82f),Offset(x+bw*.82f,top+bh*.82f),1.2f)
         }
-        drawCircle(Color(0xFFFFD98A),h*.045f,Offset(w*.78f,h*.28f),style=Stroke(2f))
-        drawCircle(Color(0xFFFFD98A).copy(alpha=.7f),h*.018f,Offset(w*.78f,h*.28f))
+        drawCircle(Color(0xFFB28A55),h*.045f,Offset(w*.78f,h*.28f),style=Stroke(2f))
+        drawCircle(Color(0xFFB28A55).copy(alpha=.7f),h*.018f,Offset(w*.78f,h*.28f))
     }
 }
 
@@ -413,7 +413,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(17.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("✦  LOVE MATCH · ADMIN", color = Color(0xFFFFD98A), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
+                        Text("✦  LOVE MATCH · ADMIN", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { Text("CONTROL CENTER", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold); Text("운영 센터", color = Color(0xFF342B4A), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold); Text("회원과 서비스의 흐름을 한곳에서 관리하세요.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall) }
                         Surface(color = LoveUi.SuccessSoft.copy(alpha = .96f), shape = RoundedCornerShape(50.dp)) {
                             Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
@@ -433,7 +433,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         },
                         color = if (selected) Color(0xFFE9DDF8) else Color(0xFFFFFCFF),
                         shape = RoundedCornerShape(15.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color(0xFFFFD98A) else Color(0xFF59658E))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color(0xFFB28A55) else Color(0xFF59658E))
                     ) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
@@ -1115,7 +1115,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             Theme2Art(R.drawable.theme2_scene_chat, Modifier.size(82.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("LOVE LETTER · ADMIN", color = Color(0xFFFFD98A), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                Text("LOVE LETTER · ADMIN", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 Text("공지 편집실", color = Color(0xFF342B4A), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                                 Text("회원에게 전할 소식을 정리하고 게시하세요.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall)
                             }
