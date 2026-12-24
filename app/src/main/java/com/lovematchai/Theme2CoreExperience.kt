@@ -137,7 +137,8 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                 OutlinedButton(
                     onClick = { onStart(selectedDepth, false) },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1
+                    enabled = !preparing && selectedDepth in 0..2 && selectedDepth <= completedDepth + 1,
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)
                 ) {
                     Text(if (preparing) "질문 준비 중…" else "검사 시작하기")
                 }
@@ -205,7 +206,7 @@ private fun Theme2CoreReview(answered: Int, onReview: () -> Unit, onFinish: () -
                 Text("${answered}개 응답을 바탕으로 나의 성향을 살펴볼 시간이에요.", color = Theme2Design.palette.muted,
                     modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, lineHeight = 22.sp)
                 Theme2GoldButton("나의 결과 보기", onFinish, Modifier.fillMaxWidth())
-                OutlinedButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) { Text("답변 다시 살펴보기") }
+                OutlinedButton(onClick = onReview, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("답변 다시 살펴보기") }
             }
         }
     }
@@ -257,14 +258,14 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     modifier = Modifier.fillMaxWidth().height(7.dp), color = Theme2Design.palette.primary,
                                     trackColor = Theme2Design.palette.primarySoft)
                             }
-                            OutlinedButton(onClick = { page = "spectrum" }, modifier = Modifier.fillMaxWidth()) { Text("전체 성향 분석") }
-                            OutlinedButton(onClick = { page = "general" }, modifier = Modifier.fillMaxWidth()) { Text("일반 리포트") }
-                            OutlinedButton(onClick = { page = "professional" }, modifier = Modifier.fillMaxWidth()) { Text("전문 리포트") }
+                            OutlinedButton(onClick = { page = "spectrum" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("전체 성향 분석") }
+                            OutlinedButton(onClick = { page = "general" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("일반 리포트") }
+                            OutlinedButton(onClick = { page = "professional" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("전문 리포트") }
                         }
                     }
                     item {
                         Theme2Panel {
-                            OutlinedButton(onClick = onRetake, modifier = Modifier.fillMaxWidth()) { Text("다시 검사하기") }
+                            OutlinedButton(onClick = onRetake, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 검사하기") }
                         }
                     }
                 }
@@ -308,9 +309,9 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             Theme2CoreParagraph("내 마음에 숨어 있을 수 있는 필요", result.possibleNeed)
                             Theme2CoreParagraph("상대에게 이렇게 말해보세요", result.conversationTip)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                OutlinedButton(onClick = { axisIndex-- }, enabled = axisIndex > 0, modifier = Modifier.weight(1f)) { Text("이전 영역") }
+                                OutlinedButton(onClick = { axisIndex-- }, enabled = axisIndex > 0, modifier = Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("이전 영역") }
                                 OutlinedButton(onClick = { axisIndex++ }, enabled = axisIndex < report.dimensions.lastIndex,
-                                    modifier = Modifier.weight(1f)) { Text("다음 영역") }
+                                    modifier = Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다음 영역") }
                             }
                         }
                     }
@@ -345,7 +346,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                     }
                     item {
                         Theme2Panel {
-                            OutlinedButton(onClick = onShareGeneral, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = onShareGeneral, enabled = !shareBusy, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
                                 Text(if (shareBusy) "카드 준비 중…" else "일반 리포트 카드 공유하기")
                             }
                             if (shareStatus.isNotBlank()) Text(shareStatus, color = Theme2Design.palette.muted, fontSize = 12.sp)
@@ -398,7 +399,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             OutlinedButton(onClick = onShareGeneral, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
                                 Text(if (shareBusy) "카드 준비 중…" else "일반 리포트 카드 공유하기")
                             }
-                            OutlinedButton(onClick = onShareProfessional, enabled = !shareBusy, modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = onShareProfessional, enabled = !shareBusy, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) {
                                 Text(if (shareBusy) "카드 준비 중…" else "전문 리포트 카드 공유하기")
                             }
                             if (shareStatus.isNotBlank()) Text(shareStatus, color = Theme2Design.palette.muted, fontSize = 12.sp)
