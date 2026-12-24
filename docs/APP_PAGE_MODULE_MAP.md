@@ -75,6 +75,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 친구(시안 16): `FriendRequestsInboxScreen`의 3개 탭, 빈 상태 및 실제 친구 추가/요청 관리.
 - 관련 전체 경로: `app/src/main/java/com/lovematchai/Theme2Showcase.kt`, `Theme2Screens.kt`, `Theme2Design.kt`, `Theme2CoreExperience.kt`, `Theme2RelationshipExperience.kt`, `MainActivity.kt`, `Theme2PairExperience.kt`, `RelationshipNetwork.kt` (모두 동일 Kotlin 패키지 경로). 실기기 렌더링은 별도 검증 대상.
 
+## 승인 시안 후속 통일 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 더보기 | 개인·친구·쪽지·공지·지원·설정·관리 메뉴 | `Theme2MoreScreen`, `Theme2SimpleMenuRow`, `theme2MenuArt` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `Theme2Routes.MORE`의 buildList; 기존 관리자/프리미엄 조건과 알림 문구 유지 | 밝은 단일 카드 및 의미별 벡터, 소스 수정 |
+| 환경 설정 | 효과음, 계정 및 고객 지원, 로그아웃 | `Theme2SettingsScreen` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 더보기 설정 → 16번 라우트, 기존 콜백 | 디자인 수정 |
+| 내 프로필 | 실제 18단계 진행도, 6개 DNA 영역, 칭호/꾸미기 | `Theme2ProfileHeader`, `CharacterProfileOverviewCard`, `PersonalProfileScreen` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 프로필 3번, 계정 실제 레벨·장착 상태, 변경 콜백 유지 | 중복 진행 수치 제거·카드 단순화 |
+| 기록·칭호·꾸미기 | 기록 허브 및 실제 검사 이력/보상 화면 | `Theme2RecordsLanding`, `Theme2FeatureHeader`, `ReportInventoryScreen` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 기록 허브에서 11/112/113로 진입 | 입체 벡터·헤더·기록 대표 성향 표시 수정, 실제 기록 유지 |
+| 대화 연습 4개 관계 | 주제 선택 및 성격 발견 질문, 선택 피드백, 완료 | `Theme2TrainingLanding`, `Theme2QuestionPracticeScreen` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `Theme2Routes.TRAINING` → TALK/QUESTION/STORY/GROWTH; 주제·질문·완료는 내부 상태 | 2×2 관계 카드, 주제·질문·완료 디자인 수정; 잠금·문항·피드백·상태 유지 |
+
+- 공통 입체 아이콘 추가: `app/src/main/java/com/lovematchai/Theme2Showcase.kt`의 왕관·설정·편지·방패·고객센터·효과음·옷·보석. 원본 이미지 생성/편집 없이 벡터(Canvas) 구현. 실기기 화면은 미검증.
+
 ## 작업 로그 필수 기록 형식
 
 - 작업 일시: KST, 초 단위

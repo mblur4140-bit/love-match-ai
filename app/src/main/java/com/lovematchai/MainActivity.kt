@@ -4528,7 +4528,7 @@ private fun ReportInventoryScreen(
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         if (Theme2Design.active && section == Theme2Routes.TITLES) {
-            Theme2FeatureHeader("나의 칭호", "검사와 성장 과정에서 얻은 나만의 칭호를 모아보세요.", R.drawable.theme2_scene_archive)
+            Theme2FeatureHeader("나의 칭호", "검사와 성장 과정에서 얻은 나만의 칭호를 모아보세요.", R.drawable.theme2_scene_growth)
         }
         if (Theme2Design.active && section == Theme2Routes.APPEARANCE) {
             Theme2FeatureHeader("나의 꾸미기", "모은 장식 아이템으로 프로필의 모습을 완성해 보세요.", R.drawable.theme2_scene_diary)
@@ -4547,7 +4547,8 @@ private fun ReportInventoryScreen(
             ) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
+                        if (Theme2Design.active) Theme2ShowcaseArt("heart",Modifier.size(43.dp),rose=true)
+                        else Box(
                             Modifier.size(46.dp).background(
                                 Brush.linearGradient(listOf(Color(0xFFF5DDE9), Color(0xFFE9DFF8))),
                                 RoundedCornerShape(15.dp)
@@ -4555,8 +4556,8 @@ private fun ReportInventoryScreen(
                             contentAlignment = Alignment.Center
                         ) { Text("♡", color = Color(0xFF9C6684), fontSize = 27.sp, fontWeight = FontWeight.Bold) }
                         Column(Modifier.weight(1f).padding(start = 11.dp)) {
-                            Text("나의 성향 프로필", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF9B7188), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                            Text("나의 성향 기록", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF493548), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                            if (!Theme2Design.active) Text("나의 성향 프로필", color = Color(0xFF9B7188), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                            Text(if (Theme2Design.active) "대표 성향" else "나의 성향 기록", color = if (Theme2Design.active) Theme2Design.palette.ink else Color(0xFF493548), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         if (selectedArchiveEntry != null) {
                             TextButton(onClick = { selectedArchiveEntry = null }) {
@@ -5018,12 +5019,12 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(if (Theme2Design.active) "나를 알아가는 과정" else "나를 아는 레벨", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(if (Theme2Design.active) "DNA 영역별 완료" else "나를 아는 레벨", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFFFFD99C), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Text("6개 DNA 영역 · 각 3단계", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFD8CFE5), fontSize = 10.sp)
                         }
-                        Text("${selfKnowledgeLevels.total}/18", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE7B2), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        if (!Theme2Design.active) Text("${selfKnowledgeLevels.total}/18", color = Color(0xFFFFE7B2), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                     }
-                    LinearProgressIndicator(progress = { selfKnowledgeLevels.total / 18f }, modifier = Modifier.fillMaxWidth(), color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD28D), trackColor = if (Theme2Design.active) Theme2Design.palette.surfaceSoft else Color(0xFF574B68))
+                    if (!Theme2Design.active) LinearProgressIndicator(progress = { selfKnowledgeLevels.total / 18f }, modifier = Modifier.fillMaxWidth(), color = Color(0xFFFFD28D), trackColor = Color(0xFF574B68))
                     domains.forEach { (label, level) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(label, color = if (Theme2Design.active) Theme2Design.textPrimary else Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -5045,7 +5046,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                 Column(Modifier.fillMaxWidth()) {
                     Row(Modifier.fillMaxWidth().clickable { showTitlePicker = true }.padding(horizontal = 15.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text("🏅", fontSize = 27.sp)
+                        if (Theme2Design.active) Theme2ShowcaseArt("crown",Modifier.size(38.dp)) else Text("🏅", fontSize = 27.sp)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("나의 칭호", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -5058,7 +5059,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                     HorizontalDivider(color = if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFF5A5068))
                     Row(Modifier.fillMaxWidth().clickable { showAppearancePicker = true }.padding(horizontal = 15.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(appearance?.third ?: "✨", fontSize = 29.sp)
+                        if (Theme2Design.active) Theme2ShowcaseArt("wardrobe",Modifier.size(38.dp)) else Text(appearance?.third ?: "✨", fontSize = 29.sp)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(if (Theme2Design.active) "나의 꾸미기" else "나의 캐릭터 장비", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 10.sp, fontWeight = FontWeight.Bold)

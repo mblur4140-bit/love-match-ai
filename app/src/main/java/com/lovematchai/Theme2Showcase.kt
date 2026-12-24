@@ -160,6 +160,67 @@ internal fun Theme2ShowcaseArt(kind: String, modifier: Modifier = Modifier, orbi
                 val p=Path().apply { moveTo(pt(.18f,.71f).x,pt(.18f,.71f).y);cubicTo(pt(.28f,.55f).x,pt(.28f,.55f).y,pt(.18f,.20f).x,pt(.18f,.20f).y,pt(.5f,.17f).x,pt(.5f,.17f).y);cubicTo(pt(.82f,.2f).x,pt(.82f,.2f).y,pt(.72f,.55f).x,pt(.72f,.55f).y,pt(.82f,.71f).x,pt(.82f,.71f).y);close() }
                 drawPath(p,gloss);drawCircle(dark,u*.09f,pt(.5f,.79f))
             }
+            "crown" -> {
+                val p=Path().apply {
+                    moveTo(pt(.11f,.29f).x,pt(.11f,.29f).y);lineTo(pt(.32f,.48f).x,pt(.32f,.48f).y)
+                    lineTo(pt(.50f,.14f).x,pt(.50f,.14f).y);lineTo(pt(.68f,.48f).x,pt(.68f,.48f).y)
+                    lineTo(pt(.89f,.29f).x,pt(.89f,.29f).y);lineTo(pt(.80f,.80f).x,pt(.80f,.80f).y)
+                    lineTo(pt(.20f,.80f).x,pt(.20f,.80f).y);close()
+                }
+                drawPath(p,Brush.verticalGradient(listOf(Color(0xFFFFF1BD),Color(0xFFF5BC54),Color(0xFFDC8D37)),y+u*.12f,y+u*.85f))
+                drawPath(p,Color(0xBBFFFFFF),style=Stroke(u*.018f))
+                for(a in listOf(.11f,.89f))drawCircle(Color(0xFFFFD98E),u*.058f,pt(a,.29f))
+                drawCircle(Color(0xFFFFE6A0),u*.063f,pt(.50f,.14f))
+                drawCircle(mid,u*.087f,pt(.50f,.61f));drawCircle(Color(0x99FFFFFF),u*.025f,pt(.48f,.58f))
+                drawLine(Color(0xFFFFE8B4),pt(.23f,.73f),pt(.77f,.73f),u*.020f,cap=StrokeCap.Round)
+            }
+            "settings" -> {
+                repeat(8) { i ->
+                    val a=i*Math.PI/4
+                    val cx=.5f+kotlin.math.cos(a).toFloat()*.32f
+                    val cy=.5f+kotlin.math.sin(a).toFloat()*.32f
+                    drawCircle(gloss,u*.11f,pt(cx,cy))
+                }
+                drawCircle(gloss,u*.36f,pt(.5f,.5f))
+                drawCircle(Color(0xFFD0B0FF),u*.24f,pt(.5f,.5f))
+                drawCircle(Color(0xFFFFF3FF),u*.17f,pt(.5f,.5f))
+                drawArc(Color(0x88FFFFFF),205f,110f,false,pt(.20f,.20f),sz(.60f,.60f),style=Stroke(u*.025f,cap=StrokeCap.Round))
+            }
+            "mail" -> {
+                drawRoundRect(gloss,pt(.08f,.23f),sz(.84f,.58f),CornerRadius(u*.10f))
+                val flap=Path().apply{moveTo(pt(.11f,.28f).x,pt(.11f,.28f).y);lineTo(pt(.50f,.57f).x,pt(.50f,.57f).y);lineTo(pt(.89f,.28f).x,pt(.89f,.28f).y)}
+                drawPath(flap,Color(0xBFFFFFFF),style=Stroke(u*.035f,cap=StrokeCap.Round))
+                heart(.50f,.58f,.105f,false)
+            }
+            "shield" -> {
+                val p=Path().apply{moveTo(pt(.50f,.08f).x,pt(.50f,.08f).y);lineTo(pt(.85f,.23f).x,pt(.85f,.23f).y);cubicTo(pt(.84f,.63f).x,pt(.84f,.63f).y,pt(.70f,.81f).x,pt(.70f,.81f).y,pt(.50f,.92f).x,pt(.50f,.92f).y);cubicTo(pt(.30f,.81f).x,pt(.30f,.81f).y,pt(.16f,.63f).x,pt(.16f,.63f).y,pt(.15f,.23f).x,pt(.15f,.23f).y);close()}
+                drawPath(p,gloss);drawPath(p,Color(0x99FFFFFF),style=Stroke(u*.025f))
+                drawLine(Color.White,pt(.33f,.48f),pt(.46f,.62f),u*.065f,cap=StrokeCap.Round)
+                drawLine(Color.White,pt(.46f,.62f),pt(.69f,.37f),u*.065f,cap=StrokeCap.Round)
+            }
+            "support" -> {
+                drawArc(gloss,180f,180f,false,pt(.15f,.13f),sz(.70f,.69f),style=Stroke(u*.085f,cap=StrokeCap.Round))
+                drawRoundRect(gloss,pt(.09f,.43f),sz(.23f,.34f),CornerRadius(u*.10f))
+                drawRoundRect(gloss,pt(.68f,.43f),sz(.23f,.34f),CornerRadius(u*.10f))
+                drawArc(dark,0f,95f,false,pt(.5f,.51f),sz(.32f,.34f),style=Stroke(u*.035f,cap=StrokeCap.Round))
+                drawRoundRect(gloss,pt(.48f,.81f),sz(.15f,.08f),CornerRadius(u*.04f))
+            }
+            "sound" -> {
+                val p=Path().apply{moveTo(pt(.09f,.36f).x,pt(.09f,.36f).y);lineTo(pt(.26f,.36f).x,pt(.26f,.36f).y);lineTo(pt(.53f,.15f).x,pt(.53f,.15f).y);lineTo(pt(.53f,.85f).x,pt(.53f,.85f).y);lineTo(pt(.26f,.64f).x,pt(.26f,.64f).y);lineTo(pt(.09f,.64f).x,pt(.09f,.64f).y);close()}
+                drawPath(p,gloss);drawArc(mid,-55f,110f,false,pt(.29f,.27f),sz(.48f,.46f),style=Stroke(u*.045f,cap=StrokeCap.Round))
+                drawArc(dark,-55f,110f,false,pt(.24f,.13f),sz(.68f,.74f),style=Stroke(u*.045f,cap=StrokeCap.Round))
+            }
+            "wardrobe" -> {
+                val p=Path().apply{moveTo(pt(.34f,.15f).x,pt(.34f,.15f).y);quadraticBezierTo(pt(.50f,.37f).x,pt(.50f,.37f).y,pt(.66f,.15f).x,pt(.66f,.15f).y);lineTo(pt(.94f,.35f).x,pt(.94f,.35f).y);lineTo(pt(.78f,.57f).x,pt(.78f,.57f).y);lineTo(pt(.69f,.49f).x,pt(.69f,.49f).y);lineTo(pt(.69f,.86f).x,pt(.69f,.86f).y);lineTo(pt(.31f,.86f).x,pt(.31f,.86f).y);lineTo(pt(.31f,.49f).x,pt(.31f,.49f).y);lineTo(pt(.22f,.57f).x,pt(.22f,.57f).y);lineTo(pt(.06f,.35f).x,pt(.06f,.35f).y);close()}
+                drawPath(p,gloss);drawPath(p,Color(0x99FFFFFF),style=Stroke(u*.018f));heart(.50f,.54f,.10f,false)
+            }
+            "diamond" -> {
+                val p=Path().apply{moveTo(pt(.24f,.17f).x,pt(.24f,.17f).y);lineTo(pt(.76f,.17f).x,pt(.76f,.17f).y);lineTo(pt(.94f,.39f).x,pt(.94f,.39f).y);lineTo(pt(.50f,.90f).x,pt(.50f,.90f).y);lineTo(pt(.06f,.39f).x,pt(.06f,.39f).y);close()}
+                drawPath(p,gloss);drawPath(p,Color(0xAAFFFFFF),style=Stroke(u*.020f))
+                drawLine(Color(0xAAFFFFFF),pt(.06f,.39f),pt(.94f,.39f),u*.020f)
+                for(a in listOf(.24f,.76f))drawLine(Color(0x77FFFFFF),pt(a,.17f),pt(.50f,.90f),u*.020f)
+                sparkle(.78f,.14f,.085f,Color(0xFFFFDF9E))
+            }
             else -> { drawCircle(gloss,u*.39f,pt(.5f,.5f)); repeat(3){i->drawCircle(Color.White,u*.057f,pt(.30f+i*.20f,.5f))} }
         }
     }
