@@ -2110,6 +2110,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                     }
                 }
             } else {
+                val activeQuest = requireNotNull(quest)
                 val questPanelColors=when(selectedMode) {
                     "chat" -> Pair(Theme2Design.cardSurface,Theme2Design.cardOutline)
                     "story" -> Pair(Theme2Design.cardSurface,Theme2Design.cardOutline)
@@ -2164,7 +2165,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 }
                                 if(showFeedback) Text("읽음  ·  방금",Modifier.align(Alignment.End),color=Theme2Design.palette.muted,fontSize=8.sp)
                             }
-                            Text(quest.title,color=Theme2Design.palette.ink,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            Text(activeQuest.title,color=Theme2Design.palette.ink,fontSize=11.sp,fontWeight=FontWeight.Bold)
                             Surface(color=Color(0xFFF8F2FB),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline)) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=11.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                     Canvas(Modifier.size(17.dp)) {
@@ -2190,7 +2191,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             Text(if(selectedMode=="story") "이번 장면의 선택" else "오늘의 관계 대화",
                                 color=Color(0xFF9674BB),fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.5.sp)
-                            Text(quest.title,color=Theme2Design.palette.ink,fontSize=19.sp,lineHeight=27.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(activeQuest.title,color=Theme2Design.palette.ink,fontSize=19.sp,lineHeight=27.sp,fontWeight=FontWeight.ExtraBold)
                         }
                         if(selectedMode=="story") {
                             Box(Modifier.fillMaxWidth().height(76.dp).background(Brush.linearGradient(listOf(Color(0xFFEDE3FF),Color(0xFFFFEAF2))),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) { Text("✧  우리의 이야기  ✧",color=Theme2Design.palette.primary,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
@@ -2200,12 +2201,12 @@ internal fun LoveTrainingTowerExperienceScreen(
                                         Box(Modifier.size(44.dp).background(Color(0xFFEDE3FF),RoundedCornerShape(22.dp)),contentAlignment=Alignment.Center) { Text("♡",color=Theme2Design.palette.primary,fontSize=22.sp) }
                                         Column(Modifier.weight(1f)) {
                                             Text("🌹 STORY EPISODE · EPISODE ${questionIndex+1}",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Black)
-                                            Text(quest.chapter,color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                            Text(activeQuest.chapter,color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         }
                                         Text(partnerExpression,fontSize=25.sp)
                                     }
-                                    Text(quest.scene,color=Theme2Design.palette.ink,fontSize=13.sp,lineHeight=21.sp)
-                                    Text("장면 난이도  " + "★".repeat(quest.difficulty),color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(activeQuest.scene,color=Theme2Design.palette.ink,fontSize=13.sp,lineHeight=21.sp)
+                                    Text("장면 난이도  " + "★".repeat(activeQuest.difficulty),color=Color(0xFF9A6840),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                 }
                             }
                             Text("이 장면에서 어떤 선택을 할까요?",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
@@ -2215,7 +2216,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                                     Text("THE MOMENT",color=Color(0xFF9674BB),fontSize=9.sp,
                                         fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
-                                    Text(quest.scene,color=Theme2Design.palette.ink,fontSize=13.sp,lineHeight=21.sp)
+                                    Text(activeQuest.scene,color=Theme2Design.palette.ink,fontSize=13.sp,lineHeight=21.sp)
                                     if(selectedMode=="talk") {
                                         Text("상대 성향 단서",color=Color(0xFF9674BB),fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Text("${character.voice} ${character.pace}",
@@ -2224,7 +2225,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                 }
                             }
                         }
-                        val visibleOptions=if(selectedMode=="chat") loveTrainingChatOptions(quest) else quest.options
+                        val visibleOptions=if(selectedMode=="chat") loveTrainingChatOptions(activeQuest) else activeQuest.options
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                                 Text(when(selectedMode) {
@@ -2271,8 +2272,8 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                         }
                         if(showFeedback) {
-                            val unsure=selectedQuestAnswerIndex==quest.unsureOption || quest.options.getOrNull(selectedQuestAnswerIndex).orEmpty().contains("잘 모르겠어요")
-                            val thoughtful=selectedQuestAnswerIndex==quest.thoughtfulOption
+                            val unsure=selectedQuestAnswerIndex==activeQuest.unsureOption || activeQuest.options.getOrNull(selectedQuestAnswerIndex).orEmpty().contains("잘 모르겠어요")
+                            val thoughtful=selectedQuestAnswerIndex==activeQuest.thoughtfulOption
                             val counterpartReply = loveTrainingDialogueReply(selectedType,thoughtful,unsure,character.name)
                             val personaLine = character.voice + " " + character.pace
                             val relationshipStageLine = "현재 관계 단계: $relationshipStage · 누적 호감도 $sessionAffinity"
@@ -2307,7 +2308,7 @@ internal fun LoveTrainingTowerExperienceScreen(
                                     Text(if(unsure)"모르는 점을 인정했어요" else if(thoughtful)"좋은 관계를 위한 선택이에요" else "다른 관점도 살펴봐요",
                                         color=Color(0xFF7653A8),fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
                                     Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
-                                    Text(quest.wisdom,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=19.sp)
+                                    Text(activeQuest.wisdom,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=19.sp)
                                     if(selectedMode!="chat") {
                                         Text("상대의 반응",color=Theme2Design.palette.primary,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         Text(personaLine,color=Theme2Design.palette.muted,fontSize=11.sp,lineHeight=17.sp)
