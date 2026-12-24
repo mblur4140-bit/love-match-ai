@@ -147,8 +147,7 @@ private fun Theme2RoundAction(symbol: String, label: String, action: () -> Unit,
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(31.dp).background(Brush.linearGradient(listOf(Color(0xFFE9DDF8), Color(0xFFFFE5EF))), CircleShape)
             .border(1.dp, Color(0xFFD8C4EA), CircleShape), contentAlignment = Alignment.Center) {
-            if (artwork != null) Image(painterResource(artwork), null,
-                Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+            if (artwork != null) Theme2VectorBadge(artwork, 31.dp)
             else Text(symbol, color = Color(0xFF7653A8), fontSize = 21.sp, fontWeight = FontWeight.Bold)
             if (badge > 0) Text(if (badge > 99) "99+" else badge.toString(),
                 modifier = Modifier.align(Alignment.TopEnd).background(Color(0xFFAD436E), RoundedCornerShape(8.dp)).padding(horizontal = 3.dp),
@@ -182,8 +181,7 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
                     .then(if (selected) Modifier.border(1.dp, Color(0xFFD7C2EB), RoundedCornerShape(15.dp)) else Modifier)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }).padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Image(painterResource(artwork), null, Modifier.size(36.dp).clip(CircleShape),
-                        contentScale = ContentScale.Crop, alpha = 1f)
+                    Theme2VectorBadge(artwork, 36.dp)
                     Text(label, color = if (selected) Color(0xFF7653A8) else Color(0xFF766780), fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold, maxLines = 1,
                         style = TextStyle(shadow = if (selected) Shadow(Color(0xFFF4B151), Offset.Zero, 7f) else null))
@@ -545,6 +543,13 @@ internal fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
         R.drawable.theme2_work -> "⌁"
         R.drawable.theme2_family -> "⌂"
         R.drawable.theme2_nav_profile -> "◉"
+        R.drawable.theme2_nav_home -> "⌂"
+        R.drawable.theme2_nav_settings -> "⚙"
+        R.drawable.theme2_nav_dna -> "◎"
+        R.drawable.theme2_nav_garden -> "♡"
+        R.drawable.theme2_nav_book -> "▤"
+        R.drawable.theme2_nav_train -> "↗"
+        R.drawable.theme2_nav_point -> "✦"
         else -> "✦"
     }
     Box(
