@@ -1008,41 +1008,36 @@ internal fun Theme2QuestionPracticeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (unlocked) Theme2Design.cream else Color(0xFFE3DFE8)
+                        containerColor = if (unlocked) Color.White else Color(0xFFF2EFF5)
                     ),
-                    border = BorderStroke(1.dp, if (unlocked) Theme2Design.gold else Color(0xFF9B94A5))
+                    border = BorderStroke(1.dp, if (unlocked) Theme2Design.palette.outline else Color(0xFFE5E0E9)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (unlocked) 2.dp else 0.dp)
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
-                            Modifier.size(62.dp).clip(RoundedCornerShape(19.dp))
-                                .background(Brush.linearGradient(
-                                    listOf(Color(0xFFE9E0FA), Color(0xFFFFE8F0))
-                                )).border(1.dp, Color(0xFFDCCBEF), RoundedCornerShape(19.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                when (index) { 0 -> "◎"; 1 -> "⌁"; else -> "✧" },
-                                color = Color(0xFF805EAD), fontSize = 29.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Theme2VectorBadge(
+                            when (index) {
+                                0 -> R.drawable.theme2_inner
+                                1 -> R.drawable.theme2_scene_talk
+                                else -> R.drawable.theme2_scene_growth
+                            }, 62.dp
+                        )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(level.first, color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                             Text(
-                                if (unlocked) level.third else "🔒 이전 단계 완료 후 열립니다",
+                                if (unlocked) level.third else "이전 단계 완료 후 열립니다",
                                 color = if (unlocked) Color(0xFF8A6AC1) else Color(0xFF77717E),
                                 fontSize = 12.sp, fontWeight = FontWeight.Bold
                             )
                             Text(level.second, color = if (unlocked) ink else Color(0xFF77717E),
                                 fontSize = 12.sp, lineHeight = 18.sp, maxLines = 3)
                         }
-                        Text(if (unlocked) "›" else "🔒",
-                            color = if (unlocked) Theme2Design.gold else Color(0xFF77717E),
-                            fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        Text(if (unlocked) "›" else "잠김",
+                            color = if (unlocked) Theme2Design.palette.primary else Theme2Design.palette.muted,
+                            fontSize = if (unlocked) 23.sp else 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
