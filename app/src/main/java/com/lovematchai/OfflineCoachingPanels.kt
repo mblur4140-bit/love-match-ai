@@ -40,8 +40,16 @@ internal fun OfflineConversationCoachPanel() {
             result = RelationshipConversationEngine.analyze(ConversationCoachInput(context, situation, desired, goal, tone))
         }
     }
-    Column(Modifier.fillMaxWidth().background(Color(0xFFFFF7FA), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text(appText("오프라인 대화 코치"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+    Column(
+        Modifier.fillMaxWidth()
+            .background(
+                if (Theme2Design.active) Color(0xFFFFFCFF) else Color(0xFFFFF7FA),
+                RoundedCornerShape(if (Theme2Design.active) 24.dp else 18.dp)
+            )
+            .padding(if (Theme2Design.active) 18.dp else 13.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(appText("오프라인 대화 코치"), fontSize = if (Theme2Design.active) 18.sp else 14.sp, fontWeight = FontWeight.ExtraBold, color = if (Theme2Design.active) Color(0xFF59466D) else MaterialTheme.colorScheme.onSurface)
         Text(appText("입력 내용과 결과는 현재 이 기기에 저장되며 서버로 전송되지 않습니다. 상대를 알아볼 수 있는 개인정보는 입력하지 마세요."), fontSize = 12.sp, lineHeight = 15.sp)
         Text(appText("관계 유형"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -72,7 +80,10 @@ internal fun OfflineConversationCoachPanel() {
                 .put("context", context.name).put("goal", goal.name).put("tone", tone.name)
                 .put("situation", situation).put("desired", desired).toString()).apply()
             result = RelationshipConversationEngine.analyze(ConversationCoachInput(context, situation, desired, goal, tone))
-        }, modifier = Modifier.fillMaxWidth()) { Text(appText("내 상황에 맞는 대화 가이드 만들기")) }
+        }, modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 12.dp),
+            colors = if (Theme2Design.active) ButtonDefaults.buttonColors(containerColor = Color(0xFF8D70A5)) else ButtonDefaults.buttonColors()
+        ) { Text(appText("내 상황에 맞는 대화 가이드 만들기")) }
         result?.let { report ->
             HorizontalDivider()
             Text(appText(report.headline), fontWeight = FontWeight.ExtraBold, color = Color(0xFFB66F91))
@@ -114,8 +125,16 @@ internal fun OfflineRelationshipGrowthPanel() {
             plan = RelationshipGrowthEngine.create(GrowthPlanInput(context, focus, duration, minutes, goal))
         }
     }
-    Column(Modifier.fillMaxWidth().background(Color(0xFFF5FAF4), RoundedCornerShape(18.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text(appText("오프라인 관계 성장 플래너"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+    Column(
+        Modifier.fillMaxWidth()
+            .background(
+                if (Theme2Design.active) Color(0xFFFFFCFF) else Color(0xFFF5FAF4),
+                RoundedCornerShape(if (Theme2Design.active) 24.dp else 18.dp)
+            )
+            .padding(if (Theme2Design.active) 18.dp else 13.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(appText("오프라인 관계 성장 플래너"), fontSize = if (Theme2Design.active) 18.sp else 14.sp, fontWeight = FontWeight.ExtraBold, color = if (Theme2Design.active) Color(0xFF59466D) else MaterialTheme.colorScheme.onSurface)
         Text(appText("관계 유형과 성장 목표에 따라 7일 또는 30일 실천 계획을 기기 안에서 생성하고 저장합니다. 서버로 전송하지 않으며, 상대 개인정보는 입력하지 마세요."), fontSize = 12.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             RelationshipContext.values().forEach { item ->
@@ -147,14 +166,17 @@ internal fun OfflineRelationshipGrowthPanel() {
                 .put("context", context.name).put("focus", focus.name).put("duration", duration)
                 .put("minutes", minutes).put("goal", goal).toString()).apply()
             plan = RelationshipGrowthEngine.create(GrowthPlanInput(context, focus, duration, minutes, goal))
-        }, modifier = Modifier.fillMaxWidth()) { Text(appText("나만의 성장 계획 만들기")) }
+        }, modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 12.dp),
+            colors = if (Theme2Design.active) ButtonDefaults.buttonColors(containerColor = Color(0xFF8D70A5)) else ButtonDefaults.buttonColors()
+        ) { Text(appText("나만의 성장 계획 만들기")) }
         plan?.let { generated ->
             HorizontalDivider()
             Text(appText(generated.title), fontWeight = FontWeight.ExtraBold, color = Color(0xFFB66F91))
             Text(appText(generated.introduction), fontSize = 12.sp)
             generated.weeklyMilestones.forEach { Text(appText("• ") + appText(it), fontSize = 12.sp) }
             generated.tasks.forEach { task ->
-                Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)).padding(10.dp)) {
+                Column(Modifier.fillMaxWidth().background(if (Theme2Design.active) Color(0xFFF7F1FA) else Color.White, RoundedCornerShape(if (Theme2Design.active) 16.dp else 12.dp)).padding(if (Theme2Design.active) 14.dp else 10.dp)) {
                     Text(appText("DAY ") + task.day + " · " + task.title, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(appText(task.action), fontSize = 12.sp)
                     Text(appText("돌아보기: ") + task.reflection, fontSize = 12.sp)
