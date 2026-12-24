@@ -14,13 +14,37 @@ internal object Theme2Design {
     val midnight = Color(0xFFF6F0FA)
     val cream = Color(0xFFFFFFFF)
     val gold = Color(0xFFD9C5ED)
+
+    // Shared page-design system, derived from the supplied eight-screen showcase.
+    // Every Theme 2 page uses these same visual tokens; page archetypes may vary
+    // only in content structure, never in the visual language.
+    val canvasTop = Color(0xFFF7F0FF)
+    val canvasMiddle = Color(0xFFFFF9FD)
+    val canvasBottom = Color(0xFFFCEEF6)
+    val violet = Color(0xFF7650B8)
+    val violetDeep = Color(0xFF392078)
+    val violetSoft = Color(0xFFEDE3FF)
+    val pinkSoft = Color(0xFFFFEAF3)
+    val textPrimary = Color(0xFF29204F)
+    val textSecondary = Color(0xFF716482)
+    val cardSurface = Color(0xFFFFFCFF)
+    val cardOutline = Color(0xFFE8D8F3)
+    val orbitLavender = Color(0x66BDA0F4)
+    val orbitGold = Color(0x66F4D69A)
+
+    const val pageHorizontalPadding = 16
+    const val pageVerticalPadding = 16
+    const val cardCornerRadius = 22
+    const val buttonCornerRadius = 28
+    const val compactCornerRadius = 16
+    const val sectionGap = 14
     val palette = WorldPalette(
-        primary = Color(0xFF8060B8), primaryDark = Color(0xFF5C438B),
-        primarySoft = Color(0xFFECE4F7), secondary = Color(0xFFE8B8CE),
-        secondaryInk = Color(0xFF70465E), background = Color(0xFFFFF8FC),
-        surface = Color(0xFFFFFFFF), surfaceSoft = Color(0xFFF5EFFA),
-        ink = Color(0xFF493B5B), muted = Color(0xFF786C83),
-        outline = Color(0xFFE5D9EE)
+        primary = violet, primaryDark = violetDeep,
+        primarySoft = violetSoft, secondary = Color(0xFFE8B8CE),
+        secondaryInk = Color(0xFF70465E), background = canvasMiddle,
+        surface = cardSurface, surfaceSoft = Color(0xFFF5EFFA),
+        ink = textPrimary, muted = textSecondary,
+        outline = cardOutline
     )
 }
 
