@@ -2034,3 +2034,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `5b3d0f211e825eee1d411378dd8da390e16fde5f`.
 - 검증: 전문 리포트 분기에서 일반 리포트 패널 블록이 제거되고 전문 리포트 본문이 첫 콘텐츠로 남는 정적 소스 확인을 수행했다. Android 컴파일·자동 테스트·CI 빌드·실기기 UI 검증은 수행하지 않았다.
 
+### 2026-12-24 — CORE DNA 전문 리포트 TOP 3 유형 설명 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 전문 리포트)
+- 대형 기능 모듈: NBTI 통합 성향 프로필·가장 가까운 유형 TOP 3
+- 작은 세부 모듈: `Theme2NbtiSection`의 TOP 3 유형별 상세 설명 출력
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 전문 리포트의 가장 가까운 유형 TOP 3 그래프 아래에 반복적이고 긴 설명이 표시되지 않도록 한다.
+- 변경 내용: TOP 3 각 유형의 유사도 그래프 아래에서 `CoreDnaNbtiIntegration.typeInsight` 설명 문단을 출력하던 UI 블록을 제거했다.
+- 보존 사항: 유형명·유형 설명 라벨·유사도 퍼센트·그래프·TOP 3 순위와 계산, NBTI 판정 및 응답 데이터, 일반 리포트 출력은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 Theme2CoreExperience blob SHA: `d459905a9c0000b3d22576e7d182b9e70e7c6035`.
+- 결과 소스 커밋: `8d90e54020c595727d9e8f3d80099b58927958a8`.
+- 검증: 대상 설명 출력 블록이 제거된 것을 소스 변경으로 확인했다. Android 컴파일·자동 테스트·CI APK 빌드·실기기 UI 검증은 수행하지 않았다.
