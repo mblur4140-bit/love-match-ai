@@ -924,37 +924,101 @@ internal object OneStageQuestionBank {
 }
 
 private object OneStageScoring {
+    private fun axisName(domain: String) = when (domain) {
+        "EI" -> "에너지와 교류 방식"
+        "SN" -> "정보를 받아들이는 방식"
+        "TF" -> "판단할 때 중요하게 보는 기준"
+        else -> "일정과 선택을 다루는 방식"
+    }
+
+    private fun axisDirection(domain: String, signal: Double): String {
+        val (left, right) = when (domain) {
+            "EI" -> "사람들과 주고받으며 생각을 키우는 방식" to "혼자 생각을 정리하며 에너지를 회복하는 방식"
+            "SN" -> "확인 가능한 사실과 구체적인 경험을 먼저 살피는 방식" to "정보 사이의 관계와 앞으로의 가능성을 먼저 연결하는 방식"
+            "TF" -> "일관된 기준과 논리적 근거를 먼저 검토하는 방식" to "사람에게 미치는 영향과 관계의 맥락을 함께 고려하는 방식"
+            else -> "계획과 순서를 정해 차근차근 진행하는 방식" to "상황에 맞춰 선택지를 열어두고 유연하게 조정하는 방식"
+        }
+        return when {
+            signal > 0.25 -> left
+            signal < -0.25 -> right
+            else -> "두 방식을 상황에 따라 함께 사용하는 경향"
+        }
+    }
+
+    private fun domainMeaning(test: OneStageTestId, domain: String): String = when (test) {
+        OneStageTestId.ADHD -> when (domain) {
+            "주의 유지" -> "해야 할 일에 주의를 붙들어 두고 다른 자극에서 다시 돌아오는 과정"
+            "정리·작업기억" -> "여러 단계와 정보를 기억하며 순서를 정리하는 과정"
+            "시작·마무리" -> "해야 할 일을 시작하고 마무리까지 이어가는 과정"
+            "활동 조절" -> "몸과 생각의 속도를 상황에 맞게 조절하는 과정"
+            "즉각 반응·충동 조절" -> "반응하기 전 잠시 멈추고 행동을 선택하는 과정"
+            else -> "기다림과 순서 변경, 다른 활동으로 전환하는 과정"
+        }
+        OneStageTestId.PSYCHOPATHY -> when (domain) {
+            "자기중심성" -> "의견이 다를 때 자신의 관점과 상대의 필요를 함께 고려하는 방식"
+            "물질·보상 지향" -> "즉각적인 이익과 장기적인 결과를 비교하는 방식"
+            "냉담성" -> "다른 사람의 감정 신호를 알아차리고 반응하는 방식"
+            else -> "빠르게 행동하기 전에 결과를 살피고 선택을 조절하는 방식"
+        }
+        else -> domain
+    }
+
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
         val domains = questions.indices.mapNotNull { index ->
             val answerIndex = answers.getOrNull(index) ?: -1
             if (answerIndex !in questions[index].choices.indices) null
             else questions[index].let { q -> q.domain to q.choices[answerIndex] }
         }.groupBy({ it.first }, { it.second })
-            .map { (domain, choices) -> OneStageDomainResult(domain, choices.map { it.signal.toDouble() }.average(), choices.map { it.text }) }
+            .map { (domain, choices) ->
+                OneStageDomainResult(domain, choices.map { it.signal.toDouble() }.average(), choices.map { it.text })
+            }
             .sortedBy { it.domain }
 
         val general = when (test) {
             OneStageTestId.NBTI -> {
-                val axes = domains.map { d ->
-                    val pair = when (d.domain) { "EI" -> "E / I"; "SN" -> "S / N"; "TF" -> "T / F"; else -> "J / P" }
-                    val positive = pair.substringBefore(" / ")
-                    val negative = pair.substringAfter(" / ")
-                    val side = when { d.meanSignal > .08 -> "$positive 쪽"; d.meanSignal < -.08 -> "$negative 쪽"; else -> "두 방향이 비슷한" }
-                    "${d.domain}: ${side} 응답 경향"
+                val ordered = listOf("EI", "SN", "TF", "JP").mapNotNull { key -> domains.find { it.domain == key } }
+                val sentences = ordered.map { d ->
+                    "${axisName(d.domain)}에서는 ${axisDirection(d.domain, d.meanSignal)}이 비교적 자연스럽게 나타났습니다."
                 }
-                "이번 응답에서는 ${axes.joinToString(", ")}이(가) 나타났습니다. 한 가지 유형으로 단정하기보다 여러 일상 상황에서 선택한 방식의 조합으로 이해하는 것이 좋습니다."
+                "이번 응답을 종합하면 ${sentences.joinToString(" ")} 이는 고정된 성격을 판정하는 결과가 아니라, 여러 일상 상황에서 어떤 선택이 상대적으로 편안한지 보여주는 참고 자료입니다. 환경과 역할, 컨디션에 따라 다른 방식도 충분히 나타날 수 있습니다."
             }
-            OneStageTestId.ADHD -> "응답에서 주의·실행과 활동 조절의 생활 패턴을 살펴볼 수 있습니다. 특정 영역의 선택 신호가 높더라도 ADHD 진단을 뜻하지 않으며, 수면·스트레스·환경·업무량 등 다른 조건도 영향을 줄 수 있습니다."
-            OneStageTestId.PSYCHOPATHY -> "응답에서 대인관계, 보상에 대한 태도, 감정 반응, 즉각적인 선택 방식의 자기보고 경향을 살펴볼 수 있습니다. 이 결과는 사이코패스 여부나 위험성을 판정하지 않습니다."
+            OneStageTestId.ADHD -> {
+                val examples = domains.sortedByDescending { it.meanSignal }.take(2).joinToString(" 그리고 ") { "${it.domain} 영역" }
+                "이번 응답에서는 ${examples}에 관한 생활 경험을 우선 살펴볼 만합니다. 이는 주의와 실행 과정에서 어떤 상황이 부담스럽게 느껴지는지 돌아보는 단서입니다. 수면, 스트레스, 불안, 업무량, 환경 변화도 비슷한 어려움에 영향을 줄 수 있으므로 이 결과만으로 ADHD 여부를 판단할 수 없습니다."
+            }
+            OneStageTestId.PSYCHOPATHY -> {
+                val examples = domains.sortedByDescending { it.meanSignal }.take(2).joinToString(" 및 ") { it.domain }
+                "이번 응답에서 상대적으로 더 살펴볼 영역은 ${examples}입니다. 선택한 답변은 대인관계와 감정 반응, 보상 및 행동 선택을 돌아보는 자기보고 단서일 뿐입니다. 이 결과는 사이코패스 여부, 성격장애, 타인에 대한 위험성이나 미래 행동을 판정하지 않습니다."
+            }
         }
+
         val professional = buildString {
-            append("응답 근거를 영역별로 정리했습니다. 아래 신호값은 자체 문항의 임시 점수이며 표준화된 규준이나 임상 기준이 아닙니다.\n\n")
+            append(when (test) {
+                OneStageTestId.NBTI -> "네 가지 선호 축을 따로 살펴본 뒤 하나의 유형으로 단정하지 않고, 서로 결합되는 선택 습관으로 해석합니다.\n\n"
+                OneStageTestId.ADHD -> "생활 속 주의·실행 조절과 관련된 여섯 영역의 응답을 정리했습니다. 각 영역은 진단 기준이나 임상 절단점이 아니라 자기 관찰을 위한 문항 묶음입니다.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "대인관계와 정서·행동 선택에 관한 네 영역의 응답을 정리했습니다. 영역명은 성격을 낙인찍는 진단명이 아니라 살펴볼 행동 주제입니다.\n\n"
+            })
             domains.forEach { d ->
-                append("• ${d.domain}: 평균 신호 ${"%.2f".format(java.util.Locale.ROOT, d.meanSignal)} / 선택 근거 ${d.selectedTexts.size}개\n")
-                d.selectedTexts.forEach { append("  - ${it}\n") }
+                append("**${d.domain}**\n")
+                when (test) {
+                    OneStageTestId.NBTI -> {
+                        append("${axisName(d.domain)}에서 ${axisDirection(d.domain, d.meanSignal)}이 비교적 두드러졌습니다. ")
+                        append("이 축의 응답은 한쪽 방식만 가능하다는 뜻이 아니라, 익숙하거나 부담이 적은 접근이 어느 쪽에 가까운지 보여줍니다.\n")
+                    }
+                    else -> {
+                        append("${domainMeaning(test, d.domain)}을 살펴보는 영역입니다. ")
+                        append("선택한 응답은 이 과정에서 본인이 경험하는 방식과 상황을 구체적으로 돌아보게 하는 단서입니다.\n")
+                    }
+                }
+                d.selectedTexts.take(2).forEach { append("응답 근거: “${it}”\n") }
                 append("\n")
             }
-            append("해석 한계: 자기보고 응답만으로 진단, 원인, 타인에 대한 위험 또는 미래 행동을 확정할 수 없습니다. 응답은 당시의 상황과 이해에 따라 달라질 수 있습니다.")
+            append(when (test) {
+                OneStageTestId.NBTI -> "활용할 때는 선호 축을 우열로 보지 말고, 서로 다른 사람·환경·과제에서 어떤 방식이 편리하거나 피로를 줄이는지 비교해 보세요."
+                OneStageTestId.ADHD -> "주의력과 실행 기능의 어려움이 일상에 지속적인 지장을 주고 있다면, 이 결과를 진단으로 해석하지 말고 의료 전문가와 구체적인 생활 사례를 상의하는 것이 적절합니다."
+                OneStageTestId.PSYCHOPATHY -> "특정 응답만으로 사람의 공감 능력이나 도덕성, 위험성을 규정할 수 없습니다. 실제 행동은 상황과 관계, 학습 경험에 따라 달라질 수 있습니다."
+            })
+            append("\n\n해석의 한계: 이 문항은 자체 제작 자기보고 문항이며 표준화된 규준·임상 기준·진단 도구가 아닙니다. 현재 점수는 탐색용 임시 신호로, 신뢰도와 타당도는 별도의 표본 조사와 통계 검증이 필요합니다.")
         }
         return OneStageResult(domains, general, professional)
     }

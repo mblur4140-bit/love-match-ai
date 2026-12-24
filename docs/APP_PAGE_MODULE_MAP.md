@@ -209,3 +209,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | NBTI 성향 검사 | 단일 단계 질문·결과·일반/전문 리포트 | `OneStageAssessmentScreen(NBTI)`, NBTI 80문항 데이터·임시 채점 | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 홈 NBTI 카드 → NBTI_TEST | 화면 초안 구현. 기록 저장·공유 미연결, 통계 검증 전. |
 | ADHD 성향 체크 | 단일 단계 질문·결과·일반/전문 리포트 | `OneStageAssessmentScreen(ADHD)`, 18문항 데이터·임시 신호 | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 홈 ADHD 카드 → ADHD_TEST | 화면 초안 구현. 진단 기능 아님. 기록 저장·공유 미연결. |
 | 사이코패스 성향 체크 | 단일 단계 질문·결과·일반/전문 리포트 | `OneStageAssessmentScreen(PSYCHOPATHY)`, 27문항 데이터·임시 신호 | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 홈 사이코패스 카드 → PSYCHOPATHY_TEST | 화면 초안 구현. 진단·위험 예측 아님. 기록 저장·공유 미연결. |
+
+
+## 단일검사 서술 리포트 1차 개선 (2026-12-25 08:16:22 KST)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| NBTI 성향 검사 | 축별 응답을 연결하는 일반·전문 서술 리포트 | `OneStageScoring.axisDirection`, `OneStageScoring.analyze` | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | NBTI 단일검사 완료 → 리포트 탭 | 네 축의 생활 속 선택 방향을 연결해 설명하고, 전문 리포트에 축별 응답 근거를 제시. |
+| ADHD 성향 체크 | 영역별 생활 패턴 리포트 | `OneStageScoring.domainMeaning`, `OneStageScoring.analyze` | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | ADHD 단일검사 완료 → 리포트 탭 | 여섯 영역을 생활 기능 언어로 해석하며 진단이 아님을 명시. |
+| 사이코패스 성향 체크 | 대인·정서·행동 주제별 리포트 | `OneStageScoring.domainMeaning`, `OneStageScoring.analyze` | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 사이코패스 성향 체크 완료 → 리포트 탭 | 낙인·위험 예측을 피하고 응답 근거와 해석 한계를 제시. |

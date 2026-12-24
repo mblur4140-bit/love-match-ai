@@ -3243,3 +3243,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Compose API 호환성 보완 커밋은 `bded9d91148fd737adaa6dbc0c4ea2308be6e885`.
 - 기준 커밋: `bded9d91148fd737adaa6dbc0c4ea2308be6e885`.
 - 검증: 공식 브랜치에서 수정된 진행 표시기 인자와 시작 화면 레이아웃을 재조회 확인. Android CI 검증은 최신 커밋에서 다시 확인.
+
+
+## 2026-12-25 08:16:22 KST — 독립 단일검사 서술 리포트 1차 개선
+
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크
+- 대형 기능 모듈: 응답 근거를 연결하는 일반·전문 서술 리포트
+- 작은 세부 모듈: `OneStageScoring.axisDirection`, `domainMeaning`, `analyze`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 각 검사가 단일 단계로 끝나되 응답에 근거한 읽기 쉬운 서술형 결과를 제공.
+- 변경 내용: NBTI 네 축을 일상 행동 언어로 연결하고, ADHD 여섯 영역 및 사이코패스 성향 네 영역을 생활 맥락으로 설명. 전문 리포트에 영역별 해석과 선택 응답 근거를 포함. 자체 문항·임시 신호·진단 비대체 한계를 결과에 명시.
+- 기준 브랜치/커밋: `theme2-current` / `75e2d1794a89d30f283046b07cc4948b393d3dca`.
+- 결과 커밋: 생성 후 SHA 보충.
+- 검증: 변경 코드의 문자열·분기 구조 정적 확인 예정. Android CI 및 실제 화면 검증은 별도.
+- 미해결: 질문은행의 선택지 문구가 영역별로 반복되는 품질 문제가 별도 발견되어 문항 개선 전에는 신뢰도 있는 검사로 간주하지 않음.
