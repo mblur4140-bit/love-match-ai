@@ -41,6 +41,174 @@ object CoreDnaNbtiQuestionDesign {
     // Magnitude 2 = stronger behavioral evidence, magnitude 1 = weaker evidence.
     val relationshipDrafts: List<CoreDnaNbtiDraftQuestion> = listOf(
         CoreDnaNbtiDraftQuestion(
+            id = "core_rel_001", stage = 2, dimensionId = "emotion",
+            facetName = "감정 신호를 알아차리는 출발점", primaryAxis = "EI",
+            measurementFocus = "정서 단서 감지에서 상호작용 중 확인과 독립 관찰·내적 추론의 비중",
+            prompt = "가까운 사람의 감정이 달라졌다고 느낄 때, 가장 먼저 어떻게 알아차리나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "대화를 나누며 상대의 말투와 반응이 달라지는 순간 알아차린다", 2, setOf("interactive_detection")),
+                CoreDnaNbtiDraftOption(2, "표정이나 말의 변화를 보고 바로 안부를 묻는다", 1, setOf("direct_checkin")),
+                CoreDnaNbtiDraftOption(3, "상대의 행동을 관찰하며 감정의 변화를 짐작한다", 0, setOf("behavioral_observation")),
+                CoreDnaNbtiDraftOption(4, "혼자 상황을 되짚어 감정 변화의 이유를 정리한다", -1, setOf("private_reflection")),
+                CoreDnaNbtiDraftOption(5, "상호작용과 혼자 돌아보는 과정을 함께 활용한다", -2, setOf("dual_cue_processing"))
+            ),
+            reportRationale = "이 문항은 정서 단서 감지에서 상호작용 중 확인과 독립 관찰·내적 추론의 비중를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_002", stage = 2, dimensionId = "emotion",
+            facetName = "감정의 의미를 해석하는 기준", primaryAxis = "SN",
+            measurementFocus = "구체적 사건·표현과 맥락·패턴·잠재 의미 중 주목 정보",
+            prompt = "상대가 평소와 다르게 반응했을 때 그 감정의 이유를 어떻게 이해하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "직전에 있었던 일과 상대가 직접 한 말을 먼저 확인한다", 2, setOf("immediate_event")),
+                CoreDnaNbtiDraftOption(2, "표정과 행동 등 눈에 보이는 변화를 구체적으로 살핀다", 1, setOf("observable_change")),
+                CoreDnaNbtiDraftOption(3, "최근 반복된 상황과 감정 변화의 흐름을 연결한다", 0, setOf("recurring_context")),
+                CoreDnaNbtiDraftOption(4, "말로 드러나지 않은 마음이나 근본적인 의미를 생각한다", -1, setOf("implicit_emotion")),
+                CoreDnaNbtiDraftOption(5, "확인된 상황을 바탕으로 반복되는 맥락까지 함께 살핀다", -2, setOf("integrated_emotion_cues"))
+            ),
+            reportRationale = "이 문항은 구체적 사건·표현과 맥락·패턴·잠재 의미 중 주목 정보를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_003", stage = 2, dimensionId = "emotion",
+            facetName = "감정을 표현하는 판단 기준", primaryAxis = "TF",
+            measurementFocus = "감정 표현에서 명료성과 사실성 또는 상대의 정서적 수용과 관계 영향",
+            prompt = "자신의 감정을 상대에게 전할 때 가장 중요하게 생각하는 것은 무엇인가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "감정이 생긴 이유와 원하는 변화를 정확하게 설명한다", 2, setOf("clarity_first")),
+                CoreDnaNbtiDraftOption(2, "오해가 없도록 사실과 감정을 구분해 전달한다", 1, setOf("fact_emotion_separation")),
+                CoreDnaNbtiDraftOption(3, "핵심은 분명히 말하되 상대가 받아들일 여지를 고려한다", 0, setOf("balanced_expression")),
+                CoreDnaNbtiDraftOption(4, "상대가 상처받지 않도록 표현의 온도와 타이밍을 세심히 살핀다", -1, setOf("relational_sensitivity")),
+                CoreDnaNbtiDraftOption(5, "내 감정의 진실성과 상대에게 미칠 영향을 함께 고려한다", -2, setOf("integrated_expression"))
+            ),
+            reportRationale = "이 문항은 감정 표현에서 명료성과 사실성 또는 상대의 정서적 수용과 관계 영향를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_004", stage = 2, dimensionId = "conflict",
+            facetName = "갈등 상황에서 해결 순서를 정하는 방식", primaryAxis = "JP",
+            measurementFocus = "갈등 해결에서 절차·우선순위 확정과 탐색적·유동적 접근 중 선호",
+            prompt = "의견 충돌이 생기면 문제를 해결하기 위해 어떤 순서로 움직이나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "쟁점을 정리하고 해결 순서와 기준부터 정한다", 2, setOf("defined_process")),
+                CoreDnaNbtiDraftOption(2, "가장 시급한 문제를 정해 하나씩 해결한다", 1, setOf("priority_sequence")),
+                CoreDnaNbtiDraftOption(3, "대화를 진행하며 핵심 쟁점이 무엇인지 구체화한다", 0, setOf("emergent_clarity")),
+                CoreDnaNbtiDraftOption(4, "여러 가능성을 열어두고 그때 효과적인 방법을 선택한다", -1, setOf("open_options")),
+                CoreDnaNbtiDraftOption(5, "큰 방향은 정하되 대화 흐름에 따라 순서를 조정한다", -2, setOf("flexible_structure"))
+            ),
+            reportRationale = "이 문항은 갈등 해결에서 절차·우선순위 확정과 탐색적·유동적 접근 중 선호를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_005", stage = 2, dimensionId = "conflict",
+            facetName = "갈등을 대화로 풀어가는 에너지", primaryAxis = "EI",
+            measurementFocus = "문제 해결 과정에서 즉각적 대화와 상호작용 또는 숙고 후 대화 중 선호",
+            prompt = "갈등이 생긴 뒤 상대와 문제를 풀어갈 때 어떤 방식이 자연스러운가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "가능하면 바로 대화를 시작해 서로의 입장을 확인한다", 2, setOf("immediate_dialogue")),
+                CoreDnaNbtiDraftOption(2, "상대와 의견을 주고받으며 해결 방향을 함께 찾는다", 1, setOf("interactive_resolution")),
+                CoreDnaNbtiDraftOption(3, "생각을 정리하면서 대화할 내용을 조금씩 준비한다", 0, setOf("prepared_conversation")),
+                CoreDnaNbtiDraftOption(4, "혼자 충분히 정리한 뒤 차분한 상태에서 대화한다", -1, setOf("private_processing")),
+                CoreDnaNbtiDraftOption(5, "갈등의 강도와 관계 상황에 따라 대화 시점을 조절한다", -2, setOf("adaptive_engagement"))
+            ),
+            reportRationale = "이 문항은 문제 해결 과정에서 즉각적 대화와 상호작용 또는 숙고 후 대화 중 선호를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_006", stage = 2, dimensionId = "conflict",
+            facetName = "갈등 원인을 파악하는 정보 방식", primaryAxis = "SN",
+            measurementFocus = "반복 갈등 분석에서 구체적 사건·행동과 구조·패턴·숨은 전제 중 주목",
+            prompt = "갈등이 반복될 때 근본 원인을 찾기 위해 무엇을 살피나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "각 갈등에서 실제로 오간 말과 행동을 비교한다", 2, setOf("event_comparison")),
+                CoreDnaNbtiDraftOption(2, "언제 어떤 조건에서 문제가 생기는지 구체적으로 기록한다", 1, setOf("condition_tracking")),
+                CoreDnaNbtiDraftOption(3, "여러 사건에 공통으로 나타나는 관계 패턴을 찾는다", 0, setOf("pattern_detection")),
+                CoreDnaNbtiDraftOption(4, "표면적 사건 아래에 있는 기대나 전제를 추론한다", -1, setOf("underlying_assumption")),
+                CoreDnaNbtiDraftOption(5, "구체적 사례를 비교해 반복되는 구조와 맥락을 파악한다", -2, setOf("evidence_pattern_synthesis"))
+            ),
+            reportRationale = "이 문항은 반복 갈등 분석에서 구체적 사건·행동과 구조·패턴·숨은 전제 중 주목를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_007", stage = 2, dimensionId = "affection",
+            facetName = "인정받고 싶은 마음의 판단 기준", primaryAxis = "TF",
+            measurementFocus = "인정 경험에서 능력·성과의 객관적 확인과 개인적 의미·정서적 수용 중 중심",
+            prompt = "상대에게 인정받았다고 느끼는 순간은 어떤 때인가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "내가 해낸 일이나 기여를 구체적으로 알아봐 줄 때", 2, setOf("competence_recognition")),
+                CoreDnaNbtiDraftOption(2, "노력과 결과를 공정하고 정확하게 평가해 줄 때", 1, setOf("fair_evaluation")),
+                CoreDnaNbtiDraftOption(3, "성과뿐 아니라 그 과정에서의 마음도 이해해 줄 때", 0, setOf("effort_empathy")),
+                CoreDnaNbtiDraftOption(4, "있는 모습 그대로 소중하게 여긴다는 표현을 들을 때", -1, setOf("unconditional_acceptance")),
+                CoreDnaNbtiDraftOption(5, "실질적인 기여와 개인적인 의미를 모두 인정받을 때", -2, setOf("integrated_validation"))
+            ),
+            reportRationale = "이 문항은 인정 경험에서 능력·성과의 객관적 확인과 개인적 의미·정서적 수용 중 중심를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_008", stage = 2, dimensionId = "affection",
+            facetName = "안정감을 만드는 약속의 구조", primaryAxis = "JP",
+            measurementFocus = "안정 욕구에서 명시적 합의·일관된 구조와 자율적 조정·열린 합의 중 선호",
+            prompt = "관계에서 안정감을 느끼기 위해 상대와 어떤 약속을 나누는 것이 좋나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "연락과 만남 등 기본적인 약속을 구체적으로 정한다", 2, setOf("explicit_agreement")),
+                CoreDnaNbtiDraftOption(2, "서로 지킬 수 있는 기준과 예외 상황을 미리 합의한다", 1, setOf("defined_boundaries")),
+                CoreDnaNbtiDraftOption(3, "중요한 기대만 공유하고 세부 방식은 조정한다", 0, setOf("flexible_expectations")),
+                CoreDnaNbtiDraftOption(4, "상황이 달라질 수 있으니 약속을 고정하지 않는 편이 편하다", -1, setOf("open_commitment")),
+                CoreDnaNbtiDraftOption(5, "핵심 약속은 분명히 하되 변화가 생기면 함께 다시 정한다", -2, setOf("adaptive_agreement"))
+            ),
+            reportRationale = "이 문항은 안정 욕구에서 명시적 합의·일관된 구조와 자율적 조정·열린 합의 중 선호를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_009", stage = 2, dimensionId = "affection",
+            facetName = "관계의 안정성을 해석하는 단서", primaryAxis = "SN",
+            measurementFocus = "애정·안정 판단에서 관찰 가능한 행동과 장기 패턴·상징적 의미 중 주목",
+            prompt = "상대가 자신을 소중히 여기는지 판단할 때 무엇을 가장 신뢰하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "말보다 실제로 보여주는 행동과 약속 이행을 본다", 2, setOf("observable_care")),
+                CoreDnaNbtiDraftOption(2, "일상에서 반복되는 작은 배려와 관심을 살핀다", 1, setOf("daily_consistency")),
+                CoreDnaNbtiDraftOption(3, "시간이 지나도 변하지 않는 관계의 흐름을 본다", 0, setOf("longitudinal_pattern")),
+                CoreDnaNbtiDraftOption(4, "직접 표현하지 않아도 느껴지는 마음과 관계의 의미를 생각한다", -1, setOf("implicit_bond")),
+                CoreDnaNbtiDraftOption(5, "구체적인 행동을 확인하면서 장기적인 일관성도 함께 본다", -2, setOf("integrated_trust_cues"))
+            ),
+            reportRationale = "이 문항은 애정·안정 판단에서 관찰 가능한 행동과 장기 패턴·상징적 의미 중 주목를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_010", stage = 2, dimensionId = "independence",
+            facetName = "개인 경계를 전달하는 방식", primaryAxis = "EI",
+            measurementFocus = "경계 표현에서 대화 중 직접 조율과 사전 숙고 후 명료화 중 선호",
+            prompt = "자신에게 필요한 거리나 혼자만의 시간을 상대에게 알릴 때 어떻게 하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "필요하다고 느끼는 순간 바로 이야기하며 조율한다", 2, setOf("direct_boundary")),
+                CoreDnaNbtiDraftOption(2, "대화를 통해 서로 편안한 거리와 방식을 찾아간다", 1, setOf("dialogic_negotiation")),
+                CoreDnaNbtiDraftOption(3, "내가 원하는 경계를 정리한 뒤 설명한다", 0, setOf("self_clarification")),
+                CoreDnaNbtiDraftOption(4, "혼자 생각을 충분히 정리하고 적절한 시점에 전달한다", -1, setOf("private_boundary")),
+                CoreDnaNbtiDraftOption(5, "상대 반응을 살피며 직접 말하기와 숙고를 병행한다", -2, setOf("adaptive_disclosure"))
+            ),
+            reportRationale = "이 문항은 경계 표현에서 대화 중 직접 조율과 사전 숙고 후 명료화 중 선호를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_011", stage = 2, dimensionId = "independence",
+            facetName = "자율성과 배려가 충돌할 때의 판단", primaryAxis = "TF",
+            measurementFocus = "자율성 조정에서 일관된 권리·원칙과 정서적 배려·관계적 영향 중 중심",
+            prompt = "서로 원하는 방식이 달라 각자의 자유를 조정해야 한다면 무엇을 우선하나요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "각자의 선택권과 합의된 규칙을 공평하게 적용한다", 2, setOf("equal_autonomy")),
+                CoreDnaNbtiDraftOption(2, "서로에게 동일하게 적용할 수 있는 기준을 마련한다", 1, setOf("consistent_rules")),
+                CoreDnaNbtiDraftOption(3, "자율성과 상대가 느끼는 불안을 함께 고려해 조정한다", 0, setOf("dual_needs")),
+                CoreDnaNbtiDraftOption(4, "상대가 관계에서 안전하다고 느끼도록 배려하는 쪽을 택한다", -1, setOf("emotional_security")),
+                CoreDnaNbtiDraftOption(5, "각자의 권리를 지키면서 정서적 부담도 최소화하는 방법을 찾는다", -2, setOf("rights_and_care"))
+            ),
+            reportRationale = "이 문항은 자율성 조정에서 일관된 권리·원칙과 정서적 배려·관계적 영향 중 중심를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
+            id = "core_rel_012", stage = 2, dimensionId = "independence",
+            facetName = "함께함과 독립성의 균형", primaryAxis = "JP",
+            measurementFocus = "개인·공동 일정 조율에서 사전 구조화와 유동적 조정 중 선호",
+            prompt = "각자의 생활과 공동 시간을 조율할 때 어떤 방식이 가장 편안한가요?",
+            options = listOf(
+                CoreDnaNbtiDraftOption(1, "개인 시간과 함께할 시간을 미리 나누어 계획한다", 2, setOf("time_blocking")),
+                CoreDnaNbtiDraftOption(2, "정기적인 공동 시간은 확보하고 나머지는 각자 조정한다", 1, setOf("protected_shared_time")),
+                CoreDnaNbtiDraftOption(3, "그 주의 상황을 보며 함께할 시간을 정한다", 0, setOf("weekly_adaptation")),
+                CoreDnaNbtiDraftOption(4, "일정을 미리 고정하기보다 자연스럽게 만날 기회를 만든다", -1, setOf("spontaneous_togetherness")),
+                CoreDnaNbtiDraftOption(5, "기본적인 공동 시간은 정하되 개인 일정 변화에 맞춰 조정한다", -2, setOf("structured_flexibility"))
+            ),
+            reportRationale = "이 문항은 개인·공동 일정 조율에서 사전 구조화와 유동적 조정 중 선호를 중심으로 해석하며, 선택지의 방향과 중간 응답을 구분해 개인의 관계 행동 근거로 활용한다."
+        ),
+        CoreDnaNbtiDraftQuestion(
             id = "core_rel_013", stage = 2, dimensionId = "communication",
             facetName = "소통의 에너지 방향", primaryAxis = "EI",
             measurementFocus = "대화 과정에서 사고와 표현이 활성화되는 방식",
