@@ -119,9 +119,9 @@ private fun Theme2CoreLevels(completedDepth: Int, selectedDepth: Int, preparing:
                     OutlinedCard(onClick = { onDepth(level) }, enabled = available && !preparing,
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(if (selected) 2.dp else 1.dp,
-                            if (selected) Theme2Design.palette.primary else Theme2Design.palette.outline),
+                            if (selected) Theme2Design.palette.primary else Theme2Design.cardOutline),
                         colors = CardDefaults.outlinedCardColors(containerColor = if (selected)
-                            Theme2Design.palette.primarySoft else Theme2Design.palette.surface)) {
+                            Color(0xFFF0E6FF) else Theme2Design.cardSurface)) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("Lv. ${level + 1}", color = Theme2Design.palette.primary, fontWeight = FontWeight.ExtraBold)
@@ -162,9 +162,13 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
         Theme2Panel {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                LinearProgressIndicator(progress = { if (question.total > 0) question.answered.toFloat() / question.total else 0f },
-                    modifier = Modifier.weight(1f).height(8.dp), color = Theme2Design.palette.primary,
-                    trackColor = Theme2Design.palette.primarySoft)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("나를 알아가는 중", color = Theme2Design.palette.primary,
+                        fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    LinearProgressIndicator(progress = { if (question.total > 0) question.answered.toFloat() / question.total else 0f },
+                        modifier = Modifier.fillMaxWidth().height(8.dp), color = Theme2Design.palette.primary,
+                        trackColor = Theme2Design.palette.primarySoft)
+                }
                 Text("${question.number} / ${question.total}", color = Theme2Design.palette.ink,
                     fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             }
