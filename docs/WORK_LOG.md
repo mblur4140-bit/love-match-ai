@@ -1993,3 +1993,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 HEAD: `643aa1d1e9bd065c474d2ede530808ea351ac859`.
 - 결과 소스 커밋: `255864e0182c45aa8db1e19f847965fd0535070e`.
 - 검증: 변경 커밋 및 브랜치 반영을 확인했다. 단위 테스트·Android 컴파일·CI APK 빌드·실기기 UI 검증은 후속 확인이 필요하다.
+
+
+### 2026-12-24T18:07:15 KST — CORE DNA 일반 리포트 문장 흐름 최종 다듬기
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 결과)
+- 대형 기능 모듈: CORE DNA 일반 리포트 생성
+- 작은 세부 모듈: `CoreDnaGeneralNarrativeBuilder.build`의 문장 연결 및 서술 표현
+- 변경 파일: `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 일반 리포트가 항목을 나열한 문장처럼 읽히지 않고 자연스러운 통합 서술문이 되도록 표현을 마무리한다.
+- 변경 내용: 중복되는 표현과 겹치는 연결어를 줄이고, 성향별 문장을 자연스럽게 읽히도록 조정했다. 점수 산출, 응답 데이터, 해석 방향은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 HEAD: `1f02c848a76f22cdeb8d243ec8fad8c462df5656`.
+- 결과 소스 커밋: `b3d470c5191f378e162ab726d46d9a967b71510d`.
+- 검증: 변경 커밋을 정식 브랜치에 반영했다. 단위 테스트·Android 컴파일·CI APK 빌드·실기기 UI 검증은 후속 확인이 필요하다.
