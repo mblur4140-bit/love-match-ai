@@ -445,60 +445,60 @@ internal object CoreDnaGeneralNarrativeBuilder {
         }
 
         val paragraphs = mutableListOf<String>()
-        val emotion = preference("emotion", "감정을 차분히 정리하는 방식", "감정을 적극적으로 표현하는 방식", "상황에 따라 감정 표현을 조절하는 방식")
-        val conflict = preference("conflict", "숙고한 뒤 대응하는 방식", "문제를 바로 다루는 방식", "상황에 따라 생각할 시간과 즉각적인 대응을 조절하는 방식")
-        val decision = preference("decision", "정보를 충분히 살핀 뒤 판단하는 방식", "빠르게 판단하고 실행하는 방식", "숙고와 실행의 속도를 상황에 맞게 조절하는 방식")
+        val emotion = preference("emotion", "감정을 차분히 정리하는 편", "감정을 적극적으로 표현하는 편", "상황에 따라 감정 표현을 조절하는 편")
+        val conflict = preference("conflict", "충분히 숙고한 뒤 대응하는 편", "문제를 바로 다루는 편", "상황에 따라 숙고와 즉각적인 대응을 조절하는 편")
+        val decision = preference("decision", "정보를 충분히 살핀 뒤 판단하는 편", "빠르게 판단하고 실행하는 편", "숙고와 실행의 속도를 상황에 맞게 조절하는 편")
         listOfNotNull(
             emotion?.let { "감정을 다룰 때는 $it" },
             conflict?.let { "의견 차이가 생기면 $it" },
             decision?.let { "중요한 선택에서는 $it" }
         ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += clauses.joinToString(", ") +
-                "을 더 편안하게 선택합니다. 이 조합은 반응을 서두르기보다 상황을 이해하고 자신에게 맞는 대응을 찾으려는 경향으로 이어질 수 있습니다."
+            paragraphs += clauses.joinToString(". ", postfix = ".") +
+                " 이 선택들은 반응을 서두르기보다 상황을 이해하고 자신에게 맞는 대응을 찾으려는 경향으로 이어질 수 있습니다."
         }
 
-        val communication = preference("communication", "맥락과 감정을 함께 살피는 소통", "핵심을 분명하게 주고받는 소통", "상황에 따라 공감과 명료함을 조절하는 소통")
-        val trust = preference("trust", "시간을 두고 행동을 관찰하며 쌓는 신뢰", "명확한 약속을 확인하며 쌓는 신뢰", "관찰과 약속을 함께 확인하며 쌓는 신뢰")
-        val social = preference("social", "소수와 깊이 교류하는 방식", "다양한 사람과 폭넓게 교류하는 방식", "상대와 상황에 따라 교류의 폭을 조절하는 방식")
-        val care = preference("care", "정서적으로 지지하는 도움", "문제를 해결하는 실질적인 도움", "상대의 필요에 따라 정서적·실질적 도움을 조절하는 방식")
-        val intimacy = preference("intimacy", "천천히 자신을 개방하는 과정", "빠르게 마음을 나누는 과정", "신뢰와 상황에 맞춰 개방의 속도를 조절하는 과정")
+        val communication = preference("communication", "맥락과 감정을 함께 살피는 편", "핵심을 분명하게 주고받는 편", "공감과 명료함을 상황에 맞게 조절하는 편")
+        val trust = preference("trust", "시간을 두고 행동을 관찰하며 신뢰를 쌓는 편", "명확한 약속을 확인하며 신뢰를 쌓는 편", "행동의 일관성과 약속을 함께 살피는 편")
+        val social = preference("social", "소수와 깊게 교류하는 편", "다양한 사람과 폭넓게 교류하는 편", "상대와 상황에 따라 교류의 폭을 조절하는 편")
+        val care = preference("care", "상대의 감정을 살피고 정서적으로 지지하는 편", "문제를 해결할 실질적인 도움을 건네는 편", "상대의 필요에 따라 정서적·실질적 도움을 조절하는 편")
+        val intimacy = preference("intimacy", "천천히 마음을 여는 편", "빠르게 마음을 나누는 편", "신뢰와 상황에 맞춰 마음을 여는 속도를 조절하는 편")
         listOfNotNull(
             communication?.let { "소통에서는 $it" },
-            trust?.let { "신뢰는 $it" },
-            social?.let { "사람들과는 $it" },
-            care?.let { "도움은 $it" },
-            intimacy?.let { "친밀감은 $it" }
+            trust?.let { "신뢰를 쌓을 때는 $it" },
+            social?.let { "사회적 관계에서는 $it" },
+            care?.let { "타인을 도울 때는 $it" },
+            intimacy?.let { "친밀해질 때는 $it" }
         ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += clauses.joinToString(", ") +
-                "을 선호하는 선택이 나타납니다. 관계의 깊이와 신뢰를 어떤 방식으로 만들어 가는지가 당신에게 중요한 단서가 될 수 있습니다."
+            paragraphs += "응답에서는 " + clauses.joinToString(", ") +
+                "라는 선택이 함께 나타납니다. 관계의 깊이와 신뢰를 어떤 방식으로 만들어 가는지가 당신에게 중요한 단서가 될 수 있습니다."
         }
 
-        val affection = preference("affection", "스스로 납득하는 내적 확신", "상대의 반응과 외부의 확인", "내적 확신과 외부의 확인을 함께 살피는 방식")
-        val independence = preference("independence", "협력하고 책임을 나누는 방식", "각자의 독립성과 자율성을 지키는 방식", "협력과 개인의 자율성을 함께 조율하는 방식")
-        val values = preference("values", "개인적으로 중요하게 여기는 원칙", "함께 합의한 기준과 약속", "개인 원칙과 공동 기준을 함께 고려하는 방식")
+        val affection = preference("affection", "내적 확신을 중심에 두는 편", "상대의 반응과 외부의 확인을 중요하게 여기는 편", "내적 확신과 외부의 확인을 함께 살피는 편")
+        val independence = preference("independence", "협력과 책임 공유를 선호하는 편", "각자의 독립성과 자율성을 지키는 편", "협력과 개인의 자율성을 함께 조율하는 편")
+        val values = preference("values", "개인 원칙을 중시하는 편", "함께 합의한 기준과 약속을 중시하는 편", "개인 원칙과 공동 기준을 함께 고려하는 편")
         listOfNotNull(
-            affection?.let { "안정감은 $it에서" },
-            independence?.let { "관계의 책임은 $it으로" },
-            values?.let { "중요한 판단은 $it을 바탕으로" }
+            affection?.let { "인정과 안정감에서는 $it" },
+            independence?.let { "관계의 책임을 나눌 때는 $it" },
+            values?.let { "중요한 판단에서는 $it" }
         ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += clauses.joinToString(", ") +
-                " 찾으려는 모습이 보입니다. 함께하는 관계를 중요하게 여기면서도 무엇을 존중받아야 편안한지에 대한 자신만의 기준이 함께 작용할 수 있습니다."
+            paragraphs += "응답에서는 " + clauses.joinToString(", ") +
+                "라는 선택이 나타납니다. 함께하는 관계를 중요하게 여기면서도 무엇을 존중받아야 편안한지에 대한 자신만의 기준이 함께 작용할 수 있습니다."
         }
 
-        val novelty = preference("romance", "익숙하고 안정적인 경험", "새롭고 다양한 경험", "익숙함과 새로움 사이의 균형")
-        val future = preference("future", "현재의 필요에 맞춘 유연한 조정", "장기 목표를 세우고 계획하는 방식", "현재의 필요와 장기 목표를 함께 고려하는 방식")
-        val stress = preference("stress", "혼자만의 시간을 통한 회복", "믿을 만한 사람과 나누며 회복하는 방식", "혼자 정리하는 시간과 타인과 나누는 시간을 조절하는 방식")
-        val repair = preference("repair", "시간을 두고 자연스럽게 회복하는 과정", "문제를 점검하고 의식적으로 개선하는 과정", "자연스러운 회복과 의식적인 점검을 상황에 맞게 활용하는 과정")
-        val play = preference("play", "차분하고 익숙한 즐거움", "활동적이고 즉흥적인 즐거움", "차분함과 활동성을 상황에 맞게 섞는 즐거움")
+        val novelty = preference("romance", "익숙하고 안정적인 경험을 선호하는 편", "새롭고 다양한 경험을 즐기는 편", "익숙함과 새로움 사이에서 균형을 찾는 편")
+        val future = preference("future", "현재의 필요에 맞춰 계획을 유연하게 조정하는 편", "장기 목표를 세우고 계획하는 편", "현재의 필요와 장기 목표를 함께 고려하는 편")
+        val stress = preference("stress", "혼자만의 시간을 통해 회복하는 편", "믿을 만한 사람과 나누며 회복하는 편", "혼자 정리하는 시간과 타인과 나누는 시간을 조절하는 편")
+        val repair = preference("repair", "시간을 두고 자연스럽게 회복하는 편", "문제를 점검하고 의식적으로 개선하는 편", "자연스러운 회복과 의식적인 점검을 상황에 맞게 활용하는 편")
+        val play = preference("play", "차분하고 익숙한 즐거움을 선호하는 편", "활동적이고 즉흥적인 즐거움을 선호하는 편", "차분함과 활동성을 상황에 맞게 섞는 편")
         listOfNotNull(
-            novelty?.let { "일상에서는 $it" },
+            novelty?.let { "일상에서 즐거움을 찾을 때는 $it" },
             future?.let { "미래를 준비할 때는 $it" },
-            stress?.let { "긴장할 때는 $it" },
-            repair?.let { "어려움을 지나온 뒤에는 $it" },
+            stress?.let { "스트레스를 받으면 $it" },
+            repair?.let { "어려움을 회복할 때는 $it" },
             play?.let { "여가에서는 $it" }
         ).takeIf { it.isNotEmpty() }?.let { clauses ->
-            paragraphs += clauses.joinToString(", ") +
-                "을 더 편안하게 느끼는 선택이 나타납니다. 생활의 안정과 변화, 회복과 즐거움을 상황에 맞게 조율하는 방식으로 이해할 수 있습니다."
+            paragraphs += "생활과 회복에 관한 응답에서는 " + clauses.joinToString(", ") +
+                "라는 선택이 나타납니다. 안정과 변화, 회복과 즐거움을 어떤 비율로 조율하는지가 일상의 편안함에 영향을 줄 수 있습니다."
         }
 
         if (paragraphs.isEmpty()) {
