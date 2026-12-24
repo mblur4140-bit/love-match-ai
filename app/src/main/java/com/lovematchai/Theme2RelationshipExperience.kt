@@ -44,7 +44,7 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                     OutlinedCard(onClick = { onSelect(index) }, enabled = available && !loading,
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp),
                         border = BorderStroke(if (index == level) 2.dp else 1.dp,
-                            if (index == level) Theme2Design.gold else Theme2Design.palette.outline),
+                            if (index == level) Theme2Design.palette.primary else Theme2Design.palette.outline),
                         colors = CardDefaults.outlinedCardColors(containerColor = if (index == level)
                             Theme2Design.palette.primarySoft else Theme2Design.palette.surface)) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 11.dp, vertical = 8.dp),
