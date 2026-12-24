@@ -468,40 +468,126 @@ private data class Theme2FeatureTile(val title: String, val description: String,
 
 @Composable
 private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val rows = ((entries.size + 1) / 2).coerceAtLeast(1)
-        val picture = ((maxHeight - 54.dp) / rows.toFloat() - 92.dp).coerceIn(66.dp, 134.dp)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 13.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Theme2Title("", subtitle)
-            entries.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    row.forEach { entry ->
-                        Card(
-                            onClick = entry.action,
-                            modifier = Modifier.weight(1f).heightIn(min = 150.dp),
-                            shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
-                            border = BorderStroke(1.dp, Theme2Design.cardOutline),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 15.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            Modifier.fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF493761), Color(0xFF80649D), Color(0xFFB88EAE))
+                    ),
+                    RoundedCornerShape(26.dp)
+                )
+                .padding(horizontal = 19.dp, vertical = 20.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                Box(
+                    Modifier.size(66.dp)
+                        .background(Color.White.copy(alpha = 0.13f), CircleShape)
+                        .border(1.dp, Color(0x66F7E7FF), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Canvas(Modifier.size(52.dp)) {
+                        val c = center
+                        val r = size.minDimension * .31f
+                        drawCircle(Color(0xFFFFE6BD), r, c, style = Stroke(1.8.dp.toPx()))
+                        drawCircle(Color(0xFFDCC7F2), r * .68f, c, style = Stroke(1.4.dp.toPx()))
+                        drawLine(Color(0xFFFFE6BD), Offset(c.x-r*.55f,c.y), Offset(c.x+r*.55f,c.y), 1.5.dp.toPx(), cap=StrokeCap.Round)
+                        drawLine(Color(0xFFFFE6BD), Offset(c.x,c.y-r*.55f), Offset(c.x,c.y+r*.55f), 1.5.dp.toPx(), cap=StrokeCap.Round)
+                        drawCircle(Color.White, r*.13f, c)
+                        drawCircle(Color(0xFFFFE6BD), r*.09f, Offset(c.x+r*1.18f,c.y-r*1.05f))
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("EXPLORE YOUR WORLD", color = Color(0xFFFFE7C4),
+                        fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                    Text(subtitle, color = Color.White, fontSize = 18.sp,
+                        fontWeight = FontWeight.ExtraBold, lineHeight = 25.sp)
+                    Text("원하는 이야기를 선택해 천천히 둘러보세요.",
+                        color = Color(0xFFF1E8F5), fontSize = 11.sp, lineHeight = 16.sp)
+                }
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(top = 1.dp).size(5.dp)
+                .background(Color(0xFFFFE7C4), CircleShape))
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("DISCOVER", color = Theme2Design.palette.secondaryInk,
+                fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.6.sp)
+            Spacer(Modifier.weight(1f))
+            Text("${entries.size.toString().padStart(2, '0')} EXPERIENCES",
+                color = Theme2Design.palette.muted, fontSize = 9.sp,
+                fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        }
+        entries.forEachIndexed { index, entry ->
+            Card(
+                onClick = entry.action,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
+                shape = RoundedCornerShape(23.dp),
+                colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFFFFFCFF), Color(0xFFF5EEFB), Color(0xFFFFF5F9))
+                        )
+                    )
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(13.dp)
+                    ) {
+                        Box(
+                            Modifier.size(82.dp)
+                                .background(
+                                    Brush.radialGradient(
+                                        listOf(Color.White, Color(0xFFEDE2F7), Color(0xFFF8E7F0))
+                                    ),
+                                    RoundedCornerShape(21.dp)
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Column(
-                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(9.dp)
-                            ) {
-                                Theme2VectorBadge(entry.art, 54.dp)
-                                Text(entry.title, color = Color(0xFF493568), fontSize = 15.sp,
-                                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
-                                Text(entry.description, color = Color(0xFF746580), fontSize = 11.sp,
-                                    textAlign = TextAlign.Center, lineHeight = 15.sp, maxLines = 3)
-                            }
+                            Theme2VectorBadge(entry.art, 68.dp)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("0${index + 1}  ·  DISCOVERY",
+                                color = Color(0xFFA48ABF), fontSize = 9.sp,
+                                fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                            Text(entry.title, color = Theme2Design.textPrimary,
+                                fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(entry.description, color = Theme2Design.textSecondary,
+                                fontSize = 11.sp, lineHeight = 16.sp)
+                        }
+                        Box(
+                            Modifier.size(27.dp)
+                                .background(Color(0xFFEDE3F5), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("›", color = Theme2Design.palette.primary,
+                                fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                    Box(Modifier.align(Alignment.TopEnd).padding(10.dp).size(4.dp)
+                        .background(Color(0xFFD9C3E9), CircleShape))
                 }
             }
         }
+        Text("나에게 맞는 메뉴에서 새로운 발견을 시작해 보세요.",
+            Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 5.dp),
+            color = Theme2Design.textSecondary, fontSize = 11.sp,
+            textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
     }
 }
 
