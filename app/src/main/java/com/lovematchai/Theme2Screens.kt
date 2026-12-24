@@ -218,7 +218,7 @@ internal fun Theme2HomeScreen(onStart: () -> Unit) {
             fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.weight(1f))
-        Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f), textColor = Color(0xFFFFE36B))
+        Theme2GoldButton("지금 시작하기  ›", onStart, Modifier.fillMaxWidth(.86f), textColor = Color.White)
         Spacer(Modifier.height(14.dp))
     }
 }
@@ -728,7 +728,7 @@ private fun ColumnScope.Theme2CardBody(colors: CardColors, content: @Composable 
     // Only neutral surfaces get the artwork. Explicit selection/error/status colors
     // must stay visible, so they keep their original color and state semantics.
     if (colors.containerColor == Color.White || colors.containerColor == MaterialTheme.colorScheme.surface ||
-        colors.containerColor == Theme2Design.cream) {
+        colors.containerColor == Theme2Design.palette.surfaceSoft) {
         Box(Modifier.fillMaxWidth()) {
             Theme2Texture(R.drawable.theme2_panel, Modifier.matchParentSize(), alpha = 0.30f)
             Column(Modifier.fillMaxWidth(), content = content)
@@ -745,7 +745,7 @@ internal fun ThemeScopedCard(
     if (!Theme2Design.active) Card(modifier = modifier, shape = shape, colors = colors,
         elevation = elevation, border = border, content = content)
     else Card(modifier = modifier, shape = RoundedCornerShape(20.dp), colors = colors, elevation = elevation,
-        border = border ?: BorderStroke(1.dp, Theme2Design.gold)) { Theme2CardBody(colors, content) }
+        border = border ?: BorderStroke(1.dp, Theme2Design.palette.outline)) { Theme2CardBody(colors, content) }
 }
 
 @Composable
@@ -820,7 +820,7 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
             else -> R.drawable.theme2_scene_archive
         })
         OutlinedButton(onClick = { onPage("summary") }, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.cream)) { Text("내 프로필로 돌아가기") }
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("내 프로필로 돌아가기") }
     }
 }
 
