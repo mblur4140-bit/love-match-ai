@@ -512,12 +512,20 @@ internal fun Theme2HomeScreen(
     onSelf: () -> Unit, onRomance: () -> Unit, onRecords: () -> Unit,
     onTraining: () -> Unit, onSettings: () -> Unit
 ) {
-    data class HomeEntry(val title: String, val subtitle: String, val art: Int, val action: () -> Unit)
-    val entries = listOf(
-        HomeEntry("나를 알기", "나의 성향과 마음을 발견해요", R.drawable.theme2_nav_dna, onSelf),
-        HomeEntry("로맨스 가든", "소중한 관계를 이해해요", R.drawable.theme2_nav_garden, onRomance),
-        HomeEntry("기억의 보물창고", "나의 기록을 모아봐요", R.drawable.theme2_nav_book, onRecords),
-        HomeEntry("러브트레이닝", "관계의 대화를 연습해요", R.drawable.theme2_nav_train, onTraining)
+    data class TestEntry(
+        val title: String, val subtitle: String, val art: String,
+        val action: (() -> Unit)?, val available: Boolean
+    )
+    val tests = listOf(
+        TestEntry("NBTI 성향 검사", "CORE DNA로 나의 성격과 관계 패턴을 깊이 읽어요.", "flower", onSelf, true),
+        TestEntry("ADHD 성향 체크", "주의력과 집중, 실행 습관을 살펴보는 검사", "star", null, false),
+        TestEntry("사이코패스 성향 체크", "공감과 충동, 대인 행동 특성을 살펴보는 검사", "heart", null, false)
+    )
+    data class FeatureEntry(val title: String, val subtitle: String, val art: String, val action: () -> Unit)
+    val features = listOf(
+        FeatureEntry("관계 기능", "인연과 관계를 살펴봐요", "friends", onRomance),
+        FeatureEntry("검사 기록", "나의 결과와 변화를 모아봐요", "book", onRecords),
+        FeatureEntry("대화 연습", "일상 속 소통을 연습해요", "chat", onTraining)
     )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
@@ -527,45 +535,68 @@ internal fun Theme2HomeScreen(
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Theme2BrandLockup(modifier = Modifier.fillMaxWidth(), compact = true)
-                Text("마음과 관계를 잇다", color = Theme2Design.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 53.dp))
+                Text("쉽고 재미있게, 깊이 있게 나를 이해하다", color = Theme2Design.textSecondary,
+                    fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 53.dp))
             }
             IconButton(onClick = onSettings, modifier = Modifier.size(42.dp)
                 .background(Theme2Design.cardSurface, CircleShape).border(1.dp, Theme2Design.cardOutline, CircleShape)) {
                 Theme2Art(R.drawable.theme2_nav_settings, Modifier.size(22.dp))
             }
         }
-        Column(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("지금, 나를 알아보세요", color = Theme2Design.textPrimary, fontSize = 25.sp,
-                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-            Text("더 깊은 나, 더 행복한 관계", color = Theme2Design.textSecondary, fontSize = 13.sp,
+        Column(Modifier.fillMaxWidth().padding(top = 5.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("NBTI · ADHD · 사이코패스", color = Theme2Design.textPrimary, fontSize = 22.sp,
+                lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text("나를 알아보는 심리·성향 테스트", color = Theme2Design.textSecondary, fontSize = 14.sp,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
         }
-        Theme2ShowcaseArt("heart",Modifier.fillMaxWidth().height(140.dp),orbit=true)
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            entries.chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    pair.forEach { entry ->
-                        Card(onClick = entry.action, modifier = Modifier.weight(1f).height(132.dp),
-                            shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
-                            border = BorderStroke(1.dp, Theme2Design.cardOutline),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-                            Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center) {
-                                Theme2Art(entry.art, Modifier.size(50.dp))
-                                Spacer(Modifier.height(6.dp))
-                                Text(entry.title, color = Theme2Design.textPrimary, fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
-                                Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 16.sp,
-                                    textAlign = TextAlign.Center, maxLines = 2)
-                            }
+        Theme2ShowcaseArt("heart", Modifier.fillMaxWidth().height(112.dp), orbit = true)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            tests.forEach { entry ->
+                Card(onClick = { entry.action?.invoke() }, modifier = Modifier.fillMaxWidth().heightIn(min = 91.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                    border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                        Theme2ShowcaseArt(entry.art, Modifier.size(54.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(entry.title, color = Theme2Design.textPrimary, fontSize = 16.sp,
+                                fontWeight = FontWeight.ExtraBold)
+                            Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 17.sp)
                         }
+                        Text(if (entry.available) "검사 시작" else "준비 중",
+                            color = if (entry.available) Theme2Design.violetDeep else Theme2Design.textSecondary,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
+        Text("함께 이용할 기능", modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
+            color = Theme2Design.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            features.forEach { entry ->
+                Card(onClick = entry.action, modifier = Modifier.fillMaxWidth().heightIn(min = 70.dp),
+                    shape = RoundedCornerShape(17.dp),
+                    colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                    border = BorderStroke(1.dp, Theme2Design.cardOutline),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Theme2ShowcaseArt(entry.art, Modifier.size(42.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 11.sp)
+                        }
+                        Theme2Chevron(Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
+        Text("ADHD·사이코패스 검사는 문항과 분석 기준을 검증한 뒤 제공됩니다.",
+            color = Theme2Design.textSecondary, fontSize = 10.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
         Spacer(Modifier.height(5.dp))
     }
 }

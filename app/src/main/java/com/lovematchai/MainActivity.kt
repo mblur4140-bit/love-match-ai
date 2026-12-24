@@ -1055,7 +1055,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             else -> selectedTab
                         }) {
                             0 -> if (Theme2Design.active) Theme2HomeScreen(
-                                onSelf = { playGameSound(); openTheme2(Theme2Routes.SELF) },
+                                onSelf = { playGameSound(); openTheme2(1) },
                                 onRomance = { playGameSound(); openTheme2(Theme2Routes.ROMANCE) },
                                 onRecords = { playGameSound(); openTheme2(Theme2Routes.RECORDS) },
                                 onTraining = { playGameSound(); openTheme2(Theme2Routes.TRAINING) },

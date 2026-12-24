@@ -2907,3 +2907,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `2ad2880f26e9a0c3761007ecb35aff8255e20394`.
 - 소스/테스트 변경 커밋: `49c8cea69a20f7f7003d042be8cea0dd8c52ce93`.
 - 검증: 수정 전 공식 run 51667993590에서 194개 테스트 중 2개 실패, 나머지 192개 통과. 실패 2건은 위 일반 서술 테스트. 이번 수정 후 새 Kotlin 테스트/CI 실행은 아직 대기 중이며 성공을 주장하지 않음. 이전 별도 APK workflow run 51667993620은 동일 이전 HEAD `2ad2880f26e9a0c3761007ecb35aff8255e20394`에서 assembleDebug 성공 및 APK artifact 17801777936 생성했으나, 새 소스 커밋을 포함하지 않으므로 최신 APK로 간주하지 않음.
+
+
+## 2026-12-25 07:40:16 KST — 검사 중심 홈 화면 1차 재편
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브
+- 대형 기능 모듈: 주요 심리·성향 검사 진입, 기존 관계/기록/대화 기능의 보조 메뉴 분리
+- 작은 세부 모듈: `Theme2HomeScreen`, `TestEntry`, `FeatureEntry`, 홈의 `onSelf` 라우트 콜백
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 앱의 방향을 NBTI·ADHD·사이코패스 등 쉽고 재미있는 검사와 깊이 있는 서술형 보고서 중심으로 재편하고, 기존 CORE DNA 디자인은 유지하면서 불필요한 메뉴를 정리하라는 승인.
+- 변경 내용: 홈 상단 핵심 타이틀을 “NBTI · ADHD · 사이코패스” 검사 허브로 변경. NBTI 성향 검사 카드는 기존 CORE DNA 1번 검사로 직접 연결. ADHD 및 사이코패스 성향 체크 카드는 준비 중으로 표시하고 동작 진입을 연결하지 않음(현재 저장소에서 해당 검사 문항·채점·리포트 엔진이 확인되지 않았기 때문). 기존 로맨스/관계 기능, 검사 기록, 대화 연습은 보조 기능으로 재배치. 기존 라벤더·핑크 배경, 카드, 입체 벡터, 타이포그래피 컴포넌트는 재사용하고 새 디자인 자산·검사 엔진·가짜 결과는 추가하지 않음.
+- 기준 브랜치/커밋: `theme2-current` / `c82b19eb5161125ca5012ae294a3e45a83d227fd`.
+- 결과 커밋: 이번 GitHub 기록 이후 확인해 기재.
+- 검증: 소스 치환 대상과 콜백의 기존 내용 일치 확인, 변경 파일 및 페이지 매핑 정적 확인. Kotlin 컴파일·단위 테스트·Android CI/APK 빌드·실기기 UI는 아직 실행 전이며 미검증.
