@@ -1849,3 +1849,32 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 파일 blob SHA: `9be284d13f52a59d6581fc1c06b998e7e4f335ca`.
 - 결과 소스 커밋: `3dc28353b93297d49242b790ca6917fb173aedf1`.
 - 검증: 후속 소스 재조회 및 잔여 색상 토큰 확인 예정. Android 컴파일·테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-24T17:41:52 KST — 관리자 회원·고객센터·공지 카드 표면 정돈
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 회원 운영·고객 문의 응대·공지사항 관리·유료서비스 설정
+- 작은 세부 모듈: 회원 검색 결과 카드, 고객센터 문의 카드·대화 메시지 카드, 공지 목록 카드, 유료서비스 가격 미리보기 텍스트
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 관리자페이지 전체 디자인 규칙 점검을 계속 진행. 본문 목록 카드에 테두리가 빠져 카드별 경계와 시각적 밀도가 들쭉날쭉했다.
+- 변경 내용: 회원·고객센터 문의·메시지·공지 목록 카드를 Theme 2의 카드 표면 및 라벤더 테두리로 정돈했다. 유료서비스 가격 미리보기의 강조 글자도 Theme 2의 짙은 보라 토큰으로 맞췄다.
+- 보존 사항: 카드 내용·목록·선택 동작·문의 읽음 처리·공지 편집·저장·삭제·가격 저장 및 서버 호출은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `896171281b42ea54047424ab9d5a3c8e54a3e3bf`.
+- 결과 소스 커밋: `f4d0c5af11cbc5a79ffdb9b8f359c06f52cbba1e`.
+- 검증: 수정된 카드 표면·테두리와 강조 텍스트 diff를 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+### 2026-12-24T17:41:53 KST — 관리자 전반의 기존 골드 테두리 토큰 교체
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 관리자 공통 상태 안내·포인트 상점·광고 설정·국가 운영·유료서비스 관리
+- 작은 세부 모듈: 관리자 상태 안내 프레임, 포인트 상품·상점 노출 카드, 광고 설정 카드 및 구분선, 국가별 설정 카드·구분선, 유료서비스 카드
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: Theme 2의 카드 외곽선은 라벤더 계열인데 관리자 본문에는 이전 팔레트의 베이지·골드 `LoveUi.Outline` 토큰이 남아 있었다.
+- 변경 내용: 관리자페이지에서 사용하던 `LoveUi.Outline` 12곳을 `Theme2Design.cardOutline`으로 교체했다.
+- 보존 사항: 모든 카드와 구분선의 구조·동작·상태·데이터 처리는 유지했다.
+- 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `adc9880b4f7cb2dcb98f05d002327a9edab2e538`.
+- 결과 소스 커밋: `4c02cb6e133cebc2669aae625fbea94bf2778117`.
+- 검증: 최신 파일에서 `LoveUi.Outline` 및 `LoveUi.RoseDark` 잔여 사용이 0건임을 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
