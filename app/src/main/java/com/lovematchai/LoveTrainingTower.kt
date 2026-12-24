@@ -2008,14 +2008,21 @@ internal fun LoveTrainingTowerExperienceScreen(
                             Text(quest.title,color=Theme2Design.palette.ink,fontSize=11.sp,fontWeight=FontWeight.Bold)
                             Text("답장 3개 중 하나를 선택하세요.",color=Theme2Design.palette.muted,fontSize=10.sp)
                         } else {
-                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                Text(partnerExpression,fontSize=23.sp,modifier=Modifier.graphicsLayer { scaleX=avatarScale; scaleY=avatarScale })
-                                Column {
-                                    Text(character.name+" · "+selectedType,color=Color(0xFFFFD995),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                    Text(character.title,color=Color(0xFFEAD8F0),fontSize=10.sp)
+                            Row(Modifier.fillMaxWidth().background(Color(0xFFF8F2FB),RoundedCornerShape(14.dp))
+                                .padding(horizontal=12.dp,vertical=10.dp),
+                                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                Theme2TrainingModeArtwork(selectedMode, Modifier.size(39.dp))
+                                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                    Text(character.name+" · "+selectedType,color=Color(0xFF8060A7),fontSize=11.sp,fontWeight=FontWeight.ExtraBold)
+                                    Text(character.title,color=Theme2Design.palette.muted,fontSize=10.sp)
+                                }
+                                Box(Modifier.background(Color(0xFFEDE2F7),RoundedCornerShape(20.dp)).padding(horizontal=9.dp,vertical=5.dp)) {
+                                    Text("상대 프로필",color=Color(0xFF8060A7),fontSize=9.sp,fontWeight=FontWeight.Bold)
                                 }
                             }
-                            Text(quest.title,color=Theme2Design.palette.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                            Text(if(selectedMode=="story") "이번 장면의 선택" else "오늘의 관계 대화",
+                                color=Color(0xFF9674BB),fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.5.sp)
+                            Text(quest.title,color=Theme2Design.palette.ink,fontSize=19.sp,lineHeight=27.sp,fontWeight=FontWeight.ExtraBold)
                         }
                         if(selectedMode=="story") {
                             Box(Modifier.fillMaxWidth().height(76.dp).background(Brush.linearGradient(listOf(Color(0xFFEDE3FF),Color(0xFFFFEAF2))),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) { Text("✧  우리의 이야기  ✧",color=Theme2Design.palette.primary,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
@@ -2035,12 +2042,18 @@ internal fun LoveTrainingTowerExperienceScreen(
                             }
                             Text("이 장면에서 어떤 선택을 할까요?",color=Theme2Design.palette.primary,fontSize=11.sp,fontWeight=FontWeight.Bold)
                         } else if(selectedMode!="chat") {
-                            Text(quest.scene,color=Theme2Design.palette.ink,fontSize=12.sp,lineHeight=19.sp)
-                            if(selectedMode=="talk") {
-                                Text(
-                                    "상대 성향 단서 · ${character.voice} ${character.pace}",
-                                    color=Theme2Design.palette.primary,fontSize=10.sp,lineHeight=15.sp
-                                )
+                            Surface(color=Color(0xFFFAF6FC),shape=RoundedCornerShape(15.dp),
+                                border=BorderStroke(1.dp,Color(0xFFEDE4F2))) {
+                                Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    Text("THE MOMENT",color=Color(0xFF9674BB),fontSize=9.sp,
+                                        fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                                    Text(quest.scene,color=Theme2Design.palette.ink,fontSize=13.sp,lineHeight=21.sp)
+                                    if(selectedMode=="talk") {
+                                        Text("상대 성향 단서",color=Color(0xFF9674BB),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        Text("${character.voice} ${character.pace}",
+                                            color=Theme2Design.palette.muted,fontSize=10.sp,lineHeight=16.sp)
+                                    }
+                                }
                             }
                         }
                         if(selectedMode!="chat") Text(when(selectedMode) {
@@ -2048,11 +2061,21 @@ internal fun LoveTrainingTowerExperienceScreen(
                             else -> "DIALOGUE CHOICE  ·  마음을 전하는 방법"
                         },color=questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Black)
                         val visibleOptions=if(selectedMode=="chat") loveTrainingChatOptions(quest) else quest.options
-                        Text(when(selectedMode) {
-                            "chat" -> "답장 선택"
-                            "story" -> "YOUR CHOICE  ·  이야기의 다음 장면"
-                            else -> "DIALOGUE CHOICE  ·  마음을 전하는 방법"
-                        },color=if(selectedMode=="chat") Theme2Design.palette.primary else questPanelColors.second,fontSize=10.sp,fontWeight=FontWeight.Black)
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                                Text(when(selectedMode) {
+                                    "chat" -> "YOUR REPLY"
+                                    "story" -> "YOUR NEXT CHAPTER"
+                                    else -> "YOUR RESPONSE"
+                                },color=Color(0xFF9674BB),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+                                Text(when(selectedMode) {
+                                    "chat" -> "어떤 답장을 건넬까요?"
+                                    "story" -> "이야기를 어떻게 이어갈까요?"
+                                    else -> "어떤 방식으로 마음을 전할까요?"
+                                },color=Theme2Design.palette.ink,fontSize=13.sp,fontWeight=FontWeight.ExtraBold)
+                            }
+                            Text("${visibleOptions.size}가지 선택",color=Theme2Design.palette.muted,fontSize=9.sp)
+                        }
                         visibleOptions.forEachIndexed { index,option ->
                             val chosen=selectedAnswer==index
                             Surface(
