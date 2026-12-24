@@ -1675,3 +1675,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 파일 SHA: RelationshipQuestScreen `9b88f66d59ed27fbd722bc39d3f4138ca8725510`.
 - 결과 소스 커밋: RelationshipQuestScreen `39ca4c6acfa35bfe8ab9dbe101b256a08ec650d0`.
 - 검증: 대상 라벨의 정확한 1회 치환을 확인했다. Android 테스트·컴파일·APK 빌드는 최신 CI 확인이 필요하다.
+
+
+## 2026-12-24 — 점검 정정: 비활성 호환성 화면의 표기 변경 취소
+- 앱 페이지: 인연과 궁합 > 관계별 NBTI 검사
+- 대형 기능 모듈: Theme 2 관계별 성향 검사
+- 작은 세부 모듈: 비 Theme 2 호환성 화면의 LEVEL·응답 분석 표시
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 정정 이유: 후속 코드 흐름 점검에서 `Theme2Design.active`일 때 해당 `CompatibilityScreen` 분기가 Theme 2 전용 `Theme2RelationshipLevels` 화면을 먼저 표시하고 반환하므로, 앞서 수정한 표시 분기는 Theme 2에서 실제 노출되지 않는다는 점을 확인했다.
+- 변경 내용: 실제 노출되지 않는 비 Theme 2 호환성 화면의 조건부 문자열·카드 수정은 원상 복구했다. Theme 2의 실제 검사 UI는 `Theme2RelationshipLevels` 및 `Theme2QuestionPracticeScreen`을 기준으로 별도 점검한다.
+- 보존 사항: 비 Theme 2 화면, Theme 2 화면, 검사 단계·문항·결과·저장 동작을 포함해 실제 사용자 동작에는 변경이 없다.
+- 기준 브랜치: `theme2-current`; 기준 파일 SHA: MainActivity `a58686d96ea5f80ea5a566cc486bb4429e08e06e`.
+- 결과 소스 커밋: MainActivity `0fb4335612ed31fe6b65cca48619e0e6e4fe6b5c`.
+- 검증: 비활성 분기 수정분의 원복을 확인했다.
