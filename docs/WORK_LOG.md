@@ -2367,3 +2367,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 감사 문서 시작 SHA: `a7a98432b727aa5f956d62588be16f7538a9fa20`; 작업 로그 시작 SHA: `b49e523ee747e230178bbf3c04b3a21ac97163b7`.
 - 검증: 저장 후 동일 브랜치에서 섹션 25, JSON codec, v2/v3 정책, golden 테스트 및 작업 로그를 재조회한다. fixture 생성·테스트 실행·Android 빌드·기기 검증은 수행하지 않았다.
 - 다음 작업: 별도 승인 전까지 코드 변경은 하지 않는다. 다음 설계 단계에서는 questionSetVersion/resultEngineVersion 발급 규칙과 문항 버전 간 호환성 매트릭스를 구체화한다.
+
+### 2026-12-24 KST — 질문 세트·문항·점수 매핑·결과 엔진 버전 호환성 설계
+
+- 작업자: ChatGPT
+- 앱 페이지: 나의 본질 (CORE DNA 검사)
+- 대형 기능 모듈: CORE DNA 질문 버전 및 결과 재현 체계
+- 작은 세부 모듈: questionId 발급, questionVersion, questionSetVersion, schemaVersion, scoreMappingVersion, resultEngineVersion, optionId/evidenceTag 버전, compatibility manifest
+- 변경 파일: `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`
+- 조사 기반: `CoreDnaQuestionBank.kt`의 `corev2_{dimension}_{facet}_{context}` ID 생성 규칙, 384개 질문 구성, `LoveQuestion`에 버전 필드가 없는 현행 모델, 기존 점수 매핑 구조.
+- 변경 내용: 감사 문서 섹션 26에 버전 필드별 발급 조건, ID 유지/신규 발급 판정표, optionId/evidenceTag 규칙, 14개 호환성 조합 매트릭스, 승인형 compatibility manifest, questionSet release manifest, 과거 결과 재현 및 검증 게이트를 기록했다.
+- 핵심 보호 원칙: 기존 `corev2_` 질문과 1..5 결과는 legacy 고정본으로 보존한다. P0 신규 문항은 새 ID 계열로 분리하며 과거 응답을 자동 변환·합산하지 않는다. 문항 버전·점수 매핑 버전·결과 엔진 버전을 독립적으로 추적한다.
+- 보존 사항: 앱 코드·질문 은행·선택지·evidenceTags·응답 데이터·점수·NBTI·리포트 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 감사 문서 시작 SHA: `9683f524adf705cb0ea35b52fcec9fc5a5106a54`; 작업 로그 시작 SHA: `62791709039ada6fca171f23e2d31d43c70afcd3`.
+- 검증: 저장 후 동일 브랜치에서 섹션 26과 작업 로그를 재조회한다. manifest 구현·테스트 코드·Android 빌드·인지면접·파일럿·통계 검증은 수행하지 않았다.
+- 다음 작업: 별도 승인 전까지 앱 코드는 변경하지 않는다. 다음 설계 검토에서는 P0 신규 8개 문항의 문항 정의 manifest와 선택지 ID·결측 응답 계약을 실제 질문 문구와 연결해 확정한다.
