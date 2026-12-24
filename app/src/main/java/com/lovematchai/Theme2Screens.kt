@@ -792,11 +792,34 @@ internal fun Theme2InnerScreen(connection: SupabaseConnection) {
             Theme2VectorBadge(R.drawable.theme2_inner, 96.dp)
         }
         Theme2Panel {
+            Text("어떤 관계 속의 나를 살펴볼까요?", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text("선택한 관계의 경험을 기준으로 내면 탐색 질문과 보조지표를 구성합니다.", color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
             RelationshipContext.values().toList().chunked(2).forEach { group ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     group.forEach { item ->
-                        FilterChip(relationship == item, { relationship = item }, { Text(item.label) }, modifier = Modifier.weight(1f), colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
+                        val selected = relationship == item
+                        Card(
+                            modifier = Modifier.weight(1f).clickable { relationship = item },
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = if (selected) Color(0xFFF0E6F8) else Color(0xFFFFFCFF)),
+                            border = androidx.compose.foundation.BorderStroke(if (selected) 1.6.dp else 1.dp, if (selected) Theme2Design.palette.primary else Color(0xFFE9DFEF)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 2.dp else 0.dp)
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Theme2RelationshipSeal(item.ordinal, Modifier.size(38.dp))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(item.label, color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(if (selected) "선택됨" else "탐색하기", color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                                if (selected) Text("✓", color = Theme2Design.palette.primary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            }
+                        }
                     }
+                    if (group.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
