@@ -263,3 +263,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 검사 기록 | 검사 결과·일반/전문 리포트 이력 | `Theme2RecordsLanding`, `Theme2Routes.RECORDS` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | 하단 기록 메뉴 → 나의 리포트 | 검사 결과와 성향 변화 중심 유지. 칭호·꾸미기·보상 메뉴를 기록 영역에 추가하지 않음. |
 | 설정 | 계정 정보, 앱 환경, 공지 및 고객 지원 진입 | `Theme2SettingsScreen`, `accountEmail`, 효과음 설정, 공지사항·고객센터 행 | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 하단 설정 → 로그인 계정·효과음·공지사항·고객센터·로그아웃 | 별도 프로필 진입을 제거하고 로그인 이메일을 설정 화면의 계정 정보로 표시. 공지사항과 고객센터는 필수 메뉴로 유지. |
 | N/A — 내비게이션 회귀 테스트 | 필수 메뉴 구성 검증 | `Theme2DesignIsolationTest`의 기본 탭·선택·표시 테스트 | `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt` | `Theme2Routes.primary`, `bottomDestinations`, `bottomSelected`, `hideBottom` | 홈·기록·공지·설정 4개 메뉴 구성을 기대값으로 갱신하고 고객센터 진입 시 설정 탭 선택을 검증. |
+
+
+## 필수 메뉴 내비게이션 선택 상태 보완 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 홈·검사 기록·공지사항·설정·고객센터 | 하단 내비게이션의 현재 메뉴 표시 | `Theme2BottomBar.active` | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 설정에서 고객센터로 이동한 경우 포함 | 고객센터(4)와 설정(16) 화면에서 설정 탭이 선택되도록 보완. |

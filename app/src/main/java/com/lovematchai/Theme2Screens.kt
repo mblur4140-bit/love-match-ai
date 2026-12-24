@@ -458,7 +458,7 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
     }
     val active=when {
         selectedTab==5 -> 5
-        selectedTab==14 || selectedTab==Theme2Routes.MORE -> Theme2Routes.MORE
+        selectedTab==4 || selectedTab==16 || selectedRoot==16 -> 16
         selectedRoot==Theme2Routes.RECORDS -> Theme2Routes.RECORDS
         else -> 0
     }
