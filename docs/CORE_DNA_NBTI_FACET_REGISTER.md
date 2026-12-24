@@ -39,14 +39,14 @@ App page: N/A — shared CORE DNA/NBTI facet audit register, not a UI page.
 | emotion | 5 | 불편감 표현 | EI | corev2_emotion_5_0 · corev2_emotion_5_1 · corev2_emotion_5_2 | REVISE — 1차 검토 |
 | emotion | 6 | 정서 개방성 | EI | corev2_emotion_6_0 · corev2_emotion_6_1 · corev2_emotion_6_2 | REVISE — 1차 검토 |
 | emotion | 7 | 표현 조절 | EI | corev2_emotion_7_0 · corev2_emotion_7_1 · corev2_emotion_7_2 | REVISE — 1차 검토 |
-| conflict | 0 | 문제 직면 | TF | corev2_conflict_0_0 · corev2_conflict_0_1 · corev2_conflict_0_2 | 미심사 |
-| conflict | 1 | 진정 시간 | TF | corev2_conflict_1_0 · corev2_conflict_1_1 · corev2_conflict_1_2 | 미심사 |
-| conflict | 2 | 논점 유지 | TF | corev2_conflict_2_0 · corev2_conflict_2_1 · corev2_conflict_2_2 | 미심사 |
-| conflict | 3 | 대안 탐색 | TF | corev2_conflict_3_0 · corev2_conflict_3_1 · corev2_conflict_3_2 | 미심사 |
-| conflict | 4 | 타협 유연성 | TF | corev2_conflict_4_0 · corev2_conflict_4_1 · corev2_conflict_4_2 | 미심사 |
-| conflict | 5 | 책임 인정 | TF | corev2_conflict_5_0 · corev2_conflict_5_1 · corev2_conflict_5_2 | 미심사 |
-| conflict | 6 | 재발 예방 | TF | corev2_conflict_6_0 · corev2_conflict_6_1 · corev2_conflict_6_2 | 미심사 |
-| conflict | 7 | 감정 조절 | TF | corev2_conflict_7_0 · corev2_conflict_7_1 · corev2_conflict_7_2 | 미심사 |
+| conflict | 0 | 문제 직면 | TF | corev2_conflict_0_0 · corev2_conflict_0_1 · corev2_conflict_0_2 | REVISE — 2차 검토 |
+| conflict | 1 | 진정 시간 | TF | corev2_conflict_1_0 · corev2_conflict_1_1 · corev2_conflict_1_2 | REVISE — 2차 검토 |
+| conflict | 2 | 논점 유지 | TF | corev2_conflict_2_0 · corev2_conflict_2_1 · corev2_conflict_2_2 | REVISE — 2차 검토 |
+| conflict | 3 | 대안 탐색 | TF | corev2_conflict_3_0 · corev2_conflict_3_1 · corev2_conflict_3_2 | REVISE — 2차 검토 |
+| conflict | 4 | 타협 유연성 | TF | corev2_conflict_4_0 · corev2_conflict_4_1 · corev2_conflict_4_2 | REVISE — 2차 검토 |
+| conflict | 5 | 책임 인정 | TF | corev2_conflict_5_0 · corev2_conflict_5_1 · corev2_conflict_5_2 | REVISE — 2차 검토 |
+| conflict | 6 | 재발 예방 | TF | corev2_conflict_6_0 · corev2_conflict_6_1 · corev2_conflict_6_2 | REVISE — 2차 검토 |
+| conflict | 7 | 감정 조절 | TF | corev2_conflict_7_0 · corev2_conflict_7_1 · corev2_conflict_7_2 | REVISE — 2차 검토 |
 | affection | 0 | 자기 확신 | JP | corev2_affection_0_0 · corev2_affection_0_1 · corev2_affection_0_2 | 미심사 |
 | affection | 1 | 피드백 민감도 | JP | corev2_affection_1_0 · corev2_affection_1_1 · corev2_affection_1_2 | 미심사 |
 | affection | 2 | 칭찬 수용 | JP | corev2_affection_2_0 · corev2_affection_2_1 · corev2_affection_2_2 | 미심사 |
