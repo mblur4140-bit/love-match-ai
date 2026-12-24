@@ -4682,7 +4682,7 @@ private fun ReportInventoryScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (Theme2Design.active) "✦  학습 기록으로 만나는 칭호" else "✦  무한 성장 칭호", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("Lv.$playerLevel", color = Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(if (Theme2Design.active) "기록 $playerLevel" else "Lv.$playerLevel", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFD99C), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 Text(if (Theme2Design.active) "학습 기록이 쌓이면 새로운 칭호를 만날 수 있어요. 프로필에서 원하는 칭호를 선택해 보세요." else "캐릭터 레벨이 오르면 새로운 칭호가 해금됩니다. 획득한 칭호는 프로필의 칭호 도감에서 장착할 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE5D9EA), fontSize = 10.sp)
                 CharacterLevelTitleRewards.forEach { (requiredLevel, title) ->
@@ -5132,7 +5132,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
                                         }
                                     }) { Text("🏅  $title  장착") }
                                 }
-                            if (claimedCharacterTitles.isEmpty()) Text("아직 획득한 칭호가 없습니다. 가방에서 칭호를 획득해 보세요.", color = LoveUi.MutedStrong, fontSize = 11.sp)
+                            if (claimedCharacterTitles.isEmpty()) Text(if (Theme2Design.active) "아직 보관한 칭호가 없습니다. 칭호 페이지에서 새로운 칭호를 만나보세요." else "아직 획득한 칭호가 없습니다. 가방에서 칭호를 획득해 보세요.", color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedStrong, fontSize = 11.sp)
                         }
                     },
                     confirmButton = { TextButton(onClick = { showTitlePicker = false }) { Text("닫기") } }
@@ -5159,7 +5159,7 @@ private fun PersonalProfileScreen(modifier: Modifier, selfReport: LoveDnaReport?
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.textPrimary else Color.White)) {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(appText("나의 LOVE DNA"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    if (selfReport == null) Text(appText("아직 나의 성향검사 결과가 없어요. 검사를 완료하면 이곳에서 나의 성향과 성장 레벨을 확인할 수 있습니다."), color = LoveUi.MutedSoft, lineHeight = 21.sp)
+                    if (selfReport == null) Text(if (Theme2Design.active) "아직 나의 성향검사 결과가 없어요. 검사를 완료하면 이곳에서 나의 성향과 기록을 확인할 수 있습니다." else appText("아직 나의 성향검사 결과가 없어요. 검사를 완료하면 이곳에서 나의 성향과 성장 레벨을 확인할 수 있습니다."), color = if (Theme2Design.active) Theme2Design.textSecondary else LoveUi.MutedSoft, lineHeight = 21.sp)
                     else {
                         Text(appText("$completed / ${selfReport.totalCount}문항 완료 · ${selfReport.completionPercent}%"), color = Rose, fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = { selfReport.completionPercent / 100f }, modifier = Modifier.fillMaxWidth())
