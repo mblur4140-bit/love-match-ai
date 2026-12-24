@@ -183,7 +183,7 @@ private fun MemberAvatar(connection: SupabaseConnection, member: DiscoverableMem
     }
     Box(
         Modifier.size(60.dp).clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer),
+            .background(if (Theme2Design.active) Theme2Design.palette.surfaceSoft else MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
         if (signedUrl != null) {
@@ -368,10 +368,10 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         FilterChip(selected = sortMode == "self", onClick = { sortMode = "self"; visibleMemberCount = 6 }, label = { Text("자기이해 우선") })
                         FilterChip(selected = sortMode == "profile", onClick = { sortMode = "profile"; visibleMemberCount = 6 }, label = { Text("이름순") })
                     }
-                    Text("발견한 인연 ${visibleMembers.size} / ${displayMembers.size}명 · 정렬 기준은 언제든 바꿀 수 있어요.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    Text("발견한 인연 ${visibleMembers.size} / ${displayMembers.size}명 · 정렬 기준은 언제든 바꿀 수 있어요.", color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 }
             }
-            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(message, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall)
             visibleMembers.forEach { member ->
                 Card(
@@ -390,7 +390,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                             else listOf("👩🏻", "👩🏼", "👩🏽", "👩🏻‍🦰", "👩🏻‍🦱", "👩🏼‍🦰", "👩🏾", "👩🏿")
                             MemberAvatar(connection, member, faces[member.avatarStyle])
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(member.nickname, style = MaterialTheme.typography.titleMedium)
+                                Text(member.nickname, style = MaterialTheme.typography.titleMedium, color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface)
                                 Surface(color = Color(0xFFECE4F8), shape = RoundedCornerShape(50.dp)) {
                                     Text(appText("✦ 자기이해 ${member.selfKnowledgeLevel}/18단계"),
                                         Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -399,25 +399,25 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                                 }
                                 if (member.assessmentLevel > 0) Text(appText("연인 성향 ${member.assessmentLevel}단계 완료"), style = MaterialTheme.typography.labelSmall, color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(if (member.photoPath != null) "사진 프로필" else "나만의 캐릭터 프로필", style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (member.similarity != null) {
-                                Surface(color = MaterialTheme.colorScheme.primaryContainer,
+                                Surface(color = if (Theme2Design.active) Theme2Design.pinkSoft else MaterialTheme.colorScheme.primaryContainer,
                                     shape = RoundedCornerShape(50.dp)) {
                                     Text(appText("💗 ${member.similarity}%"),
                                         Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else MaterialTheme.colorScheme.onPrimaryContainer,
                                         style = MaterialTheme.typography.labelLarge)
                                 }
                             }
                         }
                         if (member.introduction.isNotBlank()) {
-                            Text(member.introduction, color = MaterialTheme.colorScheme.onSurface,
+                            Text(member.introduction, color = if (Theme2Design.active) Theme2Design.textPrimary else MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.bodyMedium)
                         }
                         if (member.interests.isNotEmpty()) {
                             Text(member.interests.joinToString("  ·  "),
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else MaterialTheme.colorScheme.secondary,
                                 style = MaterialTheme.typography.bodySmall)
                         }
                         val connectionState = connectionStates[member.id]
@@ -431,7 +431,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                                     connectionStatus == "pending" -> "친구 연결 요청이 도착했어요 · 받은 요청에서 응답할 수 있어요"
                                     else -> "마음에 드는 방식으로 먼저 인사를 건네보세요."
                                 },
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall
                             )
                             Row(
@@ -498,7 +498,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                 }
             }
             Text(appText("궁합 수치는 대화의 참고 지표이며 관계의 성공 가능성을 뜻하지 않습니다. 사진과 쪽지는 별도의 권한 확인 후 제공됩니다."),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (Theme2Design.active) Theme2Design.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
         }
