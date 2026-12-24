@@ -1222,44 +1222,146 @@ internal data class Theme2RecordEntry(val title: String, val description: String
 @Composable
 internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entries: List<Theme2RecordEntry>,
     empty: String, loading: Boolean = false) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Theme2Panel {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Theme2VectorBadge(art, 82.dp)
+                Box(
+                    Modifier.fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF51406F), Color(0xFF80669D), Color(0xFFB68BAE))
+                            ),
+                            RoundedCornerShape(23.dp)
+                        )
+                        .padding(horizontal = 18.dp, vertical = 20.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Box(
+                            Modifier.size(94.dp)
+                                .background(Color.White.copy(alpha = 0.13f), RoundedCornerShape(28.dp)),
+                            contentAlignment = Alignment.Center
+                        ) { Theme2VectorBadge(art, 76.dp) }
+                        Text(
+                            "MY PERSONAL ARCHIVE",
+                            color = Color(0xFFFFE8C5),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.sp,
+                            letterSpacing = 1.4.sp
+                        )
+                        Text(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                            color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp)
+                        Text(subtitle, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                            color = Color(0xFFF4EAF8), fontSize = 12.sp, lineHeight = 18.sp)
+                        Box(
+                            Modifier.padding(top = 2.dp)
+                                .background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(30.dp))
+                                .padding(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Text("${entries.size}개의 기록", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
-                Text(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = ink,
-                    fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
-                Text(subtitle, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = ink, fontSize = 13.sp)
             }
         }
         if (loading) item {
             Theme2Panel {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Theme2Design.palette.primary,
+                    trackColor = Theme2Design.palette.primarySoft)
                 Text("기록을 불러오는 중이에요.", color = ink)
             }
         } else if (entries.isEmpty()) item {
             Theme2Panel {
-                Text(empty, color = ink, fontSize = 15.sp, lineHeight = 21.sp)
-            }
-        } else items(entries) { entry ->
-            Theme2Panel {
-                Row(Modifier.fillMaxWidth().then(if (entry.onOpen != null)
-                    Modifier.clickable(role = Role.Button, onClick = entry.onOpen) else Modifier),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Theme2VectorBadge(if (art == R.drawable.theme2_scene_archive) R.drawable.theme2_scene_archive else R.drawable.theme2_scene_growth,
-                        48.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(entry.title, color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        if (entry.description.isNotBlank()) Text(entry.description, color = ink, fontSize = 12.sp, lineHeight = 17.sp)
-                        if (entry.state.isNotBlank()) Text(entry.state, color = Color(0xFF7953AF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Canvas(Modifier.size(94.dp)) {
+                        val c = center
+                        val r = size.minDimension * .34f
+                        drawCircle(Color(0xFFF4ECF8), radius = r * 1.45f)
+                        drawCircle(Color(0xFFD7C3E7), radius = r, style = Stroke(2.dp.toPx()))
+                        drawRoundRect(
+                            Color(0xFFB18BCB),
+                            topLeft = Offset(c.x-r*.48f,c.y-r*.55f),
+                            size = androidx.compose.ui.geometry.Size(r*.96f,r*1.1f),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(7.dp.toPx())
+                        )
+                        drawLine(Color.White, Offset(c.x-r*.28f,c.y-r*.2f), Offset(c.x+r*.28f,c.y-r*.2f), 2.dp.toPx())
+                        drawLine(Color.White, Offset(c.x-r*.28f,c.y+r*.08f), Offset(c.x+r*.28f,c.y+r*.08f), 2.dp.toPx())
+                        drawCircle(Color(0xFFD5B16F), radius = r*.10f, center = Offset(c.x+r*.55f,c.y+r*.55f))
                     }
-                    if (entry.onOpen != null) Text("›", color = Color(0xFF7953AF), fontSize = 30.sp)
+                    Text("아직 펼쳐볼 기록이 없어요", color = Theme2Design.palette.ink,
+                        fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text(empty, color = Theme2Design.palette.muted, fontSize = 13.sp, lineHeight = 20.sp,
+                        textAlign = TextAlign.Center)
+                }
+            }
+        } else {
+            item {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 1.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("SAVED MOMENTS", color = Theme2Design.palette.secondaryInk,
+                        fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.1.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("총 ${entries.size}건", color = Theme2Design.palette.muted, fontSize = 11.sp)
+                }
+            }
+            items(entries) { entry ->
+                Theme2Panel {
+                    Row(
+                        Modifier.fillMaxWidth().then(if (entry.onOpen != null)
+                            Modifier.clickable(role = Role.Button, onClick = entry.onOpen) else Modifier)
+                            .padding(vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            Modifier.size(54.dp)
+                                .background(Color(0xFFF2EAF7), RoundedCornerShape(17.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Theme2VectorBadge(
+                                if (art == R.drawable.theme2_scene_archive) R.drawable.theme2_scene_archive
+                                else R.drawable.theme2_scene_growth,
+                                43.dp
+                            )
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(entry.title, color = Theme2Design.palette.ink,
+                                fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                            if (entry.description.isNotBlank()) Text(entry.description,
+                                color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            if (entry.state.isNotBlank()) {
+                                Text(entry.state, color = Color(0xFF7953AF),
+                                    fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (entry.onOpen != null) {
+                            Box(
+                                Modifier.size(30.dp).background(Color(0xFFF3EDF8), RoundedCornerShape(10.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("›", color = Color(0xFF7953AF), fontSize = 23.sp)
+                            }
+                        }
+                    }
                 }
             }
         }
-        item { Theme2Panel { Text("기록과 획득한 보상은 기존 저장 정책에 따라 보관됩니다.", color = ink, fontSize = 11.sp) } }
+        item {
+            Theme2Panel {
+                Text("기록과 획득한 보상은 기존 저장 정책에 따라 보관됩니다.",
+                    color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
+            }
+        }
     }
 }
 
