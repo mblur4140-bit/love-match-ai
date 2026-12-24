@@ -501,44 +501,82 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                 "summary" -> {
                     item {
                         Theme2Panel {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2VectorBadge(R.drawable.theme2_inner, 144.dp) }
-                            Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-                                color = Theme2Design.palette.primary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(standout?.tendency ?: "나를 이해하는 새로운 발견", Modifier.fillMaxWidth(),
-                                textAlign = TextAlign.Center, color = Theme2Design.palette.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            Text("${report.answeredCount}개 응답 · ${report.dimensions.size}개 영역",
-                                Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Theme2Design.palette.muted, fontSize = 12.sp)
+                            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                                Theme2CompletionOrnament()
+                                Text("YOUR CORE DNA", color = Color(0xFF9B7ABD), fontSize = 9.sp,
+                                    fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                                Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                                    color = Theme2Design.palette.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(standout?.tendency ?: "나를 이해하는 새로운 발견", Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.Center, color = Color(0xFF8060A7),
+                                    fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
+                                Row(Modifier.fillMaxWidth().background(Color(0xFFF7F0FB), RoundedCornerShape(17.dp))
+                                    .padding(vertical = 13.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(report.answeredCount.toString(), color = Color(0xFF8060A7),
+                                            fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text("응답", color = Theme2Design.palette.muted, fontSize = 10.sp)
+                                    }
+                                    Box(Modifier.width(1.dp).height(34.dp).background(Color(0xFFE2D4ED)))
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(report.dimensions.size.toString(), color = Color(0xFF8060A7),
+                                            fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text("분석 영역", color = Theme2Design.palette.muted, fontSize = 10.sp)
+                                    }
+                                }
+                            }
                             if (standout != null) {
-                                Text("오늘의 핵심 발견 · ${standout.dimension.title}", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold)
-                                Text(appText(standout.insight), color = Theme2Design.palette.ink, fontSize = 13.sp, lineHeight = 20.sp)
+                                Column(Modifier.fillMaxWidth().background(
+                                    Brush.linearGradient(listOf(Color(0xFFF8F1FC), Color(0xFFFFF5F8))),
+                                    RoundedCornerShape(17.dp)
+                                ).padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text("TODAY'S DISCOVERY", color = Color(0xFF9B7ABD),
+                                        fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+                                    Text("가장 두드러진 영역 · ${standout.dimension.title}",
+                                        color = Theme2Design.palette.ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(appText(standout.insight), color = Theme2Design.palette.ink,
+                                        fontSize = 13.sp, lineHeight = 20.sp)
+                                }
                             }
                             Text("검사 결과는 자기이해를 위한 참고이며 심리 진단이나 고정된 성격 판정이 아니에요.",
                                 color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
                         }
                     }
-                    item {
-                        Theme2NbtiSection(report.nbtiResult, professional = false)
-                    }
+                    item { Theme2NbtiSection(report.nbtiResult, professional = false) }
                     item {
                         Theme2Panel {
-                            Text("성향 분석", color = Theme2Design.palette.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                            report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3).forEach { r ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(appText(r.dimension.title), color = Theme2Design.palette.ink, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                                    Text("${r.rightPercent}%", color = Theme2Design.palette.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text("성향 분석", color = Theme2Design.palette.ink, fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold)
+                            report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(3).forEachIndexed { index, r ->
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("0${index + 1}", color = Color(0xFFB08CCB),
+                                            fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(appText(r.dimension.title), color = Theme2Design.palette.ink,
+                                            fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                        Text("${r.rightPercent}%", color = Theme2Design.palette.primary,
+                                            fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    }
+                                    LinearProgressIndicator(progress = { (r.rightPercent / 100f).coerceIn(0f, 1f) },
+                                        modifier = Modifier.fillMaxWidth().height(7.dp),
+                                        color = Theme2Design.palette.primary, trackColor = Theme2Design.palette.primarySoft)
                                 }
-                                LinearProgressIndicator(progress = { (r.rightPercent / 100f).coerceIn(0f, 1f) },
-                                    modifier = Modifier.fillMaxWidth().height(7.dp), color = Theme2Design.palette.primary,
-                                    trackColor = Theme2Design.palette.primarySoft)
                             }
-                            OutlinedButton(onClick = { page = "spectrum" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("전체 성향 분석") }
-                            OutlinedButton(onClick = { page = "general" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("일반 리포트") }
-                            OutlinedButton(onClick = { page = "professional" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("전문 리포트") }
+                            OutlinedButton(onClick = { page = "spectrum" }, modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface,
+                                    contentColor = Theme2Design.palette.primary)) { Text("전체 성향 분석") }
+                            OutlinedButton(onClick = { page = "general" }, modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface,
+                                    contentColor = Theme2Design.palette.primary)) { Text("일반 리포트") }
+                            Theme2GoldButton("전문 리포트 보기", { page = "professional" }, Modifier.fillMaxWidth())
                         }
                     }
                     item {
                         Theme2Panel {
-                            OutlinedButton(onClick = onRetake, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("다시 검사하기") }
+                            OutlinedButton(onClick = onRetake, modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface,
+                                    contentColor = Theme2Design.palette.primary)) { Text("다시 검사하기") }
                         }
                     }
                 }
