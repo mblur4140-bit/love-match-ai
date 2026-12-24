@@ -542,7 +542,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         DiscoveryEntry("일하는 나", "WORK DNA", 3) { onRelation(RelationshipContext.WORKPLACE) },
         DiscoveryEntry("가족 속의 나", "FAMILY DNA", 4) { onRelation(RelationshipContext.FAMILY) }
     )
-    val inner = DiscoveryEntry("마음 깊은 곳", "INNER DISCOVERY  ·  내면의 감정과 숨은 패턴", 5, onInner)
+    val inner = DiscoveryEntry("마음 깊은 곳", "내면의 감정과 숨은 패턴", 5, onInner)
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -1423,7 +1423,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
                             Theme2TrainingRealmArtwork(index, Modifier.size(94.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("${entry.first}",
+                            Text("관계별 대화 연습",
                                 color = Theme2Design.palette.secondaryInk, fontSize = 9.sp,
                                 fontWeight = FontWeight.Black, letterSpacing = .8.sp)
                             Text(entry.first, color = Theme2Design.textPrimary,
