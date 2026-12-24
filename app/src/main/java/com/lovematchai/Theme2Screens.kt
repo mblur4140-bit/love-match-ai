@@ -277,31 +277,31 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
         verticalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Theme2Title("나를 알아가는 여섯 가지 시선", "다양한 관계 속에서 조금씩 달라지는 진짜 나를 만나보세요.")
+        Theme2Title("나를 알아가는 여섯 가지 시선", "나의 본질부터 관계 속 모습까지, 여섯 가지 관점으로 살펴보세요.")
         tiles.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Theme2Design.sectionGap.dp)) {
                 row.forEach { (tile, action) ->
                     Card(
                         onClick = action,
-                        modifier = Modifier.weight(1f).heightIn(min = 184.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 176.dp),
                         shape = RoundedCornerShape(Theme2Design.cardCornerRadius.dp),
                         colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
                         border = BorderStroke(1.dp, Theme2Design.cardOutline),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 14.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Box(
-                                Modifier.size(86.dp).background(
-                                    Brush.linearGradient(listOf(Theme2Design.violetSoft, Theme2Design.pinkSoft)),
+                                Modifier.size(82.dp).background(
+                                    Brush.linearGradient(listOf(Color(0xFFF0E5FF), Color(0xFFFFEAF4))),
                                     CircleShape
                                 ).border(1.dp, Theme2Design.cardOutline, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Theme2VectorBadge(tile.third, 68.dp)
+                                Theme2VectorBadge(tile.third, 64.dp)
                             }
                             Text(tile.first, color = Theme2Design.textPrimary, fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
