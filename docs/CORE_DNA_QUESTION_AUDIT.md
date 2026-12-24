@@ -3843,3 +3843,14 @@ ONGOING_EVENT는 기존 MissingReason enum에 없으므로 신규 enum 확정이
 - 상태: 8개 facet 모두 REVISE. 각 항목의 축 후보는 확신도와 혼입 위험을 기록했고, 전문가 반대 심사 및 인지면접 전 통과 처리하지 않는다.
 - 변경 파일: `docs/CORE_DNA_NBTI_REVIEW_BATCH_01.md`, `docs/CORE_DNA_NBTI_FACET_REGISTER.md`, `docs/CORE_DNA_QUESTION_AUDIT.md`, `docs/WORK_LOG.md`.
 - 범위 제한: 앱 질문 은행·선택지·점수·출제기·저장·리포트 코드는 변경하지 않았다. 실제 참여자 면접·전문가 검토·파일럿·통계 타당화도 수행하지 않았다.
+
+
+## 39. conflict 영역 8개 facet 통합 질문 2차 심사
+
+- 상세 초안: `docs/CORE_DNA_NBTI_REVIEW_BATCH_02.md`.
+- 대상: conflict 8개 facet, 3개 맥락 변형 총 24개.
+- 확인: 기존 conflict 질문은 facet 주제와 대체로 연결되지만, 일부 선택지는 행동 전략·정서조절·책임감 등을 단일 순서형 척도처럼 배열해 NBTI 선호와 CORE DNA 행동을 분리하기 어렵다.
+- 조치: 문제 직면(EI 후보), 진정 시간(JP 후보), 논점 유지(SN 후보), 대안 탐색(SN 후보), 타협 유연성(JP 후보), 책임 인정(TF 후보), 재발 예방(SN 후보), 감정 조절(EI 후보)로 재설계 초안을 작성했다.
+- 제한: 위 후보 축은 미확정이다. 특히 책임 인정은 도덕성·책임감과 TF를 혼동할 위험이 있고, 감정 조절은 정서조절 능력·지원 자원과 EI를 혼동할 위험이 있어 낮은 확신으로 표시했다.
+- 등록 대장: conflict 8행을 REVISE로 표시. 기존 상위 영역 TF 배정은 승인하지 않았다.
+- 앱 코드·질문 은행·선택지 점수·출제기·저장·리포트는 변경하지 않았다. 실제 전문가 검토·인지면접·파일럿·통계 검증도 수행하지 않았다.
