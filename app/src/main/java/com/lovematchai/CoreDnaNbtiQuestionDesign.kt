@@ -2507,48 +2507,6 @@ object CoreDnaNbtiQuestionDesign {
                 CoreDnaNbtiDraftOption(5, "실행 증거와 관계의 질적 변화를 함께 평가한다", -2, setOf("integrated_evaluation"))
             ),
             reportRationale = "변화 평가에서 측정 가능한 행동과 정서적·관계적 성장 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
-        ),
-        CoreDnaNbtiDraftQuestion(
-            id = "core_deep_129", stage = 3, dimensionId = "play",
-            facetName = "놀이에서 새로운 규칙을 만드는 방식", primaryAxis = "SN",
-            measurementFocus = "놀이 개선에서 구체적 변형과 새로운 개념·가능성 생성 중 중심",
-            prompt = "함께하는 놀이가 단조로워졌을 때 어떤 변화를 떠올리나요?",
-            options = listOf(
-                CoreDnaNbtiDraftOption(1, "도구나 장소를 바꿔 새로운 재미를 만든다", 2, setOf("material_variation")),
-                CoreDnaNbtiDraftOption(2, "기존 규칙에 간단한 변형을 추가한다", 1, setOf("rule_modification")),
-                CoreDnaNbtiDraftOption(3, "서로 다른 놀이 방식을 조합해 본다", 0, setOf("format_combination")),
-                CoreDnaNbtiDraftOption(4, "완전히 새로운 이야기나 규칙 체계를 상상한다", -1, setOf("worldbuilding")),
-                CoreDnaNbtiDraftOption(5, "익숙한 요소를 활용해 새로운 구조와 경험을 만든다", -2, setOf("creative_synthesis"))
-            ),
-            reportRationale = "놀이 개선에서 구체적 변형과 새로운 개념·가능성 생성 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
-        ),
-        CoreDnaNbtiDraftQuestion(
-            id = "core_deep_130", stage = 3, dimensionId = "play",
-            facetName = "즐거움과 배려의 동시 충족", primaryAxis = "TF",
-            measurementFocus = "즐거움 선택에서 개인 효용과 상대의 정서·관계적 공정성 중 중심",
-            prompt = "자신은 재미있지만 상대는 불편해하는 활동을 계속할지 어떻게 판단하나요?",
-            options = listOf(
-                CoreDnaNbtiDraftOption(1, "함께 정한 기준에 맞는지 객관적으로 판단한다", 2, setOf("shared_rule")),
-                CoreDnaNbtiDraftOption(2, "서로의 취향을 번갈아 반영하는 것이 공정하다", 1, setOf("turn_taking")),
-                CoreDnaNbtiDraftOption(3, "내 즐거움과 상대의 불편을 함께 비교해 조정한다", 0, setOf("impact_balance")),
-                CoreDnaNbtiDraftOption(4, "상대가 불편하다면 활동을 바꾸는 것이 우선이다", -1, setOf("comfort_priority")),
-                CoreDnaNbtiDraftOption(5, "즐거움과 상대의 정서적 안전을 함께 지킬 대안을 찾는다", -2, setOf("mutual_enjoyment"))
-            ),
-            reportRationale = "즐거움 선택에서 개인 효용과 상대의 정서·관계적 공정성 중 중심를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
-        ),
-        CoreDnaNbtiDraftQuestion(
-            id = "core_deep_131", stage = 3, dimensionId = "play",
-            facetName = "여가의 마무리와 다음 경험 연결", primaryAxis = "JP",
-            measurementFocus = "여가의 후속 계획을 확정하는 방식과 열린 연속성 중 선호",
-            prompt = "즐거운 시간을 보낸 뒤 다음 활동을 어떻게 이어가는 편인가요?",
-            options = listOf(
-                CoreDnaNbtiDraftOption(1, "다음 만남이나 활동을 구체적으로 정하고 마무리한다", 2, setOf("next_plan")),
-                CoreDnaNbtiDraftOption(2, "좋았던 활동을 다음 일정에 반영해 계획한다", 1, setOf("experience_continuity")),
-                CoreDnaNbtiDraftOption(3, "다음에 하고 싶은 것을 이야기하되 결정은 미룬다", 0, setOf("open_intention")),
-                CoreDnaNbtiDraftOption(4, "다음 경험은 정하지 않고 자연스럽게 기회를 기다린다", -1, setOf("organic_followup")),
-                CoreDnaNbtiDraftOption(5, "다음 약속의 방향은 공유하되 구체 일정은 열어둔다", -2, setOf("direction_without_lockin"))
-            ),
-            reportRationale = "여가의 후속 계획을 확정하는 방식과 열린 연속성 중 선호를 중심으로 구체적 행동 근거와 내적 판단 기준을 함께 해석한다."
         )
     )
 
