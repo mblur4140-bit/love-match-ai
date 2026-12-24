@@ -81,12 +81,34 @@ fun NoteComposerDialog(
         containerColor = Theme2Design.palette.surface,
         tonalElevation = 10.dp,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(appText("✉  마음을 전하는 편지"), style = MaterialTheme.typography.titleLarge,
-                    color = Theme2Design.palette.primary, fontWeight = FontWeight.ExtraBold)
-                Text(appText("${recipientNickname}님에게 · 천천히, 진심을 담아"),
+            Column(
+                Modifier.fillMaxWidth().padding(top = 3.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Theme2Design.palette.primarySoft,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.palette.outline)
+                ) {
+                    Text(
+                        "A PERSONAL LETTER",
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                        color = Theme2Design.palette.primary,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Text(
+                    appText("마음을 전하는 편지"),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Theme2Design.palette.ink,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    appText("${recipientNickname}님에게 · 천천히, 진심을 담아"),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Theme2Design.palette.muted)
+                    color = Theme2Design.palette.muted
+                )
             }
         },
         text = {
@@ -94,10 +116,33 @@ fun NoteComposerDialog(
                 Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = noteType == "standard", onClick = { noteType = "standard" }, label = { Text(appText("일반 50P")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
-                    FilterChip(selected = noteType == "heart", onClick = { noteType = "heart" }, label = { Text(appText("호감 30P")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
-                    FilterChip(selected = noteType == "special", onClick = { noteType = "special" }, label = { Text(appText("특별 100P")) }, colors = FilterChipDefaults.filterChipColors(containerColor = Theme2Design.palette.surface, labelColor = Theme2Design.palette.primary, selectedContainerColor = Theme2Design.palette.primarySoft, selectedLabelColor = Theme2Design.palette.primary))
+                Text(
+                    appText("편지의 종류를 선택해 주세요"),
+                    color = Theme2Design.palette.ink,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    listOf("standard" to "일반 50P", "heart" to "호감 30P", "special" to "특별 100P").forEach { (type, label) ->
+                        FilterChip(
+                            selected = noteType == type,
+                            onClick = { noteType = type },
+                            modifier = Modifier.weight(1f),
+                            label = { Text(appText(label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = Theme2Design.palette.surface,
+                                labelColor = Theme2Design.palette.muted,
+                                selectedContainerColor = Theme2Design.palette.primarySoft,
+                                selectedLabelColor = Theme2Design.palette.primary
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = noteType == type,
+                                borderColor = Theme2Design.palette.outline,
+                                selectedBorderColor = Theme2Design.palette.primary
+                            )
+                        )
+                    }
                 }
                 OutlinedTextField(
                     value = body,
@@ -113,7 +158,7 @@ fun NoteComposerDialog(
                         cursorColor = Theme2Design.palette.primary
                     )
                 )
-                Text(appText("새 대화와 답장 모두 쪽지 종류에 따라 포인트가 차감됩니다. 일반 50P · 호감 30P · 특별 100P이며, 포인트가 부족하면 광고를 보고 충전할 수 있어요."), style = MaterialTheme.typography.bodyMedium, color = Ink.copy(alpha = .72f))
+                Text(appText("새 대화와 답장 모두 쪽지 종류에 따라 포인트가 차감됩니다. 일반 50P · 호감 30P · 특별 100P이며, 포인트가 부족하면 광고를 보고 충전할 수 있어요."), style = MaterialTheme.typography.bodyMedium, color = Theme2Design.palette.muted)
                 if (insufficient) {
                     HorizontalDivider(color = Lavender)
                     Text(appText("포인트가 부족해요. 작성한 쪽지는 그대로 보관되니 광고를 보고 충전한 뒤 다시 보내세요."),
