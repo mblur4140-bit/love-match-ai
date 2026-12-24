@@ -3705,7 +3705,7 @@ private fun CompatibilityScreen(
                     Text(appText(relationshipContext.label), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.RoseAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Surface(color = Lavender, shape = RoundedCornerShape(50.dp)) {
-                    Text(if (Theme2Design.active) "검사 1~3단계" else appText("LEVEL 1–3"), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(appText("LEVEL 1–3"), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = LoveUi.LavenderAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
             Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -3761,7 +3761,7 @@ private fun CompatibilityScreen(
             }
             Text(appText("검사 단계 선택"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("16문항", "48문항", "128문항").mapIndexed { level, count -> (if (Theme2Design.active) "${level + 1}단계 · $count" else "LEVEL ${level + 1} · $count") }.forEachIndexed { level, label ->
+                listOf("LEVEL 1 · 16문항", "LEVEL 2 · 48문항", "LEVEL 3 · 128문항").forEachIndexed { level, label ->
                     FilterChip(
                         selected = nbtiLevel == level,
                         enabled = level == 0 || level <= nbtiCompletedLevel + 1,
@@ -3770,7 +3770,7 @@ private fun CompatibilityScreen(
                     )
                 }
             }
-            Text(if (Theme2Design.active) "나의 ${relationshipContext.label} NBTI · ${nbtiLevel + 1}단계  ${answers.size} / ${selectedNbtiQuestions.size}" else appText("나의 ${relationshipContext.label} NBTI · LEVEL ${nbtiLevel + 1}  ${answers.size} / ${selectedNbtiQuestions.size}"),
+            Text(appText("나의 ${relationshipContext.label} NBTI · LEVEL ${nbtiLevel + 1}  ${answers.size} / ${selectedNbtiQuestions.size}"),
                 color = Rose, fontWeight = FontWeight.Bold)
             LinearProgressIndicator(
                 progress = { if (selectedNbtiQuestions.isEmpty()) 0f else answers.size.toFloat() / selectedNbtiQuestions.size },
@@ -3778,7 +3778,7 @@ private fun CompatibilityScreen(
             )
             if (nbtiPreparing) Text(appText("이전에 받은 질문을 확인하고 새 문항을 준비하고 있어요."), color = LoveUi.MutedStrong, fontSize = 13.sp)
             if (nbtiQuestionError.isNotBlank()) Text(appText(nbtiQuestionError), color = LoveUi.RoseAccent, fontSize = 12.sp)
-            Text(if (Theme2Design.active) "각 관계 검사는 3단계로 구성됩니다. 1단계에서는 기본 성향, 2단계에서는 관계 패턴, 3단계에서는 심층 분석을 살펴봅니다. 단계마다 새 문항을 출제하며 이미 받은 질문은 다시 내지 않습니다." else appText("각 관계 검사는 3단계로 구성됩니다. LEVEL 1은 기본 성향, LEVEL 2는 관계 패턴, LEVEL 3은 심층 분석을 살펴봅니다. 단계마다 새 문항을 출제하며 이미 받은 질문은 다시 내지 않습니다."),
+            Text(appText("각 관계 검사는 3단계로 구성됩니다. LEVEL 1은 기본 성향, LEVEL 2는 관계 패턴, LEVEL 3은 심층 분석을 살펴봅니다. 단계마다 새 문항을 출제하며 이미 받은 질문은 다시 내지 않습니다."),
                 color = LoveUi.MutedStrong, fontSize = 13.sp, lineHeight = 20.sp)
         }
         items(selectedNbtiQuestions.size) { index ->
@@ -3846,7 +3846,7 @@ private fun CompatibilityScreen(
             },
                 enabled = !nbtiPreparing && selectedNbtiQuestions.size == RelationshipNbtiQuestionBank.questionsForLevel(nbtiLevel) && answers.size == selectedNbtiQuestions.size,
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Text(if (Theme2Design.active) "${nbtiLevel + 1}단계 결과 확인" else appText("LEVEL ${nbtiLevel + 1} 결과 확인"))
+                Text(appText("LEVEL ${nbtiLevel + 1} 결과 확인"))
             }
         }
         if (showResult) {
@@ -3857,11 +3857,10 @@ private fun CompatibilityScreen(
                 Card(
                     shape = RoundedCornerShape(if (Theme2Design.active) 24.dp else 18.dp),
                     colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color(0xFFFFFCFF) else Color(0xFFF7F2FC)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 2.dp else 0.dp),
-                    border = if (Theme2Design.active) BorderStroke(1.dp, Theme2Design.cardOutline) else null
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 2.dp else 0.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if (Theme2Design.active) "응답 리듬 분석 · 나의 응답 리듬" else "RESPONSE DNA · 응답 패턴", color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                        Text(if (Theme2Design.active) "RESPONSE DNA · 나의 응답 리듬" else "RESPONSE DNA · 응답 패턴", color = if (Theme2Design.active) Theme2Design.palette.primary else LoveUi.RoseAccent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                         Text(
                             responseReport.interpretation,
                             color = if (Theme2Design.active) Theme2Design.palette.secondaryInk else LoveUi.MutedStrong,
@@ -3877,10 +3876,10 @@ private fun CompatibilityScreen(
                                     ResponseTempoPattern.TYPICAL_FOR_PERSON -> "평소와 비슷한 응답"
                                     ResponseTempoPattern.INSUFFICIENT_DATA -> "데이터 부족"
                                 }
-                                Text("${insight.category} · $label · 답변 변경 ${insight.answerChangeRatePercent}%", color = if (Theme2Design.active) Theme2Design.palette.ink else Ink, fontSize = 12.sp)
+                                Text("${insight.category} · $label · 답변 변경 ${insight.answerChangeRatePercent}%", color = Ink, fontSize = 12.sp)
                             }
                         } else {
-                            Text("응답 시간 표본이 부족해 이번 검사에서는 해석하지 않아요.", color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 12.sp)
+                            Text("응답 시간 표본이 부족해 이번 검사에서는 해석하지 않아요.", color = LoveUi.MutedStrong, fontSize = 12.sp)
                         }
                         Text("이 결과는 보조 참고자료이며 NBTI 성향 점수에는 반영되지 않습니다.", color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedStrong, fontSize = 11.sp)
                     }
@@ -3904,7 +3903,7 @@ private fun CompatibilityScreen(
                 )
             }
             item {
-                Text(if (Theme2Design.active) "${nbtiLevel + 1}단계 분석을 완료했어요." else appText("LEVEL ${nbtiLevel + 1} 분석을 완료했어요."), color = if (Theme2Design.active) Theme2Design.palette.primary else Rose, fontWeight = FontWeight.Bold)
+                Text(appText("LEVEL ${nbtiLevel + 1} 분석을 완료했어요."), color = Rose, fontWeight = FontWeight.Bold)
                 if (nbtiLevel < 2) {
                     Button(
                         onClick = {
