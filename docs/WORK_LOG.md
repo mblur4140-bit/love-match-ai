@@ -997,3 +997,30 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋 SHA: `b96d3c9d851301d7b7357c6f6d29029f1cf4aa26`
 - 결과 커밋 SHA: `e8ffeec0dc10f62f3cde3c48191c864845ef57f1`
 - 검증: GitHub diff 확인. Kotlin 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 후속 Actions 결과 확인 전.
+
+
+### 2026-12-24 14:00:46 KST — Theme 2 프로필의 남은 게임형 안내 문구 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 프로필, 나의 칭호
+- 대형 기능 모듈: 프로필 성향 리포트 및 칭호 관리
+- 작은 세부 모듈: `PersonalProfileScreen`의 칭호 도감 빈 상태 문구·성향 결과 안내, `ReportInventoryScreen`의 누적 기록 표시
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 사용자 요청/이유: Theme 2 네 페이지를 기준 시안 8개의 비게임형 표현과 통일한다.
+- 변경 내용: Theme 2의 칭호 도감 빈 상태에서 '가방'을 언급하던 문구를 칭호 페이지 안내로 바꾸고, 성향검사 결과가 없을 때 '성장 레벨' 대신 검사 기록을 안내하도록 했다. 칭호 화면의 누적 진행 표기도 레벨 표기를 사용하지 않도록 조정했다. 기존 기능과 다른 테마 문구는 유지했다.
+- 기준 커밋 SHA: `773dc2cbff28e347fdc41c88f9bb8ae181bc7184`
+- 결과 커밋 SHA: `43048dd904bb9028ca004f22ac81928ba543c4d7`
+- 검증: 변경된 소스의 GitHub 반영 확인. Kotlin 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 후속 Actions 확인 전.
+
+### 2026-12-24 14:00:49 KST — Theme 2 친구 페이지의 회원 기본 명칭 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 친구
+- 대형 기능 모듈: 회원 검색·친구 요청·받은/보낸 요청 표시
+- 작은 세부 모듈: `FriendRequestsInboxScreen`의 검색 결과·받은 요청·보낸 요청 닉네임 기본값
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`
+- 사용자 요청/이유: 친구 페이지의 Theme 2 표현을 게임형 명칭에서 일반적인 관계/회원 표현으로 통일한다.
+- 변경 내용: 닉네임이 비어 있을 때 Theme 2에서는 '새로운 모험가/모험가' 대신 '새로운 회원/회원'으로 표시한다. 다른 테마의 기존 기본 명칭과 친구 기능은 유지했다.
+- 기준 커밋 SHA: `43048dd904bb9028ca004f22ac81928ba543c4d7`
+- 결과 커밋 SHA: `d7a86c05bec73bd8633673912c7528a05480da05`
+- 검증: GitHub 소스 재조회로 두 수정의 브랜치 반영을 확인. Kotlin 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 후속 Actions 확인 전.
