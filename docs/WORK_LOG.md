@@ -3404,3 +3404,23 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: \`theme2-current\` / \`b6bd3c3d622e06f169d95b2b6784bf4a7ed3af9e\`.
 - 결과 커밋: 아래 커밋 SHA.
 - 검증: 소스·페이지 지도·로그의 Git 반영 및 브랜치 HEAD 확인 예정. Kotlin 컴파일, 단위 테스트, APK 빌드, 실제 기기 UI 검증은 미실행.
+
+
+## 2026-12-25 08:40:09 KST — 검사 중심 앱 메뉴 구조 단순화 및 프로필 통합
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브, 검사 기록, 공지사항, 고객센터, 설정, 관리자 진입
+- 대형 기능 모듈: Theme 2 핵심 내비게이션 및 계정·지원 설정
+- 작은 세부 모듈: `Theme2Routes.primary`, `bottomDestinations`, `bottomSelected`, `hideBottom`, `Theme2TopBar`, `Theme2SettingsScreen`, `Theme2DesignIsolationTest`
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Design.kt`
+  - `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 앱을 각종 테스트와 일반·전문 결과 리포트 중심으로 운영하고, 꼭 필요한 기록·공지사항·고객센터·설정 및 관리자 진입만 남기며 독립 프로필 메뉴는 두지 않도록 구조를 단순화.
+- 변경 내용: Theme 2 하단 내비게이션을 홈·검사 기록·공지사항·설정 4개로 변경. 상단의 프로필 및 전체 메뉴 진입을 제거하고 관리자 전용 아이콘은 유지. 설정에 로그인 이메일 계정 정보와 효과음, 공지사항, 고객센터, 로그아웃을 배치하고 프로필 이동 및 프리미엄 바로가기를 제거. 고객센터 화면은 설정 메뉴에서 진입하며 하단 설정 탭을 선택 상태로 표시. 검사 기록은 검사 결과/리포트 중심을 유지. 기존 프로필·칭호·꾸미기·관계·훈련 라우트와 기능은 삭제하지 않고 핵심 메뉴에서만 노출하지 않도록 함. 내비게이션 단위 테스트 기대값을 새 4개 메뉴 기준으로 갱신.
+- 기준 브랜치/커밋: `theme2-current` / `9f27233ea1695336c9b0da9fab661cc73cbac327`.
+- 소스 및 페이지 지도 커밋: `74b4df210ece31ed43e4d6d5cd5e8a966570a403`.
+- 검증: GitHub 공식 브랜치에 소스·테스트·페이지 지도 커밋 반영. Kotlin 컴파일, 단위 테스트 실행, APK 빌드, 실제 기기 UI 검증은 아직 미실행.
