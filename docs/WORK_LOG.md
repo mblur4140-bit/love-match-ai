@@ -1935,3 +1935,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치: `theme2-current`; 기준 APP_PAGE_MODULE_MAP blob SHA: `b867bb2c95b3dc6c2c74c840ce24912dc843b305`.
 - 결과 문서 커밋: `1af76a6880edc28a4c7900498ca3a56c30d8c2c7`.
 - 검증: MainActivity의 실제 분기 및 AdminCenter 컴포저블 정의를 대조했다. 문서 매핑만 변경했으며 앱 소스·기능은 변경하지 않았다.
+
+
+### 2026-12-24T17:43:05 KST — 관리자 공지 작성 패널 외곽선 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지
+- 대형 기능 모듈: 공지사항 작성·수정
+- 작은 세부 모듈: 공지 편집 Surface 패널
+- 변경 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 관리자 본문 카드와 패널의 테두리 체계를 전수 확인하는 과정에서 공지 작성·수정 패널에만 공통 라벤더 외곽선이 빠져 있었다.
+- 변경 내용: 공지 편집 패널에 `Theme2Design.cardOutline` 테두리를 추가해 공지 목록 카드 및 다른 관리자 카드와 시각적으로 정렬했다.
+- 보존 사항: 공지 작성·수정 입력, 분류, 게시·고정 설정, 저장 및 푸시 동작은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 AdminCenter blob SHA: `5b78d48101c9109bf59763668b268688013b9a74`.
+- 결과 소스 커밋: `c73876159e8ba8788502be2a7f7bd71a783175fe`.
+- 검증: 대상 Surface 선언과 테두리 속성 추가 diff를 확인했다. Android 컴파일·자동 테스트·APK 빌드·실기기 UI 검증은 수행하지 않았다.
