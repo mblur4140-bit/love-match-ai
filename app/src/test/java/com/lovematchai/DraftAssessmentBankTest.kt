@@ -58,6 +58,7 @@ class DraftAssessmentBankTest {
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val context = alcohol.questions.first { it.id == "ALC-04" }
         assertEquals(DraftAnswerMode.MULTI_SELECT, DraftAssessmentEngine.ruleFor(alcohol, context).mode)
+        assertEquals(2, DraftAssessmentEngine.ruleFor(alcohol, context).exclusiveOptionIndexes.size)
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY, DraftAssessmentEngine.ruleFor(alcohol, context).meaning)
         val safety = alcohol.questions.first { it.id == "ALC-12" }
         assertEquals(DraftSignalMeaning.SAFETY_CHECK, DraftAssessmentEngine.ruleFor(alcohol, safety).meaning)
@@ -67,8 +68,9 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(eating, eating.questions.first { it.id == "ATE-16" }).meaning)
 
         val panic = DraftAssessmentBank.byRoute(129)!!
-        assertEquals(DraftAnswerMode.MULTI_SELECT,
-            DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-16" }).mode)
+        val panicContextRule = DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-16" })
+        assertEquals(DraftAnswerMode.MULTI_SELECT, panicContextRule.mode)
+        assertEquals(2, panicContextRule.exclusiveOptionIndexes.size)
 
         val bipolar = DraftAssessmentBank.byRoute(131)!!
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
