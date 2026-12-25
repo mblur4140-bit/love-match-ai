@@ -294,3 +294,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 검사 | 분야별 심리·성향 검사 탐색 | `Theme2TestHubScreen`, `TestEntry`, `TestCategory`, `expandedCategory` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | 하단 검사 → 5개 분야·21개 주제 접이식 목록 → 활성 검사 라우트 | 기존 5개 분야·21개 주제와 활성/준비 중 상태 보존. NBTI·ADHD·사이코패스 성향 검사만 현재 실행 가능. |
 | 리포트 | 일반·전문 리포트와 검사 결과 이력 | 기존 `ReportInventoryScreen`의 section 11, `Theme2Routes.bottomDestinations` | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | 하단 리포트 → 기존 결과/리포트 목록 | 기존 리포트 화면과 데이터 흐름을 직접 연결하고 기록 랜딩을 한 단계 거치지 않도록 함. |
 | 설정 | 계정, 앱 환경, 공지사항, 고객센터 | `Theme2SettingsScreen`, `Theme2Routes.parent(4/5)`, `Theme2BottomBar.active` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 하단 설정 → 공지사항/고객센터 | 공지사항은 설정의 기존 항목으로 유지. 공지·고객센터 화면에서도 하단 설정 메뉴가 선택되며, 설정 화면으로 뒤로가기 가능. |
+
+
+## 하단 메뉴 재배치 회귀 테스트 보완 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| N/A — 내비게이션 단위 테스트 | 홈·검사·리포트·설정 하단 탭과 집중 화면 표시 조건 | `Theme2RouteTest.bottomNavigationStaysOnPrimaryHubsAndHidesOnFocusedPages` | `app/src/test/java/com/lovematchai/theme2/Theme2RoutesTest.kt` | 하단 내비게이션 4개 목적지 및 검사·리포트·설정 하위 화면 | 기존 홈·기록·공지·전체 메뉴 기대값을 신규 홈·검사·리포트·설정 구조에 맞게 갱신. |

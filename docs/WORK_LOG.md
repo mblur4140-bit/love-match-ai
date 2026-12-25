@@ -3497,3 +3497,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 2026-12-25 09:00:19 KST 하단 메뉴 및 홈 검사 탐색 구조 재배치의 결과 커밋 SHA는 `ef9fb2a1a280de307881e925d3101c596dce98c2`.
 - 기준 브랜치/커밋: `theme2-current` / `ef9fb2a1a280de307881e925d3101c596dce98c2`.
 - 검증: 공식 브랜치 HEAD가 위 SHA와 일치함을 재조회 확인. Kotlin 컴파일·단위 테스트·APK 빌드 및 실기기 검증은 아직 실행 전.
+
+
+## 2026-12-25 09:05:28 KST — 하단 메뉴 재배치에 따른 기존 회귀 테스트 기대값 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 내비게이션 단위 테스트
+- 대형 기능 모듈: 하단 메뉴 표시 및 집중 화면 숨김 규칙
+- 작은 세부 모듈: `Theme2RouteTest.bottomNavigationStaysOnPrimaryHubsAndHidesOnFocusedPages`
+- 변경 파일:
+  - `app/src/test/java/com/lovematchai/theme2/Theme2RoutesTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 변경 이유: 신규 메뉴 구조를 대상으로 실행한 CI에서 195개 중 1개 테스트가 실패했다. 실패 원인은 이전 메뉴 구성(홈·기록·공지·전체 메뉴)을 고정 기대하던 테스트가 새 구성과 불일치한 것이며, 앱 소스 Kotlin 컴파일은 통과했다.
+- 변경 내용: 기대 하단 목적지를 홈·검사·리포트·설정으로 갱신하고, 검사·리포트·설정·공지·고객센터 하위 화면은 하단 바를 유지하며 집중 검사/세부 페이지는 숨기는 현재 정책을 검증하도록 수정.
+- 기준 브랜치/커밋: `theme2-current` / `b888951142a6113bf6a894d6d9a6e633940f3f5d`.
+- 결과 커밋: 생성 후 SHA를 별도 append-only 로그로 보충.
+- 검증: 수정된 테스트를 포함해 CI 재실행 예정. 이전 CI는 195개 중 194개 통과, 1개 실패. Android APK assemble은 별도 APK workflow에서 성공했으나 새 테스트 수정 후 최종 HEAD 대상으로 다시 빌드한다.
