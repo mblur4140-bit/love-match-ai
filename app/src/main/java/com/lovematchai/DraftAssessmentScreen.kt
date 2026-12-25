@@ -67,9 +67,9 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
             if(test!=null && canTakeTest){
                 Text("각 문항에 안내된 기간과 상황을 떠올리며 답해 주세요. 답하기 어려운 문항은 건너뛸 수 있습니다.",color=n.muted,fontSize=12.sp,lineHeight=17.sp)
                 if(test.contextOptions.isNotEmpty()){
-                    Text("테스트 상황을 선택해 주세요. 실제 개인 경험을 제공할 필요는 없습니다.",color=n.muted,fontSize=13.sp)
+                    Text("살펴볼 상황을 선택해 주세요. 실제 개인 경험을 제공할 필요는 없습니다.",color=n.muted,fontSize=13.sp)
                     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (listOf("테스트용 가상 상황") + test.contextOptions).forEachIndexed { optionIndex, option ->
+                        (listOf("가상의 상황") + test.contextOptions).forEachIndexed { optionIndex, option ->
                             NeonQuestionChoice((optionIndex + 1).toString(), option, context == option, accent) { context = option }
                         }
                     }
@@ -106,9 +106,9 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     id = id, route = test.route, title = title, art = art, createdAt = createdAt,
                     answered = result.answered, total = result.total,
                     preview = sample, sample = sample,
-                    generalHeading = if (sample) "샘플 응답 분석" else "나의 응답 분석",
+                    generalHeading = if (sample) "샘플 결과" else "결과 요약",
                     generalText = result.generalText,
-                    professionalHeading = "응답 근거와 영역별 전문 해석",
+                    professionalHeading = "심층 해석",
                     professionalText = result.professionalText,
                     sections = result.domains.map { domain ->
                         val metricName = when (domain.metric) {
@@ -134,17 +134,10 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                                 domain.meanScore?.let { "점수화 가능한 응답 ${domain.scoredCount}개 · 평균 ${String.format(java.util.Locale.US, "%.2f", it)}/4" },
                                 "응답 문항 · ${domain.answered}/${domain.total}"
                             ),
-                            professionalLines = domain.evidence.flatMap { item ->
-                                listOf(
-                                    "${item.questionId} · ${item.prompt}",
-                                    "질문 태그: ${item.questionTags.facetLabel} · ${AssessmentEvidenceTagger.polarityLabel(item.questionTags.polarity)} · 기준 기간 ${item.questionTags.timeframe}",
-                                    "선택 응답: " + item.selectedTexts.zip(item.choiceTags).joinToString(" / ") { (answer, tag) ->
-                                        "${answer} [${AssessmentEvidenceTagger.signalDirectionLabel(tag.signalDirection)}; ${tag.interpretationNote}]"
-                                    },
-                                    "근거 태그: ${item.contextTags.joinToString("·")}",
-                                    "해석 구분: ${meaningName}"
-                                )
-                            },
+                            professionalLines = listOf(
+                                "응답 ${domain.scoredCount}개를 ${metricName} 기준으로 종합했습니다.",
+                                "해석 범위 · ${meaningName}"
+                            ),
                             commonLines = listOf("${metricName} · ${meaningName}"),
                             signal = domain.meanScore
                         )
