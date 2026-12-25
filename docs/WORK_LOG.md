@@ -7414,3 +7414,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 9ca94a6eac1f04817f1ce597383958333564e436
 - 결과 커밋: 62d0f65a413e3ca5174e7681087add4786668a97
 - 검증 상태: 테스트 추가 및 커밋 확인. CI 실행 대기.
+
+
+### 2026-12-26 03:09:31 KST — 활성 조건 문장의 Kotlin 조사 보간 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 문장 조립 계층
+- 대형 기능 모듈: 일반 리포트의 자원 활성 조건 문장
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer.compose의 activationCondition 문자열
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt
+- 변경 이유: CI run 51825997907 컴파일 로그에서 "$activation에서"가 한국어 조사까지 변수 식별자로 해석되는 Kotlin unresolved reference를 확인했다.
+- 변경 내용: "${activation}에서"로 중괄호를 사용해 보간 범위를 명시했다.
+- 기준 커밋: 955c9aa7a0d4aeb736b2c1f20a85f58b521435c4
+- 결과 커밋: c9f662437b4d4ecccb6175ee9e4875528734ba47
+- 검증 상태: 소스 수정 및 커밋 확인. 최신 CI 재실행 대기. run 51825997907은 이 문자열 보간 오류로 컴파일 실패했으며 성공으로 간주하지 않는다.
