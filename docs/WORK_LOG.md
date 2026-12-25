@@ -6270,3 +6270,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검증 기준 브랜치/소스 커밋: `theme2-current` / `ac5c658fbbbbbe54c192cfc8dba4b8c789fc2847`.
 - CI 결과: run `51800932744` — 성공. canonical source 확인 및 `Compile and run unit tests (no APK packaging)` 단계 통과. APK 패키징은 수행하지 않았다.
 - 검증 상태: 자동 단위 테스트 통과. APK 빌드 및 실기기 UI 검증은 별도 수행하지 않았다.
+
+
+### 2026-12-25 23:59:08 KST — 전체 단일검사 동일 평균·상이한 답변 맥락 합성 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 일반·전문 리포트 생성 로직의 합성 입력 단위 테스트
+- 대형 기능 모듈: NBTI·ADHD·사이코패스 답변 조합별 리포트 생성 검증
+- 작은 세부 모듈: `sameMeanDifferentAnswerProfilesAreRecheckedAcrossEveryOneStageDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 동일 평균·상이한 선택 답변 검증은 ADHD의 주의 유지 영역 한 사례에 집중되어 있어, 세 단일검사의 모든 영역에서 평균 외 답변 맥락이 일반·전문 서술에 반영되는지 확인할 필요가 있다.
+- 변경 내용: 각 검사·영역에서 공통 선택 신호를 이용해 평균이 같은 바깥 범위/안쪽 범위 응답 조합을 생성하고, 영역 평균은 동일하면서 일반·전문 리포트가 각각 달라지는지 검사하는 합성 테스트를 추가했다. 점수·문항·선택지·앱 소스는 변경하지 않았다.
+- 기준 커밋: `5dbab2dc7b1c6b33d4feb75d29199b152c8665da`.
+- 테스트 변경 커밋: `c5d7a69438ac33a065a3d843874fb80c8f8bd451`.
+- 검증 상태: 테스트 추가 저장 완료. CI 자동 실행 결과 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
