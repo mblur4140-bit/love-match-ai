@@ -205,7 +205,14 @@ internal object AssessmentNarrativeEngine {
 
     fun domainStory(evidence: List<AssessmentNarrativeEvidence>, professional: Boolean): String? {
         val scored = evidence.filter { it.score != null }
-        if (scored.size < 3) return null
+            .groupBy { it.meaning to it.metric }
+            .values
+            .filter { it.size >= 3 }
+            .maxByOrNull { group ->
+                val values = group.mapNotNull { it.score }
+                val spread = (values.maxOrNull() ?: 0.0) - (values.minOrNull() ?: 0.0)
+                group.size * 10.0 + spread
+            } ?: return null
         val scores = scored.mapNotNull { it.score }
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
         val scene = dominantScene(scored)
