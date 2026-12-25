@@ -557,3 +557,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 21개 검사 시작·진행·결과(114–116,118–135), 로그인·홈(0)·검사 허브(117)·내 리포트(11)·검사 기록 비교(136): `SignatureArtworkCatalog`, `SignatureArtworkSpec`, `NeonSignatureArtwork`, `AssessmentHeroVector`, `NeonVectorMedallion`. 21개 고유 240×240 베지어/아크 벡터 실루엣, 입체 면과 광원, 다단계 스트로크 및 강조 노드; 크기별 동일 원본을 균등 스케일링 및 풀/소형 모드 상세 조절. 작은 기능 아이콘은 기존 심벌 유지. 경로/gradient brush를 Compose drawWithCache에 캐시. 장식은 데이터 값 아님. 기존 시작 설명·4카드·시작 버튼·문항 흐름 유지.
 - 검사 진행·결과·홈·내 리포트: `NeonCompletionRing`, `NeonVectorMeter`, `neonSegmentFill`의 캐시 기하·부분 셀 정밀화 및 계기의 화면 크기/폰트 대응, 애니메이션 중 draw phase만 업데이트. `ArchiveProgressDial`, `archiveDialCells`, `ArchiveCategoryBar`의 실제 공개 검사 분모·완료 수 기반 색상 내측 세그먼트와 대응하는 분야 막대, 외측 전체 완료율 유지. 로딩/빈 범위·기존 서버/광고/채점/저장/권한 불변.
 - 구현: `app/src/main/java/com/lovematchai/NeonSignatureArtwork.kt`(신규), `AssessmentIntroShowcase.kt`, `NeonReportVisuals.kt`, `NeonAssessmentDesign.kt`, `AssessmentArchiveDashboard.kt` (동일 패키지). 검증: `app/src/test/java/com/lovematchai/NeonSignatureArtworkTest.kt` — 21개 도형 경로 명령/좌표·고유성·부분 셀·분야별 실제 카운트.
+
+
+### 2026-12-25 — 21개 검사 공통 근거 태그
+- 앱 페이지: 검사 허브 및 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135). 대형 기능 모듈: 질문·응답 근거 태깅 및 전문 서술 분석. 작은 세부 모듈: `AssessmentEvidenceTagger`, `AssessmentQuestionTags`, `AssessmentChoiceTags`, `OneStageScoring.analyze`.
+- 구현 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`(신규), `OneStageAssessment.kt`. 테스트: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`(신규), `DraftAssessmentBankTest.kt`.
+- 적용 범위: 기존 단일검사 NBTI·ADHD·사이코패스 125문항과 추가 검사 초안 18종 256문항을 태그 생성 대상으로 정의. 실제 전문 서술 출력 연결은 현재 단일검사 3종에 적용; 나머지 18종은 미리보기/초안 흐름이므로 운영용 채점·리포트 적용으로 간주하지 않음.
+- 해석 보호: 문항별 역채점 방향은 명시적 채점 키가 확인되기 전까지 UNASSESSED. 문항 태그의 기본 가중치는 1.0이며, 임의의 임상 가중치나 진단 판정을 생성하지 않음. 응답 신호는 기존 값만 보존하고 채점 산식·기록 형식·권한 정책을 변경하지 않음.
