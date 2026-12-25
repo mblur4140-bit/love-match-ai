@@ -8061,3 +8061,24 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 변경 커밋: `1dc26db2ae8855b9fe67b775eed779ceca56be94`.
 - 검증 상태: GitHub 공식 브랜치 반영 성공. 후속 GitHub Actions 단위 테스트 결과 확인 대기. 로컬 Gradle/실기기 테스트는 이 작업에서 실행하지 않음.
 - APK: 미빌드(중간 APK 금지 규칙 준수). 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:10:45+09:00 KST — 21개 검사 서술형 잔여 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE NBTI·ADHD·사이코패스 검사 결과(라우트 114–116); 추가 18개 검사 결과(118–135); 내 리포트(11)의 저장 결과 열람
+- 대형 기능 모듈: 단일검사 일반·전문 리포트의 축별 선호 해석 및 21개 검사 회귀 테스트
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 NBTI 전문 서술; `sameOneStageAnswersAreNotCrossComparedAcrossDistinctDomains`, `nbtiProfessionalReportExplainsDirectionAndStrengthForEveryAxis`
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 리포트 서술 오류 수정 요청. 직전 CI에서 ADHD 영역 비교를 기대하던 오래된 테스트가 실패했고, NBTI 전문 리포트의 축별 방향 설명이 누락된 것을 확인.
+- 변경 내용:
+  1. ADHD처럼 서로 다른 행동 구성개념을 영역 간 강약으로 비교하던 낡은 테스트 기대를 제거하고, 일반·전문 리포트 모두에서 해당 비교 문구가 생성되지 않는 것을 확인하도록 변경.
+  2. NBTI 전문 리포트 각 축에 실제 평균 선호 신호의 방향과 강도를 추가. 축의 방향 설명과 평균 신호를 -2~+2 척도로 함께 표시하며, 균형에 가까운 축도 두 방식을 함께 활용한다는 설명을 제공.
+  3. NBTI 네 축 모두 방향·평균 신호가 표시되는지, 균형 축 설명과 척도 표기가 유지되는지 회귀 테스트 추가.
+- 기준 커밋: `e4ea609bc3439a826ec29f8a5e020ded55649231`.
+- 소스·테스트 변경 커밋: `134b687a6dcd5988986b496ca57abfc5a09aebe7`.
+- 검증 상태: 공식 브랜치 `theme2-current`에 커밋 반영 확인. 변경 후 GitHub Actions 단위 테스트 실행 대기이며 통과로 간주하지 않음. 로컬 Gradle 및 실기기 검증 미실시.
+- APK: 미빌드(중간 APK 패키징 금지 규칙 준수).
