@@ -349,7 +349,7 @@ internal object DraftAssessmentEngine {
         val coverage = if (test.questions.isEmpty()) 0.0 else answered.toDouble() / test.questions.size
         val context = selectedContext?.takeIf { it.isNotBlank() }
         val general = generalNarrative(test, domains, patterns, crossDomain, answered, coverage, safety, context)
-        val professional = professionalNarrative(test, domains, evidence, patterns, crossDomain, answered, coverage, safety, context)
+        val professional = professionalNarrative(test, domains, patterns, crossDomain, answered, coverage, safety, context)
         return DraftAssessmentResult(
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
             coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
@@ -365,12 +365,13 @@ internal object DraftAssessmentEngine {
     ): String = buildString {
         append("이번 검사에서는 총 ${test.questions.size}개 문항 중 ${answered}개에 응답했습니다. 기준 기간은 ${test.instructions}입니다. ")
         append("응답 범위는 ${(coverage * 100).toInt()}%이며, 결과는 선택한 기간과 상황을 바탕으로 한 자기이해 자료입니다.\n")
+        append("${testOverview(test)}\n")
         selectedContext?.let { append("선택한 관계·생활 맥락: ${it}.\n") }
         append("\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             append(scored.joinToString(" ") { domain ->
-                "${domain.domain}(${metricLabel(domain.metric)})에서는 점수화 가능한 ${domain.scoredCount}개 응답에서 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 응답이 확인되었습니다."
+                "${domain.domain}(${metricLabel(domain.metric)})에서는 점수화 가능한 ${domain.scoredCount}개 응답에서 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 응답이 확인되었습니다. ${domainFocus(domain.domain)}"
             })
             append(" 각 영역은 질문의 성격과 측정 방식이 다르므로 서로 다른 지표를 하나의 총점으로 합산하거나 순위로 비교하지 않았습니다.")
         } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
@@ -391,26 +392,27 @@ internal object DraftAssessmentEngine {
     }
 
     private fun professionalNarrative(
-        test: DraftTest, domains: List<DraftDomainResult>, evidence: List<DraftAnswerEvidence>,
+        test: DraftTest, domains: List<DraftDomainResult>,
         patterns: List<DraftPatternFinding>, crossDomain: List<DraftCrossDomainFinding>,
         answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("${test.title} — 응답 근거와 영역별 해석\n")
+        append("${test.title} — 종합 분석과 영역별 심층 해석\n")
         append("응답 기준 기간: ${test.instructions}\n")
         append("응답 ${answered}/${test.questions.size}개 · 응답 범위 ${(coverage * 100).toInt()}%\n")
         selectedContext?.let { append("선택한 관계·생활 맥락: ${it}\n") }
         append("\n")
-        append("해석 원칙: 문항의 주제, 응답 선택, 측정 방식과 상황 태그를 함께 읽습니다. 서로 다른 측정 방식의 점수는 하나로 합산하지 않으며, 상황 정보와 안전 확인 항목은 별도 근거로 취급합니다.\n\n")
+        append("${testOverview(test)}\n")
+        append("해석 원칙: 응답 데이터는 영역별 측정 방식과 상황 맥락에 따라 종합했습니다. 서로 다른 측정 방식의 점수는 하나로 합산하지 않으며, 상황 정보와 안전 확인 항목은 별도 근거로 취급합니다.\n\n")
         if (patterns.isNotEmpty()) {
-            append("응답 패턴의 일관성 검토\n")
+            append("영역 내 응답 차이 검토\n")
             patterns.forEach { finding ->
                 val summary = when (finding.state) {
                     DraftPatternState.CONSISTENT -> "비교 가능한 응답 ${finding.evidenceCount}개에서 점수 차이가 크지 않았습니다."
                     DraftPatternState.VARIABLE -> "비교 가능한 응답 ${finding.evidenceCount}개 사이에 최대 ${String.format(Locale.US, "%.1f", finding.scoreRange ?: 0.0)}점 차이가 나타났습니다. 동일 영역 안에서도 경험이 달라질 수 있어 단일한 특성으로 단정하지 않습니다."
                     DraftPatternState.INSUFFICIENT -> "비교 가능한 응답이 ${finding.evidenceCount}개로 적어 반복 패턴을 판단하기 어렵습니다."
                 }
-                val opposing = if (finding.opposingQuestionIds.isNotEmpty()) " 낮은 수준과 높은 수준의 응답이 함께 확인된 문항은 ${finding.opposingQuestionIds.joinToString(", ")}이며, 이를 불성실 응답이나 거짓 응답으로 판단하지 않고 상황·맥락 차이 가능성으로 남겨 둡니다." else ""
-                append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary$opposing 근거 문항 ${finding.questionIds.joinToString(", ")}\n")
+                val opposing = if (finding.opposingQuestionIds.isNotEmpty()) " 낮은 응답 신호와 높은 응답 신호가 함께 나타나, 상황이나 경험에 따른 차이 가능성을 열어 둡니다." else ""
+                append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary$opposing\n")
             }
             append("이 패턴 검토는 응답 내부의 차이를 설명하기 위한 탐색적 요약이며, 통계적으로 검증된 일관성·신뢰도 지표가 아닙니다.\n\n")
         }
@@ -418,7 +420,7 @@ internal object DraftAssessmentEngine {
             append("영역 간 응답 수준 비교\n")
             crossDomain.forEach { finding ->
                 val comparison = if (finding.state == DraftCrossDomainState.DIFFERENT_LEVEL) "두 영역의 평균 신호 차이는 ${String.format(Locale.US, "%.2f", finding.difference)}점입니다." else "두 영역의 평균 신호 차이가 크지 않았습니다."
-                append("${finding.firstDomain} (${String.format(Locale.US, "%.2f", finding.firstMean)}) ↔ ${finding.secondDomain} (${String.format(Locale.US, "%.2f", finding.secondMean)}): $comparison 근거 문항 ${finding.questionIds.joinToString(", ")}\n")
+                append("${finding.firstDomain} (${String.format(Locale.US, "%.2f", finding.firstMean)}) ↔ ${finding.secondDomain} (${String.format(Locale.US, "%.2f", finding.secondMean)}): $comparison\n")
             }
             append("이 비교는 동일한 응답 지표를 사용하는 영역의 기술적 대조입니다. 영역 간 인과관계, 심리적 연결 또는 임상적 의미를 입증하지 않습니다.\n\n")
         }
@@ -442,26 +444,73 @@ internal object DraftAssessmentEngine {
             }
             val context = domain.evidence.flatMap { it.contextTags }.toSet()
             val labels = context.mapNotNull(::contextLabel).distinct()
-            if (labels.isNotEmpty()) append("문항 맥락에는 ${labels.joinToString("·")}이 포함됩니다. ")
-            domain.evidence.forEach { item ->
-                append("\n근거 ${item.questionId}: ${item.prompt}\n")
-                append("질문 태그: ${item.questionTags.facetLabel} · ${AssessmentEvidenceTagger.polarityLabel(item.questionTags.polarity)} · 기준 기간 ${item.questionTags.timeframe}\n")
-                append("선택 응답: ")
-                append(item.selectedTexts.zip(item.choiceTags).joinToString(" / ") { (answer, tag) ->
-                    "${answer} [${AssessmentEvidenceTagger.signalDirectionLabel(tag.signalDirection)}; ${tag.interpretationNote}]"
-                })
-                if (item.safetyConcern) append(" · 별도 안전 확인")
-                append("\n")
+            if (labels.isNotEmpty()) append("응답이 다루는 맥락에는 ${labels.joinToString("·")}이 포함됩니다. ")
+            append(domainFocus(domain.domain))
+            append("\n\n")
+            append("\n")
             }
             append("\n")
         }
         if (safety.isNotEmpty()) {
             append("별도 안전 확인\n")
-            safety.forEach { item -> append("${item.questionId}: 선택한 응답은 일반 점수에 포함하지 않았습니다.\n") }
+            append("일부 응답은 일반 점수와 분리해 안전 확인 정보로 보관했습니다. 개별 선택 내용을 리포트에 노출하지 않고 별도 안내 대상으로 처리합니다.\n")
             append("이 항목은 낙인이나 자동 진단을 위한 것이 아닙니다. 현재 안전이나 건강에 영향을 주고 있다면 혼자 감당하지 말고 적절한 전문가 또는 지역 지원기관과 상의해 주세요.\n\n")
         }
         if (coverage < 0.8) append("자료의 한계\n응답하지 않은 문항이 전체의 20%를 넘어 결과 해석의 범위가 제한됩니다. 추가 응답을 강요하지 않으며, 현재 자료만으로 결론을 확대하지 않습니다.\n\n")
         append("검사 해석의 한계\n자체 제작 문항이며 표준화된 규준, 진단 절단점, 임상적 민감도·특이도 또는 검사-재검사 신뢰도가 확립되지 않았습니다. 영역 평균은 응답 패턴을 정리하기 위한 내부 요약값일 뿐 임상 점수나 다른 사람과의 비교값이 아닙니다.")
+    }
+
+    private fun testOverview(test: DraftTest): String = when (test.route) {
+        118 -> "기분과 흥미, 신체 리듬, 자기평가, 관계와 일상 기능에 보고된 변화를 함께 살펴봅니다."
+        119 -> "걱정이 이어지는 양상, 신체적 긴장, 초조, 회피와 일상 영향을 구분해 살펴봅니다."
+        120 -> "반복되는 생각과 행동이 어떤 주제에서 나타나며 시간·집중·일상에 어떤 부담을 주는지 살펴봅니다."
+        121 -> "타인의 평가, 대화, 주목받는 상황, 회피와 신체 반응을 나누어 사회적 긴장의 양상을 살펴봅니다."
+        122 -> "가까운 관계에서 확인을 원하는 마음과 정서적 거리를 선호하는 경향을 별개의 두 축으로 살펴봅니다."
+        123 -> "자기 가치감, 자기 신뢰, 실수 후 자기 대우, 외부 평가의 영향을 구분해 자기존중의 기반을 살펴봅니다."
+        124 -> "요구의 누적뿐 아니라 통제감, 활용 가능한 대처 자원, 일상 기능에 나타난 부담을 함께 살펴봅니다."
+        125 -> "선택한 역할에서의 에너지 회복, 심리적 거리, 사고 부담, 정서 조절 경험을 나누어 살펴봅니다."
+        126 -> "잠들기와 수면 유지, 리듬, 회복감, 낮 시간 기능을 구분해 수면 경험을 살펴봅니다."
+        127 -> "음주 빈도와 양, 음주 동기, 조절 경험, 다음 날과 생활에 미친 영향을 구분해 살펴봅니다."
+        128 -> "식사 리듬과 몸의 신호, 감정·환경 단서, 제한과 조절 경험을 함께 살펴봅니다."
+        129 -> "갑작스러운 신체·감정 반응, 재발 걱정, 회피, 회복과 일상 영향을 나누어 살펴봅니다."
+        130 -> "원치 않는 기억, 회피, 생각과 감정의 변화, 경계·각성 및 일상 영향을 구분해 살펴봅니다."
+        131 -> "기분·에너지·수면 욕구와 생각·활동 속도, 선택의 변화, 지속 기간과 기능 영향을 함께 살펴봅니다."
+        Theme2Routes.BPD_TEST -> "감정의 강도와 회복, 관계의 안정감, 자기 이미지, 충동 조절이라는 서로 다른 주제를 살펴봅니다."
+        Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 이름 붙이는 과정, 타인에게 표현하는 방식, 표현을 조절하는 방식을 구분합니다."
+        Theme2Routes.EMPATHY_TEST -> "타인의 관점을 이해하는 과정, 정서적 공감, 공감 상황의 부담, 행동과 경계를 나누어 살펴봅니다."
+        Theme2Routes.AUTISM_TEST -> "사회적 의사소통, 변화와 예측 가능성, 관심과 반복, 감각 경험 및 발달 맥락을 살펴봅니다."
+        else -> "각 영역의 응답을 측정 주제와 기준 기간에 맞춰 종합합니다."
+    }
+
+    private fun domainFocus(domain: String): String = when {
+        domain.contains("기분") || domain.contains("흥미") -> "정서적 활력과 평소 즐거움을 느끼는 경험에 관한 영역입니다."
+        domain.contains("몸과 생활") || domain.contains("수면 리듬") || domain.contains("수면 유지") -> "신체 리듬과 휴식이 일상에서 어떻게 경험되는지 살펴보는 영역입니다."
+        domain.contains("생각") || domain.contains("자기평가") || domain.contains("집중과 사고") -> "생각의 흐름과 자신을 평가하는 방식, 인지적 부담을 살펴보는 영역입니다."
+        domain.contains("관계") || domain.contains("친밀감") || domain.contains("대화") -> "가까운 사람과 상호작용하거나 정서적 거리를 조절하는 경험을 살펴보는 영역입니다."
+        domain.contains("일상 기능") || domain.contains("생활 영향") || domain.contains("회복") -> "해당 경험이 일상 활동과 회복 과정에 미치는 영향을 살펴보는 영역입니다."
+        domain.contains("걱정") || domain.contains("긴장") || domain.contains("초조") -> "예상과 불확실성에 반응하는 생각·신체 긴장의 양상을 살펴보는 영역입니다."
+        domain.contains("회피") || domain.contains("거리두기") -> "불편한 경험에서 거리를 두거나 참여를 줄이는 양상을 살펴보는 영역입니다."
+        domain.contains("오염") || domain.contains("청결") || domain.contains("확인") || domain.contains("정돈") || domain.contains("침투") -> "반복되는 생각이나 확인·정돈 행동이 차지하는 부담을 살펴보는 영역입니다."
+        domain.contains("평가") || domain.contains("시선") || domain.contains("발표") || domain.contains("주목") -> "타인의 평가나 주목이 예상되는 상황에서의 긴장과 참여 경험을 살펴보는 영역입니다."
+        domain.contains("자기 수용") || domain.contains("가치감") || domain.contains("자기 신뢰") || domain.contains("유능감") || domain.contains("실수 후") || domain.contains("비교") -> "자신의 가치를 받아들이고 평가하는 방식과 자기 대우를 살펴보는 영역입니다."
+        domain.contains("요구") || domain.contains("부담") || domain.contains("통제감") -> "요구의 크기와 예측 가능성, 상황을 조정할 수 있다고 느끼는 정도를 살펴보는 영역입니다."
+        domain.contains("대처 자원") -> "도움 요청과 휴식, 회복에 활용할 수 있는 자원을 살펴보는 영역입니다."
+        domain.contains("에너지") || domain.contains("소진") -> "에너지 소모와 휴식 후 회복되는 경험을 살펴보는 영역입니다."
+        domain.contains("심리적 거리") || domain.contains("참여 저하") -> "맡은 역할에 관여하고 의미를 느끼는 정도의 변화를 살펴보는 영역입니다."
+        domain.contains("음주") || domain.contains("조절 경험") -> "음주 양상과 스스로 조절하려는 경험을 살펴보는 영역입니다."
+        domain.contains("식사") || domain.contains("섭식") || domain.contains("체형") -> "식사 행동과 몸의 신호, 음식·체형에 관한 생각을 살펴보는 영역입니다."
+        domain.contains("공황") || domain.contains("신체감각") -> "갑작스러운 신체 감각과 그 의미를 받아들이는 경험을 살펴보는 영역입니다."
+        domain.contains("기억") || domain.contains("재경험") || domain.contains("각성") -> "기억의 재경험과 경계 상태, 휴식하기 어려운 경험을 살펴보는 영역입니다."
+        domain.contains("충동") || domain.contains("행동 조절") -> "행동하기 전 멈추고 결과를 고려하는 경험을 살펴보는 영역입니다."
+        domain.contains("기분·에너지") || domain.contains("활동 속도") || domain.contains("지속·반복") -> "기분과 에너지 변화가 이어지는 기간 및 생활 영향에 관한 영역입니다."
+        domain.contains("감정") || domain.contains("표현") -> "감정을 알아차리고 표현하거나 조절하는 과정을 살펴보는 영역입니다."
+        domain.contains("공감") || domain.contains("관점") -> "타인의 관점과 감정에 반응하는 방식을 살펴보는 영역입니다."
+        domain.contains("사회적 의사소통") -> "사회적 신호를 주고받고 상호작용하는 경험을 살펴보는 영역입니다."
+        domain.contains("변화") || domain.contains("예측 가능성") -> "예상하지 못한 변화와 일과의 전환을 경험하는 방식을 살펴보는 영역입니다."
+        domain.contains("관심") || domain.contains("반복") -> "관심을 유지하고 반복되는 방식이나 활동을 경험하는 양상을 살펴보는 영역입니다."
+        domain.contains("감각") -> "감각 자극과 주변 환경에 반응하는 경험을 살펴보는 영역입니다."
+        domain.contains("발달") -> "발달 시기와 현재 생활 맥락을 함께 확인해야 하는 영역입니다."
+        else -> "이 영역은 ${domain}에 관한 응답 경향을 살펴봅니다."
     }
 
     private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =
