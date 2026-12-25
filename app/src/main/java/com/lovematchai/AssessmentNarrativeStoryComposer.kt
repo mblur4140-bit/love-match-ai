@@ -19,7 +19,8 @@ internal object AssessmentNarrativeStoryComposer {
         val story = AssessmentNarrativeStoryCatalog.findById(match.storyId) ?: return@mapNotNull null
         val facet = profile.facets.firstOrNull {
             it.facetId == match.facetId &&
-                it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name
+                it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                it.metric == match.metric
         } ?: return@mapNotNull null
         val evidence = facet.evidence.filter { it.questionId in match.evidenceQuestionIds }
             .filter {
