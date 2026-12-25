@@ -7316,3 +7316,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 099b005ed9389414030660e87632fcaf20507583
 - 결과 커밋: ee8b725606afea0d6423488083359f7ff6a88249
 - 검증 상태: 수정 및 커밋 확인. 최신 CI 재실행 대기. run 51824995931은 이 보간 오류로 컴파일 실패했으며 성공으로 간주하지 않는다.
+
+
+### 2026-12-26 03:01:42 KST — 이야기 통합 테스트의 실제 출력 문구 기대값 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 검사 이야기 리포트 통합 테스트
+- 대형 기능 모듈: 전환 서사 출력 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
+- 변경 이유: 실제 일반 문장 조립 결과가 "전환"이라는 단어를 그대로 쓰지 않고 "대응 방식이 달라집니다"로 표현하므로 테스트가 구현의 실제 의미를 확인하도록 맞춘다.
+- 변경 내용: 모호한 단어 포함 assertion을 실제 생성 문장인 "대응 방식이 달라집니다" 포함 여부로 교체했다. 제품 문장이나 분석 로직은 변경하지 않았다.
+- 기준 커밋: a9f10b20ba34f2d4ba2a16608db1d91c6d8c13b0
+- 결과 커밋: 9c9da0a158d16e8adabe48bb5a167e53241515f3
+- 검증 상태: 테스트 기대값 수정 및 커밋 확인. CI 재실행 대기. 현재 run 51825222732는 이전 assertion을 포함한 커밋을 대상으로 실행 중이므로 최신 테스트 결과로 간주하지 않는다.
