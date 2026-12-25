@@ -473,16 +473,16 @@ internal object DraftAssessmentEngine {
             129 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
             130 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
             131 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
-            Theme2Routes.BPD_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
-            Theme2Routes.EMOTION_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
-            Theme2Routes.EMPATHY_TEST -> when {
+            Theme2Routes.BPD_TEST -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PATTERN_ENDORSEMENT
+            Theme2Routes.EMOTION_TEST -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PERSONAL_RESOURCE
+            Theme2Routes.EMPATHY_TEST -> EvidenceMetric.AGREEMENT to when {
                 question.id in setOf("EMP-17", "EMP-18") ->
-                    EvidenceMetric.AGREEMENT to DraftSignalMeaning.PERSONAL_RESOURCE
+                    DraftSignalMeaning.PERSONAL_RESOURCE
                 domain.contains("불편감") ->
-                    EvidenceMetric.IMPACT to DraftSignalMeaning.SYMPTOM_EXPERIENCE
-                else -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
+                    DraftSignalMeaning.SYMPTOM_EXPERIENCE
+                else -> DraftSignalMeaning.PERSONAL_RESOURCE
             }
-            Theme2Routes.AUTISM_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
+            Theme2Routes.AUTISM_TEST -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PATTERN_ENDORSEMENT
             else -> return null
         }
         val options = test.options.mapIndexed { index, label -> DraftAnswerOption(label, index) }
