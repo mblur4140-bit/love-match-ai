@@ -8959,3 +8959,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `3fb47e5a814907c3a99da4b2bfed14686fbc53a9`.
 - 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:10:26.972+09:00 일상 장면 서술의 날짜형 도입 표현을 회귀 기준에 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 검사별 일상 장면 도입 문구 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.reportNarrativesUseEverydayScenesAndSelectedEvidence`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 전체 검사 장면 서술 회귀 검증에서 '쉬고 난 뒤에도 기운이 돌아오지 않는 날에는'처럼 기존 장면 패턴 목록이 포착하지 못한 정상적인 도입 문구가 발견됨.
+- 변경 내용: '날에는,' 표현을 장면 도입 문구 목록에 추가해 에너지 고갈 영역의 실제 일상 장면도 검증 대상에 포함. 리포트 생성 로직은 변경하지 않음.
+- 기준 커밋: `fec46c0cecfc4124638aac10df4db5e3c7006847`.
+- 테스트 변경 커밋: `fa3eda0a41b30028f0ed6449a2a42878fa15472f`.
+- 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
+- APK: 미빌드.
