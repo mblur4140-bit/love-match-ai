@@ -5872,3 +5872,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `00463db2c9128ffd7245a2e07d2ea89b9e67c9d4`.
 - 수정 커밋: `2e6327be65155dc4ea8c16bb7e74789c2d3305b2`.
 - 검증 상태: 기준 커밋과 현재 파일에서 동일한 컴파일 오류 2곳을 확인하고 수정했다. 수정 후 CI 재검증 대기.
+
+### 2026-12-25 22:57:51 KST — 답변 보강 1·2차 CI 검증 실패 및 원인 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 저장소 단위 테스트 검증 상태 기록
+- 대형 기능 모듈: Android Kotlin 컴파일 및 단위 테스트
+- 작은 세부 모듈: GitHub Actions run `51795386805`, `51795611285`; `AssessmentEvidenceTagsTest.kt:413,417`
+- 변경 파일: `docs/WORK_LOG.md`
+- 변경 이유: 답변 보강 커밋의 자동 검증이 실패하여 실패 원인과 후속 조치를 시간순으로 남긴다.
+- 확인 내용: 두 검증 실행 모두 기존 `AssessmentEvidenceTagsTest.kt`의 `$targetDomain의` 문자열 보간 오류 2건에서 컴파일이 중단됐다. 해당 두 줄은 답변 보강 기준 커밋 `ba59a2a36d9b71eee5a58462cda7344c21bf001c`에도 동일하게 존재했다.
+- 후속 조치: `2e6327be65155dc4ea8c16bb7e74789c2d3305b2`에서 두 문자열을 `${targetDomain}의`로 수정하고, 공식 브랜치에서 재검증 실행 `51795739007`을 시작했다.
+- 검증 상태: 첫 두 실행 실패 확인. 수정 후 세 번째 실행은 현재 진행 중이며 성공으로 간주하지 않는다. APK 빌드는 수행하지 않았다.
