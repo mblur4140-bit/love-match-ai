@@ -20,6 +20,7 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         assertTrue(result.generalText.contains("예를 들어"))
         assertTrue(result.generalText.contains("전환"))
+        assertFalse(result.generalText.contains("부담으로 이어질 수 있어요"))
         assertTrue(result.professionalText.contains("자원 응답"))
         assertTrue(result.professionalText.contains("실제 인물의 일화"))
         assertNotEquals(result.generalText, result.professionalText)
