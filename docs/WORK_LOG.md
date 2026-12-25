@@ -5844,3 +5844,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `ba59a2a36d9b71eee5a58462cda7344c21bf001c`.
 - 소스·테스트 커밋: `52dd6ecaee90c9637352c024332ae9ab45e138e6`.
 - 검증 상태: 변경 커밋이 공식 브랜치에 반영됨. 점수 배열·극성·측정 지표·선택 답변 전달·태그 존재를 확인하는 단위 테스트를 추가했으나, 아직 실행하지 않았다. Android 컴파일·CI·APK 빌드 및 실기기 UI 검증 전.
+
+### 2026-12-25 22:54:56 KST — 추가 6개 검사의 답변 맥락 보강 2차
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 애착 패턴(122), 번아웃(125), 수면(126), 외상 후 스트레스 반응(130), 경계선 성격 특성, 자폐 스펙트럼 특성의 질문·응답 및 일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 응답 정의·문항별 근거 수집·서술형 리포트
+- 작은 세부 모듈: `DraftAssessmentEngine.qualitativeResponseDetails`, `withQualitativeResponseDetails`, `ruleFor`, `analyze`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 애착·번아웃·수면·외상 반응·경계선 성격 특성·자폐 스펙트럼 특성의 다수 문항도 공통 동의 척도만으로는 관계 반응, 회복 방식, 생활 맥락, 감각·환경 차이를 답변에서 충분히 구분하기 어려웠다.
+- 변경 내용: 6개 검사 92문항에 영역별로 구분되는 정성 설명을 선택지에 추가했다. 기존 선택지 문구 뒤에 설명을 붙여, 질문 원문과 선택 답변이 함께 리포트 근거로 전달되도록 했다.
+- 보존 사항: 기존 선택지 수·순서·점수 0~4·극성·측정 지표·문항 ID·질문 순서·태그 산출 로직을 변경하지 않았다. 안전/맥락 전용 선택지와 그 밖의 검사 응답 규칙은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `e986690cfef3ad9c5254dc06f77ba6a56dc4c21f`.
+- 소스·테스트 커밋: `c69d1000c602e2f8201908fee81a1ca1fded082c`.
+- 검증 상태: 변경 커밋이 공식 브랜치에 반영됨. 점수 배열·단일 선택 방식·선택 답변 전달·태그 존재를 확인하는 단위 테스트를 추가했으나, 아직 실행 결과를 확인하지 못했다. Android 컴파일·CI·APK 빌드 및 실기기 UI 검증 전.
