@@ -5255,3 +5255,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 두 검사 모두 분석 결과에 포함된 모든 영역명이 일반·전문 리포트에 표시되고, 실제 응답 신호 수준에 관한 문장이 포함되며, 전문 리포트 해석 한계가 유지되는지 회귀 테스트 추가.
 - 기준 커밋: `4351712fa7bb2a35f0d3ae5ebb2f1b36cf649fd3`. 테스트 변경 커밋: `a53b34f5958672168ae918385cb6a82e632c8826`.
 - 검증: 테스트 소스 저장 및 커밋 SHA 확인. CI 실행 상태 확인 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:33:53 KST — Draft 전문 리포트 반복문 구문 오류 수정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 결과·전문 리포트(라우트 118–135). 대형 기능 모듈: DraftAssessmentEngine 전문 서술 생성. 작은 세부 모듈: `professionalNarrative`의 영역별 맥락 설명 및 반복문 블록.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: GitHub Actions 단위 테스트에서 `DraftAssessmentScoring.kt` 전문 리포트 영역 반복문 종료부의 구문 오류가 확인됨.
+- 변경 내용: 영역별 맥락·주제 설명 출력 뒤 중복으로 남은 줄바꿈 및 잘못된 중괄호를 제거해 `domains.forEach` 블록 구조를 바로잡음.
+- 기준 커밋: `7bdaac157ccdbc7c64f3fa0fbcfc66e927228e80`. 수정 커밋: `33bdb9665a42cd4b631d51ab58f2afef695ee752`.
+- 검증: 구문 오류를 유발한 블록 수정 및 GitHub 저장 확인. 후속 CI 재검증 대기. APK 빌드 없음.
