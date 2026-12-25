@@ -7492,3 +7492,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 커밋: `b11f5c6c7222918dc97e230d42cdce5c2f66a356`, `d5a3d55cf5db53b82192c95648a3ac5c4a395239`, `97351d83ab90694c8639305c6fc185e829fb8fc1`
 - 페이지 지도 커밋: `3db23023f0135f4f393cf1db8d552e5ee223a80a`
 - 검증 상태: 수정 파일과 테스트 케이스 저장 확인. 단위 테스트/CI 실행 전이며 APK 패키징 및 실제 기기 UI 검증은 수행하지 않았다. 지수는 자체 문항의 응답 척도 환산값으로 임상 진단 점수나 검증된 유병률이 아니다.
+
+
+### 2026-12-26 03:24:30 KST — 사이코패스 응답 신호 회귀 테스트 정합성 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 상세
+- 대형 기능 모듈: 검사별 응답 지수 시각화의 범위 검증
+- 작은 세부 모듈: `reportResponseSignals` 문서 주석 및 `NeonAssessmentDesignTest.reportSignalGraphsOnlyUseValidAdhdSelfReportMeans`
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`, `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사이코패스 응답 신호도 전문 지수에 연결한 뒤 기존 테스트가 이를 잘못 배제하도록 남아 있는 것을 발견했다.
+- 변경 내용: 응답 신호 그래프의 주석을 ADHD 전용에서 실제 자기보고 영역 신호 공통으로 정정하고, 다른 검사 라우트의 신호가 제외되는지 확인하도록 테스트를 수정했다.
+- 기준 커밋: `9e6a1356534518fe91305c57a3e4ee68314076d9` 이전의 테스트 수정 커밋 및 현재 브랜치 HEAD 기준
+- 결과 커밋: `후속 작업 로그 기록 커밋에서 확인`
+- 검증 상태: 소스·테스트 저장 확인. CI 재검증 대기; APK 패키징 및 실기기 UI 검증 미실시.
