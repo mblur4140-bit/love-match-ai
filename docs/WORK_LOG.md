@@ -10015,3 +10015,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 대비 유무 검사를 `contrast.facetIds`로 바꾸고, 공통 0~4 점수 구간 함수 호출에서 사용되지 않는 assessmentId 인자를 제거했다. NBTI 방향 선호는 별도 분기이며 이 수정의 대상이 아니다.
 - 검증 상태: CI 로그에서 두 컴파일 오류를 확인하고 소스 수정 저장. 후속 GitHub Actions 컴파일·단위 테스트 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
 - 기준 커밋: `aba2b2451607955176b9359a9e4016e9fdcf2eaa`; 소스 커밋: `e4c163c439d25e7e29505d4ef226b89bb0cd1cac`, `cf0d25a2affb586d5bc1d85f1ba61e80dadbcd19`; 로그 커밋은 후속 기록.
+
+
+### 2026-12-26T08:13:58.032+09:00 CI #2231 컴파일 실패와 후속 수정본 재검증 요청 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 인프라
+- 대형 기능 모듈: 이야기 대비 근거 매칭 및 단일검사 측정 수준 변환
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`의 `RelatedContrast.facetIds`, `AssessmentNarrativeComposer.experienceNarrative`의 `level` 호출
+- 변경 파일: `docs/WORK_LOG.md`
+- 발견 내용: CI #2231은 기준 커밋 `af6d2b4c127d3cbf4c517e94e3275d8dfa0de731`을 체크아웃했고, 해당 커밋에는 `contrast.first` 및 `level(mean, assessmentId)`가 남아 있어 Kotlin 컴파일에 실패했다.
+- 현재 브랜치 확인: `theme2-current`는 해당 기준 커밋보다 5개 커밋 앞서 있으며, 두 호출은 각각 `contrast.facetIds`, `level(mean)`으로 수정된 상태다. 따라서 #2231의 실패를 현재 브랜치의 수정 완료본에 대한 실패로 간주하지 않는다.
+- 조치: 현재 브랜치의 수정본과 테스트를 다시 CI에서 검증할 수 있도록 이 기록을 반영한다.
+- 검증 상태: 현재 브랜치의 두 수정 소스 확인. 후속 CI 결과 대기. APK 미빌드.
