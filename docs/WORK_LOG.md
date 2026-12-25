@@ -3526,3 +3526,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 테스트 및 페이지 지도 보완의 결과 커밋 SHA는 `0225fe301b38ca442622aece5f91e7e02faba2b8`.
 - 기준 브랜치/커밋: `theme2-current` / `0225fe301b38ca442622aece5f91e7e02faba2b8`.
 - 검증: 공식 브랜치 HEAD가 위 SHA와 일치함을 재조회 확인. 수정 후 CI 재실행 중.
+
+
+## 2026-12-25 09:09:22 KST — 하단 메뉴 재배치 회귀 테스트 및 APK 빌드 검증 성공
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈, 검사, 리포트, 설정 및 단위 테스트
+- 대형 기능 모듈: Theme 2 핵심 내비게이션·검사 허브·리포트 진입
+- 작은 세부 모듈: `Theme2Routes.primary`, `bottomDestinations`, `bottomSelected`, `hideBottom`, `Theme2TestHubScreen`, `Theme2RouteTest.bottomNavigationStaysOnPrimaryHubsAndHidesOnFocusedPages`
+- 변경 파일: CI 검증 결과 기록 — `docs/WORK_LOG.md`
+- 기준 브랜치/커밋: `theme2-current` / `ab82ed80f0418a86ffe95288f4380af24c4130c9`.
+- 검증 결과: Theme 2 validation run `51691168905` 성공. Kotlin 컴파일 및 단위 테스트 195개 전체 통과. Theme 2 Android APK Build run `51691169079` 성공.
+- APK: artifact ID `17810739825`, 이름 `theme2-v1.1.0-ab82ed80f0418a86ffe95288f4380af24c4130c9`, APK 크기 `33,373,745 bytes`, SHA-256 `12402a10ebd9f34384f26e3315456a6d9c8f37c02248dda8668fc4e942e60311`. ZIP 무결성 및 AndroidManifest.xml, classes.dex 계열, resources.arsc 존재 확인.
+- APK 출처: workflow run `51691169079`, 브랜치 `theme2-current`, 소스 커밋 `ab82ed80f0418a86ffe95288f4380af24c4130c9`.
+- 미검증: 실제 Android 기기 설치·화면·터치 동작 검증은 수행하지 않음.
+- 결과 커밋: 본 로그 반영 커밋 생성 후 SHA 보충.
