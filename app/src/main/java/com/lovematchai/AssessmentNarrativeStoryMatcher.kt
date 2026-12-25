@@ -28,28 +28,38 @@ internal object AssessmentNarrativeStoryMatcher {
         val facetId: String,
         val storyId: String,
         val semanticTags: Set<String>,
+        val requiredEvidenceRequirements: Set<String>,
         val minimumEvidence: Int = 3
     )
 
     private val rules = listOf(
         Rule("SE-", "자기-수용과-기본-가치감", "self-acceptance",
-            setOf("selfview.self_acceptance", "strength.self_respect")),
+            setOf("selfview.self_acceptance", "strength.self_respect"),
+            setOf("self_acceptance_resource_evidence")),
         Rule("SE-", "자기-신뢰와-유능감-인식", "self-trust",
-            setOf("selfview.self_trust", "strength.self_efficacy")),
+            setOf("selfview.self_trust", "strength.self_efficacy"),
+            setOf("self_trust_resource_evidence")),
         Rule("SE-", "실수-후-자기-대우", "self-kindness",
-            setOf("selfview.self_compassion", "growth.learning")),
+            setOf("selfview.self_compassion", "growth.learning"),
+            setOf("self_compassion_resource_evidence")),
         Rule("SE-", "비교와-외부-평가의-영향", "inner-standard",
-            setOf("selfview.external_validation", "strength.internal_standard")),
+            setOf("selfview.external_validation", "strength.internal_standard"),
+            setOf("internal_standard_resource_evidence")),
         Rule("STR-", "대처-자원과-회복-여지", "recovery-rhythm",
-            setOf("stress.recovery_resource", "recovery.self_care", "strength.pacing")),
+            setOf("stress.recovery_resource", "recovery.self_care", "strength.pacing"),
+            setOf("stress_or_impact_evidence", "recovery_strategy_evidence")),
         Rule("EMO-", "감정-알아차림", "emotion-noticing",
-            setOf("emotion.awareness", "strength.self_awareness")),
+            setOf("emotion.awareness", "strength.self_awareness"),
+            setOf("emotion_awareness_resource_evidence")),
         Rule("EMO-", "감정에-이름-붙이기", "emotion-labeling",
-            setOf("emotion.labeling", "communication.named_feelings", "strength.clear_expression")),
+            setOf("emotion.labeling", "communication.named_feelings", "strength.clear_expression"),
+            setOf("emotion_labeling_resource_evidence")),
         Rule("EMP-", "관점-수용", "perspective-taking",
-            setOf("empathy.perspective_taking", "relationship.listening", "strength.synthesis")),
+            setOf("empathy.perspective_taking", "relationship.listening", "strength.synthesis"),
+            setOf("perspective_taking_resource_evidence")),
         Rule("EMP-", "정서적-공감", "attuned-support",
-            setOf("empathy.emotional_attunement", "relationship.attunement", "strength.supportive_presence"))
+            setOf("empathy.emotional_attunement", "relationship.attunement", "strength.supportive_presence"),
+            setOf("emotional_attunement_resource_evidence"))
     )
 
     fun match(
@@ -84,8 +94,10 @@ internal object AssessmentNarrativeStoryMatcher {
 
             val story = AssessmentNarrativeStoryCatalog.findById(rule.storyId) ?: return@mapNotNull null
             if (story.tags.intersect(rule.semanticTags).isEmpty()) return@mapNotNull null
+            if (story.evidenceRequirements != rule.requiredEvidenceRequirements) return@mapNotNull null
 
             val contrast = relatedContrast(profile, rule, patterns)
+            if (rule.storyId == "recovery-rhythm" && contrast.first.isEmpty()) return@mapNotNull null
             AssessmentNarrativeStoryMatch(
                 storyId = story.id,
                 facetId = facet.facetId,
