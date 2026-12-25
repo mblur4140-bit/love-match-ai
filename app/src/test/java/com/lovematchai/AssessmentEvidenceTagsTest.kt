@@ -124,6 +124,22 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain() {
+        listOf(OneStageTestId.ADHD, OneStageTestId.PSYCHOPATHY).forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val answers = questions.mapIndexed { index, question -> index % question.choices.size }
+            val result = OneStageScoring.analyze(test, questions, answers)
+
+            result.domains.forEach { domain ->
+                assertTrue("General report must include ${domain.domain} for ${test.name}", result.generalText.contains(domain.domain))
+                assertTrue("Professional report must include ${domain.domain} for ${test.name}", result.professionalText.contains(domain.domain))
+            }
+            assertTrue(result.generalText.contains("응답에서"))
+            assertTrue(result.professionalText.contains("응답에서"))
+            assertTrue(result.professionalText.contains("해석의 한계:"))
+        }
+    }
+
     @Test fun oneStageGeneralReportsAvoidRepeatingProfessionalVariationAnalysis() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
