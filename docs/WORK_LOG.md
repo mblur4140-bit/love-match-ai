@@ -9543,3 +9543,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `e06d6975be965099037b99ea369aa8d38ba71238`.
 - 검증 상태: 소스 및 회귀 테스트 변경을 `theme2-current`에 기록. 최신 로그 커밋 후 CI 실행 결과 대기. 실제 APK 빌드·기기 UI 검증은 수행하지 않음.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:41:00+09:00 양극성 후속 문항의 월평균 빈도 질문 표현 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 상세·질문·일반/전문 리포트 (검사 내부 질문 상태)
+- 대형 기능 모듈: 양극성 기분 변화 검사 문항은행 및 월평균 발생 빈도 채점
+- 작은 세부 모듈: `DraftAssessmentBank`의 BIP-18~23 질문 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 질문·선택지·측정 지표 정합성 감사를 계속하고, BIP-18~23의 질문이 월평균 빈도 선택지와 맞지 않는 문제를 수정.
+- 변경 내용: BIP-18~23 질문에 최근 12개월 기준과 '한 달 평균 얼마나 자주'라는 표현을 추가해 응답 선택지의 월평균 빈도 범주와 직접 연결.
+- 기준 커밋: `fa19f666fd38099f98d480ddbd47d7628b0b8091`.
+- 소스 변경 커밋: `0ec589d9caafe3858219797d670ff3db6e831648`.
+- 검증 상태: 소스 변경 및 공식 브랜치 HEAD 반영 확인. 회귀 테스트 추가 및 CI 검증 대기.
+- APK: 미빌드.
