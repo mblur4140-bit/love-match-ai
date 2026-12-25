@@ -6963,3 +6963,29 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 019c6eefef5877d7be88d8aa770ddf01f6a77ddf.
 - 결과 커밋: b2458249bb6b89f997fee5329a7e702cb174cfc8.
 - 검증 상태: 수정 커밋 CI 재실행 대기. 이전 컴파일 실패는 실제 코드 오류였으며 성공으로 간주하지 않는다.
+
+### 2026-12-26 02:16:13 KST — 전문 리포트 응답 분포 해석 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 계층
+- 대형 기능 모듈: 전문 리포트의 응답 분포·일관성·영역 간 비교 설명
+- 작은 세부 모듈: AssessmentNarrativeComposer.composeProfessional; RESPONSE_DISTRIBUTION; CROSS_FACET_INTERACTION
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt
+- 변경 이유: 전문 리포트가 평균값만 제시하면 응답이 한 방향으로 모였는지, 서로 다른 신호가 함께 있는지 충분히 전달하지 못한다.
+- 변경 내용: 일관·변동·상반·제한 응답 상태를 전문 문장에 반영하고, 검토된 교차 영역 비교에는 평균 신호 차이를 추가했다. 인과관계로 해석하지 않는 안내를 유지했다.
+- 기준 커밋: b2458249bb6b89f997fee5329a7e702cb174cfc8.
+- 결과 커밋: e127db40b6a3394fc1c338fae27410981a3e98e1.
+- 검증 상태: 이 커밋의 CI run 51820476807 실행 중. 직전 b2458249 커밋은 CI run 51820234621 성공(compileDebugKotlin 및 testDebugUnitTest 포함).
+
+### 2026-12-26 02:16:34 KST — 응답 패턴에 따른 서술 도입 방식 다양화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 계층
+- 대형 기능 모듈: 근거 상태에 따른 자연어 문장 구성
+- 작은 세부 모듈: AssessmentNarrativeComposer.experienceNarrative
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt
+- 변경 이유: 모든 영역이 같은 제목-설명 순서로 시작하면 리포트가 기계적이고 반복적으로 읽힐 수 있다.
+- 변경 내용: 일관 응답은 선명한 반복 모습으로, 변동 응답은 넓은 응답 폭으로, 상반 응답은 서로 다른 방향의 공존으로 도입하도록 결정적 서술 관점을 분리했다. 무작위 동의어 교체나 근거 없는 상황 창작은 사용하지 않았다.
+- 기준 커밋: e127db40b6a3394fc1c338fae27410981a3e98e1.
+- 결과 커밋: 4d1a3e641112af8a037abc3a31dec4fdf7ae2fa5.
+- 검증 상태: 이 커밋의 CI run 51820517638 실행 중. 직전 b2458249 커밋의 컴파일·단위 테스트는 성공했으며, 이후 변경까지 포함한 최신 검증은 대기 중.
