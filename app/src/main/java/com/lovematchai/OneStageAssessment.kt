@@ -1034,26 +1034,26 @@ internal object OneStageScoring {
             }
             .sortedBy { it.domain }
 
-        val general = when (test) {
-            OneStageTestId.NBTI -> {
-                val ordered = listOf("EI", "SN", "TF", "JP").mapNotNull { key -> domains.find { it.domain == key } }
-                val sentences = ordered.map { d ->
-                    "${axisName(d.domain)}에서는 ${axisDirection(d.domain, d.meanSignal)} 쪽이 조금 더 편안한 선택으로 나타났어요."
+        val general = buildString {
+            append(when (test) {
+                OneStageTestId.NBTI -> "이번 결과를 함께 살펴볼게요. 네 가지 선호 축은 어느 한쪽이 더 낫다는 뜻이 아니라, 여러 상황에서 어떤 방식을 조금 더 편안하게 느끼는지 이해하기 위한 관점이에요.\n\n"
+                OneStageTestId.ADHD -> "이번 검사는 집중을 이어 가고, 해야 할 일을 정리하고 시작하며, 행동의 속도를 조절하는 일상 경험을 살펴봤어요. 아래 내용은 진단이 아니라 요즘 생활에서 무엇이 버겁고 어떤 도움이 필요한지 이해하기 위한 자료예요.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "이번 결과는 사람을 좋고 나쁘게 나누려는 것이 아니라, 관계와 정서·행동 선택에서 나타나는 자기보고 경향을 살펴보는 자료예요. 인격이나 타인에 대한 위험성을 판단하는 결과는 아닙니다.\n\n"
+            })
+            domains.forEach { d ->
+                val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
+                append("${heading}에서는\n")
+                when (test) {
+                    OneStageTestId.NBTI -> append("${axisDirection(d.domain, d.meanSignal)} 쪽이 조금 더 편안한 선택으로 나타났어요. 익숙한 환경에서는 이런 방식이 자연스럽지만, 사람이나 역할이 달라지면 다른 모습도 충분히 나타날 수 있습니다.\n\n")
+                    OneStageTestId.ADHD -> append("${domainMeaning(test, d.domain)}과 관련해 ${responseLevelPhrase(d.meanSignal)} 생활 경험이 응답에서 나타났어요. 수면이나 스트레스, 불안, 업무량과 주변 환경에 따라서도 달라질 수 있으니, 어려움이 이어질 때는 의지의 문제로만 여기지 말고 일을 작게 나누거나 외부 알림·도움 같은 지원을 살펴보세요.\n\n")
+                    OneStageTestId.PSYCHOPATHY -> append("${domainMeaning(test, d.domain)}과 관련해 ${responseLevelPhrase(d.meanSignal)} 경향이 응답에서 나타났어요. 실제 행동은 관계와 상황, 선택에 따라 달라질 수 있으며, 몇 가지 응답으로 당신의 인격 전체를 규정할 수는 없습니다.\n\n")
                 }
-                "이번 결과를 함께 살펴보면 ${sentences.joinToString(" ")} 이것은 당신을 한 가지 유형에 가두는 판정이 아니에요. 익숙한 환경에서는 이런 방식이 자연스럽지만, 사람이나 역할이 달라지면 다른 모습도 충분히 나타날 수 있습니다."
             }
-            OneStageTestId.ADHD -> {
-                val summaries = domains.joinToString(" ") { domain ->
-                    "${domain.domain}에서는 ${responseLevelPhrase(domain.meanSignal)} 생활 경험이 응답에서 나타났어요."
-                }
-                "이번 검사는 집중을 이어 가고, 해야 할 일을 정리하고 시작하며, 행동의 속도를 조절하는 일상 경험을 함께 살펴봤어요. ${summaries} 이런 어려움은 수면이나 스트레스, 불안, 업무량과 주변 환경의 영향도 받을 수 있어요. 그러니 이 결과만으로 ADHD 여부를 판단하기보다는 요즘 생활에서 무엇이 특히 버겁고 어떤 도움이 필요한지 이해하는 자료로 봐 주세요."
-            }
-            OneStageTestId.PSYCHOPATHY -> {
-                val summaries = domains.joinToString(" ") { domain ->
-                    "${domain.domain}에서는 응답에서 해당 주제와 관련한 경향이 ${responseLevelPhrase(domain.meanSignal)} 나타났어요."
-                }
-                "이번 결과는 사람을 좋고 나쁘게 나누려는 것이 아니라, 관계에서 자신의 관점과 다른 사람의 필요를 함께 살피는 방식, 보상과 감정, 행동을 조절하는 경험을 살펴보는 자료예요. ${summaries} 이 결과만으로 사이코패스 여부나 성격장애, 타인에 대한 위험성을 판단할 수는 없습니다."
-            }
+            append(when (test) {
+                OneStageTestId.NBTI -> "선호를 고정된 규칙으로 여기기보다, 어떤 환경에서 에너지가 생기고 어떤 방식이 부담을 줄여 주는지 관찰해 보세요."
+                OneStageTestId.ADHD -> "주의를 유지하거나 일을 시작·마무리하는 어려움이 여러 상황에서 오래 이어지고 생활에 큰 지장을 준다면, 의료 전문가와 구체적인 생활 경험을 상의해 보세요."
+                OneStageTestId.PSYCHOPATHY -> "관계에서 실제로 어떤 행동을 선택하는지, 그 행동이 자신과 상대에게 어떤 영향을 주는지 차분히 살펴보는 것이 더 중요합니다."
+            })
         }
 
         val professional = buildString {
@@ -1063,7 +1063,7 @@ internal object OneStageScoring {
                 OneStageTestId.PSYCHOPATHY -> "아래에서는 관계와 정서·행동 선택에 관한 네 가지 주제를 나누어 살펴봅니다. 어떤 영역의 응답이 높거나 낮다고 해서 사람의 도덕성이나 가치를 평가하는 것은 아닙니다.\n\n"
             })
             domains.forEach { d ->
-                append("${d.domain}\n")
+                append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
                 when (test) {
                     OneStageTestId.NBTI -> {
                         append("이 축에서는 ${axisDirection(d.domain, d.meanSignal)} 쪽이 상대적으로 익숙한 선택으로 나타났어요. ")
