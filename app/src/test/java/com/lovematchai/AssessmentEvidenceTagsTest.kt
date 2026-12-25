@@ -176,9 +176,36 @@ class AssessmentEvidenceTagsTest {
             assertFalse(result.professionalText.contains("응답 패턴 검토:"))
             assertFalse(result.professionalText.contains("선택한 응답은"))
             if (summaries == 1) {
-                assertTrue(result.professionalText.contains("상대, 환경, 피로도와 맡은 역할에 따라 반응이 달라지는 지점"))
+                assertTrue(result.professionalText.contains("모든 주제에 같은 반응을 적용하지 않고"))
             }
             assertFalse("Repeated caveat text belongs in the single report notice, not the narrative", result.professionalText.contains("해석의 한계:"))
+        }
+    }
+
+    @Test fun narrativeHighlightsAndCrossDomainSummariesDoNotRepeatDomainScores() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                when (DraftAssessmentEngine.ruleFor(test, question).mode) {
+                    DraftAnswerMode.SINGLE_CHOICE -> DraftAssessmentEngine.optionsFor(test, question).lastIndex
+                    DraftAnswerMode.MULTI_SELECT -> DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            assertFalse(result.generalText.contains("같은 기준으로 살펴본 다른 영역보다 뚜렷하게"))
+            assertFalse(result.professionalText.contains("같은 측정 기준을 사용하는 다른 영역보다 뚜렷하게"))
+            assertTrue(result.professionalText.split("상황에 따라 달라지는 부분").size - 1 <= 1)
+        }
+
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val answers = questions.mapIndexed { index, question -> index % question.choices.size }
+            val result = OneStageScoring.analyze(test, questions, answers)
+            assertTrue("General comparison summary should appear at most once for ${test.name}",
+                result.generalText.split("영역 간 비교").size - 1 <= 1)
+            assertTrue("Professional comparison summary should appear at most once for ${test.name}",
+                result.professionalText.split("영역 간 비교").size - 1 <= 1)
+            assertFalse(result.generalText.contains("전체 영역을 함께 비교하면"))
+            assertFalse(result.professionalText.contains("전체 영역을 함께 비교하면"))
         }
     }
 
@@ -199,13 +226,15 @@ class AssessmentEvidenceTagsTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             val scoredDomains = result.domains.count { it.meanScore != null }
             if (scoredDomains >= 3) {
+                val generalLeads = paragraphLeads(result.generalText).distinct()
+                val professionalLeads = paragraphLeads(result.professionalText).distinct()
                 assertTrue(
-                    "General report should vary paragraph openings for ${test.title}",
-                    paragraphLeads(result.generalText).distinct().size >= 3
+                    "General report should vary paragraph openings for ${test.title}: $generalLeads",
+                    generalLeads.size >= 3
                 )
                 assertTrue(
-                    "Professional report should vary paragraph openings for ${test.title}",
-                    paragraphLeads(result.professionalText).distinct().size >= 3
+                    "Professional report should vary paragraph openings for ${test.title}: $professionalLeads",
+                    professionalLeads.size >= 3
                 )
             }
         }
