@@ -4581,3 +4581,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Draft 화면에 존재하지 않는 상태 변수 참조를 제거하고, 샘플 결과 후 안내 화면 복귀/실제 결과 후 다음 검사 시작 흐름을 기존 index 상태로 구현. 복수 선택 체크박스가 한 번의 클릭에 중복 토글되지 않도록 행 클릭을 제거.
 - 기준 커밋: `67b18fe777fac99b526be2967364acf445fcecc2`. 결과 커밋: `824ba11a268564d3fa27f0c26d6a377d6fd67456`.
 - 검증: 저장 성공. 컴파일·UI 테스트는 아직 미실행.
+
+
+### 2026-12-25 19:54:11 KST — 21개 검사 결과의 암호화 로컬 보관 범위 확장
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11). 대형 기능 모듈: 검사 결과 암호화 보관·기록 열람. 작은 세부 모듈: `assessmentArchiveCanPersist`, `AssessmentArchiveSession.persist`, `AssessmentArchiveStorage.save/load`의 공통 허용 조건.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 기존 NBTI·ADHD·사이코패스 3개 라우트만 허용하던 영구 보관 조건을 현재 공식 검사 라우트 21개로 확장. 샘플·미리보기는 계속 저장하지 않으며, 실제 응답이 1개 이상 기록된 결과를 보관하고 건너뛴 문항은 응답률과 리포트에서 누락으로 표시.
+- 기준 커밋: `db951262c143920257d0e26b3f2af96d2cfec852`. 결과 커밋: `bcdfcf658145e54169afaaf778e3a701e79c5fab`.
+- 검증: 저장 성공. 보관함·대시보드 테스트 갱신 및 CI 검증 예정.
