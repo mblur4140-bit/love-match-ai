@@ -104,6 +104,43 @@ class DraftAssessmentBankTest {
         assertTrue(relationshipResult.professionalText.contains(relationship.contextOptions.first()))
     }
 
+    @Test fun contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices() {
+        val alcohol = DraftAssessmentBank.byRoute(127)!!
+        val answers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        val contextQuestion = alcohol.questions.first { it.id == "ALC-04" }
+        val contextIndex = alcohol.questions.indexOf(contextQuestion)
+        answers[contextIndex] = DraftAssessmentEngine.encodeSelection(alcohol, contextQuestion, setOf(0, 1))
+
+        val result = DraftAssessmentEngine.analyze(alcohol, answers)
+        val contextDomain = result.domains.first { domain ->
+            domain.evidence.any { it.questionId == "ALC-04" }
+        }
+        val contextEvidence = contextDomain.evidence.first { it.questionId == "ALC-04" }
+
+        assertNull(contextEvidence.interpretedScore)
+        assertNull(contextDomain.meanScore)
+        assertEquals(0, contextDomain.scoredCount)
+        contextEvidence.selectedTexts.forEach { selected ->
+            assertTrue(result.generalText.contains(selected))
+            assertTrue(result.professionalText.contains(selected))
+        }
+        assertTrue(result.generalText.contains("점수나 종합지수에 더하지 않고"))
+        assertTrue(result.professionalText.contains("점수나 종합지수에 더하지 않고"))
+    }
+
+    @Test fun generalReportQualifiesDomainsWithFewerThanThreeScoredResponses() {
+        val test = DraftAssessmentBank.byRoute(119)!!
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[0] = 4
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val domain = result.domains.first { it.evidence.any { evidence -> evidence.questionId == test.questions[0].id } }
+
+        assertEquals(1, domain.scoredCount)
+        assertTrue(result.generalText.contains("현재 확인된 점수 응답은 1개라"))
+        assertTrue(result.professionalText.contains("응답이 많지 않아"))
+    }
+
     @Test fun everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers() {
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->
