@@ -8550,3 +8550,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `8168b7f62722ddb3b7c5cdade5578d1ca63cbe9d`.
 - 검증 상태: 테스트 소스 반영 확인. 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:51:52.391+09:00 도메인별 ADHD·사이코패스 응답 선택지 회귀 테스트 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD 성향 체크·사이코패스 성향 체크 및 검사 허브의 21개 검사 결과 리포트
+- 대형 기능 모듈: 단일 검사 질문 은행의 런타임 응답 선택지 개인화 및 측정 영역 연결 검증
+- 작은 세부 모듈: `OneStageQuestionBank.contextualize`, `responseFocus`, `responseDetail`; `AssessmentEvidenceTagsTest.oneStageResponseOptionsMatchEachMeasuredDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 분야별 전문가 검토 및 수정계획 진행. 기존 런타임 코드에서 ADHD 6개 영역과 사이코패스 성향 4개 영역의 답변 문구가 문항 ID·영역에 따라 구체화되는 것을 확인했으며, 이 연결이 향후 변경으로 깨지지 않도록 회귀 테스트를 추가.
+- 변경 내용: ADHD 18문항과 사이코패스 성향 27문항 각각에 대해 5개 응답의 점수 단계가 유지되고, 모든 표시 문구가 해당 측정 영역의 핵심 의미를 담는지 검증. 식습관 ATE-03에 내부 개발 메모가 노출되지 않는지도 확인.
+- 기준 커밋: `2a7ad40b32153bd5fab1d1061c370d339d2d92b3`.
+- 테스트 변경 커밋: `1fc94e751a4c1eddd8df3223a92be129090ae4f8`.
+- 검증 상태: 테스트 코드 저장 완료. CI 실행 전이며 테스트 통과 여부는 미확인.
+- APK: 미빌드.
