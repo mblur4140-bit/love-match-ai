@@ -9256,3 +9256,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 변경 커밋: `71eec8ec25fb8ce491bbe648ee3fb3a8a12f6cb5`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기. 실제 심리측정 타당도 검증을 완료했다는 뜻은 아님.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:49:46.160+09:00 근거가 적은 영역의 서술 도입부 개별화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 추가 검사 일반·전문 리포트 서술 엔진
+- 대형 기능 모듈: 영역별 근거 수에 따른 제한적 해석 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `AssessmentEvidenceTagsTest.oneStageNarrativeUsesSelectedChoiceContextEvenWhenDomainMeanIsUnchanged`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 리포트에서 영역마다 다른 실제 측정 장면이 드러나고, 근거가 적은 영역의 제한 설명도 똑같은 도입 문장으로 반복되지 않도록 하기 위함.
+- 변경 내용: 점수화 응답이 3개 미만인 영역도 일반적인 제한 근거 안내문으로 바로 시작하지 않고, 해당 영역의 고유한 생활 장면을 먼저 제시한 뒤 근거 한계를 설명하도록 수정. 같은 평균이지만 응답 분포가 다른 ADHD 프로필 테스트의 안정 패턴 문구를 현재 엔진의 실제 출력 표현과 일치시킴.
+- 기준 커밋: `02d737acdb838e3e9ec3398189a63efbd03933ba`.
+- 소스·테스트 변경 커밋: `0a1e49002e4187ebe5eba3903ea117318996598e`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 실행 및 테스트 결과 대기.
+- APK: 미빌드.
