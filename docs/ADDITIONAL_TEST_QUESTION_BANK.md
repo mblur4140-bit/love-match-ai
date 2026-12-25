@@ -1256,7 +1256,8 @@ App page: 홈·검사 허브 — 추가 마음 건강 검사 질문은행.
 
 ## 7. 참고 근거
 
-- 조근호 외(2009), 위험 음주자의 선별을 위한 한국어판 AUDIT-K의 최적 절단값 연구: https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002651177
+- Korean-language AUDIT-K psychometric properties study (2008): https://pubmed.ncbi.nlm.nih.gov/18640538/
+- 국립정신건강센터, 중독정신건강 표준 사례관리 매뉴얼(2020) — AUDIT-K 도구 정보·출처 및 사용 조건: https://www.ncmh.go.kr/static/jsp/viewHtmlDownload.jsp?filePath=%2F2021%2F01%2F20210113150510470158_1.pdf&filename=%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%29_%EC%A4%91%EB%8F%85%EC%A0%95%EC%8B%A0%EA%B1%B4%EA%B0%95_%ED%91%9C%EC%A4%80_%EC%82%AC%EB%A1%80%EA%B4%80%EB%A6%AC_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf
 - 성정환 외(2009), 일차진료에서 문제음주자 선별을 위한 AUDIT-C 타당도 조사: https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001376938
 - AUDIT-K 요인구조 및 측정불변성 검증 연구: https://www.kihasa.re.kr/hswr/v.43/4/211/AUDIT%20K%20%EC%B2%99%EB%8F%84%EC%9D%98%20%EC%9A%94%EC%9D%B8%EA%B5%AC%EC%A1%B0%20%EB%B0%8F%20%EC%B8%A1%EC%A0%95%EB%B6%88%EB%B3%80%EC%84%B1%20%EA%B2%80%EC%A6%9D%20%EB%82%B4%ED%8F%AC%20nested%20%EB%AA%A8%ED%98%95%20%EB%B9%84%EA%B5%90%EB%A5%BC%20%EC%9C%84%ED%95%9C%20RMSEAD%20%EC%A7%80%EC%88%98%EC%9D%98%20%ED%99%9C%EC%9A%A9%EC%9D%84%20%EC%A4%91%EC%8B%AC%EC%9C%BC%EB%A1%9C)
 - WHO, Brief Intervention for Hazardous and Harmful Drinking (AUDIT): https://www.who.int/publications/i/item/brief-intervention-for-hazardous-and-harmful-drinking-%28audit%29
