@@ -7147,3 +7147,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 6552799d2b51cbcc81d357b6b66d1acf0be0ca6f
 - 결과 커밋: bf3e53747ae21186c5873b83ddd0fe048fe0f936
 - 검증 상태: 파일 생성 및 커밋 확인. 실제 리포트 연결 및 CI 단위 테스트는 다음 단계에서 수행 예정. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 02:49:11 KST — 추가 검사 일반·전문 리포트에 근거형 이야기 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 검사 상세·질문·일반/전문 리포트(라우트 118–135 및 실제 특수 검사 라우트)
+- 대형 기능 모듈: 추가 검사 응답 분석 및 리포트 서술 조립
+- 작은 세부 모듈: DraftAssessmentEngine.analyze; AssessmentEvidenceProfileBuilder.fromDraft; AssessmentNarrativeStoryMatcher.match; AssessmentNarrativeStoryComposer.compose; generalNarrative; professionalNarrative
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt
+- 사용자 요청/이유: 태그와 실제 응답 조합을 바탕으로 어려움이 나타나는 조건, 강점이 작동하는 조건, 전환 후 추가 이점을 일반·전문 리포트에 자연스럽게 반영한다.
+- 변경 내용: 기존 채점·영역 서술 결과를 먼저 임시 결과로 구성하고, 이를 공통 EvidenceProfile로 변환해 검토된 자원 이야기 매처와 문장 조립기를 실행한다. 일반 리포트에는 읽기 쉬운 생활 장면과 변화 효과를, 전문 리포트에는 자원 근거 수·활성 조건·추가 이점·비유 한계를 각각 별도 영역으로 삽입한다. 근거가 없으면 기존 리포트 문자열을 그대로 유지한다.
+- 보존 사항: 질문·선택지·채점·안전 응답·기존 결과 저장 구조는 변경하지 않았다. NBTI·ADHD·사이코패스 단일 단계 리포트는 이번 연결 대상이 아니다.
+- 기준 커밋: f615ce261bf10fdff81f949d41c0f28e614d50aa
+- 결과 커밋: e84f0c0c3dd8b34b4a07f0fa57ba0e14d088771d
+- 검증 상태: 소스 수정 및 커밋 확인. CI 단위 테스트 및 실제 리포트 출력 검증 대기. APK 빌드/실기기 검증 미실시.
