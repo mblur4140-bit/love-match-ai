@@ -4536,3 +4536,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 256문항 전체에 실응답 정의가 존재하는지, 21개 검사 라우트 고유성, 다중 선택 인코딩, 역방향 채점, 맥락 전용 및 안전 확인 항목 분리를 검사하도록 갱신. 관리자/디버그 전용 접근 게이트 유지 검증 포함.
 - 기준 커밋: `d6eee8de5bb880299f6480ac8db10c0d2878e5f4`. 결과 커밋: `7a8190f67a0ddcbfe5093b435b49663a9e282631`.
 - 검증: 테스트 소스 저장 성공. 실행은 화면 통합 후 예정.
+
+
+### 2026-12-25 19:51:15 KST — 질문별 응답 규칙 기반 태그 테스트 연결
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 21개 검사 질문·리포트. 대형 기능 모듈: 질문·응답 근거 태그 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 초안 256문항 테스트가 각 문항별 선택지와 점수 신호, 측정 방식 및 해석 주의 태그를 대조하도록 갱신.
+- 기준 커밋: `7a8190f67a0ddcbfe5093b435b49663a9e282631`. 결과 커밋: `dce6ad415b13e3886ea6b11c8b3a3680623d2261`.
+- 검증: 테스트 소스 저장 성공. 실행은 화면 통합 후 예정.
