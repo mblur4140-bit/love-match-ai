@@ -7831,3 +7831,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `f69061d23b9bc53033791bf66b016c03f8c53918`.
 - 소스/테스트 변경 커밋: `79ba49dd4830471f53553e83e142d1e44728b39a`, `b3a5d4e51abd99c26cce86cb620ad12424b82a3c`, `9011c14fd72b649f948ff9680c0f4c55394c40f0`, `e60bf02f1cbdb9c96d6f4a261bb810b72052f5a2`.
 - 검증 상태: GitHub 파일 저장 결과 확인. 변경 후 Android CI 단위 테스트는 아직 실행 결과 미확인. APK 빌드 및 실기기 UI 검증 미실시.
+
+
+### 2026-12-26T04:29:26 KST — 장면 대비 근거 수 표기 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과(114–116, 118–135)
+- 대형 기능 모듈: 일반·전문 리포트의 생활 장면 간 응답 대비
+- 작은 세부 모듈: `AssessmentNarrativeEngine.contextContrast`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`.
+- 요청/이유: 직전 수정의 검토 중 장면별 응답 수를 출력할 때 평균값을 응답 수로 잘못 참조할 수 있는 표기 오류를 확인했다.
+- 변경 내용: 장면별 평균과 실제 점수화 응답 수를 별도 값으로 유지하고, 문장에는 실제 응답 수를 표시하도록 보정했다.
+- 기준 커밋: `0492daab39ae6e9f2c6ec581781180e91460ccaf`; 직전 소스/테스트 변경 커밋: `e60bf02f1cbdb9c96d6f4a261bb810b72052f5a2`; 수정 커밋: `d142aa7b15c1f48c3b833c00d81e8a0c7a1dfdfb`.
+- 검증 상태: GitHub 저장 결과 확인. CI 단위 테스트 결과 대기; APK 및 실기기 UI 미검증.
