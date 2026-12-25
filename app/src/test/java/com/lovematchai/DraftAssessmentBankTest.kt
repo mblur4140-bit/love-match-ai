@@ -236,8 +236,8 @@ class DraftAssessmentBankTest {
             repeat(count) { answers[it] = 4 }
             val result = DraftAssessmentEngine.analyze(test, answers)
             val domain = result.domains.first { it.scoredCount == count }
-            assertTrue(result.generalText.contains("점수 응답은 ${count}개"))
-            assertTrue(result.professionalText.contains("점수화된 응답은 ${count}개"))
+            assertTrue(result.generalText.contains("답한 ${count}개 항목에서는"))
+            assertTrue(result.professionalText.contains("점수화된 경험 빈도 응답 ${count}개"))
             assertFalse(result.generalText.contains("하루의 흐름에 자주 끼어들 만큼"))
             assertFalse(result.professionalText.contains("하루의 흐름에 자주 끼어들 만큼"))
             assertFalse(result.generalText.contains("반복적으로 경험하는 일이 많았어요"))
