@@ -4141,3 +4141,24 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: ACTIVE 26개 세부 라우트에만 동일 투명 헤더 판정 적용. 상단 Row 별도 불투명 배경 제거; 기존 네온 배경을 공통 Box의 최하단에서 1회 그려 제목과 본문에 이어지도록 하고 그 라우트의 Scaffold 컨테이너를 투명화. 해당 라우트 본문에서 중복 배경을 그리지 않음. 기존 콘텐츠 색상은 원래 Scaffold 배경 기준으로 유지. 상단 제목·뒤로·홈·관리자 진입, 터치 크기·안전 여백, 하단 4탭 및 검사 중 슬라이드 숨김, 모든 화면 라우팅/권한/데이터 및 로그인 동작 보존. 홈/관리자/미사용·보류 화면은 기존 배경·상단 분기 유지. 통합 배경 범위는 B안 요구를 구현하기 위한 세부 판단.
 - 기준 공식 브랜치/커밋: `theme2-current` / `b8ee086723faa06a2e678a10258f13839f7d9126`. 직전 validation run 51753495816 완료 성공 확인. 이전 공식 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 변경 미포함.
 - 소스·테스트·페이지 지도 결과 커밋: `8fe5b4060788d02fc2c6b3b29469dbfab1d8ff34`. 비교 API 의도한 5개 경로만 변경 확인; 공식 원본 blob에서 변경, 기존 MainActivity 하단 메뉴/슬라이드 애니메이션과 페이지 라우팅 본문을 변경 전후 문자열 비교로 동일 확인. 신규 단위 테스트: 투명화 라우트 집합 및 제외 라우트, 검사 하단 숨김/루트 하단 노출. 최종 HEAD 자동 compile+unit test 대기. APK 미생성, 화면 렌더링 및 실기기 UI 미검증.
+
+
+## 2026-12-25 17:29:10 KST — ACTIVE 21개 검사 전문 리포트 보상형 광고 및 관리자 OFF 제어
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 전문 리포트는 광고 시청 후 볼 수 있게 하고 관리자페이지에서 광고 요구를 끌 수 있게 함. 이번 요청에 한해 관리자 광고 설정만 수정 허용.
+- 앱 페이지: 21개 검사 결과 (114–116,118–135), 관리자 (7)의 광고 설정.
+- 대형 기능 모듈: 일반/전문 리포트 구분, 보상형 광고 잠금, 서버 광고 운영 설정.
+- 작은 세부 모듈: AssessmentReportTabs, assessmentReportCanOpen, assessmentReportAdUnitId, OneStageAssessmentScreen 결과 분기, DraftAssessmentScreen 결과 분기, MainActivity 4개 검사 호출, AdminCenterScreen 기존 광고 설정 스위치/설명, NeonAssessmentDesignTest 권한·테스트광고 검증.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt` (신규)
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/AdminCenter.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 21개 검사 결과의 일반 리포트 무료 유지. 전문 탭 요청 시 기존 서버의 get_ad_runtime_config 및 AppFeatureFlags.reportAdsEnabled (전체/전문/국가/관리자 테스트 정책) 확인. OFF면 광고 없이 직접 열기, ON이면 사용자가 명시 동의 버튼을 눌러 보상형 광고 시청 및 SDK earned reward 콜백 후만 전문 내용 표시. 중도 종료, 로딩 지연, 광고 표시 또는 설정 조회 실패 시 일반 결과 보존·재시도; 현재 결과에서 광고 완료 후 탭 이동/회전 시 다시 광고 요구하지 않으며 새 결과·재검사는 별도. 기존 21개 단일검사 결과는 저장되지 않는 UI 상태이므로 해제 역시 동일 결과의 로컬 rememberSaveable 상태로만 구현(금전/포인트 또는 서버 지급 아님), 기존 영구 저장형 과거 관계 리포트 SSV/서버 해제 로직은 별개로 그대로 보존. 광고 요청에 검사명/답변/점수/회원 ID/SSV custom data 전송하지 않음. 초안·샘플·디버그에는 Google 테스트 광고만 사용, 기존 18개 초안 권한과 임시 비진단 정책/스킵·문항/분석·기록 유지. 기존 관리자 전문 리포트 해제 광고 스위치/저장 RPC 재사용, 동작 안내와 전체 OFF/테스트 vs 실광고 표시 수정. 실제 서버 전역/전문 스위치나 광고 단위 ID 값은 이번 소스 작업에서 임의 변경하지 않음. 미사용 포인트/쪽지/심층분석/인연탐색/프리미엄 및 관리자 다른 페이지에는 기능 추가 없음.
+- 기준 공식 브랜치/커밋: `theme2-current` / `efce43f8c3976b94174429fbbe5847970cd3b3e9`. 직전 투명 상단 validation run 51754325438 완료 성공 확인. 공식 이전 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 변경 미포함.
+- 소스·테스트·페이지 지도 결과 커밋: `1e270f0a434dfb3678cac485c7fa4d81e9c60874`. 비교 API 의도한 7개 경로만 변경 확인, OneStageAssessment 기존 전체 질문/채점 구간 동일 문자열 비교; 전문 표시 분기 및 MainActivity 4개 호출만 검사 UI 연결 변경 확인. 신규 정책 판정 및 테스트 광고 ID 단위 테스트 추가. 최종 HEAD compile+unit test 대기. 실제 광고 SDK 시청·서버 관리자 설정 반영·실기기 결과는 미검증; APK 미생성.
