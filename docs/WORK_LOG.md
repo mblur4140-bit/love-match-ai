@@ -3901,3 +3901,37 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 페이지 지도 커밋: `0a376fa3fcb1983bec22078136deb9e2cf3f9567`.
 - 결과 커밋: 이 로그 갱신 후 별도 append-only 항목으로 보충.
 - 검증: 페이지 지도 저장 성공. 앱 화면·채점 연결, Kotlin 컴파일·단위 테스트·APK 빌드·실기기 검증은 미수행.
+
+
+## 2026-12-25 14:53:21 KST — NBTI 종합심리검사 앱 이름 및 공통 로고 변경
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈, 검사 탐색, 로그인·회원가입, 리포트/공유, 관리자, 공지, 고객센터, 친구·친구 초대, 인연 탐색, 쪽지, 상대 성향, 프리미엄, 공통 메뉴. N/A — Android 런처·알림 브랜드.
+- 대형 기능 모듈: 앱 브랜드 표시 및 공통 시각 정체성
+- 작은 세부 모듈: AndroidManifest label, ic_nbti_lovematch drawable, Theme2Design.BRAND_NAME, Theme2Routes.title fallback, Theme2BrandLockup 연결, drawBrandHeader 연결, 기존 사용자 표시 브랜드 문자열과 번역 키/값.
+- 사용자 요청/변경 이유: 제목과 로고를 변경하고 새 이름을 'NBTI 종합심리검사'로 지정함.
+- 변경 파일 전체 경로:
+  - `app/src/main/AndroidManifest.xml`
+  - `app/src/main/java/com/lovematchai/AdminCenter.kt`
+  - `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`
+  - `app/src/main/java/com/lovematchai/CustomerSupport.kt`
+  - `app/src/main/java/com/lovematchai/FriendPresence.kt`
+  - `app/src/main/java/com/lovematchai/GuessOtherNbti.kt`
+  - `app/src/main/java/com/lovematchai/Localization.kt`
+  - `app/src/main/java/com/lovematchai/LoveMatchFirebaseMessagingService.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/MatchQueue.kt`
+  - `app/src/main/java/com/lovematchai/MemberDiscovery.kt`
+  - `app/src/main/java/com/lovematchai/NoteInbox.kt`
+  - `app/src/main/java/com/lovematchai/PremiumServices.kt`
+  - `app/src/main/java/com/lovematchai/ReferralCard.kt`
+  - `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Design.kt`
+  - `app/src/main/java/com/lovematchai/theme2/Theme2MenuPage.kt`
+  - `app/src/main/res/drawable/ic_nbti_lovematch.xml`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 변경 내용: 기존 'NBTI 러브매치AI' 표시를 새 이름으로 교체하고, 공통 런처/홈/검사/로그인/리포트 로고의 하트 심벌을 라벤더·핑크 뇌 반구와 뉴런 연결 형태의 벡터로 바꿈. 기존 리소스 ID 및 사용 연결, 패키지 ID, 테마 ID, 메뉴, 인증·검사·저장·서버 기능과 기존 일러스트는 유지. 페이지 지도에 브랜드 연결 추적 항목 추가.
+- 기준 브랜치/커밋: `theme2-current` / `66e73e5a6e29b3686d3a66b60475636bc492fc3b`.
+- 소스 및 페이지 지도 결과 커밋: `042589701ba66362242fb6f5c69d88f3c3c41cef`.
+- 검증: 공식 브랜치 초기 HEAD 및 이전 APK 성공 run 51694455673/3442, artifact 17812271967 확인. 변경 대상 소스 문자열과 기존 로고 사용 경로 검사, 변경 blob 및 소스 커밋 생성 성공. 이 로그를 포함한 최종 커밋을 브랜치에 반영한 뒤 CI 및 APK 빌드 확인 예정. 실기기 UI 및 APK 구조 검증 미수행.
