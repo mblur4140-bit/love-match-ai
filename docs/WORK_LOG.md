@@ -9513,3 +9513,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `81039adc11b2072cee521925caec30d676cd9d45`.
 - 검증 상태: GitHub 저장소 반영 확인. 최신 커밋 기준 CI 실행 대기. APK 빌드 및 실기기 UI 검증은 하지 않음.
 - APK: 미빌드.
+
+### 2026-12-26T07:37:29.806+09:00 식사·양극성 검사 문항의 질문 표현과 응답 측정 척도 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 상세·질문·일반/전문 리포트 (검사 내부 질문 상태)
+- 대형 기능 모듈: 추가 18개 검사 문항은행 및 문항별 응답·채점 정합성
+- 작은 세부 모듈: `DraftAssessmentBank`의 ATE-04, BIP-01~12, BIP-14, BIP-15 질문 문구; `DraftAssessmentBankTest.eatingAndBipolarPromptsMatchTheirFrequencyAndImpactScales`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 전반에서 질문이 실제 선택지 및 채점 측정 지표가 요구하는 정보를 명확하게 묻는지 계속 감사하고, 확인된 불일치를 수정.
+- 변경 내용: ATE-04 질문을 단순한 어려움 유무에서 어려움 발생 빈도를 묻는 표현으로 수정했다. BIP-01~12는 응답 선택지가 사건/시기의 발생 횟수를 세도록 되어 있으므로 질문도 '몇 차례'인지 묻도록 명확히 했다. BIP-14는 주변 관찰자의 언급 횟수를 묻도록 수정했고, BIP-15는 응답 선택지의 영향 정도 척도에 맞춰 생활 영향의 정도를 질문하도록 수정했다. 회귀 테스트는 ATE-04의 FREQUENCY, BIP-01~12 및 BIP-14의 횟수 질문·FREQUENCY·선택지 의미, BIP-15의 IMPACT 질문·지표를 함께 검사한다.
+- 기준 커밋: `39381435fd8382a97da329953e7933481e9a18a3`.
+- 소스 변경 커밋: `2f5f5eead9af06b25b3ed1c044f52a5bbc285987`.
+- 테스트 변경 커밋: `295cc8ec6c9fe2855fd9b230919781c34ac91337`.
+- 검증 상태: 소스 및 테스트 변경을 `theme2-current`에 기록. 최종 로그 커밋 및 최신 HEAD 확인 후 CI 검증 대기. 실제 APK 빌드·기기 UI 검증은 수행하지 않음.
+- APK: 미빌드.
