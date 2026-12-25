@@ -427,7 +427,7 @@ internal object DraftAssessmentEngine {
                 "EMO-08", "EMO-12", "EMP-04") -> DraftScorePolarity.REVERSE
             else -> DraftScorePolarity.FORWARD
         }
-        val finalMeaning = if (id == "EMP-08") DraftSignalMeaning.CONTEXT_ONLY else meaning
+        val finalMeaning = meaning
         val finalOptions = if (finalMeaning == DraftSignalMeaning.CONTEXT_ONLY ||
             finalMeaning == DraftSignalMeaning.SAFETY_CHECK) {
             options.map { it.copy(score = null, safetyConcern = false) }
@@ -461,7 +461,7 @@ internal object DraftAssessmentEngine {
             121 -> EvidenceMetric.IMPACT to DraftSignalMeaning.SYMPTOM_EXPERIENCE
             122 -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PATTERN_ENDORSEMENT
             123 -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PERSONAL_RESOURCE
-            124 -> if (domain.contains("대처 자원")) {
+            124 -> if (question.id == "STR-07" || domain.contains("대처 자원")) {
                 EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
             } else EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
             125 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
@@ -475,9 +475,13 @@ internal object DraftAssessmentEngine {
             131 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
             Theme2Routes.BPD_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
             Theme2Routes.EMOTION_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
-            Theme2Routes.EMPATHY_TEST -> if (domain.contains("불편감")) {
-                EvidenceMetric.IMPACT to DraftSignalMeaning.SYMPTOM_EXPERIENCE
-            } else EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
+            Theme2Routes.EMPATHY_TEST -> when {
+                question.id in setOf("EMP-17", "EMP-18") ->
+                    EvidenceMetric.AGREEMENT to DraftSignalMeaning.PERSONAL_RESOURCE
+                domain.contains("불편감") ->
+                    EvidenceMetric.IMPACT to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+                else -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
+            }
             Theme2Routes.AUTISM_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
             else -> return null
         }
@@ -485,7 +489,7 @@ internal object DraftAssessmentEngine {
         if (options.size < 2) return null
         val polarity = when {
             question.id in setOf("SE-04", "SE-08", "SE-10", "SE-12", "SE-14", "SE-16",
-                "EMO-08", "EMO-12", "EMP-04") -> DraftScorePolarity.REVERSE
+                "EMO-08", "EMO-12", "EMP-04", "EMP-08") -> DraftScorePolarity.REVERSE
             else -> DraftScorePolarity.FORWARD
         }
         val (metric, meaning) = profile

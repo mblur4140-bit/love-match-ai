@@ -541,7 +541,23 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-22" }).metric)
         val stress = DraftAssessmentBank.byRoute(124)!!
         assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE,
+            DraftAssessmentEngine.ruleFor(stress, stress.questions.first { it.id == "STR-07" }).meaning)
+        assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE,
             DraftAssessmentEngine.ruleFor(stress, stress.questions.first { it.id == "STR-19" }).meaning)
+
+        val empathy = DraftAssessmentBank.byRoute(Theme2Routes.EMPATHY_TEST)!!
+        val emp08 = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-08" })
+        assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE, emp08.meaning)
+        assertEquals(DraftScorePolarity.REVERSE, emp08.polarity)
+        listOf("EMP-17", "EMP-18").forEach { id ->
+            val rule = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == id })
+            assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE, rule.meaning)
+            assertEquals(EvidenceMetric.AGREEMENT, rule.metric)
+            assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
+        }
+        val emp09 = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-09" })
+        assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE, emp09.meaning)
+        assertEquals(EvidenceMetric.IMPACT, emp09.metric)
 
         val allNewDraftItems = DraftAssessmentBank.tests.flatMap { assessment ->
             assessment.questions.filter { question ->

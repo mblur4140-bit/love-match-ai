@@ -52,6 +52,27 @@ class AssessmentStrengthContextAnalyzerTest {
     }
 
     @Test
+    fun empathyDiscomfortAndCopingResponsesRemainSeparateEvidence() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.EMPATHY_TEST)!!
+        val answers = test.questions.map { question ->
+            DraftAssessmentEngine.optionsFor(test, question).lastIndex
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        val analysis = AssessmentStrengthContextAnalyzer.analyze(profile)
+
+        val coping = analysis.resourceFindings.single { it.facetLabel == "공감 상황의 불편감" }
+        assertEquals(2, coping.scoredEvidenceCount)
+        assertEquals(AssessmentResourceEvidenceState.LIMITED_RESOURCE_SIGNAL, coping.state)
+        assertEquals(4.0, coping.meanSignal!!, 0.0)
+        val discomfort = profile.facets.single {
+            it.facetLabel == "공감 상황의 불편감" &&
+                it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
+        }
+        assertEquals(2, discomfort.scoredResponses)
+    }
+
+    @Test
     fun twoQuestionResourceFacetRetainsLimitedSignalWithoutClaimingConfirmation() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.EMOTION_TEST)!!
         val answers = test.questions.map { 4 }
