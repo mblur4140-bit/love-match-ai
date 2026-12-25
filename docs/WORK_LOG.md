@@ -8944,3 +8944,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `b3ccc3bd5f6223e5a8cbf381c3d8e3e00b9d0ea4`.
 - 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:09:18.847+09:00 맥락 전용 응답 요약을 공통 장면·비점수 안내 검증에 포함
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 맥락 전용 응답 요약과 비점수 정보 표시 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.reportNarrativesUseEverydayScenesAndSelectedEvidence`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 맥락 전용 선택 답변을 원문 대신 건수로 요약하도록 변경한 뒤, 공통 리포트 장면·비점수 정보 검증이 새 요약 문구를 인식하지 못하는 테스트 불일치 수정.
+- 변경 내용: '맥락 확인 응답'과 '관련 생활 맥락' 요약 표현을 비점수 맥락 안내로 인식하도록 회귀 테스트에 추가. 리포트 생성 코드는 변경하지 않음.
+- 기준 커밋: `8c4a04d4001d52f8c0a8e6f471cb67eca93571ce`.
+- 테스트 변경 커밋: `3fb47e5a814907c3a99da4b2bfed14686fbc53a9`.
+- 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
+- APK: 미빌드.
