@@ -124,6 +124,11 @@ internal data class ReportPreferenceAxis(val key: String, val title: String, val
     val direction: String get() = when { mean > .25 -> left; mean < -.25 -> right; else -> "두 방식 함께" }
 }
 
+internal fun reportTopPreferenceAxes(axes: List<ReportPreferenceAxis>): List<ReportPreferenceAxis> =
+    axes.filter { kotlin.math.abs(it.mean) > 0.25 }
+        .sortedByDescending { kotlin.math.abs(it.mean) }
+        .take(2)
+
 internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<ReportPreferenceAxis> {
     if(record.route != Theme2Routes.NBTI_TEST || record.preview) return emptyList()
     val labels=listOf(
@@ -134,7 +139,7 @@ internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<Report
     )
     // Historical encrypted records already contain the exact same 2-decimal signal.
     return labels.mapNotNull { (key,title,left,right) ->
-        val section=record.sections.firstOrNull { it.title==key && it.answered>0 } ?: return@mapNotNull null
+        val section=record.sections.firstOrNull { it.title==key && it.answered>=3 } ?: return@mapNotNull null
         val prefix="자기보고 선택 방향 · "
         val mean=section.commonLines.firstOrNull { it.startsWith(prefix) }?.removePrefix(prefix)?.toDoubleOrNull()
             ?.takeIf { it.isFinite() && it in -2.0..2.0 } ?: return@mapNotNull null
@@ -402,12 +407,12 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
     val axes=reportPreferenceAxes(record)
     val signals=reportResponseSignals(record)
     val draftGroups=reportDraftIndexGroups(record)
-    if (professional && axes.isNotEmpty()) {
-        val top = axes.sortedByDescending { kotlin.math.abs(it.mean) }.take(2)
+    val topPreferenceAxes = reportTopPreferenceAxes(axes)
+    if (professional && topPreferenceAxes.isNotEmpty()) {
         NeonPanel(accent=accent) {
-            Text("상위 성향 2개",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+            Text("뚜렷한 선호 성향",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                top.forEachIndexed { index, axis ->
+                topPreferenceAxes.forEachIndexed { index, axis ->
                     Column(Modifier.weight(1f).background(n.surfaceSoft.copy(alpha=.72f),RoundedCornerShape(16.dp)).padding(12.dp),
                         verticalArrangement=Arrangement.spacedBy(5.dp)) {
                         Text("${index+1}위 · ${axis.key}",color=n.cyan,fontSize=11.sp,fontWeight=FontWeight.Bold)
