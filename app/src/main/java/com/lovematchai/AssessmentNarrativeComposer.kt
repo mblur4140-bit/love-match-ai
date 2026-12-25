@@ -114,7 +114,9 @@ internal object AssessmentNarrativeComposer {
             }
             AssessmentNarrativeInsightKind.LIMITED_EVIDENCE -> {
                 val count = insight.evidenceCount
-                val facet = insight.facetIds.firstNotNullOfOrNull(facets::get) ?: return null
+                val facet = insight.facetIds.firstNotNullOfOrNull { facetId ->
+                    facetForInsight(insight, facetId, facets)
+                } ?: return null
                 "${facet.facetLabel}은 점수화 가능한 응답이 ${count}개라 아직 반복 패턴을 확정하기 어려워요. 이 신호는 결론이 아니라 전문 리포트에서 살펴볼 단서로 남겨요."
             }
             else -> return null
