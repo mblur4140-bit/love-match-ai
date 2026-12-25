@@ -5524,3 +5524,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 결과 본문이 응답을 바탕으로 한 경험을 서술하는지 '나타났어요' 문구로 검증하도록 수정.
 - 기준 커밋: `62ec9744a7b73e5780697221edd6cc629085f39c`. 테스트 변경 커밋: `1a86bf183a78438b1c9f50e295516efdfa623c59`.
 - 검증: GitHub 저장 확인. 최신 CI 실행 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 22:20:28 KST — 보관함 기존 응답 원문 필터 변경 로그 보충 및 기준 SHA 정정
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11). 대형 기능 모듈: 보관 리포트의 전문 영역 표시·변경 이력 추적. 작은 세부 모듈: `AssessmentReportContent`, `isRawAssessmentEvidenceLine`, 직전 DraftAssessmentScreen 변경 로그.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 기존에 저장된 리포트의 전문 영역에도 질문 ID·질문 원문·선택 응답·태그가 남아 있을 수 있어, 새 기록뿐 아니라 과거 기록에서도 해당 원문을 감추기 위함. 직전 검사 화면 변경 로그의 기준 커밋이 실제 시작점과 다르게 기록된 부분도 바로잡음.
+- 변경 내용: `AssessmentReportContent`에서 질문 ID 형식 및 질문/선택/근거/응답 태그 행을 필터링해 종합 서술만 노출. 직전 `DraftAssessmentScreen.kt` 변경의 정확한 기준 커밋은 `64533c8bdeba0d00a6ee764423283cb709ef6de0`임을 정정. 보관함 필터 소스 변경은 GitHub 파일 저장 직후 브랜치가 병렬 갱신되어 커넥터 응답에서 단독 커밋 SHA를 회수하지 못했으므로, 정확한 diff는 `AssessmentReportContent`에 `isRawAssessmentEvidenceLine` 필터를 추가하고 기존 `professionalLines.forEach`를 필터링된 `reportLines.forEach`로 바꾼 것임.
+- 기준 커밋: `f1db63b7c43f335510d1bae86dd9617c93e1b211`. 로그 보충 커밋은 저장 응답으로 확인.
+- 검증: 공식 브랜치에서 수정된 파일 내용과 비교 diff 확인. 컴파일·단위 테스트 및 실제 기기 렌더링은 미검증. APK 빌드 없음.
