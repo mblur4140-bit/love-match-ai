@@ -4354,3 +4354,29 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: 로그인·홈·검사 허브·21개 검사·내 리포트·설정·공지·고객센터. 대형 기능 모듈: 디자인 컴포넌트 및 기존 데이터/광고 정책 회귀 검증. 작은 세부 모듈: Theme 2 validation / Compile and run unit tests (no APK packaging).
 - 변경 파일: `docs/WORK_LOG.md` (검증 결과 append만, 코드·리소스 변경 없음).
 - 기준 커밋: `c75237af056d411382a1a4e09e2b2f38324d8ed2` (`theme2-current`), 소스 커밋 `b0326f2c21a2021af38d78d1084aa92c674c820c`. 해당 커밋으로 조회한 Actions run 51766416702 / job 160033322791 완료 성공, 정식 브랜치 검증 및 컴파일/단위 테스트 단계 성공 확인. 실제 기기에서의 21개 검사·리포트 레이아웃, 작은 화면·큰 글자, 전환 애니메이션, 실제 광고는 미검증. APK 미생성(최종 사용자 요청 시 수동 빌드). 이 후속 로그의 diff는 이 항목 추가만이며 소스 검증 대상과 동일.
+
+
+## 2026-12-25 19:06:38 KST — ACTIVE 사용자 자율 디자인 개선: 검사 여정·탐색·기록 비교
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 최고 디자이너 관점에서 알아서 개선하고 필요하면 기능 및 페이지 새로 생성하도록 사용자 승인. 기존 검사 중심 제품에 직접 필요한 탐색 및 누적 기록 활용만 확장.
+- 앱 페이지: ACTIVE 홈(0), 검사 허브(117), 내 리포트(11), 신규 ACTIVE 검사 기록 비교(136, 11에서 진입). 기존 21개 검사(114–116,118–135), 인증·설정·관리자 및 HOLD/RETIRED 화면의 기능/데이터/노출 정책 변경 없음. 신규 라우트 상태표/페이지 지도 기록.
+- 대형 기능 모듈: 실제 검사 완료 진척/다음 검사 진입·카탈로그 검색/완료 필터·리포트 카드 필터·일반 결과 비교.
+- 작은 세부 모듈: AssessmentHomeJourney, assessmentCompletedRoutes, nextVisibleAssessment, filteredAssessmentRoutes, NeonCatalogSearch, AssessmentDiscoveryFilter, filteredArchiveCards, ArchiveKindFilter, Theme2HomeScreen/Theme2TestHubScreen, AssessmentArchiveScreen, Theme2Routes.REPORT_COMPARE, AssessmentComparisonScreen, assessmentComparisonGroups, chooseComparisonPair, comparedPreferences/comparedSignals, ComparisonDropdown/ComparisonSpectrum/ComparisonMeter, MainActivity 라우팅 및 Theme2DesignIsolationTest/NeonAssessmentDesignTest/AssessmentJourneyTest.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentJourney.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentComparison.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Design.kt`
+  - `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentArchive.kt`
+  - `app/src/test/java/com/lovematchai/AssessmentJourneyTest.kt`
+  - `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/MENU_USAGE_STATUS.md`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 홈의 기존 대표 4개 유지, 실제 공개 검사 완료 원형·분할 막대 및 첫 미완료 진행가능 검사(대표 순서→분야 순서, 의료적 추천이나 답안 복구 아님)로 이동. 검사 허브 검색(검사명/분야/설명)과 완료/미완료 필터, 기존 노출·권한 그대로. 보관함 상단 기존 대시보드 기본 펼침/접기, 검사명 검색 및 일반·전문 카드 필터, 카드 건수/빈 결과 처리, 두 검사 기록 비교 진입. 독립 136은 11에서 진입해 돌아오며 기존 하단 4개 메뉴 보존, 비교 화면 하단 숨김/투명 상단. 같은 검사 완료 기록 2건 이상에서 선택, 샘플/중복/미완료 제외, debug에서 직접 완료한 테스트 기록만 테스트 표시 포함. NBTI 같은 축 기존 일반 리포트 방향의 두 표시점, ADHD 같은 영역 실제 일반 자기보고 평균 0~4, 다른 검사는 실제 응답 범위만 비교; 타 검사 혼합/전문 문장 접근/임상 변화/위험도/가상 점수 없음. 기존 기록이 있는 숨긴 검사도 기록 비교만 허용하고 검사 재노출·재검사 권한은 기존 정책. 기존 보관 파일/광고 게이트/질문/채점/서버 설정 불변. 선택한 기능·페이지는 사용자의 자율 디자인 승인 범위 내에서 판단, 관리자 및 미사용 기능 확장 없음.
+- 기준 공식 브랜치/커밋: `theme2-current` / `64378ba04055754fac8d4e19a864911e5455814d`. 직전 validation run 51766722510 completed/success, 직전 소스 검증 51766416702 성공. 이전 공식 APK run 51744743068/3445 artifact 17832591368 source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310 (만료 아님), 이번 변경 미포함.
+- 소스·테스트·상태표·페이지 지도 결과 커밋: `35cfb963411e5ce466283c09f37939403096197e`. 비교 API 의도한 12개 경로 일치, 전체 원문 재조회 일치. AssessmentArchive 저장 및 기존 결과 UI 앞부분 전체 동일 문자열, AssessmentReportAdGate/OneStage/Draft/AssessmentVisibility/관리자 변경 없음. 신규 route 숨김/부모/ID 계약 및 완료/검색/필터/동일 검사 비교·샘플/누락/다른 검사 배제 테스트 추가. 최종 HEAD push 후 compile+unit test 확인 대상. 실제 휴대폰 UI/애니메이션·광고는 미검증, APK 미생성.
