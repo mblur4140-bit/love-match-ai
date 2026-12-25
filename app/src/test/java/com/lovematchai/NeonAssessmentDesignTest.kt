@@ -67,6 +67,22 @@ class NeonAssessmentDesignTest {
         assertFalse(assessmentArchiveCanPersist(first.copy(answered = 1)))
     }
 
+    @Test fun retakeGateDependsOnCompletedRealOrDraftAttemptAndCurrentGrant() {
+        val real = ArchivedAssessmentReport("r", Theme2Routes.NBTI_TEST, "NBTI", "nbti", 1L,
+            2, 2, false, false, "일반", "g", "전문", "p", emptyList(), "참고")
+        val preview = real.copy(id = "d", route = 118, preview = true)
+        assertFalse(assessmentHasCompletedBefore(emptyList(), Theme2Routes.NBTI_TEST))
+        assertFalse(assessmentHasCompletedBefore(listOf(real.copy(sample = true)), Theme2Routes.NBTI_TEST))
+        assertFalse(assessmentHasCompletedBefore(listOf(real.copy(answered = 1)), Theme2Routes.NBTI_TEST))
+        assertTrue(assessmentHasCompletedBefore(listOf(real), Theme2Routes.NBTI_TEST))
+        assertFalse(assessmentHasCompletedBefore(listOf(real), Theme2Routes.ADHD_TEST))
+        assertTrue(assessmentHasCompletedBefore(listOf(preview), 118))
+        assertFalse(assessmentHasCompletedBefore(listOf(preview.copy(sample = true)), 118))
+        assertFalse(assessmentRetakeNeedsGate(false, false))
+        assertTrue(assessmentRetakeNeedsGate(true, false))
+        assertFalse(assessmentRetakeNeedsGate(true, true))
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))

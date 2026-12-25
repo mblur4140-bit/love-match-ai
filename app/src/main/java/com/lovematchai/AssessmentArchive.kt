@@ -273,6 +273,8 @@ internal fun AssessmentArchiveScreen(
     connection: SupabaseConnection,
     isAdmin: Boolean,
     onTests: () -> Unit,
+    canRetake: (Int) -> Boolean,
+    onRetake: (Int) -> Unit,
     legacyContent: @Composable () -> Unit
 ) {
     if (!Theme2Design.active) { legacyContent(); return }
@@ -307,6 +309,11 @@ internal fun AssessmentArchiveScreen(
                     onRewardEarned = { session.unlock(chosen.id) }) else true
                 if (access) AssessmentReportContent(chosen, professionalCard)
                 if (session.warning) Text("일부 기록을 기기에 저장하거나 불러오지 못했습니다.", color = n.muted, fontSize = 12.sp)
+                if (canRetake(chosen.route)) {
+                    OutlinedButton(onClick = { onRetake(chosen.route) }, modifier = Modifier.fillMaxWidth()) {
+                        Text("검사 다시 하기")
+                    }
+                }
                 NeonAction("리포트 보관함으로", { backToGrid() }, Modifier.fillMaxWidth())
             }
         }

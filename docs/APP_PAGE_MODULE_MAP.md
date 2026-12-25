@@ -507,3 +507,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: 검사 결과 및 보관함 전문 상세 → `AssessmentReportTabs`의 초기 전문 선택·저장된 광고 보상 여부·광고 완료 콜백. 같은 저장된 리포트의 SDK 보상 해제 기록이 유지되므로 보관함에서 재광고 없이 열람 가능; 관리자 기존 광고 OFF 정책 직접 열람 유지. 일반 리포트 항상 무료.
 - 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`. 기존 사용자 주도 계정 삭제 성공 경로에는 신규 로컬 자료·키 정리만 추가. 관리자 및 미사용 메뉴 디자인은 변경하지 않음.
 - 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt` 카드 2종·재검사 별도 ID·미완료/초안/샘플 영구 저장 제외 단위 테스트.
+
+
+### 2026-12-25 — ACTIVE 21개 검사 다시 하기 보상형 광고
+
+- 앱 페이지: 21개 검사 시작 및 결과(114–116,118–135) → 최초 검사 무료·완료된 검사 다시 하기 → `AssessmentStartOrRetakeAction`, `assessmentHasCompletedBefore`, `assessmentRetakeNeedsGate`, `AssessmentAdsSdk` 공용 광고 처리 잠금, `OneStageAssessmentScreen`, `DraftAssessmentScreen`의 시도별 `attemptAuthorized`. 파일: `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`. 완료 기록으로 시작 화면에서도 재검사 판정, 결과 하단 버튼에도 동일 광고 정책 연결. 광고 보상 및 화면 닫힘 후 새 검사 진행, 전체 광고 OFF/국가·관리자 광고 OFF는 무료, 로딩 및 중도 종료 실패 시 기존 결과/답안 그대로 유지. 현재 시도 내 이동/시작 복귀에는 재광고 없음; 다음 완료 후 새 시도는 재검사 정책 적용. 초안/샘플/디버그는 테스트 광고만, 샘플은 실제 첫 시험 완료 이력으로 세지 않음.
+- 앱 페이지: 내 리포트(11) → 일반/전문 상세 하단 → `AssessmentArchiveScreen`의 다시 하기 → 현재 노출 및 권한에 맞는 검사 시작 페이지로 이동. `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`. 검사 시작에서 동일 광고 게이트 적용; 숨겨진 검사 재노출 없음.
+- 앱 페이지: 관리자(7) 광고 설정 → 재검사는 기존 전체 광고 정책을 사용하며 전문 리포트 스위치와 독립, 동일 보상형 광고 단위 ID 사용을 안내. `app/src/main/java/com/lovematchai/AdminCenter.kt`. 서버 운영값·RPC·광고단위 ID/다른 메뉴 변경 없음.
+- 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt` 완료 판별(실결과/샘플/초안/다른 검사/미완료)과 시도 승인 후 중복 잠금 제거 테스트.

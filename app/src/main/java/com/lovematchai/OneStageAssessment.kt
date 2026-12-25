@@ -1035,6 +1035,13 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
     var answers by rememberSaveable(test) { mutableStateOf(List(questions.size) { -1 }) }
     var sample by rememberSaveable(test) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test) { mutableStateOf(false) }
+    var attemptAuthorized by rememberSaveable(test) { mutableStateOf(false) }
+    val route = when(test) {
+        OneStageTestId.NBTI -> Theme2Routes.NBTI_TEST
+        OneStageTestId.ADHD -> Theme2Routes.ADHD_TEST
+        OneStageTestId.PSYCHOPATHY -> Theme2Routes.PSYCHOPATHY_TEST
+    }
+    val completedBefore = assessmentHasCompletedBefore(archive.records, route)
     val questionScroll = rememberScrollState()
     LaunchedEffect(test, index, started) { questionScroll.scrollTo(0) }
     val current=questions.getOrNull(index)
@@ -1054,11 +1061,15 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                     Text("살펴볼 영역",color=accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
                     Text(questions.map{it.domain}.distinct().joinToString(" · "),color=n.ink,fontSize=12.sp,lineHeight=19.sp)
                 }
-                NeonAction("검사 시작하기  ›",{started=true;sample=false},Modifier.fillMaxWidth())
+                if (archive.loading) Text("이전 검사 기록 확인 중…", color = n.muted, fontSize = 12.sp)
+                AssessmentStartOrRetakeAction(connection,
+                    needsRetakeGate = assessmentRetakeNeedsGate(completedBefore, attemptAuthorized),
+                    preview = false, firstLabel = "검사 시작하기  ›", enabled = !archive.loading,
+                    onStart = { attemptAuthorized = true; started = true; sample = false })
                 if(BuildConfig.DEBUG){
                     TextButton(onClick={
                         answers=questions.mapIndexed{i,q->i % q.choices.size.coerceAtLeast(1)}
-                        sample=true;started=true;finished=true
+                        attemptAuthorized=false;sample=true;started=true;finished=true
                     },modifier=Modifier.fillMaxWidth()) {
                         Text("샘플 응답으로 리포트 미리보기",color=accent)
                     }
@@ -1069,11 +1080,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                 val createdAt = rememberSaveable(test) { System.currentTimeMillis() }
                 val record = remember(id, result, sample) {
                     ArchivedAssessmentReport(
-                        id = id, route = when(test) {
-                            OneStageTestId.NBTI -> Theme2Routes.NBTI_TEST
-                            OneStageTestId.ADHD -> Theme2Routes.ADHD_TEST
-                            OneStageTestId.PSYCHOPATHY -> Theme2Routes.PSYCHOPATHY_TEST
-                        }, title = test.title, art = art, createdAt = createdAt,
+                        id = id, route = route, title = test.title, art = art, createdAt = createdAt,
                         answered = answers.count { it >= 0 }, total = questions.size,
                         preview = false, sample = sample,
                         generalHeading = if(sample) "샘플 응답 요약" else "나의 응답 요약",
@@ -1106,7 +1113,15 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                 Text(if (sample) "테스트 기록은 이번 로그인 세션에서만 보관됩니다." else
                     if (archive.warning) "보관함 저장 상태를 확인해 주세요." else "내 리포트 보관함에서 다시 열람할 수 있습니다.",
                     color = n.muted, fontSize = 12.sp)
-                if(sample) TextButton(onClick={sample=false;finished=false;started=false;index=0;answers=List(questions.size){-1}},modifier=Modifier.fillMaxWidth()){Text("다시 테스트하기",color=accent)}
+                AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = sample,
+                    firstLabel = "검사 시작하기", retakeLabel = if(sample) "다시 테스트하기" else "검사 다시 하기",
+                    onStart = {
+                        archive.add(record)
+                        val returnToIntro = sample
+                        attemptAuthorized = true; sample = false; finished = false
+                        started = !returnToIntro; index = 0; showProgress = false
+                        answers = List(questions.size) { -1 }
+                    })
                 NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
             }
             showProgress -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -1125,7 +1140,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                     }
                 }
                 NeonQuestionNav(index>0,answers[index]>=0,if(index==questions.lastIndex)"결과 확인하기" else "다음 질문  ›",
-                    {if(index>0)index--},{if(index==questions.lastIndex)finished=true else index++})
+                    {if(index>0)index--},{if(index==questions.lastIndex){attemptAuthorized=false;finished=true} else index++})
             }
         }
     }

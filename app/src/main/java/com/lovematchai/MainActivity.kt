@@ -1182,7 +1182,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onBack = { selectedTab = 0 }
                             )
                             11 -> AssessmentArchiveScreen(reportArchive, connection, isAdmin,
-                                onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) }) {
+                                onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) },
+                                canRetake = { route -> route in assessmentVisibility.visible &&
+                                    (route !in Theme2Routes.draftRoutes || DraftAssessmentBank.canPreview(isAdmin, BuildConfig.DEBUG)) },
+                                onRetake = { route -> playGameSound(); openTheme2(route) }) {
                                 ReportInventoryScreen(
                                     Modifier.fillMaxSize(), connection, section = 11,
                                     onOpenCore = { playGameSound(); openTheme2(1) },

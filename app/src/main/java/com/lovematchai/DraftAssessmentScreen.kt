@@ -36,6 +36,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     var finished by rememberSaveable(test?.route) { mutableStateOf(false) }
     var sample by rememberSaveable(test?.route) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test?.route) { mutableStateOf(false) }
+    var attemptAuthorized by rememberSaveable(test?.route) { mutableStateOf(false) }
     val pageScroll = rememberScrollState()
     val questionScroll = rememberScrollState()
     LaunchedEffect(test?.route, index, finished) {
@@ -67,10 +68,15 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                         }
                     }
                 }
-                NeonAction("질문 테스트 시작", { index=0;sample=false },Modifier.fillMaxWidth(),test.contextOptions.isEmpty() || context.isNotEmpty())
+                val completedBefore = assessmentHasCompletedBefore(archive.records, test.route)
+                AssessmentStartOrRetakeAction(connection,
+                    needsRetakeGate = assessmentRetakeNeedsGate(completedBefore, attemptAuthorized),
+                    preview = true, firstLabel = "질문 테스트 시작",
+                    enabled = !archive.loading && (test.contextOptions.isEmpty() || context.isNotEmpty()),
+                    onStart = { attemptAuthorized = true; index = 0; sample = false })
                 OutlinedButton(onClick={
                     answers=test.questions.indices.map{it % options.size}
-                    sample=true;finished=true
+                    attemptAuthorized=false;sample=true;finished=true
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){
                     Text("샘플 응답으로 리포트 미리보기")
                 }
@@ -110,7 +116,14 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 onRewardEarned = { archive.add(record); archive.unlock(record.id) })
             AssessmentReportContent(record, detail)
             Text("테스트 기록은 이번 로그인 세션에서만 보관됩니다.", color = n.muted, fontSize = 12.sp)
-            OutlinedButton(onClick={reset()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){Text("다시 테스트하기")}
+            AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = true,
+                firstLabel = "질문 테스트 시작", retakeLabel = "다시 테스트하기",
+                onStart = {
+                    archive.add(record)
+                    reset()
+                    attemptAuthorized = true
+                    if (test.contextOptions.isEmpty()) index = 0
+                })
             NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
         } else if(test!=null && showProgress){
             NeonProgressPage(title, art, answers.count { it >= 0 }, test.questions.size,
@@ -134,7 +147,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     }
                 }
                 NeonQuestionNav(index>0,(answers.getOrNull(index) ?: -1)>=0,if(index==test.questions.lastIndex)"리포트 확인하기" else "다음 질문",
-                    {if(index>0)index--},{if(index==test.questions.lastIndex){finished=true}else index++})
+                    {if(index>0)index--},{if(index==test.questions.lastIndex){attemptAuthorized=false;finished=true}else index++})
                 TextButton(onClick={reset()}){Text("검사 중단",color=n.muted)}
             }
         }
