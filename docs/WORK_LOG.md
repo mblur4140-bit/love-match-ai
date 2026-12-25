@@ -9480,5 +9480,5 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `eb1d87fb6e4f12139b4dda891b7274c7aaa64ef0`.
 - 소스 변경 커밋: `cb5ce8c0c49c65ca532a88bf308a755e7808550c`.
 - 테스트 변경 커밋: `81a48550065ab65f38ea002dac21616e8dcd264f`.
-- 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기. 다른 ADHD 문항의 질문-선택지 정합성 전수검증은 계속 필요.
+- 검증 상태: GitHub Actions 실행 #2148 (`51857240946`)에서 canonical source 확인 및 `:app:testDebugUnitTest` 포함 전체 validation 성공(Build SUCCESSFUL). APK 패키징은 실행하지 않음. 21개 검사 전반의 의미 정합성 감사는 계속 진행.
 - APK: 미빌드.
