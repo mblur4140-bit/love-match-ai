@@ -5810,3 +5810,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 같은 영역 내 응답 분산, 비교 가능한 척도 내 영역 간 차이, NBTI와 행동 경험 검사의 비교 기준, 인과·진단 과잉 해석 방지, 일반·전문 리포트의 역할을 명문화.
 - 기준 커밋: `2c7b136b784139a263a99e384a1a4be31ecc5e53`. 문서 변경 커밋: `9a9a7ca7e761e7031a7951bf53eb613a6e1242c1`.
 - 검증: GitHub 저장 성공. 코드 테스트와 별개인 정책 문서 변경. APK 빌드 없음.
+
+
+### 2026-12-25 22:37:52 KST — 검사 페이지·응답 종합 모듈 지도 갱신
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 상세·질문·일반/전문 리포트. 대형 기능 모듈: 검사 응답·근거 태깅·영역별 및 교차 응답 분석. 작은 세부 모듈: `AssessmentEvidenceTagger`, `DraftAssessmentEngine.analyzePatterns/analyzeCrossDomain/domainNarrative`, `OneStageScoring.responseSignalRange/profileContrast/profileContrastNarrative/oneStageDomainNarrative`.
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 변경 이유: 전체 응답 조합 기반 개인화 분석을 구현하면서 실제 페이지·기능·세부 함수 연결을 지도에 추적.
+- 변경 내용: 21개 검사 질문·리포트 페이지에 질문/선택지 태깅, 문항 내 응답 패턴, 영역 간 비교, 단일검사 프로필 대비 서술 및 테스트 파일 연결을 추가.
+- 기준 커밋: `ad0d328a946204cda77f5a60c14732c3f21bb191`. 지도 변경 커밋: `750201153d3b6978301f97dc50f5701b1916efdf`.
+- 검증: GitHub 저장 성공. CI·단위 테스트는 진행 중. APK 빌드 없음.
