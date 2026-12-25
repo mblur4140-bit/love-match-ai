@@ -306,6 +306,28 @@ internal object DraftAssessmentEngine {
     fun isComplete(test: DraftTest, question: DraftQuestion, encodedAnswer: Int): Boolean =
         encodedAnswer == SKIPPED_ANSWER || isAnswered(test, question, encodedAnswer)
 
+    fun disclaimerFor(test: DraftTest): String = when (test.route) {
+        118 -> "이 응답만으로 우울증을 진단할 수 없습니다. 증상이 이어지면 전문가와 상의하세요."
+        119 -> "불안 경험을 정리한 결과이며, 불안장애 진단을 대신하지 않습니다."
+        120 -> "강박 관련 경험을 살펴본 결과로, 강박장애 여부는 전문가 평가가 필요합니다."
+        121 -> "사회적 긴장과 회피 경험을 정리한 결과이며, 진단을 대신하지 않습니다."
+        122 -> "관계 경험은 상대와 관계의 맥락에 따라 달라질 수 있습니다."
+        123 -> "자기평가에 관한 현재 응답을 반영하며, 고정된 성격을 뜻하지 않습니다."
+        124 -> "최근 부담에 관한 자기보고 결과로, 스트레스의 원인을 진단하지 않습니다."
+        125 -> "선택한 역할에서의 경험을 반영하며, 다른 역할이나 시기에는 다를 수 있습니다."
+        126 -> "수면 경험을 정리한 결과입니다. 문제가 이어지면 의료진과 상의하세요."
+        127 -> "음주 경험을 돌아보는 결과입니다. 조절이 어렵거나 안전이 걱정되면 전문 지원을 받으세요."
+        128 -> "식사와 신체 경험을 정리한 결과입니다. 건강 문제가 우려되면 의료 전문가와 상의하세요."
+        129 -> "갑작스러운 불안 반응을 정리한 결과로, 공황장애 진단을 대신하지 않습니다."
+        130 -> "외상 관련 반응을 살펴본 결과입니다. 현재 고통이 크면 전문가의 도움을 받으세요."
+        131 -> "기분·에너지 변화의 자기보고 결과로, 양극성장애 진단을 대신하지 않습니다."
+        Theme2Routes.BPD_TEST -> "관계와 감정 경험을 정리한 결과로, 성격장애 진단을 대신하지 않습니다."
+        Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 표현하는 방식에 관한 자기이해 결과입니다."
+        Theme2Routes.EMPATHY_TEST -> "공감 방식은 관계와 상황에 따라 달라질 수 있습니다."
+        Theme2Routes.AUTISM_TEST -> "발달 특성에 관한 자기보고 결과로, 진단은 발달력과 전문가 평가를 통해 확인해야 합니다."
+        else -> "자기보고 응답을 정리한 결과이며, 전문적인 진단을 대신하지 않습니다."
+    }
+
     fun analyze(test: DraftTest, answers: List<Int>, selectedContext: String? = null): DraftAssessmentResult {
         val evidence = test.questions.mapIndexedNotNull { index, question ->
             val rule = ruleFor(test, question)
@@ -354,7 +376,7 @@ internal object DraftAssessmentEngine {
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
             coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
             crossDomainFindings = crossDomain, selectedContext = context, generalText = general, professionalText = professional,
-            disclaimer = "자체 제작 자기보고 문항을 바탕으로 한 결과이며, 표준화된 임상 진단검사를 대신하지 않습니다."
+            disclaimer = disclaimerFor(test)
         )
     }
 
