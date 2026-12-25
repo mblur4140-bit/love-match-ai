@@ -6021,3 +6021,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `de8ada3411dbffc5b5b6ad7c275994954429b71e`.
 - 소스·테스트 커밋: `3795f9420a85c123c40470f5407c8ea5cccedc80`.
 - 검증 상태: signal·라벨·태그 보존, 같은 영역 평균 점수(2.0)에서도 선택 답변의 맥락에 따라 리포트 요약이 달라지는지 확인하는 단위 테스트를 추가했다. CI 실행 대기.
+
+### 2026-12-25 23:15:48 KST — ADHD·사이코패스 답변 맥락 보강 단위 테스트 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크·사이코패스 성향 체크의 질문·응답 및 일반/전문 리포트
+- 대형 기능 모듈: 단일 검사 답변 근거·리포트 생성
+- 작은 세부 모듈: `OneStageQuestionBank.contextualize`, `OneStageScoring.oneStageQualitativeEvidenceSummary`
+- 변경 파일: 검증 기록만 추가 — `docs/WORK_LOG.md`
+- 검증 대상 소스 커밋: `3795f9420a85c123c40470f5407c8ea5cccedc80`.
+- GitHub Actions run: `51797893982`.
+- 검증 결과: canonical source 확인 성공, `:app:testDebugUnitTest` 성공, 전체 workflow 성공. 로그의 Gradle 결과는 `BUILD SUCCESSFUL in 1m 46s`.
+- 확인 범위: 45문항의 문항별 답변 맥락 추가, 기존 라벨·선택 순서·signal 값·태그 동일성, 같은 영역 평균 signal(2.0)에서도 선택 응답의 정성 맥락에 따라 리포트 요약이 달라지는지 확인했다.
+- APK 빌드·패키징·실기기 검증은 수행하지 않았다.
