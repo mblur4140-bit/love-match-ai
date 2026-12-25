@@ -10028,3 +10028,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 현재 브랜치 확인: `theme2-current`는 해당 기준 커밋보다 5개 커밋 앞서 있으며, 두 호출은 각각 `contrast.facetIds`, `level(mean)`으로 수정된 상태다. 따라서 #2231의 실패를 현재 브랜치의 수정 완료본에 대한 실패로 간주하지 않는다.
 - 조치: 현재 브랜치의 수정본과 테스트를 다시 CI에서 검증할 수 있도록 이 기록을 반영한다.
 - 검증 상태: 현재 브랜치의 두 수정 소스 확인. 후속 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26T08:14:47+09:00 양극성 지속 기간 문항의 '해당 시기 없음' 응답 서술 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 양극성 성향 검사(131) 일반·전문 리포트
+- 대형 기능 모듈: 기간 응답의 의미 보존 및 서술형 결과 합성
+- 작은 세부 모듈: `DraftAssessmentEngine.bipolarDurationNoEpisodeNarrative`, `domainNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: BIP-13·BIP-24의 0점 선택지는 '해당 시기가 없었다'인데, 기존 PATTERN_ENDORSEMENT + DURATION 공통 문장은 이를 '그 장면이 오래 이어지는 일은 드물었다'고 표현해 무경험을 짧은 지속 기간으로 오해하게 만들 수 있었음.
+- 변경 내용: 두 문항에서 해당 시기 없음 응답이 확인되면 짧은 기간 서술을 사용하지 않도록 분리. 두 문항 모두 무경험이면 최근 12개월 동안 해당 시기가 보고되지 않았다고 설명하고, 무경험과 실제 기간 선택이 함께 있으면 기간 응답을 하나로 단정하지 않도록 함. 선택지 점수와 기존 평균 산식은 변경하지 않음.
+- 기준 커밋: `d7feb694529707f817b1f166bf2f8e4f4cf5c08f`.
+- 결과 커밋: `2ef4bcd1560a8b9f8d39ae7ca1dc4c9e6df83b33`.
+- 검증 상태: 소스 반영 및 부모 커밋 확인. 회귀 테스트 추가·CI 결과 대기. APK 미빌드.
