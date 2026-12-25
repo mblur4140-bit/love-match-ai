@@ -6344,3 +6344,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `bcc0280b70815a8adf26cdcffe7d16a80abda763`.
 - 결과 테스트 커밋: `34b3575226e6396f72dff154e97cb72408e70acf`.
 - 검증 상태: 테스트 저장 완료. CI 재실행 대기. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 00:41:13 KST — NBTI·ADHD·사이코패스 단일검사 문단의 생활 장면 서술 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → NBTI·ADHD·사이코패스 검사 상세 결과의 일반·전문 리포트
+- 대형 기능 모듈: 답변 근거 기반 영역별 서술 및 일반·전문 해석 분리
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, `oneStageStoryScene`, 영역별 맥락 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 변경 이유: 사용자는 단일검사 리포트가 여전히 딱딱하고, 비슷한 설명·조언 문장이 반복된다고 지적했다.
+- 변경 내용: ADHD·사이코패스 영역의 공통 조언형 문장을 생활 장면을 설명하는 서술로 교체했다. 전문 리포트는 일반 리포트의 안내 문장을 그대로 반복하지 않고, 응답 분산이 확인된 영역에만 해당 주제의 구체적인 장면 차이를 추가한다. 더 이상 쓰이지 않는 문단 인덱스 인자를 제거했다.
+- 보존 사항: 점수·문항·선택지·태그·응답 신호·유형 판정은 변경하지 않았다.
+- 기준 커밋: `c956d8997da8e607868fdf810bd3d7ce3c6c15e2`.
+- 결과 소스 커밋: `612456ad1fe1fc013fc25a07e903b7a7adc0996b`.
+- 검증 상태: 소스 저장 완료. CI 단위 테스트 재실행 결과 대기. APK 빌드·실기기 화면 검증은 수행하지 않았다.
