@@ -9667,3 +9667,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `3e38c954b9b80524cfec6f09f5b05929501e0c3a`.
 - 검증 상태: 소스·테스트 변경 및 공식 브랜치 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:58:40.275+09:00 서술 생성기의 동일 facet ID 다중 측정 프로필 선택 오류 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 21개 검사 공통 일반·전문 리포트 서술 생성 계층
+- 대형 기능 모듈: 응답 근거 프로필 선택 및 일반·전문 서술 생성
+- 작은 세부 모듈: AssessmentNarrativeComposer.compose, composeGeneral, composeProfessional, facetForInsight
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: 21개 검사 리포트 근거 연결 검증 중 동일 facet ID가 서로 다른 meaning/metric 프로필로 분리될 수 있으나 Composer가 associateBy(facetId)로 하나만 남기는 구조를 확인. 통찰의 근거 문항과 다른 측정 프로필을 선택할 위험을 제거.
+- 변경 내용: facet ID별 단일 값 맵을 목록 맵으로 바꾸고, 각 통찰의 evidenceQuestionIds와 실제 겹치는 근거를 가진 facet 프로필을 선택하도록 변경. 교차 facet 분석도 동일한 근거 문항 기준으로 각 프로필을 선택.
+- 기준 커밋: d9dc08681b82590a7c9672e57a1df2727a84c905.
+- 결과 커밋: 2f1abc21ae3d76727a12336a412dd7a659a4a610.
+- 검증 상태: 소스 변경 반영. 회귀 테스트 추가 및 CI 실행 전.
+- APK: 미빌드.
