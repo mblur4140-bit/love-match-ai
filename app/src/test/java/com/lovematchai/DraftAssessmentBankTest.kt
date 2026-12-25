@@ -338,18 +338,24 @@ class DraftAssessmentBankTest {
             val test = DraftAssessmentBank.byRoute(route)!!
             test.questions.forEach { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
-                assertEquals(listOf(0, 1, 2, 3, 4), rule.options.map { it.score })
-                assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
-                assertEquals(EvidenceMetric.FREQUENCY, rule.metric)
-                assertTrue(rule.options.all { it.text.startsWith(test.options[rule.options.indexOf(it)]) })
-                assertTrue(rule.options.all { it.text.contains(" · ") })
+                if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK) {
+                    assertEquals(DraftScorePolarity.NONE, rule.polarity)
+                    assertTrue(rule.options.all { it.score == null })
+                } else {
+                    assertEquals(listOf(0, 1, 2, 3, 4), rule.options.map { it.score })
+                    assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
+                    assertEquals(EvidenceMetric.FREQUENCY, rule.metric)
+                    assertTrue(rule.options.all { it.text.startsWith(test.options[rule.options.indexOf(it)]) })
+                    assertTrue(rule.options.all { it.text.contains(" · ") })
+                }
             }
             val answers = test.questions.indices.map { 2 }
             val result = DraftAssessmentEngine.analyze(test, answers)
             val evidence = result.domains.flatMap { it.evidence }
             assertEquals(test.questions.size, evidence.size)
-            assertTrue(evidence.all { item -> item.selectedTexts.single().contains(" · ") })
-            assertTrue(evidence.all { item -> item.selectedScores == listOf(2) })
+            val scoredEvidence = evidence.filter { it.meaning != DraftSignalMeaning.SAFETY_CHECK }
+            assertTrue(scoredEvidence.all { item -> item.selectedTexts.single().contains(" · ") })
+            assertTrue(scoredEvidence.all { item -> item.selectedScores == listOf(2) })
             assertTrue(evidence.all { item -> item.choiceTags.size == 1 })
         }
     }
@@ -363,15 +369,21 @@ class DraftAssessmentBankTest {
             val test = DraftAssessmentBank.byRoute(route)!!
             test.questions.forEach { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
-                assertEquals(listOf(0, 1, 2, 3, 4), rule.options.map { it.score })
-                assertTrue(rule.options.all { it.text.contains(" · ") })
                 assertEquals(DraftAnswerMode.SINGLE_CHOICE, rule.mode)
+                if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY) {
+                    assertEquals(DraftScorePolarity.NONE, rule.polarity)
+                    assertTrue(rule.options.all { it.score == null })
+                } else {
+                    assertEquals(listOf(0, 1, 2, 3, 4), rule.options.map { it.score })
+                    assertTrue(rule.options.all { it.text.contains(" · ") })
+                }
             }
             val result = DraftAssessmentEngine.analyze(test, test.questions.map { 2 })
             val evidence = result.domains.flatMap { it.evidence }
             assertEquals(test.questions.size, evidence.size)
-            assertTrue(evidence.all { it.selectedTexts.single().contains(" · ") })
-            assertTrue(evidence.all { it.selectedScores == listOf(2) })
+            val scoredEvidence = evidence.filter { it.meaning != DraftSignalMeaning.CONTEXT_ONLY }
+            assertTrue(scoredEvidence.all { it.selectedTexts.single().contains(" · ") })
+            assertTrue(scoredEvidence.all { it.selectedScores == listOf(2) })
             assertTrue(evidence.all { it.choiceTags.size == 1 })
         }
     }
