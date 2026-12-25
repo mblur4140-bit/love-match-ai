@@ -478,13 +478,13 @@ internal object DraftAssessmentEngine {
         val subject = domain?.let { "${it} 영역에서 " } ?: "이 문항은 "
         return when (meaning) {
             DraftSignalMeaning.SYMPTOM_EXPERIENCE ->
-                "$subject$metricDescription를 살펴보는 자기보고 신호입니다. 높은 값은 $higherSignal는 뜻이며 진단을 의미하지 않습니다."
+                "${subject}${metricDescription}를 살펴보는 자기보고 신호입니다. 높은 값은 ${higherSignal}는 뜻이며 진단을 의미하지 않습니다."
             DraftSignalMeaning.PERSONAL_RESOURCE ->
-                "$subject$metricDescription를 통해 활용 가능한 심리적 자원을 살펴봅니다. 높은 값은 $higherSignal는 방향입니다."
+                "${subject}${metricDescription}를 통해 활용 가능한 심리적 자원을 살펴봅니다. 높은 값은 ${higherSignal}는 방향입니다."
             DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-                "$subject$metricDescription를 통해 반복되는 경험이나 선호 패턴을 살펴봅니다. 높은 값은 $higherSignal는 방향이며 진단을 뜻하지 않습니다."
+                "${subject}${metricDescription}를 통해 반복되는 경험이나 선호 패턴을 살펴봅니다. 높은 값은 ${higherSignal}는 방향이며 진단을 뜻하지 않습니다."
             DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK ->
-                "$subject맥락 또는 안전 확인 정보이며 종합 점수에 합산하지 않습니다."
+                "${subject}맥락 또는 안전 확인 정보이며 종합 점수에 합산하지 않습니다."
         }
     }
 
