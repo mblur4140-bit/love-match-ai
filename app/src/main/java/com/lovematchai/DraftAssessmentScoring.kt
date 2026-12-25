@@ -49,6 +49,19 @@ internal data class DraftDomainResult(
     val evidence: List<DraftAnswerEvidence>
 )
 
+internal enum class DraftPatternState { CONSISTENT, VARIABLE, INSUFFICIENT }
+
+internal data class DraftPatternFinding(
+    val facetId: String,
+    val facetLabel: String,
+    val meaning: DraftSignalMeaning,
+    val metric: EvidenceMetric,
+    val state: DraftPatternState,
+    val evidenceCount: Int,
+    val scoreRange: Double?,
+    val questionIds: List<String>
+)
+
 internal data class DraftAssessmentResult(
     val route: Int,
     val title: String,
@@ -57,6 +70,7 @@ internal data class DraftAssessmentResult(
     val coverage: Double,
     val domains: List<DraftDomainResult>,
     val safetyFlags: List<DraftAnswerEvidence>,
+    val patternFindings: List<DraftPatternFinding>,
     val selectedContext: String?,
     val generalText: String,
     val professionalText: String,
@@ -308,21 +322,22 @@ internal object DraftAssessmentEngine {
             )
         }.sortedWith(compareBy<DraftDomainResult>({ it.domain }, { it.meaning.name }, { it.metric.name }))
         val safety = evidence.filter { it.safetyConcern }
+        val patterns = analyzePatterns(evidence)
         val answered = test.questions.indices.count { isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }
         val coverage = if (test.questions.isEmpty()) 0.0 else answered.toDouble() / test.questions.size
         val context = selectedContext?.takeIf { it.isNotBlank() }
-        val general = generalNarrative(test, domains, answered, coverage, safety, context)
-        val professional = professionalNarrative(test, domains, evidence, answered, coverage, safety, context)
+        val general = generalNarrative(test, domains, patterns, answered, coverage, safety, context)
+        val professional = professionalNarrative(test, domains, evidence, patterns, answered, coverage, safety, context)
         return DraftAssessmentResult(
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
-            coverage = coverage, domains = domains, safetyFlags = safety,
+            coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
             selectedContext = context, generalText = general, professionalText = professional,
             disclaimer = "이 결과는 자체 제작 자기보고 문항의 탐색적 요약입니다. 표준화·타당도·신뢰도 검증을 마친 임상검사나 진단 결과가 아니며, 점수만으로 질환이나 성격 특성을 확정할 수 없습니다."
         )
     }
 
     private fun generalNarrative(
-        test: DraftTest, domains: List<DraftDomainResult>, answered: Int, coverage: Double,
+        test: DraftTest, domains: List<DraftDomainResult>, patterns: List<DraftPatternFinding>, answered: Int, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
         append("이번 검사에서는 총 ${test.questions.size}개 문항 중 ${answered}개에 응답했습니다. 기준 기간은 ${test.instructions}입니다. ")
@@ -340,6 +355,9 @@ internal object DraftAssessmentEngine {
         } else {
             append("점수로 해석할 수 있는 응답이 충분하지 않습니다. 판단하기 어렵거나 불확실하다고 선택한 항목은 점수에서 제외했으며, 결과를 성향이나 상태로 단정하지 않습니다.")
         }
+        patterns.filter { it.state == DraftPatternState.VARIABLE }.forEach { finding ->
+            append("\n\n${finding.facetLabel} 영역에서는 응답 간 차이가 함께 나타났습니다. 한 가지 성향으로 단정하기보다 문항별 상황과 경험을 나누어 살펴볼 필요가 있습니다.")
+        }
         if (coverage < 0.8) append("\n\n응답하지 않은 문항이 있어 해석 범위가 제한됩니다. 현재 결과는 완료된 문항의 내용만 반영합니다.")
         if (safety.isNotEmpty()) append("\n\n일부 응답은 일반 점수와 분리해 안전 확인 항목으로 표시했습니다. 해당 내용이 현재도 이어지거나 걱정된다면 의료·정신건강 전문가와 상의하는 것이 좋습니다.")
         append("\n\n이 검사는 진단이나 위험도 판정이 아닙니다. 최근의 수면, 건강 상태, 스트레스, 환경과 역할에 따라서도 응답은 달라질 수 있습니다.")
@@ -347,7 +365,7 @@ internal object DraftAssessmentEngine {
 
     private fun professionalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, evidence: List<DraftAnswerEvidence>,
-        answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
+        patterns: List<DraftPatternFinding>, answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
         append("${test.title} — 응답 근거와 영역별 해석\n")
         append("응답 기준 기간: ${test.instructions}\n")
@@ -355,6 +373,18 @@ internal object DraftAssessmentEngine {
         selectedContext?.let { append("선택한 관계·생활 맥락: ${it}\n") }
         append("\n")
         append("해석 원칙: 문항의 주제, 응답 선택, 측정 방식과 상황 태그를 함께 읽습니다. 서로 다른 측정 방식의 점수는 하나로 합산하지 않으며, 상황 정보와 안전 확인 항목은 별도 근거로 취급합니다.\n\n")
+        if (patterns.isNotEmpty()) {
+            append("응답 패턴의 일관성 검토\\n")
+            patterns.forEach { finding ->
+                val summary = when (finding.state) {
+                    DraftPatternState.CONSISTENT -> "비교 가능한 응답 ${finding.evidenceCount}개에서 점수 차이가 크지 않았습니다."
+                    DraftPatternState.VARIABLE -> "비교 가능한 응답 ${finding.evidenceCount}개 사이에 최대 ${String.format(Locale.US, "%.1f", finding.scoreRange ?: 0.0)}점 차이가 나타났습니다. 동일 영역 안에서도 경험이 달라질 수 있어 단일한 특성으로 단정하지 않습니다."
+                    DraftPatternState.INSUFFICIENT -> "비교 가능한 응답이 ${finding.evidenceCount}개로 적어 반복 패턴을 판단하기 어렵습니다."
+                }
+                append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary 근거 문항 ${finding.questionIds.joinToString(", ")}\\n")
+            }
+            append("이 패턴 검토는 응답 내부의 차이를 설명하기 위한 탐색적 요약이며, 통계적으로 검증된 일관성·신뢰도 지표가 아닙니다.\\n\\n")
+        }
         domains.forEach { domain ->
             append("${domain.domain} — ${metricLabel(domain.metric)}\n")
             val mean = domain.meanScore
@@ -394,6 +424,30 @@ internal object DraftAssessmentEngine {
         if (coverage < 0.8) append("자료의 한계\n응답하지 않은 문항이 전체의 20%를 넘어 결과 해석의 범위가 제한됩니다. 추가 응답을 강요하지 않으며, 현재 자료만으로 결론을 확대하지 않습니다.\n\n")
         append("검사 해석의 한계\n자체 제작 문항이며 표준화된 규준, 진단 절단점, 임상적 민감도·특이도 또는 검사-재검사 신뢰도가 확립되지 않았습니다. 영역 평균은 응답 패턴을 정리하기 위한 내부 요약값일 뿐 임상 점수나 다른 사람과의 비교값이 아닙니다.")
     }
+
+    private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =
+        evidence.filter { it.interpretedScore != null }
+            .groupBy { Triple(it.questionTags.facetId, it.meaning, it.metric) }
+            .map { (key, items) ->
+                val scores = items.mapNotNull { it.interpretedScore }
+                val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
+                val state = when {
+                    scores.size < 3 -> DraftPatternState.INSUFFICIENT
+                    range >= 2.0 -> DraftPatternState.VARIABLE
+                    else -> DraftPatternState.CONSISTENT
+                }
+                DraftPatternFinding(
+                    facetId = key.first,
+                    facetLabel = items.first().questionTags.facetLabel,
+                    meaning = key.second,
+                    metric = key.third,
+                    state = state,
+                    evidenceCount = scores.size,
+                    scoreRange = range.takeIf { scores.size >= 2 },
+                    questionIds = items.map { it.questionId }
+                )
+            }
+            .sortedWith(compareBy<DraftPatternFinding>({ it.facetLabel }, { it.meaning.name }, { it.metric.name }))
 
     private fun scorePhrase(score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric): String {
         val band = when {
