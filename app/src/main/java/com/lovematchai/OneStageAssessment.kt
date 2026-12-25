@@ -1090,9 +1090,9 @@ internal object OneStageScoring {
         val observation = if (variable) {
             when (index % 4) {
                 0 -> "${meaning}과 관련한 경험은 전체적으로 $frequency. 질문에 따라 응답 차이가 있어요."
-                1 -> "같은 ${meaning}도 상황에 따라 달라졌어요. 전체 응답에서는 $frequency."
-                2 -> "문항을 나누어 보면 ${meaning}은 $frequency. 모든 장면에서 같은 모습이 반복되지는 않았어요."
-                else -> "여러 장면을 종합하면 ${meaning}은 $frequency. 일부 상황에서는 다른 반응도 나타났어요."
+                1 -> "같은 ${meaning}도 상황에 따라 달라졌어요. 질문에 따라 응답 차이가 있어요. 전체 응답에서는 $frequency."
+                2 -> "문항을 나누어 보면 ${meaning}은 $frequency. 질문에 따라 응답 차이가 있어요."
+                else -> "여러 장면을 종합하면 ${meaning}은 $frequency. 질문에 따라 응답 차이가 있어요."
             }
         } else when (index % 4) {
             0 -> "평소 ${meaning}과 관련한 경험은 $frequency."
