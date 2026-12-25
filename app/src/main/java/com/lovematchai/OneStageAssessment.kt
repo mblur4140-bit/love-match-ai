@@ -934,13 +934,155 @@ internal object OneStageQuestionBank {
             OneStageChoice("E", "내 목적과 상대의 입장을 함께 확인하고 서로 납득할 방법을 찾는다.", 0),
         )),
     )
+
+    private fun responseFocus(questionId: String): String? = when (questionId) {
+        "ADHD-01" -> "읽던 내용에서 중요한 부분을 놓쳤을 때"
+        "ADHD-02" -> "긴 설명을 듣고 핵심을 따라가야 할 때"
+        "ADHD-03" -> "반복적이거나 익숙한 과제를 이어갈 때"
+        "ADHD-04" -> "외출 준비에서 여러 물건을 챙길 때"
+        "ADHD-05" -> "하던 일을 멈추고 다른 부탁을 받을 때"
+        "ADHD-06" -> "일정과 해야 할 일을 기억해야 할 때"
+        "ADHD-07" -> "흥미가 적지만 중요한 일을 시작할 때"
+        "ADHD-08" -> "여러 단계의 과제를 끝까지 마무리할 때"
+        "ADHD-09" -> "마감까지 시간이 남아 있는 과제를 시작할 때"
+        "ADHD-10" -> "조용히 앉아 있어야 하는 시간이 길어질 때"
+        "ADHD-11" -> "차례를 기다리거나 천천히 진행해야 할 때"
+        "ADHD-12" -> "쉬는 시간에도 몸을 움직이고 싶을 때"
+        "ADHD-13" -> "상대가 말을 끝내기 전에 의견이 떠오를 때"
+        "ADHD-14" -> "원하는 물건을 즉시 결정하고 싶을 때"
+        "ADHD-15" -> "화나거나 답답한 감정이 올라올 때"
+        "ADHD-16" -> "몰입하던 일을 갑자기 바꾸어야 할 때"
+        "ADHD-17" -> "대화나 활동에서 내 차례를 기다릴 때"
+        "ADHD-18" -> "예정에 없던 요청으로 하던 일을 바꾸어야 할 때"
+        "PSY-01" -> "함께 정한 계획이 내 생각과 다르게 진행될 때"
+        "PSY-02" -> "내 일정도 바쁘지만 친구가 도움을 요청할 때"
+        "PSY-03" -> "상대가 중요하게 여기는 이야기를 길게 할 때"
+        "PSY-04" -> "함께 쓰는 물건이나 공간을 사용할 때"
+        "PSY-05" -> "내 선택으로 누군가 불편해졌다는 말을 들을 때"
+        "PSY-06" -> "팀 성과를 나누고 각자의 기여를 인정할 때"
+        "PSY-07" -> "상대가 내 의견에 동의하지 않을 때"
+        "PSY-08" -> "큰 보상이 있지만 함께하는 사람의 부담도 커질 때"
+        "PSY-09" -> "원하는 물건을 사기 위해 예산을 줄여야 할 때"
+        "PSY-10" -> "성과를 인정받을 기회가 생겼을 때"
+        "PSY-11" -> "함께한 활동에서 금전적 이익이 생겼을 때"
+        "PSY-12" -> "보상이 크지 않은 일을 맡게 되었을 때"
+        "PSY-13" -> "남들이 가진 물건이나 지위를 볼 때"
+        "PSY-14" -> "빠른 이익과 장기적인 불편이 함께 예상될 때"
+        "PSY-15" -> "상대가 실망하거나 속상해하는 모습을 볼 때"
+        "PSY-16" -> "친구가 같은 고민을 여러 번 이야기할 때"
+        "PSY-17" -> "내 말이 상대에게 상처가 되었다는 걸 알게 되었을 때"
+        "PSY-18" -> "누군가 곤란한 상황에 처한 것을 보았을 때"
+        "PSY-19" -> "다른 사람의 입장을 이해하기 어려운 갈등을 볼 때"
+        "PSY-20" -> "상대가 도움을 요청했지만 해결이 어려워 보일 때"
+        "PSY-21" -> "다른 사람의 실수로 내게 불편이 생겼을 때"
+        "PSY-22" -> "갑자기 떠오른 계획을 실행하려 할 때"
+        "PSY-23" -> "기분이 좋지 않아 평소와 다른 결정을 하고 싶을 때"
+        "PSY-24" -> "시간이 촉박한 상황에서 중요한 선택을 해야 할 때"
+        "PSY-25" -> "자극적인 글이나 댓글을 접했을 때"
+        "PSY-26" -> "친구들과 즉흥적으로 일정을 바꾸자는 제안을 받을 때"
+        "PSY-27" -> "작은 손해를 감수하고서라도 바로 행동하고 싶을 때"
+        else -> null
+    }
+
+    private fun responseDetail(domain: String, signal: Int): String? = when (domain) {
+        "주의 유지" -> when (signal) {
+            0 -> "내용을 놓치지 않고 흐름을 안정적으로 이어간다."
+            1 -> "밑줄·메모·짧은 휴식으로 흐름을 다시 붙잡는다."
+            2 -> "흥미와 과제 방식에 따라 집중의 차이를 조정한다."
+            3 -> "중간에 생각이나 주변 자극으로 흐름이 끊겨 다시 돌아오는 시간이 든다."
+            4 -> "반복해서 놓친 내용을 확인하거나 외부 요약·재설명에 의존한다."
+            else -> null
+        }
+        "정리·작업기억" -> when (signal) {
+            0 -> "필요한 물건과 순서를 기억해 차례로 처리한다."
+            1 -> "목록·알림·정해 둔 자리에 두는 방법으로 빠뜨림을 줄인다."
+            2 -> "일이 겹치거나 중간에 끊길 때 기억과 순서가 흔들린다."
+            3 -> "하던 일을 멈추면 이전 단계나 챙길 항목을 다시 확인해야 한다."
+            4 -> "체크리스트나 다른 사람의 확인 없이는 여러 단계의 일을 유지하기 어렵다."
+            else -> null
+        }
+        "시작·마무리" -> when (signal) {
+            0 -> "필요한 일을 정한 시점에 시작해 끝까지 마무리한다."
+            1 -> "첫 단계나 짧은 시간 목표를 정하면 시작하기 수월하다."
+            2 -> "흥미·마감·보상에 따라 시작 시점과 마무리 속도가 크게 달라진다."
+            3 -> "시작을 미루거나 중간 단계를 빠뜨려 다시 정리하는 일이 잦다."
+            4 -> "마감 압박이나 외부 확인이 있어야 시작과 완료를 유지하기 쉽다."
+            else -> null
+        }
+        "활동 조절" -> when (signal) {
+            0 -> "앉아 있거나 쉬어야 하는 상황에서도 몸과 생각의 속도를 조절한다."
+            1 -> "짧은 움직임이나 휴식이 있으면 안정적으로 머무를 수 있다."
+            2 -> "상황이 길어지거나 지루해지면 움직임과 초조함이 달라진다."
+            3 -> "자세를 바꾸거나 자리를 옮기고 싶은 충동이 자주 생긴다."
+            4 -> "움직임을 제한해야 할 때 불편이 커져 활동 흐름을 유지하기 어렵다."
+            else -> null
+        }
+        "즉각 반응·충동 조절" -> when (signal) {
+            0 -> "말하거나 결정하기 전 잠시 멈추고 결과를 확인한다."
+            1 -> "짧은 멈춤이나 기준을 정해 두면 반응을 조절할 수 있다."
+            2 -> "감정·긴급성·보상에 따라 멈추는 정도가 달라진다."
+            3 -> "먼저 말하거나 행동한 뒤 상황을 수습하거나 수정하는 일이 잦다."
+            4 -> "즉각적인 반응을 미루기 어려워 관계나 선택에 후속 부담이 생긴다."
+            else -> null
+        }
+        "기다림·전환" -> when (signal) {
+            0 -> "차례나 일정이 바뀌어도 다음 순서를 받아들이고 이동한다."
+            1 -> "예고·타이머·다음 단계 안내가 있으면 전환이 수월하다."
+            2 -> "전환의 예측 가능성과 흥미도에 따라 반응이 달라진다."
+            3 -> "하던 일을 멈추거나 기다리는 동안 다시 집중하기까지 시간이 걸린다."
+            4 -> "기다림이나 갑작스러운 전환이 반복되면 다음 활동을 이어가기 어렵다."
+            else -> null
+        }
+        "자기중심성" -> when (signal) {
+            0 -> "자신의 목표와 상대의 필요를 함께 확인하고 합의점을 찾는다."
+            1 -> "상대에게 기본 배려를 지키면서 자신의 책임과 여유도 고려한다."
+            2 -> "관계와 상황을 살핀 뒤 자신의 입장과 상대의 요구를 조정한다."
+            3 -> "자신의 목표나 편의를 먼저 정하고 필요할 때 상대의 입장을 확인한다."
+            4 -> "상대에게 미칠 영향보다 자신의 목적 달성을 우선하는 선택이 잦다."
+            else -> null
+        }
+        "물질·보상 지향" -> when (signal) {
+            0 -> "즉각적인 이익보다 공정성·관계·장기 결과를 함께 고려한다."
+            1 -> "보상을 고려하되 예산·책임·주변 사람의 부담을 확인한다."
+            2 -> "얻는 이익과 감수할 비용을 비교해 상황에 맞게 결정한다."
+            3 -> "눈앞의 보상이나 인정이 다른 조건보다 우선되는 때가 있다."
+            4 -> "장기적 불편이나 타인의 부담보다 빠른 이익을 우선하는 선택이 잦다."
+            else -> null
+        }
+        "냉담성" -> when (signal) {
+            0 -> "상대의 감정 신호를 알아차리고 공감이나 도움으로 반응한다."
+            1 -> "감정을 인정하고 가능한 범위에서 반응하며 필요하면 경계를 지킨다."
+            2 -> "상대가 원하는 반응을 확인한 뒤 공감과 문제 해결 사이에서 조정한다."
+            3 -> "감정보다 사실 확인이나 해결책에 먼저 집중해 정서적 반응이 늦어진다."
+            4 -> "상대의 불편이나 감정을 뒤로 미루고 자신의 일을 우선하는 때가 많다."
+            else -> null
+        }
+        "충동성" -> when (signal) {
+            0 -> "바로 행동하기보다 결과와 대안을 확인하고 선택한다."
+            1 -> "잠시 멈춰 손익이나 관계에 미칠 영향을 살핀다."
+            2 -> "시간 압박·감정·주변 분위기에 따라 반응 속도가 달라진다."
+            3 -> "먼저 행동한 뒤 결과를 확인하고 수정하는 일이 잦다."
+            4 -> "결과를 충분히 살피기 전에 즉시 행동해 손해나 갈등이 생기는 일이 잦다."
+            else -> null
+        }
+        else -> null
+    }
+
+    private fun contextualize(question: OneStageQuestion): OneStageQuestion {
+        val focus = responseFocus(question.id) ?: return question
+        return question.copy(choices = question.choices.map { choice ->
+            val detail = responseDetail(question.domain, choice.signal) ?: return@map choice
+            choice.copy(text = "${choice.text} · $focus: $detail")
+        })
+    }
+
     fun questions(test: OneStageTestId): List<OneStageQuestion> = all.filter {
         when (test) {
             OneStageTestId.NBTI -> it.id.startsWith("NBTI-")
             OneStageTestId.ADHD -> it.id.startsWith("ADHD-")
             OneStageTestId.PSYCHOPATHY -> it.id.startsWith("PSY-")
         }
-    }
+    }.map(::contextualize)
 }
 
 internal object OneStageScoring {
@@ -1041,6 +1183,105 @@ internal object OneStageScoring {
         }
     }
 
+
+    private fun oneStageQualitativeEvidenceSummary(
+        test: OneStageTestId, domain: OneStageDomainResult, professional: Boolean
+    ): String? {
+        if (test == OneStageTestId.NBTI) return null
+        val details = domain.evidence.mapNotNull { evidence ->
+            evidence.selectedText.substringAfter(" · ", missingDelimiterValue = "")
+                .substringAfter(": ", missingDelimiterValue = "")
+                .takeIf { it.isNotBlank() }
+        }
+        if (details.size < 2) return null
+
+        val rules = when (test) {
+            OneStageTestId.ADHD -> when (domain.domain) {
+                "주의 유지" -> listOf(
+                    "메모·표시·짧은 휴식 활용" to listOf("밑줄", "메모", "짧은 휴식"),
+                    "흥미·과제 조건에 따른 집중 변화" to listOf("흥미", "과제 방식"),
+                    "흐름이 끊긴 뒤 복귀하는 부담" to listOf("흐름이 끊", "다시 돌아오는"),
+                    "외부 요약·재설명 활용" to listOf("외부 요약", "재설명"),
+                    "집중 흐름의 안정적 유지" to listOf("흐름을 안정적으로 이어")
+                )
+                "정리·작업기억" -> listOf(
+                    "목록·알림·정해 둔 위치 활용" to listOf("목록", "알림", "정해 둔 자리"),
+                    "여러 단계의 순서와 기억 관리" to listOf("순서", "기억"),
+                    "중단 뒤 이전 단계 재확인" to listOf("멈추면", "이전 단계", "다시 확인"),
+                    "외부 체크리스트·타인 확인 활용" to listOf("체크리스트", "다른 사람의 확인")
+                )
+                "시작·마무리" -> listOf(
+                    "첫 단계·짧은 목표로 시작" to listOf("첫 단계", "짧은 시간 목표"),
+                    "흥미·마감 조건에 따른 시작 변화" to listOf("흥미", "마감"),
+                    "중간 단계 누락과 재정리" to listOf("중간 단계", "다시 정리"),
+                    "외부 확인·마감 압박 활용" to listOf("마감 압박", "외부 확인")
+                )
+                "활동 조절" -> listOf(
+                    "짧은 움직임·휴식 활용" to listOf("짧은 움직임", "휴식"),
+                    "상황이 길어질 때의 초조" to listOf("길어지", "지루"),
+                    "자세·자리 이동 욕구" to listOf("자세", "자리"),
+                    "움직임 제한 상황의 부담" to listOf("움직임을 제한", "활동 흐름")
+                )
+                "즉각 반응·충동 조절" -> listOf(
+                    "반응 전 멈춤과 결과 확인" to listOf("멈추고", "결과"),
+                    "기준을 정해 반응 조절" to listOf("기준", "반응을 조절"),
+                    "감정·긴급성에 따른 반응 변화" to listOf("감정", "긴급성", "보상"),
+                    "선행 행동 뒤 수습·수정" to listOf("수습", "수정"),
+                    "즉각 반응으로 인한 후속 부담" to listOf("즉각적인 반응", "후속 부담")
+                )
+                else -> listOf(
+                    "예고·타이머·다음 단계 안내" to listOf("예고", "타이머", "안내"),
+                    "흥미·예측 가능성에 따른 전환" to listOf("예측 가능성", "흥미도"),
+                    "전환 뒤 다시 집중" to listOf("전환 후", "다시 집중"),
+                    "기다림·전환에서의 부담" to listOf("기다림", "갑작스러운 전환")
+                )
+            }
+            OneStageTestId.PSYCHOPATHY -> when (domain.domain) {
+                "자기중심성" -> listOf(
+                    "상호 합의와 필요를 함께 고려" to listOf("함께 확인", "합의점"),
+                    "기본 배려와 책임 범위 조정" to listOf("기본 배려", "책임", "여유"),
+                    "관계·상황 맥락을 살핀 뒤 조정" to listOf("관계와 상황", "조정"),
+                    "자기 목표·편의를 먼저 두는 선택" to listOf("목표", "편의", "우선")
+                )
+                "물질·보상 지향" -> listOf(
+                    "공정성과 장기 결과를 함께 고려" to listOf("공정성", "장기"),
+                    "예산·책임·주변 부담 확인" to listOf("예산", "책임", "주변 사람"),
+                    "이익과 비용 비교" to listOf("이익", "비용", "비교"),
+                    "즉각 보상·인정에 기울어짐" to listOf("눈앞의 보상", "인정"),
+                    "빠른 이익을 우선" to listOf("빠른 이익", "우선")
+                )
+                "냉담성" -> listOf(
+                    "감정 신호를 알아차리고 공감" to listOf("감정 신호", "공감"),
+                    "감정 인정과 관계 경계" to listOf("인정", "경계"),
+                    "상대가 원하는 반응 확인" to listOf("원하는 반응", "확인"),
+                    "사실·해결책에 먼저 집중" to listOf("사실 확인", "해결책"),
+                    "상대 감정을 뒤로 미룸" to listOf("뒤로 미루", "감정")
+                )
+                else -> listOf(
+                    "결과·대안을 먼저 확인" to listOf("결과", "대안"),
+                    "멈춰 손익·관계 영향 살피기" to listOf("멈춰", "손익"),
+                    "시간 압박·감정에 따른 반응" to listOf("시간 압박", "감정"),
+                    "먼저 행동한 뒤 수정" to listOf("먼저 행동", "수정"),
+                    "즉시 행동으로 인한 손해·갈등" to listOf("즉시 행동", "손해", "갈등")
+                )
+            }
+            else -> emptyList()
+        }
+        val signals = rules.mapIndexedNotNull { index, (label, keywords) ->
+            val hits = details.count { detail -> keywords.any { keyword -> detail.contains(keyword) } }
+            if (hits > 0) Triple(label, hits, index) else null
+        }.sortedWith(compareByDescending<Triple<String, Int, Int>> { it.second }.thenBy { it.third })
+            .take(2)
+            .map { it.first }
+        if (signals.isEmpty()) return null
+        val summary = signals.joinToString("·")
+        return if (professional) {
+            "문항별 선택 내용을 종합하면 $summary 관련 대응이 이 영역의 선택 패턴을 설명하는 단서로 나타납니다."
+        } else {
+            "응답 맥락에는 $summary 관련 모습도 함께 드러났어요."
+        }
+    }
+
     private fun oneStageDomainNarrative(
         test: OneStageTestId, domain: OneStageDomainResult, index: Int, professional: Boolean,
         contrast: OneStageProfileContrast?
@@ -1117,7 +1358,8 @@ internal object OneStageScoring {
             }
         }
         val contrastText = profileContrastNarrative(test, domain, contrast)
-        val narrative = listOfNotNull(observation, contrastText).joinToString(" ")
+        val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
+        val narrative = listOfNotNull(observation, contrastText, qualitative).joinToString(" ")
         if (!professional) return "$narrative $context"
         val deeperContext = when (test) {
             OneStageTestId.ADHD -> "과제 구조, 주변 자극, 시작 시점 중 한 요소씩 조정해 변화가 생기는지 확인하면 실제로 효과적인 지원을 구분할 수 있습니다."

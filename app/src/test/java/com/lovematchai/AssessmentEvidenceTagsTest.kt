@@ -418,6 +418,57 @@ class AssessmentEvidenceTagsTest {
         )
     }
 
+
+    @Test fun adhdAndPsychopathyAnswersAddQuestionContextWithoutChangingSignalsOrTags() {
+        listOf(OneStageTestId.ADHD, OneStageTestId.PSYCHOPATHY).forEach { test ->
+            val prefix = if (test == OneStageTestId.ADHD) "ADHD-" else "PSY-"
+            val original = OneStageQuestionBank.all.filter { it.id.startsWith(prefix) }
+            val contextual = OneStageQuestionBank.questions(test)
+            assertEquals(original.map { it.id }, contextual.map { it.id })
+            assertTrue(contextual.flatMap { it.choices }.all { it.text.contains(" · ") })
+            assertTrue(contextual.flatMap { it.choices }.map { it.text }.distinct().size >
+                original.flatMap { it.choices }.map { it.text }.distinct().size)
+
+            original.zip(contextual).forEach { (before, after) ->
+                assertEquals(before.choices.map { it.label }, after.choices.map { it.label })
+                assertEquals(before.choices.map { it.signal }, after.choices.map { it.signal })
+                before.choices.zip(after.choices).forEach { (oldChoice, newChoice) ->
+                    assertEquals(
+                        AssessmentEvidenceTagger.forOneStageChoice(test, oldChoice),
+                        AssessmentEvidenceTagger.forOneStageChoice(test, newChoice)
+                    )
+                }
+            }
+        }
+    }
+
+    @Test fun oneStageNarrativeUsesSelectedChoiceContextEvenWhenDomainMeanIsUnchanged() {
+        val test = OneStageTestId.ADHD
+        val questions = OneStageQuestionBank.questions(test)
+        val targetDomain = "주의 유지"
+        val targetQuestions = questions.filter { it.domain == targetDomain }
+        assertEquals(3, targetQuestions.size)
+
+        fun answersFor(signals: List<Int>): List<Int> {
+            var targetIndex = 0
+            return questions.map { question ->
+                val signal = if (question.domain == targetDomain) signals[targetIndex++] else 2
+                question.choices.indexOfFirst { it.signal == signal }
+            }
+        }
+
+        val first = OneStageScoring.analyze(test, questions, answersFor(listOf(0, 2, 4)))
+        val second = OneStageScoring.analyze(test, questions, answersFor(listOf(1, 2, 3)))
+        val firstDomain = first.domains.first { it.domain == targetDomain }
+        val secondDomain = second.domains.first { it.domain == targetDomain }
+        assertEquals(2.0, firstDomain.meanSignal, 0.0001)
+        assertEquals(firstDomain.meanSignal, secondDomain.meanSignal, 0.0001)
+        assertTrue(first.generalText.contains("외부 요약·재설명 활용"))
+        assertTrue(second.generalText.contains("메모·표시·짧은 휴식 활용"))
+        assertFalse(first.generalText.contains("반복해서 놓친 내용을 확인하거나 외부 요약·재설명에 의존한다."))
+        assertFalse(second.generalText.contains("밑줄·메모·짧은 휴식으로 흐름을 다시 붙잡는다."))
+    }
+
     @Test fun oneStageNarrativesDistinguishStableAndVariableAnswersWithTheSameFirstChoice() {
         val test = OneStageTestId.ADHD
         val questions = OneStageQuestionBank.questions(test)
