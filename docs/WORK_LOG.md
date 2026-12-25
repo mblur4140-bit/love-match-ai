@@ -7697,3 +7697,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 커밋: `c4bebed1fcb1cccee7f30380ede2f7cf27c7aace`, `4614476f88adcc544a1accb44b69beac5b642e98`, `afc62065cc2e3d8e05be62e18ed6d2fb314e3afa`
 - 로그 작성 시점 기준 결과 커밋: `afc62065cc2e3d8e05be62e18ed6d2fb314e3afa`
 - 검증 상태: 소스 파일 쓰기 성공. 컴파일·단위 테스트·21개 합성 응답 리포트 검증은 아직 실행 전이며 완료로 간주하지 않음. APK 미빌드.
+
+
+### 2026-12-26 04:15:55.678 KST — 전문 리포트의 일반 서술 중복 추가 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과(라우트 114–116, 118–135) — 일반·전문 리포트
+- 대형 기능 모듈: 공통 영역 비교 서술 및 단일검사 전문 리포트 구성
+- 작은 세부 모듈: `AssessmentNarrativeEngine.profileStory`, `OneStageAssessment.oneStageDomainNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 1차 수정 후 재검토에서 전문 프로필 비교가 일반 문장을 그대로 재사용하고, NBTI·ADHD·사이코패스 전문 영역도 일반 본문을 다시 포함하는 경로가 남아 있음을 확인함.
+- 변경 내용: 전문 프로필 비교는 동일 측정 기준 영역의 평균 차이와 해석 한계를 별도 서술하도록 변경. 단일검사 전문 리포트는 일반 리포트의 관찰 문장을 재사용하지 않고 응답 범위·분포 및 영역 맥락을 중심으로 구성.
+- 기준 커밋: d463a8c46250bdb6a6d0c11be121780cfed8de46
+- 결과 소스 커밋: `c979c6e2a5addca09351558c1bbd3658c8474cb6`, `380b2a64a1714360ce30006cc645054683838927`
+- 로그 작성 시점 기준 결과 커밋: `380b2a64a1714360ce30006cc645054683838927`
+- 검증 상태: 소스 저장 확인. 컴파일·단위 테스트 및 합성 응답 검증 대기. APK 미빌드.
