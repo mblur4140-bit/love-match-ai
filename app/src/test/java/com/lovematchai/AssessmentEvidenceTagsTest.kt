@@ -29,7 +29,7 @@ class AssessmentEvidenceTagsTest {
             DraftAssessmentEngine.optionsFor(test, question).forEachIndexed { index, option ->
                 val answerTags = AssessmentEvidenceTagger.forDraftChoice(test, question, index)
                 assertEquals(index, answerTags.scalePosition)
-                assertEquals(option.score, answerTags.rawSignal)
+                assertEquals(option.score.takeIf { DraftAssessmentEngine.ruleFor(test, question).polarity != DraftScorePolarity.NONE }, answerTags.rawSignal)
                 assertEquals(DraftAssessmentEngine.ruleFor(test, question).metric, answerTags.metric)
                 assertTrue(answerTags.interpretationNote.isNotBlank())
                 if (option.score == null && DraftAssessmentEngine.ruleFor(test, question).meaning in setOf(DraftSignalMeaning.SYMPTOM_EXPERIENCE, DraftSignalMeaning.PERSONAL_RESOURCE, DraftSignalMeaning.PATTERN_ENDORSEMENT)) {
