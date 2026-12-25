@@ -5612,3 +5612,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 전문 본문에서 원문 근거 문구를 요구하던 assertion을 제거하고 비노출 assertion으로 교체. 미채점 응답, 상황별 차이, 영역 간 차이 검증을 현재 리포트 문구에 맞게 갱신. 점수·태그·패턴·교차영역 계산 자체는 변경하지 않음.
 - 기준 커밋: `45f35515b529fba85d66f0250f7b4af823f0c0d7`. 테스트 변경 커밋: `b5b88b0259618d00af8c629ae65257ec134d4454`.
 - 검증: GitHub 파일 저장 성공. CI 재실행 대기. APK 빌드 없음.
+
+### 2026-12-25 22:23:35 KST — 빈도 단계별 서술 테스트 조건 보정
+- 작업자: ChatGPT
+- 앱 페이지: ADHD·사이코패스 결과 일반·전문 리포트. 대형 기능 모듈: 빈도 수준별 관찰형 문장 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: CI에서 중간 빈도 구간은 '상황에 따라 빈도가 달랐어요'로 출력되므로 모든 빈도 단계가 '나타났어요'라는 동일 어미를 포함한다고 가정한 테스트가 실패함.
+- 변경 내용: 특정 빈도 문구가 아닌 '과 관련한 경험은'이라는 서술 구조를 검증하도록 수정. 실제 빈도 수준 표현은 기존 점수 구간별 문구를 유지.
+- 기준 커밋: `d39dbf41e89c13fb48ad732f0305490e9b37ead1`. 테스트 수정 커밋: `63a421ea7d908d04b1fc74e2878c8eea1fa99b44`.
+- 검증: GitHub 저장 확인. 새 CI 단위 테스트 결과 대기. APK 빌드 없음.
