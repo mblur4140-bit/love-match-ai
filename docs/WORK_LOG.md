@@ -6487,3 +6487,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `01b3b5a02c345b5c9f359065599680a8c2a890f7`.
 - 결과 소스 커밋: `13195cfc1157534cd3d370e5885721de739c9444`.
 - 검증 상태: 소스·테스트 변경 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:06:17 KST — 기존 답변 라벨 기대 테스트를 안정 패턴 서술 검증으로 전환
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 추가 검사 이야기형 리포트 회귀 단위 테스트
+- 대형 기능 모듈: 동일 점수 응답의 통합 서술 검증
+- 작은 세부 모듈: `sameScoreResponsesBecomeStableNarrativeWithoutRepeatingSelectedAnswers`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 답변 키워드를 `생각의 반복과 전환`, `일정과 활동 조정` 같은 고정 라벨로 나열하던 구형 구현을 제거했으므로, 그 라벨을 기대하던 테스트도 새 기능의 목적을 검증하도록 변경해야 했다.
+- 변경 내용: 동일 점수 응답이 안정적인 대응 패턴의 자연어 이야기로 요약되는지, 실제 선택 답변 문장을 그대로 반복하지 않는지 검증하도록 테스트를 교체했다.
+- 기준 커밋: `a3baa4ef011fb5b1910354b0b3f444fa64c4fd8d`.
+- 결과 커밋: `87dab026b45f8c77681b0b91393a30f4d6b0949e`.
+- 검증 상태: 테스트 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
