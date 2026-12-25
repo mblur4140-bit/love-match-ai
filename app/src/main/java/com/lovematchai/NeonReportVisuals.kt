@@ -271,11 +271,11 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     val n=NeonAssessmentDesign
     if(signals.size<3) return
     val colors=signalColors
-    Canvas(Modifier.fillMaxWidth().height(178.dp).semantics {
-        contentDescription="영역별 자체 응답 신호 도표. 아래 목록에 각 영역의 실제 평균값 표시."
+    Canvas(Modifier.fillMaxWidth().height(232.dp).semantics {
+        contentDescription="영역별 지수명이 각 다각형 축 바깥에 표시된 응답 신호 도표."
     }) {
-        val u=size.minDimension
-        val radius=u*.40f
+        val radius=minOf(size.width*.265f,size.height*.315f)
+        val center=Offset(size.width/2f,size.height/2f)
         fun vertex(index:Int,fraction:Float): Offset {
             val a=-Math.PI/2+2*Math.PI*index/signals.size
             return center+Offset(cos(a).toFloat()*radius*fraction,sin(a).toFloat()*radius*fraction)
@@ -283,30 +283,47 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
         fun polygon(fraction:(Int)->Float)=Path().apply {
             signals.indices.forEach { i -> val p=vertex(i,fraction(i)); if(i==0) moveTo(p.x,p.y) else lineTo(p.x,p.y) };close()
         }
-        drawCircle(Brush.radialGradient(listOf(n.blue.copy(alpha=.14f),Color.Transparent)),radius*1.18f)
+        drawCircle(Brush.radialGradient(listOf(n.blue.copy(alpha=.14f),Color.Transparent)),radius*1.18f,center)
         for(level in 1..4) drawPath(polygon { level/4f },n.outline,style=Stroke(1.dp.toPx()))
         signals.indices.forEach { i ->
             val color=colors[i%colors.size]
             drawLine(color.copy(alpha=.45f),center,vertex(i,1f),1.dp.toPx())
-            drawCircle(color,3.dp.toPx(),vertex(i,1.08f))
         }
         val profile=polygon { (signals[it].mean/4.0).toFloat() }
         drawPath(profile,Brush.linearGradient(listOf(n.cyan.copy(alpha=.30f),n.violet.copy(alpha=.32f))))
         drawPath(profile,n.cyan.copy(alpha=.16f),style=Stroke(7.dp.toPx(),cap=StrokeCap.Round))
         drawPath(profile,Brush.linearGradient(listOf(n.cyan,n.violet)),style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
-        signals.forEachIndexed { i,s ->
-            val p=vertex(i,(s.mean/4.0).toFloat())
-            drawCircle(colors[i%colors.size].copy(alpha=.24f),7.dp.toPx(),p)
-            drawCircle(n.ink,3.dp.toPx(),p)
-            val labelPoint=vertex(i,1.15f)
-            drawCircle(colors[i%colors.size],8.dp.toPx(),labelPoint)
-            val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color=android.graphics.Color.WHITE
-                textSize=9.dp.toPx()
-                textAlign=Paint.Align.CENTER
-                typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
+        val labelPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color=android.graphics.Color.WHITE
+            textSize=10.dp.toPx()
+            typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
+        }
+        val maxLabelWidth=size.width*.27f
+        signals.forEachIndexed { i, signal ->
+            val valuePoint=vertex(i,(signal.mean/4.0).toFloat())
+            val color=colors[i%colors.size]
+            drawCircle(color.copy(alpha=.24f),7.dp.toPx(),valuePoint)
+            drawCircle(n.ink,3.dp.toPx(),valuePoint)
+            val angle=-Math.PI/2+2*Math.PI*i/signals.size
+            val ux=cos(angle).toFloat()
+            val uy=sin(angle).toFloat()
+            val labelPoint=vertex(i,1.20f)
+            labelPaint.textAlign=when {
+                ux>.28f -> Paint.Align.LEFT
+                ux<-.28f -> Paint.Align.RIGHT
+                else -> Paint.Align.CENTER
             }
-            drawContext.canvas.nativeCanvas.drawText((i+1).toString(),labelPoint.x,labelPoint.y+paint.textSize*.35f,paint)
+            val raw=signal.title
+            val fitted=android.text.TextUtils.ellipsize(
+                raw,labelPaint,maxLabelWidth,android.text.TextUtils.TruncateAt.END).toString()
+            val x=(labelPoint.x+ux*3.dp.toPx()).coerceIn(4.dp.toPx(),size.width-4.dp.toPx())
+            val y=(labelPoint.y+when {
+                uy<-.45f -> -3.dp.toPx()
+                uy>.45f -> labelPaint.textSize+3.dp.toPx()
+                else -> labelPaint.textSize*.35f
+            }).coerceIn(labelPaint.textSize,size.height-3.dp.toPx())
+            drawContext.canvas.nativeCanvas.drawText(fitted,x,y,labelPaint)
+            drawCircle(color,2.5.dp.toPx(),vertex(i,1.04f))
         }
     }
 }
