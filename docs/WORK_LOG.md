@@ -4563,3 +4563,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 문항별 응답 선택지를 화면에 표시하고 음주 상황·공황 맥락 문항의 복수 선택, 건너뛰기와 미응답 구분을 구현. 실제 응답은 `DraftAssessmentEngine`으로 분석해 일반·전문 리포트와 영역별 근거·측정 방식·점수 신호를 생성. 샘플 응답은 별도 미리보기로 유지하고 실제 기록/광고 흐름과 분리. 기존 관리자/디버그 접근 게이트는 유지.
 - 기준 커밋: `8aaf321c5941b46f1e7571330cca075508c92faf`. 결과 커밋: `7facefa9fabe90c5d9fcffb8257600a60e81df9a`.
 - 검증: 소스 저장 성공. 보관함 영구 저장 허용 경로, 컴파일 및 단위 테스트는 후속 연결·검증 예정.
+
+
+### 2026-12-25 19:53:10 KST — 검사 시작 시 선택한 관계·생활 맥락을 리포트 근거에 포함
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 상세·질문·일반/전문 리포트(118–135). 대형 기능 모듈: 검사 맥락 수집 및 분석 보고. 작은 세부 모듈: `DraftAssessmentEngine.analyze`, `generalNarrative`, `professionalNarrative`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 시작 화면에서 선택한 관계/역할 맥락을 분석 결과와 일반·전문 리포트에 보존하도록 연결. 선택 맥락은 점수에 합산하지 않고 결과의 해석 범위로만 표시.
+- 기준 커밋: `ab7b121144e4157a63990ec53d3422a668c57d24`. 결과 커밋: `127c082b9d7ccda3c494266fd050ae8e9684470c`.
+- 검증: 저장 성공. UI 통합 후 테스트 예정.
