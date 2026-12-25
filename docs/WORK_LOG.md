@@ -8869,3 +8869,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `2bf0b876e3ee2aa64ac9b7439ff65e913d95e0f3`.
 - 검증 상태: 소스 변경 GitHub 반영 확인. 회귀 테스트 수정 및 CI 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:04:44.470+09:00 소수 근거·양극성 시기·자폐 특성 구분 회귀 테스트 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 로직의 단위 테스트
+- 대형 기능 모듈: 영역별 근거량 제한 서술, 양극성 동시 발생 맥락, 자폐 특성과 기능 영향 구분 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.sparseDomainsDescribeObservedSignalsWithoutClaimingAStablePattern`, `bipolarNarrativeSeparatesSamePeriodFromDifferentPeriods`, `autismOverviewSeparatesNeutralTraitsFromFunctionalImpact`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 전문가 검토에서 확인된 리포트 해석 오류를 수정한 뒤, 실제 출력이 근거량·시기 구분·특성/기능 구분 원칙을 지키는지 회귀 검증.
+- 변경 내용: 1개와 2개 응답의 제한적 서술을 각각 검증하고, 안정된 경향으로 일반화하거나 과거의 일괄 해석 유보 문구를 출력하지 않는지 확인. BIP-17의 같은 시기·서로 다른 시기·시점 불명확 세 경우가 두 리포트에서 구분되는지 및 선택지 원문을 노출하지 않는지 검증. 자폐 검사 개요가 중립적 특성과 실제 기능 영향을 분리하는지 확인.
+- 기준 커밋: `25c4d2db9d94c7e888ac7e6e97d81e4e1f4d0221`.
+- 테스트 변경 커밋: `b7e1103ff81e148baaaa1a930c7baac576952aba`.
+- 검증 상태: 테스트 소스 GitHub 반영 확인. CI/컴파일 실행 결과 대기.
+- APK: 미빌드.
