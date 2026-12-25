@@ -8148,3 +8148,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `b3fcc04918277f06ca23591593371781924470c6`.
 - 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI는 아직 실행 전.
 - APK: 미빌드. 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:24:41.042+09:00 KST — 단일검사 선택지 맥락 표식 호환성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE NBTI·ADHD·사이코패스 검사 진행 화면
+- 대형 기능 모듈: 단일검사 질문별 응답 선택지 맥락화
+- 작은 세부 모듈: `OneStageQuestionBank.contextualize`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 사용자 요청/이유: 질문별 설명을 기존 회귀 테스트와 앱의 맥락 표시 규칙에 맞춰 유지.
+- 변경 내용: 새 선택지 문구에 기존 테스트가 사용하는 `선택 맥락 ·` 구분자를 명시해 질문별 상황 초점과 응답 신호 설명을 분리.
+- 기준 커밋: `b3fcc04918277f06ca23591593371781924470c6`.
+- 소스 변경 커밋: `bfb20b8d044a501610175f09d429b88d88ebd83d`.
+- 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI는 아직 실행 전.
+- APK: 미빌드. 실기기 UI: 미검증.
