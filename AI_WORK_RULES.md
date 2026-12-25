@@ -8,6 +8,19 @@ Append entries only; never overwrite or delete prior history. Record each later 
 Every newly created file MUST carry the App page header using that file format's valid native comment/header syntax. For formats that do not safely support comments or embedded metadata (for example strict JSON), do not invalidate the file: record the App page association in the nearest governing manifest, metadata file, or WORK_LOG entry. Binary assets and generated binaries must be tracked through their owning manifest/map and WORK_LOG rather than modified to inject text. The header contains only the App page field; do not add large-module or submodule fields to the header.
 App page: For every app UI change, identify the actual app page affected; for shared or non-UI work, use N/A with a brief reason.
 -->
+
+# 최상위 제품 철학 — 사람의 가능성을 발견하게 한다
+
+**LOVE MATCH AI는 사람의 부족함을 판정하는 앱이 아니라, 자신도 미처 발견하지 못한 가능성을 발견하도록 돕는 앱이다.** 사람은 자신의 가능성을 발견할 때 변화할 에너지를 얻는다. 그러므로 모든 검사·분석·일반 리포트·전문 리포트의 가장 중요한 목적은 정확한 자기이해를 바탕으로 사용자가 자신의 빛과 성장 가능성을 발견하게 하는 것이다.
+
+- 약점이나 어려움을 단점·결함·인격적 문제로 낙인찍지 않는다. 어떤 상황과 조건에서 어려움이 나타나는지 설명하고, 같은 성향이 강점으로 발휘될 수 있는 조건과 활용 가능성을 응답 근거에 연결해 함께 보여준다.
+- 유형 설명이나 점수에 사람을 가두지 않는다. 측정된 대표 성향과 실제 응답 조합에서 드러난 그 사람만의 차이·의외성·매력을 함께 해석한다.
+- 사용자가 고른 답변을 그대로 되풀이하거나 분석 용어·태그·점수만 나열하지 않는다. 답변은 개인의 행동 방식, 판단 기준, 관계 패턴과 가능성을 발견하기 위한 근거로 활용한다.
+- 읽는 사람이 자신을 새롭게 이해하고, 스스로의 가능성을 믿고, 한 걸음 변화해 볼 마음을 얻도록 자연스럽고 생생하게 서술한다. 근거 없는 미화·추측·과장은 금지하며 정확성을 지킨다.
+- 이 원칙은 모든 검사와 모든 리포트에 공통 적용한다. 다만 증상·안전 관련 검사에서는 위험 신호나 전문 평가 필요성을 강점으로 미화하거나 축소하지 말고 정확하고 책임 있게 안내한다.
+
+이 철학은 문장 장식이 아니라 제품 설계·분석 로직·리포트 구성·품질 검증의 최우선 판단 기준이다. 다른 일반적인 표현·구현 규칙과 충돌하면 이 철학을 목적 기준으로 삼되, 측정 정확성·근거 수준·안전 원칙은 훼손하지 않는다.
+
 # AI_WORK_RULES.md — 공통 AI 작업 시작 규칙
 
 이 문서는 LOVE MATCH AI 저장소에서 일하는 모든 AI 에이전트의 공통 진입점이다. 개별 에이전트 안내 파일은 이 문서를 먼저 읽도록 연결한다.
