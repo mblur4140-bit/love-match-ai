@@ -52,14 +52,20 @@ internal object AssessmentEvidenceTagger {
             }
         )
 
-    fun forDraftChoice(test: DraftTest, choiceIndex: Int): AssessmentChoiceTags {
-        val metric = metricFor(test.options)
+    fun forDraftChoice(test: DraftTest, question: DraftQuestion, choiceIndex: Int): AssessmentChoiceTags {
+        val rule = DraftAssessmentEngine.ruleFor(test, question)
+        val choice = rule.options.getOrNull(choiceIndex)
         return AssessmentChoiceTags(
-            metric = metric,
-            scalePosition = choiceIndex.takeIf { it in test.options.indices },
-            rawSignal = null,
-            signalDirection = "unscored_response_position",
-            interpretationNote = "응답 단계의 위치만 보존합니다. 역문항 여부와 점수 방향은 문항별 채점 키가 확정되기 전까지 추정하지 않습니다."
+            metric = rule.metric,
+            scalePosition = choiceIndex.takeIf { choice != null },
+            rawSignal = choice?.score,
+            signalDirection = when {
+                rule.polarity == DraftScorePolarity.REVERSE -> "reverse_scored_for_construct"
+                rule.polarity == DraftScorePolarity.FORWARD -> "forward_scored_for_construct"
+                rule.meaning == DraftSignalMeaning.SAFETY_CHECK -> "separate_safety_signal"
+                else -> "context_only_not_scored"
+            },
+            interpretationNote = rule.interpretation
         )
     }
 
@@ -119,10 +125,5 @@ internal object AssessmentEvidenceTagger {
         )
     }
 
-    private fun metricFor(options: List<String>): EvidenceMetric = when {
-        options.any { it.contains("일") || it.contains("날") } -> EvidenceMetric.FREQUENCY
-        options.any { it.contains("시간") || it.contains("영향") || it.contains("피하") } -> EvidenceMetric.IMPACT
-        options.any { it.contains("그렇다") } -> EvidenceMetric.AGREEMENT
-        else -> EvidenceMetric.EXPERIENCE_INTENSITY
-    }
+
 }
