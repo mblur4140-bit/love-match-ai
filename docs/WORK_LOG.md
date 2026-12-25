@@ -5640,3 +5640,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: '샘플 응답으로 리포트 미리보기'를 '예시 응답으로 결과 미리보기'로, 예시 결과 제목을 '예시 결과'로 변경. 예시 결과가 실제 검사 기록에 포함되지 않는다는 안내와 예시 재진입 버튼 문구를 자연스럽게 수정.
 - 기준 커밋: `theme2-current`의 변경 직전 파일 기준 SHA `05775f83f912cb3b1871995e94d06d9e5c0da07d` (기준 브랜치 최신 상태 확인 후 적용). 소스 변경 커밋: `a6ef4d675cc4fe53ffcd98bc93bee7e75ac0274d`.
 - 검증: GitHub 저장 직후 파일 재조회로 내용 일치 확인. 컴파일·CI·실기기 렌더링은 최종 검증 대기. APK 빌드 없음.
+### 2026-12-25 22:24:57 KST — 검사별 마지막 안내 테스트의 공통 진단 문구 가정 제거
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 일반·전문 리포트. 대형 기능 모듈: 검사별 맞춤 안내 검증. 작은 세부 모듈: `DraftAssessmentBankTest.everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 마지막 안내를 검사별로 짧고 다르게 구성했으므로 모든 검사 안내에 '진단'이라는 동일 단어가 들어가야 한다는 과거 테스트 조건은 새 설계와 맞지 않음.
+- 변경 내용: 공통 단어 포함 여부 대신 모든 검사에 해당 검사 전용 안내 문구가 비어 있지 않은지 검증하도록 수정.
+- 기준 커밋: `65450365102ed1de15b845327288505703d1c31f`. 테스트 변경 커밋: `b97f6d4e791812e6eec6660bd57e52ca33bd4873`.
+- 검증: GitHub 저장 성공. 후속 CI·단위 테스트 대기. APK 빌드 없음.
