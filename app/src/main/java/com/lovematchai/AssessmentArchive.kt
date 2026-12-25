@@ -77,7 +77,8 @@ internal fun assessmentArchiveCards(records: List<ArchivedAssessmentReport>): Li
     }
 internal fun assessmentArchiveCanPersist(report: ArchivedAssessmentReport): Boolean =
     !report.preview && !report.sample && report.route in Theme2Routes.assessmentRoutes &&
-        report.total > 0 && report.answered in 1..report.total
+        report.total > 0 && if (report.route in Theme2Routes.draftRoutes)
+            report.answered in 1..report.total else report.answered == report.total
 
 private fun jsonStrings(values: List<String>) = JSONArray().apply { values.forEach { put(it) } }
 private fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
