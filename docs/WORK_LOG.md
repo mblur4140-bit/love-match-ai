@@ -5065,3 +5065,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: assertion을 실제 리포트 출력 계약인 `응답 태그:`로 정정. 리포트 출력 및 채점 로직은 변경하지 않음.
 - 기준 커밋: `031523c38ec94afe435a49dd76d42cbeba2c0f77`. 테스트 수정 커밋: `a01058b40b44985961e1e0dcf2b2c3be787a336f`.
 - 검증: 실패 원인 확인 및 테스트 assertion 수정 저장 완료. 후속 CI 컴파일·단위 테스트 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:54:46 KST — 상황 맥락 태그의 인과 표현 오탐 방지
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 질문 및 전문 리포트, 추가 18개 검사 질문 및 일반/전문 리포트(관리자/디버그 전용 유지). 대형 기능 모듈: 질문 맥락 태깅 및 응답 근거 해석. 작은 세부 모듈: `AssessmentEvidenceTagger.questionTags`의 `situational_context` 판별.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 질문 문구에서 단순 부분 문자열 `때`를 검색하면 시간 명사 표현뿐 아니라 인과 접미 표현 `때문에`까지 상황 맥락으로 잘못 분류할 수 있음.
+- 변경 내용: `때`를 독립된 시간 명사로 판별하는 정규식과 `그때`·`이때`·`당시` 표현을 사용하고, 기존의 명시적 상황·경우·만약·예상하지 못한 단서는 유지. 채점·점수·응답 선택·리포트 산식은 변경하지 않음.
+- 기준 커밋: `9ad46fd0d535060aa8cc53ffd331f4a6caa499b8`. 소스 변경 커밋: `18c7886eda7a3ca678bd92d0083ca1df5a4a1b78`.
+- 검증: GitHub 저장 및 `theme2-current` HEAD 반영 확인. 회귀 테스트 추가 및 CI 검증은 다음 작업에서 진행 예정. APK 빌드 없음.
