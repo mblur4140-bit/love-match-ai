@@ -130,9 +130,13 @@ internal object AssessmentNarrativeComposer {
         facets: Map<String, List<AssessmentFacetProfile>>
     ): AssessmentFacetProfile? {
         val candidates = facets[facetId].orEmpty()
-        return candidates.firstOrNull { facet ->
-            facet.evidence.any { it.questionId in insight.evidenceQuestionIds }
-        } ?: candidates.singleOrNull()
+        return if (insight.evidenceQuestionIds.isEmpty()) {
+            candidates.singleOrNull()
+        } else {
+            candidates.firstOrNull { facet ->
+                facet.evidence.any { it.questionId in insight.evidenceQuestionIds }
+            }
+        }
     }
 
     private fun nbtiPreference(axis: String, mean: Double, range: Double?): String {
