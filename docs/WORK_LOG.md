@@ -5968,3 +5968,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `a9b63d0bc348b8d0d06aadf89fa696df7615237b`.
 - 수정 커밋: `cee5c19c6adcf552951c1501f7249e00f11f74ce`.
 - 검증 상태: 정적 코드 확인 완료. CI 재검증 대기.
+
+### 2026-12-25 23:07:55 KST — 문항별 응답 변동 서술의 공통 핵심 문구 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크·사이코패스 성향 체크의 일반·전문 리포트
+- 대형 기능 모듈: 영역별 응답 변동 분석·서술 생성
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 ADHD/사이코패스 변동 응답 문장 4개 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI 250개 테스트 중 249개 통과, 1개 실패. 변동 판정은 정상이나 영역 순서에 따라 다른 문장 분기를 선택하면서 핵심 표현이 일부 분기에서 빠져 테스트가 기대하는 응답 차이 안내를 확인하지 못했다.
+- 변경 내용: 네 가지 문장 변형 모두에 '질문에 따라 응답 차이가 있어요'라는 핵심 의미를 유지하되 문장 시작과 설명 순서는 다르게 구성했다.
+- 보존 사항: 응답 신호 범위·변동 임계값·평균·선택지 점수·태그는 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `969e53f68f5a572f9616e2524d48542b444e7a6f`.
+- 수정 커밋: `8291e67b337e3631f0daac36f8e2e304e5e34ab8`.
+- 검증 상태: CI에서 확인된 단일 문구 assertion 원인을 수정했다. 재검증 대기.
