@@ -6197,3 +6197,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `8cce96323183db47adde1bcb9d53ee62b95db141`.
 - 결과 소스 커밋: `bf0c76e2679d6138ec7c1e99ff35f109a9091cde`.
 - 검증 상태: 소스 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:37:00 KST — 추가 검사 전문 리포트의 반복 도입 패턴 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 영역별 생활 장면 도입 및 전문 해석 순서
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`의 opening·전문 detail 결합
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI에서 문단 도입 다양성 테스트가 전문 리포트 일부에서 실패했다. 개인 자원·반복 패턴 영역에 동일한 안내형 첫 구절을 붙이고 전문 리포트에서 해석 문장을 장면보다 먼저 배치하는 방식이 도입 다양성을 낮출 수 있었다.
+- 변경 내용: 영역의 고유 생활 장면과 점수 해석을 바로 연결하고, 전문 리포트도 공통 도입 설명보다 해당 영역의 장면을 먼저 제시한 뒤 응답 분산·근거 해석을 덧붙이도록 순서를 통일했다.
+- 보존 사항: 점수·응답 분산 판정·측정 의미·답변 맥락·태그·문항은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `3d7a317533d51eb2458147b66af6a2770a340f4b`.
+- 결과 소스 커밋: `97e9c474f8aad33fc840e70073e6a4708053cbb4`.
+- 검증 상태: 소스 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
