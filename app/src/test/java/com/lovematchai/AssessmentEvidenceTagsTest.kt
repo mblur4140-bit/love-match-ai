@@ -301,4 +301,25 @@ class AssessmentEvidenceTagsTest {
     }
 
 
+    @Test fun archivedProfessionalDetailsHideRawQuestionAndAnswerEvidence() {
+        listOf(
+            "ADHD-01 · 원래 질문 문장",
+            "질문 태그: 집중",
+            "선택 응답: 자주 그렇다",
+            "근거 태그: self_report",
+            "응답 태그: frequency",
+            "해석 구분: 경험 빈도·불편 신호",
+            "기준 기간 평소 한 달"
+        ).forEach { line ->
+            assertTrue("Raw evidence row should be hidden: $line", isRawAssessmentEvidenceLine(line))
+        }
+        listOf(
+            "응답 5개를 빈도 기준으로 종합했습니다.",
+            "해석 범위 · 자기보고 경험",
+            "생활에 미치는 영향은 크다고 답했어요."
+        ).forEach { line ->
+            assertFalse("Synthesized summary should remain visible: $line", isRawAssessmentEvidenceLine(line))
+        }
+    }
+
 }
