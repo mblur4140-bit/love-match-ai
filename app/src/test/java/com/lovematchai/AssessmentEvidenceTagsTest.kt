@@ -599,4 +599,75 @@ class AssessmentEvidenceTagsTest {
         assertTrue(variable.generalText.contains("질문에 따라 응답 차이가 있어"))
     }
 
+
+    @Test fun sameMeanDifferentAnswerProfilesAreRecheckedAcrossEveryOneStageDomain() {
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            questions.map { it.domain }.distinct().forEach { targetDomain ->
+                val targetQuestions = questions.filter { it.domain == targetDomain }
+                if (targetQuestions.size < 3) return@forEach
+
+                val commonSignals = targetQuestions
+                    .map { question -> question.choices.map { it.signal }.toSet() }
+                    .reduce { common, signals -> common intersect signals }
+                    .sorted()
+                assertTrue(
+                    "${test.name}/$targetDomain needs at least three shared answer signals: $commonSignals",
+                    commonSignals.size >= 3
+                )
+
+                val low = commonSignals.first()
+                val middle = commonSignals[commonSignals.size / 2]
+                val high = commonSignals.last()
+                val innerLow = commonSignals[1]
+                val innerHigh = commonSignals[commonSignals.lastIndex - 1]
+                var targetIndex = 0
+
+                fun answers(innerProfile: Boolean): List<Int> {
+                    targetIndex = 0
+                    return questions.map { question ->
+                        val signal = if (question.domain != targetDomain) {
+                            question.choices.map { it.signal }.sorted()[question.choices.size / 2]
+                        } else {
+                            val position = targetIndex++
+                            when (position) {
+                                0 -> if (innerProfile) innerLow else low
+                                1 -> middle
+                                2 -> if (innerProfile) innerHigh else high
+                                else -> middle
+                            }
+                        }
+                        question.choices.indexOfFirst { it.signal == signal }.also { choiceIndex ->
+                            assertTrue(
+                                "${test.name}/$targetDomain has no choice for signal $signal in ${question.id}",
+                                choiceIndex >= 0
+                            )
+                        }
+                    }
+                }
+
+                val outer = OneStageScoring.analyze(test, questions, answers(innerProfile = false))
+                val inner = OneStageScoring.analyze(test, questions, answers(innerProfile = true))
+                val outerDomain = outer.domains.first { it.domain == targetDomain }
+                val innerDomain = inner.domains.first { it.domain == targetDomain }
+                assertEquals(
+                    "${test.name}/$targetDomain synthetic profiles must preserve the mean",
+                    outerDomain.meanSignal,
+                    innerDomain.meanSignal,
+                    0.0001
+                )
+                assertNotEquals(
+                    "${test.name}/$targetDomain report must use answer-level context beyond the mean",
+                    outer.generalText,
+                    inner.generalText
+                )
+                assertNotEquals(
+                    "${test.name}/$targetDomain professional report must use answer-level context beyond the mean",
+                    outer.professionalText,
+                    inner.professionalText
+                )
+            }
+        }
+    }
+
 }
