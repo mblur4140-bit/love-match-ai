@@ -6081,3 +6081,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: `993fd3b4074339b4a014c761735592c60cc6cf03`.
 - 직전 검증 결과: run `51798944041`에서 255개 중 254개 통과, `reportDomainParagraphsUseVariedNarrativeOpenings` 1개 실패. 원인은 일부 영역의 장면 도입 중복이었다.
 - 검증 상태: 영역별 장면 도입 보완 후 CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+### 2026-12-25 23:25:59 KST — 이야기체 문단 순서 결정의 잔여 인덱스 참조 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 18개 검사(118–135) 일반·전문 리포트
+- 대형 기능 모듈: 응답 분산·근거 상태 기반 서술 순서 결정
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `storyLevel`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 검사별 문단 도입을 세분화하면서 인덱스 기반 순서를 근거 상태 기반으로 바꾸는 과정에서 이전 `index` 참조가 반환문에 남아 있는 것을 소스 재확인 중 발견했다.
+- 변경 내용: 전문 문단의 설명 순서를 응답 분산(range) 및 개인 자원 측정 여부로 결정하도록 잔여 인덱스 참조를 제거했다. 이야기체 점수 표현도 영역 의미에 맞춰 더 자연스러운 생활 언어로 정리했다.
+- 보존 사항: 점수 계산·문항·선택지·태그·유형 판정 불변.
+- 기준 브랜치/커밋: `theme2-current` / `f9f24048cf067d69c0f2dc0e0cb49a4c5404cb94`.
+- 결과 커밋: `707b377cf8481855b533928dd563f80ec7e224d5`.
+- 검증 상태: CI run `51799293950`는 직전 커밋 `993fd3b4074339b4a014c761735592c60cc6cf03`를 대상으로 실행 중이며, 이번 수정 커밋에서 재검증이 필요하다. APK 빌드·실기기 UI 검증은 수행하지 않았다.
