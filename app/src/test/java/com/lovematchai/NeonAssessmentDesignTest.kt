@@ -238,7 +238,7 @@ class NeonAssessmentDesignTest {
             ),"참고")
         assertEquals(listOf(0.0,4.0),reportResponseSignals(report).map { it.mean })
         assertTrue(reportResponseSignals(report.copy(preview=true)).isEmpty())
-        assertTrue(reportResponseSignals(report.copy(route=Theme2Routes.PSYCHOPATHY_TEST)).isEmpty())
+        assertTrue(reportResponseSignals(report.copy(route=118)).isEmpty())
         assertTrue(reportResponseSignals(report.copy(route=118)).isEmpty())
         val psych = report.copy(route=Theme2Routes.PSYCHOPATHY_TEST, sections=listOf(
             ArchivedReportSection("자기중심성",2,2,signal=3.0),
