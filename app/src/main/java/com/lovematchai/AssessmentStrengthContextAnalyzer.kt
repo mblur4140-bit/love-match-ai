@@ -14,6 +14,7 @@ internal enum class AssessmentResourceEvidenceState {
 internal data class AssessmentResourceFinding(
     val facetId: String,
     val facetLabel: String,
+    val metric: EvidenceMetric,
     val state: AssessmentResourceEvidenceState,
     val scoredEvidenceCount: Int,
     val meanSignal: Double?,
@@ -75,6 +76,7 @@ internal object AssessmentStrengthContextAnalyzer {
                 AssessmentResourceFinding(
                     facetId = facet.facetId,
                     facetLabel = facet.facetLabel,
+                    metric = facet.metric,
                     state = state,
                     scoredEvidenceCount = count,
                     meanSignal = mean,
