@@ -8311,3 +8311,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `73ba7559173d1e599910c0629f46759ae47f8bb9`.
 - 검증 상태: 테스트 소스 반영 확인. 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:33:30.766+09:00 전체 검사 질문·근거 태그 수 회귀 기준 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 질문·일반/전문 리포트
+- 대형 기능 모듈: 검사 질문 은행의 전체 문항 근거 태그 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.allDraftAssessmentQuestionsAndChoicesReceiveCautiousEvidenceTags`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+- 사용자 요청/이유: 우울감 안전 확인 문항 추가에 따라 전체 질문 수 기준을 최신 문항 은행과 일치시킴.
+- 변경 내용: 전체 추가 검사 질문 수 회귀 기준을 256개에서 257개로 갱신. 문항 수 변경 외 태그 검증 기준은 유지.
+- 기준 커밋: `aaeee916e4963b10a0921a3e3cdea7d605157013`.
+- 테스트 변경 커밋: `2c28c62bdbc69df86484d126066706462f65e7cd`.
+- 검증 상태: 테스트 소스 반영 확인. 실행 전.
+- APK: 미빌드.
