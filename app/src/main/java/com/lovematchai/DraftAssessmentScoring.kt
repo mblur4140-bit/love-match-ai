@@ -468,7 +468,7 @@ internal object DraftAssessmentEngine {
         )
 
         return when (id) {
-            "ALC-13" -> scored(monthlyFrequency, EvidenceMetric.EXPERIENCE_INTENSITY)
+            "ALC-13" -> scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
             "ALC-14", "ALC-15", "ALC-16", "ALC-17", "ALC-18", "ALC-19" ->
                 scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
             "ALC-20" -> scored(listOf(
@@ -476,11 +476,12 @@ internal object DraftAssessmentEngine {
                 DraftAnswerOption("2~3회 있었다", 2), DraftAnswerOption("4~5회 있었다", 3),
                 DraftAnswerOption("6회 이상 있었다", 4)
             ), EvidenceMetric.IMPACT)
-            "ATE-17", "ATE-18", "ATE-19", "ATE-20" ->
-                scored(frequency, EvidenceMetric.FREQUENCY)
+            "ATE-17", "ATE-18", "ATE-19" ->
+                scored(frequency, EvidenceMetric.FREQUENCY, DraftSignalMeaning.PERSONAL_RESOURCE)
+            "ATE-20" -> scored(frequency, EvidenceMetric.FREQUENCY)
             "PAN-18", "PAN-19", "PAN-20", "PAN-21", "PAN-22", "PAN-23" ->
                 scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
-            "PAN-24" -> scored(monthlyFrequency, EvidenceMetric.IMPACT)
+            "PAN-24" -> scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
             "BIP-18", "BIP-19", "BIP-20", "BIP-21", "BIP-22", "BIP-23" ->
                 scored(monthlyFrequency, EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-24" -> scored(listOf(
