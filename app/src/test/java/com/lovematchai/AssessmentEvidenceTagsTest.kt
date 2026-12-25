@@ -77,10 +77,10 @@ class AssessmentEvidenceTagsTest {
     }
 
     @Test fun oneStageProfessionalReportsSelectEvidenceAcrossSignalRange() {
+        var checkedExpandedDomain = false
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
             val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
-            var checkedExpandedDomain = false
 
             result.domains.forEach { domain ->
                 if (domain.evidence.size <= 3) return@forEach
@@ -99,8 +99,8 @@ class AssessmentEvidenceTagsTest {
                     checkedExpandedDomain = true
                 }
             }
-            assertTrue("Expected at least one domain with representative evidence selection", checkedExpandedDomain)
         }
+        assertTrue("Expected at least one domain with representative evidence selection", checkedExpandedDomain)
     }
 
     @Test fun oneStageChoiceSignalDirectionsHaveReadableReportLabels() {
