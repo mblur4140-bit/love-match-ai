@@ -9,6 +9,7 @@ internal enum class AssessmentStoryContrastKind {
 internal data class AssessmentNarrativeStoryMatch(
     val storyId: String,
     val facetId: String,
+    val metric: EvidenceMetric,
     val evidenceQuestionIds: List<String>,
     val semanticTags: Set<String>,
     val contrastFacetIds: List<String>,
@@ -69,38 +70,55 @@ internal object AssessmentNarrativeStoryMatcher {
     ): List<AssessmentNarrativeStoryMatch> {
         val eligibleInsights = plan.generalInsights
             .filter { it.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE }
-        val resourceFindings = strengths.resourceFindings.associateBy { it.facetId }
-        val patterns = AssessmentPatternAnalyzer.analyze(profile).facets.associateBy { it.facetId }
+        val patterns = AssessmentPatternAnalyzer.analyze(profile).facets.associateBy {
+            Triple(it.facetId, it.meaning, it.metric)
+        }
         val matches = rules.mapNotNull { rule ->
-            val facet = profile.facets.firstOrNull {
-                it.facetId == rule.facetId && it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name
-            } ?: return@mapNotNull null
-            val insight = eligibleInsights.firstOrNull { rule.facetId in it.facetIds } ?: return@mapNotNull null
-            val finding = resourceFindings[rule.facetId] ?: return@mapNotNull null
-            if (finding.state !in setOf(
-                    AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED,
-                    AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
-                )) return@mapNotNull null
+            val candidates = profile.facets.mapNotNull { facet ->
+                if (facet.facetId != rule.facetId ||
+                    facet.meaning != DraftSignalMeaning.PERSONAL_RESOURCE.name
+                ) return@mapNotNull null
 
-            val evidence = facet.evidence.filter { item ->
-                item.questionId.startsWith(rule.questionPrefix) &&
-                    item.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
-                    item.interpretedSignal != null &&
-                    !item.isContextOnly &&
-                    !item.isSafetySignal
-            }.distinctBy { it.questionId }
-            if (evidence.size < rule.minimumEvidence) return@mapNotNull null
-            if (!insight.evidenceQuestionIds.containsAll(evidence.map { it.questionId })) return@mapNotNull null
+                val evidence = facet.evidence.filter { item ->
+                    item.questionId.startsWith(rule.questionPrefix) &&
+                        item.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                        item.metric == facet.metric &&
+                        item.interpretedSignal != null &&
+                        !item.isContextOnly &&
+                        !item.isSafetySignal
+                }.distinctBy { it.questionId }
+                if (evidence.size < rule.minimumEvidence) return@mapNotNull null
+
+                val evidenceIds = evidence.map { it.questionId }
+                val insight = eligibleInsights.singleOrNull { candidate ->
+                    rule.facetId in candidate.facetIds &&
+                        candidate.evidenceQuestionIds.containsAll(evidenceIds)
+                } ?: return@mapNotNull null
+                val finding = strengths.resourceFindings.singleOrNull {
+                    it.facetId == rule.facetId && it.metric == facet.metric
+                } ?: return@mapNotNull null
+                if (finding.state !in setOf(
+                        AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED,
+                        AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
+                    )
+                ) return@mapNotNull null
+
+                Triple(facet, evidence, insight)
+            }
+            // If multiple metric profiles independently qualify for one fixed story,
+            // do not select one by list order; the evidence-to-story mapping is ambiguous.
+            val (facet, evidence, _) = candidates.singleOrNull() ?: return@mapNotNull null
 
             val story = AssessmentNarrativeStoryCatalog.findById(rule.storyId) ?: return@mapNotNull null
             if (story.tags.intersect(rule.semanticTags).isEmpty()) return@mapNotNull null
             if (story.evidenceRequirements != rule.requiredEvidenceRequirements) return@mapNotNull null
 
-            val contrast = relatedContrast(profile, rule, patterns)
+            val contrast = relatedContrast(profile, rule, facet.metric, patterns)
             if (rule.storyId == "recovery-rhythm" && contrast.first.isEmpty()) return@mapNotNull null
             AssessmentNarrativeStoryMatch(
                 storyId = story.id,
                 facetId = facet.facetId,
+                metric = facet.metric,
                 evidenceQuestionIds = evidence.map { it.questionId }.sorted(),
                 semanticTags = rule.semanticTags,
                 contrastFacetIds = contrast.first,
@@ -113,17 +131,21 @@ internal object AssessmentNarrativeStoryMatcher {
     private fun relatedContrast(
         profile: AssessmentEvidenceProfile,
         rule: Rule,
-        patterns: Map<String, AssessmentFacetPattern>
+        resourceMetric: EvidenceMetric,
+        patterns: Map<Triple<String, String, EvidenceMetric>, AssessmentFacetPattern>
     ): Pair<List<String>, AssessmentStoryContrastKind?> {
         // Stress recovery is paired only with repeated, higher-burden evidence.
         if (rule.storyId == "recovery-rhythm") {
             val burdenIds = listOf("요구와-부담의-누적", "일상-기능과-긴장의-영향")
             val supported = burdenIds.filter { id ->
-                val facet = profile.facets.firstOrNull { it.facetId == id } ?: return@filter false
-                val pattern = patterns[id] ?: return@filter false
-                facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
-                    pattern.metric == EvidenceMetric.FREQUENCY &&
-                    pattern.scoredEvidenceCount >= 3 &&
+                val facet = profile.facets.singleOrNull {
+                    it.facetId == id &&
+                        it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
+                        it.metric == EvidenceMetric.FREQUENCY
+                } ?: return@filter false
+                val pattern = patterns[Triple(facet.facetId, facet.meaning, facet.metric)]
+                    ?: return@filter false
+                pattern.scoredEvidenceCount >= 3 &&
                     pattern.signalBand == AssessmentSignalBand.HIGHER_SIGNAL
             }
             return supported to AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL.takeIf { supported.isNotEmpty() }
@@ -135,9 +157,11 @@ internal object AssessmentNarrativeStoryMatcher {
             val lower = profile.facets.filter { facet ->
                 facet.facetId != rule.facetId &&
                     facet.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
-                    patterns[facet.facetId]?.signalBand == AssessmentSignalBand.LOWER_SIGNAL &&
-                    (patterns[facet.facetId]?.scoredEvidenceCount ?: 0) >= 3
-            }.map { it.facetId }
+                    facet.metric == resourceMetric &&
+                    patterns[Triple(facet.facetId, facet.meaning, facet.metric)]?.signalBand ==
+                        AssessmentSignalBand.LOWER_SIGNAL &&
+                    (patterns[Triple(facet.facetId, facet.meaning, facet.metric)]?.scoredEvidenceCount ?: 0) >= 3
+            }.map { it.facetId }.distinct()
             return lower.take(1) to AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE.takeIf { lower.isNotEmpty() }
         }
         return emptyList<String>() to null
