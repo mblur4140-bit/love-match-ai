@@ -9316,3 +9316,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 변경 커밋: `2930e3f127cbed93000e9b3a005a7eb8df1b56dd`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:53:42.095+09:00 지표 회귀 테스트의 중복 변수 선언 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 채점 지표 단위 테스트 컴파일 수정
+- 대형 기능 모듈: 검사별 응답 척도·측정 지표 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: CI 컴파일 오류를 해결하고 추가한 검사별 지표 정합성 검증을 실행 가능하게 하기 위함.
+- 변경 내용: 이미 선언된 자폐 스펙트럼 검사 변수를 동일 테스트 함수에서 다시 선언해 발생한 Kotlin conflicting declarations 오류를 제거. 기존 AUT-22 IMPACT 검증은 유지하고 AUT-01 AGREEMENT 검증만 같은 변수를 재사용하도록 수정.
+- 기준 커밋: `073b84305e0e57b9a4ab52f084e720fc5ac347b8`.
+- 테스트 변경 커밋: `58ab69272a4ce8a3b9d05bf5d510153a6c918db8`.
+- 검증 상태: GitHub 저장소 반영 확인. 수정 후 CI 결과 대기.
+- APK: 미빌드.
