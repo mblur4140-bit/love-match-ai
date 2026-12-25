@@ -620,8 +620,8 @@ class AssessmentEvidenceTagsTest {
 
         val stable = OneStageScoring.analyze(test, questions, stableAnswers)
         val variable = OneStageScoring.analyze(test, questions, variableAnswers)
-        assertFalse(stable.generalText.contains("질문에 따라 응답 차이가 있어"))
-        assertTrue(variable.generalText.contains("질문에 따라 응답 차이가 있어"))
+        assertFalse(stable.generalText.contains("선택 폭이 넓게"))
+        assertTrue(variable.generalText.contains("선택 폭이 넓게"))
     }
 
 
