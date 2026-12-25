@@ -9498,3 +9498,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `2df62f67e3d39e1a0b06fcbea186ce65a892be32`.
 - 검증 상태: 최신 브랜치에서 소스와 회귀 테스트 변경 내용 확인 완료. 해당 커밋 이후 CI 실행 결과 대기. 실제 APK 빌드 및 실기기 UI 검증은 하지 않음.
 - APK: 미빌드.
+
+### 2026-12-26T07:34:40.418+09:00 ALC-11 발생 빈도 질문 표현 명확화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 음주 습관·생활 영향 검사 질문·결과
+- 대형 기능 모듈: 음주 검사 문항 및 발생 빈도 채점 규칙
+- 작은 세부 모듈: `DraftQuestion("ALC-11")` 질문 문구; `engineAlignedQuestionCountsCoverEveryMeasurementFacet` 발생 빈도 문구 회귀 검증
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문·응답 선택지·측정 지표가 같은 정보를 측정하도록 문구와 점수 기준을 명확히 일치시킴.
+- 변경 내용: ALC-11 질문에 '얼마나 자주'를 명시해 발생 횟수 선택지 및 FREQUENCY 측정 지표와 질문 표현을 직접 일치시켰다. 회귀 테스트도 ALC-11·ALC-13·ALC-20 모두 질문에 '얼마나 자주'가 명시되는지 확인하도록 강화했다.
+- 기준 커밋: `874c649dac92e4b2ba49893cd6fb71bcb86d1177`.
+- 소스 변경 커밋: `0b9a9d66de9032d24af1abd6a4385d12054b48b8`.
+- 테스트 변경 커밋: `81039adc11b2072cee521925caec30d676cd9d45`.
+- 검증 상태: GitHub 저장소 반영 확인. 최신 커밋 기준 CI 실행 대기. APK 빌드 및 실기기 UI 검증은 하지 않음.
+- APK: 미빌드.
