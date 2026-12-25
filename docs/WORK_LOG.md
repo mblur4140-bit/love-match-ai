@@ -7016,3 +7016,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `b2ed2320da7e2da5967f32ffb02d9730689d3453`
 - 결과 커밋: `049b5c480cf254b74e4b7f0a0873705e07ad980e`
 - 검증 상태: 파일 저장 및 브랜치 커밋 확인. 단위 테스트 및 실제 리포트 연결은 아직 미실시.
+
+### 2026-12-26 02:29:45 KST — 이야기 자료 라이브러리 근거·검색 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라
+- 대형 기능 모듈: 태그 기반 이야기 자료 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryCatalogTest`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryCatalogTest.kt`
+- 사용자 요청/이유: 이야기 자료의 충분성, 태그 일치, 약점-전환-추가 이점 구조 및 과잉 미화 방지 원칙을 자동 검증한다.
+- 변경 내용: 자료 수·ID 고유성·근거 요구사항, 정확 태그 검색, 전환 조건/추가 이점/주의사항 필수 여부, 가상 사례와 역사적 사실의 구분, 증상·위험 신호 미화 방지 테스트 추가.
+- 기준 커밋: `0f672964031617e20d90a7be52703922b65b0ee4`
+- 결과 커밋: `c13a89059e0d0d4936605b9812cc026fbfdd21c5`
+- 검증 상태: 테스트 파일 저장 및 커밋 확인. 테스트 실행은 아직 미실시.
