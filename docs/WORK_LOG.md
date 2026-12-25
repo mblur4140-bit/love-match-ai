@@ -7918,3 +7918,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검증: GitHub Actions Theme 2 validation #1942 (run ID `51837781797`)가 테스트 커밋에 대해 실행 대기 상태임을 확인. 완료 결과는 후속으로 확인해 기록한다.
 - APK 빌드 및 실기기 UI 테스트: 수행하지 않음.
 - 미해결: CI 결과 확인 전이며, 21개 실제 사용자 저장 결과와 기기 화면은 이번 수정에서 직접 검증하지 않았다.
+
+
+### 2026-12-26T04:41:42 KST — 21개 검사 리포트 서술형 재검증 및 CI 실패 분석
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135), 내 리포트(라우트 11의 결과 열람)
+- 대형 기능 모듈: 21개 검사 응답 채점·근거 태깅·일반/전문 서술 생성 및 이야기형 근거 매칭
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative/storyLevel/analyzePatterns/analyzeCrossDomain`, `AssessmentNarrativeEngine.domainStory/profileStory/contextContrast`, `AssessmentNarrativeStoryMatcher.match`, `AssessmentNarrativeStoryComposer.compose`, `OneStageScoring.oneStageDomainNarrative/profileContrast/nbtiType`
+- 변경 파일: 소스·테스트 변경 없음. 검증 결과 기록을 위해 `docs/WORK_LOG.md`만 append.
+- 검증 범위: 21개 라우트 고유성 및 18개 추가 검사 문항은행 기반 일반·전문 리포트 생성 테스트, NBTI·ADHD·사이코패스 단일검사 3종의 영역별 근거 기준, 이야기형 강점 서술의 최소 3개 응답 조건, 지표별 문장 분기 및 저근거 억제 경로를 소스와 테스트에서 확인.
+- CI 결과: GitHub Actions Theme 2 validation #1942, run ID `51837781797`, 테스트 대상 커밋 `101d652bb6c686e0ea307800bedc3bbd7c57c224`; 컴파일 단계 통과, `testDebugUnitTest` 총 313개 중 3개 실패(310개 통과). APK 패키징은 실행되지 않음.
+- 실패 1: `AssessmentEvidenceTagsTest.reportNarrativesUseEverydayScenesAndSelectedEvidence` (line 515). 테스트가 장면 도입 문구 또는 과거의 비점수 응답 문구만 허용한다. 현재 저근거 영역은 장면 기반 단정 문장을 의도적으로 생략하고 응답 수·해석 유보 문구를 출력하므로 테스트 허용 조건이 새 정책을 반영하지 못하는 것으로 보인다. 실제 실패한 검사 제목은 CI 로그에 표시되지 않아 특정하지 않음.
+- 실패 2: `DraftAssessmentBankTest.generalReportQualifiesDomainsWithFewerThanThreeScoredResponses` (line 140). 일반·전문 리포트의 기대 문구가 직전 변경 전 표현에 고정되어 있어 현재 출력 문구와 불일치한다.
+- 실패 3: `DraftAssessmentBankTest.symptomNarrativeUsesTheActualMeasurementMetric` (line 149). 경험 강도 상위 문구가 “경험 자체가 매우 강하게 느껴졌어요”로 의미는 강도를 가리키지만, 지표를 명시하는 “강도” 단어가 없어 명시적 측정 의미 검증에 실패한다. 문장 명료성 보완 후보로 남긴다.
+- 추가 서술 품질 관찰: `domainReflection`은 관계·감정·집중 등 넓은 도메인 이름 조건에 따라 동일한 전문 해설 문장을 반복한다. 실제 선택 응답 차이를 충분히 반영하지 못하고 여러 영역에서 문단 반복을 만들 수 있어 후속 수정 대상이다.
+- 확인된 보호 조건: 추가 18개 검사에서 점수화 응답 3개 미만인 영역은 일반·전문 모두 확정적 영역 서술을 생략한다. NBTI·ADHD·사이코패스 영역 서술은 3개 미만 응답에서 해석을 유보하며, NBTI 유형은 네 축 각각 근거 기준을 충족할 때만 산출한다. 이야기형 강점 서술은 자원 응답 3개 이상을 요구한다.
+- 기준 커밋: `f794b1c73b2c02fd9f02b1613fe59645f56a4e2d`; 테스트 대상 커밋: `101d652bb6c686e0ea307800bedc3bbd7c57c224`; 검증 로그 결과 커밋은 본 기록 저장 후 확인.
+- 검증 상태: 현재 CI는 실패. 실제 사용자 저장 결과·기기 UI/가독성 검증 미실시. APK 미빌드.
