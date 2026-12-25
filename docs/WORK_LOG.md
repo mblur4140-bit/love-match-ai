@@ -8193,3 +8193,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `93f8f93144bafe2830a68c79d593dc5167bcb7d2`.
 - 검증 상태: GitHub 파일 반영 확인. 새 회귀 테스트는 이 규칙과 일치하도록 작성되어 있으며, 전체 테스트 실행 전.
 - APK: 미빌드. 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:27:23.231+09:00 KST — 1차 문항·선택지 정합성 수정 CI 검증 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD·사이코패스·식습관 검사 질문 화면 및 결과 리포트
+- 대형 기능 모듈: 단일검사 응답 문항 구성, 추가 검사 문항·채점 규칙, 회귀 테스트
+- 작은 세부 모듈: `OneStageQuestionBank.contextualize`, `DraftAssessmentBank.ATE-03`, `DraftAssessmentEngine.ruleFor(ATE-03)`, `AssessmentEvidenceTagsTest`
+- 변경 파일: 소스 `OneStageAssessment.kt`, `DraftAssessmentBank.kt`, `DraftAssessmentScoring.kt`; 테스트 `AssessmentEvidenceTagsTest.kt`; 작업 로그 `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 21개 검사 분야별 전문가 검토에서 확인한 우선 측정 오류 수정 후 공식 브랜치 자동 검증.
+- 검증 기준 커밋: `93291ad6be8c56abb394cbf840a7489a314152be`.
+- GitHub Actions: run `51843237907`, job `160278625639`, workflow `Theme 2 validation`; canonical source 확인 및 `Compile and run unit tests (no APK packaging)` 성공.
+- 검증 상태: 전체 단위 테스트 단계 성공. 실제 저장 리포트 수동 검수 및 Android 실기기 화면 검증은 미실시.
+- APK: 미빌드(중간 APK 패키징 금지).
