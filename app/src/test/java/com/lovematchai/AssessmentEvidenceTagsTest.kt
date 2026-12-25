@@ -83,6 +83,25 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun oneStageProfessionalReportsDescribeWithinDomainResponseVariation() {
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
+            result.domains.filter { domain ->
+                domain.evidence.count { it.choiceTags.rawSignal != null } >= 3
+            }.forEach { domain ->
+                assertTrue(
+                    "Missing response pattern summary for ${test.name}/${domain.domain}",
+                    result.professionalText.contains("응답 패턴 검토:")
+                )
+                assertTrue(
+                    "Missing non-diagnostic interpretation limit for ${test.name}/${domain.domain}",
+                    result.professionalText.contains("검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다.")
+                )
+            }
+        }
+    }
+
     @Test fun oneStageProfessionalReportsSelectEvidenceAcrossSignalRange() {
         var checkedExpandedDomain = false
         OneStageTestId.values().forEach { test ->
