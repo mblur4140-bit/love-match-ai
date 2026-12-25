@@ -5125,3 +5125,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 영역별 선택 답변 근거가 3개를 초과하면 응답 신호의 낮은 값·중앙값·높은 값을 대표 사례로 골라 출력. 원래 점수 평균, 질문·답변 태그, 전체 응답 데이터는 변경하지 않음. 선택 결과를 검증하는 회귀 테스트 추가.
 - 기준 커밋: `610dc90ad7cd0ddf38be42f797cd7fcbc102d622`. 소스 변경 커밋: `18279ca4791bc75d9dba7f2cb536df39d2c9f0fc`. 테스트 변경 커밋: `446426be8d00520f1cd002ee99fe6f1aefd3afce`.
 - 검증: 소스 및 테스트의 공식 브랜치 반영 확인. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:02:00 KST — 대표 근거 선택 테스트의 검사별 검증 범위 수정
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과·전문 리포트. 대형 기능 모듈: 단일 단계 검사 전문 리포트 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageProfessionalReportsSelectEvidenceAcrossSignalRange`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: ADHD 영역은 문항 수가 3개여서 대표 사례 선택이 필요 없는 영역만 구성될 수 있으므로, 대표 사례 선택이 발생하는지에 대한 검증 플래그는 각 검사별이 아니라 전체 검사 묶음 기준으로 확인해야 함.
+- 변경 내용: 대표 사례 선택 검증 플래그의 범위를 전체 NBTI·ADHD·사이코패스 검사 반복문 바깥으로 이동. 각 검사에서는 3개 초과 영역의 선택 근거만 검증하고, 전체 검사 묶음에서 최소 한 영역 이상 대표 사례 선택이 확인되는지 검증.
+- 기준 커밋: `9f3aaec11d81c6ba3dfaac35b7c1eb10938b9c7e`. 테스트 변경 커밋: `0302b890355c5e8cf9adcd20820c35e581591cbf`.
+- 검증: 테스트 소스 저장 및 공식 브랜치 반영 확인. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
