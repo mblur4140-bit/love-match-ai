@@ -1200,7 +1200,7 @@ internal object OneStageQuestionBank {
 }
 
 internal object OneStageScoring {
-    private data class NbtiType(val code: String, val displayName: String, val balancedAxes: List<String>)
+    private data class NbtiType(val code: String, val displayName: String?, val balancedAxes: List<String>)
 
     private fun nbtiType(domains: List<OneStageDomainResult>): NbtiType? {
         val axes = listOf("EI", "SN", "TF", "JP").map { key ->
