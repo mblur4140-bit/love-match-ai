@@ -4635,3 +4635,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 미검증 자체 문항 18개의 완료 수를 세션 미리보기 레코드뿐 아니라 실제 응답으로 암호화 보관된 결과에서도 집계하도록 수정. 검사 공개 범위와 사용자 접근 권한은 변경하지 않음.
 - 기준 커밋: `e34ec905456fc897b21de790c8df9bfff6110a03`. 결과 커밋: `9206cde2eb24f95ae7bb45c354397bd5b02e0269`.
 - 검증: 저장 성공. 대시보드 단위 테스트는 후속 실행 예정.
+
+
+### 2026-12-25 19:56:46 KST — 기존 3개 검사 저장 조건 보존 및 신규 18개 부분 응답 보관
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11). 대형 기능 모듈: 검사별 결과 보관 정책. 작은 세부 모듈: `assessmentArchiveCanPersist`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 기존 NBTI·ADHD·사이코패스 3개 검사는 이전과 같이 전 문항 응답 시에만 영구 저장. 신규 18개 검사는 1개 이상 실제 응답이 있는 부분 결과도 누락률과 함께 저장. 샘플/미리보기는 계속 저장하지 않음.
+- 기준 커밋: `beddc773f3864a612fec0607b40497ca25d4e6d4`. 결과 커밋: `1af46f13f6eb4d16dfe2f02b931576774158a80a`.
+- 검증: 저장 성공. 관련 테스트에서 기존 3개 검사 완전 응답 조건을 유지하도록 확인 예정.
