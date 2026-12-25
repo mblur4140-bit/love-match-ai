@@ -704,12 +704,15 @@ class DraftAssessmentBankTest {
 
     @Test fun traumaFollowUpPromptsMatchTheImpactResponseScale() {
         val test = DraftAssessmentBank.byRoute(130)!!
-        val expectedOptions = listOf(
-            "전혀 불편하지 않았음",
-            "조금 불편했지만 일상은 대체로 유지했음",
-            "꽤 불편해 신경 쓰이거나 집중이 흐트러졌음",
-            "많이 불편해 행동·일정·관계에 영향을 받았음",
-            "매우 크게 불편해 일상 유지가 상당히 어려웠음"
+        val expectedFinalDetailByDomain = mapOf(
+            "원치 않는 기억과 재경험" to
+                "기억·꿈·단서가 크게 압도해 현재 상황에 머물거나 일상을 이어가기 어려웠다.",
+            "회피와 거리두기" to
+                "불편한 기억을 피하려고 중요한 활동이나 관계까지 지속적으로 제한했다.",
+            "감정·생각과 관계의 변화" to
+                "감정과 관계의 변화가 오래 이어져 가까운 사람과 일상을 유지하기 어려웠다.",
+            "경계·각성과 일상 영향" to
+                "긴장과 경계가 대부분의 날 이어져 수면·업무·관계 등 생활 전반에 영향을 주었다."
         )
         (18..24).forEach { number ->
             val id = "TR-%02d".format(number)
@@ -719,8 +722,13 @@ class DraftAssessmentBankTest {
                 question.prompt.contains("불편과 일상 영향은 어느 정도였나요?"))
             assertEquals("$id must use an impact metric",
                 EvidenceMetric.IMPACT, rule.metric)
-            assertEquals("$id options must express increasing impact",
-                expectedOptions, rule.options.map { it.text })
+            assertEquals("$id must expose five ordered response bands",
+                (0..4).toList(), rule.options.map { it.score })
+            val details = rule.options.map { it.text.substringAfter(" · ", missingDelimiterValue = "") }
+            assertTrue("$id must use domain-specific qualitative response details",
+                details.all { it.isNotBlank() })
+            assertEquals("$id must end with the expected highest-impact description",
+                expectedFinalDetailByDomain[question.domain], details.last())
         }
     }
 
