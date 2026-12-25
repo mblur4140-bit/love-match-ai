@@ -41,7 +41,7 @@ internal data class OneStageAnswerEvidence(
     val questionTags: AssessmentQuestionTags,
     val choiceTags: AssessmentChoiceTags
 )
-private data class OneStageDomainResult(
+internal data class OneStageDomainResult(
     val domain: String,
     val meanSignal: Double,
     val selectedTexts: List<String>,
@@ -49,7 +49,7 @@ private data class OneStageDomainResult(
     val responseMetrics: Set<EvidenceMetric>,
     val evidence: List<OneStageAnswerEvidence>
 )
-private data class OneStageResult(val domains: List<OneStageDomainResult>, val generalText: String, val professionalText: String)
+internal data class OneStageResult(val domains: List<OneStageDomainResult>, val generalText: String, val professionalText: String)
 
 internal object OneStageQuestionBank {
     val all: List<OneStageQuestion> = listOf(
@@ -938,7 +938,7 @@ internal object OneStageQuestionBank {
     }
 }
 
-private object OneStageScoring {
+internal object OneStageScoring {
     private fun axisName(domain: String) = when (domain) {
         "EI" -> "에너지와 교류 방식"
         "SN" -> "정보를 받아들이는 방식"
