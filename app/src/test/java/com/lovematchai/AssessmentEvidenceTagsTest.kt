@@ -158,6 +158,55 @@ class AssessmentEvidenceTagsTest {
     }
 
 
+    @Test fun oneStageResponseOptionsMatchEachMeasuredDomain() {
+        val adhd = OneStageQuestionBank.questions(OneStageTestId.ADHD)
+        assertEquals(18, adhd.size)
+        val adhdKeywords = mapOf(
+            "주의 유지" to listOf("집중", "흐름", "내용", "자극"),
+            "정리·작업기억" to listOf("기억", "물건", "순서", "목록", "단계"),
+            "시작·마무리" to listOf("시작", "마무리", "단계", "완료"),
+            "활동 조절" to listOf("몸", "움직임", "앉아", "자세"),
+            "즉각 반응·충동 조절" to listOf("멈추", "반응", "행동", "결정"),
+            "기다림·전환" to listOf("차례", "전환", "기다림", "일정")
+        )
+        adhd.forEach { question ->
+            assertEquals(question.id, listOf(0, 1, 2, 3, 4), question.choices.map { it.signal }.sorted())
+            assertTrue(question.id, question.choices.all { it.text.startsWith("선택 맥락 · ") })
+            val keywords = adhdKeywords.getValue(question.domain)
+            question.choices.forEach { choice ->
+                assertTrue(
+                    "${question.id} option does not describe ${question.domain}: ${choice.text}",
+                    keywords.any(choice.text::contains)
+                )
+            }
+        }
+
+        val psychopathy = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
+        assertEquals(27, psychopathy.size)
+        val psychopathyKeywords = mapOf(
+            "자기중심성" to listOf("목표", "상대", "배려"),
+            "물질·보상 지향" to listOf("보상", "이익", "공정성", "비용"),
+            "냉담성" to listOf("감정", "공감", "정서"),
+            "충동성" to listOf("행동", "결과", "반응", "멈추")
+        )
+        psychopathy.forEach { question ->
+            assertEquals(question.id, listOf(0, 1, 2, 3, 4), question.choices.map { it.signal }.sorted())
+            assertTrue(question.id, question.choices.all { it.text.startsWith("선택 맥락 · ") })
+            val keywords = psychopathyKeywords.getValue(question.domain)
+            question.choices.forEach { choice ->
+                assertTrue(
+                    "${question.id} option does not describe ${question.domain}: ${choice.text}",
+                    keywords.any(choice.text::contains)
+                )
+            }
+        }
+
+        val eating = DraftAssessmentBank.byRoute(128)!!
+        val ate03 = eating.questions.first { it.id == "ATE-03" }
+        assertFalse(ate03.prompt.contains("인지면접"))
+        assertFalse(ate03.prompt.contains("예정"))
+    }
+
     @Test fun nbtiTypeWaitsForThreeScoredAnswersOnEveryAxis() {
         val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
         val sparse = MutableList(questions.size) { -1 }
