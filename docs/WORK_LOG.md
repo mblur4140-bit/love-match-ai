@@ -8824,3 +8824,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `3582e88d34f46db9f57fe4768d6a9a706e351aeb`.
 - 검증 상태: 테스트 소스 반영 확인. 후속 CI 실행 결과 대기 중.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:02:53+09:00 지표별 서술 패턴 회귀 테스트의 기존 표현 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 공통 서술 엔진의 측정 지표별 응답 분포 표현 및 회귀 검증
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`; `AssessmentEvidenceTagsTest`의 동일 평균·응답 분산 테스트; `DraftAssessmentBankTest`의 빈도 응답 안정성·변동성 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 지표별 표현을 정확하게 바꾼 뒤 CI에서 이전 '선택 폭/선택 방향' 문구를 고정 기대하던 테스트가 새 측정 의미 표현과 충돌한 점을 수정.
+- 변경 내용: NBTI/행동 경험은 '행동 경험 응답', 증상 빈도는 '경험 빈도 응답'으로 분리해, 넓은 분산·중간 분산·안정 분포를 각각 실제 측정 의미에 맞는 문장으로 검증. 리포트 생성 로직은 추가 변경하지 않음.
+- 기준 커밋: `9a2cb2f7ad526d1a8abcedf8467051c85ffc25fa`.
+- 테스트 변경 커밋: `92e4f28d69b33bc0dab39442ccd6d084186036f5`, `9a2cb2f7ad526d1a8abcedf8467051c85ffc25fa`.
+- 검증 상태: 테스트 소스 GitHub 반영 확인. 최신 CI 실행 결과 대기 중.
+- APK: 미빌드.
