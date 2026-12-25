@@ -25,6 +25,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.nativeCanvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -122,10 +125,10 @@ internal data class ReportPreferenceAxis(val key: String, val title: String, val
 internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<ReportPreferenceAxis> {
     if(record.route != Theme2Routes.NBTI_TEST || record.preview) return emptyList()
     val labels=listOf(
-        listOf("EI","에너지·교류","교류 중심","혼자 정리"),
-        listOf("SN","정보 수용","구체적 사실","가능성 연결"),
-        listOf("TF","판단 기준","논리 기준","관계·맥락"),
-        listOf("JP","일정·선택","계획 중심","유연 조정")
+        listOf("EI","EI · 에너지·교류","E · 교류 중심","I · 혼자 정리"),
+        listOf("SN","SN · 정보 수용","S · 구체적 사실","N · 가능성 연결"),
+        listOf("TF","TF · 판단 기준","T · 논리 기준","F · 관계·맥락"),
+        listOf("JP","JP · 일정·선택","J · 계획 중심","P · 유연 조정")
     )
     // Historical encrypted records already contain the exact same 2-decimal signal.
     return labels.mapNotNull { (key,title,left,right) ->
@@ -215,6 +218,15 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
             val p=vertex(i,(s.mean/4.0).toFloat())
             drawCircle(colors[i%colors.size].copy(alpha=.24f),7.dp.toPx(),p)
             drawCircle(n.ink,3.dp.toPx(),p)
+            val labelPoint=vertex(i,1.15f)
+            drawCircle(colors[i%colors.size],8.dp.toPx(),labelPoint)
+            val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color=android.graphics.Color.WHITE
+                textSize=9.dp.toPx()
+                textAlign=Paint.Align.CENTER
+                typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
+            }
+            drawContext.canvas.nativeCanvas.drawText((i+1).toString(),labelPoint.x,labelPoint.y+paint.textSize*.35f,paint)
         }
     }
 }
@@ -240,11 +252,16 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             signals.isNotEmpty() -> {
                 Text("영역별 자기보고 응답",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Text("자체 문항 선택값의 평균(0–4)이며 임상 점수나 진단 기준이 아닙니다.",color=n.muted,fontSize=12.sp,lineHeight=18.sp)
-                if(professional && signals.size>=3) ResponseRadar(signals)
+                if(professional && signals.size>=3) {
+                    ResponseRadar(signals)
+                    Text("그래프 축 번호",color=n.muted,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
+                }
                 signals.forEachIndexed { i,s ->
                     val color=signalColors[i%signalColors.size]
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(8.dp).background(color,CircleShape))
+                        Box(Modifier.size(19.dp).background(color,CircleShape),contentAlignment=Alignment.Center) {
+                            Text((i+1).toString(),color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        }
                         Text(s.title,color=n.ink,fontWeight=FontWeight.SemiBold,fontSize=13.sp,modifier=Modifier.weight(1f))
                         Text(String.format(java.util.Locale.US,"%.2f / 4",s.mean),color=n.muted,fontSize=12.sp)
                     }
