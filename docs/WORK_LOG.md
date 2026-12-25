@@ -8764,3 +8764,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `2fa9dbcd8c544cfdd392cb866f57682ee8a4c1e8`.
 - 검증 상태: GitHub 반영 확인. 후속 CI 실행 결과 대기 중.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:01:13.839+09:00 맥락 전용 선택 답변 인용 금지 회귀 테스트 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 검사 일반·전문 리포트
+- 대형 기능 모듈: 맥락 전용 정보의 리포트 표현 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: 맥락 응답을 원문 그대로 인용하지 않고 요약한다는 리포트 원칙을 테스트에도 반영.
+- 변경 내용: 맥락 선택 문구가 일반·전문 리포트에 그대로 나타나지 않는지 확인하고, '관련 생활 맥락' 요약 및 점수 비합산 안내가 양쪽 리포트에 표시되는지 검증.
+- 기준 커밋: `88a620a539a96e09a4a5a2e7bbe1ae39c9e58546`.
+- 테스트 변경 커밋: `f2906c131a0ccfefc3497102e0accd17c5eab79f`.
+- 검증 상태: 테스트 소스 반영 확인. 재실행 전.
+- APK: 미빌드.
