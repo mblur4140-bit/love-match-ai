@@ -81,6 +81,11 @@ internal object Theme2Routes {
     val assessmentRoutes = setOf(NBTI_TEST, ADHD_TEST, PSYCHOPATHY_TEST) + draftRoutes
     fun usesNeon(tab:Int) = tab in 0..20 || tab in presentationOnly
     val primary = listOf(0, TESTS, 11, 16)
+
+    // Only approved user-facing detail routes share the backdrop with their header.
+    fun usesTransparentHeader(tab: Int): Boolean =
+        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5)
+
     val presentationOnly = (100..AUTISM_TEST).toSet()
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 

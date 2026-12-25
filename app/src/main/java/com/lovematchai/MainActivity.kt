@@ -892,7 +892,15 @@ fun LoveMatchApp(initialTab: Int = 0) {
             }
         }
         LoveMatchTheme(selectedWorldTheme) {
-            Column(Modifier.fillMaxSize().then(if (Theme2Design.active && Theme2Routes.usesNeon(selectedTab)) Modifier.background(NeonAssessmentDesign.background) else Modifier).statusBarsPadding().navigationBarsPadding()) {
+            val transparentHeader = Theme2Design.active && Theme2Routes.usesTransparentHeader(selectedTab)
+            val scaffoldBaseColor = if (Theme2Design.active && Theme2Routes.usesNeon(selectedTab))
+                NeonAssessmentDesign.background else if (Theme2Design.active) Theme2Design.palette.background else Cream
+            Box(Modifier.fillMaxSize()) {
+                // One continuous backdrop, behind both header and content on approved routes.
+                if (transparentHeader) Theme2Backdrop(Modifier.matchParentSize(), selectedTab)
+            Column(Modifier.fillMaxSize().then(if (!transparentHeader && Theme2Design.active &&
+                Theme2Routes.usesNeon(selectedTab)) Modifier.background(NeonAssessmentDesign.background) else Modifier)
+                .statusBarsPadding().navigationBarsPadding()) {
                 if (Theme2Design.active) {
                     Theme2TopBar(
                         tab = selectedTab, sound = gameSoundEnabled, isAdmin = isAdmin,
@@ -944,7 +952,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 }
                 Scaffold(
                     modifier = Modifier.weight(1f),
-                    containerColor = if (Theme2Design.active && Theme2Routes.usesNeon(selectedTab)) NeonAssessmentDesign.background else if (Theme2Design.active) Theme2Design.palette.background else Cream,
+                    containerColor = if (transparentHeader) Color.Transparent else scaffoldBaseColor,
+                    contentColor = contentColorFor(scaffoldBaseColor),
                     bottomBar = {
                         if (Theme2Design.active) {
                             AnimatedVisibility(
@@ -1064,8 +1073,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     }
                 ) { padding ->
                     Box(Modifier.padding(padding).fillMaxSize()) {
-                        if (Theme2Design.active) Theme2Backdrop(Modifier.matchParentSize(), selectedTab)
-                        else FantasyStorybookBackdrop(Modifier.matchParentSize())
+                        if (Theme2Design.active) {
+                            if (!transparentHeader) Theme2Backdrop(Modifier.matchParentSize(), selectedTab)
+                        } else FantasyStorybookBackdrop(Modifier.matchParentSize())
                         CompositionLocalProvider(
                             LocalThemeScreenKey provides themeScreenKey(selectedTab),
                             LocalTheme2BackRegistry provides if (Theme2Design.active) theme2BackRegistry else null
@@ -1272,6 +1282,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         )
                     }
                 }
+            }
             }
         }
     }

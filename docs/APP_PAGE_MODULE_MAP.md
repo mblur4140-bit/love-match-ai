@@ -485,3 +485,9 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 홈 (0) | 주요 검사 카드 및 리포트 바로가기 | Theme2HomeScreen, NeonBrand, NeonFeaturedCard | `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 기본 2열의 각 행 높이 통일, 좁은 화면/큰 글자 1열, 기존 노출 검사와 순서 유지 |
 | 검사 허브 (117) | 주요/전체 검사·5개 분류 | Theme2TestHubScreen, Theme2TestCategoryRow, NeonMenuRow, NeonReportTabs | 위 두 UI Kotlin 파일 | 분류 헤더 및 펼침 상태 구분, 현재 노출 검사 개수·접근성, 숨겨진 분류의 초기 펼침 보정. 기존 21개 목록·권한/노출 정책 보존 |
 | ACTIVE 상단/하단 내비게이션 | 뒤로·홈, 홈/검사/리포트/설정 | Theme2TopBar ACTIVE 분기, Theme2BottomBar, NeonSymbol(back/nav_test/tint) | 위 두 UI Kotlin 파일 | 간결한 상단, 긴 제목 최대 두 줄, 선택된 하단 탭 구별 및 접근성 보완; 이동과 기존 관리자 진입 콜백 불변. 관리자 및 RETIRED/HOLD 독립 페이지의 상단 분기 보존 |
+
+
+### 2026-12-25 — B안 ACTIVE 세부 화면 상단 투명화
+
+- 앱 페이지: 검사 허브(117), 21개 검사 상세·진행·결과(114–116, 118–135), 내 리포트(11), 설정(16), 공지(5), 고객센터(4). 대형 모듈: 상단 이동 및 전체 배경. 세부 모듈: `Theme2Routes.usesTransparentHeader`, `Theme2TopBar`의 ACTIVE 분기, `MainActivity`의 공통 Box/Scaffold 및 기존 `Theme2Backdrop`. 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`. 기존 네온 배경을 상단과 본문 전체에 한 번만 표시; 별도 상단 배경 제거, 기존 아이콘/제목/관리자 진입·안전 여백/하단 숨김 유지. 홈·관리자·RETIRED/HOLD의 기존 화면 구성·배경은 유지.
+- 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 `onlyActiveUserDetailRoutesUseTransparentHeader` — 예상 26개 세부 라우트 일치, 홈 및 관리자/미정의 라우트 제외, 검사 진입 하단 숨김과 루트 하단 노출 유지.

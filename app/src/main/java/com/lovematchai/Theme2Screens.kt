@@ -285,8 +285,8 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
     if (Theme2Routes.usesNeon(tab)) {
         val n=NeonAssessmentDesign
         if (tab == 0) return
-        if (tab in Theme2Routes.primary || tab in Theme2Routes.assessmentRoutes || tab == 4 || tab == 5) {
-            Row(Modifier.fillMaxWidth().background(n.background).heightIn(min = 52.dp).padding(horizontal = 4.dp),
+        if (Theme2Routes.usesTransparentHeader(tab)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = "뒤로" }) {
                     NeonSymbol("back", Modifier.size(25.dp), tint = n.ink)

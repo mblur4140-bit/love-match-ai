@@ -22,6 +22,17 @@ class NeonAssessmentDesignTest {
         assertEquals(0f, neonCompletionFraction(4, -1), 0f)
     }
 
+    @Test fun onlyActiveUserDetailRoutesUseTransparentHeader() {
+        val expected = Theme2Routes.assessmentRoutes + setOf(4, 5, 11, 16, Theme2Routes.TESTS)
+        val allKnown = (0..20).toSet() + Theme2Routes.presentationOnly
+        assertEquals(expected, allKnown.filter(Theme2Routes::usesTransparentHeader).toSet())
+        assertFalse(Theme2Routes.usesTransparentHeader(0))
+        assertFalse(Theme2Routes.usesTransparentHeader(7))
+        assertFalse(Theme2Routes.usesTransparentHeader(-1))
+        assertTrue(Theme2Routes.assessmentRoutes.all(Theme2Routes::hideBottom))
+        assertTrue(Theme2Routes.primary.none(Theme2Routes::hideBottom))
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))
