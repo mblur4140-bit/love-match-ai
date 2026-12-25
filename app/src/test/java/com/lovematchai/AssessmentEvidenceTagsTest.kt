@@ -967,4 +967,45 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun narrativeLanguageMatchesTheMeasuredMetricNotChoiceKeywords() {
+        val evidence = (0..2).map { index ->
+            AssessmentNarrativeEvidence(
+                domain = "수면 경험",
+                prompt = "수면 상태를 확인한다 $index",
+                selectedText = "대화와 사람들의 반응을 확인한다 $index",
+                score = 1.0,
+                meaning = "SYMPTOM_EXPERIENCE",
+                metric = EvidenceMetric.FREQUENCY,
+                contextTags = emptySet(),
+                comparisonGroup = null,
+                comparisonValue = null
+            )
+        }
+
+        val report = AssessmentNarrativeEngine.domainStory(evidence, professional = false)!!
+
+        assertTrue(report.contains("경험 빈도"))
+        assertFalse(report.contains("선택 기준"))
+        assertFalse(report.contains("선택도 여러 답변"))
+    }
+
+    @Test fun nbtiNarrativeKeepsPreferenceLanguage() {
+        val evidence = (0..2).map { index ->
+            AssessmentNarrativeEvidence(
+                domain = "EI",
+                prompt = "교류와 회복 방식 $index",
+                selectedText = "혼자 생각을 정리한다 $index",
+                score = -1.0,
+                meaning = "PREFERENCE",
+                metric = EvidenceMetric.DIRECTIONAL_PREFERENCE,
+                contextTags = emptySet(),
+                comparisonGroup = null,
+                comparisonValue = null
+            )
+        }
+
+        val report = AssessmentNarrativeEngine.domainStory(evidence, professional = false)!!
+
+        assertTrue(report.contains("선호 방향"))
+    }
 }
