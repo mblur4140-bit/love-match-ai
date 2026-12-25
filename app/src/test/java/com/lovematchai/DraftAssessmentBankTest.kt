@@ -305,7 +305,7 @@ class DraftAssessmentBankTest {
         assertEquals(3, finding.opposingQuestionIds.size)
         assertTrue(result.professionalText.contains("점수화 응답"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
-        assertTrue(result.generalText.contains("선택 폭이 넓게") || result.generalText.contains("응답 신호"))
+        assertTrue(result.generalText.contains("경험 빈도 응답은 문항에 따라 차이가 크게 나타나요"))
         assertTrue(result.generalText.contains(finding.facetLabel))
     }
 
@@ -421,7 +421,7 @@ class DraftAssessmentBankTest {
         val selectedDomains = result.domains.filter { it.domain in targetDomains }
         assertEquals(2, selectedDomains.size)
         assertTrue(selectedDomains.all { it.meanScore == 2.0 })
-        assertTrue(result.generalText.contains("선택 방향이 비슷하게 모입니다"))
+        assertTrue(result.generalText.contains("경험 빈도 응답은 여러 문항에서 비슷한 수준으로 모여 있어요"))
         assertTrue(result.professionalText.contains("점수화 응답") || result.professionalText.contains("비슷한 방향의 신호"))
         assertFalse(result.generalText.contains("몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다."))
         assertFalse(result.professionalText.contains("몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다."))
