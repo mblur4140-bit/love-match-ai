@@ -5982,3 +5982,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `969e53f68f5a572f9616e2524d48542b444e7a6f`.
 - 수정 커밋: `8291e67b337e3631f0daac36f8e2e304e5e34ab8`.
 - 검증 상태: CI에서 확인된 단일 문구 assertion 원인을 수정했다. 재검증 대기.
+
+### 2026-12-25 23:08:24 KST — 변동 응답 서술 수정 전 CI 재실행 결과 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 단일 검사 서술 단위 테스트 결과 기록
+- 대형 기능 모듈: Android 단위 테스트
+- 작은 세부 모듈: GitHub Actions run `51796855513`, `AssessmentEvidenceTagsTest.oneStageNarrativesDistinguishStableAndVariableAnswersWithTheSameFirstChoice`
+- 변경 파일: `docs/WORK_LOG.md`
+- 변경 이유: 해당 실행은 변동 응답 문구 수정 커밋 이전 소스를 검증한 실행이므로 결과를 구분해 기록한다.
+- 검증 결과: Kotlin 컴파일은 통과했고 250개 테스트 중 249개 통과, 동일한 문구 assertion 1개가 실패했다. 이 실행의 HEAD에는 아직 후속 문구 수정 `8291e67b337e3631f0daac36f8e2e304e5e34ab8`가 포함되지 않았다.
+- 후속 조치: 모든 문장 분기에 핵심 안내 문구를 포함한 수정 커밋을 공식 브랜치에 반영했고 CI run `51797199896`에서 재검증 중이다.
+- 검증 상태: run `51796855513` 실패 확인. 후속 수정 성공 여부는 아직 확인되지 않았다. APK 빌드는 수행하지 않았다.
