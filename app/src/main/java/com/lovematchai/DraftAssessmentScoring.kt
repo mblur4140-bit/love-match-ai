@@ -17,7 +17,8 @@ internal data class DraftQuestionRule(
     val meaning: DraftSignalMeaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE,
     val polarity: DraftScorePolarity = DraftScorePolarity.FORWARD,
     val metric: EvidenceMetric = EvidenceMetric.AGREEMENT,
-    val interpretation: String = ""
+    val interpretation: String = "",
+    val exclusiveOptionIndexes: Set<Int> = emptySet()
 )
 
 internal data class DraftAnswerEvidence(
@@ -128,10 +129,19 @@ internal object DraftAssessmentEngine {
     private fun customRule(id: String): DraftQuestionRule? {
         fun scored(options: List<DraftAnswerOption>, metric: EvidenceMetric, meaning: DraftSignalMeaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE) =
             DraftQuestionRule(options, meaning = meaning, metric = metric)
-        fun context(options: List<String>, mode: DraftAnswerMode = DraftAnswerMode.SINGLE_CHOICE) =
-            DraftQuestionRule(options.map { DraftAnswerOption(it) }, mode, DraftSignalMeaning.CONTEXT_ONLY,
-                DraftScorePolarity.NONE, EvidenceMetric.ENDORSED_BEHAVIOR,
-                "상황을 설명하기 위한 맥락 정보이며 위험도나 성향 점수에 합산하지 않습니다.")
+        fun context(
+            options: List<String>,
+            mode: DraftAnswerMode = DraftAnswerMode.SINGLE_CHOICE,
+            exclusiveLast: Int = 0
+        ) = DraftQuestionRule(
+            options = options.map { DraftAnswerOption(it) },
+            mode = mode,
+            meaning = DraftSignalMeaning.CONTEXT_ONLY,
+            polarity = DraftScorePolarity.NONE,
+            metric = EvidenceMetric.ENDORSED_BEHAVIOR,
+            interpretation = "상황을 설명하기 위한 맥락 정보이며 위험도나 성향 점수에 합산하지 않습니다.",
+            exclusiveOptionIndexes = if (exclusiveLast > 0) (options.size - exclusiveLast until options.size).toSet() else emptySet()
+        )
 
         return when (id) {
             "ALC-01" -> scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
@@ -146,8 +156,8 @@ internal object DraftAssessmentEngine {
                 scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
             "ALC-04" -> context(listOf(
                 "모임·식사 자리", "혼자 쉬는 시간", "긴장·속상함 등 감정을 줄이고 싶을 때",
-                "습관적으로 마시던 시간대", "기념일·특별한 상황", "기타", "해당 없음"
-            ), DraftAnswerMode.MULTI_SELECT)
+                "습관적으로 마시던 시간대", "기념일·특별한 상황", "기타", "해당 없음", "판단하기 어려움"
+            ), DraftAnswerMode.MULTI_SELECT, exclusiveLast = 2)
             "ALC-07" -> context(listOf(
                 "줄이거나 쉬려고 시도한 적이 없다", "생각만 해보았다",
                 "시도했지만 계획한 기간보다 일찍 중단했다",
@@ -180,7 +190,7 @@ internal object DraftAssessmentEngine {
             "PAN-16" -> context(listOf(
                 "수면 부족", "과로·휴식 부족", "카페인 섭취", "음주", "복용 약물의 시작·중단·변경",
                 "신체 질환이나 몸 상태 변화", "큰 스트레스", "기타", "해당 없음", "판단하기 어려움"
-            ), DraftAnswerMode.MULTI_SELECT)
+            ), DraftAnswerMode.MULTI_SELECT, exclusiveLast = 2)
 
             "BIP-01", "BIP-02", "BIP-03", "BIP-04", "BIP-05", "BIP-06",
             "BIP-07", "BIP-08", "BIP-09", "BIP-10", "BIP-11", "BIP-12" ->
