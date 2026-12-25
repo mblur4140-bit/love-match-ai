@@ -73,6 +73,10 @@ internal object AssessmentEvidenceTagger {
         "separate_safety_signal" -> "안전 확인·점수 제외"
         "uncertain_response_not_scored" -> "불확실 응답·점수 제외"
         "unavailable_choice" -> "유효하지 않은 선택"
+        "positive_axis_preference" -> "양의 방향 선호 신호"
+        "negative_axis_preference" -> "음의 방향 선호 신호"
+        "balanced_or_contextual_preference" -> "균형·상황 의존 선호 신호"
+        "higher_or_lower_endorsement_signal" -> "자기보고 행동 경험 신호"
         else -> "해석 방향 미분류"
     }
 
