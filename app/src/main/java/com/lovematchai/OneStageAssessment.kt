@@ -978,21 +978,17 @@ internal object OneStageScoring {
         else -> domain
     }
 
-    private fun generalVariationNote(domains: List<OneStageDomainResult>): String {
-        val variableDomains = domains.mapNotNull { domain ->
+    private fun domainsWithResponseVariation(domains: List<OneStageDomainResult>): List<String> =
+        domains.mapNotNull { domain ->
             val hasComparableVariation = domain.evidence
                 .filter { it.choiceTags.rawSignal != null }
                 .groupBy { it.choiceTags.metric }
-                .values
-                .any { items ->
+                .values.any { items ->
                     val signals = items.mapNotNull { it.choiceTags.rawSignal }
                     signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2
                 }
             if (hasComparableVariation) domain.domain else null
         }
-        if (variableDomains.isEmpty()) return ""
-        return " 다만 ${variableDomains.joinToString("·")} 영역에서는 같은 측정 지표 안에서도 문항별 응답 폭이 관찰되어, 질문 상황에 따라 답변이 달라질 수 있습니다. 대표 경향은 전체 답변을 압축한 요약이므로 구체적인 생활 장면과 함께 살펴보세요."
-    }
 
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
         val answered = questions.indices.mapNotNull { index ->
@@ -1036,15 +1032,15 @@ internal object OneStageScoring {
                 val sentences = ordered.map { d ->
                     "${axisName(d.domain)}에서는 ${axisDirection(d.domain, d.meanSignal)}이 비교적 자연스럽게 나타났습니다."
                 }
-                "이번 응답을 종합하면 ${sentences.joinToString(" ")} 이는 고정된 성격을 판정하는 결과가 아니라, 여러 일상 상황에서 어떤 선택이 상대적으로 편안한지 보여주는 참고 자료입니다. 환경과 역할, 컨디션에 따라 다른 방식도 충분히 나타날 수 있습니다." + generalVariationNote(domains)
+                "이번 응답을 종합하면 ${sentences.joinToString(" ")} 이는 고정된 성격을 판정하는 결과가 아니라, 여러 일상 상황에서 어떤 선택이 상대적으로 편안한지 보여주는 참고 자료입니다. 환경과 역할, 컨디션에 따라 다른 방식도 충분히 나타날 수 있습니다."
             }
             OneStageTestId.ADHD -> {
                 val examples = domains.sortedByDescending { it.meanSignal }.take(2).joinToString(" 그리고 ") { "${it.domain} 영역" }
-                "이번 응답에서는 ${examples}에 관한 생활 경험을 우선 살펴볼 만합니다. 이는 주의와 실행 과정에서 어떤 상황이 부담스럽게 느껴지는지 돌아보는 단서입니다. 수면, 스트레스, 불안, 업무량, 환경 변화도 비슷한 어려움에 영향을 줄 수 있으므로 이 결과만으로 ADHD 여부를 판단할 수 없습니다." + generalVariationNote(domains)
+                "이번 응답에서는 ${examples}에 관한 생활 경험을 우선 살펴볼 만합니다. 이는 주의와 실행 과정에서 어떤 상황이 부담스럽게 느껴지는지 돌아보는 단서입니다. 수면, 스트레스, 불안, 업무량, 환경 변화도 비슷한 어려움에 영향을 줄 수 있으므로 이 결과만으로 ADHD 여부를 판단할 수 없습니다."
             }
             OneStageTestId.PSYCHOPATHY -> {
                 val examples = domains.sortedByDescending { it.meanSignal }.take(2).joinToString(" 및 ") { it.domain }
-                "이번 응답에서 상대적으로 더 살펴볼 영역은 ${examples}입니다. 선택한 답변은 대인관계와 감정 반응, 보상 및 행동 선택을 돌아보는 자기보고 단서일 뿐입니다. 이 결과는 사이코패스 여부, 성격장애, 타인에 대한 위험성이나 미래 행동을 판정하지 않습니다." + generalVariationNote(domains)
+                "이번 응답에서 상대적으로 더 살펴볼 영역은 ${examples}입니다. 이 검사는 대인관계와 감정 반응, 보상 및 행동 선택을 돌아보는 자기보고 자료입니다. 이 결과는 사이코패스 여부, 성격장애, 타인에 대한 위험성이나 미래 행동을 판정하지 않습니다."
             }
         }
 
@@ -1063,7 +1059,7 @@ internal object OneStageScoring {
                     }
                     else -> {
                         append("${domainMeaning(test, d.domain)}을 살펴보는 영역입니다. ")
-                        append("선택한 응답은 이 과정에서 본인이 경험하는 방식과 상황을 구체적으로 돌아보게 하는 단서입니다. ")
+                        append("")
                     }
                 }
                 val contextLabels = d.contextTags.mapNotNull { tag ->
@@ -1081,29 +1077,12 @@ internal object OneStageScoring {
                 if (contextLabels.isNotEmpty()) {
                     append("문항은 ${contextLabels.joinToString("·")} 맥락을 포함하며, 선택은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
                 } else append("응답은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
-                val metricGroups = d.evidence
-                    .filter { it.choiceTags.rawSignal != null }
-                    .groupBy { it.choiceTags.metric }
-                val comparableGroups = metricGroups.filterValues { it.size >= 3 }
-                if (comparableGroups.isNotEmpty()) {
-                    append("응답 패턴 검토: 동일 측정 지표 안에서 비교 가능한 응답을 살펴봅니다. ")
-                    comparableGroups.forEach { (metric, items) ->
-                        val signals = items.mapNotNull { it.choiceTags.rawSignal }
-                        val lowest = signals.minOrNull() ?: 0
-                        val highest = signals.maxOrNull() ?: 0
-                        val spread = highest - lowest
-                        append("${metric.name} 지표 ${signals.size}개 응답의 범위는 ${lowest}~${highest}(차이 ${spread})입니다. ")
-                        if (spread >= 2) {
-                            append("이 지표에서는 문항별 선택 차이가 관찰되어 상황에 따른 차이를 함께 살펴볼 필요가 있습니다. ")
-                        } else {
-                            append("이 지표의 응답 신호는 비교적 좁은 범위에 모여 있습니다. ")
-                        }
-                    }
-                    append("이는 같은 측정 지표 내 현재 답변의 범위를 요약한 것으로 검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다.\n")
-                } else {
-                    append("응답 패턴 검토: 동일 측정 지표에서 비교할 수 있는 점수화 응답이 3개 미만이어서 반복 패턴을 판단하기 어렵습니다.\n")
-                }
                 append("\n")
+            }
+            val variableDomains = domainsWithResponseVariation(domains)
+            if (variableDomains.isNotEmpty()) {
+                append("응답 차이가 함께 나타난 영역: ${variableDomains.joinToString("·")}. ")
+                append("같은 측정 지표 안에서도 반응 폭이 확인된 부분이므로, 하나의 고정된 특성으로 단정하기보다 생활 맥락과 함께 해석하는 편이 적절합니다.\n\n")
             }
             append(when (test) {
                 OneStageTestId.NBTI -> "활용할 때는 선호 축을 우열로 보지 말고, 서로 다른 사람·환경·과제에서 어떤 방식이 편리하거나 피로를 줄이는지 비교해 보세요."
