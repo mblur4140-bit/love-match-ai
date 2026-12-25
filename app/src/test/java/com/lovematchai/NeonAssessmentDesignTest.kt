@@ -240,7 +240,37 @@ class NeonAssessmentDesignTest {
         assertTrue(reportResponseSignals(report.copy(preview=true)).isEmpty())
         assertTrue(reportResponseSignals(report.copy(route=Theme2Routes.PSYCHOPATHY_TEST)).isEmpty())
         assertTrue(reportResponseSignals(report.copy(route=118)).isEmpty())
+        val psych = report.copy(route=Theme2Routes.PSYCHOPATHY_TEST, sections=listOf(
+            ArchivedReportSection("자기중심성",2,2,signal=3.0),
+            ArchivedReportSection("냉담성",2,2,signal=2.0)
+        ))
+        assertEquals(listOf(3.0,2.0),reportResponseSignals(psych).map { it.mean })
+        assertTrue(reportResponseSignals(psych.copy(preview=true)).isEmpty())
         assertEquals(5,Theme2Routes.testCategoryRoutes.map { categoryVector(it.first).accent }.distinct().size)
+    }
+
+    @Test fun draftReportIndicesNeverMixDifferentMetricOrMeaningGroups() {
+        fun section(title:String,metric:String,meaning:String,mean:Double,count:Int) =
+            ArchivedReportSection(title, count, count,
+                generalLines=listOf("점수화 가능한 응답 ${count}개 · 평균 ${mean}/4"),
+                commonLines=listOf("$metric · $meaning"), signal=mean)
+        val report=ArchivedAssessmentReport("s",124,"스트레스","stress",1L,8,8,false,false,
+            "일반","g","전문","p",listOf(
+                section("업무","빈도","경험 빈도·불편 신호",3.0,3),
+                section("관계","빈도","경험 빈도·불편 신호",1.0,1),
+                section("회복","빈도","심리적 자원·기술",4.0,4),
+                section("환경","영향","경험 빈도·불편 신호",2.0,2)
+            ),"참고")
+        val groups=reportDraftIndexGroups(report)
+        assertEquals(3,groups.size)
+        val stress=groups.single { it.metric=="빈도" && it.meaning=="경험 빈도·불편 신호" }
+        assertEquals("스트레스 지수",stress.title)
+        assertEquals(2.5,stress.mean,.0001)
+        val resource=groups.single { it.meaning=="심리적 자원·기술" }
+        assertEquals("스트레스 자원 지수",resource.title)
+        assertEquals(4.0,resource.mean,.0001)
+        assertTrue(reportDraftIndexGroups(report.copy(preview=true)).isEmpty())
+        assertTrue(reportDraftIndexGroups(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
     }
 
     @Test fun knownRoutesUseTheSameNeonPresentation() {
