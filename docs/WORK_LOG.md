@@ -7107,3 +7107,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `18c6a03eec29aecb1c7f32d9b230e7e12843f746`
 - 결과 커밋: `7028905f0d0b10ed4b873577a72928947d20f6a8`
 - 검증 상태: 테스트 파일 생성 및 커밋 확인. 실제 테스트 실행 전.
+
+## 2026-12-26 02:41:06 KST — 이야기 카탈로그 구문 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 이야기 자료 라이브러리
+- 대형 기능 모듈: 검사별 근거 매칭 이야기 카탈로그
+- 작은 세부 모듈: stories 목록의 recovery-rhythm 항목과 후속 사례 구분자
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryCatalog.kt`
+- 요청/이유: GitHub Actions 컴파일 로그에서 신규 이야기 항목 삽입 위치의 Kotlin 구문 오류를 확인해 수정.
+- 변경 요약: recovery-rhythm 항목 뒤에 누락된 목록 구분자를 추가하여 후속 8개 이야기 항목이 정상적으로 목록에 포함되도록 수정함.
+- 기준 커밋: `e8c150204db584741a45b8f75785b5b15f3b9ca6`
+- 결과 커밋: `bf2a63e76369855abca024bdb39c61e3245716ec`
+- 검증 상태: 구문 수정 및 커밋 확인. 수정 커밋 기준 CI 재검증 진행 중.
