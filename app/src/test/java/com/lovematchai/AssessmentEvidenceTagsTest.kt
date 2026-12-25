@@ -21,12 +21,12 @@ class AssessmentEvidenceTagsTest {
             assertEquals(question.domain, tags.reportSection)
             assertEquals(1.0, tags.evidenceWeight, 0.0)
 
-            test.options.forEachIndexed { index, _ ->
-                val choiceTags = AssessmentEvidenceTagger.forDraftChoice(test, index)
-                assertEquals(index, choiceTags.scalePosition)
-                assertNull(choiceTags.rawSignal)
-                assertEquals("unscored_response_position", choiceTags.signalDirection)
-                assertTrue(choiceTags.interpretationNote.isNotBlank())
+            DraftAssessmentEngine.optionsFor(test, question).forEachIndexed { index, option ->
+                val answerTags = AssessmentEvidenceTagger.forDraftChoice(test, question, index)
+                assertEquals(index, answerTags.scalePosition)
+                assertEquals(option.score, answerTags.rawSignal)
+                assertEquals(DraftAssessmentEngine.ruleFor(test, question).metric, answerTags.metric)
+                assertTrue(answerTags.interpretationNote.isNotBlank())
             }
         }
     }
