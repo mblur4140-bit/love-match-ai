@@ -854,9 +854,9 @@ internal object DraftAssessmentEngine {
 
         val joined = signals.joinToString("과 ")
         return if (professional) {
-            "문항별 선택 맥락을 종합하면 ${joined}이 이 영역의 경험을 설명하는 단서로 나타납니다."
+            "문항별 선택 맥락을 종합하면 ${joined} 관련 대응이 이 영역의 경험을 설명하는 단서로 나타납니다."
         } else {
-            "응답 맥락에서는 ${joined}이 함께 드러났어요."
+            "응답 맥락에서는 ${joined} 관련 모습도 함께 드러났어요."
         }
     }
 
