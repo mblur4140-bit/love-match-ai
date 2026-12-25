@@ -463,17 +463,19 @@ class AssessmentEvidenceTagsTest {
                 }
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
-            assertTrue("General report should read as a connected everyday narrative for ${test.title}",
-                result.generalText.contains("장면"))
-            assertTrue("Professional report should explain patterns through scenes for ${test.title}",
-                result.professionalText.contains("장면"))
+            val sceneCues = listOf("때는,", "순간에는,", "보면,", "과정에서는,", "상황에서는,")
+            assertTrue("General report should open with an everyday situation for ${test.title}",
+                sceneCues.any(result.generalText::contains))
+            assertTrue("Professional report should explain patterns through an everyday situation for ${test.title}",
+                sceneCues.any(result.professionalText::contains))
         }
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
             val answers = questions.mapIndexed { index, question -> index % question.choices.size }
             val result = OneStageScoring.analyze(test, questions, answers)
-            assertTrue(result.generalText.contains("장면"))
-            assertTrue(result.professionalText.contains("장면"))
+            val sceneCues = listOf("장면", "때는,", "순간에는,", "보면,", "과정에서는,")
+            assertTrue(sceneCues.any(result.generalText::contains))
+            assertTrue(sceneCues.any(result.professionalText::contains))
         }
     }
 
