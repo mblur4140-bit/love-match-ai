@@ -1401,7 +1401,7 @@ internal object OneStageScoring {
         }
         val scene = oneStageStoryScene(test, domain.domain)
         val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
-        val narrative = listOfNotNull(scene, observation, qualitative, personalizedStory).joinToString(" ")
+        val narrative = listOfNotNull(scene, observation, personalizedStory).joinToString(" ")
         if (!professional) return "$narrative $context"
         val livedDetail = if (variable) when (test to domain.domain) {
             OneStageTestId.ADHD to "주의 유지" -> "흥미가 이어지는 일과 주변 자극이 많은 일에서 집중의 흐름이 달라질 수 있습니다."
