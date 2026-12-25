@@ -99,7 +99,7 @@ internal object AssessmentNarrativePlanner {
         strengths.resourceFindings.forEach { finding ->
             if (finding.scoredEvidenceCount == 0) return@forEach
             val facet = facets[finding.facetId]?.firstOrNull {
-                it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name
+                it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name && it.metric == finding.metric
             } ?: return@forEach
             val ids = facet.evidence.filter {
                 it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal
@@ -109,7 +109,7 @@ internal object AssessmentNarrativePlanner {
                 finding.state == AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
             val repeated = finding.scoredEvidenceCount >= MINIMUM_REPEATED_EVIDENCE
             insights += AssessmentNarrativeInsight(
-                id = "resource:${finding.facetId}",
+                id = "resource:${finding.facetId}:${finding.metric.name}",
                 kind = if (repeated) AssessmentNarrativeInsightKind.PERSONAL_RESOURCE
                     else AssessmentNarrativeInsightKind.LIMITED_EVIDENCE,
                 title = finding.facetLabel,
@@ -125,7 +125,7 @@ internal object AssessmentNarrativePlanner {
             )
             if (repeated) {
                 insights += AssessmentNarrativeInsight(
-                    id = "resource-distribution:${finding.facetId}",
+                    id = "resource-distribution:${finding.facetId}:${finding.metric.name}",
                     kind = AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION,
                     title = finding.facetLabel,
                     facetIds = listOf(finding.facetId),
