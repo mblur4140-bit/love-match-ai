@@ -6095,3 +6095,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `f9f24048cf067d69c0f2dc0e0cb49a4c5404cb94`.
 - 결과 커밋: `707b377cf8481855b533928dd563f80ec7e224d5`.
 - 검증 상태: CI run `51799293950`는 직전 커밋 `993fd3b4074339b4a014c761735592c60cc6cf03`를 대상으로 실행 중이며, 이번 수정 커밋에서 재검증이 필요하다. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+### 2026-12-25 23:26:22 KST — 검사별 장면 도입 CI 실행 결과 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 이야기체 리포트 컴파일·단위 테스트
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`
+- 변경 파일: 검증 기록만 추가 — `docs/WORK_LOG.md`
+- 검증 대상 커밋: `993fd3b4074339b4a014c761735592c60cc6cf03`.
+- GitHub Actions run: `51799293950`.
+- 결과: Kotlin 컴파일 단계에서 `DraftAssessmentScoring.kt:1018`의 잔여 `index` 참조로 실패했다. 해당 참조는 다음 수정 커밋 `707b377cf8481855b533928dd563f80ec7e224d5`에서 제거했다.
+- 후속 검증: run `51799446185`가 수정 커밋을 대상으로 실행 중이다.
+- APK 빌드·실기기 UI 검증은 수행하지 않았다.
