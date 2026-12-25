@@ -71,8 +71,8 @@ class AssessmentEvidenceTagsTest {
                 }
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
-            assertTrue("General report should speak directly and warmly for ${test.title}", result.generalText.contains("이번 결과를 함께 살펴볼게요"))
-            assertTrue("Professional report should explain the result conversationally for ${test.title}", result.professionalText.contains("먼저 이번 검사에서 살펴본 내용을 설명드릴게요"))
+            assertTrue("General report should begin with the measured timeframe for ${test.title}", result.generalText.contains(test.instructions))
+            assertTrue("Professional report should introduce the test purpose for ${test.title}", result.professionalText.contains(test.title))
 
             test.questions.forEachIndexed { index, question ->
                 assertFalse(
@@ -100,7 +100,7 @@ class AssessmentEvidenceTagsTest {
                     assertTrue("General report must introduce ${domain.domain} as a larger section heading", result.generalText.contains("${domain.domain}에서는\n"))
                 }
             }
-            assertTrue(result.professionalText.contains("검사 해석의 한계"))
+            assertFalse(result.professionalText.contains("검사 해석의 한계"))
         }
     }
 
@@ -143,7 +143,7 @@ class AssessmentEvidenceTagsTest {
             }
             assertTrue(result.generalText.contains("응답에서"))
             assertTrue(result.professionalText.contains("응답에서"))
-            assertTrue(result.professionalText.contains("해석의 한계:"))
+            assertFalse(result.professionalText.contains("해석의 한계:"))
         }
     }
 
@@ -216,4 +216,55 @@ class AssessmentEvidenceTagsTest {
             }
         }
     }
+    @Test fun assessmentReportHighlightsAreConditionalAndTestSpecific() {
+        val expectedHeadings = mapOf(
+            118 to "요즘 마음에서 눈여겨볼 부분",
+            119 to "마음이 민감하게 반응하는 순간",
+            120 to "생각과 행동에서 반복되는 지점",
+            121 to "사람들 사이에서 긴장이 커지는 순간",
+            122 to "관계에서 반복되기 쉬운 모습",
+            123 to "자신을 바라보는 방식",
+            124 to "부담이 쌓이는 지점",
+            125 to "에너지가 소모되는 지점",
+            126 to "휴식과 회복에서 드러나는 모습",
+            127 to "음주와 생활에서 살펴볼 부분",
+            128 to "식사와 몸의 신호에서 눈여겨볼 부분",
+            129 to "갑작스러운 불안 반응에서 살펴볼 부분",
+            130 to "기억과 긴장 반응에서 드러나는 모습",
+            131 to "기분과 에너지 변화에서 눈여겨볼 부분"
+        )
+        assertEquals(expectedHeadings.size, expectedHeadings.values.distinct().size)
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                val options = DraftAssessmentEngine.optionsFor(test, question)
+                if (DraftAssessmentEngine.ruleFor(test, question).mode == DraftAnswerMode.MULTI_SELECT)
+                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                else options.size / 2
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val matchingHeadings = expectedHeadings.values.filter { result.generalText.contains("$it\\n") }
+            assertTrue("${test.title} should not receive multiple highlight headings", matchingHeadings.size <= 1)
+            matchingHeadings.forEach { heading ->
+                assertTrue("${test.title} should use the same meaningful highlight in both reports", result.professionalText.contains("$heading\\n"))
+            }
+        }
+    }
+
+    @Test fun reportNarrativesAvoidRepeatedTestOnlyAndCaveatPhrases() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                val options = DraftAssessmentEngine.optionsFor(test, question)
+                if (DraftAssessmentEngine.ruleFor(test, question).mode == DraftAnswerMode.MULTI_SELECT)
+                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                else options.lastIndex
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            listOf("테스트용", "참고용", "참고 자료", "반드시 그런 것은", "검사 해석의 한계")
+                .forEach { phrase ->
+                    assertFalse("${test.title} general report contains repetitive phrase: $phrase", result.generalText.contains(phrase))
+                    assertFalse("${test.title} professional report contains repetitive phrase: $phrase", result.professionalText.contains(phrase))
+                }
+        }
+    }
+
 }
