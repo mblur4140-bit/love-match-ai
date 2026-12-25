@@ -678,6 +678,30 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun bipolarFollowUpPromptsMatchMonthlyFrequencyScale() {
+        val test = DraftAssessmentBank.byRoute(131)!!
+        val expectedOptions = listOf(
+            "없었다",
+            "한 달에 1회 미만",
+            "한 달에 1~3회",
+            "일주일에 1~2회",
+            "일주일에 3회 이상"
+        )
+        (18..23).forEach { number ->
+            val id = "BIP-%02d".format(number)
+            val question = test.questions.single { it.id == id }
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            assertTrue("$id must define the 12-month observation period",
+                question.prompt.contains("최근 12개월 동안"))
+            assertTrue("$id must ask for average monthly frequency",
+                question.prompt.contains("한 달 평균 얼마나 자주"))
+            assertEquals("$id must use a monthly-frequency metric",
+                EvidenceMetric.FREQUENCY, rule.metric)
+            assertEquals("$id response options must match the monthly-frequency scale",
+                expectedOptions, rule.options.map { it.text })
+        }
+    }
+
     @Test fun baseQuestionMetricsMatchTheirDeclaredResponseScales() {
         val cases = listOf(
             Triple(118, "MOOD-01", EvidenceMetric.FREQUENCY),
