@@ -5733,3 +5733,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: `$direction이`, `$meaning과`, `$meaning에서`, `$meaning을`을 중괄호를 사용하는 명시적 보간으로 수정. 서술 내용과 채점 로직은 변경하지 않음.
 - 기준 커밋: `d7afc54e6c39f6e97ab9bcbc72c6731891cc062d`. 수정 커밋: `3aa1f194dcef20f1309780d9392d4e3519522093`.
 - 검증: GitHub 저장 성공. 수정 후 새 CI 컴파일·단위 테스트 대기. 기존 run 51792361315는 Kotlin 컴파일 오류로 실패했으며 테스트 실행 전 단계에서 중단. APK 빌드 없음.
+
+### 2026-12-25 22:30:14 KST — Kotlin 보간 수정 로그의 실제 기준 커밋 보충
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 일반/전문 결과 리포트. 대형 기능 모듈: 단일검사 영역별 서술 생성. 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`.
+- 변경 파일: `docs/WORK_LOG.md`.
+- 변경 이유: 커밋 계보를 재확인한 결과, Kotlin 보간 수정 커밋의 실제 부모는 동시 반영된 문구 수정 로그 커밋 `789b521957c1ff1d14842f5997615550e132ad86`이며, 앞선 로그의 기준 커밋 SHA를 보충할 필요가 있음.
+- 변경 내용: 22:29:16 항목의 실제 기준 커밋을 `789b521957c1ff1d14842f5997615550e132ad86`로 정정 보충. 기존 기록은 append-only 원칙에 따라 보존.
+- 기준 커밋: 현재 공식 브랜치 HEAD 확인 후 기록. 로그 보충 커밋은 저장 응답으로 확인.
+- 검증: GitHub 커밋 `3aa1f194dcef20f1309780d9392d4e3519522093`의 부모 SHA를 API로 확인.
