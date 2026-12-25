@@ -6989,3 +6989,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: e127db40b6a3394fc1c338fae27410981a3e98e1.
 - 결과 커밋: 4d1a3e641112af8a037abc3a31dec4fdf7ae2fa5.
 - 검증 상태: 이 커밋의 CI run 51820517638 실행 중. 직전 b2458249 커밋의 컴파일·단위 테스트는 성공했으며, 이후 변경까지 포함한 최신 검증은 대기 중.
+
+
+### 2026-12-26 02:17:04 KST — 단일 단계 행동 신호 범위 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술 계층 단위 테스트
+- 대형 기능 모듈: 검사 유형별 점수 범위에 맞춘 서술 수준 판정
+- 작은 세부 모듈: AssessmentNarrativeComposer.level; AssessmentNarrativeComposerTest.oneStageBehaviorSignalsUseTheirOwnScale
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt
+- 변경 이유: ADHD·사이코패스 행동 경험 신호는 0–2 범위이며 추가 18개 검사의 0–4 범위와 다르므로, 신호 수준을 잘못 분류하지 않는지 검증해야 한다.
+- 변경 내용: ADHD 단일 단계 행동 신호가 2.0일 때 최고 구간 문장으로 분류되는 합성 테스트를 추가했다.
+- 기준 커밋: fe3b92b412fcee55f99589a3dc8a17044bade400.
+- 결과 커밋: 9d64e1c6e353fd6a15c2bd64e8f23fcd5b728add.
+- 검증 상태: 최신 테스트 커밋의 CI 실행 결과 확인 대기. b2458249 커밋까지는 compileDebugKotlin 및 testDebugUnitTest 성공.
