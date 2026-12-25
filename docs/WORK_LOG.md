@@ -6501,3 +6501,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `a3baa4ef011fb5b1910354b0b3f444fa64c4fd8d`.
 - 결과 커밋: `87dab026b45f8c77681b0b91393a30f4d6b0949e`.
 - 검증 상태: 테스트 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:07:49 KST — 생활 장면 도입 검증을 문장 기능 기준으로 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 21개 검사 일반·전문 리포트 회귀 단위 테스트
+- 대형 기능 모듈: 이야기형 리포트의 생활 장면 도입 검증
+- 작은 세부 모듈: `reportNarrativesUseEverydayScenesAndSelectedEvidence`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 생활 장면 도입은 "때는", "순간에는", "보면" 등 다양한 자연스러운 표현을 사용하므로, 모든 리포트에 특정 단어 "장면"이 반드시 포함되어야 한다는 기존 테스트는 서술 다양성과 맞지 않았다.
+- 변경 내용: 일반·전문 리포트가 실제 상황 도입 표현으로 시작하는지 검사하도록 테스트를 변경했다. 검사별 문장 자체는 고정하지 않고 여러 장면 도입 어미를 허용한다.
+- 기준 커밋: `2c22e8a6f4ee1fa4c8427e23f55276f3ffffe9bc`.
+- 결과 커밋: `52a38e5d51d7107ab8d6b8076ce00d173d6a5d77`.
+- 검증 상태: 테스트 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
