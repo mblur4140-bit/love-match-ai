@@ -41,17 +41,17 @@ internal object AssessmentNarrativeStoryComposer {
         val challenge = when (match.contrastKind) {
             AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
                 contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                    "${it.joinToString("·")} 영역에서 반복된 부담 신호가 확인됐어요. ${difficulty}에서는 그 부담이 커질 수 있지만,"
+                    "${it.joinToString("·")} 영역에서 반복된 부담 신호가 확인됐어요. ${difficulty}에서는 그 부담이 커질 수 있어요."
                 }
             AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                 contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                    "${it.joinToString("·")} 자원은 상대적으로 덜 확인됐어요. $difficulty 같은 장면에서는,"
+                    "${it.joinToString("·")} 자원은 상대적으로 덜 확인됐어요. ${difficulty} 같은 장면에서는 활용 가능한 대응이 제한될 수 있어요."
                 }
             null -> null
         }
         val general = buildString {
             challenge?.let { append("$it ") }
-            append("$activation, 이미 확인된 ${facet.facetLabel} 자원을 함께 활용하면 대응 방식이 달라집니다. 그러면 $benefit 예를 들어, ${analogy} 같은 장면을 떠올릴 수 있어요.")
+            append("특히 $activation에서 ${facet.facetLabel} 자원을 활용하면 대응 방식이 달라질 수 있어요. 그 결과 $benefit 예를 들어, ${analogy} 같은 장면을 떠올릴 수 있어요.")
         }
         val professional = buildString {
             challenge?.let { append("함께 확인된 맥락: $it ") }
