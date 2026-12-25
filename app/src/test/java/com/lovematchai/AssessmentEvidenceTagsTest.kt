@@ -269,7 +269,11 @@ class AssessmentEvidenceTagsTest {
             128 to "식사와 몸의 신호에서 눈여겨볼 부분",
             129 to "갑작스러운 불안 반응에서 살펴볼 부분",
             130 to "기억과 긴장 반응에서 드러나는 모습",
-            131 to "기분과 에너지 변화에서 눈여겨볼 부분"
+            131 to "기분과 에너지 변화에서 눈여겨볼 부분",
+            Theme2Routes.BPD_TEST to "관계와 감정에서 반복되는 모습",
+            Theme2Routes.EMOTION_TEST to "감정을 알아차리고 표현하는 방식",
+            Theme2Routes.EMPATHY_TEST to "당신의 공감이 드러나는 방식",
+            Theme2Routes.AUTISM_TEST to "일상에서 편안함을 좌우하는 요소"
         )
         assertEquals(expectedHeadings.size, expectedHeadings.values.distinct().size)
         DraftAssessmentBank.tests.forEach { test ->
