@@ -4954,3 +4954,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 같은 영역·의미·측정 지표에 속하고, 단일 선택이며, 5개 이상 선택지와 실제 채점 방향이 정의된 문항만 테스트 대상으로 사용.
 - 기준 커밋: `94ca057d8a3532bd585c86471e59406fe63ee6a6`. 테스트 변경 커밋: `9fd788d8393072b559e68a4ad50c7f6e95742c12`.
 - 검증: 테스트 소스 저장 확인. CI 실행 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:36:16.770 KST — 동일 측정지표 기반 영역 간 응답 비교 분석 2차 적용
+- 작업자: ChatGPT
+- 사용자 요청/이유: 기존 영역 내 패턴 분석에 이어 서로 다른 측정 영역의 응답 수준을 비교하되, 근거가 부족하거나 측정 방식이 다르면 비교하지 않고 인과관계로 과장하지 않도록 확장.
+- 앱 페이지: 추가 18개 검사 질문·진행·일반/전문 리포트(118–135). 대형 기능 모듈: 응답 근거 분석·영역 간 비교·서술형 리포트. 작은 세부 모듈: `DraftAssessmentEngine.analyzeCrossDomain`, `DraftCrossDomainFinding`, `generalNarrative`, `professionalNarrative`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 동일한 응답 의미와 측정 지표를 사용하는 영역끼리만 비교하며, 각 영역에 점수화 응답이 2개 이상일 때 평균 신호 차이를 계산. 차이가 1.5점 이상이면 영역 간 차이로 표시하고 일반 리포트에 비단정 문장을, 전문 리포트에 비교 평균·근거 문항·인과관계가 입증되지 않는다는 설명을 추가. 서로 다른 측정 지표/의미는 비교하지 않으며 안전·맥락·불확실 응답은 점수 비교에서 제외.
+- 기준 커밋: `16c8a2c537f7d5a5c65528b6e7e20dd1a4459352`. 소스 변경 커밋: `575f0cbb0d1a84a22a966bae84ecf862bc01c45d`, 줄바꿈 정리 커밋: `b15b631e221527318c773c1c17ecf4a2f93e856a`, 테스트 변경 커밋: `1b75e7a85c05b09e20d6b9944285948c6df8c6f0`.
+- 검증: 영역 간 비교가 동일 측정 지표에만 적용되고 영역별 최소 2개 응답을 요구하는 회귀 테스트 추가. CI 컴파일·단위 테스트 결과 대기. APK 빌드 없음.
