@@ -4806,3 +4806,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 애착 불안/회피와 경계선 성격 특성 문항은 임상 증상 심각도가 아니라 자기보고 관계·성격 패턴에 대한 동의로 해석하도록 수정. 비진단·비낙인 설명과 영역별 분리 유지.
 - 기준 커밋: `66bef9a21ef7c28d171c03b1a0a7a31f5d67d15e`. scoring 결과: `aa80fe327ddfa128f4868afd92ee8613e30bc16d`; test 결과: `80bd032b0d903e2ed8fb0642953fea1093c8226b`.
 - 검증: 저장 성공. CI 컴파일·테스트 예정.
+
+
+### 2026-12-25 20:08:20 KST — CI 단위 테스트 오류 수정: 특수 문항 해석 주의 태그 누락
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 질문·전문 리포트(118–135). 대형 기능 모듈: 문항별 응답 해석 메타데이터. 작은 세부 모듈: `DraftAssessmentEngine.customRule.scored`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: CI에서 확인된 특수 응답 선택지의 `interpretationNote` 공백 문제 수정. 증상 경험·심리 자원·경험 패턴에 따라 점수 의미와 비진단 해석 안내를 각 특수 응답 규칙에 부여.
+- 기준 커밋: `c2e6b4c03788fe9467f57f68126be0f15e6eaba8`. 결과 커밋: `78fe2e7672679cc360f686829d6cf6f3f3b1262e`.
+- 검증: 저장 성공. 최신 커밋의 전체 컴파일·단위 테스트 재실행 대기.
