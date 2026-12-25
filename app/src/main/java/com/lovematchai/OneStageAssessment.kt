@@ -1469,7 +1469,7 @@ internal object OneStageScoring {
     }
 
     private fun oneStageDomainNarrative(
-        test: OneStageTestId, domain: OneStageDomainResult, index: Int, professional: Boolean
+        test: OneStageTestId, domain: OneStageDomainResult, professional: Boolean
     ): String {
         val variable = (responseSignalRange(domain) ?: 0.0) >= 2.0
         if (test == OneStageTestId.NBTI) {
@@ -1497,18 +1497,18 @@ internal object OneStageScoring {
         val observation = "${meaning}은 $frequency."
         val context = when (test) {
             OneStageTestId.ADHD -> when (domain.domain) {
-                "주의 유지" -> "주의가 흐트러지는 순간과 다시 집중하는 데 도움이 되는 조건을 구분해 보세요."
-                "정리·작업기억" -> "여러 단계의 정보를 메모나 시각적 순서로 밖에 두었을 때 부담이 줄어드는지 확인해 보세요."
-                "시작·마무리" -> "시작을 늦추는 요소와 마무리를 돕는 단서를 따로 살펴보면 실행 전략을 정하기 쉽습니다."
-                "활동 조절" -> "움직임이 필요한 순간과 집중을 유지해야 하는 환경 사이의 균형을 살펴보세요."
-                "즉각 반응·충동 조절" -> "반응하기 전 잠시 멈출 수 있는 여유와 상황 단서를 마련했을 때 차이를 확인해 보세요."
-                else -> "활동을 전환할 때 예고와 순서 안내가 얼마나 도움이 되는지 살펴보세요."
+                "주의 유지" -> "흥미가 낮거나 방해 자극이 많은 순간에는 집중을 다시 붙잡는 일이 더 큰 에너지를 요구합니다."
+                "정리·작업기억" -> "여러 단계를 한꺼번에 기억해야 할 때 메모와 순서표는 든든한 외부 기억 장치가 됩니다."
+                "시작·마무리" -> "첫 단계가 분명하면 시작이 가벼워지고, 남은 과정이 눈에 보이면 마무리도 한결 수월해집니다."
+                "활동 조절" -> "몸을 움직일 수 있는 틈이 있을 때와 오래 앉아 있어야 할 때 하루의 리듬이 달라집니다."
+                "즉각 반응·충동 조절" -> "감정이나 시간이 급해지는 순간에는 잠깐 멈출 여유가 선택을 바꾸는 중요한 틈이 됩니다."
+                else -> "다음 순서가 미리 보이면 하던 일을 멈추고 새 활동으로 옮겨 가는 부담이 줄어듭니다."
             }
             else -> when (domain.domain) {
-                "자기중심성" -> "의견이 부딪힐 때 자신의 기준과 상대의 필요를 함께 고려하면 대화의 결과가 어떻게 달라지는지 돌아보세요."
-                "물질·보상 지향" -> "즉각적인 보상과 이후의 결과를 함께 비교하는 순간 어떤 기준이 작동하는지 살펴보세요."
-                "냉담성" -> "상대의 감정 신호를 알아차린 뒤 실제 행동으로 옮기는 과정에 주목해 보세요."
-                else -> "빠르게 반응한 뒤 생긴 결과를 되짚으면 다음 선택에서 조절할 지점을 찾을 수 있습니다."
+                "자기중심성" -> "의견이 맞서는 순간에는 자신의 목표와 상대의 필요 중 어디에 먼저 무게가 실리는지가 드러납니다."
+                "물질·보상 지향" -> "보상이 가까이 있을수록 당장의 이익이, 시간이 멀어질수록 뒤따를 책임이 판단에 들어옵니다."
+                "냉담성" -> "상대의 감정을 알아차리는 순간과 그 감정에 반응하는 순간은 늘 같은 속도로 움직이지 않습니다."
+                else -> "즉시 행동하고 싶은 마음과 잠깐 멈춰 결과를 살피는 마음 사이에 선택의 갈림길이 생깁니다."
             }
         }
         val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
@@ -1526,7 +1526,7 @@ internal object OneStageScoring {
             OneStageTestId.PSYCHOPATHY to "냉담성" -> "상대의 감정을 알아차리는 일과 그 감정에 맞춰 행동하는 일 사이에 간격이 생기기도 합니다."
             else -> "바로 행동할 수 있는 순간과 잠시 멈출 수 있는 순간에 선택이 달라집니다."
         } else null
-        return listOfNotNull(narrative, context, livedDetail).joinToString(" ")
+        return listOfNotNull(narrative, livedDetail ?: context).joinToString(" ")
     }
 
     fun disclaimerFor(test: OneStageTestId): String = when (test) {
@@ -1588,7 +1588,7 @@ internal object OneStageScoring {
             domains.forEachIndexed { index, d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
                 append("${heading}에서는\n")
-                append(oneStageDomainNarrative(test, d, index, professional = false))
+                append(oneStageDomainNarrative(test, d, professional = false))
                 append("\n\n")
             }
             contrast?.let {
@@ -1618,7 +1618,7 @@ internal object OneStageScoring {
             })
             domains.forEachIndexed { index, d ->
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
-                append(oneStageDomainNarrative(test, d, index, professional = true))
+                append(oneStageDomainNarrative(test, d, professional = true))
                 append("\n\n")
             }
             contrast?.let {
