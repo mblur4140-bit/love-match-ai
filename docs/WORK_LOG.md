@@ -7742,3 +7742,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `8eff84184f5809ffd71e43c38efad78dce8dc2da`, `f13ae144babe7468aa98f07e40f70ff3978858da`
 - 로그 작성 시점 기준 결과 커밋: `f13ae144babe7468aa98f07e40f70ff3978858da`
 - 검증 상태: 컴파일 오류 수정 저장. 후속 CI 결과 대기; APK 미빌드.
+
+
+### 2026-12-26 04:17:58.297 KST — 이야기형 패턴 비교의 측정 지표 혼합 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과 — 공통 일반·전문 리포트
+- 대형 기능 모듈: 영역 내 응답 패턴 분석 및 이야기형 서술
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 근거 그룹 선택
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 후속 검토에서 한 영역에 여러 측정 지표가 포함될 경우, 지표가 다른 응답을 한 점수 범위로 합쳐 패턴 문장을 만들 수 있는 경로를 확인함.
+- 변경 내용: 이야기형 패턴 문장은 동일한 `meaning + metric` 그룹 안에서 점수화 응답이 3개 이상인 그룹만 선택해 생성하도록 변경. 서로 다른 측정 의미·단위를 혼합하지 않음.
+- 기준 커밋: 727e2d27bee26b5362250aee2ebe6517ec7ab808
+- 결과 소스 커밋: `c9a189258e96b90f4ce31860c1edac980fa14891`
+- 로그 작성 시점 기준 결과 커밋: `c9a189258e96b90f4ce31860c1edac980fa14891`
+- 검증 상태: 소스 저장 확인. CI 검증 대기; APK 미빌드.
