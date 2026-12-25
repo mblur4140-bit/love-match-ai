@@ -565,6 +565,8 @@ class DraftAssessmentBankTest {
 
         questions.forEach { (assessment, question) ->
             val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+            assertTrue("${question.id}: every item must resolve through an item override or a facet profile",
+                DraftAssessmentEngine.hasExplicitItemOrFacetRule(assessment, question))
             assertTrue("${question.id}: answer options must be available", rule.options.size >= 2)
             assertTrue("${question.id}: measurement domain must be explicit", question.domain.isNotBlank())
             assertTrue("${question.id}: interpretation must be explicit", rule.interpretation.isNotBlank())
