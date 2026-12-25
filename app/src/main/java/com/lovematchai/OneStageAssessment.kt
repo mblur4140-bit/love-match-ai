@@ -1075,10 +1075,24 @@ internal object OneStageScoring {
                         EvidenceMetric.DURATION -> "지속 기간"
                         EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
                     }
+                    val contextLabels = item.questionTags.contextTags.mapNotNull { tag ->
+                        when (tag) {
+                            "interpersonal" -> "대인관계"
+                            "daily_function" -> "일상 기능"
+                            "body_or_sensory" -> "신체·감각"
+                            "developmental_history" -> "발달 이력"
+                            "situational_context" -> "상황 맥락"
+                            "general_experience" -> "일반 경험"
+                            "self_report" -> "자기보고"
+                            else -> null
+                        }
+                    }.distinct()
                     append("문항 근거 ${item.questionId}: ${item.prompt}\n")
                     append("선택 응답: “${item.selectedText}”\n")
-                    append("근거 태그: ${item.questionTags.facetLabel} · ${metricName} · ${AssessmentEvidenceTagger.signalDirectionLabel(item.choiceTags.signalDirection)}\n")
-                    append("해석 안내: ${item.choiceTags.interpretationNote}\n")
+                    append("질문 태그: ${item.questionTags.facetLabel} · ${AssessmentEvidenceTagger.polarityLabel(item.questionTags.polarity)} · 기준 기간 ${item.questionTags.timeframe}\n")
+                    append("응답 태그: ${metricName} · ${AssessmentEvidenceTagger.signalDirectionLabel(item.choiceTags.signalDirection)}")
+                    if (contextLabels.isNotEmpty()) append(" · 맥락 ${contextLabels.joinToString("·")}")
+                    append("\n해석 안내: ${item.choiceTags.interpretationNote}\n")
                 }
                 append("\n")
             }
