@@ -268,7 +268,7 @@ internal object AssessmentNarrativeEngine {
             val bucket = buckets.firstOrNull { it.first in item.contextTags } ?: return@mapNotNull null
             bucket.second to score
         }.groupBy({ it.first }, { it.second })
-            .mapNotNull { (scene, scores) -> if (scores.size >= 3) scene to scores.average() }
+            .mapNotNull { (scene, scores) -> if (scores.size >= 3) scene to scores.average() else null }
         if (grouped.size < 2) return null
         val low = grouped.minByOrNull { it.second }!!
         val high = grouped.maxByOrNull { it.second }!!
