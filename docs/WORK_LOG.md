@@ -9161,3 +9161,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `182b42b28e8364d166388e4b094aeb26ee680343`.
 - 검증 상태: 테스트 소스 반영 확인. CI 결과 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:28:09.537+09:00 DraftAssessmentBankTest의 중복 지역 변수 선언 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 질문 은행 단위 테스트 컴파일 오류 수정
+- 대형 기능 모듈: 18개 추가 검사 측정 지표·응답 근거 회귀 테스트
+- 작은 세부 모듈: `DraftAssessmentBankTest.reverseScoringContextAndSafetyItemsAreExplicit`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: GitHub Actions의 `:app:compileDebugUnitTestKotlin` 실패 원인인 동일 함수 내 `eating` 지역 변수 중복 선언을 해결하기 위함.
+- 변경 내용: 기존 첫 번째 `eating` 선언을 유지하고, PTSD 맥락 검증 뒤에 반복 선언된 두 번째 선언만 제거. 기존 식이 관련 측정 지표·개인 자원·증상 의미 검증은 동일 변수 참조로 유지.
+- 기준 커밋: `182b42b28e8364d166388e4b094aeb26ee680343`.
+- 소스 변경 커밋: `8977b8c74876649a5f5c990f54d55c3b19be288a`.
+- 검증 상태: 중복 선언 원인과 수정 diff 확인. 수정 후 CI 재실행 대기.
+- APK: 미빌드.
