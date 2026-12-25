@@ -136,7 +136,10 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                             professionalLines = domain.evidence.flatMap { item ->
                                 listOf(
                                     "${item.questionId} · ${item.prompt}",
-                                    "선택 응답: ${item.selectedTexts.joinToString(" / ")}",
+                                    "질문 태그: ${item.questionTags.facetLabel} · ${AssessmentEvidenceTagger.polarityLabel(item.questionTags.polarity)} · 기준 기간 ${item.questionTags.timeframe}",
+                                    "선택 응답: " + item.selectedTexts.zip(item.choiceTags).joinToString(" / ") { (answer, tag) ->
+                                        "${answer} [${AssessmentEvidenceTagger.signalDirectionLabel(tag.signalDirection)}; ${tag.interpretationNote}]"
+                                    },
                                     "근거 태그: ${item.contextTags.joinToString("·")}",
                                     "해석 구분: ${meaningName}"
                                 )
