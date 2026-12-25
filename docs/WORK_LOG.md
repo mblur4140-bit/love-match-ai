@@ -9286,3 +9286,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 변경 커밋: `814110326231533b1f15ee283c9d483774ef2412`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:51:54.075+09:00 안전 확인 문항의 숫자 점수 완전 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 안전 신호 처리 공통 엔진
+- 대형 기능 모듈: 안전 확인 응답의 점수 비합산 처리
+- 작은 세부 모듈: `DraftAssessmentEngine.safetyOptions`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 안전 확인 응답이 일반 성향·증상 점수에 숫자로 남지 않도록 모든 선택지를 비점수 신호로 분리하기 위함.
+- 변경 내용: 안전 확인 선택지 중 '없었다'에 부여돼 있던 0점을 제거. '있었다'는 별도 safetyConcern 신호로만 남기고, '없었다'와 '답하기 어렵다' 역시 점수 산출에는 사용하지 않도록 수정.
+- 기준 커밋: `72e69f42a09f9a19fffe159b4efaafa91bbdead4`.
+- 소스 변경 커밋: `5fcfee6a193f01f54db4975f852a724adfa426d2`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
