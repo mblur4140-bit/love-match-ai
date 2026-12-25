@@ -1072,6 +1072,21 @@ internal object OneStageScoring {
                 if (contextLabels.isNotEmpty()) {
                     append("문항은 ${contextLabels.joinToString("·")} 맥락을 포함하며, 선택은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
                 } else append("응답은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
+                val patternSignals = d.evidence.mapNotNull { it.choiceTags.rawSignal }
+                if (patternSignals.size >= 3) {
+                    val lowest = patternSignals.minOrNull() ?: 0
+                    val highest = patternSignals.maxOrNull() ?: 0
+                    val spread = highest - lowest
+                    append("응답 패턴 검토: 점수화된 응답 ${patternSignals.size}개에서 신호 범위는 ${lowest}~${highest}이며, 차이는 ${spread}입니다. ")
+                    if (spread >= 2) {
+                        append("같은 영역 안에서도 문항별 선택 차이가 관찰되어, 하나의 고정된 방식으로만 설명하기 어렵습니다. ")
+                    } else {
+                        append("응답 신호가 비교적 좁은 범위에 모여 있습니다. ")
+                    }
+                    append("이는 현재 답변의 범위를 요약한 것으로 검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다.\\n")
+                } else {
+                    append("응답 패턴 검토: 비교할 수 있는 점수화 응답이 3개 미만이어서 영역 내 반복 패턴을 판단하기 어렵습니다.\\n")
+                }
                 val representativeItems = representativeEvidence(d.evidence)
                 if (d.evidence.size > 3) {
                     append("대표 응답 근거 (낮은·중간·높은 응답 신호)\\n")
