@@ -148,8 +148,8 @@ class NeonAssessmentDesignTest {
     }
 
     @Test fun normalDebugUserCanCompleteEveryVisibleTestForDashboardWithoutCountingSamples() {
-        assertTrue(DraftAssessmentBank.canPreview(false, true))
-        assertFalse(DraftAssessmentBank.canPreview(false, false))
+        assertTrue(DraftAssessmentBank.canPreviewSample(false, true))
+        assertFalse(DraftAssessmentBank.canPreviewSample(false, false))
         val records = Theme2Routes.assessmentRoutes.map { route ->
             val draft = route in Theme2Routes.draftRoutes
             val total = if (draft) requireNotNull(DraftAssessmentBank.byRoute(route)).questions.size else 4
