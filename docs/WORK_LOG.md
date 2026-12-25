@@ -9133,3 +9133,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `d35a25adfa6bd1ea90ae18b1decf8e28f851962f`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 및 리포트 조합 검증 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:19:02.272+09:00 단일검사 확장에 따른 전체 태깅 문항 수 회귀 기준 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 단일검사 질문 태깅 단위 테스트
+- 대형 기능 모듈: 검사별 질문·선택 응답 태깅 및 전체 문항 수 검증
+- 작은 세부 모듈: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: ADHD·사이코패스 문항 확장 후 기존 테스트가 이전 전체 문항 수를 고정해 실패하지 않도록 실제 은행 규모에 맞춰 검증 기준을 갱신하기 위함.
+- 변경 내용: 단일검사 질문 은행 전체 수 기대값을 기존 125개에서 NBTI 80개·ADHD 30개·사이코패스 35개 합계 145개로 변경.
+- 기준 커밋: `e3efd7f018234fcaa2d1e3addf671b8c6885213b`.
+- 변경 커밋: `de6232dd7b22d22acb7dd1f83443bd858a6ddbb6`.
+- 검증 상태: 테스트 소스 반영 확인. CI 결과 대기.
+- APK: 미빌드.
