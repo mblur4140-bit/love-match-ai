@@ -8779,3 +8779,33 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `f2906c131a0ccfefc3497102e0accd17c5eab79f`.
 - 검증 상태: 테스트 소스 반영 확인. 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:01:28.646+09:00 사이코패스 충동성 1단계 응답 문구의 영역 정합성 수정 기록 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 사이코패스 성향 체크 질문·응답 화면 및 일반·전문 리포트
+- 대형 기능 모듈: 충동성 영역의 단계별 응답 선택지 의미 정합성
+- 작은 세부 모듈: `OneStageQuestionBank.responseDetail("충동성", 1)`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 응답·리포트 전문가 검증에서 CI로 확인된 충동성 응답의 영역 키워드 불일치를 바로잡음.
+- 변경 내용: '잠시 멈춰'를 '잠시 멈추고'로 수정해 충동성 영역의 반응 억제 의미를 명확히 하고 영역 키워드 회귀 검증과 일치시킴. 점수·문항·응답 단계·채점 규칙은 유지.
+- 기준 커밋: `44c9564115783e0e632e0c1c8f22f3e371c6a21e`.
+- 소스 변경 커밋: `814b98d2f29340de65ad15fd2153326a0c9579de`.
+- 검증 상태: 소스 반영 확인. 최신 CI 결과 대기.
+- APK: 미빌드.
+
+
+### 2026-12-26T06:01:28.646+09:00 맥락 전용 선택 답변 원문 비노출 테스트 수정 기록 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 맥락 전용 응답의 리포트 서술 및 점수 비합산 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 검사 질문의 선택 답변을 그대로 리포트 예시로 반복하지 않는 공통 서술 원칙을 18개 추가 검사에 적용.
+- 변경 내용: 기존에 맥락 전용 선택 문구가 일반·전문 리포트에 그대로 포함되는 것을 기대하던 단언을 비노출 단언으로 변경하고, 대신 맥락 정보가 점수·종합지수에 합산되지 않았다는 안내가 두 리포트에 남는지 검증.
+- 기준 커밋: `814b98d2f29340de65ad15fd2153326a0c9579de`.
+- 테스트 변경 커밋: `f2906c131a0ccfefc3497102e0accd17c5eab79f`.
+- 검증 상태: 테스트 소스 반영 확인. 최신 CI 결과 대기.
+- APK: 미빌드.
