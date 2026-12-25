@@ -4761,3 +4761,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 발생 횟수 단계가 0–4로 정렬되도록 응답 선택지를 확장한 변경에 맞춰, 횟수 기억 불확실 선택지가 점수 제외인지 검증하는 인덱스 수정.
 - 기준 커밋: `b4bab19233edb79d75fb9c8188f258336abedbfa`. 결과 커밋: `630ba2bc2f1a9c2689b7a4fdcfa8feed031be527`.
 - 검증: 테스트 소스 저장 성공. CI 예정.
+
+
+### 2026-12-25 20:03:14 KST — 문항 태그에 명시적 정방향·역방향 채점 극성 반영
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 질문·일반/전문 리포트(118–135). 대형 기능 모듈: 질문 근거 태그·채점 방향. 작은 세부 모듈: `AssessmentEvidenceTagger.forDraft`, `AssessmentEvidenceTagsTest`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 실제 검사 엔진에 정의된 정방향·역방향·점수 비합산 규칙을 질문 태그의 POSITIVE/NEGATIVE/MIXED 극성에 반영. 근거 없이 방향을 추정하지 않는 기존 원칙을 유지하고, 미정의인 기존 3개 단일검사는 계속 UNASSESSED.
+- 기준 커밋: `419bdf95d063a1e17f25393cf00a9eaccfda4c8e`. tagger 결과: `574b96e5dbb588cdbad58aeb56c2d3cdc9138bba`; test 결과: `92769bc9a2b3522cd1d7e12e879a41d0363d0f05`.
+- 검증: 저장 성공. CI 예정.
