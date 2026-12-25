@@ -7534,3 +7534,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `65d09099233a305551bc079683e3156fe2cb1633`
 - 결과 커밋: `60dd1c423b5978214c91d93b64fc96ceb6bf9ba4`
 - 검증 상태: 문서 저장 및 커밋 확인. 코드 컴파일·단위 테스트는 아직 실행 전.
+
+
+### 2026-12-26 03:35:46 KST — 다각형 벡터 각 축에 실제 지수명 직접 표시
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: 영역별 지수 분포 다각형 그래프
+- 작은 세부 모듈: `ResponseRadar`, `ReportResponseSignal.title`
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`
+- 변경 이유: 다각형의 꼭짓점에 번호만 표시하면 각 축의 측정 지수를 즉시 식별할 수 없다.
+- 변경 내용: 각 꼭짓점 바깥쪽에 실제 영역/지수명을 직접 표시하고, 그래프 여백을 확보했다. 기존 색상 점·응답값·하단 상세 범례를 유지하며 긴 이름은 그래프 안에서 말줄임 처리한다.
+- 기준 커밋: `60dd1c423b5978214c91d93b64fc96ceb6bf9ba4`
+- 결과 커밋: `6d41ee6e4b82405bc8bae4e3dc5f7878b5649778`
+- 검증 상태: 소스 저장 및 커밋 확인. Kotlin 컴파일·단위 테스트 및 실기기 UI 검증 대기.
