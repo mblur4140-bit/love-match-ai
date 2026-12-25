@@ -34,7 +34,6 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     var finished by rememberSaveable(test?.route) { mutableStateOf(false) }
     var sample by rememberSaveable(test?.route) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test?.route) { mutableStateOf(false) }
-    var attemptAuthorized by rememberSaveable(test?.route) { mutableStateOf(false) }
     val currentQuestion = test?.questions?.getOrNull(index)
     val currentRule = if (test != null && currentQuestion != null)
         DraftAssessmentEngine.ruleFor(test, currentQuestion) else null
@@ -74,10 +73,10 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 }
                 val completedBefore = assessmentHasCompletedBefore(archive.records, test.route)
                 AssessmentStartOrRetakeAction(connection,
-                    needsRetakeGate = assessmentRetakeNeedsGate(completedBefore, attemptAuthorized),
+                    needsRetakeGate = assessmentRetakeNeedsGate(completedBefore, false),
                     preview = false, firstLabel = "검사 시작하기", retakeLabel = "검사 다시 하기", introStyle = true,
                     enabled = !archive.loading && (test.contextOptions.isEmpty() || context.isNotEmpty()),
-                    onStart = { attemptAuthorized = false; index = 0; sample = false })
+                    onStart = { index = 0; sample = false })
                 OutlinedButton(onClick={
                     answers=test.questions.map { question ->
                         val rule = DraftAssessmentEngine.ruleFor(test, question)
@@ -85,7 +84,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                             DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
                         else 0
                     }
-                    attemptAuthorized=false;sample=true;finished=true
+                    sample=true;finished=true
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){
                     Text("샘플 응답으로 리포트 미리보기")
                 }
@@ -161,7 +160,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 onStart = {
                     if (record.answered > 0 || sample) archive.add(record)
                     val returnToIntro = sample
-                    attemptAuthorized = false; sample = false; finished = false
+                    sample = false; finished = false
                     index = if (returnToIntro) -1 else 0
                     context = if (returnToIntro) "" else context
                     showProgress = false
@@ -222,7 +221,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 DraftAssessmentEngine.isComplete(test, q, answers[index]),
                 if(index==test.questions.lastIndex) "리포트 확인하기" else "다음 질문",
                 { if(index>0) index-- },
-                { if(index==test.questions.lastIndex){attemptAuthorized=false;finished=true} else index++ }
+                { if(index==test.questions.lastIndex){finished=true} else index++ }
             )
             TextButton(onClick={reset()}){Text("검사 중단",color=n.muted)}
 
