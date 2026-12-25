@@ -8266,3 +8266,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - GitHub Actions: run `51843736601`, job `160280278707`; canonical source 확인과 `Compile and run unit tests (no APK packaging)` 성공.
 - 검증 상태: 컴파일 및 전체 단위 테스트 성공. 실제 저장 결과 수동 문장 검수와 Android 실기기 화면 검증은 미실시.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:32:43.833+09:00 우울감 검사에 점수 비합산 안전 확인 문항 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 우울감 검사 진행 화면 및 일반·전문 결과 리포트
+- 대형 기능 모듈: 우울감 검사 질문 은행과 안전 응답 처리
+- 작은 세부 모듈: `DraftAssessmentBank`의 `MOOD-13` 질문 정의
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`
+- 사용자 요청/이유: 분야별 전문가 검토에서 우울감 문항에 직접적인 자해·자살 생각 안전 확인이 빠진 점 보완.
+- 변경 내용: 최근 2주 동안 죽고 싶은 생각 또는 스스로를 다치게 하고 싶은 생각이 있었는지 확인하는 별도 문항 추가. 결과 점수와 유형 해석에 합산하지 않는 안전 확인 항목으로 설계.
+- 기준 커밋: `7a1dab6231677c07387f5a535336fce8c24731c0`.
+- 소스 변경 커밋: `a0db836cf98bfd0cf764597c6311e19e2fd724e2`.
+- 검증 상태: 질문 은행 반영 확인. 안전 응답 규칙 연결 및 테스트는 후속 변경 예정.
+- APK: 미빌드.
