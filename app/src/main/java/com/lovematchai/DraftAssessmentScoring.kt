@@ -62,6 +62,22 @@ internal data class DraftPatternFinding(
     val questionIds: List<String>
 )
 
+internal enum class DraftCrossDomainState { SIMILAR_LEVEL, DIFFERENT_LEVEL }
+
+internal data class DraftCrossDomainFinding(
+    val firstDomain: String,
+    val secondDomain: String,
+    val meaning: DraftSignalMeaning,
+    val metric: EvidenceMetric,
+    val firstMean: Double,
+    val secondMean: Double,
+    val difference: Double,
+    val state: DraftCrossDomainState,
+    val firstEvidenceCount: Int,
+    val secondEvidenceCount: Int,
+    val questionIds: List<String>
+)
+
 internal data class DraftAssessmentResult(
     val route: Int,
     val title: String,
@@ -71,6 +87,7 @@ internal data class DraftAssessmentResult(
     val domains: List<DraftDomainResult>,
     val safetyFlags: List<DraftAnswerEvidence>,
     val patternFindings: List<DraftPatternFinding>,
+    val crossDomainFindings: List<DraftCrossDomainFinding>,
     val selectedContext: String?,
     val generalText: String,
     val professionalText: String,
@@ -323,21 +340,23 @@ internal object DraftAssessmentEngine {
         }.sortedWith(compareBy<DraftDomainResult>({ it.domain }, { it.meaning.name }, { it.metric.name }))
         val safety = evidence.filter { it.safetyConcern }
         val patterns = analyzePatterns(evidence)
+        val crossDomain = analyzeCrossDomain(domains)
         val answered = test.questions.indices.count { isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }
         val coverage = if (test.questions.isEmpty()) 0.0 else answered.toDouble() / test.questions.size
         val context = selectedContext?.takeIf { it.isNotBlank() }
-        val general = generalNarrative(test, domains, patterns, answered, coverage, safety, context)
-        val professional = professionalNarrative(test, domains, evidence, patterns, answered, coverage, safety, context)
+        val general = generalNarrative(test, domains, patterns, crossDomain, answered, coverage, safety, context)
+        val professional = professionalNarrative(test, domains, evidence, patterns, crossDomain, answered, coverage, safety, context)
         return DraftAssessmentResult(
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
             coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
-            selectedContext = context, generalText = general, professionalText = professional,
+            crossDomainFindings = crossDomain, selectedContext = context, generalText = general, professionalText = professional,
             disclaimer = "이 결과는 자체 제작 자기보고 문항의 탐색적 요약입니다. 표준화·타당도·신뢰도 검증을 마친 임상검사나 진단 결과가 아니며, 점수만으로 질환이나 성격 특성을 확정할 수 없습니다."
         )
     }
 
     private fun generalNarrative(
-        test: DraftTest, domains: List<DraftDomainResult>, patterns: List<DraftPatternFinding>, answered: Int, coverage: Double,
+        test: DraftTest, domains: List<DraftDomainResult>, patterns: List<DraftPatternFinding>,
+        crossDomain: List<DraftCrossDomainFinding>, answered: Int, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
         append("이번 검사에서는 총 ${test.questions.size}개 문항 중 ${answered}개에 응답했습니다. 기준 기간은 ${test.instructions}입니다. ")
@@ -355,6 +374,9 @@ internal object DraftAssessmentEngine {
         } else {
             append("점수로 해석할 수 있는 응답이 충분하지 않습니다. 판단하기 어렵거나 불확실하다고 선택한 항목은 점수에서 제외했으며, 결과를 성향이나 상태로 단정하지 않습니다.")
         }
+        crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }.forEach { finding ->
+            append("\n\n${finding.firstDomain}과 ${finding.secondDomain} 영역의 응답 수준에 차이가 함께 나타났습니다. 두 영역은 서로 다른 경험을 측정하므로 한 영역의 결과로 다른 영역을 설명하거나 원인으로 단정하지 않습니다.")
+        }
         patterns.filter { it.state == DraftPatternState.VARIABLE }.forEach { finding ->
             append("\n\n${finding.facetLabel} 영역에서는 응답 간 차이가 함께 나타났습니다. 한 가지 성향으로 단정하기보다 문항별 상황과 경험을 나누어 살펴볼 필요가 있습니다.")
         }
@@ -365,7 +387,8 @@ internal object DraftAssessmentEngine {
 
     private fun professionalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, evidence: List<DraftAnswerEvidence>,
-        patterns: List<DraftPatternFinding>, answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
+        patterns: List<DraftPatternFinding>, crossDomain: List<DraftCrossDomainFinding>,
+        answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
         append("${test.title} — 응답 근거와 영역별 해석\n")
         append("응답 기준 기간: ${test.instructions}\n")
@@ -384,6 +407,14 @@ internal object DraftAssessmentEngine {
                 append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary 근거 문항 ${finding.questionIds.joinToString(", ")}\n")
             }
             append("이 패턴 검토는 응답 내부의 차이를 설명하기 위한 탐색적 요약이며, 통계적으로 검증된 일관성·신뢰도 지표가 아닙니다.\\n\\n")
+        }
+        if (crossDomain.isNotEmpty()) {
+            append("영역 간 응답 수준 비교\\n")
+            crossDomain.forEach { finding ->
+                val comparison = if (finding.state == DraftCrossDomainState.DIFFERENT_LEVEL) "두 영역의 평균 신호 차이는 ${String.format(Locale.US, "%.2f", finding.difference)}점입니다." else "두 영역의 평균 신호 차이가 크지 않았습니다."
+                append("${finding.firstDomain} (${String.format(Locale.US, "%.2f", finding.firstMean)}) ↔ ${finding.secondDomain} (${String.format(Locale.US, "%.2f", finding.secondMean)}): $comparison 근거 문항 ${finding.questionIds.joinToString(", ")}\\n")
+            }
+            append("이 비교는 동일한 응답 지표를 사용하는 영역의 기술적 대조입니다. 영역 간 인과관계, 심리적 연결 또는 임상적 의미를 입증하지 않습니다.\\n\\n")
         }
         domains.forEach { domain ->
             append("${domain.domain} — ${metricLabel(domain.metric)}\n")
@@ -448,6 +479,32 @@ internal object DraftAssessmentEngine {
                 )
             }
             .sortedWith(compareBy<DraftPatternFinding>({ it.facetLabel }, { it.meaning.name }, { it.metric.name }))
+
+    private fun analyzeCrossDomain(domains: List<DraftDomainResult>): List<DraftCrossDomainFinding> {
+        val comparable = domains.filter { it.meanScore != null && it.scoredCount >= 2 }
+            .groupBy { it.meaning to it.metric }
+        return comparable.values.flatMap { group ->
+            val ordered = group.sortedBy { it.domain }
+            buildList {
+                for (firstIndex in 0 until ordered.size) {
+                    for (secondIndex in firstIndex + 1 until ordered.size) {
+                        val first = ordered[firstIndex]
+                        val second = ordered[secondIndex]
+                        val difference = kotlin.math.abs(first.meanScore!! - second.meanScore!!)
+                        add(DraftCrossDomainFinding(
+                            firstDomain = first.domain, secondDomain = second.domain,
+                            meaning = first.meaning, metric = first.metric,
+                            firstMean = first.meanScore, secondMean = second.meanScore,
+                            difference = difference,
+                            state = if (difference >= 1.5) DraftCrossDomainState.DIFFERENT_LEVEL else DraftCrossDomainState.SIMILAR_LEVEL,
+                            firstEvidenceCount = first.scoredCount, secondEvidenceCount = second.scoredCount,
+                            questionIds = first.evidence.map { it.questionId } + second.evidence.map { it.questionId }
+                        ))
+                    }
+                }
+            }
+        }.sortedWith(compareBy<DraftCrossDomainFinding>({ it.firstDomain }, { it.secondDomain }))
+    }
 
     private fun scorePhrase(score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric): String {
         val band = when {
