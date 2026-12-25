@@ -7442,3 +7442,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 2d4948d3db67e2b2b19a248c688668b867fd0f70
 - 결과 커밋: 작업 로그 기록 커밋으로 확인 예정
 - 검증 상태: CI run 51826213051 성공. APK 패키징 및 실기기 검증은 하지 않았다.
+
+
+### 2026-12-26 03:09:40 KST — 21개 검사 이야기 적용 범위 감사와 강제 서사 방지 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·21개 검사 일반/전문 리포트
+- 대형 기능 모듈: 검사별 자원 근거 매핑과 이야기 카탈로그 적용 범위 관리
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.nonResourceDraftAssessmentsNeverReceiveForcedStrengthStories; ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md §16
+- 변경 파일:
+  - app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
+  - docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md
+- 변경 이유: 21개 검사 전체에 이야기를 똑같이 강제하면 증상·안전·선호 신호를 근거 없는 강점으로 포장할 수 있다. 실제로 반복 자원 응답을 갖춘 검사와 그렇지 않은 검사를 분리해 적용 범위를 명확히 해야 한다.
+- 변경 내용: 반복 자원 facet이 없는 14개 추가 검사(우울, 불안, 강박, 사회 긴장, 애착, 번아웃, 수면, 음주, 섭식, 공황, 외상, 양극성, 경계선 특성, 자폐 특성)에 대해 이야기 매칭과 전환 문장이 강제로 생성되지 않는 통합 회귀 테스트를 추가했다. 설계 문서에 21개 검사 구성, 현재 실제 연결된 4개 검사·9개 이야기 매핑, 미연결 17개 자료의 보류 원칙, 역사·고전 자료의 출처 검증 원칙을 기록했다.
+- 기준 커밋: 217fcae652c2ad5a261220b7aac90e7c2cee8da1
+- 결과 커밋: 작업 로그 기록 커밋으로 확인 예정
+- 검증 상태: 테스트·설계 문서 수정 커밋 확인. 최신 CI 실행 대기. APK 패키징/실기기 검증 미실시.
