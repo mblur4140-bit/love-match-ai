@@ -7428,3 +7428,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 955c9aa7a0d4aeb736b2c1f20a85f58b521435c4
 - 결과 커밋: c9f662437b4d4ecccb6175ee9e4875528734ba47
 - 검증 상태: 소스 수정 및 커밋 확인. 최신 CI 재실행 대기. run 51825997907은 이 문자열 보간 오류로 컴파일 실패했으며 성공으로 간주하지 않는다.
+
+
+### 2026-12-26 03:12:04 KST — 이야기 리포트 연결 소스 CI 컴파일·단위 테스트 통과 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 자료·매칭·일반/전문 리포트 출력 계층
+- 대형 기능 모듈: AssessmentNarrativeStoryCatalog → EvidenceProfile/Planner → StoryMatcher → StoryComposer → DraftAssessmentScoring 출력 경로
+- 작은 세부 모듈: 이야기 근거 게이트, 일반·전문 storyText 삽입, 카탈로그/매처/통합 회귀 테스트
+- 변경 파일: docs/WORK_LOG.md
+- 변경 이유: GitHub Actions run 51826213051이 완료되어 이야기 연결 소스의 컴파일과 단위 테스트 성공을 확인했다.
+- 변경 내용: CI가 검사한 소스 커밋 c9f662437b4d4ecccb6175ee9e4875528734ba47에서 canonical source verification, compileDebugKotlin, compileDebugUnitTestKotlin, testDebugUnitTest가 모두 성공했고 BUILD SUCCESSFUL in 2m 2s로 종료된 사실을 기록했다. 현재 브랜치 HEAD 2d4948d3db67e2b2b19a248c688668b867fd0f70에는 이 소스 이후 작업 로그 갱신만 추가되어 있다.
+- 기준 커밋: 2d4948d3db67e2b2b19a248c688668b867fd0f70
+- 결과 커밋: 작업 로그 기록 커밋으로 확인 예정
+- 검증 상태: CI run 51826213051 성공. APK 패키징 및 실기기 검증은 하지 않았다.
