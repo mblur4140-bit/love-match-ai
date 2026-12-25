@@ -8610,3 +8610,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `c2f1845e5a8576c0619147fe04e4d00dc678e11e`.
 - 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:56:35.800+09:00 ADHD 기다림·전환 응답 문구의 영역 키워드 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD 성향 체크 질문·응답 화면 및 일반·전문 리포트
+- 대형 기능 모듈: ADHD 6개 측정 영역별 응답 선택지 의미 정합성
+- 작은 세부 모듈: `OneStageQuestionBank.responseDetail("기다림·전환", 3)`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 리포트 전문가 검토 및 회귀 검증 과정에서 확인된 ADHD 영역별 응답 선택지 검증 실패 보완.
+- 변경 내용: 기다림·전환 영역의 3단계 응답 문구에 '기다림'을 직접 명시해 해당 영역의 측정 의미와 회귀 테스트 키워드가 일치하도록 수정. 점수·문항·선택지 순서·채점 규칙은 변경하지 않음.
+- 기준 커밋: `72e0d157db79af4281608592cdb0d7013fd3cc4b`.
+- 소스 변경 커밋: `74e7ad72b86b038b886ed294f57bc91fe58568ff`.
+- 검증 상태: GitHub 소스 반영 확인. CI 재실행 전.
+- APK: 미빌드.
