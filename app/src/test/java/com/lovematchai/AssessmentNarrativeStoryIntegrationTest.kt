@@ -37,6 +37,26 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertNotEquals(result.generalText, result.professionalText)
     }
 
+    @Test fun storyReferencesReadAsPersonCenteredEverydayScenes() {
+        val test = DraftAssessmentBank.byRoute(123)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            rule.options.indices.maxByOrNull { index ->
+                val raw = rule.options[index].score ?: Int.MIN_VALUE
+                if (raw == Int.MIN_VALUE) raw
+                else if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+            } ?: -1
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("의 모습을 떠올릴 수 있어요."))
+        assertFalse(result.generalText.contains("같은 장면을 떠올릴 수 있어요."))
+        assertTrue(result.professionalText.contains("일상 장면으로 바꾸어 보면"))
+        assertTrue(result.professionalText.contains("의 모습으로 그려볼 수 있습니다."))
+        assertTrue(result.professionalText.contains("실제 인물의 일화"))
+    }
+
     @Test fun stressReportConnectsRepeatedBurdenWithSeparateRecoveryResources() {
         val test = DraftAssessmentBank.byRoute(124)!!
         val answers = test.questions.map { question ->
