@@ -7274,3 +7274,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 94b4c816ed46e038ede7482fc17833289586bc41
 - 결과 커밋: a7d81095a66d1b6f0328d8d41ac7ea089907c7ba
 - 검증 상태: 소스 수정 및 커밋 확인. Kotlin 컴파일·단위 테스트는 최신 CI에서 재검증 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 02:58:03 KST — 근거 없는 개인 약점 서술 차단 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 검사 일반·전문 리포트 이야기 통합 테스트
+- 대형 기능 모듈: 자원 근거와 대조 근거의 분리 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
+- 변경 이유: 자원 응답만 높고 별도의 부담/낮은 자원 대조가 없는 결과에서 약점이 실제로 확인된 것처럼 서술하지 않는지 검증한다.
+- 변경 내용: 합성 자존감 응답의 일반 리포트가 자원 이야기와 추가 이점은 제공하되 "부담으로 이어질 수 있어요"라는 개인 약점 단정 문장을 포함하지 않는 assertion을 추가했다.
+- 기준 커밋: 9592816c0a9ed8a17f4734c8a81671dbcc02f183
+- 결과 커밋: b1047054c5b0d0792a75b4ab9fc41ebceb9f2e46
+- 검증 상태: 테스트 코드 수정 및 커밋 확인. CI 실행 대기. APK 빌드/실기기 검증 미실시.
