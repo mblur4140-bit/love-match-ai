@@ -26,6 +26,24 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertNotEquals(result.generalText, result.professionalText)
     }
 
+    @Test fun stressReportConnectsRepeatedBurdenWithSeparateRecoveryResources() {
+        val test = DraftAssessmentBank.byRoute(124)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            rule.options.indices.maxByOrNull { index ->
+                val raw = rule.options[index].score ?: Int.MIN_VALUE
+                if (raw == Int.MIN_VALUE) raw
+                else if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+            } ?: -1
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("반복된 부담 신호"))
+        assertTrue(result.generalText.contains("대처 자원과 회복 여지"))
+        assertTrue(result.professionalText.contains("전환 조건"))
+    }
+
     @Test fun symptomOnlyAssessmentDoesNotReceiveAResourceStory() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val answers = test.questions.map { 0 }
