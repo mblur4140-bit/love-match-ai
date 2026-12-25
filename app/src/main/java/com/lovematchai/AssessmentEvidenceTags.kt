@@ -32,13 +32,20 @@ internal data class AssessmentChoiceTags(
  * to decide reverse scoring. These tags are metadata, not validated psychometric weights.
  */
 internal object AssessmentEvidenceTagger {
-    fun forDraft(test: DraftTest, question: DraftQuestion): AssessmentQuestionTags =
-        questionTags(
+    fun forDraft(test: DraftTest, question: DraftQuestion): AssessmentQuestionTags {
+        val rule = DraftAssessmentEngine.ruleFor(test, question)
+        val polarity = when (rule.polarity) {
+            DraftScorePolarity.FORWARD -> EvidencePolarity.POSITIVE
+            DraftScorePolarity.REVERSE -> EvidencePolarity.NEGATIVE
+            DraftScorePolarity.NONE -> EvidencePolarity.MIXED
+        }
+        return questionTags(
             assessmentId = "assessment-route-${test.route}",
             domain = question.domain,
             prompt = question.prompt,
             timeframe = test.instructions
-        )
+        ).copy(polarity = polarity)
+    }
 
     fun forOneStage(test: OneStageTestId, question: OneStageQuestion): AssessmentQuestionTags =
         questionTags(
