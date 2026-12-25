@@ -70,6 +70,8 @@ class AssessmentStrengthContextAnalyzerTest {
                 it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
         }
         assertEquals(2, discomfort.scoredResponses)
+        assertTrue(result.generalText.contains("공감 상황의 감정 구분·대처 자원에서는"))
+        assertTrue(result.professionalText.contains("공감 상황의 감정 구분·대처 자원에서는"))
     }
 
     @Test
