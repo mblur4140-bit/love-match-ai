@@ -9467,3 +9467,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `87ada3698878c89c77a277f2c7a0c06452b7c3e3`.
 - 검증 상태: GitHub 저장소 반영 확인. 최신 CI 실행 대기.
 - APK: 미빌드.
+
+### 2026-12-26T07:25:47.566+09:00 ADHD-03 반복 작업 집중 문항의 선택지 불일치 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 문항 데이터·채점 신호 정합성 수정
+- 대형 기능 모듈: ADHD 단일검사 질문·선택지·점수 신호 연결
+- 작은 세부 모듈: `OneStageQuestionBank`의 `ADHD-03`, `adhd03OptionsMeasureSustainedAttentionInRepetitiveTasks`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 문항의 질문 내용과 실제 선택지·측정 영역이 맞지 않는 부분을 수정하고 재발을 막기 위함.
+- 변경 내용: ADHD-03 질문은 반복적·익숙한 작업에서의 지속적 주의 유지를 묻지만 기존 5개 선택지는 대화 중 끼어들기와 차례 지키기를 측정하고 있어 문항-선택지 내용이 불일치했다. 선택지 5개를 반복 작업의 집중 유지·주의 분산·외부 구조화 필요 수준을 구분하도록 교체하고 0~4 점수 방향은 유지했다. 원본 질문 데이터에 대해 선택지의 반복 작업·집중 관련 표현과 대화 관련 표현의 부재를 확인하는 회귀 테스트를 추가했다.
+- 기준 커밋: `eb1d87fb6e4f12139b4dda891b7274c7aaa64ef0`.
+- 소스 변경 커밋: `cb5ce8c0c49c65ca532a88bf308a755e7808550c`.
+- 테스트 변경 커밋: `81a48550065ab65f38ea002dac21616e8dcd264f`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기. 다른 ADHD 문항의 질문-선택지 정합성 전수검증은 계속 필요.
+- APK: 미빌드.
