@@ -71,6 +71,8 @@ class AssessmentEvidenceTagsTest {
                 }
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
+            assertTrue("General report should speak directly and warmly for ${test.title}", result.generalText.contains("이번 결과를 함께 살펴볼게요"))
+            assertTrue("Professional report should explain the result conversationally for ${test.title}", result.professionalText.contains("먼저 이번 검사에서 살펴본 내용을 설명드릴게요"))
 
             test.questions.forEachIndexed { index, question ->
                 assertFalse(
@@ -104,6 +106,8 @@ class AssessmentEvidenceTagsTest {
             val questions = OneStageQuestionBank.questions(test)
             val answers = questions.mapIndexed { index, question -> index % question.choices.size }
             val result = OneStageScoring.analyze(test, questions, answers)
+            assertTrue("General report should use an approachable narrator for ${test.name}", result.generalText.contains("이번"))
+            assertTrue("Professional report should address the reader in plain language for ${test.name}", result.professionalText.contains("먼저") || result.professionalText.contains("아래 내용은"))
 
             questions.forEachIndexed { index, question ->
                 assertFalse(
