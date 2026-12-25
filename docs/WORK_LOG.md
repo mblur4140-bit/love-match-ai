@@ -5245,3 +5245,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 추가 18개 검사 전체를 실제 채점 엔진으로 분석하고, 일반·전문 리포트 모두 질문 원문과 긴 선택지 원문을 포함하지 않는지 검사. 전문 리포트에 문항 ID와 개별 근거 레이블이 없고, 계산된 모든 영역이 서술에 포함되며, 해석 한계가 유지되는지 확인.
 - 기준 커밋: `cdffe5f80013c1433bf290f253b2199c3812f9d7`. 테스트 변경 커밋: `428196f851413c6e5d2864bcbba9156cb5bd8eea`.
 - 검증: 테스트 소스 저장 및 커밋 SHA 확인. 단위 테스트·CI 미실행. APK 빌드 없음.
+
+
+### 2026-12-25 21:32:23 KST — ADHD·사이코패스 전 영역 개인화 리포트 회귀 테스트
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크 결과·일반/전문 리포트, 사이코패스 성향 체크 결과·일반/전문 리포트. 대형 기능 모듈: 단일 단계 검사 서술 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: ADHD와 사이코패스 보고서가 상위 영역만 표시하는 이전 동작으로 되돌아가지 않도록 일반·전문 리포트의 영역별 개인화 범위를 검증할 필요가 있음.
+- 변경 내용: 두 검사 모두 분석 결과에 포함된 모든 영역명이 일반·전문 리포트에 표시되고, 실제 응답 신호 수준에 관한 문장이 포함되며, 전문 리포트 해석 한계가 유지되는지 회귀 테스트 추가.
+- 기준 커밋: `4351712fa7bb2a35f0d3ae5ebb2f1b36cf649fd3`. 테스트 변경 커밋: `a53b34f5958672168ae918385cb6a82e632c8826`.
+- 검증: 테스트 소스 저장 및 커밋 SHA 확인. CI 실행 상태 확인 대기. APK 빌드 없음.
