@@ -470,6 +470,11 @@ internal object DraftAssessmentEngine {
                     range >= 2.0 -> DraftPatternState.VARIABLE
                     else -> DraftPatternState.CONSISTENT
                 }
+                val lowEvidence = items.filter { (it.interpretedScore ?: 4.0) <= 1.0 }
+                val highEvidence = items.filter { (it.interpretedScore ?: -1.0) >= 3.0 }
+                val opposingIds = if (lowEvidence.isNotEmpty() && highEvidence.isNotEmpty()) {
+                    (lowEvidence + highEvidence).map { it.questionId }.distinct()
+                } else emptyList()
                 DraftPatternFinding(
                     facetId = key.first,
                     facetLabel = items.first().questionTags.facetLabel,
@@ -479,13 +484,7 @@ internal object DraftAssessmentEngine {
                     evidenceCount = scores.size,
                     scoreRange = range.takeIf { scores.size >= 2 },
                     questionIds = items.map { it.questionId },
-                    opposingQuestionIds = items.filter { item ->
-                        val score = item.interpretedScore ?: return@filter false
-                        score <= 1.0 || score >= 3.0
-                    }.filter { item ->
-                        val score = item.interpretedScore ?: return@filter false
-                        score <= 1.0 || score >= 3.0
-                    }.map { it.questionId }
+                    opposingQuestionIds = opposingIds
                 )
             }
             .sortedWith(compareBy<DraftPatternFinding>({ it.facetLabel }, { it.meaning.name }, { it.metric.name }))
