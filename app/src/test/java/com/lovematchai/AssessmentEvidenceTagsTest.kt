@@ -901,6 +901,11 @@ class AssessmentEvidenceTagsTest {
                     outer.generalText,
                     inner.generalText
                 )
+                assertNotEquals(
+                    "${test.name}/$targetDomain professional report must preserve different answer distributions with the same mean",
+                    outer.professionalText,
+                    inner.professionalText
+                )
             }
         }
     }
