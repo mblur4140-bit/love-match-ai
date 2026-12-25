@@ -72,6 +72,81 @@ class AssessmentPatternAnalyzerTest {
         assertNull(pattern.meanSignal)
     }
 
+
+    @Test
+    fun crossFacetAnalysisRequiresExplicitConstructCompatibility() {
+        val base = profile(EvidenceMetric.FREQUENCY, listOf(4.0, 4.0, 4.0))
+        val facets = base.facets.mapIndexed { index, facet ->
+            facet.copy(
+                facetId = "facet-$index",
+                facetLabel = "영역 $index",
+                comparisonGroup = null
+            )
+        }
+        val noMetadata = AssessmentFacetInteractionAnalyzer.analyze(base.copy(facets = facets))
+        assertTrue(noMetadata.interactions.isEmpty())
+
+        val explicitlyComparable = base.copy(
+            facets = facets.map { it.copy(comparisonGroup = "same-reviewed-construct") }
+        )
+        val result = AssessmentFacetInteractionAnalyzer.analyze(explicitlyComparable)
+        assertEquals(1, result.interactions.size)
+        assertEquals(
+            AssessmentFacetInteractionState.SIMILAR_SIGNAL,
+            result.interactions.single().state
+        )
+    }
+
+    @Test
+    fun crossFacetAnalysisPreservesOneAndTwoAnswerSignalsAsLimited() {
+        val base = profile(EvidenceMetric.FREQUENCY, listOf(4.0, 4.0))
+        val first = base.facets.single().copy(
+            facetId = "facet-a",
+            facetLabel = "두 응답 영역",
+            totalQuestions = 2,
+            scoredResponses = 2,
+            comparisonGroup = "reviewed-group"
+        )
+        val secondEvidence = first.evidence.take(1).map {
+            it.copy(questionId = "single-response-question", facetId = "facet-b", facetLabel = "한 응답 영역")
+        }
+        val second = first.copy(
+            facetId = "facet-b",
+            facetLabel = "한 응답 영역",
+            totalQuestions = 1,
+            answeredQuestions = 1,
+            scoredResponses = 1,
+            meanSignal = 0.0,
+            signalRange = null,
+            evidence = secondEvidence
+        )
+        val result = AssessmentFacetInteractionAnalyzer.analyze(
+            base.copy(facets = listOf(first, second))
+        )
+        val finding = result.interactions.single()
+
+        assertEquals(2, finding.firstEvidenceCount)
+        assertEquals(1, finding.secondEvidenceCount)
+        assertEquals(AssessmentFacetInteractionState.LIMITED_DIFFERENT_SIGNAL, finding.state)
+        assertEquals(4.0, finding.firstMeanSignal, 0.0)
+        assertEquals(0.0, finding.secondMeanSignal, 0.0)
+    }
+
+    @Test
+    fun crossFacetAnalysisDoesNotMixDifferentMetricsEvenWithSameGroupName() {
+        val base = profile(EvidenceMetric.FREQUENCY, listOf(1.0, 1.0, 1.0))
+        val first = base.facets.single().copy(comparisonGroup = "same-group")
+        val second = first.copy(
+            facetId = "impact",
+            facetLabel = "영향",
+            metric = EvidenceMetric.IMPACT
+        )
+        val result = AssessmentFacetInteractionAnalyzer.analyze(
+            base.copy(facets = listOf(first, second))
+        )
+        assertTrue(result.interactions.isEmpty())
+    }
+
     private fun profile(
         metric: EvidenceMetric,
         signals: List<Double>,

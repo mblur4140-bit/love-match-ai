@@ -34,7 +34,9 @@ internal data class AssessmentFacetProfile(
     val scoredResponses: Int,
     val meanSignal: Double?,
     val signalRange: Double?,
-    val evidence: List<AssessmentEvidenceUnit>
+    val evidence: List<AssessmentEvidenceUnit>,
+    /** Explicitly reviewed construct-comparison group; null means do not compare across facets. */
+    val comparisonGroup: String? = null
 ) {
     val answerCoverage: Double
         get() = if (totalQuestions == 0) 0.0 else answeredQuestions.toDouble() / totalQuestions

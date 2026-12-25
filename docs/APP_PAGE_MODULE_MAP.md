@@ -618,3 +618,8 @@ App page: For every app UI change, identify the actual app page affected; for sh
 |---|---|---|---|---|---|
 | N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라 | 소수 문항 영역의 응답 근거 활용 및 신뢰 수준 구분 | `AssessmentPatternAnalyzer`, `AssessmentStrengthContextAnalyzer`, `AssessmentFacetPatternState`, `AssessmentResourceEvidenceState` | `app/src/main/java/com/lovematchai/AssessmentPatternAnalyzer.kt`; `app/src/main/java/com/lovematchai/AssessmentStrengthContextAnalyzer.kt`; 관련 단위 테스트 | 응답 0개는 신호 없음, 1개는 단일 응답, 2개는 제한된 공통·변동·상반 신호로 구분. 3개 이상은 기존 반복 패턴 판정. | 근거가 적어도 수치·방향·응답 수를 보존하며, 제한된 근거를 확정적 특성으로 과장하지 않도록 분석 상태를 분리. |
 - 이전의 ‘3개 미만은 모두 근거 부족’ 기준을 보완한다. 적은 응답도 패턴 프로필에 남겨 리포트가 제한된 단서로 활용할 수 있게 하며, 근거량과 확실성은 별도 표시한다.
+
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| N/A — ACTIVE 21개 검사 공통 분석 인프라 | 명시적으로 비교 가능한 측정 영역의 상호작용 분석 | `AssessmentFacetProfile.comparisonGroup`, `AssessmentFacetInteractionAnalyzer`, `AssessmentFacetInteractionState` | `app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt`; `app/src/main/java/com/lovematchai/AssessmentFacetInteractionAnalyzer.kt`; `app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt` | 검사 결과 리포트가 공유하는 파생 근거 프로필. UI 라우트에 직접 연결하지 않는 공통 분석 계층. | 동일 metric만으로 서로 다른 구성개념을 비교하지 않도록 명시적 비교 그룹을 요구. 1~2개 응답은 제한 상태로 보존. 검사별 비교 그룹 메타데이터는 검토 전까지 미등록이며 리포트 연결 전. |
