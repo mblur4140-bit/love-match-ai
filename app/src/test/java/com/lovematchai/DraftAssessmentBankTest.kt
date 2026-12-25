@@ -7,7 +7,7 @@ import org.junit.Test
 class DraftAssessmentBankTest {
     @Test fun allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions() {
         assertEquals(18, DraftAssessmentBank.tests.size)
-        assertEquals(259, DraftAssessmentBank.tests.sumOf { it.questions.size })
+        assertEquals(262, DraftAssessmentBank.tests.sumOf { it.questions.size })
         assertEquals((118..135).toSet(), DraftAssessmentBank.tests.map { it.route }.toSet())
         val ids = DraftAssessmentBank.tests.flatMap { it.questions }.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
@@ -65,6 +65,11 @@ class DraftAssessmentBankTest {
         assertEquals(DraftScorePolarity.REVERSE, DraftAssessmentEngine.ruleFor(selfEsteem, negative).polarity)
         assertEquals(DraftScorePolarity.FORWARD, DraftAssessmentEngine.ruleFor(selfEsteem, positive).polarity)
 
+        val ocd = DraftAssessmentBank.byRoute(120)!!
+        assertEquals(13, ocd.questions.size)
+        assertEquals(EvidenceMetric.DURATION,
+            DraftAssessmentEngine.ruleFor(ocd, ocd.questions.first { it.id == "OCD-13" }).metric)
+
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val context = alcohol.questions.first { it.id == "ALC-04" }
         assertEquals(DraftAnswerMode.MULTI_SELECT, DraftAssessmentEngine.ruleFor(alcohol, context).mode)
@@ -79,8 +84,17 @@ class DraftAssessmentBankTest {
 
         val panic = DraftAssessmentBank.byRoute(129)!!
         val panicContextRule = DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-16" })
+        val panicPeakRule = DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-17" })
+        assertEquals(DraftSignalMeaning.CONTEXT_ONLY, panicPeakRule.meaning)
+        assertEquals(DraftScorePolarity.NONE, panicPeakRule.polarity)
         assertEquals(DraftAnswerMode.MULTI_SELECT, panicContextRule.mode)
         assertEquals(2, panicContextRule.exclusiveOptionIndexes.size)
+
+        val autism = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
+        val autismImpact = DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-17" })
+        assertEquals(DraftSignalMeaning.PATTERN_ENDORSEMENT, autismImpact.meaning)
+        assertEquals(EvidenceMetric.IMPACT, autismImpact.metric)
+        assertEquals(5, autismImpact.options.size)
 
         val ptsd = DraftAssessmentBank.byRoute(130)!!
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
