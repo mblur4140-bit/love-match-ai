@@ -5563,3 +5563,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 빈도 표현을 “드물게/자주 나타났어요”로 바꾸고, 문장 구조를 “관련한 경험은 … 나타났어요”로 정리해 어색한 중복을 제거.
 - 기준 커밋: `8f86ebdb4ba0f483dfe0d2e31e0d882a9837471f`. 소스 변경 커밋: `073448d2269433b1b689ab4b6102556e04d43e46`.
 - 검증: GitHub 저장 성공. CI 단위 테스트 대기 중. APK 빌드 없음.
+
+
+### 2026-12-25 22:21:23 KST — 보관 리포트 원문 근거 필터 회귀 테스트
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과·내 리포트(11). 대형 기능 모듈: 보관 리포트의 전문 영역 요약 검증. 작은 세부 모듈: `isRawAssessmentEvidenceLine` 및 `AssessmentEvidenceTagsTest`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 새 결과뿐 아니라 과거 저장 기록에서도 질문·답변 원문과 태그 정보가 노출되지 않고, 종합 요약은 유지되는지 확인하기 위함.
+- 변경 내용: 질문 ID+원문, 질문/선택/근거/응답 태그, 해석 구분, 기준 기간 행은 숨김 대상으로 판정하고, 응답 수·측정 기준·종합 서술은 표시 대상으로 유지하는 단위 테스트 추가.
+- 기준 커밋: `45f35515b529fba85d66f0250f7b4af823f0c0d7`. 테스트 파일의 최신 blob SHA: `ac7b715436cba143437eb69a2e3bf02270185fb6`; 단독 커밋 SHA는 동시 브랜치 갱신으로 커넥터 응답에서 회수하지 못해 변경 내용을 정확히 명시함.
+- 검증: GitHub 테스트 파일 저장 및 브랜치 반영 확인. CI 실행 대기. APK 빌드 없음.
