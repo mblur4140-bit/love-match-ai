@@ -119,6 +119,14 @@ class DraftAssessmentBankTest {
             assertTrue(result.generalText.isNotBlank())
             assertTrue(result.professionalText.isNotBlank())
             assertTrue(result.professionalText.contains("응답 근거"))
+            assertTrue(result.professionalText.contains("질문 태그"))
+            assertTrue(result.professionalText.contains("선택 응답"))
+            result.domains.flatMap { it.evidence }.forEach { evidence ->
+                assertEquals(evidence.questionId, evidence.choiceTags.firstOrNull()?.let { evidence.questionId })
+                assertEquals(evidence.selectedTexts.size, evidence.choiceTags.size)
+                assertEquals(evidence.domain, evidence.questionTags.facetLabel)
+                assertTrue(evidence.choiceTags.all { it.interpretationNote.isNotBlank() })
+            }
             assertTrue(result.disclaimer.contains("진단"))
             assertTrue(result.domains.isNotEmpty())
         }
