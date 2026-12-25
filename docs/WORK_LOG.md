@@ -5285,3 +5285,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: NBTI는 선호를 고정 유형이 아닌 편안한 선택 경향으로 설명하고, ADHD는 일상 실행 경험과 환경적 지원을 연결하며, 사이코패스 관련 성향은 낙인·위험성 판정을 피하면서 관계·행동 선택을 설명하도록 일반·전문 서술을 대화형 문장으로 개편. 질문·선택 답변 직접 노출 및 진단 단정은 계속 금지.
 - 기준 커밋: `d65cf406686415864490eead1535de223bb1e4d7`. 소스 변경 커밋: `d4345b44a54607576d82e631b0923378dbd1fbcf`.
 - 검증: GitHub 저장 성공 및 공식 브랜치 커밋 생성 확인. 단위 테스트·CI는 아직 실행 전. APK 빌드 없음.
+
+
+### 2026-12-25 21:40:01 KST — 추가 18개 검사 리포트의 친절한 전문가 서술 적용
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 상세 및 각 검사 일반/전문 리포트(기존 관리자/디버그 전용 권한 유지). 대형 기능 모듈: 자체 제작 검사 결과 해석·리포트 생성. 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `DraftAssessmentEngine.professionalNarrative`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 사용자는 21개 검사 전체에서 전문가가 당사자에게 쉽고 친절하게 설명하는 리포터 말투를 요청함.
+- 변경 내용: 일반 리포트는 핵심 경향을 쉬운 말로 요약하고 자기이해를 돕는 문장으로 개편. 전문 리포트는 응답 차이·영역별 특징·생활 맥락·자료 한계·도움 요청을 당사자에게 설명하듯 풀어 씀. 원시 점수/내부 지표 표현을 줄이고, 검사별 영역 이름과 실제 응답 수준을 유지. 질문·선택 답변 비노출 및 비진단 원칙 유지.
+- 기준 커밋: `65fc6d304b449ab36f9c11d2cde9f3fb1c0af6a5`. 소스 변경 커밋: `cea6f07675c5ff623db41eb34b172a4b17e72588`.
+- 검증: GitHub 저장 성공 및 공식 브랜치 커밋 생성 확인. 단위 테스트·CI는 아직 실행 전. APK 빌드 없음.
