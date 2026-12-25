@@ -82,7 +82,7 @@ class AssessmentEvidenceTagsTest {
             }
             listOf("문항 근거", "선택 응답:", "질문 태그:", "응답 태그:", "해석 안내:")
                 .forEach { label -> assertFalse(result.professionalText.contains(label)) }
-            assertTrue(result.professionalText.contains("응답 패턴 검토:"))
+            assertFalse(result.professionalText.contains("응답 패턴 검토:"))
         }
     }
 
