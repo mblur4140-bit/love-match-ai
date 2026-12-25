@@ -956,17 +956,24 @@ internal object OneStageScoring {
         return when {
             signal > 0.25 -> left
             signal < -0.25 -> right
-            else -> "두 방식을 상황에 따라 함께 사용하는 경향"
+            else -> "두 방식을 상황에 맞게 함께 활용하는 방식"
         }
     }
 
     private fun responseLevelPhrase(signal: Double): String = when {
-        signal < 0.8 -> "응답에서 드물게 나타난"
-        signal < 1.6 -> "응답에서 간헐적으로 나타난"
-        signal < 2.4 -> "상황에 따라 나타난"
-        signal < 3.2 -> "비교적 자주 나타난"
-        else -> "자주 나타난"
+        signal < 0.8 -> "드물게 보고됐어요"
+        signal < 1.6 -> "간헐적으로 보고됐어요"
+        signal < 2.4 -> "상황에 따라 차이가 있었어요"
+        signal < 3.2 -> "자주 보고됐어요"
+        else -> "매우 자주 보고됐어요"
     }
+
+    private fun axisPreferenceNarrative(domain: String, signal: Double): String =
+        if (kotlin.math.abs(signal) <= 0.25) {
+            "두 방식을 비슷하게 활용하며, 상황에 따라 선택이 달라지는 모습이에요."
+        } else {
+            "${axisDirection(domain, signal)}을 더 편안하게 선택하는 모습이 나타났어요."
+        }
 
     private fun domainMeaning(test: OneStageTestId, domain: String): String = when (test) {
         OneStageTestId.ADHD -> when (domain) {
@@ -1069,17 +1076,17 @@ internal object OneStageScoring {
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
                 append("${heading}에서는\n")
                 when (test) {
-                    OneStageTestId.NBTI -> append("${axisDirection(d.domain, d.meanSignal)} 방식이 조금 더 익숙한 선택으로 나타났어요. 새로운 환경이나 역할에서는 반대쪽 방식을 활용하기도 하며, 두 방식 모두 상황에 따라 도움이 됩니다.\n\n")
-                    OneStageTestId.ADHD -> append("${domainMeaning(test, d.domain)}과 관련한 경험이 ${responseLevelPhrase(d.meanSignal)} 모습으로 나타났어요. 일을 작게 나누거나 외부 알림을 활용하면 시작과 마무리를 돕는 데 유용할 수 있습니다.\n\n")
-                    OneStageTestId.PSYCHOPATHY -> append("${domainMeaning(test, d.domain)}과 관련한 경험이 ${responseLevelPhrase(d.meanSignal)} 모습으로 나타났어요. 실제 관계에서는 상대의 반응과 장기적인 결과를 함께 살피는 선택이 중요합니다.\n\n")
+                    OneStageTestId.NBTI -> append("${axisPreferenceNarrative(d.domain, d.meanSignal)}\n\n")
+                    OneStageTestId.ADHD -> append("${domainMeaning(test, d.domain)}과 관련한 경험은 ${responseLevelPhrase(d.meanSignal)}. 일을 작게 나누거나 외부 알림을 활용하면 시작과 마무리를 이어가는 데 도움이 됩니다.\n\n")
+                    OneStageTestId.PSYCHOPATHY -> append("${domainMeaning(test, d.domain)}과 관련한 경험은 ${responseLevelPhrase(d.meanSignal)}. 실제 관계에서는 상대의 반응과 행동의 결과를 함께 살피는 선택이 중요합니다.\n\n")
                 }
             }
             standout?.let { d ->
                 append("${standoutHeading(test)}\n")
                 append(when (test) {
-                    OneStageTestId.NBTI -> "${axisName(d.domain)}에서 ${axisDirection(d.domain, d.meanSignal)}이 다른 축보다 뚜렷하게 나타났어요. 새로운 환경을 선택하거나 일하는 방식을 정할 때 이 특성을 이해하면 자신에게 맞는 조건을 찾는 데 도움이 됩니다."
-                    OneStageTestId.ADHD -> "${d.domain}이 다른 영역보다 두드러졌어요. 특히 ${domainMeaning(test, d.domain)}이 필요한 순간에 어떤 환경이나 도구가 도움이 되는지 살펴보면 일상을 조정하는 실마리를 찾을 수 있습니다."
-                    OneStageTestId.PSYCHOPATHY -> "${d.domain}에서 상대적으로 높은 응답이 나타났어요. ${domainMeaning(test, d.domain)}이 필요한 상황을 떠올리고, 실제 관계에서 어떤 선택을 하는지 함께 살펴보면 이 결과를 더 구체적으로 이해할 수 있습니다."
+                    OneStageTestId.NBTI -> "네 축 가운데 ${axisName(d.domain)}이 가장 분명한 선택 기준으로 나타났어요. 이 기준이 편안함을 주는 환경과 다른 방식을 요구하는 환경을 구분해 보면 자신에게 맞는 조건을 더 구체적으로 찾을 수 있습니다."
+                    OneStageTestId.ADHD -> "이 영역은 다른 영역보다 응답이 두드러졌어요. 의지의 문제로만 보기보다 과제의 크기, 주변 자극, 시작 시점 중 어떤 조건에서 어려움이 커지는지 구분해 살펴보는 것이 도움이 됩니다."
+                    OneStageTestId.PSYCHOPATHY -> "이 영역의 응답이 다른 영역보다 두드러졌어요. 특정 상황에서만 나타나는 반응인지 여러 관계에서 반복되는 선택인지 구분하면 실제 행동을 더 정확히 이해할 수 있습니다."
                 })
             }
             append(when (test) {
@@ -1099,16 +1106,16 @@ internal object OneStageScoring {
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
                 when (test) {
                     OneStageTestId.NBTI -> {
-                        append("이 축에서는 ${axisDirection(d.domain, d.meanSignal)} 쪽이 상대적으로 익숙한 선택으로 나타났어요. ")
-                        append("새로운 정보나 결정을 마주할 때 이런 접근이 자연스럽게 느껴질 수 있습니다. 상황에 따라 반대쪽 방식을 활용하는 것도 충분히 가능합니다.\n")
+                        append(axisPreferenceNarrative(d.domain, d.meanSignal))
+                        append(" 이 선택 방식이 실제로 편안함을 주는 상황과 다른 방식을 요구하는 상황을 구분해 보면 좋습니다.\n")
                     }
                     OneStageTestId.ADHD -> {
-                        append("${domainMeaning(test, d.domain)}과 관련해 ${responseLevelPhrase(d.meanSignal)} 생활 경험이 나타났어요. ")
-                        append("일의 크기와 주변 자극을 조정하고, 외부 알림이나 주변의 도움을 활용하면 실행을 이어가는 데 도움이 될 수 있습니다.\n")
+                        append("${domainMeaning(test, d.domain)}과 관련한 경험은 ${responseLevelPhrase(d.meanSignal)}. ")
+                        append("일의 크기와 주변 자극을 조정하고, 외부 알림이나 주변의 도움을 활용하면 실행을 이어가는 데 도움이 됩니다.\n")
                     }
                     OneStageTestId.PSYCHOPATHY -> {
-                        append("${domainMeaning(test, d.domain)}과 관련한 경험이 ${responseLevelPhrase(d.meanSignal)} 모습으로 나타났어요. ")
-                        append("실제 관계에서는 상대의 반응과 행동의 결과를 함께 살펴보는 것이 중요합니다.\n")
+                        append("${domainMeaning(test, d.domain)}과 관련한 경험은 ${responseLevelPhrase(d.meanSignal)}. ")
+                        append("실제 관계에서 상대의 반응과 행동의 결과가 어떻게 달라지는지 함께 살펴보세요.\n")
                     }
                     else -> Unit
                 }
@@ -1117,9 +1124,9 @@ internal object OneStageScoring {
             standout?.let { d ->
                 append("${standoutHeading(test)}\n")
                 append(when (test) {
-                    OneStageTestId.NBTI -> "${axisName(d.domain)}에서 ${axisDirection(d.domain, d.meanSignal)}이 다른 축보다 뚜렷합니다. 이 특성이 편안함으로 이어지는 환경과 부담이 되는 환경을 구분해 보면, 일과 관계에서 자신에게 맞는 조건을 더 구체적으로 파악할 수 있습니다.\n\n"
-                    OneStageTestId.ADHD -> "${d.domain}이 다른 영역보다 두드러집니다. ${domainMeaning(test, d.domain)}이 필요한 상황을 구체적으로 살펴보고, 업무 구조·주변 자극·도구를 어떻게 조정할지 연결해 보는 것이 좋겠습니다.\n\n"
-                    OneStageTestId.PSYCHOPATHY -> "${d.domain}에서 상대적으로 높은 응답이 확인됩니다. ${domainMeaning(test, d.domain)}이 필요한 관계 장면을 떠올리고, 자신의 선택이 상대에게 미치는 영향을 함께 점검해 볼 만합니다.\n\n"
+                    OneStageTestId.NBTI -> "네 축 가운데 ${axisName(d.domain)}이 가장 뚜렷한 선택 기준입니다. 이 기준이 도움이 되는 환경과 다른 방식을 요구하는 환경을 나누어 살펴보면, 상황에 맞게 선택지를 넓힐 수 있습니다.\n\n"
+                    OneStageTestId.ADHD -> "이 영역의 응답이 다른 영역보다 두드러집니다. 어려움이 커지는 조건을 과제 구조·주변 자극·시작 시점으로 나누어 확인하면 실제로 적용할 지원 방법을 찾기 쉽습니다.\n\n"
+                    OneStageTestId.PSYCHOPATHY -> "이 영역의 응답이 다른 영역보다 두드러집니다. 반응이 나타나는 관계와 상황을 구체적으로 구분하고, 상대에게 미치는 결과까지 함께 살펴보는 것이 중요합니다.\n\n"
                 })
             }
             val variableDomains = domainsWithResponseVariation(domains)
@@ -1128,9 +1135,9 @@ internal object OneStageScoring {
                 append("${variableDomains.joinToString("·")} 영역에서는 상황에 따라 응답이 달라졌습니다. 같은 주제라도 상대, 환경, 피로도와 맡은 역할에 따라 반응이 달라지는 지점을 보여줍니다.\n\n")
             }
             append(when (test) {
-                OneStageTestId.NBTI -> "이 결과를 일과 관계에서 편안함을 느끼는 조건을 찾는 데 활용해 보세요."
-                OneStageTestId.ADHD -> "어려움이 이어진다면 구체적인 생활 장면을 정리해 전문가와 상의해 보세요."
-                OneStageTestId.PSYCHOPATHY -> "관계에서 자신의 선택이 상대에게 미치는 영향을 돌아보는 계기로 활용해 보세요."
+                OneStageTestId.NBTI -> "최근 선택에서 편안함을 느꼈던 조건과 에너지가 소모됐던 조건을 비교해 보세요."
+                OneStageTestId.ADHD -> "어려움이 생활에 계속 영향을 준다면 구체적인 경험을 정리해 전문가와 상의해 보세요."
+                OneStageTestId.PSYCHOPATHY -> "반복되는 관계 장면에서 자신의 선택과 상대에게 미친 결과를 함께 돌아보세요."
             })
         }
         return OneStageResult(domains, general, professional)
