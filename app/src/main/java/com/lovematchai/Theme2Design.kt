@@ -70,9 +70,10 @@ internal object Theme2Routes {
     const val NBTI_TEST = 114
     const val ADHD_TEST = 115
     const val PSYCHOPATHY_TEST = 116
+    const val TESTS = 117
 
-    val primary = listOf(0, RECORDS, 5, 16)
-    val presentationOnly = (100..116).toSet()
+    val primary = listOf(0, TESTS, 11, 16)
+    val presentationOnly = (100..117).toSet()
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.
@@ -92,10 +93,10 @@ internal object Theme2Routes {
     }
     fun bottomSelected(tab: Int, history: List<Int> = emptyList(), pairMode: Boolean = false): Int {
         if (tab in primary) return tab
-        // Saved reports opened from Records remain grouped under Records.
-        if ((tab == 1 || tab == 2 || tab == 11) && RECORDS in history) return RECORDS
+        if (tab in setOf(NBTI_TEST, ADHD_TEST, PSYCHOPATHY_TEST) && TESTS in history) return TESTS
+        if ((tab == 1 || tab == 2) && 11 in history) return 11
         return when (tab) {
-            4 -> 16
+            4, 5 -> 16
             else -> history.lastOrNull { it in primary } ?: 0
         }
     }
@@ -118,6 +119,7 @@ internal object Theme2Routes {
         NBTI_TEST -> "NBTI 성향 검사"
         ADHD_TEST -> "ADHD 성향 체크"
         PSYCHOPATHY_TEST -> "사이코패스 성향 체크"
+        TESTS -> "검사"
         1 -> "CORE DNA"
         2 -> "관계별 분석"
         3 -> "내 프로필"
@@ -144,15 +146,17 @@ internal object Theme2Routes {
         2 -> if (pairMode) PAIR else SELF
         6, 9 -> POINTS
         PAIR, 8, 12, 13, 14, 15 -> ROMANCE
-        11, TITLES, APPEARANCE, 17 -> RECORDS
+        11 -> 0
+        TESTS -> 0
+        4, 5 -> 16
+        TITLES, APPEARANCE, 17 -> RECORDS
         18, in modeRoutes -> TRAINING
-        4 -> 16
-        5, 7, 10, 16, 3, POINTS, MORE -> 0
+        7, 10, 16, 3, POINTS, MORE -> 0
         else -> 0
     }
-    // Core app navigation: tests, test history, notices, and settings.
-    val bottomDestinations = listOf(0, RECORDS, 5, 16)
-    fun hideBottom(tab: Int): Boolean = tab !in primary && tab != 4
+    // Core app navigation: home, test discovery, reports, and settings.
+    val bottomDestinations = listOf(0, TESTS, 11, 16)
+    fun hideBottom(tab: Int): Boolean = tab !in primary && tab != 4 && tab != 5
 }
 
 internal val LocalThemeScreenKey = staticCompositionLocalOf { "home" }
@@ -195,5 +199,6 @@ internal fun themeScreenKey(tab: Int): String = when (tab) {
     Theme2Routes.NBTI_TEST -> "nbti_single_test"
     Theme2Routes.ADHD_TEST -> "adhd_self_check"
     Theme2Routes.PSYCHOPATHY_TEST -> "psychopathy_self_check"
+    Theme2Routes.TESTS -> "test_hub"
     else -> "home"
 }

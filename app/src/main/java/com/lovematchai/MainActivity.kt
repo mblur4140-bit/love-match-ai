@@ -1055,9 +1055,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onNbti = { playGameSound(); openTheme2(Theme2Routes.NBTI_TEST) },
                                 onAdhd = { playGameSound(); openTheme2(Theme2Routes.ADHD_TEST) },
                                 onPsychopathy = { playGameSound(); openTheme2(Theme2Routes.PSYCHOPATHY_TEST) },
-                                onRomance = { playGameSound(); openTheme2(Theme2Routes.ROMANCE) },
-                                onRecords = { playGameSound(); openTheme2(Theme2Routes.RECORDS) },
-                                onTraining = { playGameSound(); openTheme2(Theme2Routes.TRAINING) },
+                                onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) },
+                                onReports = { playGameSound(); openTheme2(11) },
                                 onSettings = { playGameSound(); openTheme2(16) }
                             ) else HomeScreen(
                                 Modifier.fillMaxSize(), connection,
@@ -1144,11 +1143,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             )
                             11 -> ReportInventoryScreen(
                                 Modifier.fillMaxSize(), connection, section = 11,
-                                onOpenCore = { playGameSound(); selectedTab = 1 },
+                                onOpenCore = { playGameSound(); openTheme2(1) },
                                 onOpenRelationship = { relationship, level ->
-                                    playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; selectedTab = 2
+                                    playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; openTheme2(2)
                                 },
                                 onOpenInnerMind = { playGameSound(); openTheme2(Theme2Routes.INNER) }
+                            )
+                            Theme2Routes.TESTS -> Theme2TestHubScreen(
+                                onNbti = { playGameSound(); openTheme2(Theme2Routes.NBTI_TEST) },
+                                onAdhd = { playGameSound(); openTheme2(Theme2Routes.ADHD_TEST) },
+                                onPsychopathy = { playGameSound(); openTheme2(Theme2Routes.PSYCHOPATHY_TEST) }
                             )
                             Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI) { backTheme2() }
                             Theme2Routes.ADHD_TEST -> OneStageAssessmentScreen(OneStageTestId.ADHD) { backTheme2() }

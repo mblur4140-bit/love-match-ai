@@ -284,3 +284,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 홈·검사 허브 | 검사 분야별 카테고리 카드 | 카테고리 검사 수·펼침 상태 텍스트 보간 | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 홈 검사 허브의 접힘/펼침 카테고리 카드 | Kotlin 문자열에서 보간 기호가 이스케이프되어 내부 따옴표가 구문 오류를 일으키던 부분을 정상 문자열 보간으로 수정. |
+
+
+## 2026-12-25 — 하단 메뉴를 홈·검사·리포트·설정으로 재구성
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| 홈 | 대표 검사 유입, 관심 분야 안내, 리포트 재방문 | `Theme2HomeScreen`의 대표 검사 카드, 분야 바로가기, 전체 검사 CTA, 리포트 카드 | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 하단 홈 → 대표 검사/전체 검사/나의 리포트 | 기존 Theme 2 라벤더·핑크·벡터 아트·둥근 카드 유지. 홈에는 대표 검사와 관심 분야 바로가기만 남겨 정보 밀도를 조절하고 전체 검사 목록은 검사 탭으로 분리. |
+| 검사 | 분야별 심리·성향 검사 탐색 | `Theme2TestHubScreen`, `TestEntry`, `TestCategory`, `expandedCategory` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | 하단 검사 → 5개 분야·21개 주제 접이식 목록 → 활성 검사 라우트 | 기존 5개 분야·21개 주제와 활성/준비 중 상태 보존. NBTI·ADHD·사이코패스 성향 검사만 현재 실행 가능. |
+| 리포트 | 일반·전문 리포트와 검사 결과 이력 | 기존 `ReportInventoryScreen`의 section 11, `Theme2Routes.bottomDestinations` | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | 하단 리포트 → 기존 결과/리포트 목록 | 기존 리포트 화면과 데이터 흐름을 직접 연결하고 기록 랜딩을 한 단계 거치지 않도록 함. |
+| 설정 | 계정, 앱 환경, 공지사항, 고객센터 | `Theme2SettingsScreen`, `Theme2Routes.parent(4/5)`, `Theme2BottomBar.active` | `app/src/main/java/com/lovematchai/Theme2Screens.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 하단 설정 → 공지사항/고객센터 | 공지사항은 설정의 기존 항목으로 유지. 공지·고객센터 화면에서도 하단 설정 메뉴가 선택되며, 설정 화면으로 뒤로가기 가능. |

@@ -3465,3 +3465,23 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `a69e97c09c842ca0dbf122c2d48f777d7042d6a1`.
 - 결과 커밋: `695ed535f9461a51c189a7ed736fc80190583e80`.
 - 검증: 수정 소스와 페이지 지도 반영. 수정 후 CI 재실행 결과 확인 대기.
+
+
+## 2026-12-25 09:00:19 KST — 하단 메뉴 및 홈 검사 탐색 구조 재배치
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈, 검사, 리포트, 설정, 공지사항, 고객센터, NBTI·ADHD·사이코패스 성향 검사
+- 대형 기능 모듈: Theme 2 핵심 내비게이션, 홈의 검사 유입, 분야별 검사 탐색 및 리포트 진입
+- 작은 세부 모듈: `Theme2Routes.primary`, `bottomDestinations`, `bottomSelected`, `parent`, `hideBottom`, `themeScreenKey`, `Theme2BottomBar`, `Theme2HomeScreen`, `Theme2TestHubScreen`, `Theme2DesignIsolationTest`
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/Theme2Design.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 하단 메뉴를 홈·검사·리포트·설정으로 활용하고, 기존 Theme 2 디자인의 큰 맥락을 유지하면서 홈의 검사 나열을 보기 좋게 재배치.
+- 변경 내용: 하단 탭을 홈·검사·리포트·설정으로 변경. 공지사항과 고객센터는 설정의 기존 메뉴로 유지하고 하단 설정 선택 상태 및 뒤로가기 경로를 연결. 홈은 브랜드·라벤더 소개 카드·대표 NBTI/ADHD/사이코패스 성향 검사·관심 분야 바로가기·전체 검사 진입·나의 리포트 카드로 정돈. 기존 5개 분야·21개 주제 데이터와 활성/준비 중 상태는 별도 검사 탭의 접이식 탐색 화면으로 이동. 리포트에서 CORE DNA·관계 결과로 진입할 때도 리포트 탭의 선택 상태와 뒤로가기를 유지하도록 기존 이동 콜백을 내비게이션 기록에 연결. 기존 라벤더/핑크 팔레트, 벡터 아트, 둥근 카드와 서체를 재사용하고 검사 문항·점수·리포트 데이터 로직은 변경하지 않음.
+- 기준 브랜치/커밋: `theme2-current` / `4125b1cb2672876d2894bfd962ee9f256acd05ab`.
+- 결과 커밋: 생성 후 SHA를 확인해 이 항목의 후속 append-only 로그로 보충.
+- 검증: 라우트 및 메뉴 기대값 테스트를 추가·갱신하고 소스 경로 연결을 확인. Android 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 커밋 후 CI 확인 전.

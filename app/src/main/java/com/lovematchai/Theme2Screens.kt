@@ -450,16 +450,17 @@ private fun Theme2RoundAction(label: String, action: () -> Unit, artwork: Int? =
 internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.bottomSelected(selectedTab), onSelect: (Int) -> Unit) {
     val tabs=Theme2Routes.bottomDestinations.map { tab ->
         when(tab) {
-            Theme2Routes.RECORDS -> Triple(tab,"book","기록")
-            5 -> Triple(tab,"notice","공지")
+            Theme2Routes.TESTS -> Triple(tab,"star","검사")
+            11 -> Triple(tab,"book","리포트")
             16 -> Triple(tab,"settings","설정")
             else -> Triple(tab,"home","홈")
         }
     }
     val active=when {
-        selectedTab==5 -> 5
-        selectedTab==4 || selectedTab==16 || selectedRoot==16 -> 16
-        selectedRoot==Theme2Routes.RECORDS -> Theme2Routes.RECORDS
+        selectedTab==4 || selectedTab==5 || selectedTab==16 || selectedRoot==16 -> 16
+        selectedTab in setOf(Theme2Routes.NBTI_TEST, Theme2Routes.ADHD_TEST, Theme2Routes.PSYCHOPATHY_TEST) ||
+            selectedRoot==Theme2Routes.TESTS -> Theme2Routes.TESTS
+        selectedTab==11 || selectedRoot==11 -> 11
         else -> 0
     }
     Surface(color=Color(0xFFFFFBFF),shape=RoundedCornerShape(topStart=21.dp,topEnd=21.dp),
@@ -507,44 +508,8 @@ internal fun Theme2BrandLockup(modifier: Modifier = Modifier, compact: Boolean =
 @Composable
 internal fun Theme2HomeScreen(
     onNbti: () -> Unit, onAdhd: () -> Unit, onPsychopathy: () -> Unit,
-    onRomance: () -> Unit, onRecords: () -> Unit, onTraining: () -> Unit, onSettings: () -> Unit
+    onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit
 ) {
-    data class TestEntry(val title: String, val subtitle: String, val art: String, val action: (() -> Unit)? = null)
-    data class TestCategory(val title: String, val description: String, val art: String, val tests: List<TestEntry>)
-    val categories = listOf(
-        TestCategory("성격과 관계", "나의 기본 성향과 사람을 대하는 방식을 살펴봐요.", "heart", listOf(
-            TestEntry("NBTI 성향 검사", "일상 속 선택으로 네 가지 성향을 살펴봐요.", "flower", onNbti),
-            TestEntry("애착 유형", "가까운 관계에서 편안함과 거리감을 살펴봐요.", "heart"),
-            TestEntry("자존감", "나를 바라보고 평가하는 습관을 돌아봐요.", "star"),
-            TestEntry("감정 표현", "감정을 알아차리고 전하는 방식을 살펴봐요.", "flower"),
-            TestEntry("공감 능력", "다른 사람의 마음과 관점을 이해하는 방식을 살펴봐요.", "heart")
-        )),
-        TestCategory("주의력과 행동", "집중, 정리, 충동 조절과 실행 습관을 살펴봐요.", "star", listOf(
-            TestEntry("ADHD 성향 체크", "주의력과 실행 습관을 돌아보는 자체 문항", "star", onAdhd),
-            TestEntry("강박 성향", "반복되는 생각과 행동 패턴을 돌아봐요.", "flower"),
-            TestEntry("자폐 스펙트럼 특성", "감각과 소통, 익숙한 방식의 선호를 살펴봐요.", "heart")
-        )),
-        TestCategory("마음 건강", "최근 마음 상태와 일상에서 느끼는 어려움을 돌아봐요.", "flower", listOf(
-            TestEntry("우울감", "기분과 의욕, 일상 활력을 살펴봐요.", "flower"),
-            TestEntry("불안감", "걱정과 긴장, 불안이 나타나는 상황을 살펴봐요.", "star"),
-            TestEntry("공황 증상", "갑작스러운 두려움과 신체 반응을 돌아봐요.", "heart"),
-            TestEntry("사회적 불안", "사람들 앞에서 느끼는 긴장과 부담을 살펴봐요.", "flower"),
-            TestEntry("외상 후 스트레스", "힘든 경험 이후의 마음 반응을 돌아봐요.", "star"),
-            TestEntry("기분 변화", "기분과 에너지 변화의 흐름을 살펴봐요.", "heart")
-        )),
-        TestCategory("심리 특성과 대처", "감정, 대인관계, 스트레스 상황의 반응을 살펴봐요.", "heart", listOf(
-            TestEntry("사이코패스 관련 성향", "대인관계와 감정 반응을 돌아보는 자체 문항", "heart", onPsychopathy),
-            TestEntry("경계선 성격 특성", "감정과 관계에서 나타나는 반응을 살펴봐요.", "flower"),
-            TestEntry("스트레스 대처", "부담이 생겼을 때 대처하는 방식을 살펴봐요.", "star")
-        )),
-        TestCategory("생활 습관", "수면과 에너지, 일상 행동의 균형을 살펴봐요.", "star", listOf(
-            TestEntry("번아웃", "소진감과 회복에 필요한 조건을 돌아봐요.", "star"),
-            TestEntry("수면 습관", "잠들기와 수면의 질, 생활 리듬을 살펴봐요.", "flower"),
-            TestEntry("음주 습관", "음주 빈도와 생활에 미치는 영향을 돌아봐요.", "heart"),
-            TestEntry("식습관과 섭식", "음식과 식사에 얽힌 감정과 행동을 살펴봐요.", "star")
-        ))
-    )
-    var expandedCategory by rememberSaveable { mutableStateOf("성격과 관계") }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp)
@@ -609,68 +574,46 @@ internal fun Theme2HomeScreen(
             }
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("관심 분야 둘러보기", color = Theme2Design.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("분야를 선택하면 관련 검사를 볼 수 있어요.", color = Theme2Design.textSecondary, fontSize = 11.sp)
-                }
-                Text("5개 분야 · 21개 주제", color = Theme2Design.violetDeep, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("어떤 점이 궁금하세요?", color = Theme2Design.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text("관심 분야를 골라 나에게 맞는 검사를 찾아보세요.", color = Theme2Design.textSecondary, fontSize = 11.sp)
             }
-            categories.forEach { category ->
-                val expanded = expandedCategory == category.title
-                Card(onClick = { expandedCategory = if (expanded) "" else category.title },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (expanded) Color(0xFFF1E8FF) else Theme2Design.cardSurface),
-                    border = BorderStroke(1.dp, if (expanded) Color(0xFFD3B8F4) else Theme2Design.cardOutline)) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Theme2ShowcaseArt(category.art, Modifier.size(38.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(category.title, color = Theme2Design.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Text(category.description, color = Theme2Design.textSecondary, fontSize = 10.sp,
-                                    lineHeight = 14.sp, maxLines = 2)
-                            }
-                            Text("${category.tests.size}개  ${if (expanded) "⌃" else "⌄"}",
-                                color = Theme2Design.violetDeep, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        }
-                        if (expanded) {
-                            category.tests.forEach { entry ->
-                                val available = entry.action != null
-                                Card(onClick = { entry.action?.invoke() }, enabled = available,
-                                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color.White, disabledContainerColor = Color.White),
-                                    border = BorderStroke(1.dp, Theme2Design.cardOutline)) {
-                                    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
-                                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                        Theme2ShowcaseArt(entry.art, Modifier.size(34.dp))
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(entry.title, color = Theme2Design.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                            Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 14.sp)
-                                        }
-                                        Text(if (available) "시작" else "준비 중",
-                                            color = if (available) Theme2Design.violetDeep else Theme2Design.textSecondary,
-                                            fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(Triple("성격과 관계", "heart", "나의 성향"), Triple("집중과 행동", "star", "행동 패턴"),
+                    Triple("마음 건강", "flower", "마음 상태")).forEach { item ->
+                    Card(onClick = onTests, modifier = Modifier.weight(1f), shape = RoundedCornerShape(17.dp),
+                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
+                        border = BorderStroke(1.dp, Theme2Design.cardOutline)) {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 11.dp, horizontal = 5.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Theme2ShowcaseArt(item.second, Modifier.size(31.dp))
+                            Text(item.first, color = Theme2Design.textPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(item.third, color = Theme2Design.textSecondary, fontSize = 9.sp, maxLines = 1)
                         }
                     }
                 }
             }
+            Card(onClick = onTests, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF1E8FF)),
+                border = BorderStroke(1.dp, Color(0xFFDCC8F5))) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("전체 검사 둘러보기", color = Theme2Design.violetDeep, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("5개 분야의 다양한 심리·성향 검사", color = Theme2Design.textSecondary, fontSize = 10.sp)
+                    }
+                    Theme2Chevron(Modifier.size(18.dp))
+                }
+            }
         }
-        Text("준비 중인 주제는 문항과 해석 기준을 확인한 뒤 공개됩니다. 현재 제공되는 자체 문항은 전문적인 진단을 대신하지 않습니다.",
-            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp,
-            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        Card(onClick = onRecords, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+        Card(onClick = onReports, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
             border = BorderStroke(1.dp, Theme2Design.cardOutline)) {
             Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 Theme2ShowcaseArt("book", Modifier.size(40.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("검사 기록", color = Theme2Design.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Text("나의 결과와 변화를 모아봐요.", color = Theme2Design.textSecondary, fontSize = 11.sp)
+                    Text("나의 리포트", color = Theme2Design.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("일반·전문 리포트와 이전 결과를 모아봐요.", color = Theme2Design.textSecondary, fontSize = 11.sp)
                 }
                 Theme2Chevron(Modifier.size(18.dp))
             }
@@ -678,6 +621,99 @@ internal fun Theme2HomeScreen(
         Spacer(Modifier.height(6.dp))
     }
 }
+@Composable
+internal fun Theme2TestHubScreen(onNbti: () -> Unit, onAdhd: () -> Unit, onPsychopathy: () -> Unit) {
+    data class TestEntry(val title: String, val subtitle: String, val art: String, val action: (() -> Unit)? = null)
+    data class TestCategory(val title: String, val description: String, val art: String, val tests: List<TestEntry>)
+    val categories = listOf(
+        TestCategory("성격과 관계", "나의 기본 성향과 사람을 대하는 방식을 살펴봐요.", "heart", listOf(
+            TestEntry("NBTI 성향 검사", "일상 속 선택으로 네 가지 성향을 살펴봐요.", "flower", onNbti),
+            TestEntry("애착 유형", "가까운 관계에서 편안함과 거리감을 살펴봐요.", "heart"),
+            TestEntry("자존감", "나를 바라보고 평가하는 습관을 돌아봐요.", "star"),
+            TestEntry("감정 표현", "감정을 알아차리고 전하는 방식을 살펴봐요.", "flower"),
+            TestEntry("공감 능력", "다른 사람의 마음과 관점을 이해하는 방식을 살펴봐요.", "heart")
+        )),
+        TestCategory("주의력과 행동", "집중, 정리, 충동 조절과 실행 습관을 살펴봐요.", "star", listOf(
+            TestEntry("ADHD 성향 체크", "주의력과 실행 습관을 돌아보는 자체 문항", "star", onAdhd),
+            TestEntry("강박 성향", "반복되는 생각과 행동 패턴을 돌아봐요.", "flower"),
+            TestEntry("자폐 스펙트럼 특성", "감각과 소통, 익숙한 방식의 선호를 살펴봐요.", "heart")
+        )),
+        TestCategory("마음 건강", "최근 마음 상태와 일상에서 느끼는 어려움을 돌아봐요.", "flower", listOf(
+            TestEntry("우울감", "기분과 의욕, 일상 활력을 살펴봐요.", "flower"),
+            TestEntry("불안감", "걱정과 긴장, 불안이 나타나는 상황을 살펴봐요.", "star"),
+            TestEntry("공황 증상", "갑작스러운 두려움과 신체 반응을 돌아봐요.", "heart"),
+            TestEntry("사회적 불안", "사람들 앞에서 느끼는 긴장과 부담을 살펴봐요.", "flower"),
+            TestEntry("외상 후 스트레스", "힘든 경험 이후의 마음 반응을 돌아봐요.", "star"),
+            TestEntry("기분 변화", "기분과 에너지 변화의 흐름을 살펴봐요.", "heart")
+        )),
+        TestCategory("심리 특성과 대처", "감정, 대인관계, 스트레스 상황의 반응을 살펴봐요.", "heart", listOf(
+            TestEntry("사이코패스 관련 성향", "대인관계와 감정 반응을 돌아보는 자체 문항", "heart", onPsychopathy),
+            TestEntry("경계선 성격 특성", "감정과 관계에서 나타나는 반응을 살펴봐요.", "flower"),
+            TestEntry("스트레스 대처", "부담이 생겼을 때 대처하는 방식을 살펴봐요.", "star")
+        )),
+        TestCategory("생활 습관", "수면과 에너지, 일상 행동의 균형을 살펴봐요.", "star", listOf(
+            TestEntry("번아웃", "소진감과 회복에 필요한 조건을 돌아봐요.", "star"),
+            TestEntry("수면 습관", "잠들기와 수면의 질, 생활 리듬을 살펴봐요.", "flower"),
+            TestEntry("음주 습관", "음주 빈도와 생활에 미치는 영향을 돌아봐요.", "heart"),
+            TestEntry("식습관과 섭식", "음식과 식사에 얽힌 감정과 행동을 살펴봐요.", "star")
+        ))
+    )
+    var expandedCategory by rememberSaveable { mutableStateOf("성격과 관계") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Theme2BrandLockup(modifier = Modifier.fillMaxWidth(), compact = true)
+            Text("검사 둘러보기", color = Theme2Design.violetDeep, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            Text("나의 성격부터 마음과 행동까지, 궁금한 주제를 선택해 보세요.",
+                color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
+            Text("5개 분야 · 21개 주제", color = Theme2Design.violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
+        categories.forEach { category ->
+            val expanded = expandedCategory == category.title
+            Card(onClick = { expandedCategory = if (expanded) "" else category.title },
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp),
+                colors = CardDefaults.cardColors(containerColor = if (expanded) Color(0xFFF1E8FF) else Theme2Design.cardSurface),
+                border = BorderStroke(1.dp, if (expanded) Color(0xFFD3B8F4) else Theme2Design.cardOutline)) {
+                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Theme2ShowcaseArt(category.art, Modifier.size(40.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(category.title, color = Theme2Design.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(category.description, color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 2)
+                        }
+                        Text("${category.tests.size}개  ${if (expanded) "⌃" else "⌄"}",
+                            color = Theme2Design.violetDeep, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (expanded) category.tests.forEach { entry ->
+                        val available = entry.action != null
+                        Card(onClick = { entry.action?.invoke() }, enabled = available,
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White, disabledContainerColor = Color.White),
+                            border = BorderStroke(1.dp, Theme2Design.cardOutline)) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Theme2ShowcaseArt(entry.art, Modifier.size(35.dp))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(entry.title, color = Theme2Design.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 14.sp)
+                                }
+                                Text(if (available) "시작" else "준비 중",
+                                    color = if (available) Theme2Design.violetDeep else Theme2Design.textSecondary,
+                                    fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Text("준비 중인 주제는 문항과 해석 기준을 확인한 뒤 공개됩니다. 현재 제공되는 자체 문항은 전문적인 진단을 대신하지 않습니다.",
+            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(6.dp))
+    }
+}
+
+
 private data class DiscoveryEntry(
     val title: String,
     val subtitle: String,
