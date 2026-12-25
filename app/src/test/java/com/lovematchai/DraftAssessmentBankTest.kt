@@ -7,7 +7,7 @@ import org.junit.Test
 class DraftAssessmentBankTest {
     @Test fun allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions() {
         assertEquals(18, DraftAssessmentBank.tests.size)
-        assertEquals(257, DraftAssessmentBank.tests.sumOf { it.questions.size })
+        assertEquals(259, DraftAssessmentBank.tests.sumOf { it.questions.size })
         assertEquals((118..135).toSet(), DraftAssessmentBank.tests.map { it.route }.toSet())
         val ids = DraftAssessmentBank.tests.flatMap { it.questions }.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
@@ -82,7 +82,13 @@ class DraftAssessmentBankTest {
         assertEquals(DraftAnswerMode.MULTI_SELECT, panicContextRule.mode)
         assertEquals(2, panicContextRule.exclusiveOptionIndexes.size)
 
+        val ptsd = DraftAssessmentBank.byRoute(130)!!
+        assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
+            DraftAssessmentEngine.ruleFor(ptsd, ptsd.questions.first { it.id == "TR-00" }).meaning)
+
         val bipolar = DraftAssessmentBank.byRoute(131)!!
+        assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
+            DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-17" }).meaning)
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
             DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-16" }).meaning)
         assertEquals(EvidenceMetric.DURATION,
