@@ -296,6 +296,26 @@ class DraftAssessmentBankTest {
         }
     }
 
+
+    @Test fun sameScoresCanProduceDifferentNarrativeContextFromSelectedAnswerText() {
+        val test = DraftAssessmentBank.byRoute(119)!!
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        val targetDomains = setOf("걱정의 확장과 지속", "회피와 일상 영향")
+        test.questions.forEachIndexed { index, question ->
+            if (question.domain in targetDomains) answers[index] = 2
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val selectedDomains = result.domains.filter { it.domain in targetDomains }
+        assertEquals(2, selectedDomains.size)
+        assertTrue(selectedDomains.all { it.meanScore == 2.0 })
+        assertTrue(result.generalText.contains("생각의 반복과 전환"))
+        assertTrue(result.generalText.contains("일정과 활동 조정"))
+        assertTrue(result.professionalText.contains("확인과 사전 준비"))
+        assertFalse(result.generalText.contains("몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다."))
+        assertFalse(result.professionalText.contains("몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다."))
+    }
+
     @Test fun allEighteenDraftAssessmentsArePublicButSamplePreviewRemainsRestricted() {
         assertEquals(18, DraftAssessmentBank.publicRoutes.size)
         DraftAssessmentBank.tests.forEach { assessment ->

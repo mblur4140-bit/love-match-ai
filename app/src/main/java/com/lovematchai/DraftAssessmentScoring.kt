@@ -826,6 +826,40 @@ internal object DraftAssessmentEngine {
         else -> "이 영역은 ${domain}에 관한 응답 경향을 살펴봅니다."
     }
 
+
+    private fun qualitativeEvidenceSummary(domain: DraftDomainResult, professional: Boolean): String? {
+        val details = domain.evidence.flatMap { it.selectedTexts }
+            .map { it.substringAfter(" · ", missingDelimiterValue = "").trim() }
+            .filter { it.isNotEmpty() }
+        if (details.size < 2) return null
+
+        val signalRules = listOf(
+            "관계와 소통" to listOf("대화", "연락", "만남", "상대", "도움"),
+            "혼자 정리와 거리 조절" to listOf("혼자", "거리", "독립"),
+            "일정과 활동 조정" to listOf("미루", "줄이", "피하", "조정", "일정"),
+            "확인과 사전 준비" to listOf("확인", "준비", "대비"),
+            "주변 환경 조정" to listOf("환경", "공간", "빛", "소음", "자극", "주변"),
+            "일의 구조화와 집중 관리" to listOf("메모", "우선순위", "나누", "정리", "집중"),
+            "정서 조절과 회복" to listOf("감정", "진정", "마음", "긴장", "회복", "휴식"),
+            "수면과 신체 리듬" to listOf("수면", "잠", "식사", "기운", "몸"),
+            "생각의 반복과 전환" to listOf("생각", "걱정", "반복", "주의")
+        )
+        val signals = signalRules.mapIndexedNotNull { index, (label, keywords) ->
+            val hits = details.count { detail -> keywords.any(detail::contains) }
+            if (hits >= 2) Triple(label, hits, index) else null
+        }.sortedWith(compareByDescending<Triple<String, Int, Int>> { it.second }.thenBy { it.third })
+            .take(2)
+            .map { it.first }
+        if (signals.isEmpty()) return null
+
+        val joined = signals.joinToString("과 ")
+        return if (professional) {
+            "문항별 선택 맥락을 종합하면 $joined이 이 영역의 경험을 설명하는 단서로 나타납니다."
+        } else {
+            "응답 맥락에서는 $joined이 함께 드러났어요."
+        }
+    }
+
     private fun domainNarrative(
         domain: DraftDomainResult, index: Int, professional: Boolean
     ): String {
@@ -843,7 +877,9 @@ internal object DraftAssessmentEngine {
             3 -> "이 영역에서 눈여겨볼 점은 경험의 정도예요. $description $focus"
             else -> "결과를 일상에 연결해 보면, $description $focus"
         }
-        if (!professional) return opening
+        val qualitative = qualitativeEvidenceSummary(domain, professional)
+        val contextualOpening = listOfNotNull(opening, qualitative).joinToString(" ")
+        if (!professional) return contextualOpening
 
         val scores = domain.evidence.mapNotNull { it.interpretedScore }
         val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
@@ -856,7 +892,7 @@ internal object DraftAssessmentEngine {
                 "판단하기 어렵거나 점수화하지 않은 응답은 평균에서 제외했습니다. 따라서 이 해석은 점수화된 응답을 중심으로 읽어야 합니다."
             else -> domainReflection(domain)
         }
-        return if (index % 3 == 1) "$detail $opening" else "$opening $detail"
+        return if (index % 3 == 1) "$detail $contextualOpening" else "$contextualOpening $detail"
     }
 
     private fun domainReflection(domain: DraftDomainResult): String = when {
