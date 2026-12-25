@@ -572,3 +572,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 연결 파일: `DraftAssessmentBank.kt`, `DraftAssessmentScreen.kt`, `AssessmentEvidenceTags.kt`, `AssessmentArchive.kt`, `AssessmentReportAdGate.kt`, `AssessmentArchiveDashboard.kt`. 테스트: `DraftAssessmentBankTest.kt`, `AssessmentEvidenceTagsTest.kt`, `NeonAssessmentDesignTest.kt`.
 - 적용 범위: 추가 18개 검사 256문항 모두 가상 A~E 선택지를 제거하고 문항별 응답 규칙 연결. 음주·섭식·공황·양극성 문항의 특수 응답과 안전/맥락 항목 분리, 역방향 문항, 관계·역할 맥락 보존. 실제 응답은 일반·전문 서술 리포트로 생성되고 응답이 1개 이상인 결과는 기존 암호화 기기 보관함에 저장. 기존 3개 검사는 이전의 전체 문항 응답 저장 조건 유지.
 - 접근·검증 상태: 18개 검사의 관리자/디버그 전용 진입 권한은 그대로 유지하며 일반 사용자 공개 범위를 확장하지 않음. 자체 제작 문항은 표준화·신뢰도·타당도 검증 전이며 임상 진단이나 위험도 판정으로 사용하지 않음. 샘플은 세션 미리보기 전용, 영구 저장 제외. 소스 연결 완료와 별개로 컴파일·단위 테스트·실제 기기 UI 확인이 남아 있음.
+
+
+## 단일 단계 검사 전문 리포트의 문항별 태그 근거 연결 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| NBTI 성향 검사(각 검사 완료 후 전문 리포트), ADHD 성향 체크(각 검사 완료 후 전문 리포트), 사이코패스 성향 체크(각 검사 완료 후 전문 리포트) | 단일 단계 검사 응답 근거 집계·태그 해석·전문 서술 생성 | `OneStageAnswerEvidence`, `OneStageDomainResult.evidence`, `OneStageScoring.analyze`의 질문·선택 응답 근거 출력, `AssessmentEvidenceTagger.polarityLabel`, `signalDirectionLabel` | `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt` | 각 검사 카드 → 독립 단일검사 → 완료 결과의 전문 리포트 탭 | 질문 ID·원문·선택 답변을 보존하고, 질문 영역·채점 극성 평가 상태·기준 기간·답변 측정 지표·응답 신호·질문 맥락·해석 안내를 전문 리포트에 연결. NBTI 선호 방향과 ADHD/사이코패스 행동 경험을 별도 지표로 표시. CI 컴파일·단위 테스트 검증 대기; 실제 기기 화면 검증 전. |
