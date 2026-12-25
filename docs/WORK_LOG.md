@@ -9682,3 +9682,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: 2f1abc21ae3d76727a12336a412dd7a659a4a610.
 - 검증 상태: 소스 변경 반영. 회귀 테스트 추가 및 CI 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:59:01.604+09:00 중복 facet ID별 서술 근거 선택 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 21개 검사 공통 일반·전문 리포트 서술 생성 테스트
+- 대형 기능 모듈: 응답 근거 프로필 선택 회귀 검증
+- 작은 세부 모듈: AssessmentNarrativeComposerTest.duplicateFacetIdsResolveEachInsightToItsOwnEvidenceProfile
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: Composer가 동일 facet ID의 서로 다른 측정 프로필을 통찰별로 올바르게 선택하는지 재현 가능한 회귀 검증 추가.
+- 변경 내용: 같은 facet ID에 FREQUENCY/SYMPTOM_EXPERIENCE와 AGREEMENT/PERSONAL_RESOURCE 프로필이 함께 있는 합성 사례를 만들고, 일반 리포트는 빈도 근거를, 전문 리포트는 자원 동의 척도를 선택하는지 검증.
+- 기준 커밋: 2f1abc21ae3d76727a12336a412dd7a659a4a610 (Composer 소스 반영 후).
+- 결과 커밋: ae0e5f057ef74c3d38ed949bca2a98627a71daed.
+- 검증 상태: 회귀 테스트 소스 반영. CI 실행 전.
+- APK: 미빌드.
