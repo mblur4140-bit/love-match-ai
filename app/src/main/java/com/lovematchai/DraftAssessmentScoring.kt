@@ -1178,12 +1178,9 @@ internal object DraftAssessmentEngine {
         val contextualOpening = opening
         val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(domain), professional)
         if (!professional) return listOfNotNull(contextualOpening, personalizedStory).joinToString(" ")
-        val detail = when {
-            range >= 2.0 -> domainReflection(domain)
-            domain.scoredCount < domain.answered ->
-                "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
-            else -> domainReflection(domain)
-        }
+        val detail = if (domain.scoredCount < domain.answered) {
+            "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
+        } else null
         return listOfNotNull(scene, personalizedStory, detail).joinToString(" ")
     }
 
@@ -1204,30 +1201,6 @@ internal object DraftAssessmentEngine {
             return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
         }
         return "이 영역에서는 맥락 확인 응답 ${domain.answered}건을 함께 살펴봤어요. 이 정보는 점수나 종합지수에 더하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했어요."
-    }
-
-    private fun domainReflection(domain: DraftDomainResult): String? {
-        // Draft domains are already grouped by question.domain, so facetLabel is
-        // identical inside this function. Compare only independently tagged life
-        // contexts with at least two scored items each.
-        val contextLabels = listOf(
-            "interpersonal" to "대인관계 장면",
-            "body_or_sensory" to "몸·감각 장면",
-            "daily_function" to "일상 기능 장면",
-            "situational_context" to "상황 변화 장면"
-        )
-        val scored = domain.evidence.filter { it.interpretedScore != null }
-        val contextProfiles = contextLabels.mapNotNull { (tag, label) ->
-            val values = scored.filter { tag in it.contextTags }.mapNotNull { it.interpretedScore }
-            if (values.size < 2) null else Triple(label, values.average(), values.size)
-        }.sortedByDescending { it.second }
-        val high = contextProfiles.firstOrNull()
-        val low = contextProfiles.lastOrNull()
-        if (high != null && low != null && high.first != low.first && high.second - low.second >= 1.0) {
-            val metric = metricLabel(domain.metric)
-            return "${high.first}에서는 $metric 응답이 상대적으로 높고, ${low.first}에서는 낮게 나타났습니다. 각각 ${high.third}개와 ${low.third}개의 응답이 모여 두 장면을 구분해 살펴볼 수 있습니다."
-        }
-        return null
     }
 
     private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =
