@@ -4410,3 +4410,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존 21개 검사 고유 키와 정확히 연결된 각기 다른 240×240 벡터 마스터, 104개 베지어/원호/선 경로. 실루엣·반투명 면·세부 연결·림라이트 및 깊이 오프셋·궤도·광점, 전체 화면과 썸네일의 균등 확장 및 소형 렌더링 분기. 기존 소개 문구·4개 정보 카드·시작 및 재검사 CTA 불변. 벡터 경로, 그래디언트 및 계기 눈금/막대 셀 기하를 Compose drawWithCache에서 생성, 애니메이션 상태는 draw phase에서 읽어 재구성/반복 경로 생성 최소화. 진행 계기는 화면 가용 폭과 글자 크기 맞춤 수치, 분모 0은 대시, 분할 막대 소수 셀 정확 처리. 보관함 외측 원은 기존 전체 진행률, 안쪽 링은 실제 노출 분야별 검사 수의 1셀과 완료 수/색, 분야별 막대와 연결 설명. 내측 칸의 배열은 분야 내 완료 개수 표현이며 개별 검사 ID 위치나 점수가 아님. 모든 벡터 장식은 결과 지표 아님; 신규 임상 점수나 가상 데이터 없음. 원본 내 그래픽은 직접 작성한 native vector path로 외부 이미지/음악/API 추가 없음. 기존 질문·채점·광고·보관·공개·관리자 정책 및 비교 페이지 로직 불변.
 - 기준 공식 브랜치/커밋: `theme2-current` / `2475572fc670789da0ace64b4c064eb11730eab6`. 직전 validation run 51768125630 completed/success. 이전 공식 APK run 51744743068/3445 artifact 17832591368 source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310 (만료 아님), 이번 변경 미포함.
 - 소스·테스트·페이지 지도 결과 커밋: `dc1a2183f1b7071fa7585e51ab53236058196c7c`. 비교 API 의도한 7개 경로 일치, 전체 원문 재조회 일치. 기존 소개 카탈로그 및 소개 Hero 이후 전체 동일 문자열, 보관 진척도 데이터 계산 부분 동일 문자열, 질문/광고/보관/관리자 원본 미변경 검증. JS 정적 검증 21개 키/104개 경로 명령·좌표·arcs 통과, 직접 작성된 동일 경로의 SVG QA 콘택트 시트 21개 Inkscape 렌더링 및 시각 확인(별도 근사 SVG, 실제 Android 렌더링 아님). JUnit 도형 문법/고유성·부분 셀·분야별 카운트 테스트 추가. 공식 HEAD push 후 compile+unit test 확인 대상. 실제 Android 렌더링/성능 프로파일·기기 UI·광고 미검증, 중간 APK 미생성.
+
+
+## 2026-12-25 19:28:06 KST — ACTIVE 고급 벡터·렌더링 최적화 공식 브랜치 검증 완료
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 중단된 벡터 경로·그라데이션 캐싱 및 애니메이션 draw 단계 갱신 작업을 공식 브랜치에 반영하고 커밋/워크플로 결과 확인.
+- 앱 페이지: ACTIVE 21개 검사 시작·진행·결과(114–116,118–135), 로그인·홈(0), 검사 허브(117), 내 리포트(11), 검사 기록 비교(136). 대형 기능 모듈: 네이티브 벡터 렌더링 및 실제 데이터 기반 진행 그래프. 작은 세부 모듈: SignatureArtworkCatalog/NeonSignatureArtwork, NeonVectorMeter/neonSegmentFill, NeonCompletionRing, ArchiveProgressDial/archiveDialCells/ArchiveCategoryBar.
+- 변경 파일: 코드·테스트·페이지 지도는 소스 커밋 `dc1a2183f1b7071fa7585e51ab53236058196c7c`에 포함. 이번 항목은 `docs/WORK_LOG.md` 검증 결과 append만.
+- 공식 브랜치: `theme2-current` HEAD `4cf592e3d9dd6295e555c48b27046c5ac0e3df52`. 해당 HEAD를 체크아웃한 GitHub Actions run 51769687280 / job 160043808192 완료 성공. `Verify canonical source` 및 `Compile and run unit tests (no APK packaging)` 단계 성공, Gradle 출력 `BUILD SUCCESSFUL`, 27 actionable tasks executed. 검증 대상 HEAD SHA를 job 로그에서 직접 확인.
+- 완료 범위: 21개 벡터 마스터와 캐시 렌더링 변경이 공식 브랜치에 반영되었고 컴파일·단위 테스트 통과. 이번 검증은 APK 패키징을 수행하지 않음.
+- 미검증 범위: 실제 Android 기기에서의 렌더링, 애니메이션 프레임 타이밍/성능 프로파일, 화면 크기·폰트 스케일별 시각 QA, 실제 광고 동작. 기존 공식 APK는 이번 소스 변경을 포함하지 않으므로 신규 APK 완료로 간주하지 않음.
