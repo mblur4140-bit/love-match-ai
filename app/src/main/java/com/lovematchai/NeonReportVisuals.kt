@@ -265,7 +265,7 @@ private fun PreferenceSpectrum(axis: ReportPreferenceAxis) {
 private val signalColors get() = listOf(NeonAssessmentDesign.cyan,NeonAssessmentDesign.blue,
     NeonAssessmentDesign.violet,NeonAssessmentDesign.pink,Color(0xFFFFD291),Color(0xFF90E9B7))
 
-/** Six real ADHD response signals, not clinical cutoffs. The numerical table labels every axis. */
+/** Actual self-report domain signals; displayed as response-scale values, never clinical cutoffs. */
 @Composable
 private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     val n=NeonAssessmentDesign
