@@ -7232,3 +7232,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: d1c1ed0469cc85e177964e36aea65913eda2af80
 - 결과 커밋: 91faa73b44428329307fcaeb0f5ac5bac254debe
 - 검증 상태: 설계 문서 수정 및 커밋 확인. 코드 CI는 별도 실행 결과 확인 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 02:55:02 KST — 이야기 문단 구분자 개행 처리 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 검사 상세·질문·일반/전문 리포트(118–135 및 특수 검사 라우트)
+- 대형 기능 모듈: 이야기 서술 결과를 기존 리포트에 삽입하는 문단 조립
+- 작은 세부 모듈: DraftAssessmentEngine.analyze의 generalStories/professionalStories joinToString 구분자
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt
+- 변경 이유: 코드 재검토 중 문단 구분자가 개행이 아니라 백슬래시 문자로 출력될 수 있는 이스케이프 오류를 발견했다.
+- 변경 내용: 일반·전문 이야기 여러 문단을 실제 빈 줄로 구분하도록 Kotlin 문자열 이스케이프를 수정했다.
+- 기준 커밋: 5f0a728fed82ed798093d659ff940ca6c2a622e1
+- 결과 커밋: 4a3bfdecb991cfccde13889617cfb2adfd19d4fc
+- 검증 상태: 소스 수정 및 커밋 확인. 수정 후 CI 재실행 대기. 이전 CI는 해당 수정 이전 커밋을 대상으로 실행 중이므로 최신 소스 검증으로 간주하지 않는다.
