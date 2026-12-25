@@ -686,8 +686,8 @@ internal object DraftAssessmentEngine {
         append("\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
-            append(scored.mapIndexed { index, domain ->
-                "${domain.domain}에서는\n${domainNarrative(domain, index, professional = false)}"
+            append(scored.map { domain ->
+                "${domain.domain}에서는\n${domainNarrative(domain, professional = false)}"
             }.joinToString("\n\n"))
         } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
             append("점수로 바꾸지 않고 상황을 이해하는 데 필요한 응답도 함께 살펴봤어요.")
@@ -757,9 +757,9 @@ internal object DraftAssessmentEngine {
                 append("\n")
             }
 
-        domains.forEachIndexed { index, domain ->
+        domains.forEach { domain ->
             append("${domain.domain}에서는\n")
-            append(domainNarrative(domain, index, professional = true))
+            append(domainNarrative(domain, professional = true))
             append("\n\n")
         }
 
@@ -862,26 +862,77 @@ internal object DraftAssessmentEngine {
 
 
     private fun storyScene(domain: String): String = when {
-        domain.contains("기분") || domain.contains("흥미") || domain.contains("감정") ->
-            "하루의 기분과 마음의 속도를 따라가 보면,"
-        domain.contains("관계") || domain.contains("친밀감") || domain.contains("대화") || domain.contains("공감") ->
-            "누군가와 마주 앉아 이야기를 나누는 순간에는,"
-        domain.contains("집중") || domain.contains("주의") || domain.contains("생각") || domain.contains("기억") ->
-            "해야 할 일이 눈앞에 놓이고 생각을 이어 가야 할 때는,"
-        domain.contains("수면") || domain.contains("휴식") || domain.contains("회복") ->
-            "하루를 마무리하고 다시 힘을 채우는 시간에는,"
-        domain.contains("걱정") || domain.contains("긴장") || domain.contains("초조") || domain.contains("불안") ->
-            "아직 일어나지 않은 일을 마음이 먼저 그려 볼 때는,"
-        domain.contains("회피") || domain.contains("거리두기") || domain.contains("참여") ->
-            "불편한 상황 앞에서 한 걸음 다가갈지 물러설지 정할 때는,"
-        domain.contains("요구") || domain.contains("부담") || domain.contains("통제") ->
-            "여러 부탁과 해야 할 일이 한꺼번에 밀려올 때는,"
-        domain.contains("음주") || domain.contains("식사") || domain.contains("섭식") ->
-            "식사나 모임처럼 익숙한 생활 습관이 작동하는 순간에는,"
-        domain.contains("충동") || domain.contains("행동") || domain.contains("조절") ->
-            "바로 행동하고 싶은 마음과 잠깐 멈춰 볼 여지가 마주칠 때는,"
-        domain.contains("감각") || domain.contains("환경") || domain.contains("변화") ->
-            "주변 환경이 달라지거나 예상 밖의 자극이 들어올 때는,"
+        domain.contains("기분과 흥미") -> "마음이 가라앉거나 평소 좋아하던 일을 마주할 때는,"
+        domain.contains("몸과 생활 리듬") -> "잠과 식사, 몸의 기운이 평소와 달라질 때는,"
+        domain.contains("생각과 자기평가") -> "생각을 이어 가거나 스스로를 평가하는 순간에는,"
+        domain.contains("관계와 일상 기능") -> "사람을 만나고 하루의 기본 일을 챙길 때는,"
+        domain.contains("걱정의 확장") -> "걱정 하나가 꼬리를 물고 다른 생각으로 번질 때는,"
+        domain.contains("긴장과 경계") -> "쉬고 있어도 몸이 긴장을 풀지 못하고 주변을 살필 때는,"
+        domain.contains("초조와 감정") -> "기다리거나 한자리에 머물러야 하는 순간에는,"
+        domain.contains("회피와 일상") -> "걱정 때문에 시작이나 결정을 뒤로 미루려 할 때는,"
+        domain.contains("오염·청결") -> "물건이나 공간이 깨끗한지 마음에 걸릴 때는,"
+        domain.contains("책임감·확인") -> "일을 마친 뒤에도 빠뜨린 것이 없는지 되짚을 때는,"
+        domain.contains("원치 않는 생각") -> "원하지 않은 생각이 불쑥 끼어들 때는,"
+        domain.contains("대칭·정돈") -> "물건의 위치나 순서가 눈에 걸려 다음 일로 넘어가기 어려울 때는,"
+        domain.contains("부정적 평가") -> "다른 사람이 나를 어떻게 볼지 예상하게 될 때는,"
+        domain.contains("대화와 관계") -> "대화가 이어지고 상대의 반응을 살펴야 할 때는,"
+        domain.contains("발표·주목") -> "여러 사람의 시선이 한곳에 모이는 순간에는,"
+        domain.contains("회피와 신체") -> "불편한 상황을 피하고 싶을 때 몸도 함께 반응하는지 살펴보면,"
+        domain.contains("관계 불안") -> "가까운 사람의 답장이나 말투가 평소와 달라졌을 때는,"
+        domain.contains("친밀감 회피") -> "속마음을 나누거나 도움을 청해야 하는 순간에는,"
+        domain.contains("자기 수용") -> "자신의 부족한 점을 마주하고 스스로를 바라볼 때는,"
+        domain.contains("자기 신뢰") -> "새로운 일을 맡거나 결정을 내려야 할 때는,"
+        domain.contains("실수 후") -> "실수한 뒤 자신에게 어떤 말을 건네는지 보면,"
+        domain.contains("비교와 외부 평가") -> "다른 사람의 성과나 평가를 접했을 때는,"
+        domain.contains("요구와 부담") -> "여러 부탁과 해야 할 일이 한꺼번에 밀려올 때는,"
+        domain.contains("통제감과 예측") -> "앞으로의 상황을 얼마나 예상하고 조정할 수 있는지 불분명할 때는,"
+        domain.contains("대처 자원") -> "잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"
+        domain.contains("일상 기능과 긴장") -> "쌓인 부담이 수면과 일상 활동에까지 번질 때는,"
+        domain.contains("에너지 고갈") -> "쉬고 난 뒤에도 기운이 돌아오지 않는 날에는,"
+        domain.contains("심리적 거리") -> "맡은 일에 마음을 보태고 싶은 힘이 줄어들 때는,"
+        domain.contains("집중과 사고") -> "여러 일을 정리하고 판단을 이어 가야 할 때는,"
+        domain.contains("정서 조절") -> "감정이 올라온 뒤 다시 평소 리듬을 찾을 때는,"
+        domain.contains("잠들기") -> "하루를 마치고 잠으로 넘어가는 순간에는,"
+        domain.contains("수면 리듬") -> "잠드는 시각과 깨는 시각, 주변 환경이 달라질 때는,"
+        domain.contains("주관적 수면") -> "잠에서 깬 뒤 몸과 마음이 얼마나 회복됐는지 보면,"
+        domain.contains("낮 시간") -> "낮 동안 졸림이나 피로가 일의 흐름에 끼어들 때는,"
+        domain.contains("음주 빈도") -> "술을 마시는 날과 양이 생활 속에서 어떻게 반복되는지 보면,"
+        domain.contains("음주 동기") -> "모임이나 감정, 익숙한 시간대가 술을 찾는 계기가 될 때는,"
+        domain.contains("조절 경험") -> "마시는 양이나 횟수를 조절해 보려는 순간에는,"
+        domain.contains("다음 날") -> "다음 날의 컨디션과 약속, 해야 할 일을 돌아보면,"
+        domain.contains("식사 리듬") -> "배고픔과 포만감, 식사 시간이 보내는 신호를 살펴보면,"
+        domain.contains("감정과 식사") -> "마음이 복잡할 때 식사가 어떤 역할을 하는지 보면,"
+        domain.contains("외부·사회적") -> "주변 사람이나 장소, 음식이 눈앞에 놓인 상황에서는,"
+        domain.contains("제한·조절") -> "먹는 양이나 종류를 조절하려는 순간에는,"
+        domain.contains("갑작스러운 신체") -> "심장 박동이나 숨, 몸의 감각이 갑자기 달라질 때는,"
+        domain.contains("신체감각 해석") -> "몸에서 느낀 작은 변화가 다시 일어날까 걱정될 때는,"
+        domain.contains("회피와 안전") -> "불안이 생길 만한 장소나 상황을 미리 피하고 싶을 때는,"
+        domain.contains("회복과 일상") -> "강한 반응이 지나간 뒤 일상으로 돌아오는 과정에서는,"
+        domain.contains("원치 않는 기억") -> "잊고 지내던 장면이나 기억이 불쑥 떠오를 때는,"
+        domain.contains("회피와 거리") -> "기억을 떠올리게 하는 장소나 대화를 피하고 싶을 때는,"
+        domain.contains("감정·생각과 관계") -> "경험 이후 감정과 생각, 사람을 대하는 방식이 달라졌을 때는,"
+        domain.contains("경계·각성") -> "주변을 살피느라 몸과 마음이 쉬지 못할 때는,"
+        domain.contains("기분·에너지·수면") -> "기분과 에너지, 잠의 필요가 평소와 다르게 움직일 때는,"
+        domain.contains("생각·말·활동") -> "생각과 말, 행동의 속도가 함께 빨라지거나 느려질 때는,"
+        domain.contains("자신감·충동") -> "자신감이 커진 순간의 선택과 그 뒤의 결과를 돌아보면,"
+        domain.contains("변화 시기의") -> "기분과 활동의 변화가 며칠 동안 이어지는지 살펴보면,"
+        domain.contains("감정의 강도") -> "감정이 크게 출렁인 뒤 다시 가라앉는 과정에서는,"
+        domain.contains("관계의 안정감") -> "가까워지고 싶은 마음과 거리를 두고 싶은 마음이 교차할 때는,"
+        domain.contains("자기 이미지") -> "상대와 상황에 따라 자신을 바라보는 모습이 달라질 때는,"
+        domain.contains("충동과 행동") -> "감정이 올라온 순간 행동을 선택해야 할 때는,"
+        domain.contains("감정 알아차림") -> "마음속에서 먼저 일어난 감정을 알아차릴 때는,"
+        domain.contains("감정에 이름") -> "복잡한 기분에 알맞은 이름을 붙여 보려 할 때는,"
+        domain.contains("타인에게 표현") -> "내 마음을 다른 사람에게 전해야 할 때는,"
+        domain.contains("표현 조절") -> "하고 싶은 말을 상황에 맞게 다듬어야 할 때는,"
+        domain.contains("관점 수용") -> "나와 다른 입장에서 상황을 다시 바라볼 때는,"
+        domain.contains("정서적 공감") -> "상대의 감정이 말과 표정에 드러날 때는,"
+        domain.contains("공감 상황") -> "상대의 감정이 낯설거나 부담스럽게 느껴질 때는,"
+        domain.contains("공감 행동") -> "공감한 마음을 실제 도움으로 옮길 때는,"
+        domain.contains("사회적 의사소통") -> "대화의 말뿐 아니라 표정과 분위기까지 읽어야 할 때는,"
+        domain.contains("변화와 예측") -> "예정에 없던 변화가 일과의 흐름에 들어올 때는,"
+        domain.contains("관심의 집중") -> "관심 있는 주제에 오래 머물거나 반복해서 살펴볼 때는,"
+        domain.contains("감각 경험") -> "소리와 빛, 촉감 같은 주변 자극이 한꺼번에 들어올 때는,"
+        domain.contains("발달 시기") -> "어린 시절부터 지금까지 이어진 생활 경험을 돌아보면,"
         else -> "일상의 여러 장면을 이어서 살펴보면,"
     }
 
@@ -935,23 +986,26 @@ internal object DraftAssessmentEngine {
     }
 
     private fun domainNarrative(
-        domain: DraftDomainResult, index: Int, professional: Boolean
+        domain: DraftDomainResult, professional: Boolean
     ): String {
         val mean = domain.meanScore ?: return when (domain.meaning) {
             DraftSignalMeaning.CONTEXT_ONLY -> "점수에 합산하지 않고 상황을 이해하는 정보로 반영했습니다."
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
+        val scores = domain.evidence.mapNotNull { it.interpretedScore }
+        val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
         val scene = storyScene(domain.domain)
         val story = storyLevel(mean, domain.meaning, domain.metric)
-        val focus = domainFocus(domain.domain)
-        val opening = "$scene $story $focus"
+        val opening = when {
+            range >= 2.0 -> "모든 장면이 같은 모습으로 흘러가지는 않아요. $scene $story"
+            domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE -> "필요한 순간에 꺼내 쓸 수 있는 도구를 살펴보면, $scene $story"
+            domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 장면이 얼마나 되풀이되는지 따라가 보면, $scene $story"
+            else -> "$scene $story"
+        }
         val qualitative = storyEvidenceBridge(domain, professional)
         val contextualOpening = listOfNotNull(opening, qualitative).joinToString(" ")
         if (!professional) return contextualOpening
-
-        val scores = domain.evidence.mapNotNull { it.interpretedScore }
-        val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
         val detail = when {
             domain.scoredCount < 3 ->
                 "아직 함께 살펴볼 수 있는 점수 응답이 많지 않아, 지금 확인된 장면까지만 이야기할 수 있습니다."
