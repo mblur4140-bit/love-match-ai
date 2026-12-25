@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Preview screens are available to administrators and in debug APKs, never a validated diagnosis. */
+/** Self-report assessments remain admin/debug-only until review; results are exploratory, not diagnoses. */
 @Composable
 internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:SupabaseConnection,
     archive: AssessmentArchiveSession,onBack:()->Unit) {
@@ -144,20 +144,21 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     disclaimer = result.disclaimer
                 )
             }
-            LaunchedEffect(record.id) { archive.add(record) }
+            LaunchedEffect(record.id) { if (record.answered > 0 || sample) archive.add(record) }
             NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = sample)
             val detail = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
             AssessmentReportContent(record, detail)
             Text(
                 if (sample) "샘플 결과는 실제 검사 기록으로 저장되지 않습니다."
+                else if (record.answered == 0) "응답한 문항이 없어 보관함에 저장되지 않습니다."
                 else if (archive.warning) "보관함 저장 상태를 확인해 주세요."
-                else "완료한 결과는 내 리포트 보관함에서 다시 확인할 수 있습니다.",
+                else "응답 결과는 내 리포트 보관함에서 다시 확인할 수 있습니다.",
                 color = n.muted, fontSize = 12.sp
             )
             AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = sample,
                 firstLabel = "검사 시작하기", retakeLabel = if(sample) "다시 테스트하기" else "검사 다시 하기",
                 onStart = {
-                    archive.add(record)
+                    if (record.answered > 0 || sample) archive.add(record)
                     val returnToIntro = sample
                     attemptAuthorized = true; sample = false; finished = false
                     index = if (returnToIntro) -1 else 0
