@@ -6388,3 +6388,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `fd6b6c653770fa5b8410c2b2a7368fca518ca782`.
 - 결과 문서 커밋: `f1a7c46e5af48f39355cb74a96b7e59bb9efd24e`.
 - 검증 상태: 규칙 문서 저장 완료. 문서 정책 헤더 유지 확인. 앱 소스·테스트·APK는 변경하지 않았다.
+
+
+### 2026-12-26 00:43:52 KST — 메타 문구 회귀 테스트의 Kotlin assertion 인자 순서 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 문구 회귀 테스트
+- 대형 기능 모듈: NBTI·ADHD·사이코패스 리포트 메타 문구 회귀 검증
+- 작은 세부 모듈: `oneStageReportsAvoidRepeatedMetaAnalysisPhrases`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run `51808845674`에서 Kotlin 테스트 컴파일이 실패했다. 원인은 JUnit `assertFalse`의 인자 순서를 반대로 전달한 것이다.
+- 변경 내용: 세 메타 문구 금지 assertion을 `assertFalse(message, condition)` 순서로 수정했다. 테스트 조건과 앱 동작은 바꾸지 않았다.
+- 기준 커밋: `758cfe28b59aa209a6ae9e38392e9e1a3baf8fa0`.
+- 결과 테스트 커밋: `9f5f07e5baa6ecd75ea0ffd53f0ca84387bbb14c`.
+- 검증 상태: Kotlin assertion 인자 순서 수정 저장 완료. CI 재실행 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
