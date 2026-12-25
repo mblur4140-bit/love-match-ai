@@ -419,6 +419,42 @@ class AssessmentEvidenceTagsTest {
     }
 
 
+
+    @Test fun nbtiAnswersAddQuestionSpecificContextWithoutChangingSignalsOrTags() {
+        val original = OneStageQuestionBank.all.filter { it.id.startsWith("NBTI-") }
+        val contextual = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        assertEquals(80, original.size)
+        assertEquals(original.map { it.id }, contextual.map { it.id })
+        assertEquals(80, contextual.map { it.choices.first().text.substringAfter(" · ").substringBefore(":") }.distinct().size)
+
+        original.zip(contextual).forEach { (before, after) ->
+            assertEquals(before.choices.map { it.label }, after.choices.map { it.label })
+            assertEquals(before.choices.map { it.signal }, after.choices.map { it.signal })
+            before.choices.zip(after.choices).forEach { (oldChoice, newChoice) ->
+                assertEquals(
+                    AssessmentEvidenceTagger.forOneStageChoice(OneStageTestId.NBTI, oldChoice),
+                    AssessmentEvidenceTagger.forOneStageChoice(OneStageTestId.NBTI, newChoice)
+                )
+            }
+        }
+    }
+
+    @Test fun nbtiReportUsesSelectedAnswerContextWhenAxisMeanIsUnchanged() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val axisQuestions = questions.filter { it.domain == "EI" }
+        assertEquals(20, axisQuestions.size)
+        fun answersFor(signal: Int): List<Int> = questions.map { question ->
+            question.choices.indexOfFirst { it.signal == if (question.domain == "EI") signal else 0 }
+        }
+        val outward = OneStageScoring.analyze(OneStageTestId.NBTI, questions, answersFor(2))
+        val inward = OneStageScoring.analyze(OneStageTestId.NBTI, questions, answersFor(-2))
+        val outwardAxis = outward.domains.first { it.domain == "EI" }
+        val inwardAxis = inward.domains.first { it.domain == "EI" }
+        assertEquals(outwardAxis.meanSignal, inwardAxis.meanSignal * -1, 0.0001)
+        assertTrue(outward.generalText.contains("대화로 생각을 확장하고 활력을 얻음"))
+        assertTrue(inward.generalText.contains("혼자 회복한 뒤 교류"))
+    }
+
     @Test fun adhdAndPsychopathyAnswersAddQuestionContextWithoutChangingSignalsOrTags() {
         listOf(OneStageTestId.ADHD, OneStageTestId.PSYCHOPATHY).forEach { test ->
             val prefix = if (test == OneStageTestId.ADHD) "ADHD-" else "PSY-"
