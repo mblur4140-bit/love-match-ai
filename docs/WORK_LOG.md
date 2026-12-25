@@ -9034,3 +9034,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `9eea7f93a75961faabbde3f91e4f74bd1cb183dc`.
 - 검증 상태: GitHub 저장소 반영 확인. CI/컴파일 및 문항별 응답 테스트 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:14:58.578+09:00 ADHD·사이코패스 검사 문항 수를 기존 승인 기준으로 복원
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD·사이코패스 성향 체크 질문·응답 및 결과 리포트
+- 대형 기능 모듈: 단일검사 질문 은행과 영역별 근거 설계
+- 작은 세부 모듈: `OneStageQuestionBank.all`의 ADHD·PSY 문항 목록
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 기존 승인 기준인 NBTI 80문항, ADHD 18문항, 사이코패스 27문항을 유지. 승인되지 않은 추가 문항은 이번 21개 리포트 서술 검증 범위에 포함하지 않음.
+- 변경 내용: 추가된 ADHD-19~30 및 PSY-28~35와 전용 선택지 생성 helper를 제거해 ADHD 18문항·사이코패스 27문항 기준 복원. 기존 문항 내용, 채점, 응답 선택지, NBTI 80문항은 변경하지 않음.
+- 기준 커밋: `e3104c63c217a65acc02554c12cba9b77e4db959`.
+- 복원 커밋: `270ae2fb24d68d093a45011c39e347f227601faa`.
+- 검증 상태: 문항 은행 반영 확인. 전체 CI 재실행 대기.
+- APK: 미빌드.
