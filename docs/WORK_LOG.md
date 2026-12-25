@@ -6813,3 +6813,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: cd13199ebd94e9b8c53837c1b455f5ca1dec73cf.
 - 결과 커밋: 9654ab1cd57aaab39b60da4c0f0dff4b6dd94a84.
 - 검증 상태: 수정 커밋의 CI 재실행 대기. APK 빌드·실기기 검증 미실시.
+
+
+### 2026-12-26 01:57:51.966 KST — 근거 기반 서술 계획기 1차 구현
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라(UI 미연결)
+- 대형 기능 모듈: 일반·전문 리포트의 근거 기반 통찰 주제 선정
+- 작은 세부 모듈: AssessmentNarrativePlanner, AssessmentNarrativeInsight, AssessmentNarrativePlan
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt; app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt; docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md; docs/APP_PAGE_MODULE_MAP.md
+- 변경 이유: 개인 패턴·자원·명시적으로 비교 가능한 영역 조합을 실제 리포트 문장 생성 전에 구조화해 일반/전문 리포트의 주제 선택과 근거 추적을 분리하기 위함.
+- 변경 내용: 반복 패턴, PERSONAL_RESOURCE로 분류된 자원, 검토된 비교 그룹의 영역 상호작용을 별도 역할로 계획한다. 1~2개 및 단일 응답은 제한 근거 수준으로 전문 리포트 계획에 보존하고 일반 리포트의 확정적 주제에서는 제외한다. 안전 근거는 safetyReviewQuestionIds로 별도 분리한다. 테스트 4개 추가. 설계 문서와 앱 페이지/모듈 지도를 갱신했다.
+- 보존 사항: 질문·선택지·채점·유형·저장·기존 리포트 생성 경로와 UI는 변경하지 않았다. 문장 생성 및 리포트 연결은 다음 단계이며 이번 구현은 미연결 상태다.
+- 기준 커밋: 577c857a5c1fc73804d32a098496002a4be3668f.
+- 결과 커밋: 87bf473027a8a0e79387c7b026e2b0d58e5ed719.
+- 검증 상태: 공식 브랜치 반영 완료. CI 단위 테스트 결과 대기. APK 빌드·실기기 검증 미실시.
