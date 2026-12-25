@@ -557,4 +557,35 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun everyDraftQuestionResolvesToAUsableScoringRule() {
+        val questions = DraftAssessmentBank.tests.flatMap { assessment ->
+            assessment.questions.map { assessment to it }
+        }
+        assertEquals(381, questions.size)
+
+        questions.forEach { (assessment, question) ->
+            val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+            assertTrue("${question.id}: answer options must be available", rule.options.size >= 2)
+            assertTrue("${question.id}: measurement domain must be explicit", question.domain.isNotBlank())
+            assertTrue("${question.id}: interpretation must be explicit", rule.interpretation.isNotBlank())
+            assertTrue("${question.id}: metric must be defined", rule.metric in EvidenceMetric.values())
+
+            val scoredOptions = rule.options.mapNotNull { it.score }
+            assertTrue("${question.id}: score must stay within the shared 0–4 range",
+                scoredOptions.all { it in 0..4 })
+            when (rule.meaning) {
+                DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK ->
+                    assertEquals("${question.id}: non-score evidence must not carry numeric values",
+                        0, scoredOptions.size)
+                else -> assertTrue("${question.id}: scored evidence needs at least one scored choice",
+                    scoredOptions.isNotEmpty())
+            }
+            if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY ||
+                rule.meaning == DraftSignalMeaning.SAFETY_CHECK) {
+                assertEquals("${question.id}: non-score evidence must not affect polarity",
+                    DraftScorePolarity.NONE, rule.polarity)
+            }
+        }
+    }
+
 }
