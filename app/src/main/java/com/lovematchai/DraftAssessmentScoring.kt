@@ -33,6 +33,8 @@ internal data class DraftAnswerEvidence(
     val meaning: DraftSignalMeaning,
     val metric: EvidenceMetric,
     val contextTags: Set<String>,
+    val questionTags: AssessmentQuestionTags,
+    val choiceTags: List<AssessmentChoiceTags>,
     val safetyConcern: Boolean
 )
 
@@ -281,11 +283,14 @@ internal object DraftAssessmentEngine {
             val interpreted = if (rule.polarity == DraftScorePolarity.NONE || rawScores.isEmpty()) null
                 else rawScores.map { if (rule.polarity == DraftScorePolarity.REVERSE) 4 - it else it }.average()
             val tags = AssessmentEvidenceTagger.forDraft(test, question)
+            val selectedChoiceTags = selected.map { choiceIndex ->
+                AssessmentEvidenceTagger.forDraftChoice(test, question, choiceIndex)
+            }
             DraftAnswerEvidence(
                 questionId = question.id, domain = question.domain, prompt = question.prompt,
                 selectedTexts = selectedOptions.map { it.text }, selectedScores = rawScores.takeIf { rule.polarity != DraftScorePolarity.NONE }.orEmpty(),
                 interpretedScore = interpreted, meaning = rule.meaning, metric = rule.metric,
-                contextTags = tags.contextTags,
+                contextTags = tags.contextTags, questionTags = tags, choiceTags = selectedChoiceTags,
                 safetyConcern = selectedOptions.any { it.safetyConcern }
             )
         }
@@ -371,7 +376,11 @@ internal object DraftAssessmentEngine {
             if (labels.isNotEmpty()) append("문항 맥락에는 ${labels.joinToString("·")}이 포함됩니다. ")
             domain.evidence.forEach { item ->
                 append("\n근거 ${item.questionId}: ${item.prompt}\n")
-                append("선택 응답: ${item.selectedTexts.joinToString(" / ")}")
+                append("질문 태그: ${item.questionTags.facetLabel} · ${AssessmentEvidenceTagger.polarityLabel(item.questionTags.polarity)} · 기준 기간 ${item.questionTags.timeframe}\n")
+                append("선택 응답: ")
+                append(item.selectedTexts.zip(item.choiceTags).joinToString(" / ") { (answer, tag) ->
+                    "${answer} [${AssessmentEvidenceTagger.signalDirectionLabel(tag.signalDirection)}; ${tag.interpretationNote}]"
+                })
                 if (item.safetyConcern) append(" · 별도 안전 확인")
                 append("\n")
             }
