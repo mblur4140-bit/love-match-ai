@@ -62,17 +62,25 @@ internal object AssessmentEvidenceTagger {
     fun forDraftChoice(test: DraftTest, question: DraftQuestion, choiceIndex: Int): AssessmentChoiceTags {
         val rule = DraftAssessmentEngine.ruleFor(test, question)
         val choice = rule.options.getOrNull(choiceIndex)
+        val signalDirection = when {
+            choice == null -> "unavailable_choice"
+            choice.score == null && rule.meaning == DraftSignalMeaning.SAFETY_CHECK -> "separate_safety_signal"
+            choice.score == null && rule.meaning == DraftSignalMeaning.CONTEXT_ONLY -> "context_only_not_scored"
+            choice.score == null -> "uncertain_response_not_scored"
+            rule.polarity == DraftScorePolarity.REVERSE -> "reverse_scored_for_construct"
+            rule.polarity == DraftScorePolarity.FORWARD -> "forward_scored_for_construct"
+            else -> "context_only_not_scored"
+        }
+        val note = if (choice?.score == null && rule.meaning != DraftSignalMeaning.CONTEXT_ONLY &&
+            rule.meaning != DraftSignalMeaning.SAFETY_CHECK) {
+            "${rule.interpretation} 선택한 응답은 점수 산출에서 제외합니다."
+        } else rule.interpretation
         return AssessmentChoiceTags(
             metric = rule.metric,
             scalePosition = choiceIndex.takeIf { choice != null },
             rawSignal = choice?.score,
-            signalDirection = when {
-                rule.polarity == DraftScorePolarity.REVERSE -> "reverse_scored_for_construct"
-                rule.polarity == DraftScorePolarity.FORWARD -> "forward_scored_for_construct"
-                rule.meaning == DraftSignalMeaning.SAFETY_CHECK -> "separate_safety_signal"
-                else -> "context_only_not_scored"
-            },
-            interpretationNote = rule.interpretation
+            signalDirection = signalDirection,
+            interpretationNote = note
         )
     }
 
