@@ -4833,3 +4833,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 선택지의 점수 값이 null인 판단 어려움 응답을 정방향/역방향 채점 신호로 표시하지 않고 `uncertain_response_not_scored`로 구분. 맥락 전용 및 안전 확인 선택은 기존 별도 신호를 유지.
 - 기준 커밋: `f33b900b0b067e7e295f1cd59cf43a81c27b0c71`. tagger 결과: `033a80971eac036dd8595710d56005d8e53c08bc`; test 결과: `67c0ac3ec32b4827e9da16098db525dc382266df`.
 - 검증: 저장 성공. CI 예정.
+
+
+### 2026-12-25 20:11:16 KST — 판단 어려움 응답의 응답률·점수 제외 테스트 보완
+- 작업자: ChatGPT
+- 앱 페이지: 음주 검사 및 21개 검사 질문 태그(127). 대형 기능 모듈: 불확실 응답 보존·점수 산출 분리. 작은 세부 모듈: `DraftAssessmentBankTest.uncertainResponsesRemainAnsweredButDoNotCreateScores`, `AssessmentEvidenceTagsTest`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 불확실 응답은 응답한 문항으로는 집계하지만 점수 평균에서는 제외되는지 검증. 정방향·역방향·패턴·자원 문항의 불확실 선택이 모두 미채점 태그로 표시되는지 테스트.
+- 기준 커밋: `b242339f2d7d6494f173e14128b1074f006bc0b3`. evidence test 결과: `e119b50f8c81d95723880da9bba5050db0cba17b`; bank test 결과: `66c4257d8ece5c66e09973b46ac9004779ea7087`.
+- 검증: 테스트 소스 저장 성공. CI 실행 예정.
