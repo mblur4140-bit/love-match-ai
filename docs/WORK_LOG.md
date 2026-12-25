@@ -6415,3 +6415,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 후속 실패 기록: run `51808845674`는 앱 소스 컴파일까지 통과했으나 테스트 컴파일에서 `assertFalse` 인자 순서가 잘못되어 실패했다. 이를 `assertFalse(message, condition)`으로 수정하고 테스트 커밋 `9f5f07e5baa6ecd75ea0ffd53f0ca84387bbb14c`를 생성했다.
 - 현재 재검증: run `51809070350`, head SHA `9f5f07e5baa6ecd75ea0ffd53f0ca84387bbb14c`, job `160169601546`이 단위 테스트 단계에서 실행 중이다. 결과는 아직 확인되지 않았다.
 - APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 00:58:49 KST — 전체 응답 조합 기반 이야기형 서술엔진 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 답변 근거 통합·문항 내 응답 분산·동일 측정 기준 영역 간 비교·개인화 이야기형 서술
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`, `AssessmentNarrativeEngine.profileStory`, `DraftAssessmentEngine.domainNarrative/generalNarrative/professionalNarrative`, `OneStageScoring.oneStageDomainNarrative/analyze`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사용자는 태그·서술엔진을 추가했음에도 결과가 선택 질문·답변을 다시 설명하는 수준에 머문다고 지적하고, 답변 조합을 분석해 실제 이야기형 리포트가 나오도록 구현을 요청했다.
+- 변경 내용: 공통 서술 분석기가 선택 답변의 원시 문구를 다시 인용하지 않고 영역별 점수 분포 폭, 질문 맥락 태그, 반복되는 응답 단서로 안정·중간·넓은 변동 패턴을 산출한다. 동일한 의미·측정 지표를 가진 영역끼리만 응답 신호 차이를 비교하는 종합 이야기 문단을 추가했다. 추가 18개 검사와 NBTI·ADHD·사이코패스의 일반·전문 리포트 생성 경로에 실제 연결했다. 점수·문항·선택지·태그 부호·진단 기준은 변경하지 않았다.
+- 회귀 검증 추가: 동일 평균에서 답변 분포 폭이 다른 경우 서술이 달라지는 공통 엔진 테스트와, 각 단일검사 영역의 동일 평균·상이 분포 프로필이 실제 일반 리포트 문장도 다르게 만드는 테스트를 추가했다.
+- 기준 커밋: `7ff2c4174175750e4a057589d55ba63d6fc428a5`.
+- 소스 결과 커밋: `8f4e4887c7fa98c2999d3d698022dc30ee71b1fc`.
+- 검증 상태: 소스·테스트 변경을 공식 브랜치에 저장했다. CI 단위 테스트 결과 대기. 로컬 Gradle 테스트, APK 빌드 및 실기기 UI 검증은 수행하지 않았다.
