@@ -78,7 +78,7 @@ class DraftAssessmentBankTest {
         assertEquals(EvidenceMetric.DURATION,
             DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-13" }).metric)
         assertNull(DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-01" })
-            .options[4].score)
+            .options[5].score)
 
         val alcoholAnswers = alcohol.questions.map { question ->
             if (question.id == "ALC-04") DraftAssessmentEngine.encodeSelection(alcohol, question, setOf(0, 1))
