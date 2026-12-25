@@ -5476,3 +5476,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 각 비교 그룹에서 1.5점 이상 차이가 나는 최상위 영역을 찾고, 여러 그룹이 조건을 충족하면 다음 영역과의 격차가 가장 큰 영역을 강조 대상으로 선택.
 - 기준 커밋: `76dd3afa94293e47c035332dd5ab0c76a3ec46ad`. 소스 변경 커밋: `6559e1960c8d28cdb333d29312fd8439cb3a7e02`.
 - 검증: GitHub 파일 저장 성공. 컴파일·단위 테스트 실행 전. APK 빌드 없음.
+
+### 2026-12-25 22:19:09 KST — 리포트 표현·강조 특징 회귀 테스트 정비
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 질문 및 일반·전문 리포트. 대형 기능 모듈: 검사 결과 서술 품질 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest`의 Draft/OneStage 서술 테스트.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 리포트 문구가 간결한 관찰형 설명으로 바뀌면서 기존 테스트의 이전 인사말·면책 문구·변동성 문장 기대값이 현재 설계와 불일치함.
+- 변경 내용: 현재의 분야별 제목 구조와 전문 서술을 검증하도록 assertion을 조정하고, '경향이 있습니다/반드시 그런 것은 아닙니다/참고용/테스트용/참고 자료' 반복 표현이 일반·전문 본문에 재등장하지 않는지 검사. 해석 한계는 본문에 반복하지 않고 단일 결과 안내에 두는 구조를 검증.
+- 기준 커밋: `f1db63b7c43f335510d1bae86dd9617c93e1b211`. 테스트 변경 커밋: `839b44f603153a5fc77a98f038aec2f04b2a427d`.
+- 검증: GitHub 저장 확인. CI 단위 테스트 실행 결과 대기. 실제 기기 렌더링 미검증. APK 빌드 없음.
