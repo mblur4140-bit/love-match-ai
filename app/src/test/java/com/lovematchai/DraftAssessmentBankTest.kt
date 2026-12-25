@@ -141,6 +141,34 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("응답이 많지 않아"))
     }
 
+    @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
+        val score = 4.0
+        assertTrue(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.FREQUENCY).contains("자주"))
+        assertTrue(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.DURATION).contains("기간"))
+        assertTrue(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.IMPACT).contains("일상에 미치는 영향"))
+        assertTrue(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.EXPERIENCE_INTENSITY).contains("강도"))
+        assertTrue(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.AGREEMENT).contains("동의"))
+        assertFalse(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.IMPACT).contains("자주"))
+        assertFalse(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.EXPERIENCE_INTENSITY).contains("자주"))
+    }
+
+    @Test fun lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory() {
+        val test = DraftAssessmentBank.byRoute(119)!!
+        for (count in 1..2) {
+            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            repeat(count) { answers[it] = 4 }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val domain = result.domains.first { it.scoredCount == count }
+            assertTrue(result.generalText.contains("점수 응답은 ${count}개"))
+            assertTrue(result.professionalText.contains("점수화된 응답은 ${count}개"))
+            assertFalse(result.generalText.contains("하루의 흐름에 자주 끼어들 만큼"))
+            assertFalse(result.professionalText.contains("하루의 흐름에 자주 끼어들 만큼"))
+            assertFalse(result.generalText.contains("반복적으로 경험하는 일이 많았어요"))
+            assertFalse(result.professionalText.contains("반복적으로 경험하는 일이 많았어요"))
+            assertEquals(count, domain.scoredCount)
+        }
+    }
+
     @Test fun everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers() {
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->
