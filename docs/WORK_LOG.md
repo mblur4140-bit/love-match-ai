@@ -6683,3 +6683,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: c31df31802d4339fa2c72ddccd0039ec23b1ad11.
 - 결과 소스 커밋: 5a95153668b130a795718816573994d70ea83b06.
 - 검증 상태: 소스 수정 저장 성공. Kotlin 컴파일·단위 테스트는 아직 실행하지 않았다. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:42:35 KST — 21개 검사 공통 근거 프로필 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 응답 근거 정규화 단위 테스트
+- 대형 기능 모듈: 검사별 응답 근거 정규화 및 측정 의미·안전 정보 보존
+- 작은 세부 모듈: AssessmentEvidenceProfileBuilder.fromOneStage/fromDraft, AssessmentEvidenceProfile, AssessmentFacetProfile
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentEvidenceProfileTest.kt, docs/WORK_LOG.md
+- 변경 이유: 새 공통 근거 프로필이 기존 3개 단일 단계 검사와 추가 18개 검사에서 문항 수·영역 수·응답 범위·측정 의미를 빠뜨리지 않고 변환하는지 검증한다.
+- 변경 내용: 21개 전체 프로필 생성 및 문항/영역 커버리지, 역채점 원신호와 해석 신호 분리, 음주 검사 맥락 전용·안전 응답의 점수 제외, 전 문항 미응답 시 기준 기간과 영역 정의 보존을 검증하는 단위 테스트를 추가했다.
+- 기준 커밋: 37f14b24855109e88758fa16e0100361c600e161.
+- 결과 테스트 커밋: c14c24bee8671721310d93aa6b501fe94f8bb625.
+- 검증 상태: 테스트 파일 저장 성공. CI/Gradle 테스트 결과는 아직 확인 전이다. APK 빌드·실기기 검증은 수행하지 않았다.
