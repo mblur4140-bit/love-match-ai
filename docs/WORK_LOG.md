@@ -3514,3 +3514,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `b888951142a6113bf6a894d6d9a6e633940f3f5d`.
 - 결과 커밋: 생성 후 SHA를 별도 append-only 로그로 보충.
 - 검증: 수정된 테스트를 포함해 CI 재실행 예정. 이전 CI는 195개 중 194개 통과, 1개 실패. Android APK assemble은 별도 APK workflow에서 성공했으나 새 테스트 수정 후 최종 HEAD 대상으로 다시 빌드한다.
+
+
+## 2026-12-25 09:05:48 KST — 내비게이션 회귀 테스트 보완 커밋 SHA 보충
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 직전 하단 메뉴 회귀 테스트 변경의 커밋 식별정보
+- 대형 기능 모듈: 작업 이력 추적
+- 작은 세부 모듈: 2026-12-25 09:05:28 KST 회귀 테스트 기대값 갱신 결과
+- 변경 파일: `docs/WORK_LOG.md`
+- 변경 내용: 테스트 및 페이지 지도 보완의 결과 커밋 SHA는 `0225fe301b38ca442622aece5f91e7e02faba2b8`.
+- 기준 브랜치/커밋: `theme2-current` / `0225fe301b38ca442622aece5f91e7e02faba2b8`.
+- 검증: 공식 브랜치 HEAD가 위 SHA와 일치함을 재조회 확인. 수정 후 CI 재실행 중.
