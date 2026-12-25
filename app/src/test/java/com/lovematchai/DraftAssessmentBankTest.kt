@@ -597,6 +597,38 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun baseQuestionMetricsMatchTheirDeclaredResponseScales() {
+        val cases = listOf(
+            Triple(118, "MOOD-01", EvidenceMetric.FREQUENCY),
+            Triple(119, "ANX-01", EvidenceMetric.FREQUENCY),
+            Triple(120, "OCD-01", EvidenceMetric.IMPACT),
+            Triple(121, "SOC-01", EvidenceMetric.IMPACT),
+            Triple(122, "ATT-A01", EvidenceMetric.AGREEMENT),
+            Triple(123, "SE-01", EvidenceMetric.AGREEMENT),
+            Triple(124, "STR-01", EvidenceMetric.FREQUENCY),
+            Triple(125, "BO-01", EvidenceMetric.FREQUENCY),
+            Triple(126, "SL-01", EvidenceMetric.FREQUENCY),
+            Triple(127, "ALC-01", EvidenceMetric.FREQUENCY),
+            Triple(128, "ATE-01", EvidenceMetric.FREQUENCY),
+            Triple(129, "PAN-01", EvidenceMetric.FREQUENCY),
+            Triple(130, "TR-01", EvidenceMetric.IMPACT),
+            Triple(131, "BIP-01", EvidenceMetric.FREQUENCY),
+            Triple(Theme2Routes.BPD_TEST, "BPD-01", EvidenceMetric.AGREEMENT),
+            Triple(Theme2Routes.EMOTION_TEST, "EMO-01", EvidenceMetric.AGREEMENT),
+            Triple(Theme2Routes.EMPATHY_TEST, "EMP-01", EvidenceMetric.AGREEMENT),
+            Triple(Theme2Routes.AUTISM_TEST, "AUT-01", EvidenceMetric.AGREEMENT)
+        )
+        cases.forEach { (route, questionId, expectedMetric) ->
+            val test = DraftAssessmentBank.byRoute(route)!!
+            val question = test.questions.single { it.id == questionId }
+            assertEquals(
+                "$questionId must use the metric represented by its response scale",
+                expectedMetric,
+                DraftAssessmentEngine.ruleFor(test, question).metric
+            )
+        }
+    }
+
     @Test fun everyDraftQuestionResolvesToAUsableScoringRule() {
         val questions = DraftAssessmentBank.tests.flatMap { assessment ->
             assessment.questions.map { assessment to it }
