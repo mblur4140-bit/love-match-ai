@@ -4725,3 +4725,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 부분 응답이 있는 실제 추가 검사 결과가 저장 가능하고, 내 리포트 진척도 및 추가 검사 완료 수에 반영되는지 테스트 추가.
 - 기준 커밋: `ce7a505d08a61c1e98d5cef9c66edb4080c3c3c5`. 결과 커밋: `9f6bda616fb05a4964d57b25def5c58ccb1c3128`.
 - 검증: 테스트 소스 저장 성공. CI 실행 예정.
+
+
+### 2026-12-25 20:01:23 KST — 양극성 변화 발생 횟수 척도 단계 보완
+- 작업자: ChatGPT
+- 앱 페이지: 양극성 기분 변화 검사 질문·전문 리포트(131). 대형 기능 모듈: 에피소드 빈도 응답 정의. 작은 세부 모듈: `BIP-01..12`, `BIP-14` 응답 선택지 및 리포트 의미 라벨.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 2회와 4회 이상 사이의 빈도 단계를 추가해 0–4 순서가 빠지지 않도록 조정하고, 불확실 응답은 점수 제외. 양극성 기분 변화의 빈도·기간·영향 지표를 단순 동의 점수가 아닌 변화 양상으로 표시.
+- 기준 커밋: `1fe1a80f6de5efef796a2650ef85b295979a637a`. scoring 결과: `34dbd2cf41d271e675418c32687ef656a552513c`; 화면 결과: `c851afd87ad98c7c2105632abd9aad6e90130175`.
+- 검증: 두 파일 저장 성공. 컴파일·단위 테스트 예정.
