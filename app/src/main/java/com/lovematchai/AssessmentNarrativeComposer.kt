@@ -175,19 +175,18 @@ internal object AssessmentNarrativeComposer {
             EvidenceMetric.ENDORSED_BEHAVIOR -> listOf("행동 신호가 낮게 나타났어요.", "행동 신호가 다소 낮은 편이에요.", "행동 신호가 중간 정도였어요.", "행동 신호가 높은 편이에요.", "행동 신호가 매우 높게 나타났어요.")[level]
             EvidenceMetric.DIRECTIONAL_PREFERENCE -> return nbtiPreference(title, mean, insight.signalRange)
         }
-        val consistency = when (insight.analysisState) {
+        val (framing, consistency) = when (insight.analysisState) {
             AssessmentFacetPatternState.CONSISTENT_RESPONSES.name ->
-                " 응답이 비슷한 방향으로 모여 이 영역에서는 비교적 안정된 모습이 보여요."
-            AssessmentFacetPatternState.VARIABLE_RESPONSES.name,
+                "${title}에서는 " to " 응답도 비슷한 방향으로 모여 있어 이 영역의 모습이 비교적 선명해요."
+            AssessmentFacetPatternState.VARIABLE_RESPONSES.name ->
+                "응답의 폭이 넓다는 점이 눈에 띄어요. ${title}에서는 " to
+                    " 한 가지 모습으로만 묶기보다 응답 분포를 함께 보는 편이 정확해요."
             AssessmentFacetPatternState.OPPOSING_RESPONSES.name ->
-                " 응답 사이에 차이가 있어 한 가지 모습으로 단정하기보다 분포 자체를 함께 살펴볼 필요가 있어요."
-            else -> ""
+                "서로 다른 방향의 응답이 함께 나타난 ${title}에서는 " to
+                    " 평균만으로는 응답 안의 차이가 가려질 수 있어요."
+            else -> "${title}와 관련된 경험은 " to ""
         }
-        val framing = if (insight.analysisState == AssessmentFacetPatternState.VARIABLE_RESPONSES.name ||
-            insight.analysisState == AssessmentFacetPatternState.OPPOSING_RESPONSES.name) {
-            "여러 응답을 함께 놓고 보면, "
-        } else ""
-        return "${title}에서는 $framing$observation$consistency"
+        return "$framing$observation$consistency"
     }
 
     private fun preferencePosition(mean: Double): String = when {
