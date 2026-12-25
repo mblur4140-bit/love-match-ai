@@ -7936,3 +7936,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 확인된 보호 조건: 추가 18개 검사에서 점수화 응답 3개 미만인 영역은 일반·전문 모두 확정적 영역 서술을 생략한다. NBTI·ADHD·사이코패스 영역 서술은 3개 미만 응답에서 해석을 유보하며, NBTI 유형은 네 축 각각 근거 기준을 충족할 때만 산출한다. 이야기형 강점 서술은 자원 응답 3개 이상을 요구한다.
 - 기준 커밋: `f794b1c73b2c02fd9f02b1613fe59645f56a4e2d`; 테스트 대상 커밋: `101d652bb6c686e0ea307800bedc3bbd7c57c224`; 검증 로그 결과 커밋은 본 기록 저장 후 확인.
 - 검증 상태: 현재 CI는 실패. 실제 사용자 저장 결과·기기 UI/가독성 검증 미실시. APK 미빌드.
+
+
+### 2026-12-26T04:45:08.112+09:00 KST — 21개 검사 리포트 저근거·측정 지표·전문 서술 중복 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135); 내 리포트(11)의 결과 열람
+- 대형 기능 모듈: 추가 18개 검사 응답 기반 일반·전문 리포트 서술 및 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`, `domainNarrative`, `domainReflection`; `DraftAssessmentBankTest`, `AssessmentEvidenceTagsTest`
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+  - `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 리포트 서술형 재검증에서 확인된 CI 3개 실패와 전문 리포트의 반복적 범용 해설을 수정.
+- 변경 내용: (1) 점수화 응답 1~2개인 일반·전문 영역은 현재 응답 수와 해석 유보를 명시하고 확정적 문장을 생성하지 않는 기존 동작에 맞춰 회귀 테스트 기대값을 갱신. (2) 생활 장면 테스트가 근거 부족으로 장면 서술을 의도적으로 생략한 경우의 응답 수·해석 유보 문구도 유효한 결과로 인정. (3) 경험 강도 상위 문구에 '강도'를 명시. (4) 관계·감정·집중 등 영역명만으로 반복 생성되던 범용 전문 해설을 제거하고, 실제 응답을 facet별로 묶어 동일 지표 내 세부 주제 차이 또는 실제 점수 범위·응답 일관성을 설명하도록 변경. 질문 원문이나 선택 답변을 그대로 나열하지 않음.
+- 기준 커밋: `54ad300651248197abff8005f385bb835b4afff0`.
+- 소스·테스트 변경 커밋: `ee14917da867d1dc21ee5eaf0747a941844cf06a`.
+- 검증 상태: GitHub 저장 및 공식 브랜치 HEAD 반영 확인. 변경 후 CI 단위 테스트 실행 전이며, 테스트 통과로 간주하지 않음. APK 미빌드, 실기기 UI 미검증.
