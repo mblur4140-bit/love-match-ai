@@ -4878,3 +4878,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 실제 응답 검사는 시작 CTA에서 미리보기 우회를 사용하지 않도록 수정하고, 재검사 버튼 문구를 명시. 광고 승인 후 한 번의 재검사 시작에만 권한을 사용하도록 임시 승인 상태를 초기화. 샘플 미리보기는 기존대로 광고/저장 흐름에서 분리.
 - 기준 커밋: `b8defc5f6b0c0d4187ba5f218d73c0d48e530ef1`. 결과 커밋: `27347f539af2da28162fefdf7a6c16a1e474233d`.
 - 검증: 저장 성공. CI 예정.
+
+
+### 2026-12-25 20:15:23 KST — 샘플·무응답 결과를 재검사 완료로 취급하지 않도록 조정
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 결과·재검사(118–135). 대형 기능 모듈: 재검사 광고 조건. 작은 세부 모듈: `DraftAssessmentScreen` 결과 CTA의 `needsRetakeGate` 조건.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 샘플 미리보기 및 실제 응답이 0개인 결과는 재검사 완료 이력으로 간주하지 않아 재시작에 광고 게이트를 적용하지 않음. 실제 응답이 1개 이상 저장된 결과만 재검사 게이트 적용.
+- 기준 커밋: `09576ddca0c4c31888e09e0c49e38d6aac13c9fa`. 결과 커밋: `f7ea8bc1d4a215fa051718c7fe15886c9d87e778`.
+- 검증: 저장 성공. CI 예정.
