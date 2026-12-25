@@ -410,7 +410,7 @@ class AssessmentEvidenceTagsTest {
         )
         assertTrue(
             "The same target answers should be interpreted against the other domains",
-            contrasted.generalText.contains("전체 영역을 함께 비교하면 $targetDomain의 응답 신호가")
+            contrasted.generalText.contains("전체 영역을 함께 비교하면 ${targetDomain}의 응답 신호가")
         )
         assertFalse(
             "A uniform profile should not invent a difference between domains",
