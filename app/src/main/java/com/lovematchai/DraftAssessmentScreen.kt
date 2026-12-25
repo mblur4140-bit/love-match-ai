@@ -27,7 +27,6 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     val title=test?.title ?: "검사 준비 중"
     val art=test?.let{assessmentArt(it.route)} ?: "nbti"
     val accent=n.accent(art)
-    val mock=test?.let(DraftAssessmentBank::usesMockOptions) ?: false
     val skipLabel="해당 없음 / 판단하기 어려움 / 답하지 않음"
     var index by rememberSaveable(test?.route) { mutableIntStateOf(-1) }
     var context by rememberSaveable(test?.route) { mutableStateOf("") }
@@ -161,7 +160,9 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     archive.add(record)
                     val returnToIntro = sample
                     attemptAuthorized = true; sample = false; finished = false
-                    started = !returnToIntro; index = 0; showProgress = false
+                    index = if (returnToIntro) -1 else 0
+                    context = if (returnToIntro) "" else context
+                    showProgress = false
                     answers = List(test.questions.size) { -1 }
                 })
             NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
@@ -178,16 +179,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     Text("해당하는 항목을 모두 선택해 주세요.", color=n.muted, fontSize=12.sp)
                     val selected = DraftAssessmentEngine.selectedIndexes(test, q, answers[index]).toSet()
                     options.forEachIndexed { choiceIndex, option ->
-                        Row(
-                            Modifier.fillMaxWidth().clickable {
-                                val next = selected.toMutableSet()
-                                if (!next.add(choiceIndex)) next.remove(choiceIndex)
-                                answers = answers.toMutableList().also {
-                                    it[index] = DraftAssessmentEngine.encodeSelection(test, q, next)
-                                }
-                            },
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
                                 checked = choiceIndex in selected,
                                 onCheckedChange = { checked ->
