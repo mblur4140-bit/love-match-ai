@@ -29,11 +29,5 @@ jobs:
         run: |
           test "${GITHUB_REF_NAME}" = "theme2-current"
           echo "Validating canonical Theme 2 from commit ${GITHUB_SHA}"
-      - name: Compile and test debug variant
-        run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: love-match-theme2-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+      - name: Compile and run unit tests (no APK packaging)
+        run: gradle :app:testDebugUnitTest --stacktrace

@@ -747,6 +747,14 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var gameSoundEnabled by rememberSaveable { mutableStateOf(true) }
         val playGameSound: () -> Unit = { LoveGameAudio.play(gameSoundEnabled) }
         var isAdmin by remember { mutableStateOf(false) }
+        val visibilityContext = LocalContext.current.applicationContext
+        var assessmentVisibility by remember(connection.baseUrl) {
+            mutableStateOf(AssessmentVisibilityCache.load(visibilityContext, connection.baseUrl) ?: AssessmentVisibility.empty)
+        }
+        fun applyAssessmentVisibility(settings: AssessmentVisibility) {
+            assessmentVisibility = settings
+            AssessmentVisibilityCache.save(visibilityContext, connection.baseUrl, settings)
+        }
         var unreadNoteCount by remember { mutableIntStateOf(0) }
         var unreadAnnouncementCount by remember { mutableIntStateOf(0) }
         var unreadSupportCount by remember { mutableIntStateOf(0) }
@@ -765,7 +773,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var theme2PairMode by rememberSaveable { mutableStateOf(false) }
         var theme2History by rememberSaveable { mutableStateOf(arrayListOf<Int>()) }
         val theme2BackRegistry = remember { Theme2BackRegistry() }
-        fun openTheme2(target: Int, reset: Boolean = false) {
+        fun openTheme2(target: Int, reset: Boolean = false, adminPreview: Boolean = false) {
+            if (target in Theme2Routes.assessmentRoutes && target !in assessmentVisibility.visible &&
+                !(adminPreview && isAdmin && selectedTab == 7)) return
             if (target == selectedTab && !reset) return
             theme2History = Theme2Routes.historyAfterOpen(selectedTab, target, theme2History, reset)
             selectedTab = target
@@ -826,6 +836,20 @@ fun LoveMatchApp(initialTab: Int = 0) {
             }
             processLifecycle.addObserver(observer)
             onDispose { processLifecycle.removeObserver(observer) }
+        }
+        LaunchedEffect(connection.accessToken, connection.baseUrl, appForeground, selectedTab) {
+            if (!appForeground || selectedTab == 7) return@LaunchedEffect
+            do {
+                try {
+                    applyAssessmentVisibility(CloudAdminApi.assessmentVisibility(connection))
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Keep the last confirmed public settings (or hide on a fresh install).
+                }
+                if (selectedTab !in listOf(0, Theme2Routes.TESTS)) break
+                delay(60_000)
+            } while (true)
         }
         LaunchedEffect(connection.accessToken) {
             if (connection.accessToken.isNotBlank()) {
@@ -1052,9 +1076,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             else -> selectedTab
                         }) {
                             0 -> if (Theme2Design.active) Theme2HomeScreen(
-                                onNbti = { playGameSound(); openTheme2(Theme2Routes.NBTI_TEST) },
-                                onAdhd = { playGameSound(); openTheme2(Theme2Routes.ADHD_TEST) },
-                                onDraft = { route -> playGameSound(); openTheme2(route) },
+                                visibility = assessmentVisibility,
+                                onAssessment = { route -> playGameSound(); openTheme2(route) },
                                 isAdmin = isAdmin,
                                 onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) },
                                 onReports = { playGameSound(); openTheme2(11) },
@@ -1085,7 +1108,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
                             6 -> if (premiumAvailable) PremiumServicesScreen(connection, Modifier.fillMaxSize()) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = false, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
-                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onPointsShopVisibilityChanged = { visible -> pointsShopEnabled = visible; if (!visible && selectedTab == 20) selectedTab = 0 }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
+                            7 -> if (isAdmin) AdminCenterScreen(connection, Modifier.fillMaxSize(), onPointsShopVisibilityChanged = { visible -> pointsShopEnabled = visible; if (!visible && selectedTab == 20) selectedTab = 0 },
+                                onAssessmentVisibilityChanged = { applyAssessmentVisibility(it) },
+                                onAssessmentPreview = { route -> openTheme2(route, adminPreview = true) }) else CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             20 -> if (pointsShopEnabled) PointsShopScreen(connection, Modifier.fillMaxSize(), onBack = { selectedTab = 0 }, onCoreDnaResetApplied = { coreDnaResetVersion += 1; latestLoveReport = null }) else HomeScreen(Modifier.fillMaxSize(), connection, onStart = { selectedTab = 1 }, onFindPartner = { selectedTab = 13 }, onPremium = { selectedTab = 6 }, showPremium = premiumAvailable, seekingRomantic = seekingRomantic, onGuessOther = { selectedTab = 12 }, onInventory = { selectedTab = 11 }, onLoveTraining = { selectedTab = 18 }, coreReport = latestLoveReport)
                             8 -> GuessOtherNbtiScreen(Modifier.fillMaxSize()) { selectedTab = 0 }
                             9 -> AttendanceEventScreen(Modifier.fillMaxSize(), connection)
@@ -1151,10 +1176,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onOpenInnerMind = { playGameSound(); openTheme2(Theme2Routes.INNER) }
                             )
                             Theme2Routes.TESTS -> Theme2TestHubScreen(
-                                onNbti = { playGameSound(); openTheme2(Theme2Routes.NBTI_TEST) },
-                                onAdhd = { playGameSound(); openTheme2(Theme2Routes.ADHD_TEST) },
-                                onPsychopathy = { playGameSound(); openTheme2(Theme2Routes.PSYCHOPATHY_TEST) },
-                                onDraft = { route -> playGameSound(); openTheme2(route) }, isAdmin = isAdmin
+                                visibility = assessmentVisibility,
+                                onAssessment = { route -> playGameSound(); openTheme2(route) }, isAdmin = isAdmin
                             )
                             Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI) { backTheme2() }
                             Theme2Routes.ADHD_TEST -> OneStageAssessmentScreen(OneStageTestId.ADHD) { backTheme2() }

@@ -2,8 +2,6 @@ name: Theme 2 Android APK Build
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ theme2-current ]
 
 concurrency:
   group: theme2-android-apk

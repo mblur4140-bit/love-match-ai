@@ -41,7 +41,7 @@ All repository changes, including a one-character edit to source, tests, assets,
 ## 4. Official Android APK policy
 
 - The only official APK build source is `theme2-current`.
-- The official workflow is `.github/workflows/android.yml` ("Theme 2 Android APK Build").
+- The official workflow is `.github/workflows/android.yml` ("Theme 2 Android APK Build"). As requested on 2026-12-25, dispatch it manually only at final delivery, not after intermediate source commits; push validation runs unit tests without APK packaging.
 - The workflow must check out `theme2-current` explicitly and reject runs whose ref is not `refs/heads/theme2-current`.
 - Never deliver an APK from another branch, an old workflow run, or an unverified artifact.
 - Before sharing an APK, verify all of the following:

@@ -501,7 +501,7 @@ internal fun Theme2BrandLockup(modifier: Modifier = Modifier, compact: Boolean =
 
 @Composable
 internal fun Theme2HomeScreen(
-    onNbti: () -> Unit, onAdhd: () -> Unit, onDraft: (Int) -> Unit,
+    visibility: AssessmentVisibility, onAssessment: (Int) -> Unit,
     onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit, isAdmin:Boolean
 ) {
     val n=NeonAssessmentDesign
@@ -513,14 +513,17 @@ internal fun Theme2HomeScreen(
         }
         Text("성격과 마음을 한 번에 이해하기",color=n.ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
         Text("관심 있는 검사부터 시작해 보세요.",color=n.muted,fontSize=13.sp)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            NeonFeaturedCard("NBTI","성격·사고·행동","nbti",onNbti,Modifier.weight(1f))
-            NeonFeaturedCard("ADHD","주의·실행 습관","adhd",onAdhd,Modifier.weight(1f))
+        visibility.featured.filter { it in visibility.visible }.chunked(2).forEach { routes ->
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                routes.forEach { route ->
+                    val e=AssessmentMenuCatalog.entry(route)
+                    NeonFeaturedCard(e.featuredTitle,e.description,e.art,{onAssessment(route)},Modifier.weight(1f),
+                        if(e.draft) if(canPreview) "테스트" else "준비 중" else null)
+                }
+                if(routes.size==1) Spacer(Modifier.weight(1f))
+            }
         }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            NeonFeaturedCard("우울감 검사","기분·일상 활력","mood",{onDraft(118)},Modifier.weight(1f),if(canPreview)"테스트" else "준비 중")
-            NeonFeaturedCard("경계선 성격 특성","감정·관계 패턴","bpd",{onDraft(Theme2Routes.BPD_TEST)},Modifier.weight(1f),if(canPreview)"테스트" else "준비 중")
-        }
+        if(visibility.visible.isEmpty()) Text("현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.",color=n.muted,fontSize=13.sp)
         NeonAction("전체 검사 둘러보기  ›",onTests,Modifier.fillMaxWidth())
         NeonMenuRow("나의 리포트","검사 결과 및 기존 기록","book","›",onReports)
         Text("자기이해를 위한 자체 문항이며 의학적 진단을 대신하지 않습니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
@@ -528,38 +531,10 @@ internal fun Theme2HomeScreen(
 }
 
 @Composable
-internal fun Theme2TestHubScreen(onNbti:()->Unit,onAdhd:()->Unit,onPsychopathy:()->Unit,onDraft:(Int)->Unit,isAdmin:Boolean) {
+internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,onAssessment:(Int)->Unit,isAdmin:Boolean) {
     val n=NeonAssessmentDesign
-    data class Entry(val title:String,val description:String,val art:String,val action:(()->Unit)?=null,val draft:Boolean=false)
-    fun d(route:Int,description:String):Entry {
-        val test=DraftAssessmentBank.byRoute(route)!!
-        return Entry(test.title,description,test.art,{onDraft(route)},true)
-    }
-    val nbti=Entry("NBTI 성향 검사","나의 성격과 선택","nbti",onNbti)
-    val adhd=Entry("ADHD 성향 체크","주의력과 실행 습관","adhd",onAdhd)
-    val mood=d(118,"기분과 의욕, 일상 활력")
-    val bpd=Entry("경계선 성격 특성","감정과 관계 반응","bpd",{onDraft(Theme2Routes.BPD_TEST)},true)
     val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
-    val descriptions=mapOf(
-        122 to "가까운 관계에서 느끼는 거리와 편안함",123 to "자기 평가와 자기 존중",
-        Theme2Routes.EMOTION_TEST to "감정을 전하는 방식",Theme2Routes.EMPATHY_TEST to "관점과 마음 이해",
-        120 to "반복되는 생각과 행동",Theme2Routes.AUTISM_TEST to "감각과 소통",
-        119 to "걱정과 긴장",129 to "갑작스러운 불안 반응",121 to "사람들 앞에서 느끼는 부담",
-        130 to "힘든 경험 이후의 반응",131 to "기분과 에너지 변화",124 to "부담감과 대처",
-        125 to "소진감과 회복",126 to "수면의 질과 리듬",127 to "음주와 생활 영향",128 to "식습관과 생활 영향"
-    )
-    val categories=Theme2Routes.testCategoryRoutes.map { (title,routes) ->
-        title to routes.map { route ->
-            when(route){
-                Theme2Routes.NBTI_TEST -> nbti
-                Theme2Routes.ADHD_TEST -> adhd
-                Theme2Routes.PSYCHOPATHY_TEST -> Entry("사이코패스 관련 성향","대인관계와 감정 반응","bpd",onPsychopathy)
-                118 -> mood
-                Theme2Routes.BPD_TEST -> bpd
-                else -> d(route,descriptions[route].orEmpty())
-            }
-        }
-    }
+    val categories=visibility.categories()
     var all by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf("성격과 관계") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
@@ -568,11 +543,15 @@ internal fun Theme2TestHubScreen(onNbti:()->Unit,onAdhd:()->Unit,onPsychopathy:(
                 Text(label,modifier=Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if(all==v)n.action else Brush.horizontalGradient(listOf(n.surface,n.surfaceSoft))).clickable{all=v}.padding(12.dp),color=if(all==v)n.background else n.ink,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
             }
         }
-        val row:@Composable (Entry)->Unit={e->NeonMenuRow(e.title,e.description,e.art,if(e.draft)if(canPreview)"테스트 ›" else "준비 중 ›" else if(e.action!=null)"시작 ›" else "준비 중",e.action ?: {},e.action!=null)}
-        if(!all)listOf(nbti,adhd,mood,bpd).forEach{row(it)}
-        else categories.forEach{(title,entries)->
-            NeonMenuRow(title,"${entries.size}개 주제","test",if(expanded==title)"⌃" else "⌄",{expanded=if(expanded==title)"" else title})
-            if(expanded==title)entries.forEach{row(it)}
+        val row:@Composable (Int)->Unit={route->
+            val e=AssessmentMenuCatalog.entry(route)
+            NeonMenuRow(e.title,e.description,e.art,if(e.draft)if(canPreview)"테스트 ›" else "준비 중 ›" else "시작 ›",{onAssessment(route)})
+        }
+        if(visibility.visible.isEmpty()) Text("현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.",color=n.muted,fontSize=13.sp)
+        if(!all)visibility.featured.filter { it in visibility.visible }.forEach{row(it)}
+        else categories.forEach{(title,routes)->
+            NeonMenuRow(title,"${routes.size}개 주제","test",if(expanded==title)"⌃" else "⌄",{expanded=if(expanded==title)"" else title})
+            if(expanded==title)routes.forEach{row(it)}
         }
         Text(if(canPreview)"검증 전 문항과 결과는 화면·기능 테스트 전용입니다." else "검증 전 문항은 관리자 검토용입니다.",color=n.muted,fontSize=11.sp)
     }

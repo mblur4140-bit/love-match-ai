@@ -188,6 +188,15 @@ internal object CloudAdminApi {
     }
     suspend fun setRomanticDiscoveryEnabled(c: SupabaseConnection, enabled: Boolean): Boolean =
         rpc(c, "admin_set_romantic_discovery_enabled", JSONObject().put("p_enabled", enabled)).trim().trim('"').toBooleanStrictOrNull() ?: enabled
+    suspend fun assessmentVisibility(c: SupabaseConnection): AssessmentVisibility =
+        AssessmentVisibility.fromJson(JSONObject(rpc(c, "get_assessment_visibility")))
+    suspend fun saveAssessmentVisibility(c: SupabaseConnection, config: AssessmentVisibility): AssessmentVisibility {
+        require(config.canSave) { "대표 검사와 노출 설정을 다시 확인해 주세요." }
+        return AssessmentVisibility.fromJson(JSONObject(rpc(c, "admin_set_assessment_visibility", JSONObject()
+            .put("p_visible", JSONArray(config.visible.sorted()))
+            .put("p_featured", JSONArray(config.featured)))))
+    }
+
     suspend fun pointShopProducts(c: SupabaseConnection): JSONArray =
         JSONArray(rpc(c, "admin_get_point_shop_products"))
     suspend fun updatePointShopProduct(c: SupabaseConnection, key:String, enabled:Boolean, price:Int) {
@@ -227,7 +236,8 @@ private data class MonetizationRow(
 private data class AuthProviderRow(val key: String, val title: String, val enabled: Boolean)
 
 @Composable
-internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onPointsShopVisibilityChanged: (Boolean) -> Unit = {}) {
+internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifier = Modifier, onPointsShopVisibilityChanged: (Boolean) -> Unit = {},
+    onAssessmentVisibilityChanged: (AssessmentVisibility) -> Unit = {}, onAssessmentPreview: (Int) -> Unit = {}) {
     var page by remember { mutableStateOf("현황") }
     var stats by remember { mutableStateOf<JSONObject?>(null) }
     var members by remember { mutableStateOf<JSONArray?>(null) }
@@ -424,7 +434,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "포인트 상점", "상점 상품", "공지사항", "유료서비스", "서비스 설정", "국가 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
+                listOf("현황", "신고", "고객센터", "활동 기록", "광고 설정").plus(if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) listOf("회원", "포인트", "포인트 상점", "상점 상품", "공지사항", "유료서비스", "서비스 설정", "검사 노출", "국가 관리") else emptyList()).plus(if (stats?.optString("admin_role") == "super_admin") listOf("권한") else emptyList()).forEach { navItem ->
                     val selected = page == navItem
                     Surface(
                         onClick = {
@@ -462,7 +472,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 "신고", "고객센터" -> R.drawable.theme2_scene_chat
                 "활동 기록", "공지사항" -> R.drawable.theme2_scene_archive
                 "포인트", "포인트 상점", "상점 상품", "유료서비스" -> R.drawable.theme2_scene_growth
-                "광고 설정", "서비스 설정", "국가 관리" -> R.drawable.theme2_inner
+                "광고 설정", "서비스 설정", "검사 노출", "국가 관리" -> R.drawable.theme2_inner
                 else -> R.drawable.theme2_scene_archive
             }
             Surface(
@@ -487,6 +497,13 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
         }
 
         when (page) {
+            "검사 노출" -> {
+                if (stats?.optString("admin_role") in listOf("super_admin", "operations_admin")) {
+                    item {
+                        AssessmentVisibilityAdminPanel(connection, onAssessmentVisibilityChanged, onAssessmentPreview)
+                    }
+                }
+            }
             "상점 상품" -> {
                 item {
                     Text("포인트 상점 상품 관리",fontWeight=FontWeight.ExtraBold,style=MaterialTheme.typography.titleLarge)

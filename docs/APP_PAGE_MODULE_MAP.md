@@ -427,3 +427,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 추가 검사 질문·리포트 | 테스트용 문항 및 응답 흐름 | DraftAssessmentBank.previewOptions, usesMockOptions, canPreview, answeredIndexes; DraftAssessmentScreen | `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` | 기존 14개 204문항 보존; 경계선 성격 특성·감정 표현·공감 능력·자폐 스펙트럼 특성 각각 임시 문항 1개; 18개 208문항. 응답 미확정 4개 및 임시 문항 4개에는 가상 A~E 선택지. 관리자 또는 디버그 APK에서 테스트만 허용, 일반 출시 심리검사로 공개하지 않음. |
 | 기존 단일검사 질문·리포트 | 샘플 리포트 미리보기 | OneStageAssessmentScreen | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 기존 125문항 및 scoring 불변, 디버그 APK에서 가상 샘플 결과 확인 |
 | N/A — 검증 | 메뉴와 문항·테스트 권한 검증 | DraftAssessmentBankTest, Theme2DesignIsolationTest | `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt` | 전체 route IDs, 기존/임시 문항 수, 더미 응답 및 미응답 구분, 디버그/관리자 제한 테스트 추가 |
+
+
+## 2026-12-25 — 관리자 검사 노출 설정
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 상태 |
+|---|---|---|---|---|
+| 관리자페이지 | 검사 노출·대표 검사 순서 설정 | AssessmentVisibilityAdminPanel, CloudAdminApi.assessmentVisibility/saveAssessmentVisibility | `app/src/main/java/com/lovematchai/AdminCenter.kt`, `app/src/main/java/com/lovematchai/AssessmentVisibilityAdminPanel.kt` | 최고·운영 관리자 전용 탭, 21개 공개 스위치, 공개 중 최대 4개 대표 순서, 일괄 저장·취소, 숨김 검사 관리자 테스트 |
+| 홈·검사 허브 | 대표·전체 검사 목록 필터 | AssessmentVisibility, AssessmentMenuCatalog, AssessmentVisibilityCache, Theme2HomeScreen, Theme2TestHubScreen, LoveMatchApp | `app/src/main/java/com/lovematchai/AssessmentVisibility.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt` | 홈·주요 검사 같은 설정, 전체 검사 카테고리 숨김, 서버 조회 및 마지막 확인 설정 캐시. 질문·리포트 기록과 초안 테스트 권한은 그대로 |
+| N/A — 서버 설정 | 검사 노출 싱글턴·관리자 검증 | get_assessment_visibility, admin_set_assessment_visibility, private.require_admin | `supabase/migrations/20261225071716_assessment_visibility_settings.sql` | 실제 서버 마이그레이션 적용, 공개 조회·권한 제한·순서·중복/숨김 불허·전체 숨김 검증 및 테스트 롤백 |
+| N/A — 코드 검증·최종 빌드 정책 | 단위 테스트·수동 APK workflow | AssessmentVisibilityTest, Theme 2 validation, Theme 2 Android APK Build | `app/src/test/java/com/lovematchai/AssessmentVisibilityTest.kt`, `.github/workflows/theme2-validation.yml`, `.github/workflows/android.yml` | 중간 APK 생성 생략 |
