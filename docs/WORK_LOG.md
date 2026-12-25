@@ -7386,3 +7386,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: b39d6491bf8642da743568da871523c04a89e435
 - 결과 커밋: 5a0c36030b053e61ab4eb33da4911cd405ad53ef
 - 검증 상태: 테스트 기대값 수정 및 커밋 확인. 최신 CI 실행 대기.
+
+
+### 2026-12-26 03:07:38 KST — 이야기별 선언 근거 요구사항 매처 강제
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 매칭 계층
+- 대형 기능 모듈: 검사별 자원 응답과 이야기 카탈로그의 근거 계약 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryMatcher.Rule.requiredEvidenceRequirements; story.evidenceRequirements; recovery-rhythm contrast gate
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt
+- 변경 이유: 카탈로그에 각 이야기의 evidenceRequirements가 기록되어 있었지만 매처가 해당 선언을 실제 검사하지 않아, 자료에 적힌 근거 기준과 코드 동작이 어긋날 수 있었다.
+- 변경 내용: 9개 활성 이야기 규칙에 필요한 evidence requirement를 명시하고 카탈로그 선언과 정확히 일치할 때만 매칭하도록 했다. 스트레스 회복 이야기는 별도 회복 자원 응답뿐 아니라 반복된 부담 대조 근거도 존재해야 반환한다.
+- 기준 커밋: b5df64597548aa78e9e1c847fb04e83e34a42c8b
+- 결과 커밋: 6e4ce45179953faf4f5a98499bc79175e4d2b283
+- 검증 상태: 매처 수정 및 커밋 확인. CI 컴파일·단위 테스트 대기. APK 빌드/실기기 검증 미실시.
