@@ -4770,3 +4770,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 실제 검사 엔진에 정의된 정방향·역방향·점수 비합산 규칙을 질문 태그의 POSITIVE/NEGATIVE/MIXED 극성에 반영. 근거 없이 방향을 추정하지 않는 기존 원칙을 유지하고, 미정의인 기존 3개 단일검사는 계속 UNASSESSED.
 - 기준 커밋: `419bdf95d063a1e17f25393cf00a9eaccfda4c8e`. tagger 결과: `574b96e5dbb588cdbad58aeb56c2d3cdc9138bba`; test 결과: `92769bc9a2b3522cd1d7e12e879a41d0363d0f05`.
 - 검증: 저장 성공. CI 예정.
+
+
+### 2026-12-25 20:03:51 KST — 추가 18개 검사 분석·보관 모듈 페이지 지도 등록
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117), 추가 18개 검사 상세·질문·진행·일반/전문 리포트(118–135), 내 리포트(11). 대형 기능 모듈: 검사별 응답 정의·영역 분석·서술형 결과·암호화 로컬 보관. 작은 세부 모듈: `DraftAssessmentEngine`, `DraftAssessmentScreen`, `assessmentArchiveCanPersist`, `assessmentHasCompletedBefore`, `assessmentArchiveProgress`.
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 변경 내용: 18개 검사 256문항의 응답·분석·리포트 연결 범위, 신규 모듈, 보관/재검사 연결, 기존 관리자·디버그 접근 제한 및 미검증 자체 문항 주의사항을 페이지 지도에 추가.
+- 기준 커밋: `1105968d9d4e6c3020638c33e35c67db65c12ff7`. 지도 결과: `832a50917b719828a957c77ea8db6729ee08823d`.
+- 검증: 문서 저장 성공. CI 및 회귀 테스트 결과는 후속 확인 예정.
