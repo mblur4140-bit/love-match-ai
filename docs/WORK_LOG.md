@@ -8252,3 +8252,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `0b2a33148f44472974060bc960e0d93267b239be`.
 - 검증 상태: 이전 CI run `51843535878`에서 컴파일 실패 원인을 로그로 확인하고 수정 반영. 후속 CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:31:59.428+09:00 중복 영역 제목 통합 및 회귀 테스트 CI 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 결과 화면
+- 대형 기능 모듈: 추가 검사 리포트 서술 조립 및 전체 검사 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarratives/generalNarrative/professionalNarrative`; `AssessmentEvidenceTagsTest.draftReportsRenderEachMeasurementDomainUnderOneHeading`
+- 변경 파일: `DraftAssessmentScoring.kt`, `AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 같은 측정 영역의 중복 제목 통합 및 측정 의미별 구분을 추가한 뒤 공식 브랜치 검증.
+- 검증 기준 소스 커밋: `0b2a33148f44472974060bc960e0d93267b239be`.
+- GitHub Actions: run `51843736601`, job `160280278707`; canonical source 확인과 `Compile and run unit tests (no APK packaging)` 성공.
+- 검증 상태: 컴파일 및 전체 단위 테스트 성공. 실제 저장 결과 수동 문장 검수와 Android 실기기 화면 검증은 미실시.
+- APK: 미빌드.
