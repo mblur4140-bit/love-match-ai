@@ -6769,3 +6769,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 798623a52cc5e0e1b40630ba6ad4ed0f9a7dbc70.
 - 결과 소스 커밋: 7d4599215ae7b3206d1b384e49ab8a7bb555d63f.
 - 검증 상태: 신규 분석기 저장 성공. 테스트 추가 및 CI 검증 대기. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:46:57 KST — 자원·선호 분석기의 과잉 미화 방지 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 강점·자원 분석 단위 테스트
+- 대형 기능 모듈: 자원 근거 분류 및 증상/선호 신호 분리
+- 작은 세부 모듈: AssessmentStrengthContextAnalyzer.analyze, AssessmentResourceEvidenceState, AssessmentPreferenceFinding
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentStrengthContextAnalyzerTest.kt, docs/WORK_LOG.md
+- 변경 이유: 사용자의 최우선 제품 철학을 구현할 때 증상이나 어려움을 장점으로 둔갑시키거나 근거가 적은 자원 영역을 과장하지 않도록 검증한다.
+- 변경 내용: 자존감 자원 문항의 긍정 신호, 우울감 증상 신호의 자원 오분류 방지, NBTI 선호와 자원 분리, 감정 표현의 2문항 하위 영역 근거 부족 처리를 검증하는 테스트를 추가했다.
+- 기준 커밋: 38e87db9a20cd196a7de044bb78afb96f39166de.
+- 결과 테스트 커밋: 7554435f408861ec85af84442296ca2ad4e61e1f.
+- 검증 상태: 테스트 파일 저장 성공. CI/Gradle 테스트 결과 대기. APK 빌드·실기기 검증은 수행하지 않았다.
