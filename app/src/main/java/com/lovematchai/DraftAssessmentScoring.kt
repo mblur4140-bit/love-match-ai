@@ -471,7 +471,7 @@ internal object DraftAssessmentEngine {
                 EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
             } else EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
             129 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
-            130 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            130 -> EvidenceMetric.IMPACT to DraftSignalMeaning.SYMPTOM_EXPERIENCE
             131 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
             Theme2Routes.BPD_TEST -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PATTERN_ENDORSEMENT
             Theme2Routes.EMOTION_TEST -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PERSONAL_RESOURCE

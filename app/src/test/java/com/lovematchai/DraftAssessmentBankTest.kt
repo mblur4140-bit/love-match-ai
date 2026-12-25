@@ -556,6 +556,12 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-01" }).metric)
         assertEquals(EvidenceMetric.AGREEMENT,
             DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-09" }).metric)
+        val trauma = DraftAssessmentBank.byRoute(130)!!
+        assertEquals(EvidenceMetric.IMPACT,
+            DraftAssessmentEngine.ruleFor(trauma, trauma.questions.first { it.id == "TR-01" }).metric)
+        assertEquals(EvidenceMetric.IMPACT,
+            DraftAssessmentEngine.ruleFor(trauma, trauma.questions.first { it.id == "TR-18" }).metric)
+
         val autism = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
         assertEquals(EvidenceMetric.AGREEMENT,
             DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-01" }).metric)
