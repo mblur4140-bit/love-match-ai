@@ -7190,3 +7190,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 0f0019be60c75e6ea5643379074e7f20c15b51b8
 - 결과 커밋: 964f0400a3321636e69a850d3677c054e3214c9b
 - 검증 상태: 카탈로그 수정 및 커밋 확인. CI 단위 테스트 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 02:52:05 KST — 이야기별 어려움 조건 고유성 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 자료 단위 테스트
+- 대형 기능 모듈: 이야기 카탈로그의 개별 맥락 품질 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryCatalogTest.everyStoryHasItsOwnConcreteDifficultyContext
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryCatalogTest.kt
+- 사용자 요청/이유: 이야기 자료가 공통 문구를 반복하지 않고 각 태그 특성에 맞는 어려움 조건을 갖추도록 검증한다.
+- 변경 내용: 26개 이야기의 difficulty 문구가 모두 서로 다르고 기존 일반 placeholder가 남아 있지 않은지 확인하는 단위 테스트를 추가했다.
+- 기준 커밋: 5f525fb61540eddce8cd599bf2ca161e03159c1d
+- 결과 커밋: 3c0833e0b9c2ee10eedb2e22ad4bbb0738deacb2
+- 검증 상태: 테스트 코드 수정 및 커밋 확인. CI 실행 대기. APK 빌드/실기기 검증 미실시.
