@@ -572,14 +572,14 @@ internal object DraftAssessmentEngine {
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
-        val score = scorePhrase(mean, domain.meaning, domain.metric)
+        val description = friendlyScoreDescription(mean, domain.meaning, domain.metric)
         val focus = domainFocus(domain.domain)
         val opening = when (index % 5) {
-            0 -> "$focus ${domain.domain}에서는 $score 응답이 확인됐어요."
-            1 -> "응답을 먼저 보면 ${domain.domain}에서 $score 경험이 보고됐어요. $focus"
-            2 -> "일상 장면을 기준으로 살펴보면, ${domain.domain}과 관련한 경험은 $score 모습으로 나타났어요. $focus"
-            3 -> "이번 영역에서 확인된 응답은 $score 내용입니다. $focus"
-            else -> "$focus 응답을 종합하면 $score 경험이 확인됐어요."
+            0 -> "$focus $description"
+            1 -> "일상에서 드러나는 모습을 살펴보면, $description $focus"
+            2 -> "생활 장면을 기준으로 보면, $description $focus"
+            3 -> "이 영역에서 눈여겨볼 점은 경험의 정도예요. $description $focus"
+            else -> "결과를 일상에 연결해 보면, $description $focus"
         }
         if (!professional) return opening
 
@@ -736,38 +736,6 @@ internal object DraftAssessmentEngine {
             }
             else -> "이 응답은 점수에 합산하지 않았어요."
         }
-    }
-
-    private fun scorePhrase(score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric): String {
-        val band = when {
-            score < 0.8 -> 0
-            score < 1.6 -> 1
-            score < 2.4 -> 2
-            score < 3.2 -> 3
-            else -> 4
-        }
-        val base = when (meaning) {
-            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
-                EvidenceMetric.FREQUENCY -> listOf("거의 보고되지 않은", "드물게 보고된", "상황에 따라 보고된", "비교적 자주 보고된", "자주 보고된")
-                EvidenceMetric.AGREEMENT -> listOf("동의가 매우 낮은", "동의가 낮은", "중간 정도로 동의한", "동의가 비교적 높은", "동의가 높은")
-                EvidenceMetric.IMPACT -> listOf("영향이 거의 없었던", "영향이 적었던", "영향이 상황에 따라 달랐던", "영향이 비교적 컸던", "영향이 매우 컸던")
-                EvidenceMetric.EXPERIENCE_INTENSITY -> listOf("양·강도가 매우 낮은", "양·강도가 낮은", "양·강도가 중간 정도인", "양·강도가 비교적 높은", "양·강도가 높은")
-                else -> listOf("거의 확인되지 않은", "드물게 확인된", "상황에 따라 확인된", "비교적 자주 확인된", "자주 확인된")
-            }
-            DraftSignalMeaning.PERSONAL_RESOURCE -> if (metric == EvidenceMetric.AGREEMENT) {
-                listOf("자원·기술에 대한 동의가 매우 낮은", "자원·기술에 대한 동의가 낮은", "상황에 따라 동의가 달라지는", "자원·기술에 대한 동의가 비교적 높은", "자원·기술에 대한 동의가 높은")
-            } else {
-                listOf("거의 확인되지 않은", "드물게 활용된", "상황에 따라 활용된", "비교적 자주 활용된", "자주 활용된")
-            }
-            DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
-                EvidenceMetric.FREQUENCY -> listOf("거의 보고되지 않은", "드물게 보고된", "간헐적으로 보고된", "반복해서 보고된", "여러 차례 보고된")
-                EvidenceMetric.DURATION -> listOf("지속 시기가 없거나 매우 짧은", "하루 이내로 짧은", "2~3일 이어진", "4~6일 이어진", "일주일 이상 이어진")
-                EvidenceMetric.IMPACT -> listOf("생활 영향이 거의 없었던", "생활 영향이 적었던", "생활 영향이 일부 있었던", "생활 영향이 비교적 컸던", "생활 영향이 매우 컸던")
-                else -> listOf("동의가 낮은", "동의가 다소 낮은", "상황에 따라 달라지는", "동의가 비교적 높은", "동의가 높은")
-            }
-            else -> listOf("점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는")
-        }
-        return base[band]
     }
 
     private fun meaningNote(meaning: DraftSignalMeaning, metric: EvidenceMetric): String = when (meaning) {
