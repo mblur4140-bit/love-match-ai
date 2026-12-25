@@ -396,8 +396,11 @@ internal object DraftAssessmentEngine {
         val options = test.options.mapIndexed { index, label ->
             DraftAnswerOption(label, index)
         }
+        check(options.size >= 2) {
+            "Missing item-specific rule for ${question.id} in ${test.title}: no usable fallback answer scale"
+        }
         val metric = when (test.route) {
-            118, 119, 124, 125, 126 -> EvidenceMetric.FREQUENCY
+            118, 119, 124, 125, 126, 129 -> EvidenceMetric.FREQUENCY
             120, 121, 130 -> EvidenceMetric.IMPACT
             else -> EvidenceMetric.AGREEMENT
         }
