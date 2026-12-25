@@ -681,8 +681,8 @@ internal object DraftAssessmentEngine {
         crossDomain: List<DraftCrossDomainFinding>, answered: Int, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("${test.instructions} 동안의 경험을 바탕으로 ${testOverview(test)}\n")
-        selectedContext?.let { append("선택한 생활 맥락은 ${it}입니다.\n") }
+        append("${test.instructions} 동안의 경험을 생활 장면에 놓고 살펴봤어요. ${testOverview(test)}\n")
+        selectedContext?.let { append("이번 답변의 배경에는 ${it}이라는 생활 맥락도 담겨 있어요.\n") }
         append("\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
@@ -727,8 +727,8 @@ internal object DraftAssessmentEngine {
     ): String = buildString {
         append("${test.title}은 ${test.instructions} 동안의 경험을 바탕으로 ${testOverview(test)}\n")
         append("전체 ${test.questions.size}개 문항 중 ${answered}개에 답해 주셨습니다. ")
-        selectedContext?.let { append("선택한 생활 맥락은 ${it}입니다. ") }
-        append("아래에서는 영역별 결과와 서로 연결되는 특징을 자세히 살펴봅니다.\n\n")
+        selectedContext?.let { append("응답이 놓인 생활 맥락은 ${it}입니다. ") }
+        append("아래에서는 각 장면에서 반복된 반응과 서로 다른 장면 사이의 연결을 차근차근 살펴봅니다.\n\n")
 
         standoutDomain(domains)?.let { domain ->
             append("${standoutHeading(test)}\n")
@@ -854,10 +854,84 @@ internal object DraftAssessmentEngine {
 
         val joined = signals.joinToString("과 ")
         return if (professional) {
-            "문항별 선택 맥락을 종합하면 ${joined} 관련 대응이 이 영역의 경험을 설명하는 단서로 나타납니다."
+            "선택한 답변의 맥락을 함께 놓고 보면 ${joined}이 이 영역의 경험을 설명하는 구체적인 단서가 됩니다."
         } else {
-            "응답 맥락에서는 ${joined} 관련 모습도 함께 드러났어요."
+            "그 장면을 조금 더 들여다보면 ${joined}도 함께 등장해요."
         }
+    }
+
+
+    private fun storyScene(domain: String): String = when {
+        domain.contains("기분") || domain.contains("흥미") || domain.contains("감정") ->
+            "하루의 기분과 마음의 속도를 따라가 보면,"
+        domain.contains("관계") || domain.contains("친밀감") || domain.contains("대화") || domain.contains("공감") ->
+            "누군가와 마주 앉아 이야기를 나누는 순간에는,"
+        domain.contains("집중") || domain.contains("주의") || domain.contains("생각") || domain.contains("기억") ->
+            "해야 할 일이 눈앞에 놓이고 생각을 이어 가야 할 때는,"
+        domain.contains("수면") || domain.contains("휴식") || domain.contains("회복") ->
+            "하루를 마무리하고 다시 힘을 채우는 시간에는,"
+        domain.contains("걱정") || domain.contains("긴장") || domain.contains("초조") || domain.contains("불안") ->
+            "아직 일어나지 않은 일을 마음이 먼저 그려 볼 때는,"
+        domain.contains("회피") || domain.contains("거리두기") || domain.contains("참여") ->
+            "불편한 상황 앞에서 한 걸음 다가갈지 물러설지 정할 때는,"
+        domain.contains("요구") || domain.contains("부담") || domain.contains("통제") ->
+            "여러 부탁과 해야 할 일이 한꺼번에 밀려올 때는,"
+        domain.contains("음주") || domain.contains("식사") || domain.contains("섭식") ->
+            "식사나 모임처럼 익숙한 생활 습관이 작동하는 순간에는,"
+        domain.contains("충동") || domain.contains("행동") || domain.contains("조절") ->
+            "바로 행동하고 싶은 마음과 잠깐 멈춰 볼 여지가 마주칠 때는,"
+        domain.contains("감각") || domain.contains("환경") || domain.contains("변화") ->
+            "주변 환경이 달라지거나 예상 밖의 자극이 들어올 때는,"
+        else -> "일상의 여러 장면을 이어서 살펴보면,"
+    }
+
+    private fun storyLevel(
+        score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric
+    ): String {
+        val band = when {
+            score < 0.8 -> 0
+            score < 1.6 -> 1
+            score < 2.4 -> 2
+            score < 3.2 -> 3
+            else -> 4
+        }
+        return when (meaning) {
+            DraftSignalMeaning.PERSONAL_RESOURCE -> listOf(
+                "필요할 때 꺼내 쓸 수 있는 여유가 아직 많지 않다고 답했어요.",
+                "이 방법은 가끔 힘을 보태는 도구로 등장했어요.",
+                "상황에 따라 이 자원을 꺼내 쓰는 모습이 나타났어요.",
+                "여러 장면에서 이 자원이 꽤 든든한 역할을 했어요.",
+                "이 자원은 여러 상황에서 자연스럽게 활용되는 든든한 도구로 나타났어요."
+            )[band]
+            DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
+                EvidenceMetric.DURATION -> listOf(
+                    "그 장면이 오래 이어지는 일은 드물었어요.",
+                    "대체로 짧게 지나가는 장면이었어요.",
+                    "며칠 이어지는 경우도 답변에 담겼어요.",
+                    "여러 날 이어지는 장면으로 나타났어요.",
+                    "일주일 이상 이어지는 시기도 보고됐어요."
+                )[band]
+                else -> listOf(
+                    "그런 장면은 거의 등장하지 않았어요.",
+                    "가끔 스쳐 지나가는 정도였어요.",
+                    "어떤 때는 지나가고 어떤 때는 다시 찾아왔어요.",
+                    "일상에서 반복해서 마주치는 장면이었어요.",
+                    "생활 속에서 자주 되풀이되는 장면으로 나타났어요."
+                )[band]
+            }
+            else -> listOf(
+                "이때의 부담은 답변에서 거의 두드러지지 않았어요.",
+                "가끔 신경이 쓰여도 대체로 다음 흐름으로 넘어갈 수 있었어요.",
+                "무난히 지나가는 날과 조금 버거운 날이 함께 있었어요.",
+                "일상에서 여러 번 마주치며 신경을 써야 하는 장면이었어요.",
+                "하루의 흐름에 자주 끼어들 만큼 존재감이 큰 장면으로 나타났어요."
+            )[band]
+        }
+    }
+
+    private fun storyEvidenceBridge(domain: DraftDomainResult, professional: Boolean): String? {
+        val summary = qualitativeEvidenceSummary(domain, professional) ?: return null
+        return if (professional) summary else summary
     }
 
     private fun domainNarrative(
@@ -868,16 +942,11 @@ internal object DraftAssessmentEngine {
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
-        val description = friendlyScoreDescription(mean, domain.meaning, domain.metric)
+        val scene = storyScene(domain.domain)
+        val story = storyLevel(mean, domain.meaning, domain.metric)
         val focus = domainFocus(domain.domain)
-        val opening = when (index % 5) {
-            0 -> "$focus $description"
-            1 -> "일상에서 드러나는 모습을 살펴보면, $description $focus"
-            2 -> "생활 장면을 기준으로 보면, $description $focus"
-            3 -> "이 영역에서 눈여겨볼 점은 경험의 정도예요. $description $focus"
-            else -> "결과를 일상에 연결해 보면, $description $focus"
-        }
-        val qualitative = qualitativeEvidenceSummary(domain, professional)
+        val opening = "$scene $story $focus"
+        val qualitative = storyEvidenceBridge(domain, professional)
         val contextualOpening = listOfNotNull(opening, qualitative).joinToString(" ")
         if (!professional) return contextualOpening
 
@@ -885,11 +954,11 @@ internal object DraftAssessmentEngine {
         val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
         val detail = when {
             domain.scoredCount < 3 ->
-                "점수화된 응답이 많지 않아 이 영역은 현재 확인된 내용까지만 해석했습니다."
+                "아직 함께 살펴볼 수 있는 점수 응답이 많지 않아, 지금 확인된 장면까지만 이야기할 수 있습니다."
             range >= 2.0 ->
-                "한 영역 안에서도 응답 차이가 큽니다. 경험이 달라지는 상황을 나누어 보면 어떤 조건이 반응을 바꾸는지 더 선명해집니다."
+                "흥미로운 점은 모든 장면이 같은 표정을 짓지는 않는다는 거예요. 어떤 상황에서 편안하고 어떤 상황에서 달라지는지 나누어 보면 반응을 바꾸는 조건이 보입니다."
             domain.scoredCount < domain.answered ->
-                "판단하기 어렵거나 점수화하지 않은 응답은 평균에서 제외했습니다. 따라서 이 해석은 점수화된 응답을 중심으로 읽어야 합니다."
+                "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
             else -> domainReflection(domain)
         }
         return if (index % 3 == 1) "$detail $contextualOpening" else "$contextualOpening $detail"

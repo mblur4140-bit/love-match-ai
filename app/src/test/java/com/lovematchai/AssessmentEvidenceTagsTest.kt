@@ -420,6 +420,30 @@ class AssessmentEvidenceTagsTest {
 
 
 
+
+    @Test fun reportNarrativesUseEverydayScenesAndSelectedEvidence() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                when (DraftAssessmentEngine.ruleFor(test, question).mode) {
+                    DraftAnswerMode.SINGLE_CHOICE -> DraftAssessmentEngine.optionsFor(test, question).lastIndex
+                    DraftAnswerMode.MULTI_SELECT -> DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            assertTrue("General report should read as a connected everyday narrative for ${test.title}",
+                result.generalText.contains("장면"))
+            assertTrue("Professional report should explain patterns through scenes for ${test.title}",
+                result.professionalText.contains("장면"))
+        }
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val answers = questions.mapIndexed { index, question -> index % question.choices.size }
+            val result = OneStageScoring.analyze(test, questions, answers)
+            assertTrue(result.generalText.contains("장면"))
+            assertTrue(result.professionalText.contains("장면"))
+        }
+    }
+
     @Test fun nbtiAnswersAddQuestionSpecificContextWithoutChangingSignalsOrTags() {
         val original = OneStageQuestionBank.all.filter { it.id.startsWith("NBTI-") }
         val contextual = OneStageQuestionBank.questions(OneStageTestId.NBTI)

@@ -1425,6 +1425,30 @@ internal object OneStageScoring {
         }
     }
 
+
+    private fun oneStageStoryScene(test: OneStageTestId, domain: String): String = when (test) {
+        OneStageTestId.NBTI -> when (domain) {
+            "EI" -> "사람들과 에너지를 주고받는 장면을 따라가 보면,"
+            "SN" -> "새로운 정보 앞에서 무엇을 먼저 살피는지 보면,"
+            "TF" -> "의견이 부딪히고 결정을 내려야 하는 순간에는,"
+            else -> "하루의 일정과 예상 밖의 변화를 마주할 때는,"
+        }
+        OneStageTestId.ADHD -> when (domain) {
+            "주의 유지" -> "읽던 흐름이나 하던 일에 집중해야 하는 순간에는,"
+            "정리·작업기억" -> "여러 할 일과 준비물을 한꺼번에 챙겨야 할 때는,"
+            "시작·마무리" -> "첫 단추를 끼우고 마지막 매듭을 지어야 할 때는,"
+            "활동 조절" -> "몸의 속도와 주변의 리듬을 맞춰야 할 때는,"
+            "즉각 반응·충동 조절" -> "말이나 행동이 먼저 튀어나오려는 순간에는,"
+            else -> "하던 일을 멈추고 다음 장면으로 넘어가야 할 때는,"
+        }
+        OneStageTestId.PSYCHOPATHY -> when (domain) {
+            "자기중심성" -> "내 계획과 상대의 사정이 마주치는 순간에는,"
+            "물질·보상 지향" -> "눈앞의 보상과 나중에 감당할 몫을 저울질할 때는,"
+            "냉담성" -> "상대의 표정과 말투에 담긴 감정 신호를 마주할 때는,"
+            else -> "바로 행동하고 싶은 마음과 결과를 생각하는 마음이 맞설 때는,"
+        }
+    }
+
     private fun oneStageDomainNarrative(
         test: OneStageTestId, domain: OneStageDomainResult, index: Int, professional: Boolean,
         contrast: OneStageProfileContrast?
@@ -1465,7 +1489,9 @@ internal object OneStageScoring {
                 else -> "계획을 세웠을 때와 상황에 맞춰 조정했을 때 어느 쪽에서 부담이 줄어드는지 비교해 보세요."
             }
             val contrastText = profileContrastNarrative(test, domain, contrast)
-            val narrative = listOfNotNull(observation, contrastText).joinToString(" ")
+            val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
+            val scene = oneStageStoryScene(test, domain.domain)
+            val narrative = listOfNotNull(scene, observation, contrastText, qualitative).joinToString(" ")
             return if (professional) "$narrative $context" else narrative
         }
 
@@ -1502,7 +1528,8 @@ internal object OneStageScoring {
         }
         val contrastText = profileContrastNarrative(test, domain, contrast)
         val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
-        val narrative = listOfNotNull(observation, contrastText, qualitative).joinToString(" ")
+        val scene = oneStageStoryScene(test, domain.domain)
+        val narrative = listOfNotNull(scene, observation, contrastText, qualitative).joinToString(" ")
         if (!professional) return "$narrative $context"
         val deeperContext = when (test) {
             OneStageTestId.ADHD -> "과제 구조, 주변 자극, 시작 시점 중 한 요소씩 조정해 변화가 생기는지 확인하면 실제로 효과적인 지원을 구분할 수 있습니다."
@@ -1594,9 +1621,9 @@ internal object OneStageScoring {
         val contrast = profileContrast(test, domains)
         val general = buildString {
             append(when (test) {
-                OneStageTestId.NBTI -> "네 가지 선호 축을 통해 어떤 방식이 편안하게 느껴지는지 살펴봤어요.\n\n"
-                OneStageTestId.ADHD -> "집중과 실행, 행동 조절에서 일상에 나타나는 모습을 정리했어요.\n\n"
-                OneStageTestId.PSYCHOPATHY -> "관계와 정서, 선택 과정에서 나타나는 모습을 살펴봤어요.\n\n"
+                OneStageTestId.NBTI -> "사람마다 편안한 길은 조금씩 달라요. 네 가지 선택의 갈림길에서 이번 답변이 어느 쪽으로 발걸음을 옮겼는지 따라가 볼게요.\n\n"
+                OneStageTestId.ADHD -> "하루는 집중하고, 기억하고, 시작하고, 멈추는 작은 장면들로 이어져요. 어떤 순간에 흐름이 이어지고 어디서 잠깐 끊기는지 살펴봤어요.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "사람 사이의 선택에는 내 기준과 상대의 사정, 감정과 보상이 함께 등장하죠. 이번 답변에서 그 순간을 어떻게 지나가는지 살펴봤어요.\n\n"
             })
             domains.forEachIndexed { index, d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
@@ -1621,8 +1648,8 @@ internal object OneStageScoring {
 
         val professional = buildString {
             append(when (test) {
-                OneStageTestId.NBTI -> "네 가지 선호 축을 각각 살펴보고, 어떤 환경에서 각 방식이 편안하게 작동하는지 정리했습니다.\n\n"
-                OneStageTestId.ADHD -> "집중과 실행 조절에 관한 생활 경험을 영역별로 살펴보고, 일상에서 활용할 수 있는 지원 방법을 함께 정리했습니다.\n\n"
+                OneStageTestId.NBTI -> "네 가지 선호 축에서 반복된 선택과 장면에 따라 달라진 선택을 구분해, 각 방식이 편안하게 작동하는 조건을 살펴봅니다.\n\n"
+                OneStageTestId.ADHD -> "집중과 실행 조절을 생활 장면별로 나누어, 흐름이 이어지는 조건과 부담이 커지는 조건을 구체적으로 살펴봅니다.\n\n"
                 OneStageTestId.PSYCHOPATHY -> "관계와 정서·행동 선택에 관한 네 가지 주제를 나누어 살펴봅니다. 각 영역은 특정 행동 경험을 설명하며 사람의 가치나 도덕성을 평가하지 않습니다.\n\n"
             })
             domains.forEachIndexed { index, d ->
