@@ -34,6 +34,8 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     var finished by rememberSaveable(test?.route) { mutableStateOf(false) }
     var sample by rememberSaveable(test?.route) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test?.route) { mutableStateOf(false) }
+    var reportId by rememberSaveable(test?.route) { mutableStateOf(java.util.UUID.randomUUID().toString()) }
+    var reportCreatedAt by rememberSaveable(test?.route) { mutableLongStateOf(System.currentTimeMillis()) }
     val currentQuestion = test?.questions?.getOrNull(index)
     val currentRule = if (test != null && currentQuestion != null)
         DraftAssessmentEngine.ruleFor(test, currentQuestion) else null
@@ -84,6 +86,8 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                             DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
                         else 0
                     }
+                    reportId = java.util.UUID.randomUUID().toString()
+                    reportCreatedAt = System.currentTimeMillis()
                     sample=true;finished=true
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){
                     Text("샘플 응답으로 리포트 미리보기")
@@ -91,8 +95,8 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
             }
             TextButton(onClick=onBack,modifier=Modifier.fillMaxWidth()){Text("검사 목록으로",color=n.cyan)}
         } else if(test!=null && finished){
-            val id = rememberSaveable(test.route) { java.util.UUID.randomUUID().toString() }
-            val createdAt = rememberSaveable(test.route) { System.currentTimeMillis() }
+            val id = reportId
+            val createdAt = reportCreatedAt
             val result = remember(test, answers, context, sample) {
                 DraftAssessmentEngine.analyze(test, answers, context)
             }
@@ -160,6 +164,8 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 onStart = {
                     if (record.answered > 0 || sample) archive.add(record)
                     val returnToIntro = sample
+                    reportId = java.util.UUID.randomUUID().toString()
+                    reportCreatedAt = System.currentTimeMillis()
                     sample = false; finished = false
                     index = if (returnToIntro) -1 else 0
                     context = if (returnToIntro) "" else context
