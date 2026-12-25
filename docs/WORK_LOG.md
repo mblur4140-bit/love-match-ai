@@ -4162,3 +4162,25 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 21개 검사 결과의 일반 리포트 무료 유지. 전문 탭 요청 시 기존 서버의 get_ad_runtime_config 및 AppFeatureFlags.reportAdsEnabled (전체/전문/국가/관리자 테스트 정책) 확인. OFF면 광고 없이 직접 열기, ON이면 사용자가 명시 동의 버튼을 눌러 보상형 광고 시청 및 SDK earned reward 콜백 후만 전문 내용 표시. 중도 종료, 로딩 지연, 광고 표시 또는 설정 조회 실패 시 일반 결과 보존·재시도; 현재 결과에서 광고 완료 후 탭 이동/회전 시 다시 광고 요구하지 않으며 새 결과·재검사는 별도. 기존 21개 단일검사 결과는 저장되지 않는 UI 상태이므로 해제 역시 동일 결과의 로컬 rememberSaveable 상태로만 구현(금전/포인트 또는 서버 지급 아님), 기존 영구 저장형 과거 관계 리포트 SSV/서버 해제 로직은 별개로 그대로 보존. 광고 요청에 검사명/답변/점수/회원 ID/SSV custom data 전송하지 않음. 초안·샘플·디버그에는 Google 테스트 광고만 사용, 기존 18개 초안 권한과 임시 비진단 정책/스킵·문항/분석·기록 유지. 기존 관리자 전문 리포트 해제 광고 스위치/저장 RPC 재사용, 동작 안내와 전체 OFF/테스트 vs 실광고 표시 수정. 실제 서버 전역/전문 스위치나 광고 단위 ID 값은 이번 소스 작업에서 임의 변경하지 않음. 미사용 포인트/쪽지/심층분석/인연탐색/프리미엄 및 관리자 다른 페이지에는 기능 추가 없음.
 - 기준 공식 브랜치/커밋: `theme2-current` / `efce43f8c3976b94174429fbbe5847970cd3b3e9`. 직전 투명 상단 validation run 51754325438 완료 성공 확인. 공식 이전 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 변경 미포함.
 - 소스·테스트·페이지 지도 결과 커밋: `1e270f0a434dfb3678cac485c7fa4d81e9c60874`. 비교 API 의도한 7개 경로만 변경 확인, OneStageAssessment 기존 전체 질문/채점 구간 동일 문자열 비교; 전문 표시 분기 및 MainActivity 4개 호출만 검사 UI 연결 변경 확인. 신규 정책 판정 및 테스트 광고 ID 단위 테스트 추가. 최종 HEAD compile+unit test 대기. 실제 광고 SDK 시청·서버 관리자 설정 반영·실기기 결과는 미검증; APK 미생성.
+
+
+## 2026-12-25 17:41:28 KST — ACTIVE 내 리포트 보관함 소형 카드와 개별 리포트 상세
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 보관함은 리포트 내용을 펼치지 않고 작은 카드가 나열되며 일반·전문 각각의 카드 클릭 시 해당 리포트로 이동하도록 수정.
+- 앱 페이지: 내 리포트(11), 21개 검사 결과(114–116,118–135), 홈(0)의 보관함 안내만. 기존 사용자 주도 계정 탈퇴 성공 처리에는 신규 로컬 보관 기록 삭제만 연결.
+- 대형 기능 모듈: 결과별 보관·리포트 목록·상세 화면·전문 광고 해제 보관.
+- 작은 세부 모듈: AssessmentArchiveScreen, AssessmentArchiveCard, assessmentArchiveCards, AssessmentReportContent, AssessmentArchiveSession, AssessmentArchiveStorage, assessmentArchiveOwner, assessmentArchiveCanPersist, AssessmentReportTabs 저장 보상 콜백/직접 전문 화면 인자, OneStageAssessmentScreen·DraftAssessmentScreen 결과 스냅샷 생성, MainActivity route 11 및 검사 호출 연결, Theme2HomeScreen 보관함 안내, NeonAssessmentDesignTest 보관 카드 및 저장 제한 테스트.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentArchive.kt` (신규)
+  - `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 21개 검사 완료 결과마다 별도 UUID·시각의 일반/전문 작은 카드 2개 생성. 보관함은 좁은 화면에 맞춰 자동 열 수를 정하는 네온 카드 그리드로 전환, 종류·검사명·날짜·잠금 상태만 표시; 카드 선택 시 해당 일반/전문 상세 전용 화면으로 전환, 뒤로 돌아오면 기존 카드 목록 및 스크롤 상태 복귀. 기존 CORE DNA/관계별 과거 기록은 '기존 검사 기록' 단일 별도 카드에서 기존 화면으로 연결하여 원본 유지. 기존 3개 검사 실제 응답 완료분의 생성 요약/영역별 표시 자료를 계정·프로젝트별 기기 전용 noBackupFilesDir에 Android Keystore AES-GCM/AtomicFile로 보관; 서버 결과 업로드·원본 레거시 데이터 삭제/기존 100건 저장소 변경 없음. 18개 검증 전 초안 및 샘플은 기존 권한 유지, 로그인 세션 메모리 전용으로 목록 테스트 가능하고 실제 영구 기록 아님. 동일 실제 완료 결과의 광고 보상 해제 여부도 로컬 보관, 전문 카드 재열람 시 광고 없이 표시; 미해제 전문 카드에는 기존 서버 광고 정책 OFF 직접 열람/ON SDK 보상 완료 확인/실패 재시도 기존 규칙 적용. 일반 카드 무료. 기존 실제 질문·분석·채점 로직은 변경하지 않고 결과 렌더링을 공유 모듈화. 기존 회원탈퇴 성공 경로에서 이 신규 보관 자료/키를 삭제하도록 한 최소 개인정보 정리 연결만 추가(실제 계정/사용자 데이터 삭제 실행 없음). 관리자·미사용 페이지 디자인·서버 설정값 불변. 사용자 미지정 세부는 작은 카드 기본 2열(좁은 화면 적응), 개인정보 보호 및 기존 무료 로컬 저장 정책 기준으로 구현.
+- 기준 공식 브랜치/커밋: `theme2-current` / `153702a1ffd154e0bd1f38d679b673a66b87106f`. 직전 광고 잠금 validation run 51755440024 성공 확인. 이전 공식 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이며 이번 변경 미포함.
+- 소스·테스트·페이지 지도 결과 커밋: `fb0923042fa68a428cb0e27995c5a3b47e4117a3`. 비교 API 의도한 8개 경로 일치, OneStage 질문/채점 구간 동일 문자열 비교; 보관 기록별 별도 카드 2개·재검사 순서·초안/샘플/미완료 영구보관 제외 단위 테스트 추가. 최종 HEAD compile+unit test 대기. Android Keystore/파일의 실제 저장·복원, 상세 화면 이동, 광고 해제 지속 및 실기기 UI는 아직 미검증. APK 미생성.
