@@ -8914,3 +8914,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `8d3b26e8db7416a10f8c62f59ca8b777553f3f35`.
 - 검증 상태: 소스 반영 확인. 복수 선택·양쪽 서술 회귀 테스트 수정 및 CI 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:08:28.610+09:00 양극성 시기 맥락 복수 선택 조합 회귀 테스트 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 양극성 기분 변화 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: BIP-17 맥락 전용 복수 선택 응답 해석
+- 작은 세부 모듈: `DraftAssessmentBankTest.bipolarNarrativeSeparatesSamePeriodFromDifferentPeriods`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: BIP-17이 복수 선택 문항임을 확인해 기존 테스트의 단일 정수 인덱스 입력 오류를 수정하고, 두 시기 응답을 함께 선택하는 실제 경우도 검증.
+- 변경 내용: `encodeSelection`으로 같은 시기·서로 다른 시기·시점 불명확 및 두 응답 동시 선택의 네 경우를 구성. 일반·전문 리포트가 각각 다른 설명을 내고 선택지 원문은 노출하지 않는지 확인.
+- 기준 커밋: `4b2da30c8eca54b7b89251d5369bf3f39a986470`.
+- 테스트 변경 커밋: `5c2af29b306b2f1bf5a50606b6f7e1a502563013`.
+- 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
+- APK: 미빌드.
