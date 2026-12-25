@@ -3935,3 +3935,31 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `66e73e5a6e29b3686d3a66b60475636bc492fc3b`.
 - 소스 및 페이지 지도 결과 커밋: `042589701ba66362242fb6f5c69d88f3c3c41cef`.
 - 검증: 공식 브랜치 초기 HEAD 및 이전 APK 성공 run 51694455673/3442, artifact 17812271967 확인. 변경 대상 소스 문자열과 기존 로고 사용 경로 검사, 변경 blob 및 소스 커밋 생성 성공. 이 로그를 포함한 최종 커밋을 브랜치에 반영한 뒤 CI 및 APK 빌드 확인 예정. 실기기 UI 및 APK 구조 검증 미수행.
+
+
+## 2026-12-25 15:57:51 KST — B안 네온 UI, 기존 질문은행 연결 및 ADHD 스타일 리포트 1차 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 로그인·회원가입·비밀번호 찾기, 홈, 검사 허브, 단일검사 상세·질문·결과, 추가 검사 관리자 검토, 내 리포트 보관함, 설정. N/A — 디자인 기준/테스트/로그 문서.
+- 대형 기능 모듈: Theme 2 네온 디자인·기존 인증/검사 UI·추가 검사 초안 검토·리포트 시각화·내비게이션.
+- 작은 세부 모듈: NeonBackdrop, NeonSymbol, NeonAction, NeonPanel, NeonBrand, NeonFeaturedCard, NeonMenuRow, NeonCompletionRing, AuthGate, Theme2HomeScreen, Theme2TestHubScreen, Theme2Routes, Theme2TopBar, Theme2BottomBar, Theme2SettingsScreen, OneStageAssessmentScreen, DraftAssessmentBank, DraftAssessmentScreen, ReportInventoryScreen, GrowthJourneySummaryCard, DraftAssessmentBankTest.
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Design.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/AuthScreen.kt`
+  - `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `AI_WORK_RULES.md`
+  - `docs/PROJECT_RULES.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 확정된 B안 네이비·청록·보라 네온 벡터 시안을 로그인과 현재 구현 메뉴에 적용하고 기존 작성 문항을 연결하며 기존 ADHD 리포트 방식을 디자인 시안에 맞게 표시.
+- 변경 내용: 첫 화면 2×2 NBTI/ADHD/우울감/경계선 성격 특성 카드, 기존 네 가지 하단 내비게이션 및 21개 검사 주제 유지, 네이티브 Compose Canvas 벡터 심볼; 기존 NBTI 80·ADHD 18·사이코패스 27문항과 채점·서술 코드는 보존. 기존 추가 질문은행의 14개 204문항 초안을 관리자 검토 경로에 원문 이관, 공통 응답이 명시된 10개 초안은 미응답/비해당 구분 및 응답 기록만 표시하고 응답·안전 분기 미확정 4개(음주·섭식·공황·양극성)는 문항 열람만 제공. 문항이 없는 경계선 성격 특성은 준비 중 안내, 신규 진단 문항이나 가짜 수치 없음. 기존 로그인/인증, 메뉴, 서버/저장·CORE 엔진 유지. ADHD 자체 응답 신호와 진행도 및 일반/전문 서술 표시, 임상 점수·진단과 구분. 구형 리포트 보관함의 기존 기록 및 성장 카드에도 네온 색상 적용. 미변경 하위 기존 페이지는 후속 디자인 검증 필요. 현재 디자인 정책을 밝은 이전안에서 사용자 승인 B안으로 변경.
+- 기준 브랜치/커밋: `theme2-current` / `46eaf419605ee7d02af675c49c9ff22638f5eda9`.
+- 소스·문서·테스트 결과 커밋: `ca0f56183f539a756d1d80c3179206c691a9e77f`.
+- 검증 상태: 기준 HEAD, 성공 APK run 51735193519 (3443), artifact 17828621977 및 SHA 확인. 원본 단일검사 문항/채점 코드 변경 없음 대조 및 초안 ID·개수 204 확인, 네온 경로 118~132 확인. 신규 단위 테스트 추가했으나 로컬 Kotlin/Gradle 도구 부재로 실행하지 못함. 최종 로그 포함 커밋의 CI·APK 구조 및 실기기 검증 대기. 기존 성공본을 보존하고 미확인 새 APK는 전달하지 않음.
