@@ -10100,3 +10100,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 일반 리포트의 무경험 확인 문구 기대값을 현재 구현의 정확한 문장으로 갱신. 제품 로직은 변경하지 않음.
 - 검증: CI #2248 실패 원인 확인 완료(테스트 assertion 불일치). 수정 후 새 CI 결과 대기.
 - APK: 빌드하지 않음.
+
+
+## 2026-12-26T08:46:00+09:00 KST — 공감 검사 대처 자원과 불편감 영역의 리포트 라벨 분리
+- 페이지: 검사 허브 → 공감 능력 검사 일반·전문 리포트
+- 대형 기능 모듈: 검사 응답 근거 프로필 정규화 및 자원·경험 서술 연결
+- 세부 모듈: `AssessmentEvidenceProfileBuilder.fromDraft`, `AssessmentStrengthContextAnalyzerTest.empathyDiscomfortAndCopingResponsesRemainSeparateEvidence`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt`, `app/src/test/java/com/lovematchai/AssessmentStrengthContextAnalyzerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: EMP-09/10의 정서적 불편 경험과 EMP-17/18의 감정 구분·대처 능력이 같은 원래 영역명으로 표시되어, 리포트에서 증상 경험과 개인 자원 근거가 서로 다른 의미임에도 제목이 혼동될 수 있었음.
+- 변경 내용: 공감 검사에서 EMP-17/18의 리포트 전용 facet label을 '공감 상황의 감정 구분·대처 자원'으로 분리. 원문 질문과 검사 화면의 기존 영역명은 변경하지 않음. 증상 경험 영역은 기존 '공감 상황의 불편감' 라벨 유지.
+- 회귀 테스트: 자원 finding은 새 라벨로 식별하고, 불편감 증상 facet은 기존 라벨 및 별도 점수 근거를 유지하는지 확인.
+- 검증: 소스·테스트 변경 반영. 신규 CI 결과 대기.
+- APK: 빌드하지 않음.
