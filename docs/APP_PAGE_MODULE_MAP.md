@@ -661,3 +661,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 작은 세부 모듈: `ResponseRadar`가 `ReportResponseSignal.title`을 각 꼭짓점 바깥에 직접 렌더링한다. 하단 상세 범례도 유지한다.
 - 구현 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
 - 검증: 소스 저장 확인, 컴파일·단위 테스트 및 기기 화면 확인 대기.
+
+
+### 2026-12-26 — 다각형 축 라벨 컴파일 오류 보정
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트.
+- 대형 기능 모듈: 영역별 지수 분포 다각형 그래프.
+- 작은 세부 모듈: `ResponseRadar`의 `TextPaint` 기반 축 라벨 렌더링.
+- 구현 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
+- 변경 내용: `TextUtils.ellipsize` 인자 타입 오류를 해결하기 위해 라벨 페인트를 `android.text.TextPaint`로 변경.
+- 검증 상태: 수정 저장 확인. CI 재검증 대기; APK 및 실기기 UI 미검증.
