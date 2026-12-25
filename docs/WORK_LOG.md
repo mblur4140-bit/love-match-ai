@@ -8670,3 +8670,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `16348f3f2b271c65aa83e4bc4a46081bc955d1c5`.
 - 검증 상태: GitHub 소스 반영 확인. CI 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:58:35+09:00 동일 평균·상이한 응답 분포의 전문 리포트 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: NBTI(114)·ADHD(115)·사이코패스 성향 체크(116) 결과의 일반·전문 리포트
+- 대형 기능 모듈: 단일 단계 검사 응답 분포 개인화 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.sameMeanDifferentAnswerProfilesKeepTheirEvidenceAcrossEveryOneStageDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+- 사용자 요청/이유: 동일 평균이라도 문항별 응답 분포가 다르면 전문 리포트의 해석도 달라지는지 3개 단일검사 전체 영역에서 검증하기 위함.
+- 변경 내용: 기존 일반 리포트의 차이 검증에 더해, 동일 평균·상이한 응답 분포를 가진 두 합성 프로필의 전문 리포트도 서로 달라야 한다는 회귀 단언을 추가.
+- 기준 커밋: `b6c7459d94483884b60973ed27dafa860839f1d0`.
+- 테스트 변경 커밋: `79936103b396a8e1a25da7542255b81f65b35d67`.
+- 검증 상태: 테스트 소스 반영 확인. CI 검증 대기.
+- APK: 미빌드.
