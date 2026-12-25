@@ -30,7 +30,8 @@ internal object AssessmentNarrativeComposer {
         profile: AssessmentEvidenceProfile,
         plan: AssessmentNarrativePlan = AssessmentNarrativePlanner.plan(profile)
     ): AssessmentNarrativeComposition {
-        val facets = profile.facets.associateBy { it.facetId }
+        // Preserve separate profiles when one facet ID contains different meanings or metrics.
+        val facets = profile.facets.groupBy { it.facetId }
         val general = plan.generalInsights.distinctBy { it.id }.mapNotNull { insight ->
             composeGeneral(insight, facets, profile.assessmentId)
         }
@@ -42,10 +43,12 @@ internal object AssessmentNarrativeComposer {
 
     private fun composeGeneral(
         insight: AssessmentNarrativeInsight,
-        facets: Map<String, AssessmentFacetProfile>,
+        facets: Map<String, List<AssessmentFacetProfile>>,
         assessmentId: String
     ): AssessmentNarrativeSection? {
-        val facet = insight.facetIds.firstNotNullOfOrNull(facets::get) ?: return null
+        val facet = insight.facetIds.firstNotNullOfOrNull { facetId ->
+            facetForInsight(insight, facetId, facets)
+        } ?: return null
         val mean = insight.meanSignal ?: facet.meanSignal ?: return null
         val text = when {
             facet.metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
@@ -59,7 +62,7 @@ internal object AssessmentNarrativeComposer {
 
     private fun composeProfessional(
         insight: AssessmentNarrativeInsight,
-        facets: Map<String, AssessmentFacetProfile>
+        facets: Map<String, List<AssessmentFacetProfile>>
     ): AssessmentNarrativeSection? {
         val text = when (insight.kind) {
             AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION -> {
@@ -90,8 +93,8 @@ internal object AssessmentNarrativeComposer {
             }
             AssessmentNarrativeInsightKind.CROSS_FACET_INTERACTION -> {
                 if (insight.facetIds.size < 2) return null
-                val first = facets[insight.facetIds[0]] ?: return null
-                val second = facets[insight.facetIds[1]] ?: return null
+                val first = facetForInsight(insight, insight.facetIds[0], facets) ?: return null
+                val second = facetForInsight(insight, insight.facetIds[1], facets) ?: return null
                 val state = insight.analysisState
                 val relation = when (state) {
                     AssessmentFacetInteractionState.SIMILAR_SIGNAL.name ->
@@ -115,6 +118,17 @@ internal object AssessmentNarrativeComposer {
             else -> return null
         }
         return AssessmentNarrativeSection(insight.id, text)
+    }
+
+    private fun facetForInsight(
+        insight: AssessmentNarrativeInsight,
+        facetId: String,
+        facets: Map<String, List<AssessmentFacetProfile>>
+    ): AssessmentFacetProfile? {
+        val candidates = facets[facetId].orEmpty()
+        return candidates.firstOrNull { facet ->
+            facet.evidence.any { it.questionId in insight.evidenceQuestionIds }
+        } ?: candidates.singleOrNull()
     }
 
     private fun nbtiPreference(axis: String, mean: Double, range: Double?): String {
