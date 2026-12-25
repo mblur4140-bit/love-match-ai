@@ -210,7 +210,7 @@ internal object AssessmentNarrativeEngine {
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
         val scene = dominantScene(scored)
         val contextualContrast = contextContrast(scored)
-        val pattern = contextualContrast ?: when {
+        val pattern = when {
             range >= 3.0 ->
                 "이 주제에서는 선택 폭이 넓게 나타나요. 한 방향으로만 모이지 않고 서로 다른 대응이 함께 보여, 여러 모습을 함께 보는 편이 정확해요."
             range >= 1.5 ->
@@ -226,10 +226,11 @@ internal object AssessmentNarrativeEngine {
             rule.sentence.takeIf { hits >= 2 }?.let { hits to it }
         }.maxByOrNull { it.first }?.second.orEmpty()
         val opening = if (scene == null) "" else "$scene "
+        val contextDetail = contextualContrast?.let { "$it " }.orEmpty()
         return if (professional) {
-            "$opening$pattern $theme 이 해석은 실제 선택 응답에서 확인된 반복과 차이를 바탕으로 하며, 답변에 없는 원인이나 동기를 덧붙이지 않습니다."
+            "$opening$contextDetail$pattern $theme 이 해석은 실제 선택 응답에서 확인된 반복과 차이를 바탕으로 하며, 답변에 없는 원인이나 동기를 덧붙이지 않습니다."
         } else {
-            "$opening$pattern $theme"
+            "$opening$contextDetail$pattern $theme"
         }.trim()
     }
 
