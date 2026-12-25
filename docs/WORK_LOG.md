@@ -7968,3 +7968,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `02509eb64c3888a446bcd5750191f279d2009dfa`의 부모 `71bf1251d69ca6e9cb16e129ddc4e98396176095`.
 - 변경 커밋: `02509eb64c3888a446bcd5750191f279d2009dfa`.
 - 검증 상태: GitHub 저장 확인. 후속 CI 실행 결과 대기; APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T04:50:45.670+09:00 KST — 동의 지표 서술의 실제 실행 경로 재보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 결과(118–135)
+- 대형 기능 모듈: 증상 경험 지표별 일반 리포트 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`의 `SYMPTOM_EXPERIENCE / AGREEMENT` 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 요청/이유: 재검증 CI에서 동의 지표 문구 테스트가 계속 실패해 실제 `SYMPTOM_EXPERIENCE` 분기의 출력 문구를 다시 확인. 앞선 수정은 같은 문구가 먼저 등장하는 다른 의미 분기를 변경했고, 테스트 대상 분기에는 기존 문장이 남아 있었음.
+- 변경 내용: 증상 경험의 동의 지표 상위 응답 문구를 "이 설명에 매우 동의했어요."로 직접 변경.
+- 기준 커밋: `28010338ac26e4a02fecebf01f8fa9d9538e5fc5`.
+- 수정 커밋: `416ef28ebfa3b0924c9e0c64dfcf4c4e45949b3a`.
+- 검증 상태: 저장 및 공식 브랜치 반영 확인. 후속 CI 재검증 대기; APK 미빌드, 실기기 UI 미검증.
