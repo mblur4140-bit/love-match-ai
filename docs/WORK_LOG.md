@@ -9878,3 +9878,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `b6ee26b46752bcff21bc96212cef6499ecfb9077`.
 - 검증 상태: GitHub 소스·테스트 저장 확인. GitHub Actions 단위 테스트 결과 대기. 로컬 Gradle 실행은 하지 않음. APK 빌드 및 실기기 UI 검증 미실시.
 - APK: 미빌드.
+
+
+### 2026-12-26 08:08:25+09:00 KST — 개인 자원 리포트의 동의·빈도 측정 언어 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 18개 검사 질문·일반/전문 리포트(118–135)
+- 대형 기능 모듈: Draft 검사 응답 점수의 영역별 서술형 리포트 생성
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`의 `PERSONAL_RESOURCE` 문장 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 실제 개인 자원 영역 중 스트레스·섭식 문항은 FREQUENCY, 자존감·감정 표현·공감 문항은 AGREEMENT를 사용한다. 기존 PERSONAL_RESOURCE 서술은 모든 지표에 “꺼내 쓰는” 빈도 표현을 사용해 동의 척도 응답을 실제 사용 빈도처럼 읽히게 할 수 있었다.
+- 변경 내용: FREQUENCY는 기존 자원 활용 빈도 서술을 유지하고, AGREEMENT는 자원에 관한 설명과 자기 모습의 일치 정도를 표현하도록 분리했다. 그 외 metric은 측정 방향을 단정하지 않는 중립 응답 신호 표현을 사용한다.
+- 회귀 테스트: PERSONAL_RESOURCE + AGREEMENT는 설명 일치 표현을 사용하고 “꺼내 쓰는” 빈도 표현을 쓰지 않으며, FREQUENCY는 기존 활용 표현을 유지하는지 확인한다.
+- 기준 커밋: `14cd99d84b9b7fde262d897131ea95a384cf5ce7`; 소스 커밋: `35d29f3c9ae86af99e294cfa4fe3ed17ac33dd23`; 로그 커밋은 후속 기록.
+- 검증 상태: 소스·회귀 테스트 저장 확인. GitHub Actions 단위 테스트 대기. APK 빌드 및 실기기 UI 검증 미실시.
