@@ -7288,3 +7288,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 9592816c0a9ed8a17f4734c8a81671dbcc02f183
 - 결과 커밋: b1047054c5b0d0792a75b4ab9fc41ebceb9f2e46
 - 검증 상태: 테스트 코드 수정 및 커밋 확인. CI 실행 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 02:59:26 KST — 스트레스 부담-회복 자원 실제 검사 통합 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 검사 일반·전문 리포트 이야기 통합 테스트
+- 대형 기능 모듈: 서로 다른 측정 의미의 부담 신호와 회복 자원 연결 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.stressReportConnectsRepeatedBurdenWithSeparateRecoveryResources
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
+- 변경 이유: 스트레스 검사에서 부담 응답 자체를 강점으로 바꾸지 않고, 별도의 회복 자원 응답이 있을 때만 전환 이야기가 나오는지 실제 질문은행으로 확인한다.
+- 변경 내용: 실제 124번 검사에서 부담 문항과 회복 자원 문항 모두 높은 신호가 되도록 응답을 구성하고, 일반 리포트에 반복 부담 영역과 대처 자원 facet이 함께 반영되며 전문 리포트에 전환 조건이 기록되는지 테스트를 추가했다.
+- 기준 커밋: 86862f33539919e58aa617c6538b5de6dd4453aa
+- 결과 커밋: 11c8ad68807e738a66dcea6bb5237de5f4008b43
+- 검증 상태: 테스트 코드 수정 및 커밋 확인. CI 실행 대기. APK 빌드/실기기 검증 미실시.
