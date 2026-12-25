@@ -5,6 +5,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssessmentEvidenceTagsTest {
+    @Test fun situationalContextTagDoesNotMatchCausalTtaeMuneSuffix() {
+        val test = DraftTest(
+            route = 999, title = "맥락 태그 검증", instructions = "평소 경험", art = "test",
+            options = listOf("0", "1", "2", "3", "4"), contextOptions = emptyList(), questions = emptyList()
+        )
+        val causal = DraftQuestion("CTX-CAUSE", "일상", "이 문제 때문에 계획을 바꾸었다.")
+        val temporal = DraftQuestion("CTX-TIME", "일상", "피곤할 때 잠시 쉬고 다시 시작한다.")
+        val demonstrative = DraftQuestion("CTX-THEN", "일상", "그때는 대화를 잠시 멈춘다.")
+
+        assertFalse(AssessmentEvidenceTagger.forDraft(test, causal).contextTags.contains("situational_context"))
+        assertTrue(AssessmentEvidenceTagger.forDraft(test, temporal).contextTags.contains("situational_context"))
+        assertTrue(AssessmentEvidenceTagger.forDraft(test, demonstrative).contextTags.contains("situational_context"))
+    }
     @Test fun allDraftAssessmentQuestionsAndChoicesReceiveCautiousEvidenceTags() {
         val questions = DraftAssessmentBank.tests.flatMap { test ->
             test.questions.map { test to it }
