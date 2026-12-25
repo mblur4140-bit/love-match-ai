@@ -5421,3 +5421,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: NBTI·ADHD·사이코패스 일반/전문 서술을 간결하게 정리하고, 결과 간 상대적 차이가 충분할 때만 검사별 문구의 핵심 특징 영역을 추가. 반복되는 한계 설명은 결과 카드의 단일 안내로 이동.
 - 기준 커밋: `b0e6328cbc8eca545b426b0c6604761cd3b474ad`. 소스 변경 커밋: `cbd5d44a2e29cc33572b8d0a4b66aeb45889a593`.
 - 검증: GitHub 저장 성공. 컴파일·단위 테스트 및 실제 기기 렌더링은 아직 실행 전. APK 빌드 없음.
+
+### 2026-12-25 22:16:22 KST — 추가 18개 검사 리포트 표현 및 핵심 특징 정리
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 결과·일반/전문 리포트 및 내 리포트(11). 대형 기능 모듈: 검사별 채점 결과의 서술·강조 특징 생성. 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, `friendlyScoreDescription`, `standoutDomain`, `standoutHeading`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 사용자가 반복적인 완곡 표현과 면책 문구를 줄이고, 실제 응답에서 관찰된 경험은 분명하게 설명하며 검사별로 의미 있는 특징을 별도 강조하도록 요청.
+- 변경 내용: 점수 문구를 “경험이 드물게/자주 나타났다”, “일상 영향이 크다”, “자원을 활용한다”처럼 응답에서 보고된 행동·경험 중심으로 정리. 같은 의미의 “반드시 그런 것은 아니다” 및 반복 신뢰도 설명을 제거. 동일 측정 기준의 영역 중 최소 3개 응답이 있고 상위 영역이 다음 영역보다 1.5점 이상 높은 경우에만 해당 검사 전용 제목의 핵심 특징을 일반·전문 리포트에 표시. 상황별 차이와 영역 간 비교는 묶어서 간결하게 제시.
+- 기준 커밋: `cbd5d44a2e29cc33572b8d0a4b66aeb45889a593`. 소스 변경 커밋: `3f374df262b53a60eefef58776fd248febed18bf`.
+- 검증: GitHub 파일 저장 성공. 컴파일·단위 테스트 및 실제 기기 렌더링은 미실행. APK 빌드 없음.
