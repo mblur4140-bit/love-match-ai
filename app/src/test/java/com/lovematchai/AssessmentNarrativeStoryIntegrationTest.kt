@@ -17,6 +17,17 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
 
         val result = DraftAssessmentEngine.analyze(test, answers)
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        val resourceFacet = profile.facets.firstOrNull {
+            it.facetId == "자기-수용과-기본-가치감" &&
+                it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name
+        }
+        assertNotNull(resourceFacet)
+        assertTrue(resourceFacet!!.scoredResponses >= 3)
+        assertTrue(AssessmentNarrativePlanner.plan(profile).generalInsights.any {
+            it.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE
+        })
+        assertTrue(AssessmentNarrativeStoryMatcher.match(profile).isNotEmpty())
 
         assertTrue(result.generalText.contains("예를 들어"))
         assertTrue(result.generalText.contains("대응 방식이 달라집니다"))
@@ -38,6 +49,13 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
 
         val result = DraftAssessmentEngine.analyze(test, answers)
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        assertTrue(profile.facets.any {
+            it.facetId == "대처-자원과-회복-여지" &&
+                it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                it.scoredResponses >= 3
+        })
+        assertTrue(AssessmentNarrativeStoryMatcher.match(profile).any { it.storyId == "recovery-rhythm" })
 
         assertTrue(result.generalText.contains("반복된 부담 신호"))
         assertTrue(result.generalText.contains("대처 자원과 회복 여지"))
