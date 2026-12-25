@@ -363,32 +363,30 @@ internal object DraftAssessmentEngine {
         crossDomain: List<DraftCrossDomainFinding>, answered: Int, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("이번 검사에서는 총 ${test.questions.size}개 문항 중 ${answered}개에 응답했습니다. 기준 기간은 ${test.instructions}입니다. ")
-        append("응답 범위는 ${(coverage * 100).toInt()}%이며, 결과는 선택한 기간과 상황을 바탕으로 한 자기이해 자료입니다.\n")
-        append("${testOverview(test)}\n")
-        selectedContext?.let { append("선택한 관계·생활 맥락: ${it}.\n") }
-        append("\n")
+        append("이번 결과를 함께 살펴볼게요. 전체 \${test.questions.size}개 문항 가운데 \${answered}개에 답해 주셨고, \${test.instructions} 동안의 경험을 바탕으로 정리했습니다.\\n")
+        append("\${testOverview(test)}\\n")
+        selectedContext?.let { append("말씀해 주신 생활 맥락은 \${it}입니다. 이 배경도 결과를 이해할 때 함께 고려했어요.\\n") }
+        append("\\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
-            append(scored.joinToString(" ") { domain ->
-                "${domain.domain}(${metricLabel(domain.metric)})에서는 점수화 가능한 ${domain.scoredCount}개 응답에서 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 응답이 확인되었습니다. ${domainFocus(domain.domain)}"
+            append(scored.joinToString("\\n\\n") { domain ->
+                "• \${domain.domain}\\n이 영역에서는 관련 경험이 \${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 모습으로 나타났어요. \${domainFocus(domain.domain)}"
             })
-            append(" 각 영역은 질문의 성격과 측정 방식이 다르므로 서로 다른 지표를 하나의 총점으로 합산하거나 순위로 비교하지 않았습니다.")
+            append("\\n\\n각 영역은 서로 다른 경험을 살펴보기 때문에 하나의 점수로 합쳐 우열을 정하지 않았습니다. 어느 영역이 더 높다는 사실만으로 그 이유까지 알 수 있는 것은 아니에요.")
         } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
-            append("이번 응답에는 점수로 합산하지 않는 상황·맥락 또는 안전 확인 정보가 포함되어 있습니다. 해당 내용은 아래 전문 리포트에서 점수와 분리해 확인할 수 있습니다.")
+            append("이번 응답에는 점수로 바꾸지 않고 별도로 살펴봐야 하는 상황 정보가 포함되어 있어요. 이런 내용은 숫자로 단순화하지 않고 필요한 안내와 함께 다루겠습니다.")
         } else {
-            append("점수로 해석할 수 있는 응답이 충분하지 않습니다. 판단하기 어렵거나 불확실하다고 선택한 항목은 점수에서 제외했으며, 결과를 성향이나 상태로 단정하지 않습니다.")
+            append("현재는 경험의 경향을 설명할 만큼 점수화할 수 있는 응답이 충분하지 않아요. 판단하기 어렵거나 확신이 없는 응답을 억지로 해석하지 않았습니다.")
         }
         crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }.forEach { finding ->
-            append("\n\n${finding.firstDomain}과 ${finding.secondDomain} 영역의 응답 수준에 차이가 함께 나타났습니다. 두 영역은 서로 다른 경험을 측정하므로 한 영역의 결과로 다른 영역을 설명하거나 원인으로 단정하지 않습니다.")
+            append("\\n\\n\${finding.firstDomain}과 \${finding.secondDomain}에서는 응답 양상이 서로 다르게 나타났어요. 두 경험이 각기 다른 상황에서 나타날 수 있다는 뜻으로 이해해 주세요. 어느 한쪽이 다른 쪽의 원인이라고 볼 근거는 아닙니다.")
         }
         patterns.filter { it.state == DraftPatternState.VARIABLE }.forEach { finding ->
-            append("\n\n${finding.facetLabel} 영역에서는 응답 간 차이가 함께 나타났습니다. 한 가지 성향으로 단정하기보다 문항별 상황과 경험을 나누어 살펴볼 필요가 있습니다.")
-            if (finding.opposingQuestionIds.isNotEmpty()) append(" 일부 문항에서는 서로 다른 수준의 응답이 함께 확인되어, 상황에 따른 차이인지 추가로 살펴볼 필요가 있습니다.")
+            append("\\n\\n\${finding.facetLabel}에서는 응답이 한 방향으로만 모이지 않았어요. 사람은 상황이나 상대, 피로도에 따라 다르게 반응할 수 있습니다. 이 차이를 모순으로 보기보다 어떤 때에 달라지는지 살펴보면 자신을 이해하는 데 도움이 됩니다.")
         }
-        if (coverage < 0.8) append("\n\n응답하지 않은 문항이 있어 해석 범위가 제한됩니다. 현재 결과는 완료된 문항의 내용만 반영합니다.")
-        if (safety.isNotEmpty()) append("\n\n일부 응답은 일반 점수와 분리해 안전 확인 항목으로 표시했습니다. 해당 내용이 현재도 이어지거나 걱정된다면 의료·정신건강 전문가와 상의하는 것이 좋습니다.")
-        append("\n\n이 검사는 진단이나 위험도 판정이 아닙니다. 최근의 수면, 건강 상태, 스트레스, 환경과 역할에 따라서도 응답은 달라질 수 있습니다.")
+        if (coverage < 0.8) append("\\n\\n아직 답하지 않은 문항이 있어 일부 내용은 충분히 살펴보지 못했어요. 지금 확인된 응답 범위 안에서만 조심스럽게 해석했습니다.")
+        if (safety.isNotEmpty()) append("\\n\\n건강이나 안전과 관련해 따로 살펴볼 응답도 포함되어 있어요. 이런 어려움이 지금도 이어지거나 스스로 감당하기 버겁다면 혼자 견디기보다 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
+        append("\\n\\n이 결과는 당신을 진단하거나 규정하기 위한 것이 아닙니다. 수면과 건강 상태, 스트레스, 주변 환경과 맡은 역할에 따라 경험은 달라질 수 있어요. 지금의 결과를 자신을 이해하는 하나의 출발점으로 활용해 주세요.")
     }
 
     private fun professionalNarrative(
@@ -396,65 +394,70 @@ internal object DraftAssessmentEngine {
         patterns: List<DraftPatternFinding>, crossDomain: List<DraftCrossDomainFinding>,
         answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("${test.title} — 종합 분석과 영역별 심층 해석\n")
-        append("응답 기준 기간: ${test.instructions}\n")
-        append("응답 ${answered}/${test.questions.size}개 · 응답 범위 ${(coverage * 100).toInt()}%\n")
-        selectedContext?.let { append("선택한 관계·생활 맥락: ${it}\n") }
-        append("\n")
-        append("${testOverview(test)}\n")
-        append("해석 원칙: 응답 데이터는 영역별 측정 방식과 상황 맥락에 따라 종합했습니다. 서로 다른 측정 방식의 점수는 하나로 합산하지 않으며, 상황 정보와 안전 확인 항목은 별도 근거로 취급합니다.\n\n")
+        append("먼저 이번 검사에서 살펴본 내용을 설명드릴게요. \${test.title}은 \${test.instructions} 동안의 경험을 바탕으로 \${testOverview(test)}\\n")
+        append("전체 \${test.questions.size}개 문항 중 \${answered}개에 답해 주셨습니다. ")
+        selectedContext?.let { append("말씀해 주신 생활 맥락은 \${it}이며, 아래 해석에서도 이 배경을 함께 고려했습니다. ") }
+        append("아래 내용은 응답을 종합해 이해하기 쉽게 풀어 쓴 것으로, 질문이나 선택한 답변을 그대로 보여주는 방식은 사용하지 않습니다.\\n\\n")
+
         if (patterns.isNotEmpty()) {
-            append("영역 내 응답 차이 검토\n")
-            patterns.forEach { finding ->
-                val summary = when (finding.state) {
-                    DraftPatternState.CONSISTENT -> "비교 가능한 응답 ${finding.evidenceCount}개에서 점수 차이가 크지 않았습니다."
-                    DraftPatternState.VARIABLE -> "비교 가능한 응답 ${finding.evidenceCount}개 사이에 최대 ${String.format(Locale.US, "%.1f", finding.scoreRange ?: 0.0)}점 차이가 나타났습니다. 동일 영역 안에서도 경험이 달라질 수 있어 단일한 특성으로 단정하지 않습니다."
-                    DraftPatternState.INSUFFICIENT -> "비교 가능한 응답이 ${finding.evidenceCount}개로 적어 반복 패턴을 판단하기 어렵습니다."
+            append("응답에서 살펴볼 수 있는 차이\\n")
+            patterns.filter { it.state != DraftPatternState.INSUFFICIENT }.forEach { finding ->
+                if (finding.state == DraftPatternState.VARIABLE) {
+                    append("\${finding.facetLabel}과 관련해서는 응답이 한결같은 방향으로 모이지 않았어요. 같은 주제라도 경험하는 상황에 따라 다르게 느낄 수 있다는 뜻일 수 있습니다. ")
+                } else {
+                    append("\${finding.facetLabel}에서는 살펴본 응답들이 비교적 비슷한 방향을 보였어요. 다만 이것이 성격이 늘 일정하다거나 검사 자체의 신뢰도가 검증되었다는 뜻은 아닙니다. ")
                 }
-                val opposing = if (finding.opposingQuestionIds.isNotEmpty()) " 낮은 응답 신호와 높은 응답 신호가 함께 나타나, 상황이나 경험에 따른 차이 가능성을 열어 둡니다." else ""
-                append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary$opposing\n")
+                append("\\n")
             }
-            append("이 패턴 검토는 응답 내부의 차이를 설명하기 위한 탐색적 요약이며, 통계적으로 검증된 일관성·신뢰도 지표가 아닙니다.\n\n")
-        }
-        if (crossDomain.isNotEmpty()) {
-            append("영역 간 응답 수준 비교\n")
-            crossDomain.forEach { finding ->
-                val comparison = if (finding.state == DraftCrossDomainState.DIFFERENT_LEVEL) "두 영역의 평균 신호 차이는 ${String.format(Locale.US, "%.2f", finding.difference)}점입니다." else "두 영역의 평균 신호 차이가 크지 않았습니다."
-                append("${finding.firstDomain} (${String.format(Locale.US, "%.2f", finding.firstMean)}) ↔ ${finding.secondDomain} (${String.format(Locale.US, "%.2f", finding.secondMean)}): $comparison\n")
+            if (patterns.all { it.state == DraftPatternState.INSUFFICIENT }) {
+                append("비교할 수 있는 응답이 충분하지 않아 반복되는 양상을 설명하기는 어렵습니다.\\n")
             }
-            append("이 비교는 동일한 응답 지표를 사용하는 영역의 기술적 대조입니다. 영역 간 인과관계, 심리적 연결 또는 임상적 의미를 입증하지 않습니다.\n\n")
+            append("이 차이는 응답 안에서 관찰된 경향을 설명하기 위한 것이며, 심리검사의 통계적 신뢰도나 일관성을 판정하는 결과는 아닙니다.\\n\\n")
         }
+
+        val meaningfulComparisons = crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
+        if (meaningfulComparisons.isNotEmpty()) {
+            append("서로 다른 생활 영역을 함께 볼 때\\n")
+            meaningfulComparisons.forEach { finding ->
+                append("\${finding.firstDomain}과 \${finding.secondDomain}은 응답 양상이 달랐어요. 이는 두 영역에서 경험하는 부담이나 편안함이 같지 않을 수 있음을 보여줍니다. 한 영역의 결과로 다른 영역의 원인을 설명할 수는 없으므로, 각각의 생활 장면을 나누어 살펴보는 편이 정확합니다.\\n")
+            }
+            append("\\n")
+        }
+
         domains.forEach { domain ->
-            append("${domain.domain} — ${metricLabel(domain.metric)}\n")
+            append("\${domain.domain}\\n")
             val mean = domain.meanScore
             if (mean != null) {
-                append("이 영역에서 점수화 가능한 ${domain.scoredCount}개 응답의 평균 신호는 ${String.format(Locale.US, "%.2f", mean)}/4이며, ${scorePhrase(mean, domain.meaning, domain.metric)} 응답으로 요약됩니다. ")
-                if (domain.scoredCount < domain.answered) append("판단이 어렵거나 점수에 해당하지 않는 선택은 평균에서 제외했습니다. ")
-                append(meaningNote(domain.meaning, domain.metric))
-                append(" 전체 해당 영역 문항 ${domain.total}개 중 ${domain.scoredCount}개 응답이 점수에 반영되어, 점수 자료 범위는 ${(domain.scoredCoverage * 100).toInt()}%입니다. 이는 검사 신뢰도나 정확도 점수가 아닙니다. ")
-                if (domain.scoredCount < 3) append("점수 근거가 적어 이 영역의 해석은 제한적으로 다뤄야 합니다. ")
+                append("이 영역에서는 관련 경험이 \${scorePhrase(mean, domain.meaning, domain.metric)} 모습으로 나타났어요. ")
+                append(domainFocus(domain.domain))
+                if (domain.scoredCount < domain.answered) {
+                    append(" 일부 응답은 판단하기 어렵거나 점수로 바꾸기 어려워 해석에 포함하지 않았습니다.")
+                }
+                if (domain.scoredCount < 3) {
+                    append(" 이 영역은 해석에 활용할 수 있는 응답이 적으므로, 현재 결과만으로 뚜렷한 경향을 말하기는 어렵습니다.")
+                }
                 val scores = domain.evidence.mapNotNull { it.interpretedScore }
                 if (scores.size >= 2 && scores.maxOrNull()!! - scores.minOrNull()!! >= 2.0) {
-                    append("다만 같은 영역 안에서도 문항별 응답 차이가 보여, 이 주제를 한 가지 방식으로만 설명하기는 어렵습니다. ")
+                    append(" 다만 이 주제 안에서도 응답 차이가 보여요. 늘 같은 방식으로 경험한다고 보기보다 어떤 상황에서 달라지는지 함께 살펴보는 것이 좋겠습니다.")
                 }
             } else if (domain.meaning == DraftSignalMeaning.CONTEXT_ONLY || domain.meaning == DraftSignalMeaning.SAFETY_CHECK) {
-                append("이 항목은 점수 합산 대상이 아닌 맥락 또는 안전 확인 응답입니다. ")
+                append("이 내용은 점수로 환산하지 않고 상황을 이해하기 위한 정보로 다루었습니다. 숫자로 표현하지 않는 편이 더 적절한 응답입니다.")
             } else {
-                append("선택한 응답은 판단하기 어려움 등 점수 산출이 가능한 값이 아니어서 평균에서 제외했습니다. ")
+                append("판단하기 어렵거나 점수로 해석할 수 없는 응답이어서 이 영역의 경향을 설명하기에는 자료가 충분하지 않습니다.")
             }
-            val context = domain.evidence.flatMap { it.contextTags }.toSet()
-            val labels = context.mapNotNull(::contextLabel).distinct()
-            if (labels.isNotEmpty()) append("응답이 다루는 맥락에는 ${labels.joinToString("·")}이 포함됩니다. ")
-            append(domainFocus(domain.domain))
-            append("\n\n")
+            append("\\n\\n")
         }
+
         if (safety.isNotEmpty()) {
-            append("별도 안전 확인\n")
-            append("일부 응답은 일반 점수와 분리해 안전 확인 정보로 보관했습니다. 개별 선택 내용을 리포트에 노출하지 않고 별도 안내 대상으로 처리합니다.\n")
-            append("이 항목은 낙인이나 자동 진단을 위한 것이 아닙니다. 현재 안전이나 건강에 영향을 주고 있다면 혼자 감당하지 말고 적절한 전문가 또는 지역 지원기관과 상의해 주세요.\n\n")
+            append("따로 살펴볼 필요가 있는 내용\\n")
+            append("일부 응답은 일반적인 성향 점수와 분리해 안전·건강과 관련된 확인 정보로 다루었습니다. 개별 답변을 공개하거나 낙인을 붙이지 않습니다. 현재 자신이나 주변 사람의 안전이 걱정되거나 일상 유지가 어려울 정도라면, 혼자 해결하려 하지 말고 의료·정신건강 전문가 또는 지역 지원기관에 바로 도움을 요청해 주세요.\\n\\n")
         }
-        if (coverage < 0.8) append("자료의 한계\n응답하지 않은 문항이 전체의 20%를 넘어 결과 해석의 범위가 제한됩니다. 추가 응답을 강요하지 않으며, 현재 자료만으로 결론을 확대하지 않습니다.\n\n")
-        append("검사 해석의 한계\n자체 제작 문항이며 표준화된 규준, 진단 절단점, 임상적 민감도·특이도 또는 검사-재검사 신뢰도가 확립되지 않았습니다. 영역 평균은 응답 패턴을 정리하기 위한 내부 요약값일 뿐 임상 점수나 다른 사람과의 비교값이 아닙니다.")
+        if (coverage < 0.8) {
+            append("이번 결과를 해석할 때 참고할 점\\n")
+            append("답하지 않은 문항이 있어 모든 영역을 충분히 확인하지 못했습니다. 현재 확인된 내용만 설명했으며, 비어 있는 응답을 임의로 추정하지 않았습니다.\\n\\n")
+        }
+        append("마지막으로\\n")
+        append("이 검사는 자체 제작 자기보고 문항으로, 표준화된 규준이나 진단 기준이 확립된 임상 도구가 아닙니다. 여기에 담긴 설명은 현재 응답을 이해하기 위한 참고 자료이며, 질환의 유무나 심각도를 판정하지 않습니다. 실제 어려움이 지속되거나 생활에 큰 영향을 준다면 전문가와 함께 구체적인 상황을 살펴보는 것이 좋습니다.")
     }
 
     private fun testOverview(test: DraftTest): String = when (test.route) {
