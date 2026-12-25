@@ -7400,3 +7400,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: b5df64597548aa78e9e1c847fb04e83e34a42c8b
 - 결과 커밋: 6e4ce45179953faf4f5a98499bc79175e4d2b283
 - 검증 상태: 매처 수정 및 커밋 확인. CI 컴파일·단위 테스트 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 03:08:22 KST — 회복 자원 단독으로 강점 전환 이야기를 만들지 않는 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 매처 단위 테스트
+- 대형 기능 모듈: 스트레스 부담-회복 자원 대조 근거 게이트 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryMatcherTest.recoveryResourceAloneDoesNotCreateAWeaknessToStrengthStory
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryMatcherTest.kt
+- 변경 이유: 스트레스 회복 자원이 확인되더라도 반복 부담이 확인되지 않으면 약점-강점 전환 서사로 표현하지 않는 규칙을 검증한다.
+- 변경 내용: 자원 응답 4개만 있는 합성 프로필에서 recovery-rhythm 이야기가 매칭되지 않는 회귀 테스트를 추가했다.
+- 기준 커밋: 9ca94a6eac1f04817f1ce597383958333564e436
+- 결과 커밋: 62d0f65a413e3ca5174e7681087add4786668a97
+- 검증 상태: 테스트 추가 및 커밋 확인. CI 실행 대기.
