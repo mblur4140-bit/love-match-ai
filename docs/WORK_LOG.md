@@ -4069,3 +4069,22 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 설정 화면의 중복 제목 제거와 효과음/계정/공지/고객센터에 네온 심벌 적용, 로그아웃을 보조 버튼으로 표시. 공지 목록/상세 및 고객센터의 기존 스토리북 아이콘과 헤더를 B안 네온 벡터로 교체하고 날짜/본문의 명암 대비·미확인 표시 개선. 문의 유형 7개와 기존 대응 API를 그대로 두고 3/2/2 배치, 진행 표시와 접수·추가 답변 버튼 스타일 통일. 관리자페이지·검사 노출 정책·질문은행·채점·리포트 결과·서버 권한·기존 저장 데이터·미사용 기능 경로는 변경하지 않음. 사용자 미지정 세부 디자인은 B 시안 팔레트와 기존 메뉴를 기준으로 판단함.
 - 기준 공식 브랜치/커밋: `theme2-current` / `4267981a8008c12a004cc5c302a834ad6e0088d1`. 이전 validation 51749097382 성공. 기존 공식 APK run 51744743068/3445, artifact 17832591368, 이전 source SHA a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310 확인; 현재 변경의 APK가 아님.
 - 소스·페이지 지도 결과 커밋: `8afa104b6d683705e568ab860605604f12d37ad0`. 비교 API로 의도한 5개 경로만 변경 확인. 공식 HEAD에서 읽은 네 Kotlin 파일의 Git blob SHA와 로컬 원본 대조 일치; 변경 diff를 검토함. Kotlin/Android/Gradle 실행 환경은 로컬 부재, 로그 포함 최종 HEAD의 CI compile·unit test 대기. APK 미생성(사용자 지시); 화면 렌더링·실기기 검증 미수행.
+
+
+## 2026-12-25 17:01:50 KST — 21개 검사 B안 공통 질문·진행·리포트 화면 세부 보완
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 이전 디자인 작업 계속. 관리자페이지 및 RETIRED/HOLD 미사용 메뉴 디자인 제외.
+- 앱 페이지: ACTIVE 21개 검사 상세/문항/진행/결과 내부 상태, 내 리포트에서 공유하는 링·탭 컴포넌트(공통 표현만); 관리자페이지 및 미사용·보류 페이지 변경 없음.
+- 대형 기능 모듈: 단일검사 3개 및 초안검사 18개의 검사 탐색·문항 선택·진행/응답 기록·일반/전문 리포트 디자인 통일.
+- 작은 세부 모듈: NeonAssessmentIntro, NeonQuestionProgress, NeonQuestionPrompt, NeonQuestionChoice, NeonQuestionNav, NeonProgressPage, NeonCompletionRing, NeonReportOverview, NeonResponseMeter, NeonReportTabs, neonCompletionFraction; OneStageAssessmentScreen, DraftAssessmentScreen, NeonAssessmentDesignTest.responseDisplayFractionIsBoundedAndHandlesEmptyData.
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 라우트별 기존 고유 심벌 및 강조색으로 시작·질문 카드·응답 선택 스타일 통일. 선택 카드와 탭의 접근성 selected/role 및 최소 터치 크기 개선, 문항 변경 시 질문 스크롤을 처음으로 복귀하고 진행 현황과 질문의 스크롤 상태 분리. 현재 문항 번호·전체 선택 수를 표시하고 초안의 스킵 포함 진행률과 실제 응답률을 구분. 원형 응답률과 검사 제목/건수를 공통 카드로 배치하고 작은 화면 또는 큰 글자에서는 세로 배치하도록 구현; 리포트 일반/전문 탭 및 실제 기존 요약 내용을 영역별 응답 기록보다 앞에 배치, 영역 공통 응답 바·상세 구분선/문항 번호 적용. 유효하지 않은 응답 비율의 표시 범위를 안전하게 제한하고 단위 테스트 추가. 3개 기존 125문항의 분석·채점·서술 코드, 추가 18개 208문항 은행/권한·가상 선택/스킵 정책·저장 정책, 관리자/노출 설정/서버/메뉴는 변경하지 않음. 자체 검사 및 샘플을 임상 진단으로 표시하지 않음. 사용자 미지정 세부 레이아웃은 B안 네온 팔레트·기존 UX를 기준으로 판단.
+- 기준 공식 브랜치/커밋: `theme2-current` / `fb726eca7e6762725218b6df8c489f2e11e5381e`. 직전 validation run 51750763986 완료 성공 확인. 이전 공식 APK run 51744743068/3445, artifact 17832591368, source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310으로 현재 변경 미포함.
+- 소스·테스트·페이지 지도 결과 커밋: `e12304412f918b9732f5b9a4bf765fd969cce5df`. 비교 API 의도한 5개 경로만 변경 확인. 원본 Kotlin 4개 blob SHA 확인, 원본 OneStage 문항/채점 구간 동일 및 Draft 권한·valid 응답 계산·가상 샘플·스킵 처리 동일 소스 검사. 신규 비율 경계 단위 테스트 추가; 로컬 Gradle/Android 도구 부재, 최종 HEAD의 자동 compile+unit test 결과 대기. APK 미생성, 화면 렌더링/실기기 검증 미수행.
