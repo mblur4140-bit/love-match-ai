@@ -5055,3 +5055,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: NBTI 양의 방향·음의 방향·균형/상황 의존 선호와 ADHD/사이코패스 자기보고 행동 경험 신호를 각각 구분하는 한국어 라벨을 추가. 해당 라벨을 확인하는 회귀 테스트 추가. 기존 점수·채점·결과 산식은 변경하지 않음.
 - 기준 커밋: `c616e5646a782b955768344c73a5385da62ece1c`. 라벨 소스 커밋: `ec0a1485355fb67e3d42d68d32f695ef5480dba1`. 테스트 커밋: `9b0cf7f0ebd4a7f05bacb2c5393878974683a55a`.
 - 검증: GitHub 저장 성공. 새 CI 컴파일·단위 테스트 결과 대기. 기존 CI run `51780279863`은 이전 HEAD 대상이며 별도 상태 확인 필요. APK 빌드 없음.
+
+
+### 2026-12-25 20:50:36 KST — 단일 단계 근거 리포트 회귀 테스트의 오래된 라벨 assertion 수정
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크(각 검사 완료 후 전문 리포트). 대형 기능 모듈: 전문 리포트 근거 출력 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageProfessionalReportsRetainSelectedQuestionAndChoiceEvidence`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유/원인: CI run `51780224423`의 232개 테스트 중 1개가 실패. 로그와 테스트 52행을 확인한 결과 실제 전문 리포트 출력은 `응답 태그:`인데 회귀 테스트가 이전 표현인 `근거 태그:`를 계속 기대하고 있었음.
+- 변경 내용: assertion을 실제 리포트 출력 계약인 `응답 태그:`로 정정. 리포트 출력 및 채점 로직은 변경하지 않음.
+- 기준 커밋: `031523c38ec94afe435a49dd76d42cbeba2c0f77`. 테스트 수정 커밋: `a01058b40b44985961e1e0dcf2b2c3be787a336f`.
+- 검증: 실패 원인 확인 및 테스트 assertion 수정 저장 완료. 후속 CI 컴파일·단위 테스트 결과 대기. APK 빌드 없음.
