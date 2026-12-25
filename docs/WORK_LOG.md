@@ -6473,3 +6473,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `ea243bb3470e888b23df689b76f50f18def4d9fe`.
 - 결과 커밋: `0748a4310473427188af895e1306521164758fa3`.
 - 검증 상태: 컴파일 오류 원인 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:05:31 KST — 검사 기간·선택 맥락과 종합 서술 출력 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 답변 조합형 이야기 리포트의 검사 맥락·영역 간 통합 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.analyze/generalNarrative/professionalNarrative`, `AssessmentNarrativeEngine.dominantScene/profileStory`, 리포트 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 회귀 테스트에서 확인된 검사 기간·선택 맥락 누락과 과거 서술 문구에 고정된 검증을 새 통합 서술 구조에 맞춰 바로잡는다.
+- 변경 내용: 추가 18개 검사 일반·전문 리포트에 검사 제목, 응답 기준 기간, 사용자가 선택한 생활 맥락을 포함한다. 문항 맥락 태그가 충분하지 않은 영역도 일상 장면 도입을 갖도록 보완했다. 회귀 테스트는 구형 문구 대신 새 답변 분포 서술과 영역 간 통합 이야기 문장을 검증한다.
+- 기준 커밋: `01b3b5a02c345b5c9f359065599680a8c2a890f7`.
+- 결과 소스 커밋: `13195cfc1157534cd3d370e5885721de739c9444`.
+- 검증 상태: 소스·테스트 변경 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
