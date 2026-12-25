@@ -88,8 +88,12 @@ class AssessmentEvidenceTagsTest {
             val questions = OneStageQuestionBank.questions(test)
             val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
             val hasWideWithinDomainRange = result.domains.any { domain ->
-                val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal }
-                signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2
+                domain.evidence.filter { it.choiceTags.rawSignal != null }
+                    .groupBy { it.choiceTags.metric }
+                    .values.any { items ->
+                        val signals = items.mapNotNull { it.choiceTags.rawSignal }
+                        signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2
+                    }
             }
             if (hasWideWithinDomainRange) {
                 assertTrue(
@@ -105,7 +109,9 @@ class AssessmentEvidenceTagsTest {
             val questions = OneStageQuestionBank.questions(test)
             val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
             val domainsWithScoredEvidence = result.domains.count { domain ->
-                domain.evidence.count { it.choiceTags.rawSignal != null } >= 3
+                domain.evidence.filter { it.choiceTags.rawSignal != null }
+                    .groupBy { it.choiceTags.metric }
+                    .values.any { it.size >= 3 }
             }
             val summaries = result.professionalText.split("응답 패턴 검토:").size - 1
             assertTrue(
