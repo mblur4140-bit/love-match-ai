@@ -9988,3 +9988,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `9dae8d6d5f1be89e2c6d6333ab049eec59f3f6d5`.
 - 결과 커밋: `4724913c6e0e5edea585a449c5a1e85460a3d880`.
 - 검증 상태: 회귀 테스트 소스 반영 및 부모 커밋 확인. GitHub Actions 결과 대기. 로컬 Gradle 미실행. APK 미빌드.
+
+
+### 2026-12-26 08:11:35+09:00 KST — 대비 영역의 실제 측정 의미를 이야기 매치에서 Composer까지 전달
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 18개 검사 일반·전문 리포트(118–135)
+- 대형 기능 모듈: 강점·부담 대비를 포함한 이야기형 리포트 매칭 및 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatch.contrastMeaning/contrastMetric`, `AssessmentNarrativeStoryMatcher.relatedContrast`, `AssessmentNarrativeStoryComposer.compose`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt`, `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 회복 자원 이야기의 대비 근거는 증상 부담 facet(FREQUENCY)인데, 대비 facet의 의미를 보존하지 않으면 Composer가 자원 facet만 찾거나 다른 의미·지표의 라벨을 혼합할 수 있었다.
+- 변경 내용: 이야기 매치에 대비 facet의 meaning·metric을 별도로 보존한다. 회복 자원 대비는 SYMPTOM_EXPERIENCE/FREQUENCY, 자기 자원 대비는 PERSONAL_RESOURCE/해당 자원 metric을 기록하고, Composer는 해당 조합과 일치하는 facet만 표시한다.
+- 회귀 검증: 기존 `AssessmentNarrativeStoryIntegrationTest.stressReportConnectsRepeatedBurdenWithSeparateRecoveryResources`와 후속 `storyContrastLabelsIgnoreDuplicateFacetIdsWithDifferentMeaningOrMetric` 테스트가 각각 회복 부담 대비 및 중복 facet 라벨 격리를 검증한다.
+- 기준 커밋: `52d36760d936b55fc96a82cbceb7adae978a6592`; 소스 커밋: `f921d5ab517476cb2793e140884144f3e76227d0`, `e1344441decabf0c6da3f37c24c7b3dac53f8f15`.
+- 검증 상태: GitHub 소스 반영 확인. 최신 GitHub Actions 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
