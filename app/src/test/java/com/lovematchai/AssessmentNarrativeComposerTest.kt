@@ -139,6 +139,27 @@ class AssessmentNarrativeComposerTest {
         assertFalse(text.contains("증상 경험 프로필"))
     }
 
+    @Test fun mismatchedEvidenceIdsDoNotFallBackToAnUnrelatedSingleFacet() {
+        val source = facet(
+            "focus", "집중", DraftSignalMeaning.SYMPTOM_EXPERIENCE.name,
+            EvidenceMetric.FREQUENCY, listOf(2.0, 3.0)
+        )
+        val profile = profile("synthetic", listOf(source))
+        val insight = AssessmentNarrativeInsight(
+            "limited:focus", AssessmentNarrativeInsightKind.LIMITED_EVIDENCE,
+            "집중", listOf("focus"), listOf("question-not-in-profile"),
+            1, AssessmentNarrativeEvidenceLevel.LIMITED_RESPONSES,
+            AssessmentFacetPatternState.INSUFFICIENT_EVIDENCE.name,
+            2.0, null, false, true
+        )
+        val plan = AssessmentNarrativePlan(
+            profile.assessmentId, emptyList(), listOf(insight), emptyList()
+        )
+
+        val composition = AssessmentNarrativeComposer.compose(profile, plan)
+        assertTrue(composition.professionalText.isEmpty())
+    }
+
     @Test fun limitedEvidenceAppearsOnlyAsAQualifiedProfessionalNote() {
         val profile = profile(
             "assessment-route-119",
