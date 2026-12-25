@@ -7120,3 +7120,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `e8c150204db584741a45b8f75785b5b15f3b9ca6`
 - 결과 커밋: `bf2a63e76369855abca024bdb39c61e3245716ec`
 - 검증 상태: 구문 수정 및 커밋 확인. 수정 커밋 기준 CI 재검증 진행 중.
+
+## 2026-12-26 02:43:38 KST — 이야기 매처 회귀 테스트 정렬 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 이야기 매처 단위 테스트
+- 대형 기능 모듈: 스트레스 부담-회복 이야기 검증
+- 작은 세부 모듈: contrastFacetIds 정렬 순서 assertion
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryMatcherTest.kt`
+- 요청/이유: GitHub Actions 단위 테스트 결과에서 스트레스 회복 매처의 대조 facet 결과 assertion 한 건이 정렬 순서 차이로 실패한 것을 확인.
+- 변경 요약: 실제 Kotlin 문자열 정렬 순서에 맞게 기대 목록의 순서를 수정함. 매처 로직이나 응답 분석 규칙은 변경하지 않음.
+- 기준 커밋: `6aac93cfbd4ba0ddff7c3d5ecdf9ee8a2809c1c6`
+- 결과 커밋: `e195c7108c46782cc3a2e3b6534b727ce8edec66`
+- 검증 상태: 테스트 기대값 수정 및 커밋 확인. 수정 커밋 기준 CI 재검증 진행 중.
