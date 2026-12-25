@@ -9452,3 +9452,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `308af7d73a4b368c5f7b4283bfac398423dc43b6`.
 - 검증 상태: GitHub 저장소 반영 확인. 회귀 테스트 추가 및 CI 검증 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:19:00+09:00 단일검사 145개 문항의 태그 방향·선택 신호 전수 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 근거 태깅 단위 테스트
+- 대형 기능 모듈: NBTI·ADHD·사이코패스 응답 신호 검증
+- 작은 세부 모듈: `allThreeLiveQuestionBanksReceiveQuestionAndResponseTags`, `oneStageChoiceSignalDirectionsHaveReadableReportLabels`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 단일검사 문항별 채점 방향과 근거 태그가 일치하는지 검증.
+- 변경 내용: 145개 문항 전부에서 NBTI 선택 신호가 -2~-1~0~1~2를 포함하고 ADHD·사이코패스 선택 신호가 0~4를 포함하는지 검사. NBTI의 양극 선호 태그는 UNASSESSED, 두 행동 경험 검사의 정방향 채점 태그는 POSITIVE인지 검증. 낮은/높은 행동 신호의 읽기 쉬운 레이블도 테스트.
+- 기준 커밋: `4b18df89892c45edf8ed94ef01c83402187777b1`.
+- 테스트 변경 커밋: `87ada3698878c89c77a277f2c7a0c06452b7c3e3`.
+- 검증 상태: GitHub 저장소 반영 확인. 최신 CI 실행 대기.
+- APK: 미빌드.
