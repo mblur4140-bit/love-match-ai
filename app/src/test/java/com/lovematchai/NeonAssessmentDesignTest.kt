@@ -79,6 +79,19 @@ class NeonAssessmentDesignTest {
         assertFalse(assessmentArchiveCanPersist(first.copy(route = 117)))
     }
 
+    @Test fun realAdditionalAssessmentReportsPersistAndCountInArchiveProgress() {
+        val route = Theme2Routes.draftRoutes.first()
+        val total = requireNotNull(DraftAssessmentBank.byRoute(route)).questions.size
+        val report = ArchivedAssessmentReport(
+            "draft-real", route, "추가 검사", "mood", 1L, total - 1, total,
+            false, false, "일반", "g", "전문", "p", emptyList(), "참고"
+        )
+        assertTrue(assessmentArchiveCanPersist(report))
+        val progress = assessmentArchiveProgress(AssessmentVisibility.defaults, listOf(report))
+        assertEquals(1, progress.completed)
+        assertEquals(1, progress.testCompleted)
+    }
+
     @Test fun retakeGateDependsOnCompletedRealOrDraftAttemptAndCurrentGrant() {
         val real = ArchivedAssessmentReport("r", Theme2Routes.NBTI_TEST, "NBTI", "nbti", 1L,
             2, 2, false, false, "일반", "g", "전문", "p", emptyList(), "참고")
