@@ -6152,3 +6152,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `21c135bfe141bee435083834a65a1f665d22025a`.
 - 결과 소스 커밋: `c6d75067a29a435f2a459865cc099b77f5036912`.
 - 검증 상태: 소스 변경 저장 완료. 단위 테스트 및 CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:34:01 KST — 리포트 의미 중복 방지 회귀 테스트 및 도입 진단 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사별 일반·전문 리포트 생성 로직의 단위 테스트
+- 대형 기능 모듈: 이야기체 리포트 회귀 검증
+- 작은 세부 모듈: `narrativeHighlightsAndCrossDomainSummariesDoNotRepeatDomainScores`, `reportDomainParagraphsUseVariedNarrativeOpenings`, `oneStageProfessionalReportsSummarizeResponseVariationOnlyOnce`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 강조 특징·영역별 점수의 반복과 전체 비교 요약의 중복을 방지하고, 기존 문단 도입 다양성 테스트 실패 시 어떤 검사에서 어떤 도입문이 겹쳤는지 확인할 필요가 있다.
+- 변경 내용: Draft 및 OneStage 전체 검사에서 두드러짐 반복 문구 제거, 영역 간 비교 요약의 단일 노출, 응답 변동 요약의 단일 노출을 확인하는 회귀 테스트를 추가했다. 기존 도입 다양성 테스트 실패 메시지에 검사명과 실제 고유 도입문 목록이 표시되도록 진단을 보강했다. 변경된 응답 변동 요약 문구에 맞춰 기존 assertion도 갱신했다.
+- 보존 사항: 테스트는 점수 계산이나 검사 콘텐츠를 변경하지 않는다.
+- 기준 브랜치/커밋: `theme2-current` / `420b0ae403b410b495612567b86ff088aeae1026`.
+- 결과 테스트 커밋: `823db003711086bc8a0b407e022fd5f8b5524c9e`.
+- 검증 상태: 테스트 코드 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
