@@ -34,7 +34,7 @@ internal enum class OneStageTestId(val title: String, val description: String) {
 
 internal data class OneStageChoice(val label: String, val text: String, val signal: Int)
 internal data class OneStageQuestion(val id: String, val domain: String, val prompt: String, val choices: List<OneStageChoice>)
-private data class OneStageDomainResult(val domain: String, val meanSignal: Double, val selectedTexts: List<String>)
+private data class OneStageDomainResult(val domain: String, val meanSignal: Double, val selectedTexts: List<String>, val contextTags: Set<String>, val responseMetrics: Set<EvidenceMetric>)
 private data class OneStageResult(val domains: List<OneStageDomainResult>, val generalText: String, val professionalText: String)
 
 internal object OneStageQuestionBank {
@@ -965,13 +965,29 @@ private object OneStageScoring {
     }
 
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
-        val domains = questions.indices.mapNotNull { index ->
+        val answered = questions.indices.mapNotNull { index ->
+            val question = questions[index]
             val answerIndex = answers.getOrNull(index) ?: -1
-            if (answerIndex !in questions[index].choices.indices) null
-            else questions[index].let { q -> q.domain to q.choices[answerIndex] }
-        }.groupBy({ it.first }, { it.second })
-            .map { (domain, choices) ->
-                OneStageDomainResult(domain, choices.map { it.signal.toDouble() }.average(), choices.map { it.text })
+            if (answerIndex !in question.choices.indices) null
+            else {
+                val choice = question.choices[answerIndex]
+                Triple(
+                    question,
+                    choice,
+                    AssessmentEvidenceTagger.forOneStage(test, question) to
+                        AssessmentEvidenceTagger.forOneStageChoice(test, choice)
+                )
+            }
+        }
+        val domains = answered.groupBy({ it.first.domain }, { it })
+            .map { (domain, items) ->
+                OneStageDomainResult(
+                    domain = domain,
+                    meanSignal = items.map { it.second.signal.toDouble() }.average(),
+                    selectedTexts = items.map { it.second.text },
+                    contextTags = items.flatMap { it.third.first.contextTags }.toSet(),
+                    responseMetrics = items.map { it.third.second.metric }.toSet()
+                )
             }
             .sortedBy { it.domain }
 
@@ -1008,9 +1024,24 @@ private object OneStageScoring {
                     }
                     else -> {
                         append("${domainMeaning(test, d.domain)}을 살펴보는 영역입니다. ")
-                        append("선택한 응답은 이 과정에서 본인이 경험하는 방식과 상황을 구체적으로 돌아보게 하는 단서입니다.\n")
+                        append("선택한 응답은 이 과정에서 본인이 경험하는 방식과 상황을 구체적으로 돌아보게 하는 단서입니다. ")
                     }
                 }
+                val contextLabels = d.contextTags.mapNotNull { tag ->
+                    when (tag) {
+                        "interpersonal" -> "대인관계"
+                        "daily_function" -> "일상 기능"
+                        "body_or_sensory" -> "신체·감각 경험"
+                        "developmental_history" -> "발달 시기"
+                        "situational_context" -> "상황 맥락"
+                        "general_experience" -> "일반 경험"
+                        else -> null
+                    }
+                }.distinct()
+                val metricLabel = if (test == OneStageTestId.NBTI) "선호 방향" else "행동 경험"
+                if (contextLabels.isNotEmpty()) {
+                    append("문항은 ${contextLabels.joinToString("·")} 맥락을 포함하며, 선택은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
+                } else append("응답은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
                 d.selectedTexts.take(2).forEach { append("응답 근거: “${it}”\n") }
                 append("\n")
             }
