@@ -6515,3 +6515,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `2c22e8a6f4ee1fa4c8427e23f55276f3ffffe9bc`.
 - 결과 커밋: `52a38e5d51d7107ab8d6b8076ce00d173d6a5d77`.
 - 검증 상태: 테스트 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:08:59 KST — 점수 미합산·안전 맥락 리포트의 장면 검증 분기 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 추가 검사 일반·전문 리포트 회귀 단위 테스트
+- 대형 기능 모듈: 생활 장면 서술 및 점수 미합산 응답 처리 검증
+- 작은 세부 모듈: `reportNarrativesUseEverydayScenesAndSelectedEvidence`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일부 검사는 점수화하지 않는 맥락·안전 응답을 별도 문장으로 표시하므로, 해당 문단에 일반 행동 장면 도입을 강제하는 테스트는 올바르지 않았다.
+- 변경 내용: 회귀 테스트가 생활 장면 도입뿐 아니라 점수 미합산 맥락·안전 확인·응답 부족 안내도 유효한 설명으로 인정하도록 조정했다.
+- 기준 커밋: `d037afdb236131a02c168ac990f0b7c77ffbd1ac`.
+- 결과 커밋: `3b2f335cb3bbcbbe75b50b414009bc95e079c2c9`.
+- 검증 상태: 테스트 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
