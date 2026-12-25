@@ -343,7 +343,7 @@ class AssessmentEvidenceTagsTest {
                 else options.lastIndex
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
-            listOf("테스트용", "참고용", "참고 자료", "반드시 그런 것은", "검사 해석의 한계")
+            listOf("테스트용", "참고용", "참고 자료", "반드시 그런 것은", "검사 해석의 한계", "답했어요", "보고됐어요", "보고된")
                 .forEach { phrase ->
                     assertFalse("${test.title} general report contains repetitive phrase: $phrase", result.generalText.contains(phrase))
                     assertFalse("${test.title} professional report contains repetitive phrase: $phrase", result.professionalText.contains(phrase))
