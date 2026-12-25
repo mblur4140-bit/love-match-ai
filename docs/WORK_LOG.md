@@ -5025,3 +5025,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준/원인: `b1b9b6b0dec552ba38decb268cc51ea6d8a4542f` 소스가 포함된 CI run `51779888298` 실패. 로그에서 테스트 소스가 파일 내부 `private`인 `OneStageScoring` 및 `OneStageResult`에 접근할 수 없다는 컴파일 오류를 확인.
 - 수정: 테스트가 분석기 및 결과 텍스트를 검증할 수 있도록 분석기·결과 모델 접근 범위를 `internal`로 조정. 변경 커밋 `0e9f2ffa948c9d31855391573320b6c06fd8bbea`; 후속 로그 커밋 `5daf9286ae120229737f5680906e0221e06b0fa8`.
 - 검증: 실패 원인 확인 완료. 수정 이후 run `51779953445` 및 최신 로그 커밋 run `51779968880`은 기록 시점에 실행 중이며 성공 여부 미확정. APK 빌드 없음.
+
+
+### 2026-12-25 20:47:52 KST — 단일 단계 전문 리포트에 질문 기준 기간·극성·맥락 태그 출력
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크(각 독립 검사 완료 후 전문 리포트 탭). 대형 기능 모듈: 단일 단계 검사 응답 근거 해석 및 전문 서술 리포트. 작은 세부 모듈: `OneStageScoring.analyze`의 문항별 근거 출력, `AssessmentEvidenceTagger.polarityLabel`, `signalDirectionLabel`.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 질문과 선택 답변에 붙인 태그가 단순 저장되지 않고, 전문 리포트에서 근거의 의미와 적용 범위를 읽을 수 있도록 활용.
+- 변경 내용: 문항별 근거에 질문 영역, 채점 극성의 현재 평가 상태, 질문 기준 기간, 답변 측정 지표, 답변 신호 방향, 질문에서 추출한 대인관계·일상 기능·신체/감각·발달·상황·일반 경험·자기보고 맥락 라벨, 해석 안내를 출력. NBTI는 선호 축, ADHD/사이코패스는 행동 경험이라는 측정 지표 구분을 유지.
+- 기준 커밋: `70fb1b82da7e2fb7fb870011f66520b4d08c64f2`. 소스 변경 커밋: `8345cb6a68bd36e7cd0c024402f2f16904fbba90`.
+- 검증: GitHub 소스 저장 성공. 최신 컴파일·단위 테스트 CI 결과 대기. APK 빌드 없음.
