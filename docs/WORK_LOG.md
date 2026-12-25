@@ -4716,3 +4716,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 음주 상황 복수 선택이 점수 없이 근거로 보존되는지, 불확실한 기분 변화 횟수는 점수에서 제외되는지, 지속 기간은 별도 지표인지, 시작 시 선택한 관계 맥락이 두 리포트에 포함되는지 검증.
 - 기준 커밋: `1fe1a80f6de5efef796a2650ef85b295979a637a`. 결과 커밋: `4dd8d91cad47db2b0b128fcb9ece22bbb054dbcc`.
 - 검증: 테스트 소스 저장 성공. 전체 CI 실행 예정.
+
+
+### 2026-12-25 20:00:48 KST — 추가 검사 영구 보관 및 대시보드 집계 테스트
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 결과 및 내 리포트(11). 대형 기능 모듈: 암호화 보관·진척 대시보드. 작은 세부 모듈: `NeonAssessmentDesignTest.realAdditionalAssessmentReportsPersistAndCountInArchiveProgress`.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 부분 응답이 있는 실제 추가 검사 결과가 저장 가능하고, 내 리포트 진척도 및 추가 검사 완료 수에 반영되는지 테스트 추가.
+- 기준 커밋: `ce7a505d08a61c1e98d5cef9c66edb4080c3c3c5`. 결과 커밋: `9f6bda616fb05a4964d57b25def5c58ccb1c3128`.
+- 검증: 테스트 소스 저장 성공. CI 실행 예정.
