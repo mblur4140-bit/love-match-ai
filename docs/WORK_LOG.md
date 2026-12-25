@@ -6783,3 +6783,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 38e87db9a20cd196a7de044bb78afb96f39166de.
 - 결과 테스트 커밋: 7554435f408861ec85af84442296ca2ad4e61e1f.
 - 검증 상태: 테스트 파일 저장 성공. CI/Gradle 테스트 결과 대기. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:49:00 KST — 소수 문항 영역의 근거 신호 보존 및 제한 수준 구분
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라
+- 대형 기능 모듈: 적은 문항 영역의 개인 응답 패턴·자원 신호 분석
+- 작은 세부 모듈: AssessmentPatternAnalyzer, AssessmentFacetPatternState, AssessmentStrengthContextAnalyzer, AssessmentResourceEvidenceState
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentPatternAnalyzer.kt; app/src/main/java/com/lovematchai/AssessmentStrengthContextAnalyzer.kt; app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt; app/src/test/java/com/lovematchai/AssessmentStrengthContextAnalyzerTest.kt; docs/APP_PAGE_MODULE_MAP.md
+- 변경 이유: 1~2문항 영역을 일괄 근거 부족으로 제외하면 중요한 개인 응답 신호가 리포트 분석에서 사라질 수 있으므로, 데이터 보존과 해석 확실성을 분리한다.
+- 변경 내용: 0개는 신호 없음, 1개는 단일 응답, 2개는 제한된 일관·변동·상반 신호, 3개 이상은 기존 반복 패턴으로 구분한다. 소수 문항의 평균·방향·근거 수는 유지한다. 자원 분석도 1~2개 응답을 폐기하지 않고 제한된 자원 신호 또는 제한된 혼합 신호로 분류하며, 확인된 자원이라고 과장하지 않는다. 테스트 기대값과 페이지 모듈 지도를 함께 갱신했다.
+- 보존 사항: 기존 문항·선택지·점수 산식·유형·저장·안전 신호 처리는 변경하지 않았다.
+- 기준 커밋: d44ac2dd33e718ddd3093fa0c8af3f391d59c280.
+- 결과 소스·테스트·지도 커밋: 27ef41f9708a615d8a154e0d140744136e6b075b.
+- 검증 상태: GitHub 공식 브랜치 반영 확인. 단위 테스트 CI는 새 커밋에서 실행 결과 확인 전. APK 빌드·실기기 검증은 수행하지 않았다.
