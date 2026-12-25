@@ -1030,9 +1030,9 @@ internal object OneStageScoring {
             val stronger = axisName(contrast.strongerDomain)
             val weaker = axisName(contrast.weakerDomain)
             if (domain.domain == contrast.strongerDomain) {
-                "네 가지 축을 함께 비교하면 $stronger에서 $weaker보다 선호 방향이 더 뚜렷하게 나타났어요."
+                "네 가지 축을 함께 비교하면 ${stronger}에서 ${weaker}보다 선호 방향이 더 뚜렷하게 나타났어요."
             } else {
-                "$weaker에서는 $stronger보다 한쪽 선호가 덜 뚜렷해 두 방식을 함께 활용하는 모습이에요."
+                "${weaker}에서는 ${stronger}보다 한쪽 선호가 덜 뚜렷해 두 방식을 함께 활용하는 모습이에요."
             }
         } else if (domain.domain == contrast.strongerDomain) {
             "전체 영역을 함께 비교하면 ${contrast.strongerDomain}의 응답 신호가 ${contrast.weakerDomain}보다 높게 모였어요."
