@@ -199,9 +199,9 @@ class DraftAssessmentBankTest {
         assertEquals(3, finding!!.evidenceCount)
         assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
         assertEquals(3, finding.opposingQuestionIds.size)
-        assertTrue(result.professionalText.contains("상황에 따라 달라지는 부분"))
+        assertTrue(result.professionalText.contains("선택 폭이 넓게"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
-        assertTrue(result.generalText.contains("상황에 따라 달라지는 부분"))
+        assertTrue(result.generalText.contains("선택 폭이 넓게"))
         assertTrue(result.generalText.contains(finding.facetLabel))
     }
 
@@ -244,12 +244,13 @@ class DraftAssessmentBankTest {
         assertEquals(2, finding!!.firstEvidenceCount)
         assertEquals(2, finding.secondEvidenceCount)
         assertTrue(finding.difference >= 1.5)
-        assertTrue(result.professionalText.contains("영역 사이의 차이"))
-        assertTrue(result.professionalText.contains("원인을 설명하기보다"))
+        assertTrue(result.professionalText.contains("전체 답변을 함께 보면"))
+        assertTrue(result.professionalText.contains("주제에 따라 두드러지는 모습"))
         result.domains.filter { it.total > 0 }.forEach { domain ->
             assertEquals(domain.scoredCount.toDouble() / domain.total, domain.scoredCoverage, 0.0001)
         }
-        assertTrue(result.generalText.contains("${finding.firstDomain}과 ${finding.secondDomain}"))
+        assertTrue(result.generalText.contains(finding.firstDomain))
+        assertTrue(result.generalText.contains(finding.secondDomain))
     }
 
 

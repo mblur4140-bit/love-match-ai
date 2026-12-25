@@ -632,8 +632,8 @@ internal object DraftAssessmentEngine {
         val answered = test.questions.indices.count { isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }
         val coverage = if (test.questions.isEmpty()) 0.0 else answered.toDouble() / test.questions.size
         val context = selectedContext?.takeIf { it.isNotBlank() }
-        val general = generalNarrative(test, domains, coverage, safety)
-        val professional = professionalNarrative(test, domains, coverage, safety)
+        val general = generalNarrative(test, domains, coverage, safety, context)
+        val professional = professionalNarrative(test, domains, coverage, safety, context)
         return DraftAssessmentResult(
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
             coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
@@ -662,9 +662,10 @@ internal object DraftAssessmentEngine {
 
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
-        safety: List<DraftAnswerEvidence>
+        safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("${testOverview(test)}\n\n")
+        append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
+        selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             append(scored.map { domain ->
@@ -684,9 +685,10 @@ internal object DraftAssessmentEngine {
 
     private fun professionalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>,
-        coverage: Double, safety: List<DraftAnswerEvidence>
+        coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("${testOverview(test)}\n\n")
+        append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
+        selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
 
         domains.forEach { domain ->
             append("${domain.domain}에서는\n")

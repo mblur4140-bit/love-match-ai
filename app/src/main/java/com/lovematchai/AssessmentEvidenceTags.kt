@@ -264,6 +264,6 @@ internal object AssessmentNarrativeEngine {
         return scenes.mapNotNull { (tag, label) ->
             val count = evidence.count { tag in it.contextTags }
             if (count >= 2) count to label else null
-        }.maxByOrNull { it.first }?.second
+        }.maxByOrNull { it.first }?.second ?: "일상의 여러 장면을 따라가 보면,"
     }
 }
