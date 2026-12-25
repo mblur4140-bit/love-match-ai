@@ -49,7 +49,7 @@ class AssessmentEvidenceTagsTest {
             assertTrue(result.professionalText.contains(firstQuestion.id))
             assertTrue(result.professionalText.contains(firstQuestion.prompt))
             assertTrue(result.professionalText.contains(firstChoice.text))
-            assertTrue(result.professionalText.contains("근거 태그:"))
+            assertTrue(result.professionalText.contains("응답 태그:"))
             assertTrue(result.professionalText.contains("해석 안내:"))
         }
     }
