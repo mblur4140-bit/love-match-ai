@@ -6049,3 +6049,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `25ad69e9a82ba6895da235281a2fff112cddc54f`.
 - 소스·테스트 커밋: `9420b60279c4dc2a0056782dfd54a6418eeae8bb`.
 - 검증 상태: CI 실행 대기. APK 빌드는 하지 않았다.
+
+### 2026-12-25 23:21:57 KST — 검사 리포트를 생활 장면 중심의 이야기체로 개편
+
+- 작업자: ChatGPT
+- 사용자 요청: 정보 수집 답변 보강 다음 단계로, 결과 리포트를 딱딱한 반복 문구가 아니라 읽는 사람이 자신의 일상 장면을 떠올릴 수 있는 자연스럽고 재미있는 이야기 방식으로 표현.
+- 앱 페이지: 검사 허브(117) → NBTI·ADHD·사이코패스 및 추가 18개 검사(118–135)의 일반·전문 리포트
+- 대형 기능 모듈: 검사별 응답 근거 종합 및 일반·전문 서술형 리포트 생성
+- 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, `domainNarrative`, `storyScene`, `storyLevel`, `OneStageScoring.oneStageDomainNarrative`, `oneStageStoryScene`, `oneStageQualitativeEvidenceSummary`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 리포트는 영역별 설명이 점수 수준을 안내하는 유사 문장으로 시작해, 실제 생활에서 어떤 장면으로 이어지는지 읽는 재미가 부족했다.
+- 변경 내용: 검사·영역별로 일상 장면을 여는 문장을 추가하고, 점수 수준·측정 의미·응답 분산에 맞춰 장면의 흐름을 설명하도록 바꿨다. 답변에서 수집된 정성 맥락은 원문을 그대로 인용하지 않고 장면 안의 대응 방식으로 자연스럽게 연결한다. 일반 리포트는 대화하듯 쉽게 읽히게 하고, 전문 리포트는 같은 장면을 응답 일관성·차이·근거량과 연결해 더 깊게 설명한다. NBTI 서술에서 정성 답변 요약이 누락되던 경로도 함께 연결했다.
+- 보존 사항: 점수 계산, 점수 구간, 신호값, 문항·답변 태그, 유형 판정, 검사 수 및 질문 순서는 변경하지 않았다. 근거 없는 사건·동기·행동을 창작하지 않으며, 진단·안전 안내는 유지한다.
+- 테스트 추가: 전체 21개 검사 결과가 생활 장면 중심의 서술을 포함하는지 확인하는 테스트. 기존 답변·태그 보존 및 개인화 테스트 유지.
+- 기준 브랜치/커밋: `theme2-current` / `c89524337b8519bb41a021f815fc15b735d5d345`.
+- 결과 커밋: `88481b86f70a26448b5381e6876d4d731b8d71fd`.
+- 이전 NBTI 답변 보강 검증: run `51798446491`에서 254개 중 1개 실패. 원인은 NBTI 일반 리포트 경로에서 정성 요약을 본문에 합치지 않은 것이었으며, 이번 커밋에서 해당 연결을 보완했다.
+- 검증 상태: 새 이야기체 변경 및 NBTI 경로 수정의 CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
