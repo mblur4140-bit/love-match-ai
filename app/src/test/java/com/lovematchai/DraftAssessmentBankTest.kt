@@ -575,7 +575,7 @@ class DraftAssessmentBankTest {
         }
         val emp09 = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-09" })
         assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE, emp09.meaning)
-        assertEquals(EvidenceMetric.IMPACT, emp09.metric)
+        assertEquals(EvidenceMetric.AGREEMENT, emp09.metric)
 
         val allNewDraftItems = DraftAssessmentBank.tests.flatMap { assessment ->
             assessment.questions.filter { question ->
