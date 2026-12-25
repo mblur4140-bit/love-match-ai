@@ -5514,3 +5514,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 제목 비교 테스트가 리터럴 백슬래시-n이 아닌 실제 줄바꿈을 확인하도록 수정. NBTI 각 문항에서 0에 가장 가까운 신호 선택지를 고른 균형 응답 테스트를 추가해 강조 제목이 생성되지 않는지 검증.
 - 기준 커밋: `f1db63b7c43f335510d1bae86dd9617c93e1b211`. 테스트 변경 커밋: `2424879859f5f417213b482abf02a41a15079fa8`.
 - 검증: GitHub 저장 성공. 새 커밋의 CI·단위 테스트 대기. APK 빌드 없음.
+
+
+### 2026-12-25 22:20:21 KST — 단일검사 서술 검증 문구 보정
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 결과 리포트. 대형 기능 모듈: 검사별 일반·전문 서술 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 응답 평균이 중간 구간인 경우에도 '응답에서'라는 특정 부사구가 반드시 생성된다고 가정한 기존 assertion이 실제 관찰형 문장과 맞지 않음.
+- 변경 내용: 결과 본문이 응답을 바탕으로 한 경험을 서술하는지 '나타났어요' 문구로 검증하도록 수정.
+- 기준 커밋: `62ec9744a7b73e5780697221edd6cc629085f39c`. 테스트 변경 커밋: `1a86bf183a78438b1c9f50e295516efdfa623c59`.
+- 검증: GitHub 저장 확인. 최신 CI 실행 결과 대기. APK 빌드 없음.
