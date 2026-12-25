@@ -61,7 +61,7 @@ class AssessmentStrengthContextAnalyzerTest {
         val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
         val analysis = AssessmentStrengthContextAnalyzer.analyze(profile)
 
-        val coping = analysis.resourceFindings.single { it.facetLabel == "공감 상황의 불편감" }
+        val coping = analysis.resourceFindings.single { it.facetLabel == "공감 상황의 감정 구분·대처 자원" }
         assertEquals(2, coping.scoredEvidenceCount)
         assertEquals(AssessmentResourceEvidenceState.LIMITED_RESOURCE_SIGNAL, coping.state)
         assertEquals(4.0, coping.meanSignal!!, 0.0)
