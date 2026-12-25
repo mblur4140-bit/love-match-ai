@@ -8565,3 +8565,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `1fc94e751a4c1eddd8df3223a92be129090ae4f8`.
 - 검증 상태: 테스트 코드 저장 완료. CI 실행 전이며 테스트 통과 여부는 미확인.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:52:10.327+09:00 강박 검사 테스트 중복 변수 선언 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 강박 검사 질문·결과 회귀 테스트
+- 대형 기능 모듈: 검사별 문항 수·측정 지표 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.reverseScoringContextAndSafetyItemsAreExplicit`의 OCD-13 선언
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: CI 컴파일 로그에서 신규 OCD-13 검증 블록이 중복 삽입된 문제 확인 및 수정.
+- 변경 내용: 중복된 `val ocd` 및 관련 assertion 블록 중 하나를 제거하고 단일 검증만 유지.
+- 기준 커밋: `2a7ad40b32153bd5fab1d1061c370d339d2d92b3`.
+- 테스트 변경 커밋: `aeb79f5221b51cc766cb230b28f5845c2a82d2a4`.
+- 검증 상태: CI 컴파일 오류 원인을 확인해 수정 반영. 재실행 전.
+- APK: 미빌드.
