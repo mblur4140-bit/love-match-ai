@@ -124,7 +124,7 @@ internal object AssessmentNarrativeStoryMatcher {
                     null
                 } else {
                     val contrast = relatedContrast(profile, rule, facet.metric, patterns)
-                    if (rule.storyId == "recovery-rhythm" && contrast.first.isEmpty()) {
+                    if (rule.storyId == "recovery-rhythm" && contrast.facetIds.isEmpty()) {
                         null
                     } else {
                         AssessmentNarrativeStoryMatch(
