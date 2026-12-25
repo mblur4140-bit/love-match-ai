@@ -5667,3 +5667,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 빈도 단계별 표현과 무관하게 공통으로 유지되는 '과 관련한 경험은' 문장 구조를 검증하도록 최종 정리.
 - 기준 커밋: `f5ce1095debaa57a7f8d842bc8e0d4f03a1f5515`. 테스트 수정 커밋: `f060153e231816132974cf6706c8dd29af7897b9`.
 - 검증: GitHub 저장 확인. 최신 CI 단위 테스트 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 22:26:20 KST — 단일검사 서술 회귀 테스트 기대값 최종 동기화
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과 일반/전문 리포트. 대형 기능 모듈: 관찰형 서술 생성 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 브랜치의 후속 테스트 편집에서 이전 문구 기대값이 다시 들어온 것을 발견. 실제 서술은 '...과 관련해 ... 나타났어요'이므로 테스트가 실제 출력과 맞아야 함.
+- 변경 내용: 잘못된 '과 관련한 경험은' 문구 assertion을 실제 관찰형 서술 '나타났어요' 확인으로 다시 동기화.
+- 기준 커밋: `51d64298cd082ddf91558555740b2fece9a1c0ce`. 테스트 변경 커밋: `4c0f14c7eda8f29d5b335cd1913b29c21b932520`.
+- 검증: GitHub 파일 저장 성공. CI 재실행 대기. APK 빌드 없음.
