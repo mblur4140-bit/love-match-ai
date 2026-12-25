@@ -8884,3 +8884,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `b7e1103ff81e148baaaa1a930c7baac576952aba`.
 - 검증 상태: 테스트 소스 GitHub 반영 확인. CI/컴파일 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:05:10.518+09:00 소수 근거 서술 변경에 따른 기존 회귀 단언 정합성 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 단위 테스트
+- 대형 기능 모듈: 저근거 응답의 비확정 서술 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 소수 응답 영역의 유효한 제한적 서술을 복원하면서 기존 테스트가 이전의 전면 해석 유보 문구를 요구해 새 기준과 충돌하는 부분을 정리.
+- 변경 내용: 기존 1~2개 근거 테스트가 일반 리포트의 제한적 응답 표현과 전문 리포트의 지표명 포함 근거량 표현을 확인하도록 갱신. 확정적 반복 경향 문구가 나오지 않는 기존 검증은 유지.
+- 기준 커밋: `999c651f7a72d0f96921b40a199f7878425a18c1`.
+- 테스트 변경 커밋: `544c0e2c3a3bbc922aa3ccb4cd891f2dbf6947ce`.
+- 검증 상태: 테스트 소스 GitHub 반영 확인. CI 실행 중인 기존 run은 이전 SHA이므로 최신 커밋에 대한 별도 CI 확인 필요.
+- APK: 미빌드.
