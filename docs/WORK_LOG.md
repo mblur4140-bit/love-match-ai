@@ -7330,3 +7330,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: a9f10b20ba34f2d4ba2a16608db1d91c6d8c13b0
 - 결과 커밋: 9c9da0a158d16e8adabe48bb5a167e53241515f3
 - 검증 상태: 테스트 기대값 수정 및 커밋 확인. CI 재실행 대기. 현재 run 51825222732는 이전 assertion을 포함한 커밋을 대상으로 실행 중이므로 최신 테스트 결과로 간주하지 않는다.
+
+
+### 2026-12-26 03:03:08 KST — 이야기 통합 테스트에 근거 파이프라인 진단 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 검사 이야기 통합 테스트
+- 대형 기능 모듈: 질문은행 응답→EvidenceProfile→Planner→StoryMatcher 연결 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest의 자존감·스트레스 통합 시나리오
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
+- 변경 이유: CI에서 실제 리포트에 이야기 문장이 나타나지 않는 두 통합 테스트 실패를 확인했다. 출력 문장만 확인하는 대신 근거 프로필·자원 통찰·매처 중 어느 단계에서 후보가 사라지는지 분리 검증한다.
+- 변경 내용: 자존감 테스트에 실제 facet ID·PERSONAL_RESOURCE 점수 응답 수·Planner 자원 통찰·매처 결과 assertion을 추가했다. 스트레스 테스트에도 대처 자원 facet과 recovery-rhythm 매칭 여부를 별도로 확인하도록 추가했다.
+- 기준 커밋: 0c5b2de3322fd007dd9e0c892a49530665a3cd23
+- 결과 커밋: 8d7f82a6765a2be22fed91b3f684759a9ccb333d
+- 검증 상태: 테스트 코드 수정 및 커밋 확인. 최신 CI 실행 대기. 이전 run 51825222732에서는 두 실제 이야기 출력 테스트가 실패했으며 원인 분리 검증을 진행한다.
