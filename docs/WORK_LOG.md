@@ -4653,3 +4653,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존 세션 미리보기 기록과 함께 신규 18개 검사의 실제 암호화 보관 결과도 재검사 완료 이력으로 인식. 샘플 결과는 계속 첫 검사 무료/재검사 판정에서 제외.
 - 기준 커밋: `a3c793f781e1674df44fa1b77b5799f4225ce568`. 결과 커밋: `7fb2864da706d17362c8ab7d3ea3c3c98087cce0`.
 - 검증: 저장 성공. 광고 게이트 회귀 테스트 예정.
+
+
+### 2026-12-25 19:57:18 KST — 추가 검사 보관·재검사 게이트 회귀 테스트 보완
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과·내 리포트(11)·재검사 진입. 대형 기능 모듈: 검사별 저장 조건과 재검사 권한. 작은 세부 모듈: `NeonAssessmentDesignTest.archiveCreatesTwoSeparateCardsAndKeepsDistinctRetakes`, `retakeGateDependsOnCompletedRealOrDraftAttemptAndCurrentGrant`.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 기존 3개 검사는 전체 응답 조건을 유지하고 신규 18개는 부분 응답 저장 허용, 실제 추가 검사 결과가 재검사 광고 이력으로 인식되는지 검증 추가.
+- 기준 커밋: `a353fa379bbacb27ea48aeb8ec699ab967276553`. 결과 커밋: `fe4ba299d97640edc98a0c387633af6e64ab3c21`.
+- 검증: 테스트 소스 저장 성공. 전체 CI 실행 예정.
