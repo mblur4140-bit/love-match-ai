@@ -6182,3 +6182,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `227a320729430fbdc7979a24fbbaf08ff8d8d41c`.
 - 결과 소스 커밋: `a254f474368407401a330918bf2049d47e861af1`.
 - 검증 상태: 소스 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:36:00 KST — 단일검사 종합 서술 정리 및 문단 간격 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 단일검사 일반·전문 리포트
+- 대형 기능 모듈: 영역별 이야기 서술과 단일 교차 비교 요약
+- 작은 세부 모듈: `oneStageDomainNarrative` 인자, 미사용 강조 영역 함수, 전문 변동 요약 문단 간격
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 비교 요약을 문단별에서 단일 문단으로 이동한 뒤 사용하지 않는 인자·강조 판별 함수를 정리하고, 요약과 마지막 안내가 붙어 보이지 않도록 한다.
+- 변경 내용: 영역별 서술 함수에서 더 이상 사용하지 않는 비교 인자를 제거하고, 사용되지 않는 강조 영역 계산·제목 함수를 삭제했다. 전문 리포트의 변동 요약 뒤 문단 구분을 추가했다.
+- 보존 사항: 축·영역 점수, 비교 기준, 응답 변동 판정, 선택 답변 맥락 및 검사 문항은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `8cce96323183db47adde1bcb9d53ee62b95db141`.
+- 결과 소스 커밋: `bf0c76e2679d6138ec7c1e99ff35f109a9091cde`.
+- 검증 상태: 소스 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
