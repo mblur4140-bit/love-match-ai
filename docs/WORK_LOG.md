@@ -8416,3 +8416,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `3063b6dc048ec61e30844b2aa7c476754fc4253c`.
 - 검증 상태: 테스트 소스 반영 확인. 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:43:34.857+09:00 안전 전용 선택지의 0점 표식과 비합산 규칙 구분
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 우울감·불안 검사 질문·결과 화면 및 회귀 테스트
+- 대형 기능 모듈: 안전 확인 응답 정의와 점수 제외 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.moodAndAnxietyAnswersCollectRicherNarrativeEvidenceWithoutChangingScoring`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: CI에서 확인된 안전 문항 테스트의 잘못된 가정을 수정.
+- 변경 내용: 안전 확인 선택지 중 '없었다'는 원시 선택값 0을 가질 수 있으나 `SAFETY_CHECK` 의미에서는 분석 점수로 사용되지 않으므로, 모든 선택지 점수 null을 요구하던 검증을 안전 플래그 존재 검증으로 변경.
+- 기준 커밋: `aabd269e526a048c0d7c909ecb745d20c73129d0`.
+- 테스트 변경 커밋: `d8e1a3c0df25e7e8ec11cfe7c1a07ac2ec3d5323`.
+- 검증 상태: CI 실패 원인을 확인해 테스트 가정을 수정. 재실행 전.
+- APK: 미빌드.
