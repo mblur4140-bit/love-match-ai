@@ -298,7 +298,7 @@ class DraftAssessmentBankTest {
     }
 
 
-    @Test fun sameScoresCanProduceDifferentNarrativeContextFromSelectedAnswerText() {
+    @Test fun sameScoreResponsesBecomeStableNarrativeWithoutRepeatingSelectedAnswers() {
         val test = DraftAssessmentBank.byRoute(119)!!
         val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
         val targetDomains = setOf("걱정의 확장과 지속", "회피와 일상 영향")
@@ -310,9 +310,8 @@ class DraftAssessmentBankTest {
         val selectedDomains = result.domains.filter { it.domain in targetDomains }
         assertEquals(2, selectedDomains.size)
         assertTrue(selectedDomains.all { it.meanScore == 2.0 })
-        assertTrue(result.generalText.contains("생각의 반복과 전환"))
-        assertTrue(result.generalText.contains("일정과 활동 조정"))
-        assertTrue(result.professionalText.contains("확인과 사전 준비"))
+        assertTrue(result.generalText.contains("질문 속 장면이 달라져도 선택이 비슷하게 모여요"))
+        assertTrue(result.professionalText.contains("비교적 익숙하고 일관된 대응 방식"))
         assertFalse(result.generalText.contains("몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다."))
         assertFalse(result.professionalText.contains("몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다."))
     }
