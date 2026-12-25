@@ -660,7 +660,7 @@ internal object DraftAssessmentEngine {
 
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
         if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다. 이런 어려움이 이어지거나 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
-        append("\n\n가장 자주 마주치는 생활 장면 하나를 골라, 결과에서 확인한 특징을 어떻게 활용하거나 조정할지 정해 보세요.")
+
     }
 
     private fun professionalNarrative(
@@ -682,7 +682,7 @@ internal object DraftAssessmentEngine {
         if (coverage < 0.8) {
             append("답하지 않은 문항은 분석에 포함하지 않았습니다. 설명은 현재 확인된 응답 범위에 한정됩니다.\n\n")
         }
-        append("응답에서 두드러진 장면을 실제 생활에서 확인하고, 도움이 되었던 조건과 부담을 키운 조건을 나누어 기록해 보세요.")
+
     }
 
     private fun testOverview(test: DraftTest): String = when (test.route) {
