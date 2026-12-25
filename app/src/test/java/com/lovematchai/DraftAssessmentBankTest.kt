@@ -245,6 +245,10 @@ class DraftAssessmentBankTest {
         assertTrue(finding.difference >= 1.5)
         assertTrue(result.professionalText.contains("영역 간 응답 수준 비교"))
         assertTrue(result.professionalText.contains("인과관계"))
+        assertTrue(result.professionalText.contains("점수 자료 범위는"))
+        result.domains.filter { it.total > 0 }.forEach { domain ->
+            assertEquals(domain.scoredCount.toDouble() / domain.total, domain.scoredCoverage, 0.0001)
+        }
         assertTrue(result.generalText.contains("영역의 응답 수준에 차이"))
     }
 
