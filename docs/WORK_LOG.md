@@ -7997,3 +7997,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검증 범위 한계: 21개 검사 문항은행 기반 합성 응답 회귀 테스트임. 실제 사용자 저장 리포트, 모든 가능한 답변 조합, 실기기 화면의 줄바꿈·가독성은 검증하지 않음.
 - APK 빌드: 미실시(중간 검증 정책에 따라 APK 패키징 없음).
 - 로그 기준 커밋: `15cbfc6aea4bce76e61d3e8852b8a2be4ff19b93`; 이 항목 추가 후 결과 커밋은 후속 확인.
+
+
+### 2026-12-26T04:57:21.291+09:00 KST — 21개 검사 리포트 서술형 재검증 및 잔여 비교 오류 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135); 내 리포트(11) 결과 열람
+- 대형 기능 모듈: 3개 단일검사 및 추가 18개 검사 응답 기반 일반·전문 서술 생성, 교차 영역 요약 및 이야기형 서사
+- 작은 세부 모듈: `OneStageScoring.profileContrast/oneStageDomainNarrative/analyze`, `AssessmentNarrativeEngine.profileStory/domainStory/contextContrast`, `DraftAssessmentEngine.narrativeEvidence/analyzeCrossDomain/domainNarrative`, `AssessmentNarrativeStoryMatcher.match`, `AssessmentNarrativeStoryComposer.compose`; 테스트 `DraftAssessmentBankTest`, `AssessmentEvidenceTagsTest`, `AssessmentNarrativeStoryIntegrationTest`
+- 변경 파일: 소스·테스트 변경 없음. 이 검증 결과를 위해 `docs/WORK_LOG.md`만 append.
+- 요청/검증 범위: 사용자의 21개 검사 리포트 서술형 오류 재검증 요청. 공식 브랜치 `theme2-current` HEAD `3c4513cde4340cef2f672255be0ce17d6ac6005c`의 검사은행·실제 일반/전문 서술 생성 경로·회귀 테스트를 확인하고, GitHub Actions Theme 2 validation #1951 (run ID `51839500287`, job ID `160266735551`) 결과를 확인.
+- 자동화 검증: HEAD `3c4513cde4340cef2f672255be0ce17d6ac6005c`에서 Kotlin 컴파일 및 `testDebugUnitTest` 태스크 성공. GitHub Actions 결과 `BUILD SUCCESSFUL in 1m 36s`; 개별 테스트 총계는 해당 로그 출력에서 확인되지 않아 숫자를 별도 단정하지 않음. APK 패키징 없음.
+- 적용 범위 확인: 추가 검사 18종은 `DraftAssessmentBank.tests` 전체를 순회하는 일반·전문 리포트 생성 테스트가 존재하며, NBTI·ADHD·사이코패스 3종은 별도 합성 응답 서술 테스트가 존재. 저근거·불확실 응답·안전 신호 분리·측정 지표·이야기형 자원 근거 게이트 관련 테스트도 확인.
+- 잔여 오류 1 — 단일검사 교차 영역 요약 중복: `OneStageScoring.analyze`는 `profileContrast` 결과를 "영역 간 비교"로 출력한 뒤, 같은 `completeEvidence`를 `AssessmentNarrativeEngine.profileStory`에 전달해 사실상 같은 두 영역의 대비를 다시 출력함. NBTI는 절댓값 선호 강도, ADHD·사이코패스는 동일한 각 영역 평균을 두 경로가 사용하며 두 경로의 근거 수/차이 임계값도 겹친다. 현재 테스트는 "영역 간 비교" 제목 횟수만 세어 제목 없는 두 번째 문장형 요약을 놓침.
+- 잔여 오류 2 — 비교 가능성 메타데이터 미준수: 추가 18개 검사의 `narrativeEvidence`가 `comparisonGroup = meaning:metric`으로 자동 지정되어 같은 의미·측정 지표를 가진 서로 다른 구성개념/영역까지 교차 비교 후보로 묶음. NBTI·ADHD·사이코패스는 `comparisonGroup = test.name`으로 검사 내 모든 영역을 묶음. `analyzeCrossDomain`도 `meaning + metric`만으로 영역 쌍을 만듦. 이는 설계 문서의 "같은 meaning·metric만으로 비교하지 않고, 실제 동일 구성개념임이 확인된 명시적 comparisonGroup만 허용" 규칙과 불일치. 따라서 현재의 교차 영역 비교 서술은 일부 검사에서 서로 다른 개념을 강약처럼 보이게 할 수 있음.
+- 보완 테스트 공백: 현재 테스트는 동일 meaning·metric을 비교 근거로 삼는 것을 확인하지만, 서로 다른 구성개념은 비교하지 않아야 한다는 음성 테스트가 없음. 또한 단일검사에서 두 요약이 의미상 중복되지 않는지 확인하는 테스트가 없음.
+- 검증 한계: 테스트는 문항은행 기반 합성 응답임. 실제 사용자 저장 결과, 모든 답변 조합, 실기기 화면 줄바꿈·가독성은 미검증. 자체 제작 검사 도구의 표준화·신뢰도·타당도는 별도 검증되지 않음.
+- 기준 및 결과 커밋: 소스 기준 `3c4513cde4340cef2f672255be0ce17d6ac6005c`; 본 검증 기록은 해당 커밋 이후 별도 로그 커밋으로 append.
+- APK: 미빌드. 실기기 UI: 미검증.
