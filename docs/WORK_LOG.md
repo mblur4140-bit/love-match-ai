@@ -7900,3 +7900,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 한계: 21개 전 검사에서 실사용자의 실제 저장 결과를 확인한 것은 아니며, 기존 단위 테스트의 고정 합성 응답 시나리오를 검증한 것임. 모든 답변 조합·실기기 줄바꿈/가독성·실제 사용자별 결과 화면은 미검증.
 - 기준 검증 커밋: `38e571ef88651a5521fef2a851837d470cbff608`; 검증 run #1939: `51836821133`.
 - 검증 상태: 전체 단위 테스트 태스크 성공. 위 두 서술 결함은 발견했으나 이번 요청은 검증이므로 소스 수정하지 않음. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26 04:40 KST — 21개 검사 리포트 측정 지표 표현 및 소수 근거 단정 수정
+
+- 작업자: ChatGPT
+- 요청/이유: 21개 검사 리포트 서술형 재검증에서 확인된 측정 의미 혼동과 3개 미만 점수 응답의 확정적 문장 노출을 수정한다.
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135).
+- 대형 기능 모듈: 추가 18개 검사 응답 점수의 일반·전문 리포트 서술 생성.
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`, `DraftAssessmentEngine.domainNarrative`.
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+  - `docs/WORK_LOG.md`
+- 변경 내용: SYMPTOM_EXPERIENCE의 실제 metric에 따라 빈도·지속 기간·생활 영향·경험 강도·동의 표현을 분리했다. 점수화 응답 1~2개인 영역은 일반·전문 리포트 모두 평균 기반 서술 및 개인화 단정 문장을 생성하지 않고, 응답 수와 해석 유보를 명시한다. 3개 이상일 때 기존 서술 경로를 유지한다. 측정 지표별 문장 및 1·2개 근거의 비단정 동작 테스트를 추가했다.
+- 소스 커밋: `314cf3ac689aea3a37106bad69c68c4fde74853f`; 테스트 커밋: `101d652bb6c686e0ea307800bedc3bbd7c57c224`.
+- 검증: GitHub Actions Theme 2 validation #1942 (run ID `51837781797`)가 테스트 커밋에 대해 실행 대기 상태임을 확인. 완료 결과는 후속으로 확인해 기록한다.
+- APK 빌드 및 실기기 UI 테스트: 수행하지 않음.
+- 미해결: CI 결과 확인 전이며, 21개 실제 사용자 저장 결과와 기기 화면은 이번 수정에서 직접 검증하지 않았다.
