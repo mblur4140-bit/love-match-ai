@@ -7472,3 +7472,23 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 8a3b2cdcc35f0dbc4124eeaf3b4de5ca32f7884f
 - 결과 커밋: 기록 후 확인
 - 검증 상태: 최신 CI run 51826905158 성공. APK 패키징 및 실제 기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 03:23:40 KST — 전문 리포트 상단 검사별 벡터 지수 시각화 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11)의 전문 리포트 상세
+- 대형 기능 모듈: 검사별 실제 응답 측정값 요약 및 전문 리포트 데이터 시각화
+- 작은 세부 모듈: `NeonReportDataVisual`, `NeonReportIndexHero`, `NeonIndexOrb`, `reportDraftIndexGroups`, `reportResponseSignals`, `OneStageAssessmentScreen`의 보관 기록 signal 매핑
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 현재 Theme 2의 다크 네이비·청록·블루·보라 네온 벡터 디자인에 맞춰 전문 리포트 상단에 검사별 전체 지수와 복합 영역을 시각화하고, 지수명을 그래프 아래에서 충분히 읽히게 표시한다.
+- 변경 내용: 전문 리포트에 궤도·눈금·그라데이션 링을 갖춘 네온 벡터 지수 오브를 추가했다. NBTI는 기존 4축 응답에서 상위 2개 성향을 별도로 보여주고, ADHD 및 사이코패스는 실제 저장된 영역 응답 평균을 전문 상단 지수와 레이더로 표시한다. 추가 18개 검사는 동일한 측정 지표와 해석 의미를 가진 영역만 점수화 응답 수로 가중 결합해 검사 지수로 표시하고, 증상 경험·개인 자원·패턴 동의처럼 의미가 다른 값은 별도 지수로 분리한다. 샘플/미리보기는 제외하며 기존 일반 리포트는 변경하지 않았다.
+- 기준 커밋: `eebdef1d71237f8bac6e5a38547c227f9ab7664e`
+- 소스·테스트 커밋: `b11f5c6c7222918dc97e230d42cdce5c2f66a356`, `d5a3d55cf5db53b82192c95648a3ac5c4a395239`, `97351d83ab90694c8639305c6fc185e829fb8fc1`
+- 페이지 지도 커밋: `3db23023f0135f4f393cf1db8d552e5ee223a80a`
+- 검증 상태: 수정 파일과 테스트 케이스 저장 확인. 단위 테스트/CI 실행 전이며 APK 패키징 및 실제 기기 UI 검증은 수행하지 않았다. 지수는 자체 문항의 응답 척도 환산값으로 임상 진단 점수나 검증된 유병률이 아니다.
