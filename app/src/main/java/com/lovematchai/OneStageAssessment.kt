@@ -1186,7 +1186,7 @@ internal object OneStageQuestionBank {
         val focus = responseFocus(question.id) ?: return question
         return question.copy(choices = question.choices.map { choice ->
             val detail = responseDetail(question.domain, choice.signal) ?: return@map choice
-            choice.copy(text = "${choice.text} · $focus: $detail")
+            choice.copy(text = "· $focus: $detail")
         })
     }
 
