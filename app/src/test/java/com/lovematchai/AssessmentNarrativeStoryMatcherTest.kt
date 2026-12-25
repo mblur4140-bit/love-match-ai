@@ -54,6 +54,26 @@ class AssessmentNarrativeStoryMatcherTest {
         assertTrue(AssessmentNarrativeStoryMatcher.match(profile).isEmpty())
     }
 
+    @Test fun duplicateResourceFacetIdsMatchTheInsightAndFindingByMetric() {
+        val supported = facet(
+            "정서적-공감", "정서적 공감", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            EvidenceMetric.AGREEMENT, listOf("EMP-05", "EMP-06", "EMP-07"), 3.5
+        )
+        val unsupported = facet(
+            "정서적-공감", "정서적 공감", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            EvidenceMetric.FREQUENCY, listOf("EMP-09", "EMP-10", "EMP-11"), 0.5
+        )
+        val profile = profile("assessment-route-empathy", listOf(supported, unsupported))
+
+        val plan = AssessmentNarrativePlanner.plan(profile)
+        val match = AssessmentNarrativeStoryMatcher.match(profile, plan).single()
+
+        assertEquals(EvidenceMetric.AGREEMENT, match.metric)
+        assertEquals(listOf("EMP-05", "EMP-06", "EMP-07"), match.evidenceQuestionIds)
+        val sections = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
+        assertTrue(sections.professionalText.contains("자원 응답 3개"))
+    }
+
     @Test fun contextOnlyItemsDoNotReplaceOrContaminateResourceFacetEvidence() {
         val resource = facet(
             "정서적-공감", "정서적 공감", DraftSignalMeaning.PERSONAL_RESOURCE.name,
