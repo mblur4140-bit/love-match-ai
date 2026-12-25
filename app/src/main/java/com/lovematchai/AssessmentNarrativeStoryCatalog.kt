@@ -98,7 +98,7 @@ internal object AssessmentNarrativeStoryCatalog {
         story("recovery-rhythm", setOf("stress.overload", "stress.recovery_resource", "recovery.self_care", "strength.pacing"),
             "일정 사이에 짧은 회복 구간을 두는 사람", "부담 신호를 알아차리고 업무량을 조정할 수 있는 환경",
             "한 번에 무리하는 대신 에너지를 배분해 장기적으로 지속 가능한 속도를 만든다.",
-            setOf("stress_or_impact_evidence", "recovery_strategy_evidence"), "스트레스·증상·안전 신호 자체를 강점으로 바꾸지 않는다.")
+            setOf("stress_or_impact_evidence", "recovery_strategy_evidence"), "스트레스·증상·안전 신호 자체를 강점으로 바꾸지 않는다."),
         story("self-acceptance", setOf("selfview.self_acceptance", "strength.self_respect"),
             "성과와 관계없이 자신을 존중할 기준을 세워 가는 사람", "실수나 평가를 자기 가치 전체와 분리해 바라볼 수 있는 상황",
             "타인의 반응에 따라 자신을 과도하게 흔들지 않고, 필요한 피드백을 선택해 성장에 활용한다.",
