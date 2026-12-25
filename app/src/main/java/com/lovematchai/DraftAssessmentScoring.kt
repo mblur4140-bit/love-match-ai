@@ -461,6 +461,8 @@ internal object DraftAssessmentEngine {
         )
 
         return when (id) {
+            "TR-00" -> context(listOf("예", "아니오", "판단하기 어렵다"))
+            "BIP-17" -> context(listOf("여러 변화가 같은 시기에 함께 나타났다", "각 변화가 서로 다른 시기에 나타났다", "기억하기 어렵다"))
             "ALC-01" -> scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
             "ALC-02" -> scored(listOf(
                 DraftAnswerOption("보통 1잔 이하", 0),
