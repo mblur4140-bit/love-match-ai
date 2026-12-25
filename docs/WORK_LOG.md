@@ -10112,3 +10112,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 회귀 테스트: 자원 finding은 새 라벨로 식별하고, 불편감 증상 facet은 기존 라벨 및 별도 점수 근거를 유지하는지 확인.
 - 검증: 소스·테스트 변경 반영. 신규 CI 결과 대기.
 - APK: 빌드하지 않음.
+
+
+## 2026-12-26T08:51:00+09:00 KST — 공감 대처 자원 영역을 불편감 영역과 분리
+- 페이지: 검사 허브 → 공감 능력 검사 일반·전문 리포트 및 문항 영역 구분
+- 대형 기능 모듈: 공감 검사 질문 분류 → 응답 근거 프로필 → 일반·전문 서술 생성
+- 세부 모듈: `DraftAssessmentBank`의 EMP-17/EMP-18 영역 태그, `AssessmentEvidenceProfileBuilder.fromDraft`, `AssessmentStrengthContextAnalyzerTest.empathyDiscomfortAndCopingResponsesRemainSeparateEvidence`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt`, `app/src/test/java/com/lovematchai/AssessmentStrengthContextAnalyzerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: EMP-09/10은 공감 상황에서 느끼는 불편감이고 EMP-17/18은 상대 감정과 자신의 감정을 구분하고 도움 범위를 판단하는 대처 자원인데, 같은 영역명으로 묶여 리포트 제목이 의미를 혼동시킴.
+- 변경 내용: EMP-17/18의 영역명을 '공감 상황의 감정 구분·대처 자원'으로 분리. 질문 본문은 변경하지 않음. 프로필 빌더는 분리된 질문 태그를 그대로 사용.
+- 회귀 테스트: 대처 자원 finding의 별도 라벨, 불편감 증상 facet의 기존 라벨·점수 분리, 일반·전문 리포트의 별도 영역 제목을 검증하도록 갱신.
+- 검증: 소스·테스트 변경 반영. 최종 CI 결과 대기.
+- APK: 빌드하지 않음.
