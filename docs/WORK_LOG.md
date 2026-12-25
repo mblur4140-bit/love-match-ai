@@ -4050,3 +4050,22 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경: 위 다섯 기능을 RETIRED(포인트 지갑/상점 포함)로 분류하고 미확정 기존 메뉴는 HOLD, 현재 인증/홈/21개 검사/리포트/설정/공지/고객센터/관리자를 ACTIVE로 기록. 미분류는 HOLD; 사용자 명시 결정 없는 재노출·활성화·별도 디자인·기능 작업 금지. 고객센터 메시지·21개 검사 전문 리포트는 독립 쪽지/프리미엄과 혼동 금지. 기존 검사 노출 및 대표 4개 관리자 설정과 독립된 개발 범위 기준. 실제 실행 경로, 앱 소스, 서버 설정, 기존 저장 데이터 및 권한은 변경하지 않음. 중지 전 로컬에만 있던 미사용 기능 디자인 수정은 공식 브랜치에 반영하지 않음.
 - 변경 파일: `docs/MENU_USAGE_STATUS.md`, `AGENTS.md`, `AI_WORK_RULES.md`, `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`(이 append).
 - 기준 공식 `theme2-current` HEAD `2fff86d9a5f7b12b4fcd8836fdcea5190cd369a8`, 문서 결과 커밋 `01df5b066f6199d6751409a582dae3116f5ee569`. 비교 API로 6개 문서 경로만 변경됨을 확인. 소스의 실제 21개 검사 route, primary, 4/5/7, 6/10/15/20, 101/102, 기존 1/2 및 보류 경로 확인. 이전 소스 검증 run 51747922837/1296 완료 성공(compile+unit tests; APK 미생성). 이번은 문서만 변경, 런타임 UI/실기기 검증 미수행 및 새 APK 미생성. 공식 APK는 전체 작업 완료 요청 후만 빌드.
+
+
+## 2026-12-25 16:53:17 KST — B안 활성 설정·공지·고객센터 디자인 정리 (관리자 제외)
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 기존 B 시안 디자인 작업 계속. 추가 요청으로 관리자페이지 디자인은 제외.
+- 앱 페이지: ACTIVE 설정(16), 공지사항(5), 고객센터(4). 관리자(7) 및 RETIRED/HOLD 페이지는 수정 대상에서 제외.
+- 대형 기능 모듈: 설정·서비스 안내, 공지 목록/상세, 고객센터 문의 접수/목록/답변, 공통 B안 네온 벡터.
+- 작은 세부 모듈: Theme2SettingsScreen, AnnouncementScreen, CustomerSupportScreen, NeonSymbol(notice/support/mail/sound/account), NeonServiceIntro.
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+  - `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`
+  - `app/src/main/java/com/lovematchai/CustomerSupport.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 설정 화면의 중복 제목 제거와 효과음/계정/공지/고객센터에 네온 심벌 적용, 로그아웃을 보조 버튼으로 표시. 공지 목록/상세 및 고객센터의 기존 스토리북 아이콘과 헤더를 B안 네온 벡터로 교체하고 날짜/본문의 명암 대비·미확인 표시 개선. 문의 유형 7개와 기존 대응 API를 그대로 두고 3/2/2 배치, 진행 표시와 접수·추가 답변 버튼 스타일 통일. 관리자페이지·검사 노출 정책·질문은행·채점·리포트 결과·서버 권한·기존 저장 데이터·미사용 기능 경로는 변경하지 않음. 사용자 미지정 세부 디자인은 B 시안 팔레트와 기존 메뉴를 기준으로 판단함.
+- 기준 공식 브랜치/커밋: `theme2-current` / `4267981a8008c12a004cc5c302a834ad6e0088d1`. 이전 validation 51749097382 성공. 기존 공식 APK run 51744743068/3445, artifact 17832591368, 이전 source SHA a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310 확인; 현재 변경의 APK가 아님.
+- 소스·페이지 지도 결과 커밋: `8afa104b6d683705e568ab860605604f12d37ad0`. 비교 API로 의도한 5개 경로만 변경 확인. 공식 HEAD에서 읽은 네 Kotlin 파일의 Git blob SHA와 로컬 원본 대조 일치; 변경 diff를 검토함. Kotlin/Android/Gradle 실행 환경은 로컬 부재, 로그 포함 최종 HEAD의 CI compile·unit test 대기. APK 미생성(사용자 지시); 화면 렌더링·실기기 검증 미수행.
