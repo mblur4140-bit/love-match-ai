@@ -41,6 +41,7 @@ internal data class DraftDomainResult(
     val meaning: DraftSignalMeaning,
     val metric: EvidenceMetric,
     val meanScore: Double?,
+    val scoredCount: Int,
     val answered: Int,
     val total: Int,
     val evidence: List<DraftAnswerEvidence>
@@ -297,6 +298,7 @@ internal object DraftAssessmentEngine {
             DraftDomainResult(
                 domain = key.first, meaning = key.second, metric = key.third,
                 meanScore = scored.takeIf { it.isNotEmpty() }?.average(),
+                scoredCount = scored.size,
                 answered = items.size, total = total, evidence = items
             )
         }.sortedWith(compareBy<DraftDomainResult>({ it.domain }, { it.meaning.name }, { it.metric.name }))
@@ -325,11 +327,13 @@ internal object DraftAssessmentEngine {
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             append(scored.joinToString(" ") { domain ->
-                "${domain.domain}(${metricLabel(domain.metric)})에서는 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 응답이 확인되었습니다."
+                "${domain.domain}(${metricLabel(domain.metric)})에서는 점수화 가능한 ${domain.scoredCount}개 응답에서 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 응답이 확인되었습니다."
             })
             append(" 각 영역은 질문의 성격과 측정 방식이 다르므로 서로 다른 지표를 하나의 총점으로 합산하거나 순위로 비교하지 않았습니다.")
+        } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
+            append("이번 응답에는 점수로 합산하지 않는 상황·맥락 또는 안전 확인 정보가 포함되어 있습니다. 해당 내용은 아래 전문 리포트에서 점수와 분리해 확인할 수 있습니다.")
         } else {
-            append("이번 응답에는 점수로 합산하지 않는 상황·맥락 정보가 포함되어 있습니다. 선택한 맥락은 아래 전문 리포트에서 별도로 확인할 수 있습니다.")
+            append("점수로 해석할 수 있는 응답이 충분하지 않습니다. 판단하기 어렵거나 불확실하다고 선택한 항목은 점수에서 제외했으며, 결과를 성향이나 상태로 단정하지 않습니다.")
         }
         if (coverage < 0.8) append("\n\n응답하지 않은 문항이 있어 해석 범위가 제한됩니다. 현재 결과는 완료된 문항의 내용만 반영합니다.")
         if (safety.isNotEmpty()) append("\n\n일부 응답은 일반 점수와 분리해 안전 확인 항목으로 표시했습니다. 해당 내용이 현재도 이어지거나 걱정된다면 의료·정신건강 전문가와 상의하는 것이 좋습니다.")
@@ -350,14 +354,17 @@ internal object DraftAssessmentEngine {
             append("${domain.domain} — ${metricLabel(domain.metric)}\n")
             val mean = domain.meanScore
             if (mean != null) {
-                append("이 영역에서 응답한 ${domain.answered}개 문항의 평균 신호는 ${String.format(Locale.US, "%.2f", mean)}/4이며, ${scorePhrase(mean, domain.meaning, domain.metric)} 응답으로 요약됩니다. ")
+                append("이 영역에서 점수화 가능한 ${domain.scoredCount}개 응답의 평균 신호는 ${String.format(Locale.US, "%.2f", mean)}/4이며, ${scorePhrase(mean, domain.meaning, domain.metric)} 응답으로 요약됩니다. ")
+                if (domain.scoredCount < domain.answered) append("판단이 어렵거나 점수에 해당하지 않는 선택은 평균에서 제외했습니다. ")
                 append(meaningNote(domain.meaning, domain.metric))
                 val scores = domain.evidence.mapNotNull { it.interpretedScore }
                 if (scores.size >= 2 && scores.maxOrNull()!! - scores.minOrNull()!! >= 2.0) {
                     append("다만 같은 영역 안에서도 문항별 응답 차이가 보여, 이 주제를 한 가지 방식으로만 설명하기는 어렵습니다. ")
                 }
-            } else {
+            } else if (domain.meaning == DraftSignalMeaning.CONTEXT_ONLY || domain.meaning == DraftSignalMeaning.SAFETY_CHECK) {
                 append("이 항목은 점수 합산 대상이 아닌 맥락 또는 안전 확인 응답입니다. ")
+            } else {
+                append("선택한 응답은 판단하기 어려움 등 점수 산출이 가능한 값이 아니어서 평균에서 제외했습니다. ")
             }
             val context = domain.evidence.flatMap { it.contextTags }.toSet()
             val labels = context.mapNotNull(::contextLabel).distinct()
