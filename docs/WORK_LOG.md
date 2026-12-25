@@ -4292,3 +4292,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: ACTIVE 홈, 검사 허브, 21개 검사 및 내 리포트(11). 대형 기능 모듈: 테스트 진입 및 공개 검사 완료율. 작은 세부 모듈: Theme 2 validation / Compile and run unit tests (no APK packaging).
 - 변경 파일: `docs/WORK_LOG.md` (검증 결과 append만; 코드 변경 없음).
 - 기준 커밋: `03abf7fc6394e3c9eda7db747e731ae373fe26b8` (`theme2-current`), 소스 변경 커밋 `083c79035943eb5406ed5d58cd904bb29e3fef13`. Actions run 51762458021 / job 160020609361 완료 성공, 정식 브랜치 검증 및 compile+unit tests 단계 성공 확인. 실제 기기 질문 흐름·보관함·광고 미검증; APK 미생성. 이 로그의 diff는 이 항목 추가만이며 소스는 검증 대상과 동일.
+
+
+## 2026-12-25 18:34:38 KST — ACTIVE 사용자 시안 B 21개 검사 시작 화면 통일
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 모든 검사 시작 화면의 아이콘과 간단한 설명을 확인한 후 사용자가 NBTI 시안 스크린샷을 제공. 이를 21개 검사 시작 화면의 공통 시각 기준으로 적용.
+- 앱 페이지: ACTIVE 21개 검사(114–116,118–135) 시작/안내 내부 상태. 대형 기능 모듈: 검사 소개 및 시작 이동. 작은 세부 모듈: AssessmentIntroCatalog/AssessmentIntroShowcase/AssessmentHeroVector/IntroFeatureCard/AssessmentIntroDetails/AssessmentIntroStartButton, OneStageAssessmentScreen·DraftAssessmentScreen 시작 분기, AssessmentStartOrRetakeAction의 introStyle 렌더링, NeonAssessmentDesignTest.everyAssessmentHasAnIntroHeadlineDescriptionAndFourInformationCards.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentIntroShowcase.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 사용자 제공 시안의 투명 상단 아래 큰 네온 벡터·발광 궤도/광점·핵심 질문/짧은 검사명 및 간결한 목적 설명·4개 네온 정보 카드·대형 청록-보라 그라데이션 시작 CTA 시각 구성 적용. 기존 21개별 고유 Canvas 심벌 확대, 겹친 그라데이션 원/타원·회전 궤도·광점 등 native 벡터, 화면 폭·큰 글자에 따라 4열/2열 카드. 21개 검사별 내용 실제 문항 영역 기반 맞춤 작성: NBTI는 실제 네 가지 선호 축, 초안 1문항의 경우 실제 주제와 문항 응답·요약·리포트 확인 단계. 아직 제공하지 않는 독립 강점/관계 예측 등 결과를 광고하지 않는 세부 판단. 필수 문항 수/응답 지침·비진단/임시 선택지 안내·상황 선택을 시작 전 유지; 기존 일반/전문 리포트·질문/채점·보관 데이터·관리자 공개 및 광고 권한·재검사 처리 불변. 시작 화면의 기본·다시 하기 버튼에만 새 큰 pill 렌더링 선택, 기존 callback 및 광고 상태 흐름 동일. 사용자 제공 디자인을 참고하며 신규 이미지 생성/편집 없이 벡터 구현. 관리자 및 RETIRED/HOLD 변경 없음.
+- 기준 공식 브랜치/커밋: `theme2-current` / `71928ce1986f49c0ee1b4bff043196732ca61516`. 직전 validation run 51762833681 성공 확인. 이전 공식 APK run 51744743068/3445 artifact 17832591368 source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310, 이번 변경 미포함.
+- 소스·테스트·페이지 지도 결과 커밋: `6b69caf5b602f81bc65dd305cd390557b0af620c`. 비교 API 6개 경로 일치 및 커밋 원문 재조회 동일 확인. OneStage 기존 문항·채점/결과 이후 전체 동일 문자열 비교, Draft 결과/질문 분기 동일, 전문 광고 게이트 전부 동일 확인. 21개의 고유 소개·목적 설명 및 4개 요약 카드/임시 1문항 설명의 단위 테스트 추가. CI compile+unit test 대기, 실제 시안 대비 렌더링·작은 기기 UI 및 광고 미검증, APK 미생성.
