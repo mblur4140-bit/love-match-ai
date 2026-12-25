@@ -6585,3 +6585,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `69173b871a13c97a6b26afe6693b1bad7ef80da6`.
 - 결과 소스 커밋: `303ca58e8a30149c2ee2bc09967d8272dacccf9f`.
 - 검증 상태: 소스·테스트 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:14:35 KST — 맥락 대비와 응답 분포를 함께 서술하도록 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: 영역별 상황 맥락 비교 및 응답 분포 해석
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 생활 맥락 간 차이가 확인될 때 맥락 대비 문장만 출력하면, 동일 평균·상이 분포를 구분하는 응답 폭 정보가 가려질 수 있었다.
+- 변경 내용: 맥락별 대비 문장과 전체 응답 분포의 안정·중간·넓은 패턴 문장을 함께 출력하도록 수정했다. 따라서 실제 상황별 차이와 응답 조합의 전체 폭을 동시에 반영한다.
+- 기준 커밋: `761e1e1a1814ce3215b52c6bc8439e0e715e10bb`.
+- 결과 소스 커밋: `2123750466b7bae21387847a23a9e0772ae2a386`.
+- 검증 상태: 소스 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
