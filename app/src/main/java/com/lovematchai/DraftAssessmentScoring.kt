@@ -632,14 +632,22 @@ internal object DraftAssessmentEngine {
         val answered = test.questions.indices.count { isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }
         val coverage = if (test.questions.isEmpty()) 0.0 else answered.toDouble() / test.questions.size
         val context = selectedContext?.takeIf { it.isNotBlank() }
-        val general = generalNarrative(test, domains, coverage, safety, context)
-        val professional = professionalNarrative(test, domains, coverage, safety, context)
-        return DraftAssessmentResult(
+        val baseResult = DraftAssessmentResult(
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
             coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
-            crossDomainFindings = crossDomain, selectedContext = context, generalText = general, professionalText = professional,
+            crossDomainFindings = crossDomain, selectedContext = context, generalText = "", professionalText = "",
             disclaimer = disclaimerFor(test)
         )
+        val evidenceProfile = AssessmentEvidenceProfileBuilder.fromDraft(test, baseResult)
+        val storySections = AssessmentNarrativeStoryComposer.compose(
+            evidenceProfile,
+            AssessmentNarrativeStoryMatcher.match(evidenceProfile)
+        )
+        val generalStories = storySections.joinToString("\\n\\n") { it.generalText }.ifBlank { null }
+        val professionalStories = storySections.joinToString("\\n\\n") { it.professionalText }.ifBlank { null }
+        val general = generalNarrative(test, domains, coverage, safety, context, generalStories)
+        val professional = professionalNarrative(test, domains, coverage, safety, context, professionalStories)
+        return baseResult.copy(generalText = general, professionalText = professional)
     }
 
     private fun narrativeEvidence(domain: DraftDomainResult): List<AssessmentNarrativeEvidence> =
@@ -662,7 +670,7 @@ internal object DraftAssessmentEngine {
 
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
-        safety: List<DraftAnswerEvidence>, selectedContext: String?
+        safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
@@ -685,7 +693,7 @@ internal object DraftAssessmentEngine {
 
     private fun professionalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>,
-        coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
+        coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
