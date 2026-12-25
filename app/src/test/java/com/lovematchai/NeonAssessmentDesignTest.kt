@@ -207,7 +207,7 @@ class NeonAssessmentDesignTest {
 
 
     @Test fun reportSpectrumUsesStoredSignalsInEngineDirectionAndOmitsInvalidData() {
-        fun section(key:String,value:String,answered:Int=1)=ArchivedReportSection(key,answered,1,
+        fun section(key:String,value:String,answered:Int=3)=ArchivedReportSection(key,answered,answered,
             commonLines=listOf("자기보고 선택 방향 · "+value))
         val report=ArchivedAssessmentReport("r",Theme2Routes.NBTI_TEST,"NBTI","nbti",1L,4,4,
             false,false,"일반","g","전문","p",
@@ -220,6 +220,10 @@ class NeonAssessmentDesignTest {
         assertEquals(axes[0].left,axes[0].direction)
         assertEquals(axes[2].right,axes[2].direction)
         assertEquals("두 방식 함께",axes[1].direction)
+        assertEquals(listOf("EI","TF"),reportTopPreferenceAxes(axes).map { it.key })
+        assertEquals(listOf("EI"),reportTopPreferenceAxes(listOf(axes[0],axes[1])).map { it.key })
+        val lowEvidence=report.copy(sections=listOf(section("EI","2.00",2),section("SN","0.00",3)))
+        assertEquals(listOf("SN"),reportPreferenceAxes(lowEvidence).map { it.key })
         val malformed=report.copy(sections=listOf(section("EI","NaN"),section("SN","3"),section("TF","-1",0),section("JP","bad")))
         assertTrue(reportPreferenceAxes(malformed).isEmpty())
         assertTrue(reportPreferenceAxes(report.copy(preview=true)).isEmpty())
