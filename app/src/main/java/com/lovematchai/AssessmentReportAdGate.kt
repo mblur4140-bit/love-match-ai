@@ -283,8 +283,11 @@ internal fun AssessmentReportTabs(
 
 /** Completed actual tests count as prior attempts; mock/sample reports never make a first real test paid. */
 internal fun assessmentHasCompletedBefore(records: List<ArchivedAssessmentReport>, route: Int): Boolean =
-    records.any { it.route == route && !it.sample &&
-        (if (route in Theme2Routes.draftRoutes) it.preview else assessmentArchiveCanPersist(it)) }
+    records.any { record ->
+        record.route == route && !record.sample &&
+            (assessmentArchiveCanPersist(record) ||
+                (route in Theme2Routes.draftRoutes && record.preview && record.total > 0))
+    }
 
 internal fun assessmentRetakeNeedsGate(completedBefore: Boolean, attemptAuthorized: Boolean): Boolean =
     completedBefore && !attemptAuthorized
