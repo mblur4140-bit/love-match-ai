@@ -6571,3 +6571,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `19acbbecc0da7b4a25575144d651a4e6d579fe9e`.
 - 결과 커밋: `e0279e52b58f38ba5d4bf941c10cd66870a032dc`.
 - 검증 상태: 소스 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:12:51 KST — 영역 간 종합 서술의 최소 근거 수 기준 강화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 리포트 분석 엔진
+- 대형 기능 모듈: 동일 측정 기준의 영역 간 응답 비교
+- 작은 세부 모듈: `AssessmentNarrativeEngine.profileStory`, `profileStoryRequiresTwoEvidenceItemsPerComparedDomain`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 영역 간 비교가 한 문항의 응답만으로 생성되지 않도록 비교 근거량 기준을 명확히 해야 했다.
+- 변경 내용: 비교 대상이 되는 각 영역에 동일 의미·측정 지표의 점수화 응답이 최소 2개 이상 있을 때만 종합 서술을 생성한다. 1개씩만 있는 입력은 비교 문장을 만들지 않는 테스트를 추가했다.
+- 기준 커밋: `69173b871a13c97a6b26afe6693b1bad7ef80da6`.
+- 결과 소스 커밋: `303ca58e8a30149c2ee2bc09967d8272dacccf9f`.
+- 검증 상태: 소스·테스트 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
