@@ -590,3 +590,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 상세 설계·21개 검사별 질문 수와 영역 매핑·현행 엔진 한계·새 계층·검사별 안전 보호·구현 단계·합성 응답 검증 기준: docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md.
 - 현재 소스 확인 기준: NBTI 80, ADHD 18, 사이코패스 성향 27, 추가 18개 검사 256, 총 381문항. 이 매핑은 기존 질문은행 확인 결과이며 질문·선택지·순서·채점 규칙 변경 승인이 아니다.
 - 작업 경계: 새 분석 계층은 리포트 전용 파생 결과로 설계한다. 점수·유형·문항·저장·광고·권한·안전 처리 변경은 별도 회귀 검증 없이 수행하지 않는다. 이 단계에서는 소스 구현 및 APK 빌드를 하지 않았다.
+
+
+### 2026-12-26 — 공통 응답 근거 프로필 정규화 계층 1차 구현
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라
+- 대형 기능 모듈: 기존 검사별 채점 결과를 공통 근거 프로필로 정규화
+- 작은 세부 모듈: AssessmentEvidenceUnit, AssessmentFacetProfile, AssessmentEvidenceProfile, AssessmentEvidenceProfileBuilder.fromOneStage/fromDraft
+- 구현 파일: app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt; 검증 파일: app/src/test/java/com/lovematchai/AssessmentEvidenceProfileTest.kt
+- 연결 입력: OneStageResult/OneStageAnswerEvidence와 DraftAssessmentResult/DraftAnswerEvidence. 원 신호·해석 신호·측정 의미·극성·맥락·비합산·안전 정보를 분리 보존하며, 영역별 전체 문항 수·응답 수·점수화 응답 수·평균·응답 범위를 생성한다.
+- 변경 범위: 리포트 전용 파생 모델 추가. 기존 채점 산식·질문·선택지·응답 저장·리포트 UI는 변경하지 않음. 단위 테스트 CI 검증 대기.
