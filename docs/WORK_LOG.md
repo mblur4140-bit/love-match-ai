@@ -6740,3 +6740,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: c0b65873e241e742c504c89f3399c89da78766fe.
 - 결과 테스트 커밋: 0b22148b071686f645f4019a85f9e0f751b06fb2.
 - 검증 상태: 테스트 파일 저장 성공. CI/Gradle 테스트 결과 대기. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:45:32 KST — 페이지 모듈 지도에 응답 패턴 분석기 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라
+- 대형 기능 모듈: 영역별 응답 패턴·근거 충분성 분석
+- 작은 세부 모듈: AssessmentPatternAnalyzer, AssessmentFacetPattern, AssessmentPatternAnalysis
+- 변경 파일: docs/APP_PAGE_MODULE_MAP.md, docs/WORK_LOG.md
+- 변경 이유: 새 패턴 분석기와 테스트의 공통 앱 모듈 연결 및 현재 미연결 상태를 명시한다.
+- 변경 내용: 구현 파일·테스트 파일, 최소 근거 수, NBTI 별도 방향 해석, 변동만으로 상황 원인을 추정하지 않는 경계와 아직 리포트 생성 경로에 연결하지 않은 상태를 페이지 지도에 기록했다.
+- 기준 커밋: 74875109d88986f21e604a4da33331984d8ae246.
+- 결과 지도 커밋: 1fa0827df3a808e3f3b28a91cf932f46213a4bef.
+- 검증 상태: 페이지 지도 저장 성공. CI 단위 테스트는 실행 중이며 결과 대기. APK 빌드·실기기 검증은 수행하지 않았다.
