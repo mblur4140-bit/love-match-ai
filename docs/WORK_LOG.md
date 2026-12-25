@@ -5779,3 +5779,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 각 영역 내부 응답 범위를 계산해 평균이 가리는 문항 간 차이를 서술에 반영. NBTI는 네 축의 선호 강도를 비교하고, ADHD·사이코패스는 동일 검사 안의 영역별 응답 신호를 비교해 강한 영역과 상대적으로 낮은 영역을 식별. 충분한 응답 수와 차이가 있을 때만 해당 비교를 영역별 문단에 반영하며, 인과관계나 진단으로 확대하지 않음.
 - 기준 커밋: `bd174ef92fcb6d14ca043aea7e8b2918bff91b5c`. 소스 변경 커밋: `24f7c2c6d4c2eecff00fb55e61712e330b32aa04`.
 - 검증: GitHub 저장 성공. 컴파일·단위 테스트는 아직 실행 전. APK 빌드 없음.
+
+
+### 2026-12-25 22:36:29 KST — 전체 응답 조합에 따른 리포트 차이 회귀 테스트
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 질문·일반/전문 리포트. 대형 기능 모듈: 단일검사 개인화 서술 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.sameOneStageAnswersAreInterpretedThroughTheFullResponseProfile`, `oneStageNarrativesDistinguishStableAndVariableAnswersWithTheSameFirstChoice`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 같은 영역의 선택 답변을 고정한 채 다른 영역의 답변만 바꾸거나, 첫 답변을 고정한 채 같은 영역의 나머지 답변 조합을 바꾸었을 때 서술이 실제로 달라지는지 검증.
+- 변경 내용: 영역 간 응답 차이가 있는 프로필과 모든 영역이 같은 수준인 프로필을 비교하는 테스트, 평균은 비슷하지만 문항별 응답 범위가 다른 프로필을 비교하는 테스트 추가.
+- 기준 커밋: `33a2a390fc255d07e522e1cc2dad7b93de4fc656`. 테스트 변경 커밋: `5e9217b7ec5b7263579e205c1867599c8cac9049`.
+- 검증: GitHub 저장 성공. 새 CI·단위 테스트 대기. APK 빌드 없음.
