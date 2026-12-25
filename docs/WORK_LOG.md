@@ -9301,3 +9301,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `5fcfee6a193f01f54db4975f852a724adfa426d2`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:52:58.319+09:00 외상 후 스트레스 검사 응답 척도를 생활영향 지표로 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 채점·근거 분류 공통 엔진
+- 대형 기능 모듈: 외상 후 스트레스 검사 질문·응답 척도 연결
+- 작은 세부 모듈: `DraftAssessmentEngine.domainSpecificRule`, `DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 검사별 실제 선택지 문구와 측정 지표가 일치하는지 추가 대조하기 위함.
+- 변경 내용: 외상 후 스트레스 검사(130)의 응답 선택지는 '전혀 불편하지 않았음~매우 크게 불편해 일상 유지가 어려웠음'이라는 생활 영향 척도이므로 기본 FREQUENCY 매핑을 IMPACT로 수정. TR-01 및 추가 문항 TR-18의 지표 연결 회귀 테스트 추가. 외상 경험 맥락 TR-00은 기존 비점수 맥락 규칙 유지.
+- 기준 커밋: `333da708966923f4dfec0d9a338f7c149420ae89`.
+- 소스·테스트 변경 커밋: `2930e3f127cbed93000e9b3a005a7eb8df1b56dd`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
