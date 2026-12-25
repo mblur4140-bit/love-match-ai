@@ -119,7 +119,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                         val meaningName = when (domain.meaning) {
                             DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "경험 빈도·불편 신호"
                             DraftSignalMeaning.PERSONAL_RESOURCE -> "심리적 자원·기술"
-                            DraftSignalMeaning.PATTERN_ENDORSEMENT -> "경험 패턴 동의"
+                            DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (domain.metric == EvidenceMetric.AGREEMENT) "경험 패턴 동의" else "변화 양상"
                             DraftSignalMeaning.CONTEXT_ONLY -> "맥락 정보"
                             DraftSignalMeaning.SAFETY_CHECK -> "별도 안전 확인"
                         }
