@@ -8809,3 +8809,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `f2906c131a0ccfefc3497102e0accd17c5eab79f`.
 - 검증 상태: 테스트 소스 반영 확인. 최신 CI 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:02:12+09:00 전문 리포트의 응답 신호 회귀 기준을 실제 출력에 맞게 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD·사이코패스 성향 체크 일반·전문 결과 리포트
+- 대형 기능 모듈: 단일검사 전문 리포트의 측정 근거 표시 및 회귀 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: CI 실패 원인 분석에서 전문 리포트의 실제 출력과 오래된 테스트가 기대하는 문구가 서로 다른 점을 확인.
+- 변경 내용: 전문 리포트는 '응답 신호 범위/비슷한 방향의 신호' 대신 각 영역의 '자기보고 신호'를 실제 출력하므로, 존재하지 않는 옛 문구를 요구하던 테스트를 실제 출력 기준으로 수정. 리포트 생성 문구나 점수 계산은 변경하지 않음.
+- 기준 커밋: `3582e88d34f46db9f57fe4768d6a9a706e351aeb`.
+- 테스트 변경 커밋: `3582e88d34f46db9f57fe4768d6a9a706e351aeb`.
+- 검증 상태: 테스트 소스 반영 확인. 후속 CI 실행 결과 대기 중.
+- APK: 미빌드.
