@@ -9727,3 +9727,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: 49be13fdeb3a63da6f6985214fc0e52b6f945ce3.
 - 검증 상태: 정적 조회 검사 후 CI 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T08:00:15+09:00 리포트 근거가 일치하지 않는 facet 프로필 대체 선택 차단
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 생성 계층
+- 대형 기능 모듈: 리포트 통찰과 응답 근거 프로필 연결
+- 작은 세부 모듈: `AssessmentNarrativeComposer.facetForInsight`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문 선택지·점수 신호·리포트 근거 연결 감사를 계속하며 동일 facet ID 내 측정 프로필 선택 경로를 검증.
+- 변경 내용: 통찰에 근거 문항 ID가 있는데 해당 ID와 일치하는 프로필이 없을 때, 단일 후보라는 이유만으로 다른 프로필을 대신 선택하던 fallback을 제거했다. 근거 ID가 없는 수동/합성 통찰에 한해서만 단일 후보 fallback을 허용한다.
+- 기준 커밋: `8296bbf02cc2bf9fed47278da715550ac2b84a04`.
+- 소스 변경 커밋: `b98ec009a4f99ed6e049430bd9644eb23f65c6de`.
+- 검증 상태: 소스 변경 및 GitHub 반영 확인. 회귀 테스트 추가 예정; CI 대기. APK 빌드 및 실기기 검증 미수행.
+- APK: 미빌드.
