@@ -95,7 +95,10 @@ class AssessmentEvidenceTagsTest {
             listOf("근거 ", "질문 태그:", "선택 응답:", "응답 태그:", "해석 안내:")
                 .forEach { label -> assertFalse("Unexpected evidence excerpt label: $label", result.professionalText.contains(label)) }
             result.domains.forEach { domain ->
-                assertTrue("Professional report must explain ${domain.domain} for ${test.title}", result.professionalText.contains(domain.domain))
+                assertTrue("Professional report must introduce ${domain.domain} as a conversational heading", result.professionalText.contains("${domain.domain}에서는\n"))
+                if (domain.meanScore != null) {
+                    assertTrue("General report must introduce ${domain.domain} as a larger section heading", result.generalText.contains("${domain.domain}에서는\n"))
+                }
             }
             assertTrue(result.professionalText.contains("검사 해석의 한계"))
         }
@@ -135,8 +138,8 @@ class AssessmentEvidenceTagsTest {
             val result = OneStageScoring.analyze(test, questions, answers)
 
             result.domains.forEach { domain ->
-                assertTrue("General report must include ${domain.domain} for ${test.name}", result.generalText.contains(domain.domain))
-                assertTrue("Professional report must include ${domain.domain} for ${test.name}", result.professionalText.contains(domain.domain))
+                assertTrue("General report must introduce ${domain.domain} as a conversational heading", result.generalText.contains("${domain.domain}에서는\n"))
+                assertTrue("Professional report must introduce ${domain.domain} as a conversational heading", result.professionalText.contains("${domain.domain}에서는\n"))
             }
             assertTrue(result.generalText.contains("응답에서"))
             assertTrue(result.professionalText.contains("응답에서"))
