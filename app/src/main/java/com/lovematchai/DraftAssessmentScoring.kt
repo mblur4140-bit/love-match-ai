@@ -632,8 +632,8 @@ internal object DraftAssessmentEngine {
         val answered = test.questions.indices.count { isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }
         val coverage = if (test.questions.isEmpty()) 0.0 else answered.toDouble() / test.questions.size
         val context = selectedContext?.takeIf { it.isNotBlank() }
-        val general = generalNarrative(test, domains, patterns, crossDomain, answered, coverage, safety, context)
-        val professional = professionalNarrative(test, domains, patterns, crossDomain, answered, coverage, safety, context)
+        val general = generalNarrative(test, domains, coverage, safety)
+        val professional = professionalNarrative(test, domains, coverage, safety)
         return DraftAssessmentResult(
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
             coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
@@ -643,13 +643,10 @@ internal object DraftAssessmentEngine {
     }
 
     private fun generalNarrative(
-        test: DraftTest, domains: List<DraftDomainResult>, patterns: List<DraftPatternFinding>,
-        crossDomain: List<DraftCrossDomainFinding>, answered: Int, coverage: Double,
-        safety: List<DraftAnswerEvidence>, selectedContext: String?
+        test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
+        safety: List<DraftAnswerEvidence>
     ): String = buildString {
-        append("${test.instructions} 동안의 경험을 생활 장면에 놓고 살펴봤어요. ${testOverview(test)}\n")
-        selectedContext?.let { append("이번 답변의 배경에는 ${it}이라는 생활 맥락도 담겨 있어요.\n") }
-        append("\n")
+        append("${testOverview(test)}\n\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             append(scored.map { domain ->
@@ -661,15 +658,6 @@ internal object DraftAssessmentEngine {
             append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
         }
 
-        crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
-            .sortedByDescending { it.difference }.take(1).forEach { finding ->
-                append("\n\n${finding.firstDomain}과 ${finding.secondDomain}에서는 응답 수준이 다르게 나타났어요. 두 영역에서 경험하는 상황과 부담이 서로 다를 수 있음을 보여줍니다.")
-            }
-        patterns.filter { it.state == DraftPatternState.VARIABLE }.map { it.facetLabel }.distinct()
-            .takeIf { it.isNotEmpty() }?.let { labels ->
-                append("\n\n상황에 따라 달라지는 부분\n")
-                append("응답 차이는 ${labels.joinToString("·")} 영역에 모여 있어요. 모든 영역에 같은 반응을 적용하기보다 해당 장면의 조건을 나누어 이해하는 편이 정확해요.")
-            }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
         if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다. 이런 어려움이 이어지거나 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
         append("\n\n가장 자주 마주치는 생활 장면 하나를 골라, 결과에서 확인한 특징을 어떻게 활용하거나 조정할지 정해 보세요.")
@@ -677,29 +665,9 @@ internal object DraftAssessmentEngine {
 
     private fun professionalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>,
-        patterns: List<DraftPatternFinding>, crossDomain: List<DraftCrossDomainFinding>,
-        answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
+        coverage: Double, safety: List<DraftAnswerEvidence>
     ): String = buildString {
-        append("${test.title}은 ${test.instructions} 동안의 경험을 바탕으로 ${testOverview(test)}\n")
-        append("전체 ${test.questions.size}개 문항 중 ${answered}개에 답해 주셨습니다. ")
-        selectedContext?.let { append("응답이 놓인 생활 맥락은 ${it}입니다. ") }
-        append("아래에서는 각 장면에서 반복된 반응과 서로 다른 장면 사이의 연결을 차근차근 살펴봅니다.\n\n")
-
-        val variableFacets = patterns.filter { it.state == DraftPatternState.VARIABLE }
-            .map { it.facetLabel }.distinct()
-        if (variableFacets.isNotEmpty()) {
-            append("상황에 따라 달라지는 부분\n")
-            append("응답 차이는 ${variableFacets.joinToString("·")} 영역에 집중되어 있습니다. 이 차이를 검사 전체의 공통 특성으로 확대하지 않고, 해당 주제의 장면별 반응으로 구분해 해석합니다.\\n\\n")
-        }
-
-        crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
-            .sortedByDescending { it.difference }.take(2).takeIf { it.isNotEmpty() }?.let { findings ->
-                append("영역 사이의 차이\n")
-                findings.forEach { finding ->
-                    append("${finding.firstDomain}과 ${finding.secondDomain}은 응답 수준에 차이가 있습니다. 두 영역은 서로 다른 생활 경험을 다루므로, 한 영역의 결과로 다른 영역의 원인을 설명하기보다 각 상황을 구분해 보는 것이 정확합니다.\n")
-                }
-                append("\n")
-            }
+        append("${testOverview(test)}\n\n")
 
         domains.forEach { domain ->
             append("${domain.domain}에서는\n")
@@ -948,8 +916,7 @@ internal object DraftAssessmentEngine {
         val detail = when {
             domain.scoredCount < 3 ->
                 "아직 함께 살펴볼 수 있는 점수 응답이 많지 않아, 지금 확인된 장면까지만 이야기할 수 있습니다."
-            range >= 2.0 ->
-                "흥미로운 점은 모든 장면이 같은 표정을 짓지는 않는다는 거예요. 어떤 상황에서 편안하고 어떤 상황에서 달라지는지 나누어 보면 반응을 바꾸는 조건이 보입니다."
+            range >= 2.0 -> domainReflection(domain)
             domain.scoredCount < domain.answered ->
                 "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
             else -> domainReflection(domain)
@@ -959,23 +926,23 @@ internal object DraftAssessmentEngine {
 
     private fun domainReflection(domain: DraftDomainResult): String = when {
         domain.domain.contains("관계") || domain.domain.contains("친밀감") || domain.domain.contains("대화") ->
-            "상대와의 거리, 대화 주제, 갈등 여부에 따라 실제 반응이 어떻게 달라지는지 비교해 보세요."
+            "가까운 사이에서는 말투와 거리감, 갈등의 유무에 따라 마음을 표현하는 방식이 달라집니다."
         domain.domain.contains("기분") || domain.domain.contains("흥미") || domain.domain.contains("감정") ->
-            "하루 중 시점과 수면·활동량에 따라 경험이 달라지는지도 함께 살펴보면 좋습니다."
+            "감정의 흐름은 하루의 시점과 몸의 컨디션, 주변에서 기대하는 역할에 함께 영향을 받습니다."
         domain.domain.contains("집중") || domain.domain.contains("생각") || domain.domain.contains("주의") ->
-            "과제의 길이와 방해 자극, 시작 조건을 나누어 보면 집중과 사고에 영향을 주는 요인을 찾기 쉽습니다."
+            "해야 할 일이 길어지거나 주변 자극이 많아질수록 생각을 붙들어 두는 데 필요한 힘도 커집니다."
         domain.domain.contains("수면") || domain.domain.contains("휴식") || domain.domain.contains("회복") ->
-            "잠들기 전 환경과 기상 후 컨디션을 함께 살피면 휴식이 회복으로 이어지는 조건을 구분할 수 있습니다."
+            "잠들기 전의 환경과 아침에 느끼는 몸 상태가 휴식의 만족도에 함께 담깁니다."
         domain.domain.contains("충동") || domain.domain.contains("행동") || domain.domain.contains("조절") ->
-            "즉시 반응해야 하는 상황과 잠시 멈출 여유가 있는 상황을 비교하면 선택을 조정할 단서를 찾을 수 있습니다."
+            "시간에 쫓기는 순간과 잠깐 멈출 수 있는 순간은 행동을 선택하는 여유부터 다릅니다."
         domain.domain.contains("자기") || domain.domain.contains("가치") || domain.domain.contains("평가") ->
-            "실수나 비교, 타인의 피드백을 접한 뒤 자기평가가 어떻게 달라지는지 살펴보세요."
+            "실수나 비교를 마주한 뒤 자신에게 건네는 말은 다음 선택에 영향을 줍니다."
         domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
-            "이 자원이 실제로 효과를 내는 조건과 활용하기 어려운 조건을 구분하면 강점이 발휘되는 환경을 찾기 쉽습니다."
+            "이미 가진 회복 방법은 익숙하고 안전하다고 느끼는 환경에서 더 자연스럽게 힘을 발휘합니다."
         domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-            "이 양상이 반복되는 장면과 그렇지 않은 장면을 비교하면 선택에 영향을 주는 맥락이 선명해집니다."
+            "익숙해진 반응은 비슷한 상황에서 더 빠르게 모습을 드러내며 일상의 리듬을 만들기도 합니다."
         else ->
-            "이 경험이 나타난 구체적인 장면과 이후 일상에 미친 영향을 함께 살펴보면 해석이 더 분명해집니다."
+            "그 경험은 주변 상황과 하루에 주어진 여유에 따라 무게가 달라집니다."
     }
 
     private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =
