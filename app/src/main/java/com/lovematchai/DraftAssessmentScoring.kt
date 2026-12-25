@@ -447,9 +447,6 @@ internal object DraftAssessmentEngine {
             if (labels.isNotEmpty()) append("응답이 다루는 맥락에는 ${labels.joinToString("·")}이 포함됩니다. ")
             append(domainFocus(domain.domain))
             append("\n\n")
-            append("\n")
-            }
-            append("\n")
         }
         if (safety.isNotEmpty()) {
             append("별도 안전 확인\n")
