@@ -8222,3 +8222,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `40a2687f17a933533f940faa56264e64546e56b7`.
 - 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI는 후속 실행 전.
 - APK: 미빌드. 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:28:05.087+09:00 일반·전문 리포트 중복 영역 제목 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 결과 화면
+- 대형 기능 모듈: 검사별 리포트 서술 조립 회귀 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.draftReportsRenderEachMeasurementDomainUnderOneHeading`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+- 사용자 요청/이유: 측정 기준이 여러 개인 영역을 한 제목 아래 통합하는 변경이 다시 중복 제목을 만들지 않도록 회귀 방지.
+- 변경 내용: 18개 추가 검사 전체의 합성 응답으로 일반·전문 리포트를 생성하고, '에서는' 영역 제목이 각 보고서 안에서 중복되지 않는지 검사.
+- 기준 커밋: `3e0489586df712b5f86934ec2be2b8ed64a0a7d2`.
+- 테스트 변경 커밋: `5965db1ec82b0539d9aa4804b373da68ab7b2115`.
+- 검증 상태: 테스트 소스 반영 확인. 실행 전.
+- APK: 미빌드.
