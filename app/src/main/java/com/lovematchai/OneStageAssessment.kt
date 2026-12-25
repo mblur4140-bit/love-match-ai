@@ -998,6 +998,30 @@ internal object OneStageScoring {
             if (hasComparableVariation) domain.domain else null
         }
 
+    private fun standoutDomain(test: OneStageTestId, domains: List<OneStageDomainResult>): OneStageDomainResult? {
+        val eligible = domains.filter { it.evidence.size >= 3 }
+        if (eligible.size < 2) return null
+        return if (test == OneStageTestId.NBTI) {
+            val ordered = eligible.sortedByDescending { kotlin.math.abs(it.meanSignal) }
+            val first = ordered.first()
+            val second = ordered.getOrNull(1) ?: return null
+            if (kotlin.math.abs(first.meanSignal) >= 0.75 &&
+                kotlin.math.abs(first.meanSignal) - kotlin.math.abs(second.meanSignal) >= 0.35
+            ) first else null
+        } else {
+            val ordered = eligible.sortedByDescending { it.meanSignal }
+            val first = ordered.first()
+            val second = ordered.getOrNull(1) ?: return null
+            if (first.meanSignal >= 2.75 && first.meanSignal - second.meanSignal >= 0.75) first else null
+        }
+    }
+
+    private fun standoutHeading(test: OneStageTestId): String = when (test) {
+        OneStageTestId.NBTI -> "당신을 잘 보여주는 특징"
+        OneStageTestId.ADHD -> "일상에서 눈여겨볼 부분"
+        OneStageTestId.PSYCHOPATHY -> "관계와 선택에서 주목할 성향"
+    }
+
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
         val answered = questions.indices.mapNotNull { index ->
             val question = questions[index]
@@ -1034,64 +1058,80 @@ internal object OneStageScoring {
             }
             .sortedBy { it.domain }
 
+        val standout = standoutDomain(test, domains)
         val general = buildString {
             append(when (test) {
-                OneStageTestId.NBTI -> "이번 결과를 함께 살펴볼게요. 네 가지 선호 축은 어느 한쪽이 더 낫다는 뜻이 아니라, 여러 상황에서 어떤 방식을 조금 더 편안하게 느끼는지 이해하기 위한 관점이에요.\n\n"
-                OneStageTestId.ADHD -> "이번 검사는 집중을 이어 가고, 해야 할 일을 정리하고 시작하며, 행동의 속도를 조절하는 일상 경험을 살펴봤어요. 아래 내용은 진단이 아니라 요즘 생활에서 무엇이 버겁고 어떤 도움이 필요한지 이해하기 위한 자료예요.\n\n"
-                OneStageTestId.PSYCHOPATHY -> "이번 결과는 사람을 좋고 나쁘게 나누려는 것이 아니라, 관계와 정서·행동 선택에서 나타나는 자기보고 경향을 살펴보는 자료예요. 인격이나 타인에 대한 위험성을 판단하는 결과는 아닙니다.\n\n"
+                OneStageTestId.NBTI -> "네 가지 선호 축을 통해 어떤 방식이 편안하게 느껴지는지 살펴봤어요.\n\n"
+                OneStageTestId.ADHD -> "집중과 실행, 행동 조절에서 일상에 나타나는 모습을 정리했어요.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "관계와 정서, 선택 과정에서 나타나는 모습을 살펴봤어요.\n\n"
             })
             domains.forEach { d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
                 append("${heading}에서는\n")
                 when (test) {
-                    OneStageTestId.NBTI -> append("${axisDirection(d.domain, d.meanSignal)} 쪽이 조금 더 편안한 선택으로 나타났어요. 익숙한 환경에서는 이런 방식이 자연스럽지만, 사람이나 역할이 달라지면 다른 모습도 충분히 나타날 수 있습니다.\n\n")
-                    OneStageTestId.ADHD -> append("${domainMeaning(test, d.domain)}과 관련해 ${responseLevelPhrase(d.meanSignal)} 생활 경험이 응답에서 나타났어요. 수면이나 스트레스, 불안, 업무량과 주변 환경에 따라서도 달라질 수 있으니, 어려움이 이어질 때는 의지의 문제로만 여기지 말고 일을 작게 나누거나 외부 알림·도움 같은 지원을 살펴보세요.\n\n")
-                    OneStageTestId.PSYCHOPATHY -> append("${domainMeaning(test, d.domain)}과 관련해 ${responseLevelPhrase(d.meanSignal)} 경향이 응답에서 나타났어요. 실제 행동은 관계와 상황, 선택에 따라 달라질 수 있으며, 몇 가지 응답으로 당신의 인격 전체를 규정할 수는 없습니다.\n\n")
+                    OneStageTestId.NBTI -> append("${axisDirection(d.domain, d.meanSignal)} 방식이 조금 더 익숙한 선택으로 나타났어요. 새로운 환경이나 역할에서는 반대쪽 방식을 활용하기도 하며, 두 방식 모두 상황에 따라 도움이 됩니다.\n\n")
+                    OneStageTestId.ADHD -> append("${domainMeaning(test, d.domain)}과 관련한 경험이 ${responseLevelPhrase(d.meanSignal)} 모습으로 나타났어요. 일을 작게 나누거나 외부 알림을 활용하면 시작과 마무리를 돕는 데 유용할 수 있습니다.\n\n")
+                    OneStageTestId.PSYCHOPATHY -> append("${domainMeaning(test, d.domain)}과 관련한 경험이 ${responseLevelPhrase(d.meanSignal)} 모습으로 나타났어요. 실제 관계에서는 상대의 반응과 장기적인 결과를 함께 살피는 선택이 중요합니다.\n\n")
                 }
             }
+            standout?.let { d ->
+                append("${standoutHeading(test)}\n")
+                append(when (test) {
+                    OneStageTestId.NBTI -> "${axisName(d.domain)}에서 ${axisDirection(d.domain, d.meanSignal)}이 다른 축보다 뚜렷하게 나타났어요. 새로운 환경을 선택하거나 일하는 방식을 정할 때 이 특성을 이해하면 자신에게 맞는 조건을 찾는 데 도움이 됩니다."
+                    OneStageTestId.ADHD -> "${d.domain}이 다른 영역보다 두드러졌어요. 특히 ${domainMeaning(test, d.domain)}이 필요한 순간에 어떤 환경이나 도구가 도움이 되는지 살펴보면 일상을 조정하는 실마리를 찾을 수 있습니다."
+                    OneStageTestId.PSYCHOPATHY -> "${d.domain}에서 상대적으로 높은 응답이 나타났어요. ${domainMeaning(test, d.domain)}이 필요한 상황을 떠올리고, 실제 관계에서 어떤 선택을 하는지 함께 살펴보면 이 결과를 더 구체적으로 이해할 수 있습니다."
+                })
+            }
             append(when (test) {
-                OneStageTestId.NBTI -> "선호를 고정된 규칙으로 여기기보다, 어떤 환경에서 에너지가 생기고 어떤 방식이 부담을 줄여 주는지 관찰해 보세요."
-                OneStageTestId.ADHD -> "주의를 유지하거나 일을 시작·마무리하는 어려움이 여러 상황에서 오래 이어지고 생활에 큰 지장을 준다면, 의료 전문가와 구체적인 생활 경험을 상의해 보세요."
-                OneStageTestId.PSYCHOPATHY -> "관계에서 실제로 어떤 행동을 선택하는지, 그 행동이 자신과 상대에게 어떤 영향을 주는지 차분히 살펴보는 것이 더 중요합니다."
+                OneStageTestId.NBTI -> "\n\n이 결과를 일과 관계에서 편안함을 느끼는 조건을 찾는 데 활용해 보세요."
+                OneStageTestId.ADHD -> "\n\n어려움이 생활에 계속 영향을 준다면, 구체적인 경험을 정리해 전문가와 상의하는 것도 도움이 됩니다."
+                OneStageTestId.PSYCHOPATHY -> "\n\n자신의 선택이 관계에 미치는 영향을 돌아보고, 필요할 때 행동을 조정하는 연습으로 연결해 보세요."
             })
         }
 
         val professional = buildString {
             append(when (test) {
-                OneStageTestId.NBTI -> "먼저 네 가지 선호 축을 각각 살펴볼게요. 어느 한쪽이 더 낫다는 뜻은 아니며, 여러 상황에서 당신이 어떤 방식을 편안하게 느끼는지 이해하기 위한 관점입니다.\n\n"
-                OneStageTestId.ADHD -> "아래 내용은 집중과 실행 조절에 관한 생활 경험을 영역별로 풀어본 것입니다. 진단 기준이나 임상 절단점이 아니라, 일상에서 어떤 과정에 도움이 필요한지 살펴보는 자기이해 자료로 읽어 주세요.\n\n"
-                OneStageTestId.PSYCHOPATHY -> "아래에서는 관계와 정서·행동 선택에 관한 네 가지 주제를 나누어 살펴봅니다. 어떤 영역의 응답이 높거나 낮다고 해서 사람의 도덕성이나 가치를 평가하는 것은 아닙니다.\n\n"
+                OneStageTestId.NBTI -> "네 가지 선호 축을 각각 살펴보고, 어떤 환경에서 각 방식이 편안하게 작동하는지 정리했습니다.\n\n"
+                OneStageTestId.ADHD -> "집중과 실행 조절에 관한 생활 경험을 영역별로 살펴보고, 일상에서 활용할 수 있는 지원 방법을 함께 정리했습니다.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "관계와 정서·행동 선택에 관한 네 가지 주제를 나누어 살펴봅니다. 각 영역은 특정 행동 경험을 설명하며 사람의 가치나 도덕성을 평가하지 않습니다.\n\n"
             })
             domains.forEach { d ->
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
                 when (test) {
                     OneStageTestId.NBTI -> {
                         append("이 축에서는 ${axisDirection(d.domain, d.meanSignal)} 쪽이 상대적으로 익숙한 선택으로 나타났어요. ")
-                        append("예를 들어 새로운 정보나 결정을 마주할 때 이런 접근이 자연스럽게 느껴질 수 있습니다. 다만 늘 같은 방식으로 행동해야 한다는 뜻은 아니며, 필요에 따라 반대쪽 방식을 충분히 활용할 수도 있어요.\n")
+                        append("새로운 정보나 결정을 마주할 때 이런 접근이 자연스럽게 느껴질 수 있습니다. 상황에 따라 반대쪽 방식을 활용하는 것도 충분히 가능합니다.\n")
                     }
                     OneStageTestId.ADHD -> {
-                        append("${domainMeaning(test, d.domain)}과 관련해 ${responseLevelPhrase(d.meanSignal)} 생활 경험이 응답에서 나타났어요. ")
-                        append("이 부분이 실제 생활에서 얼마나 불편한지는 환경과 해야 할 일의 종류에 따라 달라질 수 있습니다. 어려움이 반복된다면 의지의 문제로만 여기기보다, 일을 작게 나누거나 외부 알림·도움 같은 환경적 지원을 활용해 볼 수 있어요.\n")
+                        append("${domainMeaning(test, d.domain)}과 관련해 ${responseLevelPhrase(d.meanSignal)} 생활 경험이 나타났어요. ")
+                        append("일의 크기와 주변 자극을 조정하고, 외부 알림이나 주변의 도움을 활용하면 실행을 이어가는 데 도움이 될 수 있습니다.\n")
                     }
                     OneStageTestId.PSYCHOPATHY -> {
-                        append("${domainMeaning(test, d.domain)}과 관련해 응답에서 ${responseLevelPhrase(d.meanSignal)} 경향이 나타났어요. ")
-                        append("이 결과는 특정 상황에서의 자기보고 경향을 설명하는 것이지, 당신의 인격 전체나 타인에게 미칠 위험을 규정하지 않습니다. 실제 행동은 관계와 상황, 선택에 따라 달라질 수 있어요.\n")
+                        append("${domainMeaning(test, d.domain)}과 관련한 경험이 ${responseLevelPhrase(d.meanSignal)} 모습으로 나타났어요. ")
+                        append("실제 관계에서는 상대의 반응과 행동의 결과를 함께 살펴보는 것이 중요합니다.\n")
                     }
                     else -> Unit
                 }
                 append("\n")
             }
+            standout?.let { d ->
+                append("${standoutHeading(test)}\n")
+                append(when (test) {
+                    OneStageTestId.NBTI -> "${axisName(d.domain)}에서 ${axisDirection(d.domain, d.meanSignal)}이 다른 축보다 뚜렷합니다. 이 특성이 편안함으로 이어지는 환경과 부담이 되는 환경을 구분해 보면, 일과 관계에서 자신에게 맞는 조건을 더 구체적으로 파악할 수 있습니다.\n\n"
+                    OneStageTestId.ADHD -> "${d.domain}이 다른 영역보다 두드러집니다. ${domainMeaning(test, d.domain)}이 필요한 상황을 구체적으로 살펴보고, 업무 구조·주변 자극·도구를 어떻게 조정할지 연결해 보는 것이 좋겠습니다.\n\n"
+                    OneStageTestId.PSYCHOPATHY -> "${d.domain}에서 상대적으로 높은 응답이 확인됩니다. ${domainMeaning(test, d.domain)}이 필요한 관계 장면을 떠올리고, 자신의 선택이 상대에게 미치는 영향을 함께 점검해 볼 만합니다.\n\n"
+                })
+            }
             val variableDomains = domainsWithResponseVariation(domains)
             if (variableDomains.isNotEmpty()) {
-                append("상황에 따라 달라질 수 있는 부분\n")
-                append("${variableDomains.joinToString("·")} 영역에서는 응답의 폭이 함께 관찰됐어요. 이것은 모순이나 신뢰도 부족을 뜻하지 않습니다. 같은 사람도 상대, 환경, 피로도와 맡은 역할에 따라 다르게 반응할 수 있으니, 실제 생활에서 어떤 조건일 때 차이가 생기는지 살펴보면 자신을 이해하는 데 도움이 됩니다.\n\n")
+                append("상황에 따라 달라지는 부분\n")
+                append("${variableDomains.joinToString("·")} 영역에서는 상황에 따라 응답이 달라졌습니다. 같은 주제라도 상대, 환경, 피로도와 맡은 역할에 따라 반응이 달라지는 지점을 보여줍니다.\n\n")
             }
             append(when (test) {
-                OneStageTestId.NBTI -> "이 결과를 활용할 때는 선호를 고정된 규칙으로 여기기보다, 어떤 환경에서 에너지가 생기고 어떤 방식이 부담을 줄여 주는지 관찰해 보세요."
-                OneStageTestId.ADHD -> "주의를 유지하거나 일을 시작·마무리하는 어려움이 여러 상황에서 오래 이어지고 생활에 큰 지장을 준다면, 이 결과를 진단으로 받아들이기보다 의료 전문가와 구체적인 생활 경험을 상의해 보세요."
-                OneStageTestId.PSYCHOPATHY -> "특정 응답 몇 개만으로 공감 능력이나 도덕성, 위험성을 단정할 수는 없습니다. 관계에서 실제로 어떤 행동을 선택하는지, 그 행동이 자신과 상대에게 어떤 영향을 주는지 차분히 살펴보는 것이 더 중요합니다."
+                OneStageTestId.NBTI -> "이 결과를 일과 관계에서 편안함을 느끼는 조건을 찾는 데 활용해 보세요."
+                OneStageTestId.ADHD -> "어려움이 이어진다면 구체적인 생활 장면을 정리해 전문가와 상의해 보세요."
+                OneStageTestId.PSYCHOPATHY -> "관계에서 자신의 선택이 상대에게 미치는 영향을 돌아보는 계기로 활용해 보세요."
             })
-            append("\n\n해석의 한계:\n이 문항은 자체 제작 자기보고 문항이며 표준화된 규준·임상 기준·진단 도구가 아닙니다. 결과는 현재 응답을 이해하기 위한 탐색 자료이며, 신뢰도와 타당도는 별도의 표본 조사와 통계 검증이 필요합니다.")
         }
         return OneStageResult(domains, general, professional)
     }
@@ -1153,8 +1193,8 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                         id = id, route = route, title = test.title, art = art, createdAt = createdAt,
                         answered = answers.count { it >= 0 }, total = questions.size,
                         preview = false, sample = sample,
-                        generalHeading = if(sample) "샘플 응답 요약" else "나의 응답 요약",
-                        generalText = result.generalText, professionalHeading = "종합 분석과 영역별 심층 해석",
+                        generalHeading = if(sample) "샘플 결과" else "결과 요약",
+                        generalText = result.generalText, professionalHeading = "더 깊이 살펴보기",
                         professionalText = result.professionalText,
                         sections = result.domains.map { d ->
                             val signal = String.format(java.util.Locale.US, "%.2f", d.meanSignal)
@@ -1171,7 +1211,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                                 signal = d.meanSignal.takeIf { test == OneStageTestId.ADHD }
                             )
                         },
-                        disclaimer = "자체 제작 문항의 임시 결과이며 통계적 신뢰도·타당도 검증 전입니다. 진단이나 위험도 평가가 아닙니다."
+                        disclaimer = "자체 제작 자기보고 문항을 바탕으로 한 결과이며, 표준화된 임상 진단검사를 대신하지 않습니다."
                     )
                 }
                 LaunchedEffect(record.id) { archive.add(record) }
