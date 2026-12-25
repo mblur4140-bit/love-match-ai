@@ -4617,3 +4617,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 검토 중이라는 임시 안내를 제거하고 각 문항과 일치하는 응답 기간 및 범위(음주 3개월/안전 12개월, 섭식 4주, 공황 1개월, 기분 변화 12개월)로 수정.
 - 기준 커밋: `106dc6dcde0e6f13f131af61d00f238fd27cfc30`. 결과 커밋: `8f0b65205adf6e61de1f26993c5db2584ec912de`.
 - 검증: 저장 성공. 질문·응답 옵션 연결과 단위 테스트 예정.
+
+
+### 2026-12-25 19:55:47 KST — 18개 검사 실제 분석·서술·안전 분리 테스트 추가
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 질문·일반/전문 리포트(118–135). 대형 기능 모듈: 응답 점수·근거 서술·안전 항목 검증. 작은 세부 모듈: `DraftAssessmentBankTest.everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`, `skippedAnswersAreNotScoredAndSafetyFlagsStayOutsideDomainScores`.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 18개 검사 모두에서 문항별 선택 응답을 분석해 일반·전문 리포트가 생성되는지, 미응답 제외, 역채점, 안전 확인 항목의 점수 분리를 검증하는 테스트 추가.
+- 기준 커밋: `0a1febc4f850805cdb49ef9727cc4f8f3ea5f9f9`. 결과 커밋: `2c78f252ef322555dc3511c24c312637aefb11e1`.
+- 검증: 테스트 소스 저장 성공. 실행은 최신 통합 소스에서 예정.
