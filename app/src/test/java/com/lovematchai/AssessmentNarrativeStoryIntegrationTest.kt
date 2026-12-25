@@ -30,7 +30,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(AssessmentNarrativeStoryMatcher.match(profile).isNotEmpty())
 
         assertTrue(result.generalText.contains("예를 들어"))
-        assertTrue(result.generalText.contains("대응 방식이 달라집니다"))
+        assertTrue(result.generalText.contains("대응 방식이 달라질 수 있어요"))
         assertFalse(result.generalText.contains("부담으로 이어질 수 있어요"))
         assertTrue(result.professionalText.contains("자원 응답"))
         assertTrue(result.professionalText.contains("실제 인물의 일화"))
