@@ -155,9 +155,11 @@ class DraftAssessmentBankTest {
         assertNull(contextDomain.meanScore)
         assertEquals(0, contextDomain.scoredCount)
         contextEvidence.selectedTexts.forEach { selected ->
-            assertTrue(result.generalText.contains(selected))
-            assertTrue(result.professionalText.contains(selected))
+            assertFalse(result.generalText.contains(selected))
+            assertFalse(result.professionalText.contains(selected))
         }
+        assertTrue(result.generalText.contains("관련 생활 맥락"))
+        assertTrue(result.professionalText.contains("관련 생활 맥락"))
         assertTrue(result.generalText.contains("점수나 종합지수에 더하지 않고"))
         assertTrue(result.professionalText.contains("점수나 종합지수에 더하지 않고"))
     }
