@@ -75,9 +75,9 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 val completedBefore = assessmentHasCompletedBefore(archive.records, test.route)
                 AssessmentStartOrRetakeAction(connection,
                     needsRetakeGate = assessmentRetakeNeedsGate(completedBefore, attemptAuthorized),
-                    preview = true, firstLabel = "검사 시작하기", introStyle = true,
+                    preview = false, firstLabel = "검사 시작하기", retakeLabel = "검사 다시 하기", introStyle = true,
                     enabled = !archive.loading && (test.contextOptions.isEmpty() || context.isNotEmpty()),
-                    onStart = { attemptAuthorized = true; index = 0; sample = false })
+                    onStart = { attemptAuthorized = false; index = 0; sample = false })
                 OutlinedButton(onClick={
                     answers=test.questions.map { question ->
                         val rule = DraftAssessmentEngine.ruleFor(test, question)
@@ -161,7 +161,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 onStart = {
                     if (record.answered > 0 || sample) archive.add(record)
                     val returnToIntro = sample
-                    attemptAuthorized = true; sample = false; finished = false
+                    attemptAuthorized = false; sample = false; finished = false
                     index = if (returnToIntro) -1 else 0
                     context = if (returnToIntro) "" else context
                     showProgress = false
