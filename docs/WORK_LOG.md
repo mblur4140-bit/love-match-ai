@@ -4824,3 +4824,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 답변은 했지만 '잘 모르겠다' 등으로 점수 산출에서 제외된 선택을 전체 응답 수와 별도로 집계. 평균은 실제 점수화 가능한 응답 개수와 함께 표시하며, 점수 근거가 없을 때 맥락 정보가 있다고 잘못 안내하지 않도록 일반·전문 문장 보완.
 - 기준 커밋: `0f568afcf367daef574d85ab35a6cf0534db87cb`. scoring 결과: `c7fbc8b9dd7677c655bc2847ce26ccb272e25778`; screen 결과: `19c937a7c0079d81e0594758bde8e890e267cc36`.
 - 검증: 저장 성공. CI 재실행 대기.
+
+
+### 2026-12-25 20:10:40 KST — 판단 어려움 응답의 태그 신호를 미채점으로 명시
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 문항·응답·전문 리포트(118–135). 대형 기능 모듈: 답변 신호 태그·미채점 처리. 작은 세부 모듈: `AssessmentEvidenceTagger.forDraftChoice`, `AssessmentEvidenceTagsTest`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 선택지의 점수 값이 null인 판단 어려움 응답을 정방향/역방향 채점 신호로 표시하지 않고 `uncertain_response_not_scored`로 구분. 맥락 전용 및 안전 확인 선택은 기존 별도 신호를 유지.
+- 기준 커밋: `f33b900b0b067e7e295f1cd59cf43a81c27b0c71`. tagger 결과: `033a80971eac036dd8595710d56005d8e53c08bc`; test 결과: `67c0ac3ec32b4827e9da16098db525dc382266df`.
+- 검증: 저장 성공. CI 예정.
