@@ -6842,3 +6842,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 1cb09b2e5f19ad4f2b31724bef4d49bb8965f180.
 - 결과 소스 커밋: f00332ff7624237730b885ca844fd63956b93a82.
 - 검증 상태: 코드·테스트 변경 저장 완료. 새 커밋의 GitHub Actions 단위 테스트 대기. 직전 커밋 1cb09b2e5f19ad4f2b31724bef4d49bb8965f180의 Theme 2 validation은 성공(278개 테스트 실행 워크플로 전체 성공 확인). APK 빌드·실기기 검증 미실시.
+
+
+### 2026-12-26 02:08:45 KST — 일반·전문 리포트 분석 역할 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 계획 계층
+- 대형 기능 모듈: 일반·전문 리포트의 서로 다른 분석 주제 배분
+- 작은 세부 모듈: AssessmentNarrativePlanner, AssessmentNarrativeInsightKind, RESPONSE_DISTRIBUTION
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt; app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt; docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md; docs/WORK_LOG.md
+- 변경 이유: 일반 리포트에 사용한 핵심 성향 주제가 전문 리포트에도 같은 의미로 반복될 수 있어, 전문 리포트가 새로운 분석 정보를 제공하도록 역할을 분리한다.
+- 변경 내용: 일반 리포트는 반복 근거가 있는 핵심 패턴과 확인된 개인 자원을 다룬다. 전문 리포트는 같은 영역의 응답 분포(평균 신호·범위·응답 수·일관성 상태), 명시적으로 비교 가능한 영역 간 상호작용, 제한된 근거를 별도 주제로 받는다. 개인 자원 해석은 두 리포트에서 강점 문장으로 중복되지 않도록 분리했다. 합성 프로필 테스트와 설계 문서를 갱신했다.
+- 보존 사항: 질문은행·선택지·채점·유형 판정·저장 데이터·안전 신호·기존 리포트 UI/연결은 변경하지 않았다.
+- 기준 커밋: 1e828191fb12041d1851c2d0e64d2f64f7ccca69.
+- 결과 소스 커밋: 0ea133b84e3944bc4239b0ac6ef38df85a209795.
+- 결과 테스트 커밋: 5a38c6fd899c608537f88f9bb140cdd1685c8c0a.
+- 결과 설계 문서 커밋: 3a46abd4929fbc402a1b5a3fbaa004da399576dc.
+- 검증 상태: 세 변경 커밋의 브랜치 반영을 확인한다. 새 코드의 CI 단위 테스트는 대기/실행 상태 확인 필요. APK 빌드 및 실기기 검증은 수행하지 않았다.
