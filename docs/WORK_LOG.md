@@ -5926,3 +5926,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `d7e2b3e01a89e2fcbe513ce988d650858a800de0`.
 - 소스 커밋: `ba0287d3bdce63cfc623cf2b523217b1c97a1933`.
 - 검증 상태: 실패한 두 테스트의 기대 동작을 코드와 대조해 수정했다. CI 재실행 대기. APK 빌드는 수행하지 않았다.
+
+### 2026-12-25 23:03:04 KST — 정성 리포트 요약의 Kotlin 조사 보간 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 검사 일반·전문 리포트(118–135)
+- 대형 기능 모듈: 선택 답변 정성 맥락 요약
+- 작은 세부 모듈: `qualitativeEvidenceSummary`의 `joined` 문자열 조사 결합 2곳
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI에서 Kotlin이 `$joined이`를 변수명으로 해석해 컴파일 오류가 발생했다.
+- 변경 내용: 두 곳을 `${joined}이`로 수정했다.
+- 보존 사항: 정성 요약 내용과 점수·태그·응답 데이터는 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `508468125f80ab002064a62e3ee7695e470a2320`.
+- 수정 커밋: `8dc73285f72fc80c6b9aa812f9fe2de40cf94c2a`.
+- 검증 상태: 현재 파일에서 잘못된 보간 0건, 올바른 보간 2건 확인. CI 재검증 대기.
