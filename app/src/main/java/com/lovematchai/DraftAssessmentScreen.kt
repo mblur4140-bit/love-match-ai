@@ -111,6 +111,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                             EvidenceMetric.FREQUENCY -> "빈도"
                             EvidenceMetric.AGREEMENT -> "동의"
                             EvidenceMetric.IMPACT -> "영향"
+                            EvidenceMetric.DURATION -> "지속 기간"
                             EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
                             EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호"
                             EvidenceMetric.ENDORSED_BEHAVIOR -> "행동·경험"
