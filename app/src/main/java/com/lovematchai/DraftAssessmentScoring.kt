@@ -186,7 +186,8 @@ internal object DraftAssessmentEngine {
             "BIP-07", "BIP-08", "BIP-09", "BIP-10", "BIP-11", "BIP-12" ->
                 scored(listOf(
                     DraftAnswerOption("없었다", 0), DraftAnswerOption("한 차례 있었다", 1),
-                    DraftAnswerOption("두 차례 있었다", 2), DraftAnswerOption("세 차례 이상 반복되었다", 4),
+                    DraftAnswerOption("두 차례 있었다", 2), DraftAnswerOption("세 차례 있었다", 3),
+                    DraftAnswerOption("네 차례 이상 반복되었다", 4),
                     DraftAnswerOption("반복되었으나 횟수는 기억하기 어렵다", null), unsure
                 ), EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-13" -> scored(listOf(
@@ -197,7 +198,8 @@ internal object DraftAssessmentEngine {
             "BIP-14" -> scored(listOf(
                 DraftAnswerOption("주변에서 다르다고 말한 적이 없다", 0),
                 DraftAnswerOption("한 차례 들었다", 1), DraftAnswerOption("두 차례 들었다", 2),
-                DraftAnswerOption("여러 차례 반복해서 들었다", 3), DraftAnswerOption("기억하기 어렵다", null)
+                DraftAnswerOption("세 차례 들었다", 3), DraftAnswerOption("네 차례 이상 반복해서 들었다", 4),
+                DraftAnswerOption("기억하기 어렵다", null)
             ), EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-15" -> scored(listOf(
                 DraftAnswerOption("생활에 영향이 없었다", 0), DraftAnswerOption("약간 신경 쓰이는 정도였다", 1),
