@@ -4707,3 +4707,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 리포트에 검사별 기준 기간을 직접 표기하고, 패턴 점수는 동의 지표인지 빈도·지속·영향 지표인지에 따라 해석 주의 문구를 구분. 보관 허용 조건의 if 식을 괄호로 명확히 표현.
 - 기준 커밋: `cd45ec0e4bb999378765f6591e839c7f297eca35`. scoring 결과: `95d781b4c5c8f70001badcce77fefc806747f0aa`; archive 결과: `10a33e62bda441e9023b069c1181a3e940585e87`.
 - 검증: 두 파일 저장 성공. 컴파일·테스트 예정.
+
+
+### 2026-12-25 20:00:32 KST — 특수 문항 응답 방식 및 맥락 보존 테스트 추가
+- 작업자: ChatGPT
+- 앱 페이지: 음주·애착·양극성 검사 결과(122, 127, 131). 대형 기능 모듈: 다중 선택·지속 기간·불확실 응답·관계 맥락 분석. 작은 세부 모듈: `DraftAssessmentBankTest.reverseScoringContextAndSafetyItemsAreExplicit`.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 음주 상황 복수 선택이 점수 없이 근거로 보존되는지, 불확실한 기분 변화 횟수는 점수에서 제외되는지, 지속 기간은 별도 지표인지, 시작 시 선택한 관계 맥락이 두 리포트에 포함되는지 검증.
+- 기준 커밋: `1fe1a80f6de5efef796a2650ef85b295979a637a`. 결과 커밋: `4dd8d91cad47db2b0b128fcb9ece22bbb054dbcc`.
+- 검증: 테스트 소스 저장 성공. 전체 CI 실행 예정.
