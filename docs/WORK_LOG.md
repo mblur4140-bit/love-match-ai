@@ -6430,3 +6430,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `7ff2c4174175750e4a057589d55ba63d6fc428a5`.
 - 소스 결과 커밋: `8f4e4887c7fa98c2999d3d698022dc30ee71b1fc`.
 - 검증 상태: 소스·테스트 변경을 공식 브랜치에 저장했다. CI 단위 테스트 결과 대기. 로컬 Gradle 테스트, APK 빌드 및 실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 00:59:47 KST — 응답 변동 서술 회귀 테스트 기대값 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 검사 리포트 서술 회귀 단위 테스트
+- 대형 기능 모듈: 답변 분포 변화에 따른 이야기형 출력 검증
+- 작은 세부 모듈: `oneStageNarrativesDistinguishStableAndVariableAnswersWithTheSameFirstChoice`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 테스트가 이미 삭제된 구형 메타 문구 `질문에 따라 응답 차이가 있어`를 기대하고 있어, 최신 리포트 구현과 테스트 기준이 일치하지 않았다.
+- 변경 내용: 안정 응답 프로필에는 넓은 선택 폭 표현이 나오지 않고, 변동 응답 프로필에는 `선택 폭이 넓게`라는 실제 개인화 서술이 포함되는지 검증하도록 기대값을 교체했다.
+- 기준 커밋: `846999e1d828cfea975e8b75ab5f66ef49e7c2ea`.
+- 결과 커밋: `3e5583369ad34573d78d6219132cdd61d26e29e8`.
+- 검증 상태: 테스트 수정 저장 완료. CI 단위 테스트 재실행 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
