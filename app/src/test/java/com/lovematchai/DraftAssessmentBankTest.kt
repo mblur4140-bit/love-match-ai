@@ -488,4 +488,63 @@ class DraftAssessmentBankTest {
         assertFalse(result.generalText.contains("관련 생활 맥락 2개"))
         assertFalse(result.professionalText.contains("관련 생활 맥락 2개"))
     }
+
+    @Test fun engineAlignedQuestionCountsCoverEveryMeasurementFacet() {
+        val expectedDraftCounts = mapOf(
+            118 to 19, 119 to 19, 120 to 20, 121 to 20, 122 to 24,
+            123 to 20, 124 to 20, 125 to 20, 126 to 20, 127 to 20,
+            128 to 20, 129 to 24, 130 to 24, 131 to 24,
+            Theme2Routes.BPD_TEST to 24, 133 to 20, 134 to 20, Theme2Routes.AUTISM_TEST to 23
+        )
+        expectedDraftCounts.forEach { (route, expected) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            assertEquals("${assessment.title} total items", expected, assessment.questions.size)
+            assertEquals("${assessment.title} question IDs must be unique",
+                assessment.questions.size, assessment.questions.map { it.id }.toSet().size)
+        }
+
+        val adhd = OneStageQuestionBank.all.filter { it.id.startsWith("ADHD-") }
+        val psychopathy = OneStageQuestionBank.all.filter { it.id.startsWith("PSY-") }
+        val nbti = OneStageQuestionBank.all.filter { it.id.startsWith("NBTI-") }
+        assertEquals(30, adhd.size)
+        assertEquals(35, psychopathy.size)
+        assertEquals(80, nbti.size)
+        assertEquals(5, adhd.groupBy { it.domain }.size.let { adhd.groupBy { q -> q.domain }.values.minOf { it.size } })
+        assertEquals(setOf(8, 9), psychopathy.groupBy { it.domain }.values.map { it.size }.toSet())
+
+        val expectedTotal = DraftAssessmentBank.tests.sumOf { it.questions.size } +
+            adhd.size + psychopathy.size + nbti.size
+        assertEquals(526, expectedTotal)
+
+        val alcohol = DraftAssessmentBank.byRoute(127)!!
+        assertEquals(EvidenceMetric.EXPERIENCE_INTENSITY,
+            DraftAssessmentEngine.ruleFor(alcohol, alcohol.questions.first { it.id == "ALC-13" }).metric)
+        assertEquals(EvidenceMetric.IMPACT,
+            DraftAssessmentEngine.ruleFor(alcohol, alcohol.questions.first { it.id == "ALC-20" }).metric)
+        val panic = DraftAssessmentBank.byRoute(129)!!
+        assertEquals(EvidenceMetric.FREQUENCY,
+            DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-18" }).metric)
+        val bipolar = DraftAssessmentBank.byRoute(131)!!
+        assertEquals(EvidenceMetric.DURATION,
+            DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-24" }).metric)
+        val autism = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
+        assertEquals(EvidenceMetric.IMPACT,
+            DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-22" }).metric)
+        val stress = DraftAssessmentBank.byRoute(124)!!
+        assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE,
+            DraftAssessmentEngine.ruleFor(stress, stress.questions.first { it.id == "STR-19" }).meaning)
+
+        val allNewDraftItems = DraftAssessmentBank.tests.flatMap { assessment ->
+            assessment.questions.filter { question ->
+                question.id.substringAfterLast("-").toIntOrNull()?.let { it >= 13 } == true
+            }.map { assessment to it }
+        }
+        assertTrue(allNewDraftItems.isNotEmpty())
+        allNewDraftItems.forEach { (assessment, question) ->
+            val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+            assertTrue("${question.id} must have scored evidence", rule.options.any { it.score != null })
+            assertTrue("${question.id} must retain an interpretable domain", question.domain.isNotBlank())
+        }
+    }
+
 }
