@@ -52,7 +52,7 @@ class AssessmentStrengthContextAnalyzerTest {
     }
 
     @Test
-    fun twoQuestionResourceFacetIsNotOverstated() {
+    fun twoQuestionResourceFacetRetainsLimitedSignalWithoutClaimingConfirmation() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.EMOTION_TEST)!!
         val answers = test.questions.map { 4 }
         val result = DraftAssessmentEngine.analyze(test, answers)
@@ -61,6 +61,7 @@ class AssessmentStrengthContextAnalyzerTest {
         val finding = analysis.resourceFindings.single { it.facetLabel == "타인에게 표현하기" }
 
         assertEquals(2, finding.scoredEvidenceCount)
-        assertEquals(AssessmentResourceEvidenceState.INSUFFICIENT_EVIDENCE, finding.state)
+        assertEquals(AssessmentResourceEvidenceState.LIMITED_RESOURCE_SIGNAL, finding.state)
+        assertEquals(4.0, finding.meanSignal!!, 0.0)
     }
 }

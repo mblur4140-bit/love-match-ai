@@ -3,6 +3,10 @@ package com.lovematchai
 
 internal enum class AssessmentFacetPatternState {
     INSUFFICIENT_EVIDENCE,
+    SINGLE_RESPONSE,
+    LIMITED_CONSISTENT_RESPONSES,
+    LIMITED_VARIABLE_RESPONSES,
+    LIMITED_OPPOSING_RESPONSES,
     CONSISTENT_RESPONSES,
     VARIABLE_RESPONSES,
     OPPOSING_RESPONSES
@@ -59,7 +63,14 @@ internal object AssessmentPatternAnalyzer {
             }
             val opposing = hasOpposingResponses(facet.metric, signals)
             val state = when {
-                count < MINIMUM_EVIDENCE -> AssessmentFacetPatternState.INSUFFICIENT_EVIDENCE
+                count == 0 -> AssessmentFacetPatternState.INSUFFICIENT_EVIDENCE
+                count == 1 -> AssessmentFacetPatternState.SINGLE_RESPONSE
+                count < MINIMUM_EVIDENCE && range != null && range < VARIABLE_RANGE ->
+                    AssessmentFacetPatternState.LIMITED_CONSISTENT_RESPONSES
+                count < MINIMUM_EVIDENCE && opposing ->
+                    AssessmentFacetPatternState.LIMITED_OPPOSING_RESPONSES
+                count < MINIMUM_EVIDENCE ->
+                    AssessmentFacetPatternState.LIMITED_VARIABLE_RESPONSES
                 range == null || range < VARIABLE_RANGE -> AssessmentFacetPatternState.CONSISTENT_RESPONSES
                 opposing -> AssessmentFacetPatternState.OPPOSING_RESPONSES
                 else -> AssessmentFacetPatternState.VARIABLE_RESPONSES

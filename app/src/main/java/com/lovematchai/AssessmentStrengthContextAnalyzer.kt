@@ -3,6 +3,8 @@ package com.lovematchai
 
 internal enum class AssessmentResourceEvidenceState {
     INSUFFICIENT_EVIDENCE,
+    LIMITED_RESOURCE_SIGNAL,
+    LIMITED_MIXED_RESOURCE_SIGNAL,
     RESOURCE_SIGNAL_SUPPORTED,
     MIXED_RESOURCE_SIGNAL,
     MODERATE_RESOURCE_SIGNAL,
@@ -54,8 +56,13 @@ internal object AssessmentStrengthContextAnalyzer {
                 val mean = pattern?.meanSignal ?: facet.meanSignal
                 val range = pattern?.signalRange ?: facet.signalRange
                 val state = when {
+                    count == 0 -> AssessmentResourceEvidenceState.INSUFFICIENT_EVIDENCE
+                    count < MINIMUM_RESOURCE_EVIDENCE &&
+                        (pattern?.state == AssessmentFacetPatternState.LIMITED_OPPOSING_RESPONSES ||
+                            pattern?.state == AssessmentFacetPatternState.LIMITED_VARIABLE_RESPONSES) ->
+                        AssessmentResourceEvidenceState.LIMITED_MIXED_RESOURCE_SIGNAL
                     count < MINIMUM_RESOURCE_EVIDENCE ->
-                        AssessmentResourceEvidenceState.INSUFFICIENT_EVIDENCE
+                        AssessmentResourceEvidenceState.LIMITED_RESOURCE_SIGNAL
                     pattern?.state == AssessmentFacetPatternState.OPPOSING_RESPONSES ||
                         pattern?.state == AssessmentFacetPatternState.VARIABLE_RESPONSES ->
                         AssessmentResourceEvidenceState.MIXED_RESOURCE_SIGNAL

@@ -21,7 +21,7 @@ class AssessmentPatternAnalyzerTest {
     }
 
     @Test
-    fun twoQuestionFacetIsNotPresentedAsSufficientEvidence() {
+    fun twoQuestionFacetRetainsItsSignalAsLimitedEvidence() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
         val answers = test.questions.map { 0 }
         val result = DraftAssessmentEngine.analyze(test, answers)
@@ -34,7 +34,20 @@ class AssessmentPatternAnalyzerTest {
 
         assertEquals(2, pattern.totalQuestionCount)
         assertEquals(2, pattern.scoredEvidenceCount)
-        assertEquals(AssessmentFacetPatternState.INSUFFICIENT_EVIDENCE, pattern.state)
+        assertEquals(AssessmentFacetPatternState.LIMITED_CONSISTENT_RESPONSES, pattern.state)
+        assertEquals(AssessmentSignalBand.HIGHER_SIGNAL, pattern.signalBand)
+        assertEquals(4.0, pattern.meanSignal!!, 0.0)
+    }
+
+    @Test
+    fun oneQuestionFacetRetainsItsSingleResponseSignal() {
+        val profile = profile(EvidenceMetric.FREQUENCY, listOf(4.0), totalQuestions = 3)
+        val pattern = AssessmentPatternAnalyzer.analyze(profile).facets.single()
+
+        assertEquals(AssessmentFacetPatternState.SINGLE_RESPONSE, pattern.state)
+        assertEquals(AssessmentSignalBand.HIGHER_SIGNAL, pattern.signalBand)
+        assertEquals(1, pattern.scoredEvidenceCount)
+        assertEquals(4.0, pattern.meanSignal!!, 0.0)
     }
 
     @Test

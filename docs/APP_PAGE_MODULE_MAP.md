@@ -610,3 +610,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 구현 파일: app/src/main/java/com/lovematchai/AssessmentPatternAnalyzer.kt; 테스트: app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt
 - 분석 경계: 최소 3개 점수화 근거가 없는 영역은 근거 부족으로 유지. 응답 변동만으로 상황 원인이나 맥락 효과를 추정하지 않으며, NBTI의 방향 선호는 일반 0–4 신호와 별도 구분한다.
 - 상태: 리포트 생성 경로에 아직 연결하지 않은 독립 분석 계층. CI 단위 테스트 검증 대기.
+
+
+## 적은 문항 영역의 근거 보존 보완 (2026-12-26)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 연결·검증 기준 | 상태 |
+|---|---|---|---|---|---|
+| N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라 | 소수 문항 영역의 응답 근거 활용 및 신뢰 수준 구분 | `AssessmentPatternAnalyzer`, `AssessmentStrengthContextAnalyzer`, `AssessmentFacetPatternState`, `AssessmentResourceEvidenceState` | `app/src/main/java/com/lovematchai/AssessmentPatternAnalyzer.kt`; `app/src/main/java/com/lovematchai/AssessmentStrengthContextAnalyzer.kt`; 관련 단위 테스트 | 응답 0개는 신호 없음, 1개는 단일 응답, 2개는 제한된 공통·변동·상반 신호로 구분. 3개 이상은 기존 반복 패턴 판정. | 근거가 적어도 수치·방향·응답 수를 보존하며, 제한된 근거를 확정적 특성으로 과장하지 않도록 분석 상태를 분리. |
+- 이전의 ‘3개 미만은 모두 근거 부족’ 기준을 보완한다. 적은 응답도 패턴 프로필에 남겨 리포트가 제한된 단서로 활용할 수 있게 하며, 근거량과 확실성은 별도 표시한다.
