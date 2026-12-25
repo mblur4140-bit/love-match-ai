@@ -4590,3 +4590,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존 NBTI·ADHD·사이코패스 3개 라우트만 허용하던 영구 보관 조건을 현재 공식 검사 라우트 21개로 확장. 샘플·미리보기는 계속 저장하지 않으며, 실제 응답이 1개 이상 기록된 결과를 보관하고 건너뛴 문항은 응답률과 리포트에서 누락으로 표시.
 - 기준 커밋: `db951262c143920257d0e26b3f2af96d2cfec852`. 결과 커밋: `bcdfcf658145e54169afaaf778e3a701e79c5fab`.
 - 검증: 저장 성공. 보관함·대시보드 테스트 갱신 및 CI 검증 예정.
+
+
+### 2026-12-25 19:54:26 KST — 21개 검사 보관함 저장 정책 테스트 갱신
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11). 대형 기능 모듈: 암호화 결과 보관 정책. 작은 세부 모듈: `NeonAssessmentDesignTest.archiveCreatesTwoSeparateCardsAndKeepsDistinctRetakes`.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 118·135 등 추가 검사 라우트와 일부 문항 미응답 결과의 저장 허용, 샘플/미리보기/검사 허브/응답 0개 결과의 저장 금지를 검증하도록 수정.
+- 기준 커밋: `bcdfcf658145e54169afaaf778e3a701e79c5fab`. 결과 커밋: `de57afcdc0238d500d9ecbb2de46405482da8535`.
+- 검증: 테스트 소스 저장 성공. 실행은 전체 연결 후 예정.
