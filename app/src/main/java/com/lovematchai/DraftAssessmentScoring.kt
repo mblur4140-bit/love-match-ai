@@ -845,7 +845,7 @@ internal object DraftAssessmentEngine {
             "생각의 반복과 전환" to listOf("생각", "걱정", "반복", "주의")
         )
         val signals = signalRules.mapIndexedNotNull { index, (label, keywords) ->
-            val hits = details.count { detail -> keywords.any(detail::contains) }
+            val hits = details.count { detail -> keywords.any { keyword -> detail.contains(keyword) } }
             if (hits >= 2) Triple(label, hits, index) else null
         }.sortedWith(compareByDescending<Triple<String, Int, Int>> { it.second }.thenBy { it.third })
             .take(2)
