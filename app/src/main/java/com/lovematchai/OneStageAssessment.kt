@@ -978,6 +978,13 @@ internal object OneStageScoring {
         else -> domain
     }
 
+    private fun representativeEvidence(evidence: List<OneStageAnswerEvidence>): List<OneStageAnswerEvidence> {
+        if (evidence.size <= 3) return evidence
+        val ordered = evidence.sortedBy { it.choiceTags.rawSignal ?: 0 }
+        return listOf(ordered.first(), ordered[ordered.size / 2], ordered.last())
+            .distinctBy { it.questionId }
+    }
+
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
         val answered = questions.indices.mapNotNull { index ->
             val question = questions[index]
@@ -1065,7 +1072,11 @@ internal object OneStageScoring {
                 if (contextLabels.isNotEmpty()) {
                     append("문항은 ${contextLabels.joinToString("·")} 맥락을 포함하며, 선택은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
                 } else append("응답은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
-                d.evidence.take(2).forEach { item ->
+                val representativeItems = representativeEvidence(d.evidence)
+                if (d.evidence.size > 3) {
+                    append("대표 응답 근거 (낮은·중간·높은 응답 신호)\\n")
+                }
+                representativeItems.forEach { item ->
                     val metricName = when (item.choiceTags.metric) {
                         EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
                         EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
