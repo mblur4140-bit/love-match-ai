@@ -114,7 +114,7 @@ internal object DraftAssessmentEngine {
     )
     private val unsure = DraftAnswerOption("잘 모르겠다 / 판단하기 어렵다", null)
     private val safetyOptions = listOf(
-        DraftAnswerOption("없었다", 0),
+        DraftAnswerOption("없었다", null),
         DraftAnswerOption("있었다", null, safetyConcern = true),
         DraftAnswerOption("답하기 어렵다", null)
     )
