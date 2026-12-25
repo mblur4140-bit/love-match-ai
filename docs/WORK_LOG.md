@@ -5543,3 +5543,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: NBTI 축 설명에서 모든 축마다 반대 성향도 가능하다는 상투적 문장을 제거하고 균형 응답과 뚜렷한 선호를 구분. ADHD·사이코패스 응답 수준을 관찰된 보고 빈도와 상황 차이 중심으로 표현. 세 검사 전문/일반의 핵심 특징은 본문 영역 설명을 복사하지 않고 환경 조건·실제 상황 구분 등 추가 해석을 제공. 추가 18개 검사도 강조 영역에서 본문의 영역 설명을 반복하지 않고, 자원 활용·상황 맥락·부담이 커지는 조건 등 별도 해석을 제공. 두 리포트의 마무리 문장도 서로 다른 실천 방향으로 정리.
 - 기준 커밋: `1a028093d48ba6968df2d1a4cd8a04d41e8cecfd`. 소스 변경 커밋: `8070bd32077beb919122042da938743f1ef34101`, `f2c04762f6d6bf4c6da119f597bb0c51dcd16009`.
 - 검증: GitHub 저장 성공. 회귀 테스트 추가 및 CI 실행 전. 실제 기기 렌더링 미검증. APK 빌드 없음.
+
+
+### 2026-12-25 22:20:49 KST — 근거 수준별 NBTI 서술 회귀 테스트 추가
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사 결과 일반·전문 리포트. 대형 기능 모듈: 성향 축 응답의 강도·균형 해석 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageNBTIReportsDistinguishClearAndBalancedPreferences`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 뚜렷한 선호와 균형에 가까운 응답을 같은 문장으로 설명하지 않고, 근거 수준에 맞춰 표현이 달라지는지 검증하기 위함.
+- 변경 내용: 강한 축 신호에서는 선호 방식이 분명하게 나타나는 표현을 확인하고, 균형 응답에서는 두 방식을 비슷하게 활용하며 상황에 따라 달라진다는 표현을 확인하는 회귀 테스트 추가.
+- 기준 커밋: `4b4c473891cbc25e015d84dbc9032cb9182e88d3`. 테스트 변경 커밋: `c40fda075408d70f4364de659ab87dc8823f4f95`.
+- 검증: GitHub 저장 성공. CI 단위 테스트 실행 결과 대기. 실제 기기 렌더링 미검증. APK 빌드 없음.
