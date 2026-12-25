@@ -9558,3 +9558,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `0ec589d9caafe3858219797d670ff3db6e831648`.
 - 검증 상태: 소스 변경 및 공식 브랜치 HEAD 반영 확인. 회귀 테스트 추가 및 CI 검증 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:42:00+09:00 양극성 후속 문항 월평균 빈도 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 상세·질문·일반/전문 리포트 (검사 내부 질문 상태)
+- 대형 기능 모듈: 양극성 기분 변화 검사 질문·선택지·측정 지표 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.bipolarFollowUpPromptsMatchMonthlyFrequencyScale`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: BIP-18~23 질문 문구 수정이 실제 응답 선택지와 월평균 빈도 측정 지표에 맞는지 자동 검증하기 위함.
+- 변경 내용: 6개 문항 각각의 최근 12개월 기준, 월평균 빈도 질문 표현, FREQUENCY 지표, 다섯 개 월평균 빈도 선택지의 정확한 문구를 함께 확인하는 회귀 테스트 추가.
+- 기준 커밋: `be0cd5812f82d65e42eef8dcc24c6b99271cd466`.
+- 테스트 변경 커밋: `179e2305515ee917949e6e8a46a3bd41a13f0537`.
+- 검증 상태: 테스트 소스 변경 및 공식 브랜치 HEAD 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
