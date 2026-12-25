@@ -993,6 +993,67 @@ internal object OneStageScoring {
         else -> domain
     }
 
+    private fun oneStageDomainNarrative(
+        test: OneStageTestId, domain: OneStageDomainResult, index: Int, professional: Boolean
+    ): String {
+        if (test == OneStageTestId.NBTI) {
+            val balanced = kotlin.math.abs(domain.meanSignal) <= 0.25
+            val direction = axisDirection(domain.domain, domain.meanSignal)
+            val observation = if (balanced) {
+                when (index % 3) {
+                    0 -> "두 방식을 비슷하게 활용하며, 상황에 따라 선택이 달라지는 모습이에요."
+                    1 -> "한쪽으로 고정되기보다 주제와 환경에 맞춰 두 방식을 오가는 편이에요."
+                    else -> "이번 응답에서는 두 선택 방식이 비슷한 비중으로 확인됐어요."
+                }
+            } else {
+                when (index % 3) {
+                    0 -> axisPreferenceNarrative(domain.domain, domain.meanSignal)
+                    1 -> "응답에서는 $direction이 더 자연스럽게 선택됐어요."
+                    else -> "이번 응답에서 $direction이 상대적으로 분명하게 드러났어요."
+                }
+            }
+            val context = when (domain.domain) {
+                "EI" -> "대화 전후의 에너지 변화와 혼자 정리할 때의 효율을 비교해 보세요."
+                "SN" -> "구체적인 사실과 앞으로의 가능성 중 어떤 정보가 판단에 더 큰 도움을 주는지 살펴보세요."
+                "TF" -> "원칙을 적용한 결과와 사람에게 미친 영향을 함께 고려했을 때 판단이 어떻게 달라지는지 확인해 보세요."
+                else -> "계획을 세웠을 때와 상황에 맞춰 조정했을 때 어느 쪽에서 부담이 줄어드는지 비교해 보세요."
+            }
+            return if (professional) "$observation $context" else observation
+        }
+
+        val meaning = domainMeaning(test, domain.domain)
+        val frequency = responseLevelPhrase(domain.meanSignal)
+        val observation = when (index % 4) {
+            0 -> "$meaning과 관련한 경험은 $frequency."
+            1 -> "응답을 종합하면 $meaning에서 보고된 경험은 $frequency."
+            2 -> "일상에서 $meaning을 다루는 장면에서는 $frequency."
+            else -> "이번 응답에서 확인된 내용은 $meaning과 관련해 $frequency."
+        }
+        val context = when (test) {
+            OneStageTestId.ADHD -> when (domain.domain) {
+                "주의 유지" -> "주의가 흐트러지는 순간과 다시 집중하는 데 도움이 되는 조건을 구분해 보세요."
+                "정리·작업기억" -> "여러 단계의 정보를 메모나 시각적 순서로 밖에 두었을 때 부담이 줄어드는지 확인해 보세요."
+                "시작·마무리" -> "시작을 늦추는 요소와 마무리를 돕는 단서를 따로 살펴보면 실행 전략을 정하기 쉽습니다."
+                "활동 조절" -> "움직임이 필요한 순간과 집중을 유지해야 하는 환경 사이의 균형을 살펴보세요."
+                "즉각 반응·충동 조절" -> "반응하기 전 잠시 멈출 수 있는 여유와 상황 단서를 마련했을 때 차이를 확인해 보세요."
+                else -> "활동을 전환할 때 예고와 순서 안내가 얼마나 도움이 되는지 살펴보세요."
+            }
+            else -> when (domain.domain) {
+                "자기중심성" -> "의견이 부딪힐 때 자신의 기준과 상대의 필요를 함께 고려하면 대화의 결과가 어떻게 달라지는지 돌아보세요."
+                "물질·보상 지향" -> "즉각적인 보상과 이후의 결과를 함께 비교하는 순간 어떤 기준이 작동하는지 살펴보세요."
+                "냉담성" -> "상대의 감정 신호를 알아차린 뒤 실제 행동으로 옮기는 과정에 주목해 보세요."
+                else -> "빠르게 반응한 뒤 생긴 결과를 되짚으면 다음 선택에서 조절할 지점을 찾을 수 있습니다."
+            }
+        }
+        if (!professional) return "$observation $context"
+        val deeperContext = when (test) {
+            OneStageTestId.ADHD -> "과제 구조, 주변 자극, 시작 시점 중 한 요소씩 조정해 변화가 생기는지 확인하면 실제로 효과적인 지원을 구분할 수 있습니다."
+            else -> "한 번의 반응만으로 사람 전체를 규정하기보다 비슷한 선택이 반복되는 관계와 상황, 상대에게 미친 결과를 함께 비교하는 것이 중요합니다."
+        }
+        return if (index % 2 == 0) "$observation $context $deeperContext"
+            else "$context $observation $deeperContext"
+    }
+
     private fun domainsWithResponseVariation(domains: List<OneStageDomainResult>): List<String> =
         domains.mapNotNull { domain ->
             val hasComparableVariation = domain.evidence
@@ -1078,14 +1139,11 @@ internal object OneStageScoring {
                 OneStageTestId.ADHD -> "집중과 실행, 행동 조절에서 일상에 나타나는 모습을 정리했어요.\n\n"
                 OneStageTestId.PSYCHOPATHY -> "관계와 정서, 선택 과정에서 나타나는 모습을 살펴봤어요.\n\n"
             })
-            domains.forEach { d ->
+            domains.forEachIndexed { index, d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
                 append("${heading}에서는\n")
-                when (test) {
-                    OneStageTestId.NBTI -> append("${axisPreferenceNarrative(d.domain, d.meanSignal)}\n\n")
-                    OneStageTestId.ADHD -> append("${domainMeaning(test, d.domain)}과 관련한 경험은 ${responseLevelPhrase(d.meanSignal)}. 일을 작게 나누거나 외부 알림을 활용하면 시작과 마무리를 이어가는 데 도움이 됩니다.\n\n")
-                    OneStageTestId.PSYCHOPATHY -> append("${domainMeaning(test, d.domain)}과 관련한 경험은 ${responseLevelPhrase(d.meanSignal)}. 실제 관계에서는 상대의 반응과 행동의 결과를 함께 살피는 선택이 중요합니다.\n\n")
-                }
+                append(oneStageDomainNarrative(test, d, index, professional = false))
+                append("\n\n")
             }
             standout?.let { d ->
                 append("${standoutHeading(test)}\n")
@@ -1108,24 +1166,10 @@ internal object OneStageScoring {
                 OneStageTestId.ADHD -> "집중과 실행 조절에 관한 생활 경험을 영역별로 살펴보고, 일상에서 활용할 수 있는 지원 방법을 함께 정리했습니다.\n\n"
                 OneStageTestId.PSYCHOPATHY -> "관계와 정서·행동 선택에 관한 네 가지 주제를 나누어 살펴봅니다. 각 영역은 특정 행동 경험을 설명하며 사람의 가치나 도덕성을 평가하지 않습니다.\n\n"
             })
-            domains.forEach { d ->
+            domains.forEachIndexed { index, d ->
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
-                when (test) {
-                    OneStageTestId.NBTI -> {
-                        append(axisPreferenceNarrative(d.domain, d.meanSignal))
-                        append(" 이 선택 방식이 실제로 편안함을 주는 상황과 다른 방식을 요구하는 상황을 구분해 보면 좋습니다.\n")
-                    }
-                    OneStageTestId.ADHD -> {
-                        append("${domainMeaning(test, d.domain)}과 관련한 경험은 ${responseLevelPhrase(d.meanSignal)}. ")
-                        append("일의 크기와 주변 자극을 조정하고, 외부 알림이나 주변의 도움을 활용하면 실행을 이어가는 데 도움이 됩니다.\n")
-                    }
-                    OneStageTestId.PSYCHOPATHY -> {
-                        append("${domainMeaning(test, d.domain)}과 관련한 경험은 ${responseLevelPhrase(d.meanSignal)}. ")
-                        append("실제 관계에서 상대의 반응과 행동의 결과가 어떻게 달라지는지 함께 살펴보세요.\n")
-                    }
-                    else -> Unit
-                }
-                append("\n")
+                append(oneStageDomainNarrative(test, d, index, professional = true))
+                append("\n\n")
             }
             standout?.let { d ->
                 append("${standoutHeading(test)}\n")
