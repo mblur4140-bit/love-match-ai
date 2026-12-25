@@ -4184,3 +4184,25 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 21개 검사 완료 결과마다 별도 UUID·시각의 일반/전문 작은 카드 2개 생성. 보관함은 좁은 화면에 맞춰 자동 열 수를 정하는 네온 카드 그리드로 전환, 종류·검사명·날짜·잠금 상태만 표시; 카드 선택 시 해당 일반/전문 상세 전용 화면으로 전환, 뒤로 돌아오면 기존 카드 목록 및 스크롤 상태 복귀. 기존 CORE DNA/관계별 과거 기록은 '기존 검사 기록' 단일 별도 카드에서 기존 화면으로 연결하여 원본 유지. 기존 3개 검사 실제 응답 완료분의 생성 요약/영역별 표시 자료를 계정·프로젝트별 기기 전용 noBackupFilesDir에 Android Keystore AES-GCM/AtomicFile로 보관; 서버 결과 업로드·원본 레거시 데이터 삭제/기존 100건 저장소 변경 없음. 18개 검증 전 초안 및 샘플은 기존 권한 유지, 로그인 세션 메모리 전용으로 목록 테스트 가능하고 실제 영구 기록 아님. 동일 실제 완료 결과의 광고 보상 해제 여부도 로컬 보관, 전문 카드 재열람 시 광고 없이 표시; 미해제 전문 카드에는 기존 서버 광고 정책 OFF 직접 열람/ON SDK 보상 완료 확인/실패 재시도 기존 규칙 적용. 일반 카드 무료. 기존 실제 질문·분석·채점 로직은 변경하지 않고 결과 렌더링을 공유 모듈화. 기존 회원탈퇴 성공 경로에서 이 신규 보관 자료/키를 삭제하도록 한 최소 개인정보 정리 연결만 추가(실제 계정/사용자 데이터 삭제 실행 없음). 관리자·미사용 페이지 디자인·서버 설정값 불변. 사용자 미지정 세부는 작은 카드 기본 2열(좁은 화면 적응), 개인정보 보호 및 기존 무료 로컬 저장 정책 기준으로 구현.
 - 기준 공식 브랜치/커밋: `theme2-current` / `153702a1ffd154e0bd1f38d679b673a66b87106f`. 직전 광고 잠금 validation run 51755440024 성공 확인. 이전 공식 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이며 이번 변경 미포함.
 - 소스·테스트·페이지 지도 결과 커밋: `fb0923042fa68a428cb0e27995c5a3b47e4117a3`. 비교 API 의도한 8개 경로 일치, OneStage 질문/채점 구간 동일 문자열 비교; 보관 기록별 별도 카드 2개·재검사 순서·초안/샘플/미완료 영구보관 제외 단위 테스트 추가. 최종 HEAD compile+unit test 대기. Android Keystore/파일의 실제 저장·복원, 상세 화면 이동, 광고 해제 지속 및 실기기 UI는 아직 미검증. APK 미생성.
+
+
+## 2026-12-25 17:49:47 KST — ACTIVE 21개 검사 재검사 보상형 광고 연결
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 모든 검사는 이미 완료했더라도 적절한 위치의 다시 하기 버튼을 통해 광고 후 새 검사를 시작할 수 있도록 연결.
+- 앱 페이지: 21개 검사 시작 및 결과(114–116,118–135), 내 리포트(11) 상세, 관리자(7) 광고 정책 안내만.
+- 대형 기능 모듈: 최초 검사·재검사 진입, 보상형 광고, 보관함 상세에서의 재검사, 운영 안내.
+- 작은 세부 모듈: AssessmentStartOrRetakeAction, assessmentHasCompletedBefore, assessmentRetakeNeedsGate, AssessmentAdsSdk 공용 광고 처리 점유/해제, OneStageAssessmentScreen 및 DraftAssessmentScreen의 attemptAuthorized/재검사 버튼, AssessmentArchiveScreen 다시 하기, MainActivity 노출·권한 진입 연결, AdminCenterScreen 광고 설정 안내, NeonAssessmentDesignTest 완료/승인 판별 테스트.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentArchive.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/AdminCenter.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 최초 실검사는 무료. 완료 기록 보관이 있는 동일 검사에 재진입할 때 및 결과 하단 다시 하기에서 서버 광고 정책 확인 후, 전체 광고 허용 시 명시적 보상형 광고 시청·SDK 보상 획득 및 광고 닫힘 후만 새 검사 시작. 국가 광고 OFF/관리자 테스트 광고 OFF/전체 광고 OFF는 무료 재검사. 전문 리포트 전용 ON/OFF와는 독립, 기존 보상형 광고 단위 ID 및 테스트 모드 사용; 초안·샘플·디버그 테스트는 Google 테스트 광고 사용. 광고 로딩 실패/시간 초과/중도 종료 시 기존 결과/답안을 보존하고 재시도; 이미 시작 승인된 같은 시도 내 시작 화면 복귀/문항 이동에는 중복 요구하지 않으며 완료 후 다음 재검사는 새 승인. 재검사 시 원래 기록은 보관하고 새 응답/새 기록 생성; 기존 문항은행(동일 질문 사용 가능)·채점과 정책 보존. 샘플 미리보기는 실제 완료 기록으로 세지 않으며 검증 전 18개 초안은 세션 테스트·권한 그대로 유지. 사용자에게 적합한 위치로 검사 시작/결과 하단 및 보관함 상세에 버튼 배치, 보관함에서 숨겨진 검사/권한 제한 검사는 버튼 제외. 전문 리포트 광고와 재검사 광고 동시 로딩 충돌 방지 공유 점유. 기존 서버/광고 단위 및 운영 스위치 값 변경하지 않음, 별도 재검사 서버 스위치는 신설하지 않고 전체 광고 정책 적용. 관리자 다른 기능 및 미사용 메뉴 변화 없음.
+- 기준 공식 브랜치/커밋: `theme2-current` / `c19de42292486d53dd3a5e09309f8194c39b785e`. 직전 보관함 validation run 51757043856 완료 성공. 이전 공식 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 수정 미포함.
+- 소스·테스트·페이지 지도 결과 커밋: `915be239799da169e6f1c0bf00bd89865378e340`. 비교 API 의도한 8개 경로 일치, OneStage 질문/채점 구간 동일 문자열 비교; 실검사/샘플/미완료/초안/다른 검사 완료 판정 및 시도별 중복 잠금 테스트 추가. 최종 HEAD compile+unit test 대기; 실제 SDK 시청/재검사 화면 이동 및 실기기 검증 미수행, APK 미생성.
