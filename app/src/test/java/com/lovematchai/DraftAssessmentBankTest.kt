@@ -164,19 +164,58 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("점수나 종합지수에 더하지 않고"))
     }
 
-    @Test fun generalReportQualifiesDomainsWithFewerThanThreeScoredResponses() {
+    @Test fun sparseDomainsDescribeObservedSignalsWithoutClaimingAStablePattern() {
         val test = DraftAssessmentBank.byRoute(119)!!
-        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
-        answers[0] = 4
+        for (count in 1..2) {
+            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            repeat(count) { answers[it] = 4 }
 
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val domain = result.domains.first { it.evidence.any { evidence -> evidence.questionId == test.questions[0].id } }
+
+            assertEquals(count, domain.scoredCount)
+            assertTrue(result.generalText.contains("답한 ${count}개 항목에서는"))
+            assertTrue(result.generalText.contains("이번 응답에서 드러난 단서"))
+            assertTrue(result.professionalText.contains("점수화된 경험 빈도 응답 ${count}개"))
+            assertTrue(result.professionalText.contains("영역 전체의 반복 양상"))
+            assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
+            assertFalse(result.professionalText.contains("해석을 유보합니다"))
+        }
+    }
+
+    @Test fun bipolarNarrativeSeparatesSamePeriodFromDifferentPeriods() {
+        val test = DraftAssessmentBank.byRoute(131)!!
+        val timingQuestion = test.questions.first { it.id == "BIP-17" }
+        val cases = listOf(
+            0 to "같은 시기에 함께 나타났다는 맥락 응답",
+            1 to "서로 다른 시기에 나타났다는 맥락 응답",
+            2 to "동시 발생 시점을 분명히 확인하기 어렵습니다"
+        )
+        cases.forEach { (choice, expected) ->
+            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            answers[test.questions.indexOf(timingQuestion)] = choice
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            assertTrue(result.generalText.contains(expected))
+            assertTrue(result.professionalText.contains(expected))
+            assertFalse(result.generalText.contains(timingQuestion.let {
+                DraftAssessmentEngine.optionsFor(test, it)[choice].text
+            }))
+            assertFalse(result.professionalText.contains(timingQuestion.let {
+                DraftAssessmentEngine.optionsFor(test, it)[choice].text
+            }))
+        }
+    }
+
+    @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
+        val answers = test.questions.map { question ->
+            DraftAssessmentEngine.optionsFor(test, question).lastIndex
+        }
         val result = DraftAssessmentEngine.analyze(test, answers)
-        val domain = result.domains.first { it.evidence.any { evidence -> evidence.questionId == test.questions[0].id } }
-
-        assertEquals(1, domain.scoredCount)
-        assertTrue(result.generalText.contains("현재 확인된 점수 응답은 1개예요"))
-        assertTrue(result.generalText.contains("추가 응답이 쌓인 뒤"))
-        assertTrue(result.professionalText.contains("현재 점수화된 응답은 1개입니다"))
-        assertTrue(result.professionalText.contains("해석을 유보합니다"))
+        listOf("그 자체로 장애를 뜻하지 않는 특성", "실제 생활 영향은 구분", "발달 시기").forEach { phrase ->
+            assertTrue("General report should distinguish trait from impact: $phrase", result.generalText.contains(phrase))
+            assertTrue("Professional report should distinguish trait from impact: $phrase", result.professionalText.contains(phrase))
+        }
     }
 
     @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
