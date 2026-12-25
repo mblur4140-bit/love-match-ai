@@ -100,7 +100,9 @@ class AssessmentNarrativeStoryMatcherTest {
             evidenceQuestionIds = listOf("SE-01", "SE-02", "SE-03"),
             semanticTags = emptySet(),
             contrastFacetIds = listOf("비교와-외부-평가의-영향"),
-            contrastKind = AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE
+            contrastKind = AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE,
+            contrastMeaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            contrastMetric = EvidenceMetric.AGREEMENT
         )
 
         val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
