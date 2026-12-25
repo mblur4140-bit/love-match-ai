@@ -815,6 +815,7 @@ internal object DraftAssessmentEngine {
         domain.contains("변화") || domain.contains("예측 가능성") -> "예상하지 못한 변화와 일과의 전환을 경험하는 방식을 살펴보는 영역입니다."
         domain.contains("관심") || domain.contains("반복") -> "관심을 유지하고 반복되는 방식이나 활동을 경험하는 양상을 살펴보는 영역입니다."
         domain.contains("감각") -> "감각 자극과 주변 환경에 반응하는 경험을 살펴보는 영역입니다."
+        domain.contains("생활 기능 영향") -> "발달 특성이 학교·일·관계·일상 활동에 미치는 영향과 필요한 조정을 살펴보는 영역입니다."
         domain.contains("발달") -> "발달 시기와 현재 생활 맥락을 함께 확인해야 하는 영역입니다."
         else -> "이 영역은 ${domain}에 관한 응답 경향을 살펴봅니다."
     }
@@ -891,6 +892,7 @@ internal object DraftAssessmentEngine {
         domain.contains("변화와 예측") -> "예정에 없던 변화가 일과의 흐름에 들어올 때는,"
         domain.contains("관심의 집중") -> "관심 있는 주제에 오래 머물거나 반복해서 살펴볼 때는,"
         domain.contains("감각 경험") -> "소리와 빛, 촉감 같은 주변 자극이 한꺼번에 들어올 때는,"
+        domain.contains("생활 기능 영향") -> "일상 활동을 이어 가는 데 어떤 노력이나 환경 조정이 필요한지 살펴보면,"
         domain.contains("발달 시기") -> "어린 시절부터 지금까지 이어진 생활 경험을 돌아보면,"
         else -> "일상의 여러 장면을 이어서 살펴보면,"
     }
