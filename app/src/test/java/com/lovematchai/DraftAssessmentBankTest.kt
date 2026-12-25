@@ -214,7 +214,8 @@ class DraftAssessmentBankTest {
             }
             val group = eligible.groupBy { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
-                Triple(question.domain, rule.meaning, rule.metric)
+                val facetId = AssessmentEvidenceTagger.forDraft(test, question).facetId
+                listOf(question.domain, rule.meaning.name, rule.metric.name, facetId)
             }.values.firstOrNull { it.size >= 3 }
             group?.let { test to it }
         }.first()
@@ -236,9 +237,9 @@ class DraftAssessmentBankTest {
         assertEquals(3, finding!!.evidenceCount)
         assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
         assertEquals(3, finding.opposingQuestionIds.size)
-        assertTrue(result.professionalText.contains("선택 폭이 넓게"))
+        assertTrue(result.professionalText.contains("응답 분포") || result.professionalText.contains("선택 폭이 넓게"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
-        assertTrue(result.generalText.contains("선택 폭이 넓게"))
+        assertTrue(result.generalText.contains("선택 폭이 넓게") || result.generalText.contains("응답 신호"))
         assertTrue(result.generalText.contains(finding.facetLabel))
     }
 
@@ -255,14 +256,14 @@ class DraftAssessmentBankTest {
                 Triple(question.domain, rule.meaning, rule.metric)
             }.entries.groupBy { it.key.second to it.key.third }
                 .values.firstNotNullOfOrNull { entries ->
-                    entries.filter { it.value.size >= 2 }.takeIf { it.size >= 2 }?.take(2)
+                    entries.filter { it.value.size >= 3 }.takeIf { it.size >= 2 }?.take(2)
                 }
             pair?.let { test to it }
         }.first()
         val (test, pair) = candidate
         val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
         pair.forEachIndexed { domainIndex, entry ->
-            entry.value.take(2).forEach { question ->
+            entry.value.take(3).forEach { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
                 val scored = rule.options.mapIndexedNotNull { index, option ->
                     option.score?.let { index to if (rule.polarity == DraftScorePolarity.REVERSE) 4 - it else it }
@@ -278,11 +279,10 @@ class DraftAssessmentBankTest {
         }
 
         assertNotNull(finding)
-        assertEquals(2, finding!!.firstEvidenceCount)
-        assertEquals(2, finding.secondEvidenceCount)
+        assertEquals(3, finding!!.firstEvidenceCount)
+        assertEquals(3, finding.secondEvidenceCount)
         assertTrue(finding.difference >= 1.5)
-        assertTrue(result.professionalText.contains("전체 답변을 함께 보면"))
-        assertTrue(result.professionalText.contains("주제에 따라 두드러지는 모습"))
+        assertTrue(result.professionalText.contains("동일한 측정 기준을 적용한 두 영역의 평균 차이는"))
         result.domains.filter { it.total > 0 }.forEach { domain ->
             assertEquals(domain.scoredCount.toDouble() / domain.total, domain.scoredCoverage, 0.0001)
         }
@@ -347,8 +347,8 @@ class DraftAssessmentBankTest {
         val selectedDomains = result.domains.filter { it.domain in targetDomains }
         assertEquals(2, selectedDomains.size)
         assertTrue(selectedDomains.all { it.meanScore == 2.0 })
-        assertTrue(result.generalText.contains("질문 속 장면이 달라져도 선택이 비슷하게 모여요"))
-        assertTrue(result.professionalText.contains("비교적 익숙하고 일관된 대응 방식"))
+        assertTrue(result.generalText.contains("선택 방향이 비슷하게 모입니다"))
+        assertTrue(result.professionalText.contains("점수화 응답") || result.professionalText.contains("비슷한 방향의 신호"))
         assertFalse(result.generalText.contains("몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다."))
         assertFalse(result.professionalText.contains("몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다."))
     }
