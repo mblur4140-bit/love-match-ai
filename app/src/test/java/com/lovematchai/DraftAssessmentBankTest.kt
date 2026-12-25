@@ -370,7 +370,7 @@ class DraftAssessmentBankTest {
             test.questions.forEach { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
                 assertEquals(DraftAnswerMode.SINGLE_CHOICE, rule.mode)
-                if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY) {
+                if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY || rule.meaning == DraftSignalMeaning.SAFETY_CHECK) {
                     assertEquals(DraftScorePolarity.NONE, rule.polarity)
                     assertTrue(rule.options.all { it.score == null })
                 } else {
@@ -381,7 +381,7 @@ class DraftAssessmentBankTest {
             val result = DraftAssessmentEngine.analyze(test, test.questions.map { 2 })
             val evidence = result.domains.flatMap { it.evidence }
             assertEquals(test.questions.size, evidence.size)
-            val scoredEvidence = evidence.filter { it.meaning != DraftSignalMeaning.CONTEXT_ONLY }
+            val scoredEvidence = evidence.filter { it.meaning != DraftSignalMeaning.CONTEXT_ONLY && it.meaning != DraftSignalMeaning.SAFETY_CHECK }
             assertTrue(scoredEvidence.all { it.selectedTexts.single().contains(" · ") })
             assertTrue(scoredEvidence.all { it.selectedScores == listOf(2) })
             assertTrue(evidence.all { it.choiceTags.size == 1 })
