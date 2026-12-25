@@ -442,7 +442,7 @@ class AssessmentEvidenceTagsTest {
         )
         assertTrue(
             "The same target answers should be interpreted against the other domains",
-            contrasted.generalText.contains("영역 간 비교\\n") &&
+            contrasted.generalText.contains("영역 간 비교\n") &&
                 contrasted.generalText.contains("${targetDomain}과")
         )
         assertFalse(
