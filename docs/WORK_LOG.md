@@ -4644,3 +4644,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존 NBTI·ADHD·사이코패스 3개 검사는 이전과 같이 전 문항 응답 시에만 영구 저장. 신규 18개 검사는 1개 이상 실제 응답이 있는 부분 결과도 누락률과 함께 저장. 샘플/미리보기는 계속 저장하지 않음.
 - 기준 커밋: `beddc773f3864a612fec0607b40497ca25d4e6d4`. 결과 커밋: `1af46f13f6eb4d16dfe2f02b931576774158a80a`.
 - 검증: 저장 성공. 관련 테스트에서 기존 3개 검사 완전 응답 조건을 유지하도록 확인 예정.
+
+
+### 2026-12-25 19:57:00 KST — 추가 검사 실제 결과의 재검사 광고 이력 연결
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 시작·재검사 및 결과(118–135). 대형 기능 모듈: 검사 완료 이력·재검사 광고 게이트. 작은 세부 모듈: `assessmentHasCompletedBefore`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 기존 세션 미리보기 기록과 함께 신규 18개 검사의 실제 암호화 보관 결과도 재검사 완료 이력으로 인식. 샘플 결과는 계속 첫 검사 무료/재검사 판정에서 제외.
+- 기준 커밋: `a3c793f781e1674df44fa1b77b5799f4225ce568`. 결과 커밋: `7fb2864da706d17362c8ab7d3ea3c3c98087cce0`.
+- 검증: 저장 성공. 광고 게이트 회귀 테스트 예정.
