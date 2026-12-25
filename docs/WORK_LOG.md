@@ -6813,3 +6813,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: cd13199ebd94e9b8c53837c1b455f5ca1dec73cf.
 - 결과 커밋: 9654ab1cd57aaab39b60da4c0f0dff4b6dd94a84.
 - 검증 상태: 수정 커밋의 CI 재실행 대기. APK 빌드·실기기 검증 미실시.
+
+
+### 2026-12-26 01:58:28.192 KST — 교차 영역 비교 테스트 fixture 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 분석 계층 단위 테스트
+- 대형 기능 모듈: 명시적 비교 가능 영역의 상호작용 검증
+- 작은 세부 모듈: AssessmentPatternAnalyzerTest.crossFacetAnalysisRequiresExplicitConstructCompatibility
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt
+- 변경 이유: CI에서 해당 테스트 실패 확인. 테스트가 비교 대상 영역을 1개만 구성하고 상호작용 1개를 기대하는 fixture 오류였다. 분석기 동작 문제가 아니라 테스트 데이터 구성 오류다.
+- 변경 내용: 같은 합성 영역 프로필에서 서로 다른 facetId를 가진 두 영역을 명시적으로 생성해, 비교 그룹이 없을 때 0건, 같은 검토 그룹을 부여했을 때 1건이 생성되는지 검증하도록 수정했다.
+- 이전 검증 결과: CI run 51817812978 실패. 278개 테스트 중 1개 실패, AssessmentPatternAnalyzerTest.crossFacetAnalysisRequiresExplicitConstructCompatibility line 93.
+- 기준 커밋: 39b2891990f7c91ae10c7b48f93d5502866766eb.
+- 결과 커밋: e4dec0508305cca29f62d93f39e2eb707aea14c2.
+- 검증 상태: 수정 커밋의 CI 재실행 대기. 기존 planner CI run은 이전 테스트 fixture를 포함하므로 성공으로 간주하지 않는다. APK 빌드·실기기 검증 미실시.
