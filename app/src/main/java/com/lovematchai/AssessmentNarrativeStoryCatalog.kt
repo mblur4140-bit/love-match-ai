@@ -143,6 +143,36 @@ internal object AssessmentNarrativeStoryCatalog {
 
     fun findById(id: String): AssessmentNarrativeStory? = stories.firstOrNull { it.id == id }
 
+    private fun difficultyFor(id: String): String = when (id) {
+        "careful-review" -> "정보가 충분하지 않은데 실수의 책임까지 혼자 감당해야 하는 결정 상황"
+        "slow-start" -> "첫 결과부터 완성본이어야 한다고 느껴 시작 시점을 계속 늦추는 상황"
+        "deep-focus" -> "흥미가 낮거나 방해가 잦은 환경에서 주의를 전환해야 하는 상황"
+        "sensitive-attunement" -> "상대의 표정과 말투 변화가 많지만 의도를 직접 확인하기 어려운 대화"
+        "quiet-listener" -> "말할 틈이 적고 여러 의견이 빠르게 오가 핵심을 놓치기 쉬운 자리"
+        "boundary-care" -> "요청을 거절하기 어렵고 자신의 시간과 에너지가 계속 뒤로 밀리는 상황"
+        "adaptable-planner" -> "예상 밖의 변수가 생겼는데도 처음 계획을 그대로 지켜야 한다고 느끼는 상황"
+        "impulse-pause" -> "감정이나 시간 압박이 커져 결과를 살피기 전에 행동이 앞서기 쉬운 순간"
+        "change-sensitivity" -> "예고 없이 일정과 역할이 바뀌어 다음 행동을 준비할 여유가 부족한 환경"
+        "self-criticism" -> "실수 하나를 자신의 능력이나 가치 전체에 대한 평가로 받아들이는 순간"
+        "high-standards" -> "중요도가 다른 일에도 같은 완성도와 시간을 쏟아야 한다고 느끼는 상황"
+        "social-energy" -> "사람들과의 교류가 길어져 혼자 정리하고 회복할 시간이 부족한 일정"
+        "sensory-environment" -> "소리·빛·촉감 등 여러 감각 자극이 겹쳐 중요한 정보에 집중하기 어려운 환경"
+        "emotion-expression" -> "감정은 분명하지만 어떤 말로 설명하고 무엇을 요청할지 정리하기 어려운 대화"
+        "conflict-avoidance" -> "관계가 불편해질까 걱정해 해결해야 할 쟁점을 계속 미루는 상황"
+        "routine-support" -> "여러 단계를 기억해야 하고 외부 일정까지 자주 끼어드는 반복 업무"
+        "uncertainty-tolerance" -> "정답과 결과가 정해지지 않아 하나의 선택을 확정하기 어려운 상황"
+        "recovery-rhythm" -> "요구가 한꺼번에 몰리고 휴식이나 도움을 요청할 여지가 줄어드는 시기"
+        "self-acceptance" -> "성과나 타인의 반응이 기대에 미치지 못해 자신의 가치까지 흔들리는 순간"
+        "self-trust" -> "정답이 보이지 않고 스스로 첫 단계를 정해야 하는 새로운 과제"
+        "self-kindness" -> "실수 뒤 자책이 길어져 수정과 재시도에 쓸 에너지가 줄어드는 상황"
+        "inner-standard" -> "주변의 칭찬과 비판이 엇갈려 자신의 판단 기준을 세우기 어려운 순간"
+        "emotion-noticing" -> "감정이 쌓이는 초기 신호를 지나쳐 뒤늦게 부담을 알아차리는 상황"
+        "emotion-labeling" -> "여러 감정이 한꺼번에 올라와 무엇이 필요한지 말로 구분하기 어려운 순간"
+        "perspective-taking" -> "서로 다른 입장이 맞서 상대의 이유를 확인하기 전에 결론부터 내리기 쉬운 대화"
+        "attuned-support" -> "상대가 힘들어하지만 원하는 도움이 공감인지 조언인지 분명하지 않은 순간"
+        else -> "관련 특성이 부담으로 나타날 수 있는 상황"
+    }
+
     private fun story(
         id: String,
         tags: Set<String>,
@@ -157,7 +187,7 @@ internal object AssessmentNarrativeStoryCatalog {
         sourceKind = AssessmentStorySourceKind.COMPOSITE_EVERYDAY,
         reference = reference,
         sourceNote = "여러 일상 상황을 바탕으로 구성한 가상 예시이며 실제 인물의 일화가 아님",
-        difficulty = "관련 특성이 부담으로 나타나는 상황",
+        difficulty = difficultyFor(id),
         activationCondition = activationCondition,
         additionalBenefit = additionalBenefit,
         evidenceRequirements = evidenceRequirements,
