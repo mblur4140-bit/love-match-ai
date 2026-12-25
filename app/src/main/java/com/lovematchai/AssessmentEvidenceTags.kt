@@ -212,7 +212,7 @@ internal object AssessmentNarrativeEngine {
         val contextualContrast = contextContrast(scored)
         val pattern = contextualContrast ?: when {
             range >= 3.0 ->
-                "이 주제에서는 선택이 한 방향으로만 모이지 않고 폭이 넓게 나타나요. 서로 다른 대응이 함께 보여, 한 문장으로 성향을 단정하기보다 여러 모습을 함께 보는 편이 정확해요."
+                "이 주제에서는 선택 폭이 넓게 나타나요. 한 방향으로만 모이지 않고 서로 다른 대응이 함께 보여, 여러 모습을 함께 보는 편이 정확해요."
             range >= 1.5 ->
                 "기본적인 선택 방향은 유지되지만 일부 장면에서는 다른 선택도 보여요. 익숙한 방식이 중심에 있으면서도 세부 상황에 따라 조절할 여지가 있어요."
             else ->
