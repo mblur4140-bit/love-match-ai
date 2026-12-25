@@ -6697,3 +6697,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 37f14b24855109e88758fa16e0100361c600e161.
 - 결과 테스트 커밋: c14c24bee8671721310d93aa6b501fe94f8bb625.
 - 검증 상태: 테스트 파일 저장 성공. CI/Gradle 테스트 결과는 아직 확인 전이다. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:43:11 KST — 페이지 모듈 지도에 공통 근거 프로필 구현 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라
+- 대형 기능 모듈: 검사별 응답 근거 정규화
+- 작은 세부 모듈: AssessmentEvidenceProfileBuilder, AssessmentEvidenceProfile, AssessmentFacetProfile, AssessmentEvidenceUnit
+- 변경 파일: docs/APP_PAGE_MODULE_MAP.md, docs/WORK_LOG.md
+- 변경 이유: 신규 공통 근거 프로필 소스와 테스트의 앱 페이지·모듈 관계를 기존 공식 지도에서 추적할 수 있도록 한다.
+- 변경 내용: 공통 정규화 계층의 입력·출력·소스 경로·테스트 경로와 기존 채점 결과를 변경하지 않는 작업 경계를 페이지 지도에 추가했다.
+- 기준 커밋: c07439f5af4290daffcaae1bb3a334702dec2be9.
+- 결과 지도 커밋: f44303d2100263c4b6c5b02ffef8067719c97598.
+- 검증 상태: 페이지 지도 저장 성공. Android CI 테스트는 별도 실행 중이며 결과 대기. APK 빌드·실기기 검증은 수행하지 않았다.
