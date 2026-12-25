@@ -91,7 +91,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     reportCreatedAt = System.currentTimeMillis()
                     sample=true;finished=true
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){
-                    Text("샘플 응답으로 리포트 미리보기")
+                    Text("예시 응답으로 결과 미리보기")
                 }
             }
             TextButton(onClick=onBack,modifier=Modifier.fillMaxWidth()){Text("검사 목록으로",color=n.cyan)}
@@ -106,7 +106,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     id = id, route = test.route, title = title, art = art, createdAt = createdAt,
                     answered = result.answered, total = result.total,
                     preview = sample, sample = sample,
-                    generalHeading = if (sample) "샘플 결과" else "결과 요약",
+                    generalHeading = if (sample) "예시 결과" else "결과 요약",
                     generalText = result.generalText,
                     professionalHeading = "심층 해석",
                     professionalText = result.professionalText,
@@ -150,14 +150,14 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
             val detail = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
             AssessmentReportContent(record, detail)
             Text(
-                if (sample) "샘플 결과는 실제 검사 기록으로 저장되지 않습니다."
+                if (sample) "예시 결과는 실제 검사 기록에 포함되지 않습니다."
                 else if (record.answered == 0) "응답한 문항이 없어 보관함에 저장되지 않습니다."
                 else if (archive.warning) "보관함 저장 상태를 확인해 주세요."
                 else "응답 결과는 내 리포트 보관함에서 다시 확인할 수 있습니다.",
                 color = n.muted, fontSize = 12.sp
             )
             AssessmentStartOrRetakeAction(connection, needsRetakeGate = !sample && record.answered > 0, preview = sample,
-                firstLabel = "검사 시작하기", retakeLabel = if(sample) "다시 테스트하기" else "검사 다시 하기",
+                firstLabel = "검사 시작하기", retakeLabel = if(sample) "예시 다시 보기" else "검사 다시 하기",
                 onStart = {
                     if (record.answered > 0 || sample) archive.add(record)
                     val returnToIntro = sample
