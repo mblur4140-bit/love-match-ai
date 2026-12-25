@@ -9346,3 +9346,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `ef9d7973e3542d29a5685ddbe5ea6f7e5059e937`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:56:41.643+09:00 공감 불편감 문항의 회귀 테스트 기대 지표 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 측정 지표 회귀 테스트
+- 대형 기능 모듈: 공감 검사 응답 척도·지표 정합성
+- 작은 세부 모듈: `DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 실제 공감 검사 선택 척도와 테스트 기대값을 동일하게 유지하기 위함.
+- 변경 내용: EMP-09 불편감 문항의 응답 선택지가 동의 척도이므로 기존 회귀 테스트의 IMPACT 기대값을 AGREEMENT로 수정. 증상 경험 의미는 유지.
+- 기준 커밋: `02f72381945bd4b48e2b9d3170f8a748b3c8a2ff`.
+- 테스트 변경 커밋: `97630b3e1a9560682e5e3a07768f6ada7e553e66`.
+- 검증 상태: GitHub 저장소 반영 확인. 최종 CI 실행 결과 대기.
+- APK: 미빌드.
