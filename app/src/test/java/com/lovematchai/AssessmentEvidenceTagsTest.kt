@@ -714,8 +714,8 @@ class AssessmentEvidenceTagsTest {
         val secondDomain = second.domains.first { it.domain == targetDomain }
         assertEquals(2.0, firstDomain.meanSignal, 0.0001)
         assertEquals(firstDomain.meanSignal, secondDomain.meanSignal, 0.0001)
-        assertTrue(first.generalText.contains("선택 폭이 넓게"))
-        assertTrue(second.generalText.contains("기본적인 방향은 있지만"))
+        assertTrue(first.generalText.contains("행동 경험 응답은 문항에 따라 차이가 크게 나타나요"))
+        assertTrue(second.generalText.contains("행동 경험 응답은 대체로 비슷한 방향을 보이지만"))
         assertNotEquals(first.generalText, second.generalText)
         assertFalse(first.generalText.contains("반복해서 놓친 내용을 확인하거나 외부 요약·재설명에 의존한다."))
         assertFalse(second.generalText.contains("밑줄·메모·짧은 휴식으로 흐름을 다시 붙잡는다."))
@@ -755,7 +755,7 @@ class AssessmentEvidenceTagsTest {
         val stable = OneStageScoring.analyze(test, questions, stableAnswers)
         val variable = OneStageScoring.analyze(test, questions, variableAnswers)
         assertFalse(stable.generalText.contains("선택 폭이 넓게"))
-        assertTrue(variable.generalText.contains("선택 폭이 넓게"))
+        assertTrue(variable.generalText.contains("행동 경험 응답은 문항에 따라 차이가 크게 나타나요"))
     }
 
 
@@ -830,8 +830,8 @@ class AssessmentEvidenceTagsTest {
         assertNotNull(wide)
         assertNotNull(moderate)
         assertNotEquals(wide, moderate)
-        assertTrue(wide!!.contains("선택 폭이 넓게"))
-        assertTrue(moderate!!.contains("기본적인 방향은 있지만"))
+        assertTrue(wide!!.contains("행동 경험 응답은 문항에 따라 차이가 크게 나타나요"))
+        assertTrue(moderate!!.contains("행동 경험 응답은 대체로 비슷한 방향을 보이지만"))
     }
 
     @Test fun sameMeanDifferentAnswerProfilesKeepTheirEvidenceAcrossEveryOneStageDomain() {
