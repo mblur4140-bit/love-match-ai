@@ -1,0 +1,128 @@
+// App page: 검사 허브·21개 검사 질문·일반/전문 리포트
+package com.lovematchai
+
+internal enum class EvidencePolarity { POSITIVE, NEGATIVE, MIXED, UNASSESSED }
+
+internal enum class EvidenceMetric {
+    FREQUENCY, AGREEMENT, IMPACT, EXPERIENCE_INTENSITY, DIRECTIONAL_PREFERENCE, ENDORSED_BEHAVIOR
+}
+
+internal data class AssessmentQuestionTags(
+    val assessmentId: String,
+    val facetId: String,
+    val facetLabel: String,
+    val contextTags: Set<String>,
+    val polarity: EvidencePolarity,
+    val timeframe: String,
+    val reportSection: String,
+    val evidenceWeight: Double = 1.0
+)
+
+internal data class AssessmentChoiceTags(
+    val metric: EvidenceMetric,
+    val scalePosition: Int?,
+    val rawSignal: Int?,
+    val signalDirection: String,
+    val interpretationNote: String
+)
+
+/**
+ * Tags preserve what an item and a selected answer can safely tell the report layer.
+ * Unknown item polarity is deliberately left UNASSESSED; wording alone is not enough
+ * to decide reverse scoring. These tags are metadata, not validated psychometric weights.
+ */
+internal object AssessmentEvidenceTagger {
+    fun forDraft(test: DraftTest, question: DraftQuestion): AssessmentQuestionTags =
+        questionTags(
+            assessmentId = "assessment-route-${test.route}",
+            domain = question.domain,
+            prompt = question.prompt,
+            timeframe = test.instructions
+        )
+
+    fun forOneStage(test: OneStageTestId, question: OneStageQuestion): AssessmentQuestionTags =
+        questionTags(
+            assessmentId = "assessment-${test.name.lowercase()}",
+            domain = question.domain,
+            prompt = question.prompt,
+            timeframe = when (test) {
+                OneStageTestId.NBTI -> "평소의 선호와 일상 선택"
+                OneStageTestId.ADHD -> "최근 생활에서의 주의·실행 경험"
+                OneStageTestId.PSYCHOPATHY -> "평소 대인관계와 행동 선택"
+            }
+        )
+
+    fun forDraftChoice(test: DraftTest, choiceIndex: Int): AssessmentChoiceTags {
+        val metric = metricFor(test.options)
+        return AssessmentChoiceTags(
+            metric = metric,
+            scalePosition = choiceIndex.takeIf { it in test.options.indices },
+            rawSignal = null,
+            signalDirection = "unscored_response_position",
+            interpretationNote = "응답 단계의 위치만 보존합니다. 역문항 여부와 점수 방향은 문항별 채점 키가 확정되기 전까지 추정하지 않습니다."
+        )
+    }
+
+    fun forOneStageChoice(test: OneStageTestId, choice: OneStageChoice): AssessmentChoiceTags {
+        val isPreference = test == OneStageTestId.NBTI
+        return AssessmentChoiceTags(
+            metric = if (isPreference) EvidenceMetric.DIRECTIONAL_PREFERENCE else EvidenceMetric.ENDORSED_BEHAVIOR,
+            scalePosition = null,
+            rawSignal = choice.signal,
+            signalDirection = when {
+                isPreference && choice.signal > 0 -> "positive_axis_preference"
+                isPreference && choice.signal < 0 -> "negative_axis_preference"
+                isPreference -> "balanced_or_contextual_preference"
+                else -> "higher_or_lower_endorsement_signal"
+            },
+            interpretationNote = if (isPreference)
+                "축의 선호 방향 신호이며 우열이나 고정된 성격을 뜻하지 않습니다."
+            else
+                "기존 문항의 자기보고 신호입니다. 진단, 위험도 또는 임상적 중증도로 해석하지 않습니다."
+        )
+    }
+
+    private fun questionTags(
+        assessmentId: String,
+        domain: String,
+        prompt: String,
+        timeframe: String
+    ): AssessmentQuestionTags {
+        val context = linkedSetOf("self_report")
+        if (listOf("상대", "타인", "사람", "관계", "대화", "친구", "가족").any(prompt::contains)) {
+            context += "interpersonal"
+        }
+        if (listOf("일상", "생활", "업무", "학교", "출근", "활동", "기능").any(prompt::contains)) {
+            context += "daily_function"
+        }
+        if (listOf("몸", "잠", "수면", "감각", "소리", "빛", "냄새", "촉감").any(prompt::contains)) {
+            context += "body_or_sensory"
+        }
+        if (listOf("어린 시절", "어린시절", "성장 과정", "발달").any(prompt::contains)) {
+            context += "developmental_history"
+        }
+        if (listOf("상황", "때", "경우", "만약", "예상하지 못한").any(prompt::contains)) {
+            context += "situational_context"
+        }
+        if (context.size == 1) context += "general_experience"
+
+        return AssessmentQuestionTags(
+            assessmentId = assessmentId,
+            facetId = domain.trim().lowercase()
+                .replace(Regex("[^a-z0-9가-힣]+"), "-").trim('-'),
+            facetLabel = domain,
+            contextTags = context,
+            polarity = EvidencePolarity.UNASSESSED,
+            timeframe = timeframe,
+            reportSection = domain,
+            evidenceWeight = 1.0
+        )
+    }
+
+    private fun metricFor(options: List<String>): EvidenceMetric = when {
+        options.any { it.contains("일") || it.contains("날") } -> EvidenceMetric.FREQUENCY
+        options.any { it.contains("시간") || it.contains("영향") || it.contains("피하") } -> EvidenceMetric.IMPACT
+        options.any { it.contains("그렇다") } -> EvidenceMetric.AGREEMENT
+        else -> EvidenceMetric.EXPERIENCE_INTENSITY
+    }
+}
