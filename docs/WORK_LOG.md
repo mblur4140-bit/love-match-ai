@@ -7883,3 +7883,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 공통 이야기 분석기는 장면 문구를 반복 삽입하지 않고 맥락 대비·패턴·수치 분포만 제공하도록 조정했다. 실제 문단의 생활 장면 도입은 검사별 상위 서술 조립부가 한 번만 담당한다.
 - 기준 커밋: `454512dfb3399e2b1f410e4c92da557733371687`; 수정 커밋: `63d5963d4d7bc41906e30787c0c81436e5439466`.
 - 검증 상태: GitHub 저장 결과 확인. CI 단위 테스트 실행 환경/결과 미확인; APK 및 실기기 UI 미검증.
+
+
+### 2026-12-26T04:36:44 KST — 21개 검사 리포트 서술형 재검증 및 잔여 결함 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135); 내 리포트(11)
+- 대형 기능 모듈: 검사별 합성 응답 리포트 생성, 일반·전문 서술 및 응답 근거 회귀 검증
+- 작은 세부 모듈: `OneStageScoring.analyze/oneStageDomainNarrative`, `DraftAssessmentEngine.analyze/generalNarrative/professionalNarrative/domainNarrative/storyLevel/analyzePatterns/analyzeCrossDomain`, `AssessmentNarrativeEngine.domainStory/profileStory/contextContrast`; 테스트 `AssessmentEvidenceTagsTest`, `DraftAssessmentBankTest`, `AssessmentNarrativeStoryIntegrationTest`
+- 변경 파일: 검증 중 앱 소스·테스트 변경 없음. 이 검증 기록만 추가.
+- 요청/검증 방법: 사용자의 21개 검사 일반·전문 리포트 서술 오류 재검증 요청. 공식 브랜치 `theme2-current`의 검증 대상 소스 커밋 `38e571ef88651a5521fef2a851837d470cbff608` 및 workflow `.github/workflows/theme2-validation.yml`을 확인하고, GitHub Actions Theme 2 validation run #1939(`51836821133`), job `160258162481`의 로그와 결과를 확인함.
+- 자동화 검증 결과: `gradle :app:testDebugUnitTest --stacktrace` 성공, `BUILD SUCCESSFUL`; Kotlin 컴파일 및 전체 단위 테스트 태스크 통과. 로그에는 개별 테스트 수 합계가 출력되지 않아 테스트 총 개수는 별도 확정하지 않음. APK 패키징은 수행하지 않음.
+- 21개 검사 적용 범위: 검사 경로 21개 고유성, 18개 추가 검사 전체 응답으로 일반·전문 리포트 생성, NBTI·ADHD·사이코패스 3개 단일검사 합성 응답, 문단 도입 다양성, 생활 장면 포함, 근거 부족, 교차 영역 비교, 응답 패턴, 안전·맥락 비합산, 진단 한계, 이야기 연결/강점 자원 조건 테스트를 소스에서 확인함.
+- 잔여 서술 결함 1 — 측정 지표 표현 불일치: `DraftAssessmentScoring.kt`의 실제 일반 리포트 경로 `domainNarrative → storyLevel`에서 `SYMPTOM_EXPERIENCE`가 metric별 분기 없이 공통 문구로 빠짐. 특히 IMPACT(생활 영향)·EXPERIENCE_INTENSITY(경험 강도)도 '경험이 거의 모습을 드러내지 않음/하루 흐름에 자주 끼어듦'처럼 빈도·출현 표현으로 읽힐 수 있음. 예: 라우트 120·121·130의 기본 IMPACT, 라우트 127의 음주량 EXPERIENCE_INTENSITY 및 후속 영향 IMPACT 문항. 별도 `friendlyScoreDescription`, `meaningNote`, `metricLabel` 함수는 현재 해당 파일 안에서 호출되지 않아 실제 문장에 적용되지 않음.
+- 잔여 서술 결함 2 — 적은 근거의 단정 선행: `domainNarrative` 일반 분기는 점수화 응답이 1~2개여도 먼저 평균으로 `storyLevel` 확정 문장을 생성한 다음 제한 근거 안내를 덧붙임. 현재 테스트는 제한 안내가 포함되는지만 확인하고, 그 앞에 확정형 문장이 출력되지 않는지는 검증하지 않음. 근거량 안내와 본문 해석 강도가 서로 충돌할 수 있음.
+- 테스트 한계: 21개 전 검사에서 실사용자의 실제 저장 결과를 확인한 것은 아니며, 기존 단위 테스트의 고정 합성 응답 시나리오를 검증한 것임. 모든 답변 조합·실기기 줄바꿈/가독성·실제 사용자별 결과 화면은 미검증.
+- 기준 검증 커밋: `38e571ef88651a5521fef2a851837d470cbff608`; 검증 run #1939: `51836821133`.
+- 검증 상태: 전체 단위 테스트 태스크 성공. 위 두 서술 결함은 발견했으나 이번 요청은 검증이므로 소스 수정하지 않음. APK 미빌드, 실기기 UI 미검증.
