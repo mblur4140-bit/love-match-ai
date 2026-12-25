@@ -7042,3 +7042,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `42d006468128499f249b5918cae42ebdbd79acc9`
 - 결과 커밋: `16c0b87f8ef2250080dda897c7f7c458b8c8b5e7`
 - 검증 상태: 문서 생성 성공 및 GitHub 커밋 확인. 코드 매처·실제 리포트 연결·단위 테스트는 아직 수행하지 않음.
+
+## 2026-12-26 02:37:48 KST — 근거 제한형 이야기 매처 1차 구현
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 21개 검사 공통 리포트 서사 계층
+- 대형 기능 모듈: 응답 근거 기반 이야기 매칭
+- 작은 세부 모듈: AssessmentNarrativeStoryMatcher, 검사별 facet·문항 ID 규칙, 자원 근거·대조 근거 게이트
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt`
+- 요청/이유: 21개 검사 태그의 실제 의미에 따라 이야기를 연결하고, 약점과 강점의 전환 조건 및 추가 이점을 근거 있게 설계하라는 사용자 요청.
+- 변경 요약: 문항 ID prefix와 정규화 facet ID를 명시적으로 대조하고, PERSONAL_RESOURCE 의미·3개 이상 응답·지원된 자원 분석 상태·실제 플래너 통찰을 모두 통과한 경우에만 이야기 후보를 반환하는 읽기 전용 매처를 추가함. 스트레스 회복 자원은 반복된 부담 신호와 짝을 지을 때만 부담 대비로 표시하고, 자기 관점은 다른 자원이 덜 확인된 경우에도 결함이 아닌 자원 차이로 표시함. 안전·맥락·증상 응답은 강점 근거로 사용하지 않음.
+- 기준 커밋: `16c0b87f8ef2250080dda897c7f7c458b8c8b5e7`
+- 결과 커밋: `a5d002f35cb1f9054316984508c584ef9ddfff81`
+- 검증 상태: 소스 파일 생성 및 커밋 확인. 컴파일·단위 테스트 미실행; 이야기 카탈로그 항목 보강과 매처 테스트 필요.
