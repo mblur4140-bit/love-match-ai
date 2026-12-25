@@ -5954,3 +5954,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `56769c949cbf50de3160b31c623ce7916694b9a8`.
 - 수정 커밋: `9e013ed15381339917f5f4666b1a86f1749427c1`.
 - 검증 상태: 정적 문구 확인 완료. CI 재검증 대기.
+
+### 2026-12-25 23:05:09 KST — 정성 맥락 키워드 비교식 명시화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 검사 일반·전문 리포트(118–135)
+- 대형 기능 모듈: 선택 답변 정성 맥락 요약
+- 작은 세부 모듈: `qualitativeEvidenceSummary`의 키워드 포함 판별
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Kotlin 문자열 포함 판별의 함수 참조가 오버로드 해석에 의존하지 않도록 구현을 명시적으로 정리했다.
+- 변경 내용: `keywords.any(detail::contains)`를 `keywords.any { keyword -> detail.contains(keyword) }`로 변경했다.
+- 보존 사항: 비교 대상 키워드·판별 조건·요약 문구·점수·태그는 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `a9b63d0bc348b8d0d06aadf89fa696df7615237b`.
+- 수정 커밋: `cee5c19c6adcf552951c1501f7249e00f11f74ce`.
+- 검증 상태: 정적 코드 확인 완료. CI 재검증 대기.
