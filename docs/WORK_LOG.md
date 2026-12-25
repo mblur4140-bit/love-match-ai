@@ -6314,3 +6314,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `30d26fb99f36e61290aec4507b2e0d26fe368a34`.
 - 결과 소스 커밋: `d2ac48549dcb26fa78af6c6e2829fa42809bcc90`.
 - 검증 상태: 소스 저장 완료. CI 단위 테스트 및 화면 검증 대기. APK 빌드는 수행하지 않았다.
+
+
+### 2026-12-26 00:39:36 KST — 전문 리포트 벡터 그래프 축·범례 표시
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → NBTI·ADHD 검사 상세 결과 및 내 리포트의 전문 그래프
+- 대형 기능 모듈: 검사 결과 벡터 시각화 및 과거 결과 그래프
+- 작은 세부 모듈: `reportPreferenceAxes`, `PreferenceSpectrum`, `ResponseRadar`, `NeonReportDataVisual`
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`
+- 변경 이유: 사용자는 전문 리포트의 벡터 도형 그래프에 축 이름이 보이지 않아 어떤 성향 축이 어느 방향으로 나타났는지 알기 어렵다고 지적했으며, 이 규칙을 다른 리포트 그래프에도 공통 적용하도록 요청했다.
+- 변경 내용: NBTI 스펙트럼 양 끝에 E/I, S/N, T/F, J/P 문자와 한국어 방향 설명을 표시한다. ADHD 전문 레이더 그래프에는 각 꼭짓점에 번호를 표시하고, 바로 아래 범례에도 같은 번호·영역명·응답 평균을 표시해 도형의 축과 영역을 일대일로 연결한다.
+- 보존 사항: 과거 기록에 저장된 평균값·응답 데이터·차트 계산 및 색상 순서는 변경하지 않았다.
+- 기준 커밋: `1bac16b6ff936ca4d4073e71898f4266a13a89ff`.
+- 결과 소스 커밋: `df4a19086ef1a3acc61d8a7f8522443c6be8001f`.
+- 검증 상태: 소스 저장 완료. CI 단위 테스트 및 화면 크기별 그래프 표시 검증 대기. APK 빌드는 수행하지 않았다.
