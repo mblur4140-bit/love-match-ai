@@ -4283,3 +4283,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존 DraftAssessmentBank.canPreview(false,true)는 이미 일반 계정의 debug 테스트 APK에서 문항 진행을 허용하며 공식 APK workflow는 assembleDebug를 사용함을 확인. 공개된 검사만 기존 노출 정책대로 접근; debug 홈 주요 카드에는 별도 테스트용 상태 배지를 강제하지 않고 검사 허브/초안 시작 및 재검사 버튼을 일반 검사 시작/다시 하기 문구로 통일. 임시 문항·비진단/가상 선택지 안전 안내와 테스트 광고는 보존. 보관함 원형/분야별 그래프에서는 debug APK에 한해 직접 문항 흐름을 끝내 생성한 비샘플 초안 기록도 완료로 계산(건너뛰기를 선택해 끝까지 진행한 경우도 흐름 완료로 인정, 실제 응답 수에는 미응답 제외), 노출 검사 route 중복 및 자동 샘플/잘못된 기록 제외. 테스트 결과 포함 범위와 개수를 안내. 기존 초안/샘플 로그인 세션 메모리 전용 정책, 실제 기록의 암호화 저장, 관리자 운영 데이터·광고·기존 출시용 릴리스 검증 전 검사 권한 및 실제 완료 집계 모두 보존. 사용자의 직접 테스트 요청을 테스트 APK 범위로 해석; 검증 전 임시 문항을 출시용 임상검사로 공개하거나 보관 데이터를 실제 완료로 영구 저장하지 않음.
 - 기준 공식 브랜치/커밋: `theme2-current` / `1d8454f46c17c1c43c3ddcc94feb4f66b3f257b1`. 직전 검증 51761856729 completed/success; 직전 소스 검증 51761609194 성공. 이전 공식 APK run 51744743068/3445 artifact 17832591368, source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 변경 미포함.
 - 소스·테스트·페이지 지도 결과 커밋: `083c79035943eb5406ed5d58cd904bb29e3fef13`. 비교 API 6개 경로 정확히 확인, 커밋 원문 재조회 일치. 보관함 본체는 디버그 집계 인자 1줄만 변경; 기존 MainActivity 노출/권한, DraftAssessmentBank, AssessmentReportAdGate 불변. 21/21 디버그 집계(일반 계정 권한), 출시 집계 3개, 샘플/숨김/비정상/재검사 중복 제외 단위 테스트 추가. 최종 HEAD compile+unit test 대기; 실기기·실제 광고 및 APK 미검증, APK 미생성.
+
+
+## 2026-12-25 18:26:40 KST — 일반 사용자 테스트 APK 진척도 자동 검증 결과
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 일반 사용자 21개 검사 테스트 흐름 집계 수정 후 자동 검증 기록.
+- 앱 페이지: ACTIVE 홈, 검사 허브, 21개 검사 및 내 리포트(11). 대형 기능 모듈: 테스트 진입 및 공개 검사 완료율. 작은 세부 모듈: Theme 2 validation / Compile and run unit tests (no APK packaging).
+- 변경 파일: `docs/WORK_LOG.md` (검증 결과 append만; 코드 변경 없음).
+- 기준 커밋: `03abf7fc6394e3c9eda7db747e731ae373fe26b8` (`theme2-current`), 소스 변경 커밋 `083c79035943eb5406ed5d58cd904bb29e3fef13`. Actions run 51762458021 / job 160020609361 완료 성공, 정식 브랜치 검증 및 compile+unit tests 단계 성공 확인. 실제 기기 질문 흐름·보관함·광고 미검증; APK 미생성. 이 로그의 diff는 이 항목 추가만이며 소스는 검증 대상과 동일.
