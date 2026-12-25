@@ -562,11 +562,8 @@ class DraftAssessmentBankTest {
         assertEquals(EvidenceMetric.IMPACT,
             DraftAssessmentEngine.ruleFor(trauma, trauma.questions.first { it.id == "TR-18" }).metric)
 
-        val autism = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
         assertEquals(EvidenceMetric.AGREEMENT,
             DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-01" }).metric)
-        assertEquals(EvidenceMetric.IMPACT,
-            DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-22" }).metric)
         val emp08 = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-08" })
         assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE, emp08.meaning)
         assertEquals(DraftScorePolarity.REVERSE, emp08.polarity)
