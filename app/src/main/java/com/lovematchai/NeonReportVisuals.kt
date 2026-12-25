@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import android.graphics.Paint
+import android.text.TextPaint
 import android.graphics.Typeface
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -293,7 +294,7 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
         drawPath(profile,Brush.linearGradient(listOf(n.cyan.copy(alpha=.30f),n.violet.copy(alpha=.32f))))
         drawPath(profile,n.cyan.copy(alpha=.16f),style=Stroke(7.dp.toPx(),cap=StrokeCap.Round))
         drawPath(profile,Brush.linearGradient(listOf(n.cyan,n.violet)),style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
-        val labelPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val labelPaint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color=android.graphics.Color.WHITE
             textSize=10.dp.toPx()
             typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
