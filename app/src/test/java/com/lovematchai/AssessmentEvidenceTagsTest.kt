@@ -61,25 +61,28 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
-    @Test fun oneStageProfessionalReportsRetainSelectedQuestionAndChoiceEvidence() {
+    @Test fun oneStageProfessionalReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
-            val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
-            val firstDomain = result.domains.first()
-            val expectedEvidence = if (firstDomain.evidence.size <= 3) {
-                firstDomain.evidence
-            } else {
-                val ordered = firstDomain.evidence.sortedBy { it.choiceTags.rawSignal ?: 0 }
-                listOf(ordered.first(), ordered[ordered.size / 2], ordered.last())
-                    .distinctBy { it.questionId }
+            val answers = questions.mapIndexed { index, question -> index % question.choices.size }
+            val result = OneStageScoring.analyze(test, questions, answers)
+
+            questions.forEachIndexed { index, question ->
+                assertFalse(
+                    "Professional report must not quote question ${question.id} for ${test.name}",
+                    result.professionalText.contains(question.prompt)
+                )
+                val selectedText = question.choices[answers[index]].text
+                if (selectedText.length >= 16) {
+                    assertFalse(
+                        "Professional report must not quote a selected answer for ${test.name}",
+                        result.professionalText.contains(selectedText)
+                    )
+                }
             }
-            expectedEvidence.forEach { item ->
-                assertTrue(result.professionalText.contains(item.questionId))
-                assertTrue(result.professionalText.contains(item.prompt))
-                assertTrue(result.professionalText.contains(item.selectedText))
-            }
-            assertTrue(result.professionalText.contains("응답 태그:"))
-            assertTrue(result.professionalText.contains("해석 안내:"))
+            listOf("문항 근거", "선택 응답:", "질문 태그:", "응답 태그:", "해석 안내:")
+                .forEach { label -> assertFalse(result.professionalText.contains(label)) }
+            assertTrue(result.professionalText.contains("응답 패턴 검토:"))
         }
     }
 
