@@ -8082,3 +8082,24 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 변경 커밋: `134b687a6dcd5988986b496ca57abfc5a09aebe7`.
 - 검증 상태: 공식 브랜치 `theme2-current`에 커밋 반영 확인. 변경 후 GitHub Actions 단위 테스트 실행 대기이며 통과로 간주하지 않음. 로컬 Gradle 및 실기기 검증 미실시.
 - APK: 미빌드(중간 APK 패키징 금지 규칙 준수).
+
+
+### 2026-12-26 05:14:04.541 KST — 21개 검사 리포트 서술형 컴파일 오류 및 테스트 추적명 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE NBTI 검사 결과(라우트 114); 21개 검사 일반·전문 리포트 회귀 테스트
+- 대형 기능 모듈: 단일검사 축별 선호 서술 및 21개 검사 회귀 검증
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 NBTI 전문 방향 문장; `AssessmentEvidenceTagsTest.sameOneStageAnswersAreNotCrossComparedAcrossDistinctDomains`
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 리포트 서술형 오류 수정. 이전 CI에서 Kotlin이 한글 조사까지 변수 식별자로 읽어 `direction이며`를 미해결 참조로 처리해 컴파일이 중단된 문제를 해결.
+- 변경 내용:
+  1. 문자열 템플릿을 `${direction}이며`로 수정해 NBTI 전문 리포트의 축별 방향 문장이 정상 컴파일되도록 했다.
+  2. ADHD 영역 간 비교를 금지하는 기존 회귀 테스트의 함수명을 실제 검증 목적과 일치하도록 변경했다. 테스트 동작과 판정 기준은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`; 기준 HEAD: `b4f0a4b24f21d0cd72c6642878c0d493a34a5078`.
+- 소스 변경 커밋: `11c907fb04a43dc5fed6850d9b0723e989d73109`.
+- 테스트 추적명 변경 커밋: `9fa06a0ecdb9ed8311de844fc52d03315726ee7c`.
+- 검증 상태: GitHub 파일 변경 반영 확인. CI 컴파일 및 전체 단위 테스트는 후속 실행 결과 대기; 통과로 간주하지 않음.
+- APK: 미빌드. 실기기 UI: 미검증.
