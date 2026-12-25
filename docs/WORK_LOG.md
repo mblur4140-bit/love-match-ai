@@ -7870,3 +7870,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 전문 응답 패턴 테스트가 실제 출력되는 '점수화 응답' 근거 분포를 확인하도록 수정하고, 교차 영역 비교 테스트 이름을 실제 적용하는 영역별 3개 근거 기준과 일치시켰다.
 - 기준 커밋: `571fe96aea7568bf76f5d8723bab153a05553be9`; 수정 커밋: `bb3bccb20222d75d3453d02a829bbfc3b7bf087a`.
 - 검증 상태: GitHub 저장 결과 확인. CI 단위 테스트 결과 대기; APK 및 실기기 UI 미검증.
+
+
+### 2026-12-26T04:30:53 KST — 일반·전문 리포트 장면 도입 중복 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과(114–116, 118–135)
+- 대형 기능 모듈: 일반·전문 리포트 문단 도입과 응답 근거 서술 결합
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`, `DraftAssessmentEngine.domainNarrative`, `OneStageScoring.oneStageDomainNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`.
+- 요청/이유: 전문 문단 도입을 보강한 뒤 상위 리포트 조립부에서도 같은 생활 장면을 덧붙여 문장 중복이 생길 수 있음을 추가 점검했다.
+- 변경 내용: 공통 이야기 분석기는 장면 문구를 반복 삽입하지 않고 맥락 대비·패턴·수치 분포만 제공하도록 조정했다. 실제 문단의 생활 장면 도입은 검사별 상위 서술 조립부가 한 번만 담당한다.
+- 기준 커밋: `454512dfb3399e2b1f410e4c92da557733371687`; 수정 커밋: `63d5963d4d7bc41906e30787c0c81436e5439466`.
+- 검증 상태: GitHub 저장 결과 확인. CI 단위 테스트 실행 환경/결과 미확인; APK 및 실기기 UI 미검증.
