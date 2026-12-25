@@ -370,7 +370,7 @@ internal object DraftAssessmentEngine {
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             append(scored.joinToString("\n\n") { domain ->
-                "• ${domain.domain}\n이 영역에서는 관련 경험이 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 모습으로 나타났어요. ${domainFocus(domain.domain)}"
+                "• ${domain.domain}\n${friendlyScoreDescription(domain.meanScore!!, domain.meaning, domain.metric)} ${domainFocus(domain.domain)}"
             })
             append("\n\n각 영역은 서로 다른 경험을 살펴보기 때문에 하나의 점수로 합쳐 우열을 정하지 않았습니다. 어느 영역이 더 높다는 사실만으로 그 이유까지 알 수 있는 것은 아니에요.")
         } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
@@ -428,7 +428,7 @@ internal object DraftAssessmentEngine {
             append("${domain.domain}\n")
             val mean = domain.meanScore
             if (mean != null) {
-                append("이 영역에서는 관련 경험이 ${scorePhrase(mean, domain.meaning, domain.metric)} 모습으로 나타났어요. ")
+                append(friendlyScoreDescription(mean, domain.meaning, domain.metric) + " ")
                 append(domainFocus(domain.domain))
                 if (domain.scoredCount < domain.answered) {
                     append(" 일부 응답은 판단하기 어렵거나 점수로 바꾸기 어려워 해석에 포함하지 않았습니다.")
@@ -567,6 +567,43 @@ internal object DraftAssessmentEngine {
                 }
             }
         }.sortedWith(compareBy<DraftCrossDomainFinding>({ it.firstDomain }, { it.secondDomain }))
+    }
+
+    private fun friendlyScoreDescription(
+        score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric
+    ): String {
+        val band = when {
+            score < 0.8 -> 0
+            score < 1.6 -> 1
+            score < 2.4 -> 2
+            score < 3.2 -> 3
+            else -> 4
+        }
+        val phrase = when (meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
+                EvidenceMetric.FREQUENCY -> listOf("거의 나타나지 않는", "드물게 나타나는", "상황에 따라 나타나는", "비교적 자주 나타나는", "자주 나타나는")[band]
+                EvidenceMetric.AGREEMENT -> listOf("동의 정도가 매우 낮은", "동의 정도가 낮은", "중간 정도인", "동의 정도가 비교적 높은", "동의 정도가 높은")[band]
+                EvidenceMetric.IMPACT -> listOf("일상에 미치는 영향이 거의 없는", "영향이 적은", "영향이 상황에 따라 다른", "영향이 비교적 큰", "영향이 큰")[band]
+                EvidenceMetric.DURATION -> listOf("지속 기간이 매우 짧은", "지속 기간이 짧은", "며칠 이어지는", "비교적 오래 이어지는", "오래 이어지는")[band]
+                else -> listOf("거의 확인되지 않는", "드물게 확인되는", "상황에 따라 확인되는", "비교적 자주 확인되는", "자주 확인되는")[band]
+            }
+            DraftSignalMeaning.PERSONAL_RESOURCE -> when (metric) {
+                EvidenceMetric.AGREEMENT -> listOf("자신의 대처 자원이나 기술을 활용할 수 있다고 느끼는 정도가 매우 낮은", "낮은", "중간 정도인", "비교적 높은", "높은")[band]
+                else -> listOf("거의 활용되지 않는", "드물게 활용되는", "상황에 따라 활용되는", "비교적 자주 활용되는", "자주 활용되는")[band]
+            }
+            DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
+                EvidenceMetric.FREQUENCY -> listOf("거의 나타나지 않는", "드물게 나타나는", "간헐적으로 나타나는", "반복해서 나타나는", "자주 나타나는")[band]
+                EvidenceMetric.DURATION -> listOf("지속되지 않거나 매우 짧은", "하루 이내로 짧은", "2~3일 이어지는", "4~6일 이어지는", "일주일 이상 이어지는")[band]
+                EvidenceMetric.IMPACT -> listOf("생활에 미치는 영향이 거의 없는", "영향이 적은", "일부 영향이 있는", "영향이 비교적 큰", "영향이 큰")[band]
+                else -> listOf("동의 정도가 낮은", "동의 정도가 다소 낮은", "상황에 따라 달라지는", "동의 정도가 비교적 높은", "동의 정도가 높은")[band]
+            }
+            else -> "점수로 해석하지 않는"
+        }
+        return if (meaning == DraftSignalMeaning.PERSONAL_RESOURCE && metric == EvidenceMetric.AGREEMENT) {
+            "이 영역에서는 $phrase 모습이 응답에서 나타났어요."
+        } else {
+            "이 영역과 관련된 경험은 $phrase 모습으로 응답에서 나타났어요."
+        }
     }
 
     private fun scorePhrase(score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric): String {
