@@ -8640,3 +8640,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `4bb05ef93e802df5208d162b75c42da10399dad3`.
 - 검증 상태: 테스트 소스 반영 확인. CI 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:58:21+09:00 ADHD·사이코패스 전문 리포트의 개인 응답 분석 누락 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크(115)·사이코패스 성향 체크(116) 결과의 전문 리포트
+- 대형 기능 모듈: 단일 단계 검사 영역별 서술형 리포트 생성
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 ADHD·사이코패스 전문 리포트 조립 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 사용자 요청/이유: 21개 검사 서술형 리포트의 전문가 관점 오류 검증 중, 개인 응답 분포 분석 결과가 계산된 뒤 전문 리포트 출력에서 누락되는 문제를 확인해 수정.
+- 변경 내용: 전문 리포트에 영역별 측정 신호와 응답 조합 분석(`AssessmentNarrativeEngine.domainStory(..., professional=true)`)을 포함하도록 수정. 해당 분석이 이미 응답 수·최솟값·최댓값·평균을 제공하므로 중복되는 별도 범위 문장을 제거. 점수·유형·문항·선택지·응답 저장은 변경하지 않음.
+- 기준 커밋: `fde325e2514764ccf3e7fd9e52cf85d87e0afac2`.
+- 소스 변경 커밋: `daa3926f500fa2d6ea6a47046e6049fe7eb7c553`.
+- 검증 상태: GitHub 소스 반영 확인. 회귀 테스트 및 CI 검증 대기.
+- APK: 미빌드.
