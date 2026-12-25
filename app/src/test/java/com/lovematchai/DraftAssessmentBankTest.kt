@@ -104,7 +104,6 @@ class DraftAssessmentBankTest {
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
             DraftAssessmentEngine.ruleFor(ptsd, ptsd.questions.first { it.id == "TR-00" }).meaning)
 
-        val eating = DraftAssessmentBank.byRoute(128)!!
         assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE,
             DraftAssessmentEngine.ruleFor(eating, eating.questions.first { it.id == "ATE-17" }).meaning)
         assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE,
