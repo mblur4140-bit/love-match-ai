@@ -274,6 +274,28 @@ class DraftAssessmentBankTest {
         }
     }
 
+
+    @Test fun attachmentBurnoutSleepTraumaBpdAndAutismAnswersCollectContextWithoutScoreOrTagRemapping() {
+        val routes = listOf(
+            122, 125, 126, 130, Theme2Routes.BPD_TEST, Theme2Routes.AUTISM_TEST
+        )
+        routes.forEach { route ->
+            val test = DraftAssessmentBank.byRoute(route)!!
+            test.questions.forEach { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                assertEquals(listOf(0, 1, 2, 3, 4), rule.options.map { it.score })
+                assertTrue(rule.options.all { it.text.contains(" · ") })
+                assertEquals(DraftAnswerMode.SINGLE_CHOICE, rule.mode)
+            }
+            val result = DraftAssessmentEngine.analyze(test, test.questions.map { 2 })
+            val evidence = result.domains.flatMap { it.evidence }
+            assertEquals(test.questions.size, evidence.size)
+            assertTrue(evidence.all { it.selectedTexts.single().contains(" · ") })
+            assertTrue(evidence.all { it.selectedScores == listOf(2) })
+            assertTrue(evidence.all { it.choiceTags.size == 1 })
+        }
+    }
+
     @Test fun allEighteenDraftAssessmentsArePublicButSamplePreviewRemainsRestricted() {
         assertEquals(18, DraftAssessmentBank.publicRoutes.size)
         DraftAssessmentBank.tests.forEach { assessment ->
