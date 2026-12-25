@@ -10158,3 +10158,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: `48a863f42c9499c0833d760ce84af54edd619b05`
 - 검증: 테스트 소스 저장 확인. CI 단위 테스트 결과 대기.
 - APK: 빌드하지 않음.
+
+
+### 2026-12-26T08:59:24+09:00 KST — 이야기형 리포트의 인물 비유 연결 문장 개선
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 이야기 서술 조립 계층
+- 대형 기능 모듈: 응답 근거 기반 이야기형 일반·전문 리포트 문장 구성
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 generalText/professionalText 연결 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 인물 중심으로 작성된 이야기 참조 문구 뒤에 '같은 장면'을 붙여 '사람 같은 장면'처럼 어색해질 수 있고, 전문 리포트의 '사례 비유는 [인물]이며' 표현도 인물과 비유의 문법적 연결이 부자연스러웠음.
+- 변경 내용: 일반 리포트는 인물의 모습을 떠올리는 문장으로 연결하고, 전문 리포트는 해당 인물을 일상 장면으로 구성한 비유라고 자연스럽게 설명. 이야기·비유·인물 표현, 근거 게이트, 이야기 선택 규칙 및 점수화는 유지.
+- 기준 커밋: `2ea69c9c3a598f78f021eb3986d09729ccffbd09`.
+- 결과 커밋: `5b1b9891349d19bee577c89fe74a5385bca7b567`.
+- 검증 상태: 소스 변경 반영 확인. 회귀 테스트 추가 및 CI 실행 대기. APK 미빌드, 실기기 UI 미검증.
