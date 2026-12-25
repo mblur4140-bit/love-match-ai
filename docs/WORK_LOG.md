@@ -8748,3 +8748,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `44c9564115783e0e632e0c1c8f22f3e371c6a21e`.
 - 검증 상태: 테스트 소스 반영 확인. 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:01:00+09:00 단일검사 응답 문구와 맥락 답변 비노출 회귀 기준 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 사이코패스 성향 체크 및 음주 습관·생활 영향 검사 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 영역별 응답 문구, 맥락 전용 리포트 서술 검증
+- 작은 세부 모듈: `OneStageQuestionBank.responseDetail("충동성", 1)`; `DraftAssessmentBankTest.contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 기존 21개 검사 회귀 검증에서 확인된 실패 2건을 원인별로 수정.
+- 변경 내용: 충동성의 중간 응답 설명에서 '멈춰'를 '멈추고'로 다듬어 영역 검증 키워드와 자연스러운 표현을 일치시킴. 맥락 전용 선택지를 일반·전문 리포트가 그대로 인용해야 한다고 요구하던 오래된 테스트를 수정해 선택지 원문은 노출하지 않고 '맥락 확인 응답 1건'으로 요약하며 점수에서 제외하는 동작을 검증.
+- 기준 커밋: `6730654c1bd1be62dce125ba72bddf44f14abc6f`.
+- 소스 변경 커밋: `814b98d2f29340de65ad15fd2153326a0c9579de`.
+- 테스트 변경 커밋: `2fa9dbcd8c544cfdd392cb866f57682ee8a4c1e8`.
+- 검증 상태: GitHub 반영 확인. 후속 CI 실행 결과 대기 중.
+- APK: 미빌드.
