@@ -9241,3 +9241,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 변경 커밋: `2b26fc31524a5de05f826f5ffcf00ccbc5be0cfb`.
 - 검증 상태: GitHub 저장소 반영 확인. 수정 후 CI 실행 결과 대기이며, 아직 테스트 통과로 간주하지 않음.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:48:51.023+09:00 긍정 자원·역채점 문항의 의미 분리 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 채점·근거 분류 공통 엔진
+- 대형 기능 모듈: 스트레스·공감 검사 문항별 의미 및 점수 방향
+- 작은 세부 모듈: `DraftAssessmentEngine.domainSpecificRule`, `DraftAssessmentEngine.ruleFor`, `DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet`, `AssessmentStrengthContextAnalyzerTest.empathyDiscomfortAndCopingResponsesRemainSeparateEvidence`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/AssessmentStrengthContextAnalyzerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문 원문과 점수 방향을 대조해 개인 자원 문항이 증상 부담으로 오인되거나 점수에서 누락되지 않도록 보정하기 위함.
+- 변경 내용: EMP-08은 정서적 공감 자원 영역의 부정 방향 문항으로 확인되어 맥락 전용 제외를 해제하고 역채점 PERSONAL_RESOURCE로 연결. EMP-17·18은 공감 상황에서의 감정 구분·대화 유지 및 도움 범위 판단 능력을 묻는 긍정 자원 문항이므로 증상·생활영향 점수에서 분리해 AGREEMENT 기반 PERSONAL_RESOURCE로 연결. EMP-09·10의 불편감은 기존 IMPACT 기반 SYMPTOM_EXPERIENCE로 유지. STR-07은 통제감 영역에 속하지만 우선순위를 정해 문제를 다룰 수 있는 자원 문항으로 확인되어 FREQUENCY 기반 PERSONAL_RESOURCE로 분리. 해당 연결을 고정하는 회귀 테스트 추가.
+- 기준 커밋: `01c06dfd0c93d078fb025b95c94d8f6cadc65451`.
+- 소스·테스트 변경 커밋: `71eec8ec25fb8ce491bbe648ee3fb3a8a12f6cb5`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기. 실제 심리측정 타당도 검증을 완료했다는 뜻은 아님.
+- APK: 미빌드.
