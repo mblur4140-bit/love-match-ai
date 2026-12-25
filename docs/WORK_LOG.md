@@ -9651,3 +9651,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `fcad4fbff2700c570c7d30249d979c6f7eabe9ca`.
 - 검증 상태: 소스·테스트 변경 및 공식 브랜치 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:54:00+09:00 BIP-24 미경험 응답 누락 보완 및 기간 척도 회귀 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 기분 변화 검사 지속 기간 측정 및 응답 선택지
+- 작은 세부 모듈: `DraftAssessmentScoring`의 BIP-24 옵션, `DraftAssessmentBankTest.bipolarFollowUpPromptsMatchMonthlyFrequencyScale`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문·선택지·측정 지표 정합성 감사 중 BIP-24의 기존 기간 선택지가 '하루 이내'부터 시작해 해당 시기가 전혀 없었던 사용자를 구분하지 못하는 문제를 확인.
+- 변경 내용: BIP-24 기간 선택지에 '해당 시기가 없었다'를 0점으로 추가하고 기존 기간 구간을 1~4점으로 순서 조정했다. 불확실성 선택지는 점수 미부여로 유지. 회귀 테스트는 무경험 선택지부터 기간 구간 및 '잘 모르겠다 / 판단하기 어렵다'까지 실제 선택지 전체를 검증한다.
+- 기준 커밋: `0306a00bf6b25a8ab42872216fbc2fa6d32036ff`.
+- 채점 변경 커밋: `35d26dc8790f1847047adeb824498a03f16e91d6`.
+- 테스트 변경 커밋: `3e38c954b9b80524cfec6f09f5b05929501e0c3a`.
+- 검증 상태: 소스·테스트 변경 및 공식 브랜치 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
