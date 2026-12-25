@@ -168,7 +168,12 @@ class DraftAssessmentBankTest {
 
     @Test fun responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation() {
         val candidate = DraftAssessmentBank.tests.asSequence().mapNotNull { test ->
-            val group = test.questions.groupBy { question ->
+            val eligible = test.questions.filter { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                rule.mode == DraftAnswerMode.SINGLE_CHOICE && rule.options.size >= 5 &&
+                    rule.polarity != DraftScorePolarity.NONE
+            }
+            val group = eligible.groupBy { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
                 Triple(question.domain, rule.meaning, rule.metric)
             }.values.firstOrNull { it.size >= 3 }
