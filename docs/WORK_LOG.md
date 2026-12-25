@@ -9573,3 +9573,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `179e2305515ee917949e6e8a46a3bd41a13f0537`.
 - 검증 상태: 테스트 소스 변경 및 공식 브랜치 HEAD 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:43:00+09:00 양극성 발생 횟수 회귀 테스트의 부정 선택지 표현 허용
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 문항 회귀 테스트의 기대 문자열 정합성 수정
+- 대형 기능 모듈: 양극성 검사 발생 횟수 선택지 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.eatingAndBipolarPromptsMatchTheirFrequencyAndImpactScales`의 응답 라벨 단언
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 이전 CI 실패 원인을 추적하고 실제 선택지 문구와 테스트 기대 조건을 일치시키기 위함.
+- 변경 내용: BIP-14의 0회 선택지 실제 문구는 '주변에서 다르다고 말한 적이 없다'이므로 기존 테스트가 찾던 '없었다'뿐 아니라 '없다' 표현도 발생 횟수 0회 의미로 허용. 문항 데이터·채점 로직은 변경하지 않음.
+- CI 조사: workflow run `51858679496`, `51858660562`, `51858644054`에서 모두 `DraftAssessmentBankTest.eatingAndBipolarPromptsMatchTheirFrequencyAndImpactScales` 단일 실패가 반복됨. 실패 위치는 응답 라벨 검증 assertion이며, 실제 원인은 BIP-14 0회 선택지 표현과 테스트 문자열 조건의 불일치로 확인.
+- 기준 커밋: `75d263a0ba12e184de4dff04c55898c9b3d0ed40`.
+- 테스트 수정 커밋: `d3917c77440a3ddd290977f448a16fcbacb1c0b6`.
+- 검증 상태: 테스트 변경 및 공식 브랜치 HEAD 반영 확인. 수정 후 CI 실행 결과 대기.
+- APK: 미빌드.
