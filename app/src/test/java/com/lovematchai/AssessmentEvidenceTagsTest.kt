@@ -157,6 +157,49 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+
+    @Test fun nbtiTypeWaitsForThreeScoredAnswersOnEveryAxis() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val sparse = MutableList(questions.size) { -1 }
+        listOf("EI", "SN", "TF", "JP").forEach { axis ->
+            questions.indices.filter { questions[it].domain == axis }.take(2).forEach { sparse[it] = 0 }
+        }
+        val limited = OneStageScoring.analyze(OneStageTestId.NBTI, questions, sparse)
+        assertFalse(limited.generalText.contains("나의 NBTI 유형"))
+        assertFalse(limited.professionalText.contains("대표 유형 ·"))
+        assertTrue(limited.generalText.contains("네 축 각각에 점수화 응답이 3개 이상"))
+        assertTrue(limited.professionalText.contains("네 축 각각에 점수화 응답이 3개 이상"))
+        assertTrue(limited.generalText.contains("현재 확인된 응답은 2개"))
+
+        val sufficient = sparse.toMutableList()
+        listOf("EI", "SN", "TF", "JP").forEach { axis ->
+            questions.indices.filter { questions[it].domain == axis }.take(3).forEach { sufficient[it] = 0 }
+        }
+        val confirmed = OneStageScoring.analyze(OneStageTestId.NBTI, questions, sufficient)
+        assertTrue(confirmed.generalText.contains("나의 NBTI 유형"))
+        assertTrue(confirmed.professionalText.contains("대표 유형 ·"))
+    }
+
+    @Test fun adhdAndPsychopathyLowEvidenceDomainsAreQualifiedInBothReports() {
+        listOf(OneStageTestId.ADHD, OneStageTestId.PSYCHOPATHY).forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val sparse = MutableList(questions.size) { -1 }
+            questions.map { it.domain }.distinct().forEach { domain ->
+                questions.indices.filter { questions[it].domain == domain }.take(2)
+                    .forEach { sparse[it] = 0 }
+            }
+            val result = OneStageScoring.analyze(test, questions, sparse)
+            assertTrue("${test.name} general report must disclose two answers",
+                result.generalText.contains("현재 확인된 응답은 2개"))
+            assertTrue("${test.name} professional report must disclose two answers",
+                result.professionalText.contains("현재 확인된 응답은 2개"))
+            assertFalse("${test.name} must not infer a frequency from two answers",
+                result.generalText.contains("드물게 나타났어요"))
+            assertFalse("${test.name} must not infer a frequency from two answers",
+                result.professionalText.contains("드물게 나타났어요"))
+        }
+    }
+
     @Test fun oneStageGeneralReportsAvoidRepeatingProfessionalVariationAnalysis() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
