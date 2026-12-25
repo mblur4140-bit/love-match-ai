@@ -5724,3 +5724,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 중간 구간을 '상황에 따라 빈도가 달라지는 모습이 나타났어요'로 바꿔 상황 차이를 설명하면서도 실제 응답에서 관찰된 모습으로 자연스럽게 마무리.
 - 기준 커밋: `f5ce1095debaa57a7f8d842bc8e0d4f03a1f5515`. 소스 수정 커밋: `3b2ba0a167981932df5e284a1018f652885dbd56`.
 - 검증: GitHub 커밋 및 현재 공식 브랜치 내용 확인. CI 단위 테스트 결과 대기. APK 빌드 없음.
+
+### 2026-12-25 22:29:16 KST — 서술 생성 코드의 Kotlin 문자열 보간 오류 수정
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 일반/전문 결과 리포트. 대형 기능 모듈: 단일검사 영역별 서술 생성. 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 `direction`·`meaning` 문자열 보간.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: GitHub Actions 51792361315에서 Kotlin 컴파일 오류가 확인됨. 한글 조사와 연결된 문자열 보간을 Kotlin이 변수명 일부로 해석함.
+- 변경 내용: `$direction이`, `$meaning과`, `$meaning에서`, `$meaning을`을 중괄호를 사용하는 명시적 보간으로 수정. 서술 내용과 채점 로직은 변경하지 않음.
+- 기준 커밋: `d7afc54e6c39f6e97ab9bcbc72c6731891cc062d`. 수정 커밋: `3aa1f194dcef20f1309780d9392d4e3519522093`.
+- 검증: GitHub 저장 성공. 수정 후 새 CI 컴파일·단위 테스트 대기. 기존 run 51792361315는 Kotlin 컴파일 오류로 실패했으며 테스트 실행 전 단계에서 중단. APK 빌드 없음.
