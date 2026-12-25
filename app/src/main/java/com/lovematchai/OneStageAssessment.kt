@@ -994,19 +994,6 @@ internal object OneStageScoring {
         return " 다만 ${variableDomains.joinToString("·")} 영역에서는 같은 측정 지표 안에서도 문항별 응답 폭이 관찰되어, 질문 상황에 따라 답변이 달라질 수 있습니다. 대표 경향은 전체 답변을 압축한 요약이므로 구체적인 생활 장면과 함께 살펴보세요."
     }
 
-    private fun representativeEvidence(evidence: List<OneStageAnswerEvidence>): List<OneStageAnswerEvidence> {
-        val comparableGroup = evidence
-            .filter { it.choiceTags.rawSignal != null }
-            .groupBy { it.choiceTags.metric }
-            .values
-            .maxByOrNull { it.size }
-            ?: return evidence.take(3)
-        if (comparableGroup.size <= 3) return evidence.take(3)
-        val ordered = comparableGroup.sortedBy { it.choiceTags.rawSignal ?: 0 }
-        return listOf(ordered.first(), ordered[ordered.size / 2], ordered.last())
-            .distinctBy { it.questionId }
-    }
-
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
         val answered = questions.indices.mapNotNull { index ->
             val question = questions[index]
@@ -1116,39 +1103,6 @@ internal object OneStageScoring {
                 } else {
                     append("응답 패턴 검토: 동일 측정 지표에서 비교할 수 있는 점수화 응답이 3개 미만이어서 반복 패턴을 판단하기 어렵습니다.\n")
                 }
-                val representativeItems = representativeEvidence(d.evidence)
-                if (d.evidence.size > 3) {
-                    append("대표 응답 근거 (동일 지표 내 낮은·중간·높은 응답 신호)\n")
-                }
-                representativeItems.forEach { item ->
-                    val metricName = when (item.choiceTags.metric) {
-                        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
-                        EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
-                        EvidenceMetric.FREQUENCY -> "빈도"
-                        EvidenceMetric.AGREEMENT -> "동의 정도"
-                        EvidenceMetric.IMPACT -> "생활 영향"
-                        EvidenceMetric.DURATION -> "지속 기간"
-                        EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
-                    }
-                    val contextLabels = item.questionTags.contextTags.mapNotNull { tag ->
-                        when (tag) {
-                            "interpersonal" -> "대인관계"
-                            "daily_function" -> "일상 기능"
-                            "body_or_sensory" -> "신체·감각"
-                            "developmental_history" -> "발달 이력"
-                            "situational_context" -> "상황 맥락"
-                            "general_experience" -> "일반 경험"
-                            "self_report" -> "자기보고"
-                            else -> null
-                        }
-                    }.distinct()
-                    append("문항 근거 ${item.questionId}: ${item.prompt}\n")
-                    append("선택 응답: “${item.selectedText}”\n")
-                    append("질문 태그: ${item.questionTags.facetLabel} · ${AssessmentEvidenceTagger.polarityLabel(item.questionTags.polarity)} · 기준 기간 ${item.questionTags.timeframe}\n")
-                    append("응답 태그: ${metricName} · ${AssessmentEvidenceTagger.signalDirectionLabel(item.choiceTags.signalDirection)}")
-                    if (contextLabels.isNotEmpty()) append(" · 맥락 ${contextLabels.joinToString("·")}")
-                    append("\n해석 안내: ${item.choiceTags.interpretationNote}\n")
-                }
                 append("\n")
             }
             append(when (test) {
@@ -1219,15 +1173,15 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                         answered = answers.count { it >= 0 }, total = questions.size,
                         preview = false, sample = sample,
                         generalHeading = if(sample) "샘플 응답 요약" else "나의 응답 요약",
-                        generalText = result.generalText, professionalHeading = "응답 근거와 영역별 해석",
+                        generalText = result.generalText, professionalHeading = "종합 분석과 영역별 심층 해석",
                         professionalText = result.professionalText,
                         sections = result.domains.map { d ->
                             val signal = String.format(java.util.Locale.US, "%.2f", d.meanSignal)
                             ArchivedReportSection(
                                 title = d.domain, answered = d.selectedTexts.size,
                                 total = questions.count { it.domain == d.domain },
-                                generalLines = if(test == OneStageTestId.NBTI) emptyList() else d.selectedTexts.take(1),
-                                professionalLines = if(test == OneStageTestId.NBTI) emptyList() else d.selectedTexts.take(2),
+                                generalLines = emptyList(),
+                                professionalLines = emptyList(),
                                 commonLines = when(test) {
                                     OneStageTestId.NBTI -> listOf("자기보고 선택 방향 · $signal")
                                     OneStageTestId.ADHD -> listOf("자기보고 응답 신호 평균 · $signal / 4")
