@@ -412,7 +412,7 @@ class AssessmentEvidenceTagsTest {
         val taggedQuestions = OneStageTestId.values().flatMap { test ->
             OneStageQuestionBank.questions(test).map { test to it }
         }
-        assertEquals(125, taggedQuestions.size)
+        assertEquals(145, taggedQuestions.size)
         taggedQuestions.forEach { (test, question) ->
             val questionTags = AssessmentEvidenceTagger.forOneStage(test, question)
             assertEquals("assessment-${test.name.lowercase()}", questionTags.assessmentId)
