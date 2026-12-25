@@ -452,6 +452,42 @@ internal object DraftAssessmentEngine {
      * The profile is selected by the assessment's measured facet, not by a
      * catch-all route score. Item overrides above remain authoritative.
      */
+    private fun interpretationFor(
+        meaning: DraftSignalMeaning,
+        metric: EvidenceMetric,
+        domain: String? = null
+    ): String {
+        val metricDescription = when (metric) {
+            EvidenceMetric.FREQUENCY -> "경험 빈도"
+            EvidenceMetric.AGREEMENT -> "진술과 자신의 경험이 얼마나 가까운지"
+            EvidenceMetric.IMPACT -> "일상에 미친 영향"
+            EvidenceMetric.DURATION -> "경험의 지속 기간"
+            EvidenceMetric.EXPERIENCE_INTENSITY -> "경험의 강도"
+            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
+            EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
+        }
+        val higherSignal = when (metric) {
+            EvidenceMetric.FREQUENCY -> "경험이 더 자주 나타나거나 해당 자원을 더 자주 활용했다"
+            EvidenceMetric.AGREEMENT -> "해당 설명에 더 가깝다고 응답했다"
+            EvidenceMetric.IMPACT -> "일상에 미친 부담이 더 컸다"
+            EvidenceMetric.DURATION -> "경험이 더 오래 이어졌다"
+            EvidenceMetric.EXPERIENCE_INTENSITY -> "경험을 더 강하게 느꼈다"
+            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "특정 선호 방향이 더 뚜렷했다"
+            EvidenceMetric.ENDORSED_BEHAVIOR -> "해당 행동 경험을 더 강하게 보고했다"
+        }
+        val subject = domain?.let { "${it} 영역에서 " } ?: "이 문항은 "
+        return when (meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE ->
+                "$subject$metricDescription를 살펴보는 자기보고 신호입니다. 높은 값은 $higherSignal는 뜻이며 진단을 의미하지 않습니다."
+            DraftSignalMeaning.PERSONAL_RESOURCE ->
+                "$subject$metricDescription를 통해 활용 가능한 심리적 자원을 살펴봅니다. 높은 값은 $higherSignal는 방향입니다."
+            DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+                "$subject$metricDescription를 통해 반복되는 경험이나 선호 패턴을 살펴봅니다. 높은 값은 $higherSignal는 방향이며 진단을 뜻하지 않습니다."
+            DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK ->
+                "$subject맥락 또는 안전 확인 정보이며 종합 점수에 합산하지 않습니다."
+        }
+    }
+
     private fun domainSpecificRule(test: DraftTest, question: DraftQuestion): DraftQuestionRule? {
         val domain = question.domain
         val profile = when (test.route) {
@@ -493,15 +529,7 @@ internal object DraftAssessmentEngine {
             else -> DraftScorePolarity.FORWARD
         }
         val (metric, meaning) = profile
-        val interpretation = when (meaning) {
-            DraftSignalMeaning.SYMPTOM_EXPERIENCE ->
-                "${domain}에서 경험한 빈도 또는 생활 부담을 묻는 문항입니다. 높은 값은 보고된 경험이 많거나 영향이 컸다는 뜻이며 진단을 의미하지 않습니다."
-            DraftSignalMeaning.PERSONAL_RESOURCE ->
-                "${domain}에서 활용하는 심리적 자원과 대처 경험을 살펴봅니다. 높은 값은 해당 자원을 더 자주 활용한다고 보고한 방향입니다."
-            DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-                "${domain}의 반복되는 경험·선호 패턴을 살펴봅니다. 높은 값은 해당 패턴을 더 자주 경험하거나 설명에 더 가깝다고 보고한 방향이며 진단을 뜻하지 않습니다."
-            else -> "${domain}에 관한 맥락 응답이며 종합 점수로 단정하지 않습니다."
-        }
+        val interpretation = interpretationFor(meaning, metric, domain)
         return DraftQuestionRule(
             options = options,
             meaning = meaning,
@@ -517,17 +545,9 @@ internal object DraftAssessmentEngine {
             metric: EvidenceMetric,
             meaning: DraftSignalMeaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE
         ): DraftQuestionRule {
-            val note = when (meaning) {
-                DraftSignalMeaning.SYMPTOM_EXPERIENCE ->
-                    "해당 경험의 빈도·강도·생활 영향에 관한 자기보고 신호이며 진단을 뜻하지 않습니다."
-                DraftSignalMeaning.PERSONAL_RESOURCE ->
-                    "심리적 자원이나 기술을 활용하는 정도에 관한 자기보고 신호입니다."
-                DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-                    "경험 패턴의 빈도·지속·동의에 관한 응답이며 임상 진단이나 중증도 점수가 아닙니다."
-                else -> "이 응답은 점수나 유형 판정에 사용하지 않습니다."
-            }
             return DraftQuestionRule(
-                options = options, meaning = meaning, metric = metric, interpretation = note
+                options = options, meaning = meaning, metric = metric,
+                interpretation = interpretationFor(meaning, metric)
             )
         }
         fun context(

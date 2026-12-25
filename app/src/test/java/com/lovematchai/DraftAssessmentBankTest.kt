@@ -561,6 +561,8 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(trauma, trauma.questions.first { it.id == "TR-01" }).metric)
         assertEquals(EvidenceMetric.IMPACT,
             DraftAssessmentEngine.ruleFor(trauma, trauma.questions.first { it.id == "TR-18" }).metric)
+        assertTrue(DraftAssessmentEngine.ruleFor(trauma, trauma.questions.first { it.id == "TR-01" })
+            .interpretation.contains("일상에 미친 영향"))
 
         assertEquals(EvidenceMetric.AGREEMENT,
             DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-01" }).metric)
@@ -576,6 +578,7 @@ class DraftAssessmentBankTest {
         val emp09 = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-09" })
         assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE, emp09.meaning)
         assertEquals(EvidenceMetric.AGREEMENT, emp09.metric)
+        assertTrue(emp09.interpretation.contains("동의") || emp09.interpretation.contains("가까운지"))
 
         val allNewDraftItems = DraftAssessmentBank.tests.flatMap { assessment ->
             assessment.questions.filter { question ->
