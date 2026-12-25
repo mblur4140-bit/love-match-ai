@@ -62,6 +62,24 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("전환 조건"))
     }
 
+    @Test fun nonResourceDraftAssessmentsNeverReceiveForcedStrengthStories() {
+        val routesWithoutRepeatedResourceFacets = listOf(
+            118, 119, 120, 121, 122, 125, 126, 127, 128, 129, 130, 131,
+            Theme2Routes.BPD_TEST, Theme2Routes.AUTISM_TEST
+        )
+
+        routesWithoutRepeatedResourceFacets.forEach { route ->
+            val test = DraftAssessmentBank.byRoute(route)!!
+            val answers = test.questions.map { 0 }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+
+            assertTrue("route=$route", AssessmentNarrativeStoryMatcher.match(profile).isEmpty())
+            assertFalse("route=$route", result.generalText.contains("전환 조건:"))
+            assertFalse("route=$route", result.professionalText.contains("실제 인물의 일화"))
+        }
+    }
+
     @Test fun symptomOnlyAssessmentDoesNotReceiveAResourceStory() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val answers = test.questions.map { 0 }
