@@ -8899,3 +8899,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `544c0e2c3a3bbc922aa3ccb4cd891f2dbf6947ce`.
 - 검증 상태: 테스트 소스 GitHub 반영 확인. CI 실행 중인 기존 run은 이전 SHA이므로 최신 커밋에 대한 별도 CI 확인 필요.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:08:00.714+09:00 양극성 시기 맥락의 복수 선택 처리 및 일반·전문 서술 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 양극성 기분 변화 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: BIP-17 맥락 전용 복수 선택 해석 및 시기별 설명
+- 작은 세부 모듈: `DraftAssessmentEngine.bipolarTimingNarrative`와 일반·전문 호출부
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 서술형 전문가 검토에서 양극성 시기 확인 문항이 복수 선택임에도 첫 번째 응답만 읽고, 같은 시기·서로 다른 시기 설명이 일반·전문 리포트에 동일하게 반복되는 문제를 수정.
+- 변경 내용: 선택된 맥락 전체를 확인해 같은 시기와 서로 다른 시기가 함께 선택된 경우도 별도 설명. 일반 리포트는 이해하기 쉬운 생활 언어로, 전문 리포트는 시작·종료 시점·지속 기간·수면 욕구·주변 관찰·기능 영향 등 확인 항목 중심으로 분리. 원문 선택지 인용이나 단일 응답을 통한 진단 확정은 하지 않음.
+- 기준 커밋: `f3564189e8de5e03bdac53f11a4f0493eb207e1f`.
+- 소스 변경 커밋: `8d3b26e8db7416a10f8c62f59ca8b777553f3f35`.
+- 검증 상태: 소스 반영 확인. 복수 선택·양쪽 서술 회귀 테스트 수정 및 CI 대기.
+- APK: 미빌드.
