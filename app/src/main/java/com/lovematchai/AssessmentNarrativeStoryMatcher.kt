@@ -13,7 +13,9 @@ internal data class AssessmentNarrativeStoryMatch(
     val evidenceQuestionIds: List<String>,
     val semanticTags: Set<String>,
     val contrastFacetIds: List<String>,
-    val contrastKind: AssessmentStoryContrastKind?
+    val contrastKind: AssessmentStoryContrastKind?,
+    val contrastMeaning: String? = null,
+    val contrastMetric: EvidenceMetric? = null
 )
 
 /**
@@ -131,8 +133,10 @@ internal object AssessmentNarrativeStoryMatcher {
                             metric = facet.metric,
                             evidenceQuestionIds = evidence.map { it.questionId }.sorted(),
                             semanticTags = rule.semanticTags,
-                            contrastFacetIds = contrast.first,
-                            contrastKind = contrast.second
+                            contrastFacetIds = contrast.facetIds,
+                            contrastKind = contrast.kind,
+                            contrastMeaning = contrast.meaning,
+                            contrastMetric = contrast.metric
                         )
                     }
                 }
@@ -141,12 +145,19 @@ internal object AssessmentNarrativeStoryMatcher {
         return matches.distinctBy { it.storyId }.take(2)
     }
 
+    private data class RelatedContrast(
+        val facetIds: List<String>,
+        val kind: AssessmentStoryContrastKind?,
+        val meaning: String?,
+        val metric: EvidenceMetric?
+    )
+
     private fun relatedContrast(
         profile: AssessmentEvidenceProfile,
         rule: Rule,
         resourceMetric: EvidenceMetric,
         patterns: Map<Triple<String, String, EvidenceMetric>, AssessmentFacetPattern>
-    ): Pair<List<String>, AssessmentStoryContrastKind?> {
+    ): RelatedContrast {
         // Stress recovery is paired only with repeated, higher-burden evidence.
         if (rule.storyId == "recovery-rhythm") {
             val burdenIds = listOf("요구와-부담의-누적", "일상-기능과-긴장의-영향")
@@ -163,7 +174,12 @@ internal object AssessmentNarrativeStoryMatcher {
                     pattern.scoredEvidenceCount >= 3 &&
                     pattern.signalBand == AssessmentSignalBand.HIGHER_SIGNAL
             }
-            return supported to AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL.takeIf { supported.isNotEmpty() }
+            return RelatedContrast(
+                facetIds = supported,
+                kind = AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL.takeIf { supported.isNotEmpty() },
+                meaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE.name.takeIf { supported.isNotEmpty() },
+                metric = EvidenceMetric.FREQUENCY.takeIf { supported.isNotEmpty() }
+            )
         }
 
         // Self-view contrasts are phrased as unevenly established resources,
@@ -177,8 +193,14 @@ internal object AssessmentNarrativeStoryMatcher {
                         AssessmentSignalBand.LOWER_SIGNAL &&
                     (patterns[Triple(facet.facetId, facet.meaning, facet.metric)]?.scoredEvidenceCount ?: 0) >= 3
             }.map { it.facetId }.distinct()
-            return lower.take(1) to AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE.takeIf { lower.isNotEmpty() }
+            val selected = lower.take(1)
+            return RelatedContrast(
+                facetIds = selected,
+                kind = AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE.takeIf { selected.isNotEmpty() },
+                meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name.takeIf { selected.isNotEmpty() },
+                metric = resourceMetric.takeIf { selected.isNotEmpty() }
+            )
         }
-        return emptyList<String>() to null
+        return RelatedContrast(emptyList(), null, null, null)
     }
 }
