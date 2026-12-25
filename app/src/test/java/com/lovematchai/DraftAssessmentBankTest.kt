@@ -237,14 +237,14 @@ class DraftAssessmentBankTest {
         assertEquals(3, finding!!.evidenceCount)
         assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
         assertEquals(3, finding.opposingQuestionIds.size)
-        assertTrue(result.professionalText.contains("응답 분포") || result.professionalText.contains("선택 폭이 넓게"))
+        assertTrue(result.professionalText.contains("점수화 응답"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
         assertTrue(result.generalText.contains("선택 폭이 넓게") || result.generalText.contains("응답 신호"))
         assertTrue(result.generalText.contains(finding.facetLabel))
     }
 
 
-    @Test fun crossDomainComparisonOnlyComparesMatchingMetricsAndRequiresTwoAnswersPerDomain() {
+    @Test fun crossDomainComparisonOnlyComparesMatchingMetricsAndRequiresThreeAnswersPerDomain() {
         val candidate = DraftAssessmentBank.tests.asSequence().mapNotNull { test ->
             val eligible = test.questions.filter { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
