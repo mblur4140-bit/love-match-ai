@@ -709,7 +709,7 @@ class DraftAssessmentBankTest {
         assertEquals("BIP-24 must use a duration metric",
             EvidenceMetric.DURATION, durationRule.metric)
         assertEquals("BIP-24 options must express duration bands",
-            listOf("하루 이내", "2~3일", "4~6일", "일주일 이상", "2주 이상", "판단하기 어렵다"),
+            listOf("하루 이내", "2~3일", "4~6일", "일주일 이상", "2주 이상", "잘 모르겠다 / 판단하기 어렵다"),
             durationRule.options.map { it.text })
 
     }
