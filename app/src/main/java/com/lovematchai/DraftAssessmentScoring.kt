@@ -695,17 +695,6 @@ internal object DraftAssessmentEngine {
             append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
         }
 
-        standoutDomain(domains)?.let { domain ->
-            append("\n\n${standoutHeading(test)}\n")
-            append("${domain.domain}이 같은 기준으로 살펴본 다른 영역보다 뚜렷하게 나타났어요. ")
-            append(when (domain.meaning) {
-                DraftSignalMeaning.PERSONAL_RESOURCE -> "이 자원이 실제로 효과를 발휘하는 상황과 앞으로 활용할 수 있는 장면을 구분해 보면 강점을 더 구체적으로 살릴 수 있습니다."
-                DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 양상이 나타나는 관계와 상황을 구분하면 반복되는 선택이 어떤 맥락에서 이어지는지 파악하는 데 도움이 됩니다."
-                DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "점수만으로 원인을 정하기보다 어떤 조건에서 부담이 커지고 일상에 영향을 주는지 살펴보는 것이 중요합니다."
-                else -> "이 영역과 관련된 실제 상황을 구체적으로 확인하면 필요한 지원과 조정 지점을 찾을 수 있습니다."
-            })
-        }
-
         crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
             .sortedByDescending { it.difference }.take(1).forEach { finding ->
                 append("\n\n${finding.firstDomain}과 ${finding.secondDomain}에서는 응답 수준이 다르게 나타났어요. 두 영역에서 경험하는 상황과 부담이 서로 다를 수 있음을 보여줍니다.")
@@ -713,7 +702,7 @@ internal object DraftAssessmentEngine {
         patterns.filter { it.state == DraftPatternState.VARIABLE }.map { it.facetLabel }.distinct()
             .takeIf { it.isNotEmpty() }?.let { labels ->
                 append("\n\n상황에 따라 달라지는 부분\n")
-                append("${labels.joinToString("·")}에서는 응답이 한 방향으로 모이지 않았어요. 상대와 환경, 맡은 역할에 따라 달라지는 모습이 반영되어 있습니다.")
+                append("응답 차이는 ${labels.joinToString("·")} 영역에 모여 있어요. 모든 영역에 같은 반응을 적용하기보다 해당 장면의 조건을 나누어 이해하는 편이 정확해요.")
             }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
         if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다. 이런 어려움이 이어지거나 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
@@ -730,22 +719,11 @@ internal object DraftAssessmentEngine {
         selectedContext?.let { append("응답이 놓인 생활 맥락은 ${it}입니다. ") }
         append("아래에서는 각 장면에서 반복된 반응과 서로 다른 장면 사이의 연결을 차근차근 살펴봅니다.\n\n")
 
-        standoutDomain(domains)?.let { domain ->
-            append("${standoutHeading(test)}\n")
-            append("${domain.domain}은 같은 측정 기준을 사용하는 다른 영역보다 뚜렷하게 나타났습니다. ")
-            append(when (domain.meaning) {
-                DraftSignalMeaning.PERSONAL_RESOURCE -> "이 자원을 실제로 활용했을 때 어떤 결과가 있었는지, 다른 상황에도 적용할 수 있는지 확인해 보세요.\n\n"
-                DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 양상이 반복되는 상황과 그렇지 않은 상황을 비교하면 관계와 선택에 영향을 주는 조건을 구체적으로 파악할 수 있습니다.\n\n"
-                DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "특히 어떤 조건에서 부담이 커지는지, 그 영향이 일상 기능과 회복에 어떻게 이어지는지 구분해 살펴볼 필요가 있습니다.\n\n"
-                else -> "이 영역과 관련된 실제 상황을 구체적으로 확인하면 필요한 지원과 환경 조정 지점을 찾을 수 있습니다.\n\n"
-            })
-        }
-
         val variableFacets = patterns.filter { it.state == DraftPatternState.VARIABLE }
             .map { it.facetLabel }.distinct()
         if (variableFacets.isNotEmpty()) {
             append("상황에 따라 달라지는 부분\n")
-            append("${variableFacets.joinToString("·")}에서는 응답이 한 방향으로 모이지 않았습니다. 상대, 환경, 피로도와 맡은 역할에 따라 경험이 달라지는 모습이 반영되어 있습니다.\n\n")
+            append("응답 차이는 ${variableFacets.joinToString("·")} 영역에 집중되어 있습니다. 이 차이를 검사 전체의 공통 특성으로 확대하지 않고, 해당 주제의 장면별 반응으로 구분해 해석합니다.")
         }
 
         crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
@@ -998,7 +976,6 @@ internal object DraftAssessmentEngine {
         val scene = storyScene(domain.domain)
         val story = storyLevel(mean, domain.meaning, domain.metric)
         val opening = when {
-            range >= 2.0 -> "모든 장면이 같은 모습으로 흘러가지는 않아요. $scene $story"
             domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE -> "필요한 순간에 꺼내 쓸 수 있는 도구를 살펴보면, $scene $story"
             domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 장면이 얼마나 되풀이되는지 따라가 보면, $scene $story"
             else -> "$scene $story"
