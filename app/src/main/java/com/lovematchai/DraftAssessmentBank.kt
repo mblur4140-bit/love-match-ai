@@ -301,7 +301,7 @@ internal object DraftAssessmentBank {
             DraftQuestion("AUT-14", "감각 경험과 환경", "감각 자극이 많은 곳에 오래 있으면 조용하고 예측 가능한 공간에서 회복할 시간이 필요하다."),
             DraftQuestion("AUT-15", "발달 시기와 생활 영향", "이러한 사회적·감각적·변화 적응의 특징 중 일부는 어린 시절부터 이어져 왔다."),
             DraftQuestion("AUT-16", "발달 시기와 생활 영향", "이러한 특징이 학교, 일, 가족 또는 일상 여러 상황에서 반복되어 왔다."),
-            DraftQuestion("AUT-17", "발달 시기와 생활 영향", "이러한 특징 때문에 학교·일·관계·일상에서 추가적인 노력이 들거나, 주변의 조정·지원이 필요했던 적이 있다."),
+            DraftQuestion("AUT-17", "생활 기능 영향", "이러한 특징 때문에 학교·일·관계·일상에서 추가적인 노력이 들거나, 주변의 조정·지원이 필요했던 적이 있다."),
         )),
     )
     fun byRoute(route:Int):DraftTest? = tests.firstOrNull { it.route == route }
