@@ -5534,3 +5534,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: `AssessmentReportContent`에서 질문 ID 형식 및 질문/선택/근거/응답 태그 행을 필터링해 종합 서술만 노출. 직전 `DraftAssessmentScreen.kt` 변경의 정확한 기준 커밋은 `64533c8bdeba0d00a6ee764423283cb709ef6de0`임을 정정. 보관함 필터 소스 변경은 GitHub 파일 저장 직후 브랜치가 병렬 갱신되어 커넥터 응답에서 단독 커밋 SHA를 회수하지 못했으므로, 정확한 diff는 `AssessmentReportContent`에 `isRawAssessmentEvidenceLine` 필터를 추가하고 기존 `professionalLines.forEach`를 필터링된 `reportLines.forEach`로 바꾼 것임.
 - 기준 커밋: `f1db63b7c43f335510d1bae86dd9617c93e1b211`. 로그 보충 커밋은 저장 응답으로 확인.
 - 검증: 공식 브랜치에서 수정된 파일 내용과 비교 diff 확인. 컴파일·단위 테스트 및 실제 기기 렌더링은 미검증. APK 빌드 없음.
+
+### 2026-12-25 22:20:31 KST — 일반·전문 리포트의 근거 기반 서술 및 핵심 특징 중복 개선 (소스 1차)
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과 일반/전문 리포트 및 추가 18개 검사 결과 일반/전문 리포트. 대형 기능 모듈: 검사 응답 기반 서술 생성·강조 특징 해석. 작은 세부 모듈: `OneStageScoring.responseLevelPhrase`, `axisPreferenceNarrative`, `general/professional` 서술 및 강조 특징; `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`의 `standoutDomain` 해석과 마무리 문장.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 사용자가 근거가 충분한 특성은 자연스럽고 분명하게 표현하고, 혼합·약한 근거에서만 개인차를 설명하며, 일반·전문 리포트의 핵심 특징 영역이 기존 문단을 반복하지 않도록 요청.
+- 변경 내용: NBTI 축 설명에서 모든 축마다 반대 성향도 가능하다는 상투적 문장을 제거하고 균형 응답과 뚜렷한 선호를 구분. ADHD·사이코패스 응답 수준을 관찰된 보고 빈도와 상황 차이 중심으로 표현. 세 검사 전문/일반의 핵심 특징은 본문 영역 설명을 복사하지 않고 환경 조건·실제 상황 구분 등 추가 해석을 제공. 추가 18개 검사도 강조 영역에서 본문의 영역 설명을 반복하지 않고, 자원 활용·상황 맥락·부담이 커지는 조건 등 별도 해석을 제공. 두 리포트의 마무리 문장도 서로 다른 실천 방향으로 정리.
+- 기준 커밋: `1a028093d48ba6968df2d1a4cd8a04d41e8cecfd`. 소스 변경 커밋: `8070bd32077beb919122042da938743f1ef34101`, `f2c04762f6d6bf4c6da119f597bb0c51dcd16009`.
+- 검증: GitHub 저장 성공. 회귀 테스트 추가 및 CI 실행 전. 실제 기기 렌더링 미검증. APK 빌드 없음.
