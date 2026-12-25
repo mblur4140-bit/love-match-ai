@@ -8281,3 +8281,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `a0db836cf98bfd0cf764597c6311e19e2fd724e2`.
 - 검증 상태: 질문 은행 반영 확인. 안전 응답 규칙 연결 및 테스트는 후속 변경 예정.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:32:58.129+09:00 우울감 안전 확인 응답을 점수와 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 우울감 검사 질문·결과 화면
+- 대형 기능 모듈: 추가 검사 문항별 응답 규칙 및 안전 플래그 처리
+- 작은 세부 모듈: `DraftAssessmentEngine.customRule`의 `MOOD-13` 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 새 안전 확인 문항이 우울 증상 점수나 일반 영역 평균에 잘못 포함되지 않도록 분리.
+- 변경 내용: 기존 알코올·식습관 안전 문항과 동일한 안전 전용 응답 구조를 적용해 '있었다' 응답은 안전 플래그로만 기록하고 점수화하지 않도록 연결.
+- 기준 커밋: `5a37abda22e40e7699b7b8b85861c7e0550dd6a5`.
+- 소스 변경 커밋: `092595242bdf31b9a0802a9c4cc44896707c0af0`.
+- 검증 상태: GitHub 파일 반영 확인. 회귀 테스트는 후속 변경 예정.
+- APK: 미빌드.
