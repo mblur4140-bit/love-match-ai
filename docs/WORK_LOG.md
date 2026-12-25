@@ -9892,3 +9892,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 회귀 테스트: PERSONAL_RESOURCE + AGREEMENT는 설명 일치 표현을 사용하고 “꺼내 쓰는” 빈도 표현을 쓰지 않으며, FREQUENCY는 기존 활용 표현을 유지하는지 확인한다.
 - 기준 커밋: `14cd99d84b9b7fde262d897131ea95a384cf5ce7`; 소스 커밋: `35d29f3c9ae86af99e294cfa4fe3ed17ac33dd23`; 로그 커밋은 후속 기록.
 - 검증 상태: 소스·회귀 테스트 저장 확인. GitHub Actions 단위 테스트 대기. APK 빌드 및 실기기 UI 검증 미실시.
+
+
+### 2026-12-26T08:08:50+09:00 이야기 매처 람다 반환 레이블 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 이야기 매칭 인프라
+- 대형 기능 모듈: 측정 지표별 개인 자원 이야기 매칭
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`의 바깥 `rules.mapNotNull` 반환 레이블
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt`, `docs/WORK_LOG.md`
+- 변경 이유: metric별 이야기 매칭 수정 후 CI #2209(run `51861785117`)와 #2210(run `51861811595`)이 Kotlin 컴파일 단계에서 실패했다. job 로그에서 `AssessmentNarrativeStoryMatcher.kt`의 113·114·115·118행에 바깥 람다의 `return@mapNotNull` 레이블이 해석되지 않는 오류를 확인.
+- 변경 내용: 명시적으로 이름을 부여한 바깥 `rule@` 람다 내부의 네 반환 지점을 `return@rule`로 통일했다. 안쪽 facet 후보 람다의 `return@facetCandidate`는 그대로 유지했다. 분석·선택 로직과 점수 계산은 변경하지 않았다.
+- 기준 커밋: `770a434e562d0552b4dfd7bda8d9e95012dfed63`.
+- 소스 변경 커밋: `37b24524205ecf2409f802012cb5d40a78a7a717`.
+- 검증 상태: Kotlin 컴파일 오류 원인 확인 및 수정 저장. 수정 후 CI 실행 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
+- APK: 미빌드.
