@@ -1,0 +1,64 @@
+// App page: N/A — ACTIVE 21개 검사 공통 서술 계획 계층 단위 테스트
+package com.lovematchai
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class AssessmentNarrativePlannerTest {
+    @Test fun limitedEvidenceIsRetainedForProfessionalOnly() {
+        val profile = profile(listOf(facet("short", "짧은 영역", "BEHAVIOR", listOf(4.0, 4.0), 2)))
+        val plan = AssessmentNarrativePlanner.plan(profile)
+        assertTrue(plan.generalInsights.none { "short" in it.facetIds })
+        val item = plan.professionalInsights.single { "short" in it.facetIds }
+        assertEquals(AssessmentNarrativeEvidenceLevel.LIMITED_RESPONSES, item.evidenceLevel)
+        assertEquals(2, item.evidenceCount)
+        assertEquals(AssessmentNarrativeInsightKind.LIMITED_EVIDENCE, item.kind)
+    }
+
+    @Test fun resourceAndPatternRemainSeparateEvidenceRoles() {
+        val profile = profile(listOf(facet("resource", "자기조절 자원", DraftSignalMeaning.PERSONAL_RESOURCE.name, listOf(3.0, 3.0, 3.0), 3)))
+        val plan = AssessmentNarrativePlanner.plan(profile)
+        assertTrue(plan.generalInsights.any { it.kind == AssessmentNarrativeInsightKind.CORE_PATTERN })
+        assertTrue(plan.generalInsights.any { it.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE })
+    }
+
+    @Test fun safetyEvidenceIsExcludedFromNarrativeCandidates() {
+        val base = profile(listOf(facet("ordinary", "일반 영역", "BEHAVIOR", listOf(3.0, 3.0, 3.0), 3)))
+        val safety = evidence("safety-question", "ordinary", 4.0).copy(
+            meaning = DraftSignalMeaning.SAFETY_CHECK.name, isSafetySignal = true
+        )
+        val updated = base.copy(
+            evidence = base.evidence + safety,
+            facets = base.facets.map { it.copy(evidence = it.evidence + safety) }
+        )
+        val plan = AssessmentNarrativePlanner.plan(updated)
+        assertEquals(listOf("safety-question"), plan.safetyReviewQuestionIds)
+        assertTrue(plan.generalInsights.flatMap { it.evidenceQuestionIds }.none { it == "safety-question" })
+        assertTrue(plan.professionalInsights.flatMap { it.evidenceQuestionIds }.none { it == "safety-question" })
+    }
+
+    @Test fun explicitComparableFacetsCanBecomeInteractionTopics() {
+        val first = facet("a", "영역 A", "BEHAVIOR", listOf(3.0, 3.0, 3.0), 3).copy(comparisonGroup = "reviewed")
+        val second = facet("b", "영역 B", "BEHAVIOR", listOf(3.0, 3.0, 3.0), 3).copy(comparisonGroup = "reviewed")
+        val plan = AssessmentNarrativePlanner.plan(profile(listOf(first, second)))
+        assertTrue(plan.professionalInsights.any { it.kind == AssessmentNarrativeInsightKind.CROSS_FACET_INTERACTION })
+    }
+
+    private fun profile(facets: List<AssessmentFacetProfile>): AssessmentEvidenceProfile {
+        val all = facets.flatMap { it.evidence }
+        return AssessmentEvidenceProfile("synthetic", "합성 검사", "최근",
+            facets.sumOf { it.totalQuestions }, all.map { it.questionId }.distinct().size,
+            1.0, facets, all)
+    }
+
+    private fun facet(id: String, label: String, meaning: String, signals: List<Double>, total: Int): AssessmentFacetProfile {
+        val items = signals.mapIndexed { index, signal -> evidence("$id-$index", id, signal).copy(meaning = meaning) }
+        return AssessmentFacetProfile(id, label, meaning, EvidenceMetric.FREQUENCY, total, signals.size,
+            signals.size, signals.average(), if (signals.size > 1) signals.maxOrNull()!! - signals.minOrNull()!! else null, items)
+    }
+
+    private fun evidence(id: String, facetId: String, signal: Double) = AssessmentEvidenceUnit(
+        id, facetId, facetId, "합성 질문", emptyList(), listOf(signal.toInt()), signal, "BEHAVIOR",
+        EvidenceMetric.FREQUENCY, EvidencePolarity.UNASSESSED, emptySet(), emptyList(), false, false
+    )
+}
