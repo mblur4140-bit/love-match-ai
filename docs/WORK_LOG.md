@@ -9019,3 +9019,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `af748dcb242ae54a918046ef93ebc7e5c7c1c90a`.
 - 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:14:52.304+09:00 신규 문항의 측정 지표·자원 방향을 검사 엔진 규칙에 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 응답 채점·근거 태깅 공통 엔진
+- 대형 기능 모듈: 검사별 측정 의미·척도·점수 방향 정합성
+- 작은 세부 모듈: `DraftAssessmentEngine.customRule`, `ruleFor`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 신규 문항이 기존 검사별 영역과 실제 측정 지표에 맞게 근거로 사용되도록 하기 위함.
+- 변경 내용: 음주 문항의 양·빈도·생활 영향, 섭식·공황의 경험 빈도, 양극성 변화의 빈도·지속 기간, 자폐 특성의 생활 영향에 맞는 지표를 지정. 스트레스 회복 자원 문항은 자원 의미로 처리해 점수 방향을 맞춤. 안전·맥락 문항은 점수에 섞지 않음.
+- 기준 커밋: `fcae08f52eb51017eaa839d255b75e2b1578ed26`.
+- 변경 커밋: `9eea7f93a75961faabbde3f91e4f74bd1cb183dc`.
+- 검증 상태: GitHub 저장소 반영 확인. CI/컴파일 및 문항별 응답 테스트 대기.
+- APK: 미빌드.
