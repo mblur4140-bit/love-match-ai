@@ -4527,3 +4527,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 선택 응답 태그가 테스트 공통 선택지 목록이 아니라 문항별 응답 규칙에서 측정 방식·점수 신호·정방향/역방향/맥락 전용/안전 확인 의미를 가져오도록 변경.
 - 기준 커밋: `c48385e1ef9a8b4d477ffe8eb6adf4a92ea86a7d`. 결과 커밋: `d6eee8de5bb880299f6480ac8db10c0d2878e5f4`.
 - 검증: 저장 성공. 화면/테스트 연결 후 컴파일 검증 예정.
+
+
+### 2026-12-25 19:50:59 KST — 18개 검사 응답·채점 규칙 단위 테스트 갱신
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 추가 18개 검사 질문·진행(118–135). 대형 기능 모듈: 문항별 응답 선택지·채점 안전 규칙 검증. 작은 세부 모듈: `DraftAssessmentBankTest`.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 256문항 전체에 실응답 정의가 존재하는지, 21개 검사 라우트 고유성, 다중 선택 인코딩, 역방향 채점, 맥락 전용 및 안전 확인 항목 분리를 검사하도록 갱신. 관리자/디버그 전용 접근 게이트 유지 검증 포함.
+- 기준 커밋: `d6eee8de5bb880299f6480ac8db10c0d2878e5f4`. 결과 커밋: `7a8190f67a0ddcbfe5093b435b49663a9e282631`.
+- 검증: 테스트 소스 저장 성공. 실행은 화면 통합 후 예정.
