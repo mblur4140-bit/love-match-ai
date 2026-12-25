@@ -49,6 +49,11 @@ internal data class OneStageDomainResult(
     val responseMetrics: Set<EvidenceMetric>,
     val evidence: List<OneStageAnswerEvidence>
 )
+internal data class OneStageProfileContrast(
+    val strongerDomain: String,
+    val weakerDomain: String,
+    val difference: Double
+)
 internal data class OneStageResult(val domains: List<OneStageDomainResult>, val generalText: String, val professionalText: String)
 
 internal object OneStageQuestionBank {
@@ -993,22 +998,71 @@ internal object OneStageScoring {
         else -> domain
     }
 
+    private fun responseSignalRange(domain: OneStageDomainResult): Double? {
+        val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal }
+        return if (signals.size < 3) null else
+            (signals.maxOrNull() ?: 0).toDouble() - (signals.minOrNull() ?: 0).toDouble()
+    }
+
+    private fun profileContrast(
+        test: OneStageTestId, domains: List<OneStageDomainResult>
+    ): OneStageProfileContrast? {
+        val eligible = domains.filter { it.evidence.size >= 3 }
+        if (eligible.size < 2) return null
+        val value: (OneStageDomainResult) -> Double = { domain ->
+            if (test == OneStageTestId.NBTI) kotlin.math.abs(domain.meanSignal) else domain.meanSignal
+        }
+        val ordered = eligible.sortedBy(value)
+        val weaker = ordered.first()
+        val stronger = ordered.last()
+        val difference = value(stronger) - value(weaker)
+        val threshold = if (test == OneStageTestId.NBTI) 0.5 else 0.75
+        if (difference < threshold) return null
+        return OneStageProfileContrast(stronger.domain, weaker.domain, difference)
+    }
+
+    private fun profileContrastNarrative(
+        test: OneStageTestId, domain: OneStageDomainResult, contrast: OneStageProfileContrast?
+    ): String? {
+        contrast ?: return null
+        if (domain.domain != contrast.strongerDomain && domain.domain != contrast.weakerDomain) return null
+        return if (test == OneStageTestId.NBTI) {
+            val stronger = axisName(contrast.strongerDomain)
+            val weaker = axisName(contrast.weakerDomain)
+            if (domain.domain == contrast.strongerDomain) {
+                "네 가지 축을 함께 비교하면 $stronger에서 $weaker보다 선호 방향이 더 뚜렷하게 나타났어요."
+            } else {
+                "$weaker에서는 $stronger보다 한쪽 선호가 덜 뚜렷해 두 방식을 함께 활용하는 모습이에요."
+            }
+        } else if (domain.domain == contrast.strongerDomain) {
+            "전체 영역을 함께 비교하면 ${contrast.strongerDomain}의 응답 신호가 ${contrast.weakerDomain}보다 높게 모였어요."
+        } else {
+            "${contrast.weakerDomain}의 응답 신호는 ${contrast.strongerDomain}보다 낮게 나타났어요. 이 차이는 두 영역의 경험을 구분해 살펴볼 단서가 됩니다."
+        }
+    }
+
     private fun oneStageDomainNarrative(
-        test: OneStageTestId, domain: OneStageDomainResult, index: Int, professional: Boolean
+        test: OneStageTestId, domain: OneStageDomainResult, index: Int, professional: Boolean,
+        contrast: OneStageProfileContrast?
     ): String {
+        val variable = (responseSignalRange(domain) ?: 0.0) >= 2.0
         if (test == OneStageTestId.NBTI) {
             val balanced = kotlin.math.abs(domain.meanSignal) <= 0.25
             val direction = axisDirection(domain.domain, domain.meanSignal)
-            val observation = if (balanced) {
+            val observation = if (balanced && variable) {
+                "두 방식을 비슷한 비중으로 선택했지만, 질문에 따라 선호 방향이 달라졌어요."
+            } else if (balanced) {
                 when (index % 3) {
                     0 -> "두 방식을 비슷하게 활용하며, 상황에 따라 선택이 달라지는 모습이에요."
                     1 -> "한쪽으로 고정되기보다 주제와 환경에 맞춰 두 방식을 오가는 편이에요."
                     else -> "이번 응답에서는 두 선택 방식이 비슷한 비중으로 확인됐어요."
                 }
+            } else if (variable) {
+                "${direction}을 더 편안하게 선택하지만, 질문에 따라 다른 방식도 선택하는 모습이 함께 나타났어요."
             } else {
                 when (index % 3) {
                     0 -> axisPreferenceNarrative(domain.domain, domain.meanSignal)
-                    1 -> "응답에서는 ${direction}이 더 자연스럽게 선택됐어요."
+                    1 -> "${direction}이 더 자연스럽게 선택됐어요."
                     else -> "이번 응답에서 ${direction}이 상대적으로 분명하게 드러났어요."
                 }
             }
@@ -1018,16 +1072,20 @@ internal object OneStageScoring {
                 "TF" -> "원칙을 적용한 결과와 사람에게 미친 영향을 함께 고려했을 때 판단이 어떻게 달라지는지 확인해 보세요."
                 else -> "계획을 세웠을 때와 상황에 맞춰 조정했을 때 어느 쪽에서 부담이 줄어드는지 비교해 보세요."
             }
-            return if (professional) "$observation $context" else observation
+            val contrastText = profileContrastNarrative(test, domain, contrast)
+            val narrative = listOfNotNull(observation, contrastText).joinToString(" ")
+            return if (professional) "$narrative $context" else narrative
         }
 
         val meaning = domainMeaning(test, domain.domain)
         val frequency = responseLevelPhrase(domain.meanSignal)
-        val observation = when (index % 4) {
-            0 -> "${meaning}과 관련한 경험은 $frequency."
-            1 -> "응답을 종합하면 ${meaning}에서 보고된 경험은 $frequency."
-            2 -> "일상에서 ${meaning}을 다루는 장면에서는 $frequency."
-            else -> "이번 응답에서 확인된 내용은 ${meaning}과 관련해 $frequency."
+        val observation = if (variable) {
+            "${meaning}과 관련한 경험은 전체적으로 $frequency. 다만 질문에 따라 응답 차이가 있어, 모든 장면에서 같은 모습으로 나타나지는 않았어요."
+        } else when (index % 4) {
+            0 -> "평소 ${meaning}과 관련한 경험은 $frequency."
+            1 -> "일상 장면에서 ${meaning}을 다루는 방식은 $frequency."
+            2 -> "여러 질문을 함께 보면 ${meaning}과 관련한 경험은 $frequency."
+            else -> "이번 응답에서는 ${meaning}과 관련해 $frequency."
         }
         val context = when (test) {
             OneStageTestId.ADHD -> when (domain.domain) {
@@ -1045,13 +1103,15 @@ internal object OneStageScoring {
                 else -> "빠르게 반응한 뒤 생긴 결과를 되짚으면 다음 선택에서 조절할 지점을 찾을 수 있습니다."
             }
         }
-        if (!professional) return "$observation $context"
+        val contrastText = profileContrastNarrative(test, domain, contrast)
+        val narrative = listOfNotNull(observation, contrastText).joinToString(" ")
+        if (!professional) return "$narrative $context"
         val deeperContext = when (test) {
             OneStageTestId.ADHD -> "과제 구조, 주변 자극, 시작 시점 중 한 요소씩 조정해 변화가 생기는지 확인하면 실제로 효과적인 지원을 구분할 수 있습니다."
             else -> "한 번의 반응만으로 사람 전체를 규정하기보다 비슷한 선택이 반복되는 관계와 상황, 상대에게 미친 결과를 함께 비교하는 것이 중요합니다."
         }
-        return if (index % 2 == 0) "$observation $context $deeperContext"
-            else "$context $observation $deeperContext"
+        return if (index % 2 == 0) "$narrative $context $deeperContext"
+            else "$context $narrative $deeperContext"
     }
 
     private fun domainsWithResponseVariation(domains: List<OneStageDomainResult>): List<String> =
@@ -1133,6 +1193,7 @@ internal object OneStageScoring {
             .sortedBy { it.domain }
 
         val standout = standoutDomain(test, domains)
+        val contrast = profileContrast(test, domains)
         val general = buildString {
             append(when (test) {
                 OneStageTestId.NBTI -> "네 가지 선호 축을 통해 어떤 방식이 편안하게 느껴지는지 살펴봤어요.\n\n"
@@ -1142,7 +1203,7 @@ internal object OneStageScoring {
             domains.forEachIndexed { index, d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
                 append("${heading}에서는\n")
-                append(oneStageDomainNarrative(test, d, index, professional = false))
+                append(oneStageDomainNarrative(test, d, index, professional = false, contrast = contrast))
                 append("\n\n")
             }
             standout?.let { d ->
@@ -1168,7 +1229,7 @@ internal object OneStageScoring {
             })
             domains.forEachIndexed { index, d ->
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
-                append(oneStageDomainNarrative(test, d, index, professional = true))
+                append(oneStageDomainNarrative(test, d, index, professional = true, contrast = contrast))
                 append("\n\n")
             }
             standout?.let { d ->
