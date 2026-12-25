@@ -5345,3 +5345,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 경험 빈도·동의 정도·생활 영향·지속 기간·개인 자원·패턴 관련 응답을 측정 의미에 맞는 자연스러운 문장으로 바꾸는 설명 함수를 추가하고 일반·전문 리포트에서 사용. 기존 점수 계산과 판정 기준은 변경하지 않음.
 - 기준 커밋: `9cb986a44ee2aa94ac58c8e5283e7c66cd34cd53`. 수정 커밋: `50ffca4ae80fb38a2b97a2b332b126958b5c10e0`.
 - 검증: GitHub 저장 및 공식 브랜치 커밋 생성 확인. CI 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:42:14 KST — 추가 검사 전문 리포트 해석 한계 제목 호환성 유지
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 전문 리포트(기존 관리자/디버그 전용 유지). 대형 기능 모듈: 자체 제작 검사 결과 전문 서술. 작은 세부 모듈: `DraftAssessmentEngine.professionalNarrative` 종료 섹션 제목.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 기존 회귀 테스트와 리포트의 정보 구조에서 사용하는 검사 해석 한계 제목을 보존할 필요가 있음.
+- 변경 내용: 전문 리포트 마지막 안내 섹션을 `검사 해석의 한계` 제목으로 명시하고 본문은 친절한 설명 문장으로 유지.
+- 기준 커밋: `2b61db9bdba8b1cc3e1c29e681ca8f3f770629e2`. 수정 커밋: `f29ba75c389510f4860554d1357001e068204e06`.
+- 검증: GitHub 저장 및 공식 브랜치 커밋 확인. CI 결과 대기. APK 빌드 없음.
