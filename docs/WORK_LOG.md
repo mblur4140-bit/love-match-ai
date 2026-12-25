@@ -4671,3 +4671,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 실제 응답이 0개인 결과는 세션 보관함에도 추가하지 않고, 화면에 저장되지 않는다고 안내. 샘플 결과는 세션 미리보기만 유지. 파일 주석도 관리자/디버그 전용 및 비진단 자기보고 상태를 명확히 함.
 - 기준 커밋: `e2cb69cba5ee91fbdcfd3024fb7ec821ef5036f4`. 결과 커밋: `1751f0d42307bdf88cdabbd0900622a03fc8253f`.
 - 검증: 저장 성공. CI 실행 예정.
+
+
+### 2026-12-25 19:58:09 KST — 기분 변화 검사에서 지속 기간 지표 분리
+- 작업자: ChatGPT
+- 앱 페이지: 공통 검사 질문·응답·리포트(21개). 대형 기능 모듈: 공통 근거 측정 방식 분류. 작은 세부 모듈: `EvidenceMetric.DURATION`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 빈도·영향과 구분되는 지속 기간 측정 지표 추가. 양극성 기분 변화 문항의 며칠 이상 지속 여부를 빈도/증상 점수와 혼동하지 않도록 준비.
+- 기준 커밋: `ae24c5fac78eb1323ac44c1d95071577eebcf886`. 결과 커밋: `208a0acdcdccdc89a9734c79a2ee93bb12a33f3c`.
+- 검증: 저장 성공. 관련 when 표현 및 테스트 연결 후 컴파일 예정.
