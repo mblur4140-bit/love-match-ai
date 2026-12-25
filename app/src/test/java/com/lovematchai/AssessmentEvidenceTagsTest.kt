@@ -61,6 +61,44 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                val options = DraftAssessmentEngine.optionsFor(test, question)
+                when (DraftAssessmentEngine.ruleFor(test, question).mode) {
+                    DraftAnswerMode.SINGLE_CHOICE -> options.lastIndex
+                    DraftAnswerMode.MULTI_SELECT -> DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+
+            test.questions.forEachIndexed { index, question ->
+                assertFalse(
+                    "General report must not quote question ${question.id}",
+                    result.generalText.contains(question.prompt)
+                )
+                assertFalse(
+                    "Professional report must not quote question ${question.id}",
+                    result.professionalText.contains(question.prompt)
+                )
+                val selected = DraftAssessmentEngine.selectedIndexes(test, question, answers[index])
+                    .map { DraftAssessmentEngine.optionsFor(test, question)[it].text }
+                selected.filter { it.length >= 16 }.forEach { selectedText ->
+                    assertFalse("General report must not quote a selected answer", result.generalText.contains(selectedText))
+                    assertFalse("Professional report must not quote a selected answer", result.professionalText.contains(selectedText))
+                }
+                assertFalse(result.professionalText.contains(question.id))
+            }
+
+            listOf("근거 ", "질문 태그:", "선택 응답:", "응답 태그:", "해석 안내:")
+                .forEach { label -> assertFalse("Unexpected evidence excerpt label: $label", result.professionalText.contains(label)) }
+            result.domains.forEach { domain ->
+                assertTrue("Professional report must explain ${domain.domain} for ${test.title}", result.professionalText.contains(domain.domain))
+            }
+            assertTrue(result.professionalText.contains("검사 해석의 한계"))
+        }
+    }
+
     @Test fun oneStageProfessionalReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
