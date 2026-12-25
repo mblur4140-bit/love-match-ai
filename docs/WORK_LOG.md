@@ -7260,3 +7260,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 02e58c06002f4456ef8427eb05600fd69f977c50
 - 결과 커밋: 4cd940723b1e60586a11502e2a89be1b519b2b95
 - 검증 상태: 소스 수정 및 커밋 확인. 최신 CI 재검증 대기. 직전 run 51824597867은 이 보간 오류로 컴파일 실패했으며 성공으로 간주하지 않는다.
+
+
+### 2026-12-26 02:57:21 KST — 개인 부담 근거가 없는 강점 이야기의 과잉 서술 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 문장 조립 계층
+- 대형 기능 모듈: 약점-자원 전환 서사의 근거 조건 반영
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer.compose의 contrastKind 처리
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt
+- 변경 이유: 자원 응답이 높다는 사실만으로 사용자의 약점이나 부담이 확인된 것처럼 서술하면 안 된다.
+- 변경 내용: 반복된 부담 신호(HIGHER_BURDEN_SIGNAL) 또는 상대적으로 덜 확인된 다른 자원(LESS_ESTABLISHED_RESOURCE)이 있을 때만 해당 대조 영역명을 포함해 어려움 장면을 언급한다. 대조 근거가 없으면 개인에게 부담이 확인됐다고 쓰지 않고, 확인된 자원이 작동하는 조건과 추가 이점만 서술한다.
+- 기준 커밋: 94b4c816ed46e038ede7482fc17833289586bc41
+- 결과 커밋: a7d81095a66d1b6f0328d8d41ac7ea089907c7ba
+- 검증 상태: 소스 수정 및 커밋 확인. Kotlin 컴파일·단위 테스트는 최신 CI에서 재검증 대기. APK 빌드/실기기 검증 미실시.
