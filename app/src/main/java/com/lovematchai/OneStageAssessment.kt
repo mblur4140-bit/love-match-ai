@@ -1080,7 +1080,7 @@ internal object OneStageScoring {
         val meaning = domainMeaning(test, domain.domain)
         val frequency = responseLevelPhrase(domain.meanSignal)
         val observation = if (variable) {
-            "${meaning}과 관련한 경험은 전체적으로 $frequency. 다만 질문에 따라 응답 차이가 있어, 모든 장면에서 같은 모습으로 나타나지는 않았어요."
+            "${meaning}과 관련한 경험은 전체적으로 $frequency. 질문마다 응답 차이가 나타났어요. 따라서 모든 장면에서 같은 모습으로 나타나지는 않았어요."
         } else when (index % 4) {
             0 -> "평소 ${meaning}과 관련한 경험은 $frequency."
             1 -> "일상 장면에서 ${meaning}을 다루는 방식은 $frequency."
