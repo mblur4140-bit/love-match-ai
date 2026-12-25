@@ -9848,3 +9848,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `648a80a92f299caa4fbaf1db87195de4401f12a3`.
 - 검증 상태: GitHub 소스·테스트 저장 확인. GitHub Actions 단위 테스트 실행 결과 대기. 로컬 Gradle 실행은 하지 않음. APK 빌드 및 실기기 UI 검증 미실시.
 - APK: 미빌드.
+
+
+### 2026-12-26 08:07:08+09:00 KST — 직전 상황 태그 서술 수정의 기준 커밋 기록 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 검사 서술 분석 인프라 작업 로그 정정
+- 대형 기능 모듈: Git 기준 커밋 및 작업 이력 정합성 관리
+- 작은 세부 모듈: `docs/WORK_LOG.md`의 2026-12-26 08:05:04 기록
+- 변경 파일: `docs/WORK_LOG.md`
+- 정정 이유: 상황 태그 서술 수정 작업을 시작할 때 확인한 HEAD는 `3c00dfa4`였으나, 작업 중 다른 metric 보존·매칭 커밋 6건이 먼저 `theme2-current`에 반영된 뒤 실제 소스 변경 커밋이 생성됐다. 따라서 실제 변경 커밋의 부모 기준은 최초 관찰 HEAD가 아니라 직전 최신 커밋이어야 한다.
+- 정정 내용: 앞선 08:05:04 기록의 기준 커밋을 `3c00dfa4b1e53599ce9dab8f403bcc36dc3e9526`에서 실제 부모 커밋 `d6226ca39df02ac4a78e93c955f56eaf2bded1b0`으로 정정한다. 소스 변경 커밋 `67310f68`, `89b68835`, 테스트 커밋 `962c3ffa`는 그대로다. 이전 기록은 삭제·덮어쓰지 않고 이 항목으로 정정 이력을 남긴다.
+- 검증 상태: GitHub commit metadata에서 `67310f68`의 parent SHA를 확인했고, compare API에서 커밋 순서를 대조했다. 현재 HEAD 및 후속 CI는 별도 확인 중. APK 미빌드.
