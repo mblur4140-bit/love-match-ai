@@ -59,6 +59,23 @@ internal object AssessmentEvidenceTagger {
             }
         )
 
+    fun polarityLabel(polarity: EvidencePolarity): String = when (polarity) {
+        EvidencePolarity.POSITIVE -> "정방향 채점"
+        EvidencePolarity.NEGATIVE -> "역방향 채점"
+        EvidencePolarity.MIXED -> "맥락·비합산 신호"
+        EvidencePolarity.UNASSESSED -> "채점 방향 미평가"
+    }
+
+    fun signalDirectionLabel(direction: String): String = when (direction) {
+        "forward_scored_for_construct" -> "정방향 채점 신호"
+        "reverse_scored_for_construct" -> "역방향 채점 신호"
+        "context_only_not_scored" -> "맥락 전용·점수 제외"
+        "separate_safety_signal" -> "안전 확인·점수 제외"
+        "uncertain_response_not_scored" -> "불확실 응답·점수 제외"
+        "unavailable_choice" -> "유효하지 않은 선택"
+        else -> "해석 방향 미분류"
+    }
+
     fun forDraftChoice(test: DraftTest, question: DraftQuestion, choiceIndex: Int): AssessmentChoiceTags {
         val rule = DraftAssessmentEngine.ruleFor(test, question)
         val choice = rule.options.getOrNull(choiceIndex)
