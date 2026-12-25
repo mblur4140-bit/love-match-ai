@@ -7682,3 +7682,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 파일 blob: `d65b807b106687dafed3c1cc8b0eaf403367d4e1`
 - 결과 커밋: `3000ada0c9d92d6c41a491e1e98dfc5525b922f9`
 - 검증 상태: 테스트 소스 저장 확인. CI 실행 전. APK 패키징·실기기 UI 검증 미실시.
+
+
+### 2026-12-26 04:15:25.498 KST — 21개 검사 리포트 서술 정확도 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과(라우트 114–116, 118–135) — 공통 일반·전문 리포트
+- 대형 기능 모듈: 측정 지표별 서술, 응답 근거 충분성, 전문 리포트 심화 분석
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory/profileStory/contextContrast/dominantScene`, `DraftAssessmentScoring.storyLevel/domainReflection/domainNarrative`, `OneStageAssessment.oneStageDomainNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 21개 검사 서술 코드 감사에서 측정 지표와 문장 의미의 불일치, 2개 응답만으로 일관성을 단정하는 문제, 전문 리포트의 일반 서술 반복, 회복 키워드에 의한 수면 문장 오연결을 확인함.
+- 변경 내용: 공통 이야기/프로필/맥락 비교에서 최소 근거를 3개로 상향; 전문 서술의 반복적인 면책 메타 문구 제거; 전문 프로필 비교 문장을 수치 기반으로 분리; 빈도·영향·경험 강도·동의 지표별 표현 분리; 회복 자원 설명을 수면 도메인 문자열 판정보다 먼저 처리하고 영향 지표를 빈도와 구분; NBTI/ADHD/사이코패스 자기보고 신호를 빈도처럼 표현하지 않도록 중립적인 신호 수준 문구로 변경.
+- 기준 커밋: eca78fd673336d89f57385659201ccf01b94e4e7
+- 소스 커밋: `c4bebed1fcb1cccee7f30380ede2f7cf27c7aace`, `4614476f88adcc544a1accb44b69beac5b642e98`, `afc62065cc2e3d8e05be62e18ed6d2fb314e3afa`
+- 로그 작성 시점 기준 결과 커밋: `afc62065cc2e3d8e05be62e18ed6d2fb314e3afa`
+- 검증 상태: 소스 파일 쓰기 성공. 컴파일·단위 테스트·21개 합성 응답 리포트 검증은 아직 실행 전이며 완료로 간주하지 않음. APK 미빌드.
